@@ -1631,108 +1631,70 @@ configuration at the IdP.
 
 # Implementation Considerations {#implementation}
 
-This non-normative section provides implementation guidance for IdPs, RASes,
-and CAIs. Conformance depends on the normative sections.
+This section is non-normative.
 
-Continuation is per authorization context, not per call: a workload continues
-once to obtain an ID-JAG for a target and then reuses the access token it
-redeems there while that token remains valid and covers the requested access.
-Reuse requires the same user, tenant, actor, and key as the call that obtained
-the token. Each source hop needs its own continuation: reusing a sibling
-branch's token would associate subsequent continuation with that branch's
-lineage and revocation dependencies.
+A workload can reuse a valid access token that covers the requested access
+for the same target, user, tenant, actor, key, and source hop. Using a
+sibling's token would tie the call to the wrong branch for lineage and
+revocation.
 
-The first call requires assertion issuance, continuation exchange, and ID-JAG
-redemption. Later calls using the same valid token require no further exchanges.
+Reuse avoids three exchanges. For a new token, the workload requests a
+fresh assertion from the CAI, exchanges it at the IdP, and redeems the
+ID-JAG at the target RAS.
 
-Renewal is another continuation with a fresh assertion, which succeeds only
-if the CAI's preconditions still hold ({{assertion-preconditions}}); an
-expired access token does not by itself entitle the workload to another.
+The IdP retains hop records for the chain's lifetime. It can
+defer building the tree until the first continuation if the handle still
+resolves to the same root and chain authorization. Ancestry caches can speed
+up lineage and revocation checks.
 
-Every continuation depends on IdP availability. A separate CAI also needs
-access to the RAS's acceptance evidence. Offline attenuation can avoid these
-dependencies where the subject and issuer trust remain usable across the
-boundary ({{decision-rule}}); it cannot replace IdP subject resolution.
+Replay reservations follow {{validation-replay}} even if the IdP defers
+building the tree. Optional recovery also requires the issued grant and
+request fingerprint ({{idempotent-retry}}).
 
-The IdP retains hop records for the chain's lifetime and prunes hop state for
-ended chains and revoked hops. It retains each assertion's (`iss`, `jti`)
-reservation as {{validation-replay}} requires, expiring it by the same clock
-it uses to evaluate `exp`.
+The IdP can derive handles with a keyed one-way function if the results
+remain unlinkable and meet the requirements in {{chain-id}}.
 
-An IdP that offers idempotent retry also holds the ISSUED reservation, its
-fingerprint, and its result for the retry window it defines, with recovery
-governed by {{idempotent-retry}}; an IdP that does not offer retry needs no
-more than the reservation itself. Ancestry caches and audit indexes can
-supplement immutable parent records, provided lineage and ancestor
-revocation checks remain correct for each branch ({{onward-id-jag}}).
+A RAS can use a local transaction to commit the handle binding and the
+access token together, or a compensating action to revoke a token whose
+binding did not commit ({{ras-processing}}).
 
-An IdP can derive handles from an internal delegation identifier using a
-keyed one-way function, provided the derived handles still satisfy rules 1
-and 2 of {{chain-id}} and remain unlinkable.
+For audit, the CAI can log issuance and limit enforcement, the IdP can
+correlate events across the chain, and each RAS can log its local subject.
 
-A RAS can make the handle binding and token issuance of {{ras-processing}}
-one outcome with a local transaction, or with a compensating action that
-revokes a token whose binding did not commit.
-
-The CAI accounts for retries separately from fan-out and keeps audit records of
-its issuance and limit enforcement. The IdP performs end-to-end audit
-correlation across a chain, while each RAS logs only its local subject.
-
-Consecutive continuations by the same actor do not increase actor-lineage
-depth. The fan-out, rate, and hop-count limits of {{lifecycle-limits}} bound
-this growth.
+Consecutive continuations by the same actor add hops without
+increasing actor-lineage depth ({{lifecycle-limits}}). Recovering an issued
+grant adds no hop and consumes no budget ({{idempotent-retry}}).
 
 Failure paths worth testing before deployment:
 
 * Concurrent redemption of one ID-JAG.
 * A crash between issuing an ID-JAG and recording its hop.
-* A policy change between two continuations.
+* A policy change between continuations.
 * A credential from the wrong tenant.
-* Local revocation after an assertion has been issued.
-
-An IdP can defer materializing chain state until the first continuation,
-provided the handle still resolves to the same root and chain
-authorization; deferral does not relax the replay rules of
-{{validation-replay}}. Whether the hop tree could be replaced by
-self-verifying handles is an open question ({{open-items}}), not a realization
-this document describes.
+* Local revocation after assertion issuance.
 
 ## Deployment Topologies {#deployment-topologies}
 
-The two topologies differ in which party performs the CAI role and how it
-obtains hop state:
+Both topologies use the same assertion and issuance checks. They differ in
+how the CAI obtains the handle and confirms the RAS's authorization. Both
+require the same number of exchanges. Co-location reduces configuration and
+trust relationships; a separate CAI also requires a carrier and access to
+acceptance evidence.
 
 | Topology | CAI role held by | Source | Fits when |
 |---|---|---|---|
 | Co-located | the accepting RAS | RAS state | one operator runs the domain |
 | Separate | a separate CAI the IdP trusts for the RAS | domain carrier | the RAS is shared infrastructure, the gateway is only a Resource Server, or keys and audit need isolation |
 
-In the baseline co-located deployment, the IdP configures the RAS's issuer
-trust ({{issuer-trust}}), including keys, tenant, and issuer pairings
-({{security-trust-model}}). The RAS advertises the continuation profile
-({{metadata-ras}}).
+In {{example-gateway}}, the RAS looks up its own binding. In {{example}},
+a Transaction Token carries the handle to a separate CAI, which checks
+acceptance and eligibility with the RAS ({{separate-cai}}).
 
-Both topologies produce the same Identity Continuation Assertion and apply the
-same CAI requirements. Either CAI can issue the assertion from its token
-endpoint ({{assertion-token-exchange}}): a co-located RAS takes the access
-token it issued as the `subject_token`, and a separate CAI takes the token
-that carries the handle. Both require the same number of exchanges.
-Co-location reduces configuration and trust relationships; a separate CAI
-also requires a carrier and access to acceptance evidence.
-
-Carrier selection is deployment-specific, subject to {{handle-propagation}}.
-The gateway example uses the RAS's access token ({{example-gateway}}). Common
-carriers include:
-
-* A Transaction Token {{I-D.ietf-oauth-transaction-tokens}} can carry the
-  handle as request context ({{handle-propagation}}).
-* A signed JWT access token {{RFC9068}} issued by the accepting RAS can carry
-  the handle as a claim. The claim records issuance-time state and therefore
-  cannot reflect a later revocation; the CAI's acceptance check
-  ({{assertion-preconditions}}) covers that.
-* For an opaque access token issued by the accepting RAS, its introspection
-  response {{RFC7662}} can carry the handle as a member, generated when
-  introspection occurs and present only when `active` is `true`.
+A signed JWT access token {{RFC9068}} can also carry the handle. It reflects
+state at issuance, so a CAI relying on that token alone can miss a later
+withdrawal ({{lifecycle-ending}}). For an opaque token, introspection
+{{RFC7662}} can supply the handle while the token is active. Token activity
+alone does not establish continuation eligibility.
 
 # Security Considerations {#security}
 
