@@ -221,11 +221,11 @@ AgentApp     IdP       GatewayRAS    ToolGateway         WikiRAS
    it creates ({{ras-processing}}). A RAS that does not implement this profile
    ignores the claim.
 3. AgentApp calls the gateway (ToolGateway) with the access token.
-4. **New:** the gateway exchanges that access token at its RAS's token endpoint
+4. New: the gateway exchanges that access token at its RAS's token endpoint
    for an Identity Continuation Assertion ({{assertion}}). The RAS resolves the
    token's hop binding and attests H0's activity, eligibility for continuation,
    and association with the gateway ({{assertion-issuance}}).
-5. **New:** the gateway presents the assertion to the IdP as the `subject_token`
+5. New: the gateway presents the assertion to the IdP as the `subject_token`
    of a continuation exchange, with its own credential and a DPoP proof
    ({{token-exchange}}). The IdP checks the wiki and the gateway against what
    it recorded in step 1 and current policy, resolves Alice's subject for the
