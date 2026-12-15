@@ -1026,7 +1026,8 @@ the following parameters occurs at most once, except for `resource`.
   of {{I-D.ietf-oauth-identity-assertion-authz-grant}}.
 
 `resource`:
-: OPTIONAL. A resource indicator as defined in {{RFC8707}}. The client
+: RECOMMENDED. A resource indicator as defined in {{RFC8707}} and Section
+  4.3 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}. The client
   may include this parameter more than once. The IdP treats the values
   as an order-independent set.
 
