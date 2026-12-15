@@ -1899,7 +1899,7 @@ signature-algorithm downgrade, and attacker-directed key selection.
 # Privacy Considerations {#privacy}
 
 A handle is visible to the ID-JAG client, accepting RAS, CAI, continuing
-workload, and IdP. Propagating it exposes it to carrier recipients, including
+client, and IdP. Propagating it exposes it to carrier recipients, including
 the audiences of an access token carrying it ({{handle-propagation}}).
 
 Each hop has a distinct opaque handle, so handles do not provide a common
