@@ -254,9 +254,17 @@ Table of Contents
 
 1.1.  Protocol Overview
 
-   AgentApp calls ToolGateway on Alice's behalf.  ToolGateway then calls
-   a wiki with a separate RAS.  GatewayRAS also acts as the CAI.  The
-   figure marks additions to the base profile as "new".
+   The following flow illustrates one continuation.  AgentApp calls a
+   tool gateway on Alice's behalf, and the gateway calls a wiki API for
+   her.  Appendix B.1 provides the corresponding requests, responses,
+   and tokens.
+
+   Alice authenticates at the IdP.  The gateway and wiki have separate
+   RASes.  The gateway is the continuing workload, and its RAS also
+   performs the CAI role (Section 8.1).
+
+   Steps are numbered as in the figure; "as in ID-JAG" marks what is
+   unchanged from the base profile, "new" what this profile adds.
 
 AgentApp     IdP       GatewayRAS    ToolGateway         WikiRAS
   |           |             |             |                 |
@@ -284,27 +292,41 @@ AgentApp     IdP       GatewayRAS    ToolGateway         WikiRAS
   |           |             |             | access token; base profile
   |           |             |             |<----------------|
 
-   *  *Steps 1-3.* The IdP records the root hop H0 and its chain
-      authorization (Section 5.1).  When AgentApp redeems the ID-JAG,
-      GatewayRAS binds H0 to the authorization behind the access token
-      (Section 5.2).
+   1.  As in ID-JAG, AgentApp exchanges Alice's ID Token at the IdP for
+       an ID-JAG for the gateway's RAS (GatewayRAS in the figure).  New:
+       the IdP records the root hop, H0, and its chain authorization,
+       and includes H0's handle in the ID-JAG's
+       identity_continuation_handle claim (Section 5.1, Section 4).
 
-   *  *Step 4.* GatewayRAS checks that ToolGateway operates the resource
-      named by the token and that the authorization remains active and
-      eligible for continuation.  It binds the assertion to
-      ToolGateway's own key (Section 5.4).
+   2.  As in ID-JAG, AgentApp presents the ID-JAG to the gateway's RAS
+       and receives an access token.  New: the RAS binds the handle to
+       the authorization it creates (Section 5.2).  A RAS that does not
+       implement this profile ignores the claim.
 
-   *  *Step 5.* ToolGateway authenticates to the IdP and proves
-      possession of that key.  The IdP authorizes wiki access, resolves
-      Alice's wiki subject, and issues an ID-JAG for H1, a child of H0
-      (Section 5.5.3).
+   3.  AgentApp calls the gateway (ToolGateway) with the access token.
 
-   *  *Step 6.* ToolGateway redeems the grant at WikiRAS.  A RAS that
-      implements this profile binds H1 as GatewayRAS bound H0, and the
-      chain can continue from it.  In this example WikiRAS implements
-      only the base profile, so it ignores H1 and the chain ends there.
+   4.  New: the gateway exchanges that access token at its RAS's token
+       endpoint for an Identity Continuation Assertion (Section 3).  The
+       RAS resolves the token's hop binding and attests H0's activity,
+       eligibility for continuation, and association with the gateway
+       (Section 5.4).
 
-   Appendix B.1 shows the requests, responses, and tokens.
+   5.  New: the gateway presents the assertion to the IdP as the
+       subject_token of a continuation exchange, with its own credential
+       and a DPoP proof (Section 5.5).  The IdP checks the wiki and the
+       gateway against what it recorded in step 1 and current policy,
+       resolves Alice's subject for the wiki, and issues an ID-JAG as
+       hop H1, a child of H0 (Section 5.5.3).
+
+   6.  As in ID-JAG, the gateway presents the ID-JAG to the wiki's RAS
+       (WikiRAS) and receives an access token.  New: if that RAS
+       implements this profile it binds H1 as in step 2 and the chain
+       can continue; otherwise it ignores the handle and the chain ends
+       there.
+
+   In step 4, the CAI attests acceptance and activity for the hop's RAS.
+   In step 5, the IdP uses that attestation to evaluate continuation and
+   resolve Alice's subject for the wiki.
 
 2.  Conventions and Definitions
 
@@ -1850,19 +1872,19 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
    This section is non-normative.
 
-   *Access-token reuse.* A workload can reuse a valid access token that
-   covers the requested access for the same target, user, tenant, actor,
-   key, and source hop.  Using a sibling's token would tie the call to
-   the wrong branch for lineage and revocation.
+   A workload can reuse a valid access token that covers the requested
+   access for the same target, user, tenant, actor, key, and source hop.
+   Using a sibling's token would tie the call to the wrong branch for
+   lineage and revocation.
 
    Reuse avoids three exchanges.  For a new token, the workload requests
    a fresh assertion from the CAI, exchanges it at the IdP, and redeems
    the ID-JAG at the target RAS.
 
-   *IdP state.* The IdP retains hop records for the chain's lifetime.
-   It can defer building the tree until the first continuation if the
-   handle still resolves to the same root and chain authorization.
-   Ancestry caches can speed up lineage and revocation checks.
+   The IdP retains hop records for the chain's lifetime.  It can defer
+   building the tree until the first continuation if the handle still
+   resolves to the same root and chain authorization.  Ancestry caches
+   can speed up lineage and revocation checks.
 
    Replay reservations follow Section 5.5.7 even if the IdP defers
    building the tree.  Optional recovery also requires the issued grant
@@ -1871,19 +1893,19 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    The IdP can derive handles with a keyed one-way function if the
    results remain unlinkable and meet the requirements in Section 4.
 
-   *RAS binding.* A local transaction can commit the handle binding and
-   access token together, or a compensating action can revoke a token
+   A RAS can use a local transaction to commit the handle binding and
+   the access token together, or a compensating action to revoke a token
    whose binding did not commit (Section 5.2).
 
-   *Audit.* The CAI can log issuance and limit enforcement, the IdP can
-   correlate events across the chain, and each RAS can log its local
+   For audit, the CAI can log issuance and limit enforcement, the IdP
+   can correlate events across the chain, and each RAS can log its local
    subject.
 
-   *Limits.* Consecutive continuations by the same actor add hops
-   without increasing actor-lineage depth (Section 6.3).  Recovering an
-   issued grant adds no hop and consumes no budget (Section 5.5.7.1).
+   Consecutive continuations by the same actor add hops without
+   increasing actor-lineage depth (Section 6.3).  Recovering an issued
+   grant adds no hop and consumes no budget (Section 5.5.7.1).
 
-   *Failure cases to test*
+   Failure paths worth testing before deployment:
 
    *  Concurrent redemption of one ID-JAG.
 
@@ -1944,7 +1966,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
 9.1.  Sender Constraint and Proof of Possession
 
-   Consider a call that starts with a sender-constrained ID-JAG at a
+   The following sequence starts with a sender-constrained ID-JAG at a
    continuation-aware RAS.  The key changes at the workload boundary.
 
    1.  The caller proves possession of the ID-JAG's key at the RAS.  The
@@ -2516,10 +2538,12 @@ A.5.  Authorization Boundary
 
 Appendix B.  Examples
 
-   Start with the gateway (Appendix B.1).  The SaaS chain (Appendix B.2)
-   adds a separate CAI and a second continuation.  The background agent
-   (Appendix B.3) runs after logout.  All three examples are non-
-   normative and illustrate deployment policy.
+   This non-normative appendix illustrates three deployments: a tool
+   gateway that selects its upstream at request time (Appendix B.1), a
+   SaaS chain across three domains with separate CAIs (Appendix B.2),
+   and an unattended background agent (Appendix B.3).  The gateway
+   example is the baseline.  Authorization outcomes illustrate
+   deployment policy rather than conformance requirements.
 
    *  "On the wire" crosses a trust boundary; "Intra-domain context"
       stays within a domain; "Server-side state" is not transmitted.
@@ -2801,18 +2825,18 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
    The IdP applies Section 5.5.3:
 
-   *  *Issuer trust.* The assertion is signed by GatewayRAS, the RAS
+   *  Issuer trust: the assertion is signed by GatewayRAS, the RAS
       recorded for H0's hop, which the issuer-trust rule accepts
       directly.  GatewayRAS is trusted for this tenant and paired with
       ToolGateway's actor identity authority.
 
-   *  *Chain state.* H0 belongs to an active chain.  GatewayRAS's
+   *  Chain state: H0 belongs to an active chain, and GatewayRAS's
       assertion attests that it accepted the grant.
 
-   *  *Actor and key.* act matches the authenticated client's canonical
-      identity, and the DPoP proof matches cnf.
+   *  Current actor and binding: act matches the authenticated client's
+      canonical identity, and the DPoP proof matches cnf.
 
-   *  *Authorization.* Chain authorization and current policy permit
+   *  Authorization: chain authorization and current policy permit
       wiki.read.  The root tools.invoke scope grants no independent wiki
       authority.
 
@@ -3201,17 +3225,17 @@ B.3.  Background Agent Example (Scheduled Continuation)
    survives logout.  The platform uses a separate CAI and Transaction
    Token carrier:
 
-   *  *Platform:* PlatformRAS binds H0 to task state.  Platform TTS and
-      Platform CAI issue credentials for briefing-agent.
+   *  Platform domain: PlatformRAS binds H0 to task state.  Platform TTS
+      and Platform CAI issue credentials for briefing-agent.
 
-   *  *Scheduler:* an internal platform component that holds only the
-      task identifier and triggers each run.
+   *  Scheduler: an internal platform component that holds only the task
+      identifier and triggers each run.
 
-   *  *Calendar:* CalendarRAS protects CalendarAPI and is terminal for
-      each run.
+   *  Calendar domain: CalendarRAS protects CalendarAPI and is terminal
+      for each run.
 
-   *  *Mail:* MailRAS protects MailAPI, a later target excluded by the
-      grant (Appendix B.3.4).
+   *  Mail domain: MailRAS protects MailAPI, a later target excluded by
+      the grant (Appendix B.3.4).
 
    BriefingAgent's canonical identity is (https://platform.example/,
    briefing-agent).
