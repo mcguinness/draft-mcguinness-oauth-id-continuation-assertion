@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-10-29T04:29:30.359551+00:00",
+  "timestamp": "2026-12-15T18:25:22.757010+00:00",
   "repo": "mcguinness/draft-mcguinness-oauth-id-continuation-assertion",
   "labels": [
     {
@@ -4157,15 +4157,15 @@
       "authorAssociation": "OWNER",
       "assignees": [],
       "labels": [],
-      "body": "The draft repeats protocol mechanics throughout its examples, implementation guidance, security discussion, and rationale. This edit reduces explanatory prose by **19.9%** while preserving normative requirements verbatim.\n\n- Shorten repeated narration around unchanged requests, tokens, state blocks, and diagrams.\n- Retain labeled validation checks in the baseline gateway example, separate provisioning actions, focused implementation paragraphs, and an explicit background-example role list.\n- Consolidate security explanations while retaining bearer-ingress risk, live-policy expansion, stale authentication context, minimized lineage, and CAI trust boundaries.\n- Keep the abstract and introduction, full core protocol text, registrations, open items, and document history unchanged. Preserve every heading, anchor, table, and fenced example.\n\n**Measurement:** 16,294 to 13,054 prose words, a reduction of 3,240. The measure includes normative prose and excludes front matter, headings, code/diagrams, tables, registrations, and document history. Total Markdown words fall from 19,578 to 16,338.\n\n**Validation:** HTML/text builds; whitespace and 80-column checks for changed prose; generated internal references resolve. Compared with main at `90f220c`, the entire core protocol section and every requirement-bearing paragraph remain verbatim, including conditions in lists governed by normative requirements. Normative keyword sequence, examples, tables, headings, and anchors are unchanged.\n",
+      "body": "The draft repeats protocol mechanics throughout its examples, implementation guidance, security discussion, and rationale. This edit reduces explanatory prose by **21.4%** while preserving normative requirements verbatim.\n\n- Shorten repeated narration around unchanged requests, tokens, state blocks, and diagrams.\n- Retain labeled validation checks in the baseline gateway example, separate provisioning actions, focused implementation paragraphs, and an explicit background-example role list.\n- Consolidate security explanations while retaining bearer-ingress risk, live-policy expansion, stale authentication context, minimized lineage, and CAI trust boundaries.\n- Keep the abstract, introductory text before the protocol overview, full core protocol text, registrations, open items, and document history unchanged. Preserve every heading, anchor, table, and fenced example.\n\n**Measurement:** 16,294 to 12,803 prose words, a reduction of 3,491. The measure includes normative prose and excludes front matter, headings, code/diagrams, tables, registrations, and document history. Total Markdown words fall from 19,578 to 16,087.\n\n**Validation:** HTML/text builds; whitespace and 80-column checks for changed prose; generated internal references resolve. Compared with main at `90f220c`, the entire core protocol section and every requirement-bearing paragraph remain verbatim, including conditions in lists governed by normative requirements. Normative keyword sequence, fenced examples, tables, headings, and anchors are unchanged.\n",
       "createdAt": "2026-09-09T06:42:53Z",
-      "updatedAt": "2026-09-09T20:07:58Z",
+      "updatedAt": "2026-12-15T18:08:38Z",
       "baseRepository": "mcguinness/draft-mcguinness-oauth-id-continuation-assertion",
       "baseRefName": "main",
       "baseRefOid": "90f220c7d45c5cc388ee45fa30c1191ac1aa0a0c",
       "headRepository": "mcguinness/draft-mcguinness-oauth-id-continuation-assertion",
       "headRefName": "trim-explanatory-prose",
-      "headRefOid": "6d8de9b080341b3acfc59f4892c8ab3b67db2648",
+      "headRefOid": "cef6c0d0db6612f797ed8af6f167e9986248e4c7",
       "closedAt": null,
       "mergedAt": null,
       "mergedBy": null,
