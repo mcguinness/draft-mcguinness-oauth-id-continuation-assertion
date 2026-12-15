@@ -828,12 +828,13 @@ The CAI MUST verify that the `subject_token` matches the declared
 `subject_token_type` and satisfies the applicable conditions below.
 
 Access token:
-: The token is unexpired and was issued by a RAS whose hops the CAI
-  attests. It is valid for a protected resource that the authenticated
-  client operates, as determined from the client's registration or
-  configuration. The client acts as a resource server exchanging a token
-  it received (Section 2.3 of {{RFC8693}}). A RAS acting as CAI resolves
-  its own token. {{separate-cai}} describes resolution by a separate CAI.
+: The token is unexpired and was issued by the accepting RAS, and the CAI
+  attests that RAS's hops. It is valid for a protected resource that the
+  authenticated client operates, as determined from the client's
+  registration or configuration. The client acts as a resource server
+  exchanging a token it received (Section 2.3 of {{RFC8693}}). A RAS
+  acting as CAI resolves its own token. {{separate-cai}} describes
+  resolution by a separate CAI.
 
 Transaction Token:
 : The token is valid for the CAI's trust domain under Section 12.2 of
