@@ -2447,6 +2447,12 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 &client_assertion=<tool-gateway JWT>
 ~~~
 
+The DPoP proof demonstrates possession of the `tool-gateway` key, which
+GatewayRAS places in the assertion's `cnf`. The access token is the
+caller's credential and the assertion is ToolGateway's. Had the access
+token been sender-constrained, GatewayRAS would not compare the token's
+`cnf` with this proof ({{security-pop}}).
+
 GatewayRAS validates the token and checks that ToolGateway operates the
 resource in `aud`. It confirms that H0's authorization remains active and
 eligible for continuation, then binds the assertion to ToolGateway's proven
