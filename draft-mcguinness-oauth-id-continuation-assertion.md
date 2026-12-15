@@ -3028,9 +3028,16 @@ Neither the Scheduler nor BriefingAgent supplies H0.
        |               |             |      no binding (terminal)
 ~~~
 
-Platform CAI checks the task authorization and issues a fresh assertion
-({{assertion-preconditions}}). BriefingAgent exchanges it at the IdP and
-redeems the resulting ID-JAG at CalendarRAS using the same DPoP key.
+BriefingAgent exchanges the Transaction Token at Platform CAI. Platform
+CAI applies {{assertion-preconditions}} to durable task state rather than
+to an incoming user request. It authenticates BriefingAgent and verifies
+its key, confirms that the Transaction Token was issued to BriefingAgent
+for `task-123`, and rechecks that H0's authorization remains active and
+eligible for continuation. It then issues a fresh assertion.
+BriefingAgent exchanges the assertion at the IdP and redeems the resulting
+ID-JAG at CalendarRAS using the same DPoP key. The assertion and onward
+ID-JAG use the formats shown in {{example-ica}} and {{example-chained}},
+with Platform CAI as the assertion issuer.
 
 Each run creates a child of H0. The IdP records both hops but includes
 BriefingAgent only once in `act` because it is both the root and current
