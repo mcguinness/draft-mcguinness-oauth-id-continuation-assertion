@@ -1714,14 +1714,24 @@ configuration at the IdP.
 
 This section is non-normative.
 
-A workload can reuse a valid access token that covers the requested access
-for the same target, user, tenant, actor, key, and source hop. Using a
-sibling's token would tie the call to the wrong branch for lineage and
-revocation.
+Continuation is per authorization context, not per call. A workload
+continues once to obtain an access token for a target, then reuses that
+token while it remains valid and covers the requested access for the same
+user, tenant, actor, key, and source hop. Using a sibling's token would tie
+the call to the wrong branch for lineage and revocation.
 
-Reuse avoids three exchanges. For a new token, the workload requests a
-fresh assertion from the CAI, exchanges it at the IdP, and redeems the
-ID-JAG at the target RAS.
+The first call to a target takes three exchanges: the workload requests
+an assertion from the CAI, exchanges it at the IdP, and redeems the ID-JAG
+at the target RAS. Later calls with the same valid token take none.
+
+Once the onward ID-JAG has expired, a replacement access token requires
+another continuation with a fresh assertion, unless the target RAS issued
+a refresh token ({{lifecycle}}). That continuation succeeds only if the
+CAI's preconditions and the IdP's validation still pass
+({{assertion-preconditions}}, {{validation}}).
+
+Every continuation depends on IdP availability ({{decision-rule}}). A
+separate CAI also needs access to the RAS's acceptance evidence.
 
 The IdP retains hop records for the chain's lifetime. It can
 defer building the tree until the first continuation if the handle still
