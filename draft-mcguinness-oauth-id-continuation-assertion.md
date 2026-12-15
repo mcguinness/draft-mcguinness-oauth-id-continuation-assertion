@@ -2243,9 +2243,10 @@ conformance requirements.
 
 ## Gateway Example (Co-located RAS and CAI) {#example-gateway}
 
-AgentApp calls ToolGateway for Alice. The gateway selects WikiAPI at request
-time without receiving Alice's identity assertion. GatewayRAS also acts as
-CAI and carries handles in access tokens.
+AgentApp calls ToolGateway for Alice and obtains access only to
+ToolGateway. The gateway selects WikiAPI at request time without receiving
+Alice's identity assertion. GatewayRAS also acts as CAI and carries
+handles in access tokens.
 
 All parties trust `https://idp.example/`, tenant `tenant-123`. The IdP maps
 Alice's pairwise subjects at GatewayRAS and WikiRAS.
@@ -2733,6 +2734,7 @@ ExpenseAPI requests a Transaction Token from Expense TTS. The TTS resolves
 AT1 at ExpenseRAS to obtain H0 and records the assignment to `expense-service`
 in authenticated routing state. The token's `req_wl` identifies the requester
 (`expense-api`). Only the routing state establishes who handles the request.
+ExpenseApp, ExpenseAPI, and ExpenseService do not supply H0.
 
 Intra-domain context (decoded Transaction Token):
 
@@ -2832,8 +2834,9 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 ~~~
 
 The IdP applies {{validation}}, including trust in Expense CAI for ExpenseRAS,
-the actor/key binding, and authorization for Travel. It relies on the
-assertion rather than contacting ExpenseRAS, resolves the Travel subject,
+the actor/key binding, and authorization for Travel. The assertion's
+issuer is Expense CAI, not ExpenseRAS. The IdP relies on the assertion
+rather than contacting ExpenseRAS, resolves the Travel subject,
 and creates H1 with ExpenseService atop ExpenseApp.
 
 On the wire (decoded ID-JAG):
@@ -3007,6 +3010,7 @@ The Scheduler sends an authenticated trigger. The identifier `task-123`
 only locates the task. BriefingAgent authenticates to the TTS and proves
 possession of its key. The TTS checks that the task is active and assigned
 to BriefingAgent, then reads H0 from task state ({{handle-propagation}}).
+Neither the Scheduler nor BriefingAgent supplies H0.
 
 ### Each Run: Continuing to CalendarRAS {#example-background-continue}
 
