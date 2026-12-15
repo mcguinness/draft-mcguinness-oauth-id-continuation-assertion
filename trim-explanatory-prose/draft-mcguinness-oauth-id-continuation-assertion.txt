@@ -284,7 +284,7 @@ AgentApp     IdP       GatewayRAS    ToolGateway         WikiRAS
   |           |             |             | access token; base profile
   |           |             |             |<----------------|
 
-   *  *Steps 1–3.* The IdP records the root hop H0 and its chain
+   *  *Steps 1-3.* The IdP records the root hop H0 and its chain
       authorization (Section 5.1).  When AgentApp redeems the ID-JAG,
       GatewayRAS binds H0 to the authorization behind the access token
       (Section 5.2).
@@ -299,9 +299,10 @@ AgentApp     IdP       GatewayRAS    ToolGateway         WikiRAS
       Alice's wiki subject, and issues an ID-JAG for H1, a child of H0
       (Section 5.5.3).
 
-   *  *Step 6.* ToolGateway redeems the grant at WikiRAS.  In this
-      example WikiRAS implements only the base profile, so it ignores H1
-      and the chain ends there.
+   *  *Step 6.* ToolGateway redeems the grant at WikiRAS.  A RAS that
+      implements this profile binds H1 as GatewayRAS bound H0, and the
+      chain can continue from it.  In this example WikiRAS implements
+      only the base profile, so it ignores H1 and the chain ends there.
 
    Appendix B.1 shows the requests, responses, and tokens.
 
@@ -1871,7 +1872,8 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    results remain unlinkable and meet the requirements in Section 4.
 
    *RAS binding.* A local transaction can commit the handle binding and
-   access token together (Section 5.2).
+   access token together, or a compensating action can revoke a token
+   whose binding did not commit (Section 5.2).
 
    *Audit.* The CAI can log issuance and limit enforcement, the IdP can
    correlate events across the chain, and each RAS can log its local
@@ -1897,7 +1899,9 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
    Both topologies use the same assertion and issuance checks.  They
    differ in how the CAI obtains the handle and confirms the RAS's
-   authorization.
+   authorization.  Both require the same number of exchanges.  Co-
+   location reduces configuration and trust relationships; a separate
+   CAI also requires a carrier and access to acceptance evidence.
 
      +============+=============+=========+==========================+
      | Topology   | CAI role    | Source  | Fits when                |
@@ -1930,8 +1934,13 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 9.  Security Considerations
 
    This profile assumes TLS, correct IdP subject mapping and
-   authorization, and the OAuth guidance of [RFC9700].  Section 10
-   covers correlation and disclosure.
+   authorization, and the OAuth guidance of [RFC9700].  The adversaries
+   considered are a party that captures an assertion or access token, a
+   compromised or misdirected workload, a party holding a handle and
+   nothing else, a rogue or over-scoped actor identity authority, a
+   compromised RAS or CAI, an actor that forges lineage, and an attacker
+   that substitutes token types, algorithms, or keys.  Section 10 covers
+   correlation and disclosure.
 
 9.1.  Sender Constraint and Proof of Possession
 
@@ -1988,6 +1997,10 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    derives the handle from active task state.  Accepting a handle from
    the scheduler would bypass that check (Section 5.3).
 
+   Because the CAI issues only for an actor it is authoritative to
+   associate with the accepted authorization (Section 5.4), a party that
+   merely holds a handle cannot bypass the RAS-acceptance path.
+
    Copying root authentication context unchanged prevents an actor from
    raising acr or amr to bypass a target's step-up requirements
    (Section 5.5.5).  A grant-anchored chain can outlive the user's
@@ -2008,7 +2021,10 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    accepting RAS and that the tenant permits the CAI and the actor's
    identity authority to work together (Section 7.3).  The IdP also
    authenticates the actor, verifies its key proof, and checks
-   authorization (Section 5.5.3).
+   authorization (Section 5.5.3).  Continuation requires all of these
+   checks, and no one of them suffices alone.  CAI attestation of the
+   hop and authentication of the actor are independent checks, and
+   neither substitutes for the other.
 
 9.5.  Topology and Trust
 
@@ -2016,6 +2032,11 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    establishes no trust in its keys or issuer pairings.  A separate CAI
    can isolate signing keys, but the IdP still receives only one
    attestation.
+
+   A workload that obtains the assertion by exchanging the access token
+   or Transaction Token it holds for the call (Section 5.4.1) presents
+   nothing it did not already hold; what it gains is the CAI's
+   attestation, gated by policy and the acceptance check.
 
    A compromised RAS can fabricate acceptance in either topology.  A
    compromised separate CAI can also attest a hop the RAS refused.
@@ -2047,11 +2068,14 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    recipients, including the audiences of an access token carrying it
    (Section 5.3).
 
-   Each hop has a distinct opaque handle.  Parties that see the same
+   Each hop has a distinct opaque handle, so handles do not provide a
+   common cross-RAS identifier for a user.  Parties that see the same
    handle can link their observations, and the IdP sees the whole chain.
    Even across different handles, similar timing and matching actors in
-   act can reveal a shared transaction.  Policy can limit how many prior
-   actors the target RAS sees (Section 5.5.5).
+   act can reveal a shared transaction.  The onward ID-JAG's act also
+   names the prior actors to the accepting RAS outright, with no
+   correlation needed; policy can limit how many prior actors that RAS
+   sees (Section 5.5.5).
 
 11.  IANA Considerations
 
@@ -2439,12 +2463,14 @@ A.2.  CAI Attestation and ID-JAG Redemption
 
    The assertion omits the user subject.  The IdP resolves it for the
    target and returns an ID-JAG so the target can use its existing
-   redemption interface.
+   redemption interface.  Target-side resolution of a reference would
+   require additional target processing; it and a direct recipient-bound
+   credential remain open alternatives (Appendix C).
 
    Asymmetric signing avoids sharing secrets between CAIs and IdPs.  A
-   single compact JWS format simplifies parsing (Section 3.1).  The
-   workload can read the assertion even though TLS protects it in
-   transit.
+   single compact JWS format simplifies parsing (Section 3.1).  TLS
+   protects transport; the profile does not conceal assertion contents
+   from the carrying workload.
 
 A.3.  Per-Hop Handles
 
@@ -2456,6 +2482,13 @@ A.3.  Per-Hop Handles
    (Section 10).
 
 A.4.  Actor Identity and Target Client Identity
+
+   In [RFC8693], act normally records a delegation relationship, the
+   party acting for the subject of the token that carries it.  In an
+   Identity Continuation Assertion it instead identifies the
+   authenticated actor associated with the accepted authorization
+   context, whose continuation request the IdP evaluates (Section 3.2,
+   Section 5.5.3); it asserts no downstream authority.
 
    A workload can have different client identifiers at different RASes.
    The canonical identity in act preserves its lineage across
@@ -2476,6 +2509,10 @@ A.5.  Authorization Boundary
    Deployment policy determines whether the work serves the user's or
    tenant's purpose.  This profile defines no purpose claim or agent
    authorization model.
+
+   Single-use limits each assertion to one issued grant.  The lifetime
+   bound limits how long the assertion can authorize a new continuation
+   (Section 5.5.7).
 
 Appendix B.  Examples
 
@@ -2535,7 +2572,12 @@ AgentApp        IdP       GatewayRAS/CAI     ToolGateway     WikiRAS/API
 
 B.1.1.  Provisioning
 
-   The deployment uses these registrations and trust settings:
+   The deployment uses the following registrations and trust settings.
+   Every item is an ordinary OAuth or ID-JAG registration except the
+   four the profile adds: the IdP's continuation policy, its trust in
+   GatewayRAS as an assertion issuer, its advertisement of
+   identity_continuation_supported, and GatewayRAS's advertisement of
+   the continuation profile.
 
    *IdP* (Section 5.5.2, Section 7.3, Section 5.1):
 
@@ -2759,8 +2801,10 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
    The IdP applies Section 5.5.3:
 
-   *  *Issuer trust.* The IdP trusts GatewayRAS to attest H0 for this
-      tenant and actor identity authority.
+   *  *Issuer trust.* The assertion is signed by GatewayRAS, the RAS
+      recorded for H0's hop, which the issuer-trust rule accepts
+      directly.  GatewayRAS is trusted for this tenant and paired with
+      ToolGateway's actor identity authority.
 
    *  *Chain state.* H0 belongs to an active chain.  GatewayRAS's
       assertion attests that it accepted the grant.
@@ -2828,16 +2872,18 @@ B.1.7.  What a Gateway Implements
 
    The gateway domain adds two capabilities:
 
-   *  GatewayRAS advertises continuation, binds and carries H0, and
-      issues assertions (Section 5.2, Section 5.4, Section 7.2).
+   *  GatewayRAS advertises continuation, binds H0 and records whether
+      the authorization is eligible for continuation, carries H0 in the
+      access token, and issues assertions (Section 5.2, Section 5.4,
+      Section 7.2).
 
    *  ToolGateway exchanges its incoming token for an assertion, then
-      exchanges that assertion at the IdP using its own identity and
-      key.
+      presents that assertion once (Section 5.5.7) at the IdP using its
+      own identity and key.
 
    Appendix B.1.1 supplies the registrations.  AgentApp and WikiRAS use
-   the base profile; Alice's identity assertion never reaches the
-   gateway.
+   the base profile.  AgentApp proves no key anywhere, and Alice's
+   identity assertion never reaches the gateway.
 
 B.2.  SaaS Chain Example (Separate CAI and Transaction Token Carrier)
 
