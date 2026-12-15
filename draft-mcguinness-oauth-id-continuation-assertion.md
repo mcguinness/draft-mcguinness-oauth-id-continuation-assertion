@@ -1022,7 +1022,8 @@ the following parameters occurs at most once, except for `resource`.
   `urn:ietf:params:oauth:token-type:identity-continuation`.
 
 `audience`:
-: REQUIRED. The issuer identifier of the target RAS.
+: REQUIRED. The identifier of the target RAS, as defined in Section 4.3
+  of {{I-D.ietf-oauth-identity-assertion-authz-grant}}.
 
 `resource`:
 : OPTIONAL. A resource indicator as defined in {{RFC8707}}. The client
