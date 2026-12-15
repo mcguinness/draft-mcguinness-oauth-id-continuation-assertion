@@ -2042,112 +2042,75 @@ This non-normative appendix records the principal design choices.
 
 ## IdP-Mediated Continuation {#decision-rule}
 
-This profile serves deployments where the target trusts a common IdP to
-resolve the user's subject identifier. Each continuation returns to that IdP
-for subject resolution and checks of current authorization and chain state
-({{validation}}). RAS-local withdrawal remains subject to the freshness of
-acceptance evidence ({{lifecycle-ending}}).
+Each continuation requires an available IdP to resolve the user's subject
+at the target and check current authorization and chain state ({{validation}}).
 
-Offline attenuation, in which a party narrows and forwards a credential without
-contacting the IdP, such as {{I-D.li-oauth-delegated-authorization}}, suits
-boundaries where existing subject and issuer trust remain usable and offline
-delegation is acceptable. A deployment can attenuate within a trust domain and
-continue across boundaries requiring IdP resolution. Crossing to a target that
-does not trust the common IdP requires a separate trust agreement and profile,
-such as {{I-D.fletcher-transaction-token-chaining-profile}}.
+Where the existing subject and issuer are accepted, a service can narrow
+and forward a credential without contacting the IdP. This is offline
+attenuation ({{I-D.li-oauth-delegated-authorization}}). A deployment can
+use it within a domain and return to the IdP when crossing domains.
+A target that does not trust the common IdP needs another trust agreement
+and profile, such as {{I-D.fletcher-transaction-token-chaining-profile}}.
 
 ## CAI Attestation and ID-JAG Redemption {#rationale-grant-type}
 
-An ID-JAG authorizes the client named in `client_id` to redeem the grant at
-the RAS named in `aud`. When sender-constrained, it also binds that use to
-the client's key. The RAS receives the grant as its audience; receipt does
-not authorize the RAS to present it as a different client or replace its key
-binding ({{I-D.ietf-oauth-identity-assertion-authz-grant}}).
+Neither incoming credential authorizes its recipient to act as a new client
+at the IdP.
 
-Similarly, a workload receives an access token as the protected resource. The
-token authorizes the incoming caller's access and, when sender-constrained, is
-bound to that caller's key. Validating the caller's proof does not give the
-workload possession of the key or establish a credential for the workload to
-present at the IdP ({{security-pop}}).
+* The ID-JAG names the RAS as its audience. Only the client named in
+  `client_id` can redeem it ({{I-D.ietf-oauth-identity-assertion-authz-grant}}).
+* The access token authorizes the caller to use the receiving workload.
+  Verifying the caller's proof gives the workload no control over the
+  caller's key ({{security-pop}}).
 
-The Identity Continuation Assertion makes this transition explicit. The CAI
-attests that the receiving workload is associated with an accepted, active
-authorization eligible for continuation, and issues an assertion addressed to
-the IdP and bound to that workload's key ({{assertion-preconditions}}). The
-IdP can then authenticate and authorize the continuing workload using its own
-identity and key ({{validation}}).
+The CAI links the workload to the active authorization the RAS established
+and binds the assertion to the workload's key ({{assertion-preconditions}}).
+Direct exchange of either incoming credential would need rules to establish
+both bindings ({{open-items}}).
 
-Direct exchange of either token under {{RFC8693}} would require additional rules
-establishing the receiving party's authority to continue and binding the
-exchange to its identity and key ({{open-items}}).
+The assertion omits the user subject. The IdP resolves it for the target
+and returns an ID-JAG so the target can use its existing redemption
+interface. Target-side resolution of a reference would require additional
+target processing; it and a direct recipient-bound credential remain open
+alternatives ({{open-items}}).
 
-Assertion issuance reuses the Token Exchange {{RFC8693}} request and response
-framework at the CAI's token endpoint ({{assertion-token-exchange}}).
-
-A Transaction Token {{I-D.ietf-oauth-transaction-tokens}} may carry the
-context from which the CAI issues its assertion; its validity alone is not
-RAS acceptance evidence ({{assertion-preconditions}}).
-
-The assertion carries no top-level user subject. The resulting ID-JAG
-carries the IdP-resolved subject and a fresh child handle, including for a
-terminal target. Issuing an onward ID-JAG preserves the target's grant
-redemption interface. Target-side resolution of a reference would require
-additional target processing; it and a direct recipient-bound credential
-remain open alternatives ({{open-items}}).
-
-Asymmetric signing avoids distributing signing secrets between CAIs and IdPs.
-One compact JWS representation reduces implementation choices ({{names}}).
-TLS protects transport; the profile does not conceal assertion contents from
-the carrying workload. Encryption and nested JWTs are outside this profile.
+Asymmetric signing avoids sharing secrets between CAIs and IdPs. A single
+compact JWS format simplifies parsing ({{names}}). TLS protects transport;
+the profile does not conceal assertion contents from the carrying workload.
 
 ## Per-Hop Handles {#rationale-handles}
 
-A handle identifies the hop being continued, so the IdP can derive the
-correct ancestry and apply revocation to the appropriate subtree. A
-chain-wide identifier alone would not distinguish sibling branches. The
-handle references IdP-held state without carrying user identity or the
-ancestry itself ({{chain-id}}, {{onward-id-jag}}); its visibility still has
-correlation implications ({{privacy}}).
-
-Keeping authorization and lifecycle state at the IdP supports current checks
-at each continuation. The cost is state retained for the chain's lifetime and
-IdP availability for each exchange. Stateless hop commitments remain an open
-question ({{open-items}}).
+Two children of the same hop share a chain but can be revoked separately.
+A distinct handle for each hop lets the IdP trace its ancestry and revoke
+one branch without affecting its siblings ({{chain-id}}, {{lifecycle-ending}}).
+The handle reveals neither the user nor the ancestry, though observers can
+still correlate its uses ({{privacy}}).
 
 ## Actor Identity and Target Client Identity {#rationale-client-id}
 
 In {{RFC8693}}, `act` normally records a delegation relationship, the party
 acting for the subject of the token that carries it. In an Identity
 Continuation Assertion it instead identifies the authenticated actor
-associated with the accepted authorization context, whose continuation request
-the IdP evaluates ({{assertion-claims}}, {{validation}}); it asserts no
-downstream authority.
+associated with the accepted authorization context, whose continuation
+request the IdP evaluates ({{assertion-claims}}, {{validation}}); it asserts
+no downstream authority.
 
-The current actor's canonical identity in `act` records who acted,
-independently of the credential used to authenticate it ({{client-identity}}).
-The onward ID-JAG's `client_id` identifies that actor's OAuth client at the
-target RAS. Keeping these identities distinct preserves lineage across
-target-specific client registrations while retaining ID-JAG redemption
-compatibility. The actor
-therefore needs a client identity resolvable at the target
-({{token-exchange}}).
+A workload can have different client identifiers at different RASes.
+The canonical identity in `act` preserves its lineage across registrations
+({{client-identity}}). The onward ID-JAG's `client_id` tells the target RAS
+which local client can redeem the grant ({{onward-id-jag}}).
 
-The `may_act` claim ({{RFC8693}}, Section 4.4) can inform actor authorization;
-it supplies neither RAS acceptance evidence nor target subject resolution.
+The `may_act` claim ({{RFC8693}}, Section 4.4) can inform actor authorization
+but supplies neither acceptance evidence nor target subject resolution.
 
 ## Authorization Boundary {#rationale-boundary}
 
-Each continuation is authorized under the recorded chain
-authorization and current policy ({{chain-authorization}}). RAS acceptance
-establishes the context from which the actor continues, and no more
-({{security-authorization}}): scopes at different audiences have independent
-semantics, so cross-target restrictions belong in the chain authorization and
-IdP policy rather than in a RAS's local scopes.
+RAS scopes have audience-specific semantics. Cross-target restrictions
+therefore belong in chain authorization and IdP policy
+({{chain-authorization}}, {{security-authorization}}).
 
-This profile carries identity and lineage and binds continuation to an
-accepted authorization. Whether a requested action serves the work the user
-or tenant authorized remains a deployment policy decision. The profile defines
-neither a purpose claim nor an agent authorization model.
+Deployment policy determines whether the work serves the user's or tenant's
+purpose. This profile defines no purpose claim or agent authorization model.
 
 Single-use limits each assertion to one issued grant. The lifetime bound
 limits how long the assertion can authorize a new continuation
