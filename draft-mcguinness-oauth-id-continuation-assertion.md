@@ -1797,7 +1797,8 @@ continuation-aware RAS. The key changes at the workload boundary.
    verifies the caller's DPoP proof on the API call ({{RFC9449}}).
 2. The workload authenticates to the CAI and proves possession of its own
    key. The CAI binds the assertion to that key without comparing it to the
-   caller's key ({{assertion-client-auth}}).
+   caller's key, because the access token is the caller's credential and
+   the assertion is the workload's ({{assertion-client-auth}}).
 3. The workload authenticates as the actor in `act` and proves possession
    of the `cnf` key at the IdP ({{validation}}). The IdP binds the onward
    ID-JAG to that key. A stolen assertion alone satisfies neither check.
