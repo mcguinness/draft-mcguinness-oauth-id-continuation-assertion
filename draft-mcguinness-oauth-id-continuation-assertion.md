@@ -1904,8 +1904,13 @@ actor ever participated"; the IdP's hop records are authoritative.
 
 ## Token, Type, and Algorithm Confusion {#security-alg}
 
-The well-formedness rule of {{validation}} prevents token-type substitution,
-signature-algorithm downgrade, and attacker-directed key selection.
+An attacker may present another JWT, such as an ID-JAG, as an assertion,
+downgrade the signature algorithm, or steer verification to a key it
+controls. The well-formedness rule of {{validation}} prevents each: the
+required `typ` value rejects other token types, the algorithm allowlist
+excludes `none` and symmetric algorithms, and the IdP takes keys only from
+the issuer's trusted configuration, never from a `jku`, `x5u`, or `jwk`
+header parameter.
 
 # Privacy Considerations {#privacy}
 
