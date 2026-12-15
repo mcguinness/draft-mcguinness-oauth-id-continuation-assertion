@@ -1390,7 +1390,9 @@ For other failures, the IdP MUST use the following error codes.
 
 `unauthorized_client`:
 : The chain authorization or current policy does not permit this actor
-  to continue from the hop. Other actors may still be authorized.
+  to continue from the hop. Other actors may still be authorized. If the
+  tenant has withdrawn the chain's permission to continue, the error is
+  `invalid_continuation` instead.
 
 `invalid_grant`:
 : The continuation would exceed a limit on actor-lineage depth, fan-out,
