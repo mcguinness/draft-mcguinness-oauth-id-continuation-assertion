@@ -850,7 +850,9 @@ For either token type, the CAI MUST authenticate the actor and establish
 all of the following before issuing the assertion.
 
 1. The CAI obtained the handle through an authenticated, confidential,
-   integrity-protected channel or equivalent authenticated state.
+   integrity-protected channel or equivalent authenticated state. When the
+   subject token carries the handle, its integrity protection and the
+   authenticated request satisfy this condition.
 
 2. The actor's DPoP proof establishes possession of the key in `cnf`.
 
