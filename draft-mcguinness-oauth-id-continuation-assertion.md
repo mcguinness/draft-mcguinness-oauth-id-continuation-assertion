@@ -1803,6 +1803,10 @@ continuation-aware RAS. The key changes at the workload boundary.
    of the `cnf` key at the IdP ({{validation}}). The IdP binds the onward
    ID-JAG to that key. A stolen assertion alone satisfies neither check.
 
+This sequence does not extend to a RAS that does not implement this
+profile, whose token binding is its own policy under the base profile
+({{onward-id-jag}}).
+
 For forwarded requests and scheduled tasks, the CAI checks that the
 authenticated workload received the context or was assigned the task
 ({{assertion-preconditions}}). The workload still proves its own key.
@@ -1815,9 +1819,14 @@ authorization and current policy permit, even beyond the root token's
 audience. Binding the incoming token to the caller's key prevents this use
 of a stolen token alone.
 
-An unexpired assertion might still be usable after the CAI would refuse
-to issue another. Single-use limits that exposure to one grant. Optional
-recovery returns the same grant ({{validation-replay}}).
+Replay of a captured assertion is confined to the IdP continuation
+exchange and requires authenticating as the actor and proving possession
+of its key. An unexpired assertion might still be usable after the CAI
+would refuse to issue another. Without single-use, an actor whose RAS
+authorization had lapsed could keep continuing from a consumed assertion
+until it expired, to any target the chain authorization and current policy
+permit. Single-use limits that exposure to one grant. Optional recovery
+returns the same grant ({{validation-replay}}).
 
 ## Authorization Enforcement {#security-authorization}
 
@@ -1849,8 +1858,9 @@ so targets relying on those claims should also check `auth_time`.
 
 ## Trust in Actor Identity Authorities {#security-actor-issuers}
 
-An identity authority trusted too broadly could impersonate an actor in
-another domain or tenant. The IdP determines which authority can name an
+A rogue identity authority, or one trusted too broadly, could name an
+actor in another domain or tenant, letting a workload authenticate to the
+IdP as that actor. The IdP determines which authority can name an
 actor from its client registrations or trusted credential issuer
 configuration ({{client-identity}}).
 
