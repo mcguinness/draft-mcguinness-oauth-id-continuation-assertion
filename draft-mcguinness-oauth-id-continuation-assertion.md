@@ -120,18 +120,27 @@ access token and presents the token to a resource server.
 The service processing the request may itself need to access another
 service on the user's behalf. The second service may be selected at
 request time, as at a Model Context Protocol (MCP) tool gateway. The
-workload processing the request may have neither the user's identity
-assertion nor a credential accepted by the second service. The user may
-no longer be present. When the services use pairwise subject identifiers,
-the workload may also lack the user's identifier at the second service.
+workload processing the request typically holds the access token it
+received, but the second service's RAS does not accept that token. The
+access token authorizes the caller to access the receiving service. It
+does not establish the receiving workload's authority to obtain access to
+another service on the user's behalf. The workload may not have the user's
+identity assertion, and the user may no longer be present. When the
+services use pairwise subject identifiers, the workload may also lack the
+user's identifier at the second service.
 
 This specification defines the Identity Continuation Assertion, a
-short-lived, sender-constrained JSON Web Token (JWT) {{RFC7519}}. A
-Continuation Assertion Issuer (CAI) binds the assertion to a key controlled
-by the workload. The IdP trusts the CAI to attest that the RAS accepted
-the earlier ID-JAG, that the resulting authorization remains active and
-eligible for continuation, and that the authenticated workload is associated
-with that authorization. The accepting RAS can also act as the CAI.
+short-lived, sender-constrained JSON Web Token (JWT) {{RFC7519}} that the
+workload obtains from a Continuation Assertion Issuer (CAI). The IdP
+trusts the CAI to attest the following ({{assertion-issuance}}):
+
+* The receiving service's RAS accepted the earlier ID-JAG and established
+  an authorization from it.
+* That authorization remains active and eligible for continuation.
+* The authenticated workload is associated with that authorization.
+
+The CAI binds the assertion to a key controlled by the workload. The
+accepting RAS can also act as the CAI.
 
 The workload acts as an OAuth client and presents the assertion to the IdP
 as the subject token of an OAuth 2.0 Token Exchange request {{RFC8693}}.
