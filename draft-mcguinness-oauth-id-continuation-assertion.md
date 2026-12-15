@@ -1518,9 +1518,10 @@ hop-count, or rate budget. Throttling repeated requests is a deployment choice.
 
 A presentation matching a RESERVED reservation, whose first presentation has
 not completed, MUST be rejected with `invalid_request`; the client can retry
-it once that first presentation completes ({{error-response}}). A reservation
-that does not reach ISSUED before `exp` plus the permitted clock skew becomes
-FAILED, which is final: a presentation matching a FAILED reservation MUST be
+it once that first presentation completes ({{client-recovery}}). A
+reservation that does not reach ISSUED before `exp` plus the permitted
+clock skew becomes FAILED, which is final: a presentation matching a FAILED
+reservation MUST be
 rejected with `invalid_request`, and the client obtains a fresh assertion.
 
 Application idempotency is outside the scope of this document.
