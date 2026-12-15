@@ -1124,7 +1124,9 @@ assertion bound to the new key.
 
 If the assertion's (`iss`, `jti`) pair is already reserved, the IdP
 applies {{validation-replay}}. An IdP that supports idempotent retry
-processes a matching ISSUED reservation as described in {{idempotent-retry}}.
+processes a matching ISSUED reservation as recovery ({{idempotent-retry}}).
+Recovery creates no new continuation and applies only the checks in that
+section.
 
 For a first presentation, the IdP MUST reject the request unless all of
 the following conditions are satisfied. {{error-response}} specifies
