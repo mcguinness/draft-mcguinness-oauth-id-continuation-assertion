@@ -1474,8 +1474,9 @@ For other failures, the IdP MUST use the following error codes.
   includes failures of assertion well-formedness or issuer trust, a
   mismatch between `act` and the authenticated client's canonical actor
   identity, including a client with no registration in the chain's
-  tenant, an unknown handle, an expired or not-yet-valid assertion, or an
-  assertion lifetime above the accepted maximum. This error also applies
+  tenant, an unknown handle, an expired or not-yet-valid assertion on a
+  first presentation, or an assertion lifetime above the accepted
+  maximum. This error also applies
   if the request includes `actor_token` or `actor_token_type`, or if the
   assertion is already reserved and the presentation does not qualify for
   recovery: the IdP offers no idempotent retry, the request does not
