@@ -1352,7 +1352,7 @@ The IdP constructs `act` as follows:
 The onward ID-JAG's `client_id` identifies the current actor's OAuth client
 at the target RAS and may differ from its client identifier at the IdP.
 If the IdP cannot resolve that target client identity, the request fails
-with `invalid_target` ({{error-response}}).
+with `access_denied` ({{error-response}}).
 
 The following example shows the decoded claims of the onward ID-JAG
 issued in response to the request in {{request}}. The outer `act` names
@@ -1448,9 +1448,18 @@ For other failures, the IdP MUST use the following error codes.
   hop count, or rate ({{lifecycle-limits}}).
 
 `invalid_target`:
+: The `audience` does not identify a RAS with which the IdP has a trust
+  relationship, a requested `resource` is not governed by that RAS, or the
+  chain authorization and current policy permit none of the requested
+  resources (Sections 4.3.3 and 4.3.4.3 of
+  {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
+
+`access_denied`:
 : The chain authorization or current policy does not permit the requested
-  `audience` or a requested `resource`, or the IdP cannot resolve the
-  user's subject identifier or the actor's client identifier at the target.
+  `audience` (Section 4.3.4.3 of
+  {{I-D.ietf-oauth-identity-assertion-authz-grant}}). This document also
+  uses this code if the IdP cannot resolve the user's subject identifier or
+  the actor's client identifier at the target.
 
 `invalid_scope`:
 : The chain authorization or current policy does not permit a requested
@@ -2633,7 +2642,7 @@ On the wire (decoded ID-JAG for WikiRAS):
 ~~~
 
 If the chain authorization excludes the target, the IdP returns
-`invalid_target` without ending the chain ({{example-dynamic}}).
+`access_denied` without ending the chain ({{example-dynamic}}).
 
 ### ToolGateway Redeems the ID-JAG at WikiRAS {#example-gateway-terminal}
 
@@ -3132,7 +3141,7 @@ Cache-Control: no-store
 Pragma: no-cache
 
 {
-  "error": "invalid_target"
+  "error": "access_denied"
 }
 ~~~
 
