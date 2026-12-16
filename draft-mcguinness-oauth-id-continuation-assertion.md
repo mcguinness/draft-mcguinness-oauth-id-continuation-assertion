@@ -246,10 +246,10 @@ the exchanges in this example.
 | `access_token` in response | Continuation assertion | ID-JAG |
 
 The `access_token` response parameter in each exchange carries the issued
-security token ({{RFC8693}}, Section 2.2.1). ToolGateway obtains the access
-token for the wiki API in step 6. {{example-gateway}} provides the messages
-and corresponding server state. {{implementation}} describes when the
-client can reuse the access token.
+security token (Section 2.2.1 of {{RFC8693}}). ToolGateway obtains the
+access token for the wiki API in step 6. {{example-gateway}} provides the
+messages and corresponding server state. {{implementation}} describes when
+the client can reuse the access token.
 
 ## Protocol Roles {#protocol-roles}
 
@@ -525,9 +525,9 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 ~~~
 
 Processing an `actor_token` on the root exchange is outside the scope of both
-this document and the base profile
-({{I-D.ietf-oauth-identity-assertion-authz-grant}}, Section 4.3.3), and the
-root actor is the authenticated client ({{root-actor}}).
+this document and the base profile (Section 4.3.3 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}}), and the root actor is
+the authenticated client ({{root-actor}}).
 
 ### Chain Establishment {#chain-establishment}
 
@@ -643,8 +643,8 @@ On accepting a continuation-capable ID-JAG, a continuation-aware RAS MUST:
    is eligible for continuation under the RAS's own policy; and
 3. when the ID-JAG carries `cnf`, as every onward ID-JAG does
    ({{onward-id-jag}}) and a root ID-JAG may, issue the access token bound to
-   the confirmed key with `token_type` `DPoP` ({{RFC9449}}, Section 5), never
-   as a bearer token.
+   the confirmed key with `token_type` `DPoP` (Section 5 of {{RFC9449}}),
+   never as a bearer token.
 
 How the RAS receives or determines the tenant is deployment-specific; this
 document defines no tenant claim.
@@ -811,12 +811,13 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
 ### Client Authentication {#assertion-client-auth}
 
-The client MUST authenticate to the CAI's token endpoint ({{RFC6749}}, Section
-2.3). The client MUST include in the request a DPoP proof {{RFC9449}} of the
-client's own key. The CAI MUST verify that proof and bind the assertion to the
-proven key in `cnf`. The CAI's verification is defense in depth: the actor
-proves possession of that key again to the IdP at the continuation exchange,
-which is the security boundary for continuation ({{client-identity}}).
+The client MUST authenticate to the CAI's token endpoint (Section 2.3 of
+{{RFC6749}}). The client MUST include in the request a DPoP proof
+{{RFC9449}} of the client's own key. The CAI MUST verify that proof and
+bind the assertion to the proven key in `cnf`. The CAI's verification is
+defense in depth: the actor proves possession of that key again to the IdP
+at the continuation exchange, which is the security boundary for
+continuation ({{client-identity}}).
 
 The CAI MUST issue only for an actor it is authoritative to associate with the
 RAS-accepted authorization, typically one in the RAS's trust domain; actor
@@ -895,8 +896,9 @@ propagated context expand the authority the IdP may issue ({{validation}}).
 
 ### Successful Response {#assertion-response}
 
-A successful response is a Token Exchange response ({{RFC8693}}, Section
-2.2.1) in which `access_token` carries the Identity Continuation Assertion,
+A successful response is a Token Exchange response (Section 2.2.1 of
+{{RFC8693}}) in which `access_token` carries the Identity Continuation
+Assertion,
 `issued_token_type` is
 `urn:ietf:params:oauth:token-type:identity-continuation`, `token_type` is
 `N_A` (not applicable), and `expires_in` reflects the assertion's lifetime.
@@ -978,10 +980,10 @@ uses introspection or validates a self-contained token.
 
 The handle alone does not convey the originating IdP, tenant, or eligibility
 for continuation. The introspection response's `active` member reports token
-activity, not continuation eligibility ({{RFC7662}}, Section 2.2). A separate
-CAI relying on introspection therefore obtains the eligibility and the
-originating IdP and tenant from deployment-defined evidence or configuration,
-as the requirement above already demands.
+activity, not continuation eligibility (Section 2.2 of {{RFC7662}}). A
+separate CAI relying on introspection therefore obtains the eligibility and
+the originating IdP and tenant from deployment-defined evidence or
+configuration, as the requirement above already demands.
 
 With a Transaction Token, the handle arrives through the carrier of
 {{handle-propagation}}. Validating that token alone does not establish RAS
@@ -1229,7 +1231,7 @@ The issued ID-JAG carries the `scope`, `resource`, and
 
 The response to a continuation exchange follows the base ID-JAG profile: the
 IdP returns the ID-JAG in `access_token`, with `token_type` `N_A` (not
-applicable; {{RFC8693}}, Section 2.2.1). The IdP MUST NOT include a
+applicable; Section 2.2.1 of {{RFC8693}}). The IdP MUST NOT include a
 `refresh_token`: a renewable credential would let the workload obtain further
 grants without fresh CAI attestation, or root a new chain through the
 refresh-token anchor, outside the hop's revocation dependencies.
@@ -1276,9 +1278,9 @@ target's native subject namespace differs.
 Because the onward ID-JAG carries `cnf`, the actor redeems it with the
 DPoP-bound JWT grant, `urn:ietf:params:oauth:grant-type:jwt-dpop`
 ({{I-D.parecki-oauth-jwt-dpop-grant}}), and a DPoP proof of the bound key, as
-the base profile specifies for a key-bound ID-JAG
-({{I-D.ietf-oauth-identity-assertion-authz-grant}}, Section 9.11.1.2.1). The
-target RAS needs no continuation support to redeem this grant. A RAS that
+the base profile specifies for a key-bound ID-JAG (Section 9.11.1.2.1 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}}). The target RAS needs
+no continuation support to redeem this grant. A RAS that
 does not implement this profile may issue a bearer access token under the
 base profile. A continuation-aware RAS follows the binding requirements of
 {{ras-processing}}, even if no further continuation occurs.
@@ -2212,8 +2214,9 @@ The canonical identity in `act` preserves its lineage across registrations
 ({{client-identity}}). The onward ID-JAG's `client_id` tells the target RAS
 which local client can redeem the grant ({{onward-id-jag}}).
 
-The `may_act` claim ({{RFC8693}}, Section 4.4) can inform actor authorization
-but supplies neither acceptance evidence nor target subject resolution.
+The `may_act` claim (Section 4.4 of {{RFC8693}}) can inform actor
+authorization but supplies neither acceptance evidence nor target subject
+resolution.
 
 ## Authorization Boundary {#rationale-boundary}
 
