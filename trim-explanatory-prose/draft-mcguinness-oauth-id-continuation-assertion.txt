@@ -5,8 +5,8 @@
 Web Authorization Protocol                                 K. McGuinness
 Internet-Draft                                               Independent
 Intended status: Standards Track                              A. Parecki
-Expires: 18 June 2027                                               Okta
-                                                        15 December 2026
+Expires: 19 June 2027                                               Okta
+                                                        16 December 2026
 
 
       Identity Continuation Assertion for OAuth 2.0 Token Exchange
@@ -65,7 +65,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 18 June 2027.
+   This Internet-Draft will expire on 19 June 2027.
 
 Copyright Notice
 
@@ -196,19 +196,29 @@ Table of Contents
    The service processing the request may itself need to access another
    service on the user's behalf.  The second service may be selected at
    request time, as at a Model Context Protocol (MCP) tool gateway.  The
-   workload processing the request may have neither the user's identity
-   assertion nor a credential accepted by the second service.  The user
-   may no longer be present.  When the services use pairwise subject
+   workload processing the request typically holds the access token it
+   received, but the second service's RAS does not accept that token.
+   The access token authorizes the caller to access the receiving
+   service.  It does not establish the receiving workload's authority to
+   obtain access to another service on the user's behalf.  The workload
+   may not have the user's identity assertion, and the user may no
+   longer be present.  When the services use pairwise subject
    identifiers, the workload may also lack the user's identifier at the
    second service.
 
    This specification defines the Identity Continuation Assertion, a
-   short-lived, sender-constrained JSON Web Token (JWT) [RFC7519].  A
-   Continuation Assertion Issuer (CAI) binds the assertion to a key
-   controlled by the workload.  The IdP trusts the CAI to attest that
-   the RAS accepted the earlier ID-JAG, that the resulting authorization
-   remains active and eligible for continuation, and that the
-   authenticated workload is associated with that authorization.  The
+   short-lived, sender-constrained JSON Web Token (JWT) [RFC7519] that
+   the workload obtains from a Continuation Assertion Issuer (CAI).  The
+   IdP trusts the CAI to attest the following (Section 4.2):
+
+   *  The receiving service's RAS accepted the earlier ID-JAG and
+      established an authorization from it.
+
+   *  That authorization remains active and eligible for continuation.
+
+   *  The authenticated workload is associated with that authorization.
+
+   The CAI binds the assertion to a key controlled by the workload.  The
    accepting RAS can also act as the CAI.
 
    The workload acts as an OAuth client and presents the assertion to
@@ -940,13 +950,13 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    The CAI MUST verify that the subject_token matches the declared
    subject_token_type and satisfies the applicable conditions below.
 
-   Access token:  The token is unexpired and was issued by a RAS whose
-      hops the CAI attests.  It is valid for a protected resource that
-      the authenticated client operates, as determined from the client's
-      registration or configuration.  The client acts as a resource
-      server exchanging a token it received (Section 2.3 of [RFC8693]).
-      A RAS acting as CAI resolves its own token.  Section 4.2.6
-      describes resolution by a separate CAI.
+   Access token:  The token is unexpired and was issued by the accepting
+      RAS, and the CAI attests that RAS's hops.  It is valid for a
+      protected resource that the authenticated client operates, as
+      determined from the client's registration or configuration.  The
+      client acts as a resource server exchanging a token it received
+      (Section 2.3 of [RFC8693]).  A RAS acting as CAI resolves its own
+      token.  Section 4.2.6 describes resolution by a separate CAI.
 
    Transaction Token:  The token is valid for the CAI's trust domain
       under Section 12.2 of [I-D.ietf-oauth-transaction-tokens].  It has
@@ -963,7 +973,9 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
    1.  The CAI obtained the handle through an authenticated,
        confidential, integrity-protected channel or equivalent
-       authenticated state.
+       authenticated state.  When the subject token carries the handle,
+       its integrity protection and the authenticated request satisfy
+       this condition.
 
    2.  The actor's DPoP proof establishes possession of the key in cnf.
 
@@ -1135,11 +1147,14 @@ Pragma: no-cache
    subject_token_type:  REQUIRED.  The value
       urn:ietf:params:oauth:token-type:identity-continuation.
 
-   audience:  REQUIRED.  The issuer identifier of the target RAS.
+   audience:  REQUIRED.  The identifier of the target RAS, as defined in
+      Section 4.3 of [I-D.ietf-oauth-identity-assertion-authz-grant].
 
-   resource:  OPTIONAL.  A resource indicator as defined in [RFC8707].
-      The client may include this parameter more than once.  The IdP
-      treats the values as an order-independent set.
+   resource:  RECOMMENDED.  A resource indicator as defined in [RFC8707]
+      and Section 4.3 of
+      [I-D.ietf-oauth-identity-assertion-authz-grant].  The client may
+      include this parameter more than once.  The IdP treats the values
+      as an order-independent set.
 
    scope:  OPTIONAL.  The requested scope of access, as defined in
       Section 3.3 of [RFC6749].
@@ -1234,8 +1249,9 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
    If the assertion's (iss, jti) pair is already reserved, the IdP
    applies Section 4.3.8.  An IdP that supports idempotent retry
-   processes a matching ISSUED reservation as described in
-   Section 4.3.8.1.
+   processes a matching ISSUED reservation as recovery
+   (Section 4.3.8.1).  Recovery creates no new continuation and applies
+   only the checks in that section.
 
    For a first presentation, the IdP MUST reject the request unless all
    of the following conditions are satisfied.  Section 4.3.6 specifies
@@ -1536,7 +1552,8 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
    unauthorized_client:  The chain authorization or current policy does
       not permit this actor to continue from the hop.  Other actors may
-      still be authorized.
+      still be authorized.  If the tenant has withdrawn the chain's
+      permission to continue, the error is invalid_continuation instead.
 
    invalid_grant:  The continuation would exceed a limit on actor-
       lineage depth, fan-out, hop count, or rate (Section 5.3).
@@ -1680,7 +1697,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    A presentation matching a RESERVED reservation, whose first
    presentation has not completed, MUST be rejected with
    invalid_request; the client can retry it once that first presentation
-   completes (Section 4.3.6).  A reservation that does not reach ISSUED
+   completes (Section 4.3.7).  A reservation that does not reach ISSUED
    before exp plus the permitted clock skew becomes FAILED, which is
    final: a presentation matching a FAILED reservation MUST be rejected
    with invalid_request, and the client obtains a fresh assertion.
@@ -1908,14 +1925,26 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
    This section is non-normative.
 
-   A workload can reuse a valid access token that covers the requested
-   access for the same target, user, tenant, actor, key, and source hop.
-   Using a sibling's token would tie the call to the wrong branch for
-   lineage and revocation.
+   Continuation is per authorization context, not per call.  A workload
+   continues once to obtain an access token for a target, then reuses
+   that token while it remains valid and covers the requested access for
+   the same user, tenant, actor, key, and source hop.  Using a sibling's
+   token would tie the call to the wrong branch for lineage and
+   revocation.
 
-   Reuse avoids three exchanges.  For a new token, the workload requests
-   a fresh assertion from the CAI, exchanges it at the IdP, and redeems
-   the ID-JAG at the target RAS.
+   The first call to a target takes three exchanges: the workload
+   requests an assertion from the CAI, exchanges it at the IdP, and
+   redeems the ID-JAG at the target RAS.  Later calls with the same
+   valid token take none.
+
+   Once the onward ID-JAG has expired, a replacement access token
+   requires another continuation with a fresh assertion, unless the
+   target RAS issued a refresh token (Section 5).  That continuation
+   succeeds only if the CAI's preconditions and the IdP's validation
+   still pass (Section 4.2.3, Section 4.3.3).
+
+   Every continuation depends on IdP availability (Appendix A.1).  A
+   separate CAI also needs access to the RAS's acceptance evidence.
 
    The IdP retains hop records for the chain's lifetime.  It can defer
    building the tree until the first continuation if the handle still
@@ -2012,12 +2041,18 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
    2.  The workload authenticates to the CAI and proves possession of
        its own key.  The CAI binds the assertion to that key without
-       comparing it to the caller's key (Section 4.2.2).
+       comparing it to the caller's key, because the access token is the
+       caller's credential and the assertion is the workload's
+       (Section 4.2.2).
 
    3.  The workload authenticates as the actor in act and proves
        possession of the cnf key at the IdP (Section 4.3.3).  The IdP
        binds the onward ID-JAG to that key.  A stolen assertion alone
        satisfies neither check.
+
+   This sequence does not extend to a RAS that does not implement this
+   profile, whose token binding is its own policy under the base profile
+   (Section 4.3.5).
 
    For forwarded requests and scheduled tasks, the CAI checks that the
    authenticated workload received the context or was assigned the task
@@ -2031,9 +2066,15 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    root token's audience.  Binding the incoming token to the caller's
    key prevents this use of a stolen token alone.
 
-   An unexpired assertion might still be usable after the CAI would
-   refuse to issue another.  Single-use limits that exposure to one
-   grant.  Optional recovery returns the same grant (Section 4.3.8).
+   Replay of a captured assertion is confined to the IdP continuation
+   exchange and requires authenticating as the actor and proving
+   possession of its key.  An unexpired assertion might still be usable
+   after the CAI would refuse to issue another.  Without single-use, an
+   actor whose RAS authorization had lapsed could keep continuing from a
+   consumed assertion until it expired, to any target the chain
+   authorization and current policy permit.  Single-use limits that
+   exposure to one grant.  Optional recovery returns the same grant
+   (Section 4.3.8).
 
 8.2.  Authorization Enforcement
 
@@ -2067,10 +2108,11 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
 8.3.  Trust in Actor Identity Authorities
 
-   An identity authority trusted too broadly could impersonate an actor
-   in another domain or tenant.  The IdP determines which authority can
-   name an actor from its client registrations or trusted credential
-   issuer configuration (Section 4.3.2).
+   A rogue identity authority, or one trusted too broadly, could name an
+   actor in another domain or tenant, letting a workload authenticate to
+   the IdP as that actor.  The IdP determines which authority can name
+   an actor from its client registrations or trusted credential issuer
+   configuration (Section 4.3.2).
 
 8.4.  Conjunctive Trust and Issuer Pairing
 
@@ -2115,14 +2157,18 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
 8.7.  Token, Type, and Algorithm Confusion
 
-   The well-formedness rule of Section 4.3.3 prevents token-type
-   substitution, signature-algorithm downgrade, and attacker-directed
-   key selection.
+   An attacker may present another JWT, such as an ID-JAG, as an
+   assertion, downgrade the signature algorithm, or steer verification
+   to a key it controls.  The well-formedness rule of Section 4.3.3
+   prevents each: the required typ value rejects other token types, the
+   algorithm allowlist excludes none and symmetric algorithms, and the
+   IdP takes keys only from the issuer's trusted configuration, never
+   from a jku, x5u, or jwk header parameter.
 
 9.  Privacy Considerations
 
    A handle is visible to the ID-JAG client, accepting RAS, CAI,
-   continuing workload, and IdP.  Propagating it exposes it to carrier
+   continuing client, and IdP.  Propagating it exposes it to carrier
    recipients, including the audiences of an access token carrying it
    (Section 4.1.7).
 
@@ -2596,9 +2642,10 @@ Appendix B.  Examples
 
 B.1.  Gateway Example (Co-located RAS and CAI)
 
-   AgentApp calls ToolGateway for Alice.  The gateway selects WikiAPI at
-   request time without receiving Alice's identity assertion.
-   GatewayRAS also acts as CAI and carries handles in access tokens.
+   AgentApp calls ToolGateway for Alice and obtains access only to
+   ToolGateway.  The gateway selects WikiAPI at request time without
+   receiving Alice's identity assertion.  GatewayRAS also acts as CAI
+   and carries handles in access tokens.
 
    All parties trust https://idp.example/, tenant tenant-123.  The IdP
    maps Alice's pairwise subjects at GatewayRAS and WikiRAS.
@@ -2801,6 +2848,12 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 &subject_token_type=urn:ietf:params:oauth:token-type:access_token
 &client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer
 &client_assertion=<tool-gateway JWT>
+
+   The DPoP proof demonstrates possession of the tool-gateway key, which
+   GatewayRAS places in the assertion's cnf.  The access token is the
+   caller's credential and the assertion is ToolGateway's.  Had the
+   access token been sender-constrained, GatewayRAS would not compare
+   the token's cnf with this proof (Section 8.1).
 
    GatewayRAS validates the token and checks that ToolGateway operates
    the resource in aud.  It confirms that H0's authorization remains
@@ -3071,7 +3124,8 @@ B.2.2.  ExpenseRAS Binds H0; Expense TTS Carries It
    resolves AT1 at ExpenseRAS to obtain H0 and records the assignment to
    expense-service in authenticated routing state.  The token's req_wl
    identifies the requester (expense-api).  Only the routing state
-   establishes who handles the request.
+   establishes who handles the request.  ExpenseApp, ExpenseAPI, and
+   ExpenseService do not supply H0.
 
    Intra-domain context (decoded Transaction Token):
 
@@ -3163,10 +3217,10 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 &client_assertion=<expense-service client assertion>
 
    The IdP applies Section 4.3.3, including trust in Expense CAI for
-   ExpenseRAS, the actor/key binding, and authorization for Travel.  It
-   relies on the assertion rather than contacting ExpenseRAS, resolves
-   the Travel subject, and creates H1 with ExpenseService atop
-   ExpenseApp.
+   ExpenseRAS, the actor/key binding, and authorization for Travel.  The
+   assertion's issuer is Expense CAI, not ExpenseRAS.  The IdP relies on
+   the assertion rather than contacting ExpenseRAS, resolves the Travel
+   subject, and creates H1 with ExpenseService atop ExpenseApp.
 
    On the wire (decoded ID-JAG):
 
@@ -3335,7 +3389,8 @@ B.3.2.  Each Run: Deriving H0 from Task State
    task-123 only locates the task.  BriefingAgent authenticates to the
    TTS and proves possession of its key.  The TTS checks that the task
    is active and assigned to BriefingAgent, then reads H0 from task
-   state (Section 4.1.7).
+   state (Section 4.1.7).  Neither the Scheduler nor BriefingAgent
+   supplies H0.
 
 B.3.3.  Each Run: Continuing to CalendarRAS
 
@@ -3351,9 +3406,17 @@ B.3.3.  Each Run: Continuing to CalendarRAS
           |<--------------------------------------------| access token
           |               |             |      no binding (terminal)
 
-   Platform CAI checks the task authorization and issues a fresh
-   assertion (Section 4.2.3).  BriefingAgent exchanges it at the IdP and
+   BriefingAgent exchanges the Transaction Token at Platform CAI.
+   Platform CAI applies Section 4.2.3 to durable task state rather than
+   to an incoming user request.  It authenticates BriefingAgent and
+   verifies its key, confirms that the Transaction Token was issued to
+   BriefingAgent for task-123, and rechecks that H0's authorization
+   remains active and eligible for continuation.  It then issues a fresh
+   assertion.  BriefingAgent exchanges the assertion at the IdP and
    redeems the resulting ID-JAG at CalendarRAS using the same DPoP key.
+   The assertion and onward ID-JAG use the formats shown in
+   Appendix B.2.3 and Appendix B.2.4, with Platform CAI as the assertion
+   issuer.
 
    Each run creates a child of H0.  The IdP records both hops but
    includes BriefingAgent only once in act because it is both the root
