@@ -1410,14 +1410,15 @@ the current actor, and the nested `act` names the root actor.
 
 On failure, the IdP returns an error response as specified in Section 5.2
 of {{RFC6749}} and Section 2.2.2 of {{RFC8693}}. If client authentication
-fails, the IdP MUST return `invalid_client`; otherwise, if more than one
-condition of {{validation}} fails on a first presentation, it MUST return
-the error for the first failing condition, taking each bullet as one
-condition in the order listed there. This order prevents disclosure of chain
-state before the IdP authenticates the actor and verifies proof of
-possession of the `cnf` key. The contents of an unverified assertion never
-determine the response. For recovery, the order is that of
-{{idempotent-retry}}.
+fails, the IdP MUST return `invalid_client`. Otherwise, on a first
+presentation, it MUST return `unauthorized_client` if the authenticated
+client is not permitted to use this grant type and, if the client is
+permitted, the error for the first condition of {{validation}} that fails,
+taking each bullet as one condition in the order listed there. This order
+prevents disclosure of chain state before the IdP authenticates the actor
+and verifies proof of possession of the `cnf` key. The contents of an
+unverified assertion never determine the response. For recovery, the order
+is that of {{idempotent-retry}}.
 
 On a first presentation or a matching ISSUED recovery, the IdP MUST
 return `invalid_continuation` ({{iana}}) if the first failing condition
@@ -1449,8 +1450,8 @@ For other failures, the IdP MUST use the following error codes.
 : The DPoP proof is missing or invalid.
 
 `unauthorized_client`:
-: The chain authorization or current policy does not permit this actor
-  to continue from the hop. Other actors may still be authorized.
+: The authenticated client is not permitted to use this grant type
+  (Section 5.2 of {{RFC6749}}).
 
 `invalid_grant`:
 : The continuation would exceed a limit on actor-lineage depth, fan-out,
@@ -1464,8 +1465,9 @@ For other failures, the IdP MUST use the following error codes.
   {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 
 `access_denied`:
-: The chain authorization or current policy does not permit the requested
-  `audience` (Section 4.3.4.3 of
+: The chain authorization or current policy does not permit this actor
+  to continue from the hop, though other actors may be permitted, or does
+  not permit the requested `audience` (Section 4.3.4.3 of
   {{I-D.ietf-oauth-identity-assertion-authz-grant}}). This document also
   uses this code if the IdP cannot resolve the user's subject identifier or
   the actor's client identifier at the target.
@@ -1588,8 +1590,9 @@ that grant unchanged. Otherwise, it MUST reject the request under
 
 Recovery applies no other validation or policy checks. Changes to actor or
 target authorization, including the client's enablement for the chain's
-tenant, or to issuer trust do not prevent recovery of an already-issued
-grant. The requester's canonical actor identity is still resolved within
+tenant and its permission to use this grant type, or to issuer trust do
+not prevent recovery of an already-issued grant. The requester's canonical
+actor identity is still resolved within
 the chain's tenant ({{client-identity}}). Recovery creates no hop and
 consumes no fan-out, hop-count, or rate budget. Throttling repeated
 requests is a deployment choice.
