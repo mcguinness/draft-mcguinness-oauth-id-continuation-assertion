@@ -1494,7 +1494,12 @@ permanently unusable. A client that exceeds a rate limit can retry after
 the policy-defined window. Other limit failures require a different
 request unless policy changes. For example, a continuation
 that exceeds the actor-lineage depth limit can fail while another that
-merges into an existing lineage entry succeeds from the same hop.
+merges into an existing lineage entry succeeds from the same hop. The
+`invalid_grant` code does not identify the limit, so a client that cannot
+tell which applied can retry with increasing delays and stop after a
+bounded number of attempts. A retry reuses the assertion only while it is
+unexpired; after that, the client obtains a fresh assertion, which the CAI
+issues only if its conditions still hold ({{assertion-preconditions}}).
 
 After a lost response, the client MAY retry the same assertion where the IdP
 offers idempotent retry ({{idempotent-retry}}), or obtain a fresh assertion.
