@@ -741,7 +741,10 @@ of logs, traces, and responses.
 The CAI issues the Identity Continuation Assertion that a workload presents to
 continue a chain across a boundary. The CAI MUST set the assertion's `aud` to
 the IdP recorded in the hop's RAS binding ({{ras-processing}}). The CAI
-MUST NOT accept an IdP audience supplied by the requester.
+MUST NOT accept an IdP audience supplied by the requester. The CAI
+MUST NOT issue a renewable credential, such as a refresh token, with an
+assertion: such a credential would let a client obtain further
+assertions without presenting a token or passing the acceptance check.
 
 The CAI attests three facts about its own domain:
 
@@ -932,9 +935,7 @@ identifier ({{metadata}}).
 The client SHOULD present the assertion only to an IdP it is configured to
 trust; this parameter identifies the destination but does not establish trust.
 
-The CAI MUST NOT include a `refresh_token` in the response, which would let a
-client obtain further assertions without presenting a token or passing the
-acceptance check.
+The response contains no `refresh_token` ({{assertion-issuance}}).
 
 ~~~
 HTTP/1.1 200 OK
