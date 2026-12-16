@@ -2236,6 +2236,18 @@ associated with the accepted authorization context, whose continuation
 request the IdP evaluates ({{assertion-claims}}, {{validation}}); it asserts
 no downstream authority.
 
+Section 9.10 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}
+distinguishes client authentication from actor identification. This
+profile treats the client that initiates the root exchange as the root
+actor ({{root-actor}}), because it initiates the chain on the user's
+behalf. The IdP derives the client's canonical actor identity from its
+registration of the client or its configuration of the client's
+credential issuer ({{client-identity}}).
+
+At each continuation, the IdP also verifies that the authenticated
+client's canonical actor identity matches the actor the CAI identified in
+the assertion's `act` claim ({{validation}}).
+
 A workload can have different client identifiers at different RASes.
 The canonical identity in `act` preserves its lineage across registrations
 ({{client-identity}}). The onward ID-JAG's `client_id` tells the target RAS
