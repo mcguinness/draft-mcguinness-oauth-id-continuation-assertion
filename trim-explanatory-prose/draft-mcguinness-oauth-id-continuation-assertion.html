@@ -1692,10 +1692,10 @@ the exchanges in this example.<a href="#section-1.1-4" class="pilcrow">¶</a></p
           </tbody>
         </table>
 <p id="section-1.1-6">The <code>access_token</code> response parameter in each exchange carries the issued
-security token (<span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>, Section 2.2.1). ToolGateway obtains the access
-token for the wiki API in step 6. <a href="#example-gateway" class="auto internal xref">Appendix B.1</a> provides the messages
-and corresponding server state. <a href="#implementation" class="auto internal xref">Section 7</a> describes when the
-client can reuse the access token.<a href="#section-1.1-6" class="pilcrow">¶</a></p>
+security token (Section 2.2.1 of <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>). ToolGateway obtains the
+access token for the wiki API in step 6. <a href="#example-gateway" class="auto internal xref">Appendix B.1</a> provides the
+messages and corresponding server state. <a href="#implementation" class="auto internal xref">Section 7</a> describes when
+the client can reuse the access token.<a href="#section-1.1-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="protocol-roles">
@@ -2085,9 +2085,9 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 </pre><a href="#section-4.1.1-2" class="pilcrow">¶</a>
 </div>
 <p id="section-4.1.1-3">Processing an <code>actor_token</code> on the root exchange is outside the scope of both
-this document and the base profile
-(<span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>, Section 4.3.3), and the
-root actor is the authenticated client (<a href="#root-actor" class="auto internal xref">Section 4.1.3</a>).<a href="#section-4.1.1-3" class="pilcrow">¶</a></p>
+this document and the base profile (Section 4.3.3 of
+<span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>), and the root actor is
+the authenticated client (<a href="#root-actor" class="auto internal xref">Section 4.1.3</a>).<a href="#section-4.1.1-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="chain-establishment">
@@ -2235,8 +2235,8 @@ is eligible for continuation under the RAS's own policy; and<a href="#section-4.
             <li id="section-4.1.6-3.3">
               <p id="section-4.1.6-3.3.1">when the ID-JAG carries <code>cnf</code>, as every onward ID-JAG does
 (<a href="#onward-id-jag" class="auto internal xref">Section 4.3.5</a>) and a root ID-JAG may, issue the access token bound to
-the confirmed key with <code>token_type</code> <code>DPoP</code> (<span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>, Section 5), never
-as a bearer token.<a href="#section-4.1.6-3.3.1" class="pilcrow">¶</a></p>
+the confirmed key with <code>token_type</code> <code>DPoP</code> (Section 5 of <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>),
+never as a bearer token.<a href="#section-4.1.6-3.3.1" class="pilcrow">¶</a></p>
 </li>
           </ol>
 <p id="section-4.1.6-4">How the RAS receives or determines the tenant is deployment-specific; this
@@ -2461,12 +2461,13 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
           <h4 id="name-client-authentication">
 <a href="#section-4.2.2" class="section-number selfRef">4.2.2. </a><a href="#name-client-authentication" class="section-name selfRef">Client Authentication</a>
           </h4>
-<p id="section-4.2.2-1">The client <span class="bcp14">MUST</span> authenticate to the CAI's token endpoint (<span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>, Section
-2.3). The client <span class="bcp14">MUST</span> include in the request a DPoP proof <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span> of the
-client's own key. The CAI <span class="bcp14">MUST</span> verify that proof and bind the assertion to the
-proven key in <code>cnf</code>. The CAI's verification is defense in depth: the actor
-proves possession of that key again to the IdP at the continuation exchange,
-which is the security boundary for continuation (<a href="#client-identity" class="auto internal xref">Section 4.3.2</a>).<a href="#section-4.2.2-1" class="pilcrow">¶</a></p>
+<p id="section-4.2.2-1">The client <span class="bcp14">MUST</span> authenticate to the CAI's token endpoint (Section 2.3 of
+<span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>). The client <span class="bcp14">MUST</span> include in the request a DPoP proof
+<span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span> of the client's own key. The CAI <span class="bcp14">MUST</span> verify that proof and
+bind the assertion to the proven key in <code>cnf</code>. The CAI's verification is
+defense in depth: the actor proves possession of that key again to the IdP
+at the continuation exchange, which is the security boundary for
+continuation (<a href="#client-identity" class="auto internal xref">Section 4.3.2</a>).<a href="#section-4.2.2-1" class="pilcrow">¶</a></p>
 <p id="section-4.2.2-2">The CAI <span class="bcp14">MUST</span> issue only for an actor it is authoritative to associate with the
 RAS-accepted authorization, typically one in the RAS's trust domain; actor
 authentication is deployment-specific.<a href="#section-4.2.2-2" class="pilcrow">¶</a></p>
@@ -2477,8 +2478,9 @@ authentication is deployment-specific.<a href="#section-4.2.2-2" class="pilcrow"
           <h4 id="name-request-validation">
 <a href="#section-4.2.3" class="section-number selfRef">4.2.3. </a><a href="#name-request-validation" class="section-name selfRef">Request Validation</a>
           </h4>
-<p id="section-4.2.3-1">The CAI <span class="bcp14">MUST</span> verify that the <code>subject_token</code> matches the declared
-<code>subject_token_type</code> and satisfies the applicable conditions below.<a href="#section-4.2.3-1" class="pilcrow">¶</a></p>
+<p id="section-4.2.3-1">The CAI <span class="bcp14">MUST</span> verify that the <code>subject_token</code> is one of the following
+types, matches the declared <code>subject_token_type</code>, and satisfies the
+conditions for its type.<a href="#section-4.2.3-1" class="pilcrow">¶</a></p>
 <span class="break"></span><dl class="dlParallel" id="section-4.2.3-2">
             <dt id="section-4.2.3-2.1">Access token:</dt>
             <dd style="margin-left: 1.5em" id="section-4.2.3-2.2">
@@ -2494,16 +2496,17 @@ resolution by a separate CAI.<a href="#section-4.2.3-2.2.1" class="pilcrow">¶</
 <dt id="section-4.2.3-2.3">Transaction Token:</dt>
             <dd style="margin-left: 1.5em" id="section-4.2.3-2.4">
               <p id="section-4.2.3-2.4.1">The token is valid for the CAI's trust domain under Section 12.2 of
-<span>[<a href="#I-D.ietf-oauth-transaction-tokens" class="cite xref">I-D.ietf-oauth-transaction-tokens</a>]</span>. It has the <code>typ</code> header and issuer
-specified there and carries the hop's handle as chain context
+<span>[<a href="#I-D.ietf-oauth-transaction-tokens" class="cite xref">I-D.ietf-oauth-transaction-tokens</a>]</span> and has the <code>typ</code> value specified
+in Section 9.1 of that specification. It was issued by the domain's
+Transaction Token Service and carries the hop's handle as chain context
 (<a href="#handle-propagation" class="auto internal xref">Section 4.1.7</a>, <a href="#separate-cai" class="auto internal xref">Section 4.2.6</a>).<a href="#section-4.2.3-2.4.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 </dl>
-<p id="section-4.2.3-3">The CAI rejects other token types, including ID-JAGs and Identity
-Continuation Assertions (<a href="#assertion-error-response" class="auto internal xref">Section 4.2.5</a>). The subject token
-identifies the RAS authorization context. The CAI does not copy its subject
-into the assertion.<a href="#section-4.2.3-3" class="pilcrow">¶</a></p>
+<p id="section-4.2.3-3">Other token types, including ID-JAGs and Identity Continuation
+Assertions, fail this check (<a href="#assertion-error-response" class="auto internal xref">Section 4.2.5</a>). The subject
+token identifies the RAS authorization context. The CAI does not copy its
+subject into the assertion.<a href="#section-4.2.3-3" class="pilcrow">¶</a></p>
 <p id="section-4.2.3-4">For either token type, the CAI <span class="bcp14">MUST</span> authenticate the actor and establish
 all of the following before issuing the assertion.<a href="#section-4.2.3-4" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="section-4.2.3-5">
@@ -2558,8 +2561,9 @@ propagated context expand the authority the IdP may issue (<a href="#validation"
           <h4 id="name-successful-response">
 <a href="#section-4.2.4" class="section-number selfRef">4.2.4. </a><a href="#name-successful-response" class="section-name selfRef">Successful Response</a>
           </h4>
-<p id="section-4.2.4-1">A successful response is a Token Exchange response (<span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>, Section
-2.2.1) in which <code>access_token</code> carries the Identity Continuation Assertion,
+<p id="section-4.2.4-1">A successful response is a Token Exchange response (Section 2.2.1 of
+<span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>) in which <code>access_token</code> carries the Identity Continuation
+Assertion,
 <code>issued_token_type</code> is
 <code>urn:ietf:params:oauth:token-type:identity-continuation</code>, <code>token_type</code> is
 <code>N_A</code> (not applicable), and <code>expires_in</code> reflects the assertion's lifetime.
@@ -2667,10 +2671,10 @@ domain (<a href="#deployment-topologies" class="auto internal xref">Section 7.1<
 uses introspection or validates a self-contained token.<a href="#section-4.2.6-3" class="pilcrow">¶</a></p>
 <p id="section-4.2.6-4">The handle alone does not convey the originating IdP, tenant, or eligibility
 for continuation. The introspection response's <code>active</code> member reports token
-activity, not continuation eligibility (<span>[<a href="#RFC7662" class="cite xref">RFC7662</a>]</span>, Section 2.2). A separate
-CAI relying on introspection therefore obtains the eligibility and the
-originating IdP and tenant from deployment-defined evidence or configuration,
-as the requirement above already demands.<a href="#section-4.2.6-4" class="pilcrow">¶</a></p>
+activity, not continuation eligibility (Section 2.2 of <span>[<a href="#RFC7662" class="cite xref">RFC7662</a>]</span>). A
+separate CAI relying on introspection therefore obtains the eligibility and
+the originating IdP and tenant from deployment-defined evidence or
+configuration, as the requirement above already demands.<a href="#section-4.2.6-4" class="pilcrow">¶</a></p>
 <p id="section-4.2.6-5">With a Transaction Token, the handle arrives through the carrier of
 <a href="#handle-propagation" class="auto internal xref">Section 4.1.7</a>. Validating that token alone does not establish RAS
 acceptance or eligibility for continuation.<a href="#section-4.2.6-5" class="pilcrow">¶</a></p>
@@ -3024,7 +3028,7 @@ and current policy.<a href="#section-4.3.3-3.7.2.4.1" class="pilcrow">¶</a></p>
           </h4>
 <p id="section-4.3.4-1">The response to a continuation exchange follows the base ID-JAG profile: the
 IdP returns the ID-JAG in <code>access_token</code>, with <code>token_type</code> <code>N_A</code> (not
-applicable; <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>, Section 2.2.1). The IdP <span class="bcp14">MUST NOT</span> include a
+applicable; Section 2.2.1 of <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>). The IdP <span class="bcp14">MUST NOT</span> include a
 <code>refresh_token</code>: a renewable credential would let the workload obtain further
 grants without fresh CAI attestation, or root a new chain through the
 refresh-token anchor, outside the hop's revocation dependencies.<a href="#section-4.3.4-1" class="pilcrow">¶</a></p>
@@ -3072,9 +3076,9 @@ target's native subject namespace differs.<a href="#section-4.3.5-1" class="pilc
 <p id="section-4.3.5-2">Because the onward ID-JAG carries <code>cnf</code>, the actor redeems it with the
 DPoP-bound JWT grant, <code>urn:ietf:params:oauth:grant-type:jwt-dpop</code>
 (<span>[<a href="#I-D.parecki-oauth-jwt-dpop-grant" class="cite xref">I-D.parecki-oauth-jwt-dpop-grant</a>]</span>), and a DPoP proof of the bound key, as
-the base profile specifies for a key-bound ID-JAG
-(<span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>, Section 9.8.1.2.1). The
-target RAS needs no continuation support to redeem this grant. A RAS that
+the base profile specifies for a key-bound ID-JAG (Section 9.11.1.2.1 of
+<span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>). The target RAS needs
+no continuation support to redeem this grant. A RAS that
 does not implement this profile may issue a bearer access token under the
 base profile. A continuation-aware RAS follows the binding requirements of
 <a href="#ras-processing" class="auto internal xref">Section 4.1.6</a>, even if no further continuation occurs.<a href="#section-4.3.5-2" class="pilcrow">¶</a></p>
@@ -3887,10 +3891,11 @@ keys, but the IdP still receives only one attestation.<a href="#section-8.5-1" c
 Transaction Token it holds for the call (<a href="#assertion-token-exchange" class="auto internal xref">Section 4.2.1</a>)
 presents nothing it did not already hold; what it gains is the CAI's
 attestation, gated by policy and the acceptance check.<a href="#section-8.5-2" class="pilcrow">¶</a></p>
-<p id="section-8.5-3">A compromised RAS can fabricate acceptance in either topology. A compromised
-separate CAI can also attest a hop the RAS refused. Chain authorization and
-current policy still bound the result. <a href="#lifecycle-ending" class="auto internal xref">Section 5.2</a> covers delays in
-observing RAS withdrawal.<a href="#section-8.5-3" class="pilcrow">¶</a></p>
+<p id="section-8.5-3">A compromised RAS can fabricate acceptance in either topology, since a
+separate CAI treats the RAS's acceptance state as authoritative. A
+compromised separate CAI can also attest a hop the RAS refused. Chain
+authorization and current policy still bound the result.
+<a href="#lifecycle-ending" class="auto internal xref">Section 5.2</a> covers delays in observing RAS withdrawal.<a href="#section-8.5-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="security-actor-chain">
@@ -4514,8 +4519,9 @@ no downstream authority.<a href="#appendix-A.4-1" class="pilcrow">¶</a></p>
 The canonical identity in <code>act</code> preserves its lineage across registrations
 (<a href="#client-identity" class="auto internal xref">Section 4.3.2</a>). The onward ID-JAG's <code>client_id</code> tells the target RAS
 which local client can redeem the grant (<a href="#onward-id-jag" class="auto internal xref">Section 4.3.5</a>).<a href="#appendix-A.4-2" class="pilcrow">¶</a></p>
-<p id="appendix-A.4-3">The <code>may_act</code> claim (<span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>, Section 4.4) can inform actor authorization
-but supplies neither acceptance evidence nor target subject resolution.<a href="#appendix-A.4-3" class="pilcrow">¶</a></p>
+<p id="appendix-A.4-3">The <code>may_act</code> claim (Section 4.4 of <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>) can inform actor
+authorization but supplies neither acceptance evidence nor target subject
+resolution.<a href="#appendix-A.4-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="rationale-boundary">

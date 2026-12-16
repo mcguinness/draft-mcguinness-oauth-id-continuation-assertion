@@ -343,7 +343,7 @@ AgentApp     IdP       GatewayRAS    ToolGateway         WikiRAS
                                   Table 1
 
    The access_token response parameter in each exchange carries the
-   issued security token ([RFC8693], Section 2.2.1).  ToolGateway
+   issued security token (Section 2.2.1 of [RFC8693]).  ToolGateway
    obtains the access token for the wiki API in step 6.  Appendix B.1
    provides the messages and corresponding server state.  Section 7
    describes when the client can reuse the access token.
@@ -616,9 +616,9 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 &client_assertion=<JWT>
 
    Processing an actor_token on the root exchange is outside the scope
-   of both this document and the base profile
-   ([I-D.ietf-oauth-identity-assertion-authz-grant], Section 4.3.3), and
-   the root actor is the authenticated client (Section 4.1.3).
+   of both this document and the base profile (Section 4.3.3 of
+   [I-D.ietf-oauth-identity-assertion-authz-grant]), and the root actor
+   is the authenticated client (Section 4.1.3).
 
 4.1.2.  Chain Establishment
 
@@ -750,8 +750,8 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
    3.  when the ID-JAG carries cnf, as every onward ID-JAG does
        (Section 4.3.5) and a root ID-JAG may, issue the access token
-       bound to the confirmed key with token_type DPoP ([RFC9449],
-       Section 5), never as a bearer token.
+       bound to the confirmed key with token_type DPoP (Section 5 of
+       [RFC9449]), never as a bearer token.
 
    How the RAS receives or determines the tenant is deployment-specific;
    this document defines no tenant claim.
@@ -933,8 +933,8 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
 4.2.2.  Client Authentication
 
-   The client MUST authenticate to the CAI's token endpoint ([RFC6749],
-   Section 2.3).  The client MUST include in the request a DPoP proof
+   The client MUST authenticate to the CAI's token endpoint (Section 2.3
+   of [RFC6749]).  The client MUST include in the request a DPoP proof
    [RFC9449] of the client's own key.  The CAI MUST verify that proof
    and bind the assertion to the proven key in cnf.  The CAI's
    verification is defense in depth: the actor proves possession of that
@@ -947,8 +947,9 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
 4.2.3.  Request Validation
 
-   The CAI MUST verify that the subject_token matches the declared
-   subject_token_type and satisfies the applicable conditions below.
+   The CAI MUST verify that the subject_token is one of the following
+   types, matches the declared subject_token_type, and satisfies the
+   conditions for its type.
 
    Access token:  The token is unexpired and was issued by the accepting
       RAS, and the CAI attests that RAS's hops.  It is valid for a
@@ -959,12 +960,13 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
       token.  Section 4.2.6 describes resolution by a separate CAI.
 
    Transaction Token:  The token is valid for the CAI's trust domain
-      under Section 12.2 of [I-D.ietf-oauth-transaction-tokens].  It has
-      the typ header and issuer specified there and carries the hop's
-      handle as chain context (Section 4.1.7, Section 4.2.6).
+      under Section 12.2 of [I-D.ietf-oauth-transaction-tokens] and has
+      the typ value specified in Section 9.1 of that specification.  It
+      was issued by the domain's Transaction Token Service and carries
+      the hop's handle as chain context (Section 4.1.7, Section 4.2.6).
 
-   The CAI rejects other token types, including ID-JAGs and Identity
-   Continuation Assertions (Section 4.2.5).  The subject token
+   Other token types, including ID-JAGs and Identity Continuation
+   Assertions, fail this check (Section 4.2.5).  The subject token
    identifies the RAS authorization context.  The CAI does not copy its
    subject into the assertion.
 
@@ -1016,14 +1018,14 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
 4.2.4.  Successful Response
 
-   A successful response is a Token Exchange response ([RFC8693],
-   Section 2.2.1) in which access_token carries the Identity
-   Continuation Assertion, issued_token_type is
-   urn:ietf:params:oauth:token-type:identity-continuation, token_type is
-   N_A (not applicable), and expires_in reflects the assertion's
-   lifetime.  The access_token member is the [RFC8693] response
-   container; the assertion is not an OAuth access token, which
-   token_type N_A signals.  This document adds one parameter:
+   A successful response is a Token Exchange response (Section 2.2.1 of
+   [RFC8693]) in which access_token carries the Identity Continuation
+   Assertion, issued_token_type is urn:ietf:params:oauth:token-
+   type:identity-continuation, token_type is N_A (not applicable), and
+   expires_in reflects the assertion's lifetime.  The access_token
+   member is the [RFC8693] response container; the assertion is not an
+   OAuth access token, which token_type N_A signals.  This document adds
+   one parameter:
 
    identity_continuation_authorization_server:  REQUIRED.  A JSON string
       containing the issuer identifier ([RFC8414]) of the authorization
@@ -1103,7 +1105,7 @@ Pragma: no-cache
    The handle alone does not convey the originating IdP, tenant, or
    eligibility for continuation.  The introspection response's active
    member reports token activity, not continuation eligibility
-   ([RFC7662], Section 2.2).  A separate CAI relying on introspection
+   (Section 2.2 of [RFC7662]).  A separate CAI relying on introspection
    therefore obtains the eligibility and the originating IdP and tenant
    from deployment-defined evidence or configuration, as the requirement
    above already demands.
@@ -1379,7 +1381,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
    The response to a continuation exchange follows the base ID-JAG
    profile: the IdP returns the ID-JAG in access_token, with token_type
-   N_A (not applicable; [RFC8693], Section 2.2.1).  The IdP MUST NOT
+   N_A (not applicable; Section 2.2.1 of [RFC8693]).  The IdP MUST NOT
    include a refresh_token: a renewable credential would let the
    workload obtain further grants without fresh CAI attestation, or root
    a new chain through the refresh-token anchor, outside the hop's
@@ -1426,12 +1428,13 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    DPoP-bound JWT grant, urn:ietf:params:oauth:grant-type:jwt-dpop
    ([I-D.parecki-oauth-jwt-dpop-grant]), and a DPoP proof of the bound
    key, as the base profile specifies for a key-bound ID-JAG
-   ([I-D.ietf-oauth-identity-assertion-authz-grant], Section 9.8.1.2.1).
-   The target RAS needs no continuation support to redeem this grant.  A
-   RAS that does not implement this profile may issue a bearer access
-   token under the base profile.  A continuation-aware RAS follows the
-   binding requirements of Section 4.1.6, even if no further
-   continuation occurs.
+   (Section 9.11.1.2.1 of
+   [I-D.ietf-oauth-identity-assertion-authz-grant]).  The target RAS
+   needs no continuation support to redeem this grant.  A RAS that does
+   not implement this profile may issue a bearer access token under the
+   base profile.  A continuation-aware RAS follows the binding
+   requirements of Section 4.1.6, even if no further continuation
+   occurs.
 
    Where the recorded root authentication context contains auth_time,
    acr, or amr, the IdP MUST include them in the onward ID-JAG
@@ -2138,7 +2141,8 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    nothing it did not already hold; what it gains is the CAI's
    attestation, gated by policy and the acceptance check.
 
-   A compromised RAS can fabricate acceptance in either topology.  A
+   A compromised RAS can fabricate acceptance in either topology, since
+   a separate CAI treats the RAS's acceptance state as authoritative.  A
    compromised separate CAI can also attest a hop the RAS refused.
    Chain authorization and current policy still bound the result.
    Section 5.2 covers delays in observing RAS withdrawal.
@@ -2600,7 +2604,7 @@ A.4.  Actor Identity and Target Client Identity
    the target RAS which local client can redeem the grant
    (Section 4.3.5).
 
-   The may_act claim ([RFC8693], Section 4.4) can inform actor
+   The may_act claim (Section 4.4 of [RFC8693]) can inform actor
    authorization but supplies neither acceptance evidence nor target
    subject resolution.
 
