@@ -363,9 +363,11 @@ Resource Authorization Server (RAS):
 
 Tenant:
 : The administrative boundary within which the chain and CAI trust are
-  configured; its determination is deployment-defined, derived from
-  authenticated material, never from requester-supplied input
-  ({{issuer-trust}}).
+  configured. An ID-JAG from a multi-tenant IdP names the tenant in its
+  `tenant` claim (Section 6.1 of
+  {{I-D.ietf-oauth-identity-assertion-authz-grant}}). The tenant is
+  determined from authenticated material, never from requester-supplied
+  input ({{issuer-trust}}).
 
 Trust domain:
 : An administrative and authentication boundary within which workloads can be
@@ -637,17 +639,18 @@ RAS accepts cannot become a continuation source.
 On accepting a continuation-capable ID-JAG, a continuation-aware RAS MUST:
 
 1. accept the ID-JAG per {{I-D.ietf-oauth-identity-assertion-authz-grant}};
-2. bind `identity_continuation_handle`, the ID-JAG's issuer, the tenant
-   where the deployment conveys one, and any confirmed key to the
-   authorization state it establishes, and record whether the authorization
-   is eligible for continuation under the RAS's own policy; and
+2. bind `identity_continuation_handle`, the ID-JAG's issuer, its `tenant`
+   claim if present, and any confirmed key to the authorization state it
+   establishes, and record whether the authorization is eligible for
+   continuation under the RAS's own policy; and
 3. when the ID-JAG carries `cnf`, as every onward ID-JAG does
    ({{onward-id-jag}}) and a root ID-JAG may, issue the access token bound to
    the confirmed key with `token_type` `DPoP` (Section 5 of {{RFC9449}}),
    never as a bearer token.
 
-How the RAS receives or determines the tenant is deployment-specific; this
-document defines no tenant claim.
+An ID-JAG from a multi-tenant IdP carries the `tenant` claim, which the RAS
+validates under the base profile (Sections 4.4.1 and 6.1 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 
 Under the base profile, the RAS validates the grant, authenticates the client,
 applies local authorization policy, and issues an access token. An ID-JAG
@@ -661,8 +664,8 @@ Three rules govern binding the handle:
 * The RAS MUST bind the handle and issue the access token as one outcome: no
   access token without its binding, and no binding without a token.
 * All successful redemptions of one continuation-capable ID-JAG, identified
-  by its validated issuer and handle and qualified by the tenant binding
-  where the RAS records one, MUST resolve to the same hop binding, so that no
+  by its validated issuer and handle and qualified by its `tenant` claim
+  if present, MUST resolve to the same hop binding, so that no
   redemption creates a distinct continuation source. A matching handle under
   another issuer is a different grant, not a retry.
 * The RAS exposes the binding, its record linking the handle to authorization
@@ -1299,6 +1302,12 @@ extends it: its `sub` is the IdP-issued subject identifier for the target
 audience, and `aud_sub` remains available under the base profile where the
 target's native subject namespace differs.
 
+A multi-tenant IdP MUST set the onward ID-JAG's `tenant` claim to the tenant
+recorded in the chain authorization ({{chain-authorization}}). The base
+profile takes the tenant from the subject token (Section 6.4 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}}), but this document
+defines no tenant claim in the assertion.
+
 Because the onward ID-JAG carries `cnf`, the actor redeems it with the
 DPoP-bound JWT grant, `urn:ietf:params:oauth:grant-type:jwt-dpop`
 ({{I-D.parecki-oauth-jwt-dpop-grant}}), and a DPoP proof of the bound key, as
@@ -1348,6 +1357,7 @@ the current actor, and the nested `act` names the root actor.
   "iss": "https://idp.example/",
   "aud": "https://ras.travel.example/",
   "sub": "travel-pairwise-subject",
+  "tenant": "tenant-123",
 
   "client_id": "expense-service",
   "resource": "https://api.travel.example/",
@@ -2393,6 +2403,7 @@ On the wire (decoded ID-JAG for GatewayRAS):
   "iss": "https://idp.example/",
   "aud": "https://ras.gateway.example/",
   "sub": "gateway-pairwise-subject",
+  "tenant": "tenant-123",
 
   "client_id": "agent-app",
   "resource": "https://gateway.example/",
@@ -2580,6 +2591,7 @@ On the wire (decoded ID-JAG for WikiRAS):
   "iss": "https://idp.example/",
   "aud": "https://ras.wiki.example/",
   "sub": "wiki-pairwise-subject",
+  "tenant": "tenant-123",
 
   "client_id": "tool-gateway",
   "resource": "https://api.wiki.example/",
@@ -2740,6 +2752,7 @@ On the wire (decoded ID-JAG with root H0):
   "iss": "https://idp.example/",
   "aud": "https://ras.expenses.example/",
   "sub": "expense-pairwise-subject",
+  "tenant": "tenant-123",
 
   "client_id": "expense-app",
   "resource": "https://api.expenses.example/",
@@ -2897,6 +2910,7 @@ On the wire (decoded ID-JAG):
   "iss": "https://idp.example/",
   "aud": "https://ras.travel.example/",
   "sub": "travel-pairwise-subject",
+  "tenant": "tenant-123",
 
   "client_id": "expense-service",
   "resource": "https://api.travel.example/",
