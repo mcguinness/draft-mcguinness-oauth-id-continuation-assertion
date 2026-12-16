@@ -1646,7 +1646,8 @@ For recovery, the IdP MUST verify, in this order:
 If these checks succeed, the IdP MUST return that grant unchanged.
 Otherwise, it MUST reject the request under
 {{error-response}}. The IdP never extends or reissues the grant; after its
-`exp`, the client obtains a fresh assertion.
+`exp`, the client obtains a fresh assertion. If a recovered response
+includes `expires_in`, it gives the grant's remaining lifetime.
 
 Recovery applies no other validation or policy checks. Changes to actor or
 target authorization, including the client's enablement for the chain's
