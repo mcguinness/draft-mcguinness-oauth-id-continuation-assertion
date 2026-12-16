@@ -1628,16 +1628,18 @@ be advertised or documented.
 For recovery, the IdP MUST verify, in this order:
 
 * the requester's client authentication;
+* that the reservation is ISSUED, the retry window has not ended, and the
+  issued grant is unexpired;
 * the request parameters (the request-parameter rule of {{validation}});
-* the request fingerprint;
 * the requester's canonical actor identity;
+* the request fingerprint, which covers that identity;
 * the DPoP proof of the `cnf` key; and
 * that the presented hop and every ancestor remain unrevoked and the chain
   has not ended, including through anchor expiry or withdrawal of the chain's
   permission to continue ({{lifecycle-ending}}).
 
-If these checks succeed and the issued grant is unexpired, the IdP MUST return
-that grant unchanged. Otherwise, it MUST reject the request under
+If these checks succeed, the IdP MUST return that grant unchanged.
+Otherwise, it MUST reject the request under
 {{error-response}}. The IdP never extends or reissues the grant; after its
 `exp`, the client obtains a fresh assertion.
 
