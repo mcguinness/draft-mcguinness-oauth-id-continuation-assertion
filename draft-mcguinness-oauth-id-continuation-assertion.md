@@ -1306,7 +1306,10 @@ Section 4.3.4 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}
 requires, the response includes the granted `scope` if it differs from
 the requested scope, including a policy default applied to an omitted
 `scope`, and the granted `authorization_details` if the IdP modified,
-filtered, or omitted requested authorization details.
+filtered, or omitted requested authorization details. If the request
+carries `authorization_details` and the IdP grants no authorization
+detail, the response includes `authorization_details` with the value
+`[]`, a rule of this document; the issued ID-JAG can omit the claim.
 
 ~~~
 HTTP/1.1 200 OK
