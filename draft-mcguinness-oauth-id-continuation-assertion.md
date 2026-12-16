@@ -1275,7 +1275,7 @@ Because the onward ID-JAG carries `cnf`, the actor redeems it with the
 DPoP-bound JWT grant, `urn:ietf:params:oauth:grant-type:jwt-dpop`
 ({{I-D.parecki-oauth-jwt-dpop-grant}}), and a DPoP proof of the bound key, as
 the base profile specifies for a key-bound ID-JAG
-({{I-D.ietf-oauth-identity-assertion-authz-grant}}, Section 9.8.1.2.1). The
+({{I-D.ietf-oauth-identity-assertion-authz-grant}}, Section 9.11.1.2.1). The
 target RAS needs no continuation support to redeem this grant. A RAS that
 does not implement this profile may issue a bearer access token under the
 base profile. A continuation-aware RAS follows the binding requirements of
