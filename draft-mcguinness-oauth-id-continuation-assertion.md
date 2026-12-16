@@ -730,7 +730,8 @@ The source of the authorization context depends on the type of call:
 The CAI checks acceptance freshness for every carrier
 ({{assertion-preconditions}}).
 
-A Resource Server has no obligations under this document. A carrier SHOULD NOT
+A Resource Server that does not participate in continuation need not
+recognize or process the continuation handle. A carrier SHOULD NOT
 expose the handle to a party with no role in continuation. Deployments keep
 this non-secret but security-sensitive correlation state ({{chain-id}}) out
 of logs, traces, and responses.
