@@ -411,7 +411,7 @@ claim set:
   },
 
   "cnf": {
-    "jkt": "base64url-current-actor-key-thumbprint"
+    "jkt": "base64url-expense-service-key-thumbprint"
   },
 
   "iat": 1710000020,
@@ -1354,7 +1354,7 @@ the current actor, and the nested `act` names the root actor.
   },
 
   "cnf": {
-    "jkt": "base64url-current-actor-key-thumbprint"
+    "jkt": "base64url-expense-service-key-thumbprint"
   },
 
   "iat": 1710000025,
@@ -2868,11 +2868,11 @@ On the wire (decoded ID-JAG):
   "resource": "https://api.travel.example/",
   "scope": "trips.read",
 
+  "identity_continuation_handle": "Uc9fB3mHs5LdK7gEnX2wRj",
+
   "auth_time": 1710000000,
   "acr": "urn:example:loa:2",
   "amr": ["pwd", "mfa"],
-
-  "identity_continuation_handle": "Uc9fB3mHs5LdK7gEnX2wRj",
 
   "act": {
     "iss": "https://expenses.example/",
