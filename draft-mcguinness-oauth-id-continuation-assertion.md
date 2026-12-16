@@ -873,9 +873,9 @@ the assertion.
    credential, whether it is the subject token or the carrier that
    conveyed it ({{decision-rule}}).
 
-4. The handle is bound to the authorization context presented in the
-   access token or carrier. The actor is a party to which that context
-   was issued or forwarded ({{handle-propagation}}, {{hop-activation}}).
+4. The handle is bound to the RAS authorization context for the request.
+   The actor received that context or was designated to perform the task
+   it authorizes ({{handle-propagation}}, {{hop-activation}}).
    The actor can select among intact contexts but cannot substitute a
    handle within one. The CAI verifies the handle against that context.
    The handle alone conveys no authority ({{chain-id}}).
