@@ -764,7 +764,12 @@ can use a single request format to obtain assertions.
 
 The client obtains the token endpoint from the RAS metadata
 ({{metadata-ras}}) or, for a separate CAI, from local configuration.
-Other methods of issuance are deployment-specific ({{handle-propagation}}).
+Other methods of issuance are deployment-specific. Such a method replaces
+the request parameters, subject token types, response format, and error
+codes of {{assertion-issuance}}. Every other requirement there still
+applies, including actor authentication, proof of possession of the key
+placed in `cnf`, the conditions of {{assertion-preconditions}}, and the
+prohibition on issuing a renewable credential.
 
 The current actor, acting as an OAuth client, sends an HTTP POST request
 to the CAI's token endpoint as specified in Section 2.1 of {{RFC8693}}.
@@ -812,10 +817,11 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
 ### Client Authentication {#assertion-client-auth}
 
-The client MUST authenticate to the CAI's token endpoint (Section 2.3 of
-{{RFC6749}}). The client MUST include in the request a DPoP proof
-{{RFC9449}} of the client's own key. The CAI MUST verify that proof and
-bind the assertion to the proven key in `cnf`. The CAI's verification is
+The client MUST authenticate to the CAI, at its token endpoint for Token
+Exchange (Section 2.3 of {{RFC6749}}). The client MUST prove possession
+of its own key, with a DPoP proof {{RFC9449}} for Token Exchange. The CAI
+MUST verify that proof and bind the assertion to the proven key in `cnf`.
+The CAI's verification is
 defense in depth: the actor proves possession of that key again to the IdP
 at the continuation exchange, which is the security boundary for
 continuation ({{client-identity}}).
@@ -851,15 +857,16 @@ Assertions, fail this check ({{assertion-error-response}}). The subject
 token identifies the RAS authorization context. The CAI does not copy its
 subject into the assertion.
 
-For either token type, the CAI MUST authenticate the actor and establish
-all of the following before issuing the assertion.
+For either token type, and for any other method of issuance, the CAI MUST
+authenticate the actor and establish all of the following before issuing
+the assertion.
 
 1. The CAI obtained the handle through an authenticated, confidential,
    integrity-protected channel or equivalent authenticated state. When the
    subject token carries the handle, its integrity protection and the
    authenticated request satisfy this condition.
 
-2. The actor's DPoP proof establishes possession of the key in `cnf`.
+2. The actor has proved possession of the key in `cnf`.
 
 3. The `act` claim identifies the authenticated actor. If the actor
    received an attenuated credential, the CAI has validated that
