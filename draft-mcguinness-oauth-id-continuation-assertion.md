@@ -1026,7 +1026,10 @@ A continuation exchange is an OAuth 2.0 Token Exchange request {{RFC8693}}
 whose `subject_token` is an Identity Continuation Assertion. It uses the same
 Token Exchange framework as the root exchange ({{root-establishment}}),
 substituting the assertion for the root credential and adding the actor
-authentication and DPoP proof described below.
+authentication and DPoP proof described below. Because a CAI issues the
+assertion, the base profile's check that the IdP issued the subject token
+(Section 4.3.3 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}) does
+not apply; the IdP validates the assertion under this section instead.
 
 Before a chain can continue to a target, the current actor needs a client
 registration or resolvable client identity at that target's RAS
