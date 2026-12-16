@@ -502,7 +502,7 @@ AgentApp     IdP       GatewayRAS    ToolGateway         WikiRAS
      },
 
      "cnf": {
-       "jkt": "base64url-current-actor-key-thumbprint"
+       "jkt": "base64url-expense-service-key-thumbprint"
      },
 
      "iat": 1710000020,
@@ -854,8 +854,9 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    The CAI checks acceptance freshness for every carrier
    (Section 4.2.3).
 
-   A Resource Server has no obligations under this document.  A carrier
-   SHOULD NOT expose the handle to a party with no role in continuation.
+   A Resource Server that does not participate in continuation need not
+   recognize or process the continuation handle.  A carrier SHOULD NOT
+   expose the handle to a party with no role in continuation.
    Deployments keep this non-secret but security-sensitive correlation
    state (Section 4.1.5) out of logs, traces, and responses.
 
@@ -865,7 +866,10 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    presents to continue a chain across a boundary.  The CAI MUST set the
    assertion's aud to the IdP recorded in the hop's RAS binding
    (Section 4.1.6).  The CAI MUST NOT accept an IdP audience supplied by
-   the requester.
+   the requester.  The CAI MUST NOT issue a renewable credential, such
+   as a refresh token, with an assertion: such a credential would let a
+   client obtain further assertions without presenting a token or
+   passing the acceptance check.
 
    The CAI attests three facts about its own domain:
 
@@ -890,7 +894,12 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
    The client obtains the token endpoint from the RAS metadata
    (Section 6.2) or, for a separate CAI, from local configuration.
-   Other methods of issuance are deployment-specific (Section 4.1.7).
+   Other methods of issuance are deployment-specific.  Such a method
+   replaces the request parameters, subject token types, response
+   format, and error codes of Section 4.2.  Every other requirement
+   there still applies, including actor authentication, proof of
+   possession of the key placed in cnf, the conditions of Section 4.2.3,
+   and the prohibition on issuing a renewable credential.
 
    The current actor, acting as an OAuth client, sends an HTTP POST
    request to the CAI's token endpoint as specified in Section 2.1 of
@@ -933,13 +942,14 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
 4.2.2.  Client Authentication
 
-   The client MUST authenticate to the CAI's token endpoint (Section 2.3
-   of [RFC6749]).  The client MUST include in the request a DPoP proof
-   [RFC9449] of the client's own key.  The CAI MUST verify that proof
-   and bind the assertion to the proven key in cnf.  The CAI's
-   verification is defense in depth: the actor proves possession of that
-   key again to the IdP at the continuation exchange, which is the
-   security boundary for continuation (Section 4.3.2).
+   The client MUST authenticate to the CAI, at its token endpoint for
+   Token Exchange (Section 2.3 of [RFC6749]).  The client MUST prove
+   possession of its own key, with a DPoP proof [RFC9449] for Token
+   Exchange.  The CAI MUST verify that proof and bind the assertion to
+   the proven key in cnf.  The CAI's verification is defense in depth:
+   the actor proves possession of that key again to the IdP at the
+   continuation exchange, which is the security boundary for
+   continuation (Section 4.3.2).
 
    The CAI MUST issue only for an actor it is authoritative to associate
    with the RAS-accepted authorization, typically one in the RAS's trust
@@ -970,8 +980,9 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    identifies the RAS authorization context.  The CAI does not copy its
    subject into the assertion.
 
-   For either token type, the CAI MUST authenticate the actor and
-   establish all of the following before issuing the assertion.
+   For either token type, and for any other method of issuance, the CAI
+   MUST authenticate the actor and establish all of the following before
+   issuing the assertion.
 
    1.  The CAI obtained the handle through an authenticated,
        confidential, integrity-protected channel or equivalent
@@ -979,16 +990,16 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
        its integrity protection and the authenticated request satisfy
        this condition.
 
-   2.  The actor's DPoP proof establishes possession of the key in cnf.
+   2.  The actor has proved possession of the key in cnf.
 
    3.  The act claim identifies the authenticated actor.  If the actor
        received an attenuated credential, the CAI has validated that
        credential, whether it is the subject token or the carrier that
        conveyed it (Appendix A.1).
 
-   4.  The handle is bound to the authorization context presented in the
-       access token or carrier.  The actor is a party to which that
-       context was issued or forwarded (Section 4.1.7, Section 4.1.6.1).
+   4.  The handle is bound to the RAS authorization context for the
+       request.  The actor received that context or was designated to
+       perform the task it authorizes (Section 4.1.7, Section 4.1.6.1).
        The actor can select among intact contexts but cannot substitute
        a handle within one.  The CAI verifies the handle against that
        context.  The handle alone conveys no authority (Section 4.1.5).
@@ -1049,9 +1060,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    configured to trust; this parameter identifies the destination but
    does not establish trust.
 
-   The CAI MUST NOT include a refresh_token in the response, which would
-   let a client obtain further assertions without presenting a token or
-   passing the acceptance check.
+   The response contains no refresh_token (Section 4.2).
 
 HTTP/1.1 200 OK
 Content-Type: application/json
@@ -1503,7 +1512,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
      },
 
      "cnf": {
-       "jkt": "base64url-current-actor-key-thumbprint"
+       "jkt": "base64url-expense-service-key-thumbprint"
      },
 
      "iat": 1710000025,
@@ -3239,11 +3248,11 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
      "resource": "https://api.travel.example/",
      "scope": "trips.read",
 
+     "identity_continuation_handle": "Uc9fB3mHs5LdK7gEnX2wRj",
+
      "auth_time": 1710000000,
      "acr": "urn:example:loa:2",
      "amr": ["pwd", "mfa"],
-
-     "identity_continuation_handle": "Uc9fB3mHs5LdK7gEnX2wRj",
 
      "act": {
        "iss": "https://expenses.example/",
