@@ -975,6 +975,9 @@ On failure, the CAI returns an error response as specified in Section 5.2
 of {{RFC6749}} and Section 2.2.2 of {{RFC8693}}. The following error
 codes apply.
 
+`invalid_client`:
+: Client authentication failed (Section 5.2 of {{RFC6749}}).
+
 `invalid_request`:
 : The request includes a prohibited parameter ({{assertion-token-exchange}})
   or the subject token is invalid or unacceptable under policy. Examples
@@ -1425,6 +1428,9 @@ withdrawn the chain's permission to continue ({{lifecycle-ending}}).
 The IdP MUST NOT return `invalid_continuation` in any other case.
 
 For other failures, the IdP MUST use the following error codes.
+
+`invalid_client`:
+: Client authentication failed (Section 5.2 of {{RFC6749}}).
 
 `invalid_request`:
 : The token is malformed, inconsistent, or otherwise unacceptable. This
