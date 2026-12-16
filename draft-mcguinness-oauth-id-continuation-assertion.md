@@ -3174,7 +3174,9 @@ https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/i
 Further extension topics include client-requested limits or permitted actors,
 intra-domain actor lineage and audit ({{I-D.mcguinness-oauth-actor-receipts}},
 {{I-D.mcguinness-oauth-actor-proofs}}), non-user roots, and RAS-derived
-narrowing ({{hop-activation}}).
+narrowing. Scopes at different RASes can have different meanings, so
+such narrowing would require signed constraints and rules for combining
+them with the chain authorization ({{rationale-boundary}}).
 
 # Acknowledgments
 {:numbered="false"}
