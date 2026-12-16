@@ -838,8 +838,9 @@ Access token:
 
 Transaction Token:
 : The token is valid for the CAI's trust domain under Section 12.2 of
-  {{I-D.ietf-oauth-transaction-tokens}}. It has the `typ` header and issuer
-  specified there and carries the hop's handle as chain context
+  {{I-D.ietf-oauth-transaction-tokens}} and has the `typ` value specified
+  in Section 9.1 of that specification. It was issued by the domain's
+  Transaction Token Service and carries the hop's handle as chain context
   ({{handle-propagation}}, {{separate-cai}}).
 
 The CAI rejects other token types, including ID-JAGs and Identity
