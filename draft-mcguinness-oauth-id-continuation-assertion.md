@@ -873,10 +873,11 @@ all of the following before issuing the assertion.
    The handle alone conveys no authority ({{chain-id}}).
 
 5. The authorization remains active and its binding records it as
-   eligible for continuation. The CAI verifies these facts against RAS
-   authorization state. If the RAS defines the authorization by a
-   self-contained, short-lived token it issued, the validity of that
-   token also suffices ({{separate-cai}}).
+   eligible for continuation. The CAI verifies these facts with evidence
+   that is authoritative under the RAS's own authorization semantics,
+   whatever the carrier: RAS authorization state or, if the RAS defines
+   the authorization by a self-contained, short-lived token it issued,
+   the validity of that token ({{separate-cai}}).
 
 {{security-pop}} describes how these checks bind the assertion to the
 authorization established at ID-JAG redemption.
