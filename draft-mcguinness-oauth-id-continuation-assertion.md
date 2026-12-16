@@ -1201,6 +1201,8 @@ which error to return if more than one condition fails.
      embedded `jwk` header parameter.
 
 3. **Issuer trust.**
+   * The handle identifies a hop the IdP issued, whose record names the
+     RAS and tenant that the following checks use.
    * The `iss` value identifies the accepting RAS or an issuer the tenant
      has configured to attest to that RAS's hops ({{issuer-trust}}). The
      IdP identifies the RAS by the ID-JAG `aud` recorded for the hop,
@@ -1209,28 +1211,15 @@ which error to return if more than one condition fails.
      establishment and permits its pairing with the actor's identity
      authority for that tenant ({{client-identity}}).
 
-4. **Chain state.**
-   * The handle identifies a hop the IdP issued on an active chain.
-     A valid assertion from a CAI trusted for that hop's RAS attests to
-     acceptance of the hop. No separate claim conveys acceptance
-     ({{hop-activation}}).
-   * Neither the hop nor any ancestor is revoked.
-   * The resulting actor lineage, after merging consecutive entries for
-     the same actor ({{onward-id-jag}}), is within the depth limit.
-   * The continuation is within the fan-out, rate, and hop-count limits
-     ({{lifecycle-limits}}).
-
-5. **Current actor and binding.**
+4. **Current actor and binding.**
    * The `act` claim conforms to {{assertion-claims}} and identifies the
      authenticated client's canonical actor identity, resolved within the
      chain's tenant ({{client-identity}}).
    * A valid DPoP proof demonstrates possession of the `cnf` key
      ({{RFC9449}}). The IdP never accepts the assertion as a bearer token
      ({{RFC7800}}).
-   * The IdP can resolve both the user's subject identifier and the
-     actor's client identifier for the requested audience ({{onward-id-jag}}).
 
-6. **Freshness and replay.**
+5. **Freshness and replay.**
    * The `iat` value is no later than the current time plus the permitted
      clock skew. The `exp` value follows `iat`, the assertion has not
      expired, and any `nbf` time has passed, allowing for the same skew
@@ -1242,26 +1231,43 @@ which error to return if more than one condition fails.
    * The IdP has no reservation for the assertion's (`iss`, `jti`) pair
      ({{validation-replay}}).
 
-7. **Authorization.**
-   * The IdP MUST issue an ID-JAG only if both the chain authorization
-     associated with the referenced hop ({{chain-authorization}}) and
-     current policy permit the authenticated actor to continue from that
-     hop and permit the authority represented by the resulting ID-JAG.
-     The actor's permission to continue includes the client's enablement
-     for the chain's tenant. The IdP MUST reject the request if it cannot
-     establish that authorization.
-   * The IdP evaluates the audience, resources, scopes, and authorization
-     details, including any defaults it applies under its policy. An
-     omitted `scope` uses a policy default or results in `invalid_scope`
-     (Section 3.3 of {{RFC6749}}). An omitted `resource` does not by itself
-     require a default.
-   * The IdP evaluates each authorization detail according to its type
-     ({{RFC9396}}) and rejects a type whose authorization semantics it
-     does not implement.
-   * Target or purpose hints reaching the CAI ({{assertion-preconditions}})
-     MUST NOT control the IdP's target decision, and propagated context
-     MUST NOT expand the authority permitted by the chain authorization
-     and current policy.
+6. **Chain state.**
+   * The hop is on an active chain. A valid assertion from a CAI trusted
+     for that hop's RAS attests to acceptance of the hop. No separate
+     claim conveys acceptance ({{hop-activation}}).
+   * Neither the hop nor any ancestor is revoked.
+   * The resulting actor lineage, after merging consecutive entries for
+     the same actor ({{onward-id-jag}}), is within the depth limit.
+   * The continuation is within the fan-out, rate, and hop-count limits
+     ({{lifecycle-limits}}).
+
+7. **Authorization.** The IdP MUST issue an ID-JAG only if both the chain
+   authorization associated with the referenced hop
+   ({{chain-authorization}}) and current policy permit the authenticated
+   actor to continue from that hop and permit the authority represented
+   by the resulting ID-JAG. The IdP MUST reject the request if it cannot
+   establish that authorization. The conditions, in order, are:
+   * The actor may continue from the hop. This includes the client's
+     enablement for the chain's tenant.
+   * The `audience` identifies a RAS with which the IdP has a trust
+     relationship.
+   * The `audience` is permitted.
+   * The requested resources are permitted, including any defaults the
+     IdP applies under its policy. An omitted `resource` does not by
+     itself require a default.
+   * The IdP can resolve both the user's subject identifier and the
+     actor's client identifier for the requested audience
+     ({{onward-id-jag}}).
+   * The requested scopes are permitted. An omitted `scope` uses a policy
+     default or results in `invalid_scope` (Section 3.3 of {{RFC6749}}).
+   * The requested authorization details are permitted. The IdP evaluates
+     each authorization detail according to its type ({{RFC9396}}) and
+     rejects a type whose authorization semantics it does not implement.
+
+   Target or purpose hints reaching the CAI ({{assertion-preconditions}})
+   MUST NOT control the IdP's target decision, and propagated context
+   MUST NOT expand the authority permitted by the chain authorization
+   and current policy.
 
 The issued ID-JAG carries the `scope`, `resource`, and
 `authorization_details` values that express the granted authority.
@@ -1403,29 +1409,24 @@ the current actor, and the nested `act` names the root actor.
 ### Error Response {#error-response}
 
 On failure, the IdP returns an error response as specified in Section 5.2
-of {{RFC6749}} and Section 2.2.2 of {{RFC8693}}. If more than one rule
-of {{validation}} fails on a first presentation, the IdP MUST return the
-error for the earliest failure, subject to the following precedence rules.
-
-1. Request parameter and assertion well-formedness failures, including
-   signature failures, take precedence. The contents of an unverified
-   assertion never determine the response.
-2. The IdP returns a chain-state error only after establishing issuer trust
-   for the hop's RAS, authenticating the current actor, and verifying proof
-   of possession of the `cnf` key. This ordering prevents disclosure of
-   chain state before the IdP authenticates the actor and verifies proof of
-   possession of the `cnf` key.
-3. A permanently unusable hop takes precedence over a limit violation.
-
-For recovery, client authentication, key proof, and fingerprint matching
-precede chain-state checks ({{idempotent-retry}}).
+of {{RFC6749}} and Section 2.2.2 of {{RFC8693}}. If client authentication
+fails, the IdP MUST return `invalid_client`; otherwise, if more than one
+condition of {{validation}} fails on a first presentation, it MUST return
+the error for the first failing condition, taking each bullet as one
+condition in the order listed there. This order prevents disclosure of chain
+state before the IdP authenticates the actor and verifies proof of
+possession of the `cnf` key. The contents of an unverified assertion never
+determine the response. For recovery, the order is that of
+{{idempotent-retry}}.
 
 On a first presentation or a matching ISSUED recovery, the IdP MUST
-return `invalid_continuation` ({{iana}}) if the handle identifies an
-issued hop that is permanently unusable. This occurs if the chain has
-expired or ended, the hop or an ancestor is revoked, or the tenant has
-withdrawn the chain's permission to continue ({{lifecycle-ending}}).
-The IdP MUST NOT return `invalid_continuation` in any other case.
+return `invalid_continuation` ({{iana}}) if the first failing condition
+is that the handle identifies an issued hop that is permanently unusable.
+This occurs if the chain has expired or ended, the hop or an ancestor is
+revoked, or the tenant has withdrawn the chain's permission to continue
+({{lifecycle-ending}}). Each of these fails the chain-state rule of
+{{validation}}. The IdP MUST NOT return `invalid_continuation` in any other
+case.
 
 For other failures, the IdP MUST use the following error codes.
 
@@ -1437,9 +1438,10 @@ For other failures, the IdP MUST use the following error codes.
   includes failures of assertion well-formedness or issuer trust, a
   mismatch between `act` and the authenticated client's canonical actor
   identity, including a client with no registration in the chain's
-  tenant, an unknown handle, or an assertion lifetime above the accepted
-  maximum. This error also applies if the request includes
-  `actor_token` or `actor_token_type`, or if a reserved assertion cannot
+  tenant, an unknown handle, an expired or not-yet-valid assertion, or an
+  assertion lifetime above the accepted maximum. This error also applies
+  if the request includes `actor_token` or `actor_token_type`, or if a
+  reserved assertion cannot
   be processed as idempotent recovery ({{idempotent-retry}}), except
   where `invalid_continuation` applies as specified above.
 
@@ -1448,9 +1450,7 @@ For other failures, the IdP MUST use the following error codes.
 
 `unauthorized_client`:
 : The chain authorization or current policy does not permit this actor
-  to continue from the hop. Other actors may still be authorized. If the
-  tenant has withdrawn the chain's permission to continue, the error is
-  `invalid_continuation` instead.
+  to continue from the hop. Other actors may still be authorized.
 
 `invalid_grant`:
 : The continuation would exceed a limit on actor-lineage depth, fan-out,
@@ -2602,10 +2602,10 @@ The IdP applies {{validation}}:
   H0's hop, which the issuer-trust rule accepts directly. GatewayRAS is
   trusted for this tenant and paired with ToolGateway's actor identity
   authority.
-* Chain state: H0 belongs to an active chain, and GatewayRAS's assertion
-  attests that it accepted the grant.
 * Current actor and binding: `act` matches the authenticated client's
   canonical identity, and the DPoP proof matches `cnf`.
+* Chain state: H0 belongs to an active chain, and GatewayRAS's assertion
+  attests that it accepted the grant.
 * Authorization: chain authorization and current policy permit `wiki.read`.
   The root `tools.invoke` scope grants no independent wiki authority.
 
