@@ -1476,10 +1476,14 @@ For other failures, the IdP MUST use the following error codes.
   identity, including a client with no registration in the chain's
   tenant, an unknown handle, an expired or not-yet-valid assertion, or an
   assertion lifetime above the accepted maximum. This error also applies
-  if the request includes `actor_token` or `actor_token_type`, or if a
-  reserved assertion cannot
-  be processed as idempotent recovery ({{idempotent-retry}}), except
-  where `invalid_continuation` applies as specified above.
+  if the request includes `actor_token` or `actor_token_type`, or if the
+  assertion is already reserved and the presentation does not qualify for
+  recovery: the IdP offers no idempotent retry, the request does not
+  match the reservation's fingerprint, the reservation is RESERVED or
+  FAILED, or the retry window or the issued grant has expired
+  ({{idempotent-retry}}). A failed recovery check otherwise returns the
+  error for that check, such as `invalid_client`, `invalid_dpop_proof`, or
+  `invalid_continuation`.
 
 `invalid_dpop_proof`:
 : The DPoP proof is missing or invalid.
@@ -1553,10 +1557,13 @@ fan-out or hop-count limits can prevent a subsequent exchange
 ({{lifecycle-limits}}). A fresh assertion may create an equivalent grant and
 sibling hop but no additional authority.
 
-A retry can return `invalid_request` if the request fingerprint differs
-or if the reservation is RESERVED or FAILED ({{idempotent-retry}}). The
-response does not distinguish these cases. The client can retry within
-the retry window because pending issuance may complete. To recover the
+A retry can return `invalid_request` if the request fingerprint differs,
+the reservation is RESERVED or FAILED, the IdP offers no idempotent
+retry, or the retry window or the issued grant has expired
+({{idempotent-retry}}). The response does not distinguish these cases.
+Resending the original request can still succeed if the first
+presentation was still pending (RESERVED) or the failed retry differed
+from the original request. To recover the
 original grant, the client preserves the request fingerprint, authenticates
 again, and generates a new DPoP proof with the same key. The client can
 also obtain a fresh assertion. Other causes of `invalid_request`, such as
