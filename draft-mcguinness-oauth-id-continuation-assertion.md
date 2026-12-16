@@ -1138,8 +1138,12 @@ canonical actor identity (iss, sub)
 
 The IdP MUST compare the actor `iss` and `sub` as case-sensitive strings with
 no transformation or canonicalization ({{RFC7519}}): the assertion's `act` is
-compared with the canonical actor identity, and identities in different tenants
-never compare equal.
+compared with the canonical actor identity. The IdP MUST resolve that
+identity within the tenant recorded for the chain, from a registration of
+the client in that tenant or one that applies to every tenant. A client
+with neither does not match, even with equal `iss` and `sub`, and the
+request fails as an `act` mismatch. Whether a resolved client is enabled
+for that tenant is a matter of authorization ({{validation}}).
 
 The actor MUST prove possession of the key in `cnf`; for the `jkt` method, that
 proof is a DPoP proof {{RFC9449}}. The IdP MUST bind the onward ID-JAG to a key
@@ -1212,7 +1216,8 @@ which error to return if more than one condition fails.
 
 5. **Current actor and binding.**
    * The `act` claim conforms to {{assertion-claims}} and identifies the
-     authenticated client's canonical actor identity ({{client-identity}}).
+     authenticated client's canonical actor identity, resolved within the
+     chain's tenant ({{client-identity}}).
    * A valid DPoP proof demonstrates possession of the `cnf` key
      ({{RFC9449}}). The IdP never accepts the assertion as a bearer token
      ({{RFC7800}}).
@@ -1236,8 +1241,9 @@ which error to return if more than one condition fails.
      associated with the referenced hop ({{chain-authorization}}) and
      current policy permit the authenticated actor to continue from that
      hop and permit the authority represented by the resulting ID-JAG.
-     The IdP MUST reject the request if it cannot establish that
-     authorization.
+     The actor's permission to continue includes the client's enablement
+     for the chain's tenant. The IdP MUST reject the request if it cannot
+     establish that authorization.
    * The IdP evaluates the audience, resources, scopes, and authorization
      details, including any defaults it applies under its policy. An
      omitted `scope` uses a policy default or results in `invalid_scope`
@@ -1421,8 +1427,9 @@ For other failures, the IdP MUST use the following error codes.
 : The token is malformed, inconsistent, or otherwise unacceptable. This
   includes failures of assertion well-formedness or issuer trust, a
   mismatch between `act` and the authenticated client's canonical actor
-  identity, an unknown handle, or an assertion lifetime above the
-  accepted maximum. This error also applies if the request includes
+  identity, including a client with no registration in the chain's
+  tenant, an unknown handle, or an assertion lifetime above the accepted
+  maximum. This error also applies if the request includes
   `actor_token` or `actor_token_type`, or if a reserved assertion cannot
   be processed as idempotent recovery ({{idempotent-retry}}), except
   where `invalid_continuation` applies as specified above.
@@ -1554,9 +1561,12 @@ that grant unchanged. Otherwise, it MUST reject the request under
 `exp`, the client obtains a fresh assertion.
 
 Recovery applies no other validation or policy checks. Changes to actor or
-target authorization, or to issuer trust, do not prevent recovery of an
-already-issued grant. Recovery creates no hop and consumes no fan-out,
-hop-count, or rate budget. Throttling repeated requests is a deployment choice.
+target authorization, including the client's enablement for the chain's
+tenant, or to issuer trust do not prevent recovery of an already-issued
+grant. The requester's canonical actor identity is still resolved within
+the chain's tenant ({{client-identity}}). Recovery creates no hop and
+consumes no fan-out, hop-count, or rate budget. Throttling repeated
+requests is a deployment choice.
 
 A presentation matching a RESERVED reservation, whose first presentation has
 not completed, MUST be rejected with `invalid_request`; the client can retry
