@@ -1900,10 +1900,11 @@ Transaction Token it holds for the call ({{assertion-token-exchange}})
 presents nothing it did not already hold; what it gains is the CAI's
 attestation, gated by policy and the acceptance check.
 
-A compromised RAS can fabricate acceptance in either topology. A compromised
-separate CAI can also attest a hop the RAS refused. Chain authorization and
-current policy still bound the result. {{lifecycle-ending}} covers delays in
-observing RAS withdrawal.
+A compromised RAS can fabricate acceptance in either topology, since a
+separate CAI treats the RAS's acceptance state as authoritative. A
+compromised separate CAI can also attest a hop the RAS refused. Chain
+authorization and current policy still bound the result.
+{{lifecycle-ending}} covers delays in observing RAS withdrawal.
 
 ## Actor Chain Integrity {#security-actor-chain}
 
