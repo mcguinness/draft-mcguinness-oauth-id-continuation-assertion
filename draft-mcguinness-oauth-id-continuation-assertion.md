@@ -824,8 +824,9 @@ authentication is deployment-specific.
 
 ### Request Validation {#assertion-preconditions}
 
-The CAI MUST verify that the `subject_token` matches the declared
-`subject_token_type` and satisfies the applicable conditions below.
+The CAI MUST verify that the `subject_token` is one of the following
+types, matches the declared `subject_token_type`, and satisfies the
+conditions for its type.
 
 Access token:
 : The token is unexpired and was issued by the accepting RAS, and the CAI
@@ -843,10 +844,10 @@ Transaction Token:
   Transaction Token Service and carries the hop's handle as chain context
   ({{handle-propagation}}, {{separate-cai}}).
 
-The CAI rejects other token types, including ID-JAGs and Identity
-Continuation Assertions ({{assertion-error-response}}). The subject token
-identifies the RAS authorization context. The CAI does not copy its subject
-into the assertion.
+Other token types, including ID-JAGs and Identity Continuation
+Assertions, fail this check ({{assertion-error-response}}). The subject
+token identifies the RAS authorization context. The CAI does not copy its
+subject into the assertion.
 
 For either token type, the CAI MUST authenticate the actor and establish
 all of the following before issuing the assertion.
