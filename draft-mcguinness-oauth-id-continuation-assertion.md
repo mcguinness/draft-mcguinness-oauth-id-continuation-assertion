@@ -1263,11 +1263,19 @@ which error to return if more than one condition fails.
    * The IdP can resolve both the user's subject identifier and the
      actor's client identifier for the requested audience
      ({{onward-id-jag}}).
-   * The requested scopes are permitted. An omitted `scope` uses a policy
-     default or results in `invalid_scope` (Section 3.3 of {{RFC6749}}).
+   * If `scope` is present, at least one requested scope is permitted; if
+     it is absent, a policy default exists (Section 3.3 of {{RFC6749}}).
+     The IdP processes `scope` as specified in Section 4.3.3 of
+     {{I-D.ietf-oauth-identity-assertion-authz-grant}} and can grant a
+     subset of the requested scopes. Rejecting a request for which no
+     requested scope is permitted is this document's rule; the base
+     profile would allow a grant with no scope.
    * The requested authorization details are permitted. The IdP evaluates
      each authorization detail according to its type ({{RFC9396}}) and
      rejects a type whose authorization semantics it does not implement.
+     Unlike the base profile, which lets the IdP modify, filter, or omit
+     authorization details, this document fails the request if any
+     requested detail is not permitted.
 
    Target or purpose hints reaching the CAI ({{assertion-preconditions}})
    MUST NOT control the IdP's target decision, and propagated context
@@ -1284,7 +1292,11 @@ IdP returns the ID-JAG in `access_token`, with `token_type` `N_A` (not
 applicable; Section 2.2.1 of {{RFC8693}}). The IdP MUST NOT include a
 `refresh_token`: a renewable credential would let the workload obtain further
 grants without fresh CAI attestation, or root a new chain through the
-refresh-token anchor, outside the hop's revocation dependencies.
+refresh-token anchor, outside the hop's revocation dependencies. If the
+granted scope differs from the requested scope, including a policy
+default applied to an omitted `scope`, the response includes the granted
+`scope`, as Section 4.3.4 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}} requires.
 
 ~~~
 HTTP/1.1 200 OK
@@ -1478,8 +1490,8 @@ For other failures, the IdP MUST use the following error codes.
   the actor's client identifier at the target.
 
 `invalid_scope`:
-: The chain authorization or current policy does not permit a requested
-  scope, or the client omitted `scope` and no policy default exists
+: The chain authorization and current policy permit none of the requested
+  scopes, or the client omitted `scope` and no policy default exists
   (Section 3.3 of {{RFC6749}}).
 
 `invalid_authorization_details`:
@@ -3172,8 +3184,9 @@ Pragma: no-cache
 
 Under an authorization leaving productivity targets to current policy
 ({{example-gateway-root}}), adding Mail could instead permit `mail.read`
-without a new chain. An excluded `mail.send` scope returns `invalid_scope`.
-These request failures leave other authorized continuations available.
+without a new chain. If the request also names an excluded `mail.send`
+scope, the IdP grants `mail.read` alone. The `access_denied` failure
+leaves other authorized continuations available.
 
 ### What Differs from the SaaS Chain Example {#example-background-differences}
 
