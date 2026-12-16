@@ -917,8 +917,8 @@ authorization to stop fresh assertions before the RAS's token would expire.
 With self-contained evidence, the CAI stops issuing when that token expires,
 as for any OAuth access token. Where the evidence is a self-contained token,
 the assertion's `exp` SHOULD NOT exceed that token's expiry, so that an
-assertion is not presentable after the evidence that supported it has lapsed
-({{lifecycle-ending}}).
+assertion cannot start a new continuation after the evidence that supported
+it has lapsed ({{lifecycle-ending}}).
 
 A domain may add its own conditions for issuing, for example limiting which of
 its workloads may obtain assertions, but such conditions narrow issuance only.
@@ -1546,8 +1546,9 @@ that exceeds the actor-lineage depth limit can fail while another that
 merges into an existing lineage entry succeeds from the same hop. The
 `invalid_grant` code does not identify the limit, so a client that cannot
 tell which applied can retry with increasing delays and stop after a
-bounded number of attempts. A retry reuses the assertion only while it is
-unexpired; after that, the client obtains a fresh assertion, which the CAI
+bounded number of attempts. A retry after `invalid_grant` reuses the
+assertion only while it is unexpired; after that, the client obtains a
+fresh assertion, which the CAI
 issues only if its conditions still hold ({{assertion-preconditions}}).
 
 After a lost response, the client MAY retry the same assertion where the IdP
@@ -1619,8 +1620,10 @@ is processed as recovery, defined below. The fingerprint MUST cover:
 An IdP that offers idempotent retry MUST retain the ISSUED reservation, its
 fingerprint, and its result for a retry window it defines, alongside the
 reservation retention of {{validation-replay}}; recovery is available only
-within that window and only while the issued grant is unexpired. The window is a
-deployment choice and MAY be advertised or documented.
+within that window and only while the issued grant is unexpired. Recovery
+does not check the assertion's expiry, so within the window it can succeed
+after the assertion has expired. The window is a deployment choice and MAY
+be advertised or documented.
 
 For recovery, the IdP MUST verify, in this order:
 
