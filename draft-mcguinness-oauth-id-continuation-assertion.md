@@ -643,9 +643,9 @@ On accepting a continuation-capable ID-JAG, a continuation-aware RAS MUST:
    claim if present, and any confirmed key to the authorization state it
    establishes, and record whether the authorization is eligible for
    continuation under the RAS's own policy; and
-3. when the ID-JAG carries `cnf`, as every onward ID-JAG does
-   ({{onward-id-jag}}) and a root ID-JAG may, issue the access token bound to
-   the confirmed key with `token_type` `DPoP` (Section 5 of {{RFC9449}}),
+3. when the ID-JAG's `cnf` carries `jkt`, as every onward ID-JAG's does
+   ({{onward-id-jag}}) and a root ID-JAG's may, issue the access token
+   bound to that key with `token_type` `DPoP` (Section 5 of {{RFC9449}}),
    never as a bearer token.
 
 An ID-JAG from a multi-tenant IdP carries the `tenant` claim, which the RAS
@@ -654,10 +654,12 @@ validates under the base profile (Sections 4.4.1 and 6.1 of
 
 Under the base profile, the RAS validates the grant, authenticates the client,
 applies local authorization policy, and issues an access token. An ID-JAG
-carrying `cnf` uses the DPoP-bound JWT grant, which verifies its sender
-constraint ({{onward-id-jag}}). When a root ID-JAG lacks
-`cnf` ({{root-establishment}}), the RAS's own policy decides whether that
-access token is sender-constrained.
+whose `cnf` carries `jkt` uses the DPoP-bound JWT grant, which verifies its
+sender constraint ({{onward-id-jag}}). A root ID-JAG bound to a
+certificate (`x5t#S256`) is processed as the base profile specifies
+(Section 9.11.2 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
+When a root ID-JAG lacks `cnf` ({{root-establishment}}), the RAS's own
+policy decides whether that access token is sender-constrained.
 
 Three rules govern binding the handle:
 
@@ -1905,8 +1907,8 @@ algorithms, or keys. {{privacy}} covers correlation and disclosure.
 
 ## Sender Constraint and Proof of Possession {#security-pop}
 
-The following sequence starts with a sender-constrained ID-JAG at a
-continuation-aware RAS. The key changes at the workload boundary.
+The following sequence starts with an ID-JAG bound to a DPoP key (`jkt`)
+at a continuation-aware RAS. The key changes at the workload boundary.
 
 1. The caller proves possession of the ID-JAG's key at the RAS. The RAS
    binds the access token to that key ({{ras-processing}}). The workload
@@ -1930,7 +1932,10 @@ authenticated workload received the context or was assigned the task
 ({{assertion-preconditions}}). The workload still proves its own key.
 
 A root ID-JAG can omit `cnf`, allowing the RAS to issue a bearer access
-token. A thief can use that token to call an honest workload and induce
+token. So can a root ID-JAG bound to a certificate, since the base profile
+does not require a certificate-bound access token (Section 9.11.2 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}}). A thief can use that
+token to call an honest workload and induce
 it to continue. The workload's own proof succeeds because it is the
 legitimate actor. The resulting access can reach any target the chain
 authorization and current policy permit, even beyond the root token's
@@ -3221,9 +3226,11 @@ This non-normative appendix identifies questions for Working Group review.
    with that context, which today only a party in the RAS's domain can provide
    ({{rationale-grant-type}})?
 
-2. **Sender constraint.** Should mutual-TLS confirmation be defined jointly
-   with ID-JAG? Should the assertion and ID-JAG permit different proven keys,
-   and how should supported methods be advertised ({{client-identity}})?
+2. **Sender constraint.** Should continuation support mutual-TLS
+   confirmation, which the base profile now defines for the ID-JAG
+   (Section 9.11.2 of {{I-D.ietf-oauth-identity-assertion-authz-grant}})?
+   Should the assertion and ID-JAG permit different proven keys, and how
+   should supported methods be advertised ({{client-identity}})?
 
 3. **Client establishment control.** Should root clients be able to require or
    suppress chain establishment ({{root-establishment}})? The authors' current
