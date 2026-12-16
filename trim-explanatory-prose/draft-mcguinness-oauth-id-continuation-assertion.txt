@@ -994,10 +994,12 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
        context.  The handle alone conveys no authority (Section 4.1.5).
 
    5.  The authorization remains active and its binding records it as
-       eligible for continuation.  The CAI verifies these facts against
-       RAS authorization state.  If the RAS defines the authorization by
-       a self-contained, short-lived token it issued, the validity of
-       that token also suffices (Section 4.2.6).
+       eligible for continuation.  The CAI verifies these facts with
+       evidence that is authoritative under the RAS's own authorization
+       semantics, whatever the carrier: RAS authorization state or, if
+       the RAS defines the authorization by a self-contained, short-
+       lived token it issued, the validity of that token
+       (Section 4.2.6).
 
    Section 8.1 describes how these checks bind the assertion to the
    authorization established at ID-JAG redemption.
