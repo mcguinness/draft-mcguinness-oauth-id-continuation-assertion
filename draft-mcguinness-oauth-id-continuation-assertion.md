@@ -1553,7 +1553,8 @@ is processed as recovery, defined below. The fingerprint MUST cover:
 * `scope` as an order-independent set;
 * the exact `authorization_details` JSON after form decoding (a different
   serialization is a different request);
-* the actor's `iss` and `sub`;
+* the `iss` and `sub` of the authenticated client's canonical actor
+  identity;
 * the confirmation key in `cnf` (its `jkt` thumbprint in this version); and
 * a SHA-256 hash of the exact `subject_token` after form decoding, which binds
   the fingerprint to the specific assertion and its handle.
@@ -1564,11 +1565,13 @@ reservation retention of {{validation-replay}}; recovery is available only
 within that window and only while the issued grant is unexpired. The window is a
 deployment choice and MAY be advertised or documented.
 
-For recovery, the IdP MUST verify:
+For recovery, the IdP MUST verify, in this order:
 
-* the requester's client authentication and canonical actor identity;
-* the DPoP proof of the `cnf` key;
-* the request fingerprint; and
+* the requester's client authentication;
+* the request parameters (the request-parameter rule of {{validation}});
+* the request fingerprint;
+* the requester's canonical actor identity;
+* the DPoP proof of the `cnf` key; and
 * that the presented hop and every ancestor remain unrevoked and the chain
   has not ended, including through anchor expiry or withdrawal of the chain's
   permission to continue ({{lifecycle-ending}}).
