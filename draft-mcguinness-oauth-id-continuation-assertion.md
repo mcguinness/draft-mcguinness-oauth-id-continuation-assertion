@@ -1243,49 +1243,49 @@ which error to return if more than one condition fails.
    * The continuation is within the fan-out, rate, and hop-count limits
      ({{lifecycle-limits}}).
 
-7. **Authorization.** The IdP MUST issue an ID-JAG only if both the chain
+7. **Authorization.** The IdP processes `audience`, `resource`, `scope`,
+   and `authorization_details` as specified in Section 4.3.3 of
+   {{I-D.ietf-oauth-identity-assertion-authz-grant}}, with the chain
    authorization associated with the referenced hop
-   ({{chain-authorization}}) and current policy permit the authenticated
-   actor to continue from that hop and permit the authority represented
-   by the resulting ID-JAG. The IdP MUST reject the request if it cannot
-   establish that authorization. The conditions, in order, are:
+   ({{chain-authorization}}) and current policy as the policy that
+   section applies. It can therefore grant a subset of the requested
+   resources and scopes, select defaults within that policy, and modify,
+   filter, or omit authorization details. The IdP MUST issue an ID-JAG
+   only if both the chain authorization and current policy permit the
+   authenticated actor to continue from that hop and permit the authority
+   represented by the resulting ID-JAG as a whole, including each
+   combination of granted resource, scope, and authorization detail and
+   any defaults. The IdP MUST reject the request if it cannot establish
+   that authorization. The conditions, in order, are:
    * The actor may continue from the hop. This includes the client's
      enablement for the chain's tenant.
    * The `audience` identifies a RAS with which the IdP has a trust
      relationship.
    * The `audience` is permitted.
    * If `resource` is present, at least one requested resource is
-     permitted; if it is absent, the IdP does not require it. The IdP
-     processes `resource` as specified in Section 4.3.3 of
-     {{I-D.ietf-oauth-identity-assertion-authz-grant}}, with the chain
-     authorization and current policy as the policy it applies, so it can
-     grant a subset of the requested resources or select defaults within
-     that policy. A request naming a resource that the RAS does not govern
-     fails this condition when the IdP rejects it under that section.
+     permitted; if it is absent, the IdP does not require it. A request
+     naming a resource that the RAS does not govern fails this condition
+     when the IdP rejects it under the base profile.
    * The IdP can resolve both the user's subject identifier and the
      actor's client identifier for the requested audience
      ({{onward-id-jag}}).
    * If `scope` is present, at least one requested scope is permitted; if
      it is absent, a policy default exists (Section 3.3 of {{RFC6749}}).
-     The IdP processes `scope` as specified in Section 4.3.3 of
-     {{I-D.ietf-oauth-identity-assertion-authz-grant}} and can grant a
-     subset of the requested scopes. Rejecting a request for which no
-     requested scope is permitted is this document's rule; the base
-     profile would allow a grant with no scope.
-   * The requested authorization details are permitted. The IdP evaluates
-     each authorization detail according to its type ({{RFC9396}}) and
-     rejects a type whose authorization semantics it does not implement.
-     Unlike the base profile, which lets the IdP modify, filter, or omit
-     authorization details, this document fails the request if any
-     requested detail is not permitted.
+     Rejecting a request for which no requested scope is permitted is
+     this document's rule; the base profile would allow a grant with no
+     scope.
+   * Each authorization detail conforms to its type's definition and has
+     a type whose authorization semantics the IdP implements (Sections 5
+     and 8 of {{RFC9396}}). An IdP that refuses, rather than filters, an
+     authorization detail that policy does not permit fails the request
+     here (Section 6 of {{RFC9396}}).
+   * The granted resources, scopes, and authorization details are
+     permitted in combination.
 
    Target or purpose hints reaching the CAI ({{assertion-preconditions}})
    MUST NOT control the IdP's target decision, and propagated context
    MUST NOT expand the authority permitted by the chain authorization
    and current policy.
-
-The issued ID-JAG carries the `scope`, `resource`, and
-`authorization_details` values that express the granted authority.
 
 ### Successful Response {#success-response}
 
@@ -1294,11 +1294,12 @@ IdP returns the ID-JAG in `access_token`, with `token_type` `N_A` (not
 applicable; Section 2.2.1 of {{RFC8693}}). The IdP MUST NOT include a
 `refresh_token`: a renewable credential would let the workload obtain further
 grants without fresh CAI attestation, or root a new chain through the
-refresh-token anchor, outside the hop's revocation dependencies. If the
-granted scope differs from the requested scope, including a policy
-default applied to an omitted `scope`, the response includes the granted
-`scope`, as Section 4.3.4 of
-{{I-D.ietf-oauth-identity-assertion-authz-grant}} requires.
+refresh-token anchor, outside the hop's revocation dependencies. As
+Section 4.3.4 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}
+requires, the response includes the granted `scope` if it differs from
+the requested scope, including a policy default applied to an omitted
+`scope`, and the granted `authorization_details` if the IdP modified,
+filtered, or omitted requested authorization details.
 
 ~~~
 HTTP/1.1 200 OK
@@ -1502,11 +1503,18 @@ For other failures, the IdP MUST use the following error codes.
 `invalid_scope`:
 : The chain authorization and current policy permit none of the requested
   scopes, or the client omitted `scope` and no policy default exists
-  (Section 3.3 of {{RFC6749}}).
+  (Section 3.3 of {{RFC6749}}). This code also applies if the granted
+  values are not permitted in combination, unless the request carries
+  `authorization_details` but no `scope`.
 
 `invalid_authorization_details`:
-: The chain authorization or current policy does not permit a requested
-  authorization detail, or the IdP does not implement its type.
+: An authorization detail does not conform to its type's definition or
+  has a type whose authorization semantics the IdP does not implement
+  (Sections 5 and 8 of {{RFC9396}}), or the IdP refuses an authorization
+  detail that the chain authorization and current policy do not permit
+  (Section 6 of {{RFC9396}}). This code also applies if the request
+  carries `authorization_details` but no `scope` and the granted values
+  are not permitted in combination.
 
 DPoP nonce processing and the `use_dpop_nonce` error apply unchanged from
 {{RFC9449}}.
