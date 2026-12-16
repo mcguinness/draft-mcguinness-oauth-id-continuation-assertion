@@ -1332,16 +1332,21 @@ management API.
 ### Onward ID-JAG Construction {#onward-id-jag}
 
 The onward ID-JAG conforms to the base ID-JAG profile
-({{I-D.ietf-oauth-identity-assertion-authz-grant}}) except where this document
-extends it: its `sub` is the IdP-issued subject identifier for the target
-audience, and `aud_sub` remains available under the base profile where the
-target's native subject namespace differs.
+({{I-D.ietf-oauth-identity-assertion-authz-grant}}), with the additions
+this section specifies. As the base profile requires, its `sub` is the
+IdP's subject identifier for the target audience, and `aud_sub` remains
+available where the target's native subject namespace differs (Sections
+3.1 and 5.2 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 
 A multi-tenant IdP MUST set the onward ID-JAG's `tenant` claim to the tenant
 recorded in the chain authorization ({{chain-authorization}}). The base
 profile takes the tenant from the subject token (Section 6.4 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}), but this document
-defines no tenant claim in the assertion.
+defines no tenant claim in the assertion. That tenant is the user's tenant
+at the IdP. The target RAS tenant (`aud_tenant`) and the identifiers the
+IdP selects for it follow the base profile (Sections 6.2 and 6.4 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}}), so the two tenant
+identifiers can differ.
 
 Because the onward ID-JAG carries `cnf`, the actor redeems it with the
 DPoP-bound JWT grant, `urn:ietf:params:oauth:grant-type:jwt-dpop`
@@ -1385,7 +1390,9 @@ with `access_denied` ({{error-response}}).
 
 The following example shows the decoded claims of the onward ID-JAG
 issued in response to the request in {{request}}. The outer `act` names
-the current actor, and the nested `act` names the root actor.
+the current actor, and the nested `act` names the root actor. The `tenant`
+claim names the user's tenant at the IdP, and `aud_tenant` names the
+travel RAS's tenant for the same organization.
 
 ~~~ json
 {
@@ -1393,6 +1400,7 @@ the current actor, and the nested `act` names the root actor.
   "aud": "https://ras.travel.example/",
   "sub": "travel-pairwise-subject",
   "tenant": "tenant-123",
+  "aud_tenant": "acme-travel",
 
   "client_id": "expense-service",
   "resource": "https://api.travel.example/",
@@ -2967,6 +2975,7 @@ On the wire (decoded ID-JAG):
   "aud": "https://ras.travel.example/",
   "sub": "travel-pairwise-subject",
   "tenant": "tenant-123",
+  "aud_tenant": "acme-travel",
 
   "client_id": "expense-service",
   "resource": "https://api.travel.example/",
