@@ -1269,13 +1269,13 @@ which error to return if more than one condition fails.
    * The IdP can resolve both the user's subject identifier and the
      actor's client identifier for the requested audience
      ({{onward-id-jag}}).
-   * If `scope` is present, at least one requested scope is permitted. If
-     it is absent and the request carries no `authorization_details`, a
+   * If `scope` is present, the IdP grants at least one requested scope.
+     If it is absent and the request carries no `authorization_details`, a
      policy default exists (Section 3.3 of {{RFC6749}}). A request that
      carries `authorization_details` can omit `scope` without a default,
      a rule of this document that lets an API use only one form of
      requirement, as Section 3.1 of {{RFC9396}} recommends.
-     Rejecting a request for which no requested scope is permitted is
+     Rejecting a request for which the IdP grants no requested scope is
      this document's rule; the base profile would allow a grant with no
      scope.
    * Each authorization detail conforms to its type's definition and has
@@ -1283,9 +1283,9 @@ which error to return if more than one condition fails.
      and 8 of {{RFC9396}}). An IdP that refuses, rather than filters, an
      authorization detail that policy does not permit fails the request
      here (Section 6 of {{RFC9396}}). If the request carries
-     `authorization_details` but no `scope`, at least one requested
-     authorization detail is permitted, a rule of this document like the
-     one for scopes.
+     `authorization_details` but no `scope`, the IdP grants at least one
+     authorization detail derived from the request, a rule of this
+     document like the one for scopes.
    * The granted resources, scopes, and authorization details are
      permitted in combination.
 
@@ -1512,11 +1512,12 @@ For other failures, the IdP MUST use the following error codes.
   the actor's client identifier at the target.
 
 `invalid_scope`:
-: The chain authorization and current policy permit none of the requested
-  scopes, or the client omitted both `scope` and `authorization_details`
-  and no policy default exists (Section 3.3 of {{RFC6749}}). This code
-  also applies if the granted values are not permitted in combination,
-  unless the request carries `authorization_details` but no `scope`.
+: Under the chain authorization and current policy, the IdP would grant
+  none of the requested scopes, or the client omitted both `scope` and
+  `authorization_details` and no policy default exists (Section 3.3 of
+  {{RFC6749}}). This code also applies if the granted values are not
+  permitted in combination, unless the request carries
+  `authorization_details` but no `scope`.
 
 `invalid_authorization_details`:
 : An authorization detail does not conform to its type's definition or
@@ -1524,9 +1525,9 @@ For other failures, the IdP MUST use the following error codes.
   (Sections 5 and 8 of {{RFC9396}}), or the IdP refuses an authorization
   detail that the chain authorization and current policy do not permit
   (Section 6 of {{RFC9396}}). This code also applies if the request
-  carries `authorization_details` but no `scope` and either no requested
-  authorization detail is permitted or the granted values are not
-  permitted in combination.
+  carries `authorization_details` but no `scope` and either the IdP would
+  grant no authorization detail derived from the request or the granted
+  values are not permitted in combination.
 
 DPoP nonce processing and the `use_dpop_nonce` error apply unchanged from
 {{RFC9449}}.
