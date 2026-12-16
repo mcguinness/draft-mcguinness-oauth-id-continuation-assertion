@@ -1252,9 +1252,14 @@ which error to return if more than one condition fails.
    * The `audience` identifies a RAS with which the IdP has a trust
      relationship.
    * The `audience` is permitted.
-   * The requested resources are permitted, including any defaults the
-     IdP applies under its policy. An omitted `resource` does not by
-     itself require a default.
+   * If `resource` is present, at least one requested resource is
+     permitted; if it is absent, the IdP does not require it. The IdP
+     processes `resource` as specified in Section 4.3.3 of
+     {{I-D.ietf-oauth-identity-assertion-authz-grant}}, with the chain
+     authorization and current policy as the policy it applies, so it can
+     grant a subset of the requested resources or select defaults within
+     that policy. A request naming a resource that the RAS does not govern
+     fails this condition when the IdP rejects it under that section.
    * The IdP can resolve both the user's subject identifier and the
      actor's client identifier for the requested audience
      ({{onward-id-jag}}).
@@ -1459,10 +1464,10 @@ For other failures, the IdP MUST use the following error codes.
 
 `invalid_target`:
 : The `audience` does not identify a RAS with which the IdP has a trust
-  relationship, a requested `resource` is not governed by that RAS, or the
+  relationship, a requested `resource` is not governed by that RAS, the
   chain authorization and current policy permit none of the requested
-  resources (Sections 4.3.3 and 4.3.4.3 of
-  {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
+  resources, or `resource` is absent and the IdP requires it (Sections
+  4.3.3 and 4.3.4.3 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 
 `access_denied`:
 : The chain authorization or current policy does not permit this actor
