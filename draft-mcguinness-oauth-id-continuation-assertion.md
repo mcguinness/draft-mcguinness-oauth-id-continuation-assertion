@@ -3061,7 +3061,7 @@ On the wire (decoded assertion):
 }
 ~~~
 
-### Continuation to TravelRAS (H1) {#example-chained}
+### ExpenseService Continues to TravelRAS (H1) {#example-chained}
 
 ExpenseService requests a TravelRAS ID-JAG using its assertion, client
 credential, and DPoP proof:
