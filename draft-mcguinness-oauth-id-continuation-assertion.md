@@ -408,10 +408,10 @@ The Identity Continuation Assertion has token type
 `application/oauth-identity-continuation+jwt` ({{iana}}). It is a JWT
 {{RFC7519}} in JSON Web Signature (JWS) Compact Serialization.
 
-The CAI MUST set the JOSE `typ` header to `oauth-identity-continuation+jwt`.
-The CAI MUST sign the assertion with an asymmetric algorithm the IdP accepts
-({{security-alg}}). The assertion MUST NOT be encrypted (JWE) or use nested
-signing.
+The CAI MUST set the JSON Object Signing and Encryption (JOSE) `typ` header
+to `oauth-identity-continuation+jwt`. The CAI MUST sign the assertion with
+an asymmetric algorithm the IdP accepts ({{security-alg}}). The assertion
+MUST NOT be encrypted with JSON Web Encryption (JWE) or use nested signing.
 
 ## Claims {#assertion-claims}
 
@@ -527,7 +527,7 @@ The root exchange and its ID-JAG conform to the base ID-JAG profile
 ({{I-D.ietf-oauth-identity-assertion-authz-grant}}) except where this document
 extends it to issue a continuation-capable ID-JAG. The request presents a
 subject token supported by the base profile, such as an ID Token, refresh
-token, or SAML assertion:
+token, or Security Assertion Markup Language (SAML) assertion:
 
 ~~~
 POST /token HTTP/1.1
