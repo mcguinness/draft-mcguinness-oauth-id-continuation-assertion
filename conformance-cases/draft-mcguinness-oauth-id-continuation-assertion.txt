@@ -871,10 +871,12 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    (Section 4.2.3).
 
    A Resource Server that does not participate in continuation need not
-   recognize or process the continuation handle.  A carrier SHOULD NOT
-   expose the handle to a party with no role in continuation.
-   Deployments keep this non-secret but security-sensitive correlation
-   state (Section 4.1.5) out of logs, traces, and responses.
+   recognize or process the continuation handle.  A carrier, including
+   an introspection response, SHOULD NOT expose the handle to a party
+   with no role in continuation.  Deployments keep this non-secret but
+   security-sensitive correlation state (Section 4.1.5) out of logs and
+   traces, and out of any response other than one that delivers an ID-
+   JAG, an Identity Continuation Assertion, or a carrier.
 
 4.2.  Identity Continuation Assertion Issuance
 
@@ -1686,8 +1688,8 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
       requirement of this document, not of [RFC9449], and this document
       assigns its failure to this code.  If the proof's key matches cnf
       and its only defect is its nonce, the IdP returns use_dpop_nonce
-      instead, as specified below.  A malformed or unsupported cnf claim
-      is a well-formedness failure (invalid_request).
+      instead, as specified below.  If the cnf claim fails the well-
+      formedness rule of Section 4.3.3, the IdP returns invalid_request.
 
    unauthorized_client:  The authenticated client is not permitted to
       use this grant type (Section 5.2 of [RFC6749]).
@@ -1739,8 +1741,11 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
    Recovery from invalid_continuation requires a new root exchange,
    authorized under current policy and resolving to an active anchor
-   (Section 4.1).  Establishing a new chain does not reactivate the old
-   chain's handles.
+   (Section 4.1).  A continuing client without a subject token of its
+   own that resolves to an anchor for the user (Section 5.1) depends on
+   the root client to establish a new chain; how the root client learns
+   of the failure is deployment-specific.  Establishing a new chain does
+   not reactivate the old chain's handles.
 
    Other errors apply to the request and do not establish that the chain
    is permanently unusable.  A client that exceeds a rate limit can
@@ -2525,8 +2530,8 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
    Description:  The continuation handle bound to the introspected
       token's authorization, present only when active is true;
-      Section 4.1.7 constrains its exposure within the issuing server's
-      trust domain
+      Section 4.1.7 limits its exposure to parties with a role in
+      continuation
 
    Change Controller:  IETF
 
