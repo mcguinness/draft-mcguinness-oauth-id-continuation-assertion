@@ -121,16 +121,16 @@ access token and presents the token to a resource server.
 
 The service processing the request, called a workload in this document,
 may itself need to access another service on the user's behalf. For
-example, an application calls a Model
-Context Protocol (MCP) tool gateway, and the gateway selects a wiki
-service at request time. The gateway holds the access token it received,
-but the wiki's RAS does not accept that token. The token authorizes the
-application's call to the gateway; it does not establish the gateway's
-authority to obtain access to the wiki on the user's behalf. When the
-services use pairwise subject identifiers, the gateway may also lack the
-user's identifier at the wiki. More generally, a workload may not have
-the user's identity assertion, and the user may no longer be present.
-{{protocol-overview}} illustrates the gateway case.
+example, an application calls a Model Context Protocol (MCP) tool
+gateway, and the gateway selects a wiki service at request time. The
+gateway holds the access token it received, but the wiki's RAS does not
+accept that token. The token authorizes the application's call to the
+gateway; it does not establish the gateway's authority to obtain access
+to the wiki on the user's behalf. When the services use pairwise subject
+identifiers, the gateway may also lack the user's identifier at the
+wiki. More generally, a workload may not have the user's identity
+assertion, and the user may no longer be present. {{protocol-overview}}
+illustrates the gateway case.
 
 This specification separates attestation from authorization: a
 Continuation Assertion Issuer (CAI) attests to facts it can verify in the
@@ -251,8 +251,7 @@ AgentApp     IdP       GatewayRAS    ToolGateway         WikiRAS
 
 Steps 4 and 5 use the token exchange grant type defined in {{RFC8693}}.
 The client authenticates and presents a DPoP proof {{RFC9449}} in both
-requests. The following table summarizes
-the exchanges in this example.
+requests. The following table summarizes the exchanges in this example.
 
 | Parameter | Assertion issuance | Continuation exchange |
 |---|---|---|
@@ -1783,8 +1782,8 @@ The root subject token resolves to one of these anchors
 
 The IdP MUST NOT root a chain from an unresolved anchor or an access token;
 non-user-rooted authority is outside the scope of this document. `sid` and
-`SessionIndex` are used
-only for resolution and MUST NOT enter assertions or chain context.
+`SessionIndex` are used only for resolution and MUST NOT enter assertions or
+chain context.
 
 Support for grant anchors is OPTIONAL; a session-anchored implementation is
 complete. Without it, base processing of a
