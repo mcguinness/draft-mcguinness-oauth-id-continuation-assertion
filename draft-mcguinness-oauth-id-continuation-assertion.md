@@ -1834,6 +1834,8 @@ continuation-aware RAS. The key changes at the workload boundary.
 3. The workload authenticates as the actor in `act` and proves possession
    of the `cnf` key at the IdP ({{validation}}). The IdP binds the onward
    ID-JAG to that key. A stolen assertion alone satisfies neither check.
+   Possession of the actor's client credential alone is insufficient
+   without the `cnf` key.
 
 This sequence does not extend to a RAS that does not implement this
 profile, whose token binding is its own policy under the base profile
