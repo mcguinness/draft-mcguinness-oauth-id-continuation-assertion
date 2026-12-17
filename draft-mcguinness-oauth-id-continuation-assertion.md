@@ -3184,9 +3184,11 @@ https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/i
 Further extension topics include client-requested limits or permitted actors,
 intra-domain actor lineage and audit ({{I-D.mcguinness-oauth-actor-receipts}},
 {{I-D.mcguinness-oauth-actor-proofs}}), non-user roots, and RAS-derived
-narrowing. Scopes at different RASes can have different meanings, so
-such narrowing would require signed constraints and rules for combining
-them with the chain authorization ({{rationale-boundary}}).
+narrowing. Scopes at different RASes can have different meanings.
+RAS-derived narrowing would therefore require rules for combining the
+RAS's constraints with the chain authorization ({{rationale-boundary}}).
+Where the workload conveys the constraints to the IdP, a signature would
+allow the IdP to verify their origin and integrity.
 
 # Acknowledgments
 {:numbered="false"}
