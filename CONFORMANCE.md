@@ -228,9 +228,32 @@ Unless a case says otherwise, assume:
 * Resulting state: at most one grant and one child hop.
 * Sections: 4.3.6, 4.3.8, 4.3.8.1.
 
+### 18. Concurrent continuations against the last hop
+
+* State: the chain has room for one more hop under its hop-count limit.
+* Request: two otherwise valid first presentations of different
+  assertions for hops on the chain, arriving at two IdP instances at the
+  same time.
+* Response: one succeeds; the other gets `invalid_grant`.
+* Resulting state: one additional hop. The rejected request creates no
+  reservation and consumes no continuation budget.
+* Sections: 4.3.3 (rule 6), 4.3.6, 4.3.8, 5.3.
+
+### 19. Shared reservation state unreachable
+
+* State: the IdP instance that receives the request cannot reach the
+  shared reservation state.
+* Request: a first presentation, or the first request again for an ISSUED
+  reservation.
+* Response: the instance rejects the request. It should return HTTP 503
+  (Service Unavailable) and may include a `Retry-After` header field.
+* Resulting state: no reservation is created or modified, and no hop is
+  recorded.
+* Sections: 4.3.6, 4.3.8.
+
 ## Assertion Issuance
 
-### 18. Scheduled task with durable RAS state
+### 20. Scheduled task with durable RAS state
 
 * State: the RAS holds a durable task authorization bound to the hop's
   handle and designating the actor. The scheduler holds only the task
