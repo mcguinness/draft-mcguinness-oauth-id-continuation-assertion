@@ -135,7 +135,7 @@ Unless a case says otherwise, assume:
 * Resulting state: unchanged; no hop and no budget consumed.
 * Contrast: a first presentation of another assertion from that CAI fails
   the signature-key or issuer-trust check with `invalid_request`.
-* Sections: 4.3.3 (rules 2 and 3), 4.3.6, 4.3.8.1.
+* Sections: 4.3.3 (rules 2 and 3), 4.3.6, 4.3.8.1, 6.3.
 
 ## Recovery and Lifetimes
 
