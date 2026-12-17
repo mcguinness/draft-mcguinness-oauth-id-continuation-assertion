@@ -3252,6 +3252,8 @@ task_id: task-123
 
 ### Each Run: Deriving H0 from Task State {#example-background-run}
 
+The following figure shows how each run derives H0 from task state:
+
 ~~~
  Scheduler   BriefingAgent      Platform TTS
      |              |                 |
@@ -3268,6 +3270,8 @@ to BriefingAgent, then reads H0 from task state ({{handle-propagation}}).
 Neither the Scheduler nor BriefingAgent supplies H0.
 
 ### Each Run: Continuing to CalendarRAS {#example-background-continue}
+
+The following figure shows how each run continues to CalendarRAS:
 
 ~~~
  BriefingAgent    Platform CAI       IdP         CalendarRAS
