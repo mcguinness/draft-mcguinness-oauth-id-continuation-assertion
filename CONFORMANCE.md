@@ -111,12 +111,17 @@ Unless a case says otherwise, assume:
 * Request: the first request again.
 * Response: the original grant, unchanged.
 * Resulting state: unchanged; no hop and no budget consumed.
-* Contrast: a fresh assertion presented by the same client gets
-  `access_denied`. If the tenant instead removes the client's registration
-  in the chain's tenant, and the client still authenticates through a
-  registration in another tenant only, recovery fails at actor identity with
-  `invalid_request`.
-* Sections: 4.3.2, 4.3.3 (rules 4 and 7), 4.3.6, 4.3.8.1.
+* Contrast: the table compares disabling the client with removing its
+  registration in the chain's tenant. In the second column, the client
+  still authenticates through a registration in another tenant only.
+
+  | Request | Client disabled, registration kept | Registration in the chain's tenant removed |
+  |---|---|---|
+  | Fresh assertion | `access_denied` (rule 7) | `invalid_request` (rule 4) |
+  | Recovery of the issued grant | the original grant, unchanged | `invalid_request` (actor identity) |
+  | Fresh assertion, chain also revoked | `invalid_continuation` (rule 6 precedes rule 7) | `invalid_request` (rule 4 precedes rule 6) |
+
+* Sections: 4.3.2, 4.3.3 (rules 4, 6 and 7), 4.3.6, 4.3.8.1.
 
 ### 7. Tenant withdraws permission to continue the chain
 
