@@ -836,6 +836,11 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    optional intra-domain choice and not a dependency of this profile.
    The carrier is accepted only within that trust domain (Section 4.2).
 
+   An introspection response [RFC7662] MAY include the continuation
+   handle bound to the introspected token's authorization in the
+   identity_continuation_handle member.  The RAS MUST NOT include this
+   member unless active is true.
+
    The source of the authorization context depends on the type of call:
 
    *  For an ingress call, the access token, after the resource verifies
@@ -2034,10 +2039,8 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    A signed JWT access token [RFC9068] can also carry the handle.  It
    reflects state at issuance, so a CAI relying on that token alone can
    miss a later withdrawal (Section 5.2).  For an opaque token, the
-   introspection response [RFC7662] can carry the handle as the
-   identity_continuation_handle member, present only when active is
-   true.  Token activity alone does not establish continuation
-   eligibility.
+   introspection response can carry the handle (Section 4.1.7).  Token
+   activity alone does not establish continuation eligibility.
 
 8.  Security Considerations
 
