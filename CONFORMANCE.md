@@ -61,8 +61,9 @@ Unless a case says otherwise, assume:
 ### 3. Mixed request, every detail omitted
 
 * State: policy permits the requested scope and no requested detail. The
-  IdP filters details rather than refusing them, and derives none from
-  `scope`.
+  detail conforms to its type's definition, and the IdP implements that
+  type's authorization semantics. The IdP filters details rather than
+  refusing them, and derives none from `scope`.
 * Request: `scope=mail.read` and `authorization_details` with one detail.
 * Response: success. The response carries `"authorization_details": []`.
   The ID-JAG carries `scope` and can omit `authorization_details`.
