@@ -130,10 +130,14 @@ user's identifier at the wiki. More generally, the workload processing a
 request may not have the user's identity assertion, and the user may no
 longer be present. {{protocol-overview}} walks through the gateway case.
 
-This specification defines the Identity Continuation Assertion, a
-short-lived, sender-constrained JSON Web Token (JWT) {{RFC7519}} that the
-workload obtains from a Continuation Assertion Issuer (CAI). The IdP
-trusts the CAI to attest the following ({{assertion-issuance}}):
+This specification separates attestation from authorization. A
+Continuation Assertion Issuer (CAI) in the workload's domain attests to
+facts it can verify there, and the IdP decides whether the workload may
+continue to the target. This specification defines the Identity
+Continuation Assertion, a short-lived, sender-constrained JSON Web Token
+(JWT) {{RFC7519}} that the workload obtains from the CAI and that carries
+its attestation. The IdP trusts the CAI to attest the following
+({{assertion-issuance}}):
 
 * The receiving service's RAS accepted the earlier ID-JAG and established
   an authorization from it.
