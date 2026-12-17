@@ -403,7 +403,7 @@ A CAI issues the assertion ({{assertion-issuance}}); the IdP validates it
 The Identity Continuation Assertion has token type
 `urn:ietf:params:oauth:token-type:identity-continuation` and media type
 `application/oauth-identity-continuation+jwt` ({{iana}}). It is a JWT
-{{RFC7519}} in JWS Compact Serialization.
+{{RFC7519}} in JSON Web Signature (JWS) Compact Serialization.
 
 The CAI MUST set the JOSE `typ` header to `oauth-identity-continuation+jwt`.
 The CAI MUST sign the assertion with an asymmetric algorithm the IdP accepts
@@ -470,9 +470,9 @@ The claims have the following meanings and requirements:
 `cnf`:
 : REQUIRED. A confirmation claim {{RFC7800}} binding the assertion to a key
   the current actor proves. The `cnf` claim MUST contain a `jkt` member,
-  the JWK SHA-256 thumbprint {{RFC7638}} of the DPoP key {{RFC9449}}
-  ({{security-pop}}). It MUST NOT contain `jwk`, `jwe`, `kid`, `jku`,
-  `x5t#S256`, or `osc`. The IdP MUST ignore other members it does not
+  the JSON Web Key (JWK) SHA-256 thumbprint {{RFC7638}} of the DPoP key
+  {{RFC9449}} ({{security-pop}}). It MUST NOT contain `jwk`, `jwe`, `kid`,
+  `jku`, `x5t#S256`, or `osc`. The IdP MUST ignore other members it does not
   understand. `jkt` is the only confirmation method this document uses.
 
 `iat`, `exp`:
@@ -2277,7 +2277,7 @@ Published specification:
 
 Applications that use this media type:
 : Applications using OAuth 2.0 Token Exchange {{RFC8693}} to perform identity
-  continuation across SaaS boundaries.
+  continuation across software-as-a-service (SaaS) boundaries.
 
 Fragment identifier considerations:
 : N/A
