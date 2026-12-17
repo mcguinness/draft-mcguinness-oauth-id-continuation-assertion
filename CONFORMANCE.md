@@ -348,3 +348,26 @@ Unless a case says otherwise, assume:
   possession of the key in `cnf`, the conditions of 4.2.3, the ban on
   renewable credentials, and the issuer check of 4.2.4 still apply.
 * Sections: 4.1.7, 4.2, 4.2.1, 4.2.3, 4.2.4, 4.3.8, 8.2, B.3.2, B.3.3.
+
+## Confirmation Claim
+
+### 24. Unknown member in `cnf`
+
+* State: the assertion's `cnf` claim contains `jkt` and a member the IdP
+  does not understand, such as `"example_ext": "v1"`.
+* Request: a first presentation, with a DPoP proof for the `jkt` key.
+* Response: success. The IdP ignores the unknown member.
+* Resulting state: the assertion is reserved; one child hop is recorded.
+* Sections: 3.2, 4.3.3 (rule 2).
+
+### 25. Excluded confirmation method in `cnf`
+
+* State: the assertion's `cnf` claim contains `jkt` and `x5t#S256`.
+* Request: a first presentation, with a DPoP proof for the `jkt` key.
+* Response: `invalid_request`. The assertion fails well-formedness.
+* Resulting state: no reservation, and no hop is recorded.
+* Contrast: the response is the same if `cnf` contains `jwk`, `jwe`,
+  `kid`, `jku`, or `osc` instead of `x5t#S256`, or contains no `jkt`, and
+  also if the DPoP proof is invalid, because well-formedness (rule 2)
+  precedes the DPoP check (rule 4).
+* Sections: 3.2, 4.3.3 (rules 2 and 4), 4.3.6.
