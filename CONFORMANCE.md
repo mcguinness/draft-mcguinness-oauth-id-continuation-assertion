@@ -112,11 +112,11 @@ Unless a case says otherwise, assume:
 * Response: the original grant, unchanged.
 * Resulting state: unchanged; no hop and no budget consumed.
 * Contrast: the table compares disabling the client with removing its
-  registration in the chain's tenant. In the second column, the client
-  still authenticates, and may still use this grant type, through a
-  registration in another tenant only. Without that permission, a fresh
-  assertion returns `unauthorized_client`, which precedes rule 4 (4.3.6);
-  recovery does not check it (4.3.8.1).
+  registration in the chain's tenant. When the registration in the chain's
+  tenant is removed, the client still authenticates, and may still use this
+  grant type, through a registration in another tenant only. Without that
+  permission, a fresh assertion returns `unauthorized_client`, which
+  precedes rule 4 (4.3.6); recovery does not check it (4.3.8.1).
 
   | Request | Client disabled, registration kept | Registration in the chain's tenant removed |
   |---|---|---|
