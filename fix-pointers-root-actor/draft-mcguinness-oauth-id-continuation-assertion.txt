@@ -967,10 +967,11 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    Access token:  The token is unexpired and was issued by the accepting
       RAS, and the CAI attests that RAS's hops.  It is valid for a
       protected resource that the authenticated client operates, as
-      determined from the client's registration or configuration.  The
-      client acts as a resource server exchanging a token it received
-      (Section 2.3 of [RFC8693]).  A RAS acting as CAI resolves its own
-      token.  Section 4.2.6 describes resolution by a separate CAI.
+      determined from the CAI's registration or configuration of that
+      client.  The client acts as a resource server exchanging a token
+      it received (Section 2.3 of [RFC8693]).  A RAS acting as CAI
+      resolves its own token.  Section 4.2.6 describes resolution by a
+      separate CAI.
 
    Transaction Token:  The token is valid for the CAI's trust domain
       under Section 12.2 of [I-D.ietf-oauth-transaction-tokens] and has
@@ -1537,7 +1538,9 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
    2.  The IdP returns a chain-state error only after establishing
        issuer trust for the hop's RAS, authenticating the current actor,
-       and verifying proof of possession of the cnf key.
+       and verifying proof of possession of the cnf key.  This ordering
+       prevents disclosure of chain state before the IdP authenticates
+       the actor and verifies proof of possession of the cnf key.
 
    3.  A permanently unusable hop takes precedence over a limit
        violation.
@@ -2030,9 +2033,10 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
    A signed JWT access token [RFC9068] can also carry the handle.  It
    reflects state at issuance, so a CAI relying on that token alone can
-   miss a later withdrawal (Section 5.2).  For an opaque token,
-   introspection [RFC7662] can supply the handle while the token is
-   active.  Token activity alone does not establish continuation
+   miss a later withdrawal (Section 5.2).  For an opaque token, the
+   introspection response [RFC7662] can carry the handle as the
+   identity_continuation_handle member, present only when active is
+   true.  Token activity alone does not establish continuation
    eligibility.
 
 8.  Security Considerations
@@ -2065,7 +2069,8 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    3.  The workload authenticates as the actor in act and proves
        possession of the cnf key at the IdP (Section 4.3.3).  The IdP
        binds the onward ID-JAG to that key.  A stolen assertion alone
-       satisfies neither check.
+       satisfies neither check.  Possession of the actor's client
+       credential alone is insufficient without the cnf key.
 
    This sequence does not extend to a RAS that does not implement this
    profile, whose token binding is its own policy under the base profile
@@ -2614,15 +2619,14 @@ A.4.  Actor Identity and Target Client Identity
 
    Section 9.10 of [I-D.ietf-oauth-identity-assertion-authz-grant]
    distinguishes client authentication from actor identification.  This
-   profile treats the client that initiates the root exchange as the
-   root actor (Section 4.1.3), because it initiates the chain on the
-   user's behalf.  The IdP derives the client's canonical actor identity
-   from its registration of the client or its configuration of the
-   client's credential issuer (Section 4.3.2).
-
-   At each continuation, the IdP also verifies that the authenticated
-   client's canonical actor identity matches the actor the CAI
-   identified in the assertion's act claim (Section 4.3.3).
+   document identifies the authenticated client of the root exchange as
+   the root actor (Section 4.1.3).  The IdP derives the client's
+   canonical actor identity from its registration of the client or its
+   configuration of the client's credential issuer, independently of the
+   client authentication method (Section 4.3.2).  At each continuation,
+   the IdP also verifies that the authenticated client's canonical actor
+   identity matches the actor identified by the CAI in the assertion's
+   act claim (Section 4.3.3).
 
    A workload can have different client identifiers at different RASes.
    The canonical identity in act preserves its lineage across
@@ -3051,19 +3055,30 @@ B.2.  SaaS Chain Example (Separate CAI and Transaction Token Carrier)
 
    *  Booking: BookingRAS and BookingAPI, using the base profile.
 
-   Root exchange and H0 propagation:
+   The IdP records the canonical actor identities of these workloads,
+   the values their act entries carry (Section 4.3.2):
+   (https://expenses.example/, expense-app), (https://expenses.example/,
+   expense-service), and (https://travel.example/, travel-service).
 
- ExpenseApp       IdP        ExpenseRAS      Expense TTS  ExpenseService
-      |            |              |               |              |
-      |-ID Token-->|              |               |              |
-      |<-ID-JAG H0-|              |               |              |
-      |-jwt-bearer: ID-JAG, DPoP->| bind H0       |              |
-      |<-----------AT1------------|               |              |
-      |---------------call ExpenseAPI: AT1 + DPoP--------------->|
-      |            |              |               |<-----AT1-----|
-      |            |              |<-resolve AT1--|              |
-      |            |              |---bound H0--->|              |
-      |            |              |               |-TT with H0-->|
+   Root exchange:
+
+   ExpenseApp           IdP             ExpenseRAS          ExpenseAPI
+        |                |                   |                   |
+        |----ID Token--->|                   |                   |
+        |<--ID-JAG H0----|                   |                   |
+        |------jwt-bearer: ID-JAG, DPoP----->| bind H0           |
+        |<---------------AT1-----------------|                   |
+        |--------------call ExpenseAPI: AT1 + DPoP-------------->|
+
+   H0 propagation in the Expense domain:
+
+   ExpenseAPI       Expense TTS        ExpenseRAS        ExpenseService
+        |                |                  |                   |
+        |------AT1------>|                  |                   |
+        |                |---resolve AT1--->|                   |
+        |                |<----bound H0-----|                   |
+        |<--TT with H0---|                  |                   |
+        |-----------------request + TT with H0----------------->|
 
    Continuation to Travel; Booking repeats the pattern:
 
@@ -3247,10 +3262,13 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 &client_assertion=<expense-service client assertion>
 
    The IdP applies Section 4.3.3, including trust in Expense CAI for
-   ExpenseRAS, the actor/key binding, and authorization for Travel.  The
-   assertion's issuer is Expense CAI, not ExpenseRAS.  The IdP relies on
-   the assertion rather than contacting ExpenseRAS, resolves the Travel
-   subject, and creates H1 with ExpenseService atop ExpenseApp.
+   ExpenseRAS, the actor/key binding, and authorization for Travel.  It
+   maps the authenticated client to its canonical actor identity
+   (https://expenses.example/, expense-service), which matches act
+   (Section 4.3.2).  The assertion's issuer is Expense CAI, not
+   ExpenseRAS.  The IdP relies on the assertion rather than contacting
+   ExpenseRAS, resolves the Travel subject, and creates H1 with
+   ExpenseService atop ExpenseApp.
 
    On the wire (decoded ID-JAG):
 
@@ -3337,7 +3355,8 @@ B.2.5.  The Pattern Repeats to BookingRAS (H2)
 B.2.6.  What Differs from the Gateway Example
 
    *  The IdP trusts a separate CAI for each continuing RAS
-      (Section 6.3).
+      (Section 6.3).  For a co-located RAS, the RAS itself is the CAI,
+      and the same conjunctive trust applies to both (Section 8.4).
 
    *  Each TTS derives the handle from RAS state and places it in a
       Transaction Token.  The access tokens carry no handles.
@@ -3541,9 +3560,11 @@ Appendix C.  Open Items for Working Group Discussion
    actors, intra-domain actor lineage and audit
    ([I-D.mcguinness-oauth-actor-receipts],
    [I-D.mcguinness-oauth-actor-proofs]), non-user roots, and RAS-derived
-   narrowing.  Scopes at different RASes can have different meanings, so
-   such narrowing would require signed constraints and rules for
-   combining them with the chain authorization (Appendix A.5).
+   narrowing.  Scopes at different RASes can have different meanings.
+   RAS-derived narrowing would therefore require rules for combining the
+   RAS's constraints with the chain authorization (Appendix A.5).  Where
+   the workload conveys the constraints to the IdP, a signature would
+   allow the IdP to verify their origin and integrity.
 
 Acknowledgments
 
