@@ -159,7 +159,7 @@ the request. If the IdP authorizes the request, it resolves the user's
 subject identifier for the target RAS and issues an ID-JAG that the client
 redeems there.
 
-The IdP records each continuation-capable ID-JAG it issues as a hop and
+The IdP records as a hop each ID-JAG it issues that can be continued and
 includes an opaque handle for the hop in the ID-JAG ({{chain-id}}). When
 the IdP establishes a chain, the initial ID-JAG exchange, called the root
 exchange, establishes its root hop. Each continuation creates a child of
