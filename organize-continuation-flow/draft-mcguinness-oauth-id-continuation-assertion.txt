@@ -876,10 +876,12 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    (Section 4.2.3).
 
    A resource server that does not participate in continuation need not
-   recognize or process the continuation handle.  A carrier SHOULD NOT
-   expose the handle to a party with no role in continuation.
-   Deployments keep this non-secret but security-sensitive correlation
-   state (Section 4.1.5) out of logs, traces, and responses.
+   recognize or process the continuation handle.  A carrier, including
+   an introspection response, SHOULD NOT expose the handle to a party
+   with no role in continuation.  Deployments keep this non-secret but
+   security-sensitive correlation state (Section 4.1.5) out of logs and
+   traces, and out of any response other than one that delivers an ID-
+   JAG, an Identity Continuation Assertion, or a carrier.
 
 4.2.  Identity Continuation Assertion Issuance
 
@@ -2369,8 +2371,8 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
    Description:  The continuation handle bound to the introspected
       token's authorization, present only when active is true;
-      Section 4.1.7 constrains its exposure within the issuing server's
-      trust domain
+      Section 4.1.7 limits its exposure to parties with a role in
+      continuation
 
    Change Controller:  IETF
 
