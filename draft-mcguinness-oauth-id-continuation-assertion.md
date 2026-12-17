@@ -1804,9 +1804,10 @@ acceptance and eligibility with the RAS ({{separate-cai}}).
 
 A signed JWT access token {{RFC9068}} can also carry the handle. It reflects
 state at issuance, so a CAI relying on that token alone can miss a later
-withdrawal ({{lifecycle-ending}}). For an opaque token, introspection
-{{RFC7662}} can supply the handle while the token is active. Token activity
-alone does not establish continuation eligibility.
+withdrawal ({{lifecycle-ending}}). For an opaque token, the introspection
+response {{RFC7662}} can carry the handle as the
+`identity_continuation_handle` member, present only when `active` is `true`.
+Token activity alone does not establish continuation eligibility.
 
 # Security Considerations {#security}
 
