@@ -1461,10 +1461,13 @@ travel RAS's tenant for the same organization.
 ### Error Response {#error-response}
 
 On failure, the IdP returns an error response as specified in Section 5.2
-of {{RFC6749}} and Section 2.2.2 of {{RFC8693}}, except as
-{{validation-replay}} specifies for an instance that cannot access the
-shared reservation state. If client authentication
-fails, the IdP MUST return `invalid_client`. Otherwise, outside recovery,
+of {{RFC6749}} and Section 2.2.2 of {{RFC8693}}, except for the HTTP 503
+response below. If client authentication
+fails, the IdP MUST return `invalid_client`. Otherwise, if reservation,
+hop, or limit state is temporarily unavailable to the IdP, it MUST reject
+the request with HTTP status code 503 (Service Unavailable) and MAY include
+a `Retry-After` header field (Section 15.6.4 of {{RFC9110}}). Otherwise,
+outside recovery,
 it MUST return `unauthorized_client` if the authenticated
 client is not permitted to use this grant type and, if the client is
 permitted, the error for the first condition of {{validation}} that fails,
@@ -1604,10 +1607,8 @@ creates a reservation nor modifies an existing one.
 
 The IdP MUST retain the reservation through `exp` plus the permitted
 clock skew ({{validation}}). The reservation MUST be visible to every
-IdP instance that accepts assertions from the issuer. An instance that
-cannot access the shared state MUST reject the request. It SHOULD respond
-with HTTP status code 503 (Service Unavailable) and MAY include a
-`Retry-After` header field (Section 15.6.4 of {{RFC9110}}). Including `iss`
+IdP instance that accepts assertions from the issuer; an instance to which
+it is unavailable rejects the request ({{error-response}}). Including `iss`
 in the key permits different issuers in one tenant to use the same `jti`.
 An IdP without idempotent retry need only retain the reserved pairs.
 
