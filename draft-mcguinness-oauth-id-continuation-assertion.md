@@ -1807,15 +1807,17 @@ chains rooted in the same chain authorization. A retried root exchange
 ({{root-establishment}}) MUST NOT evade that limit. Revocation of the
 chain authorization applies to every chain rooted in it.
 
-The IdP MUST enforce each limit that applies, including a shared limit,
-even when requests arrive concurrently, so that concurrent continuations
-never exceed it.
-
 The IdP MUST enforce a finite hop-count limit on every chain, either the
 tenant's configured value or the IdP's default, so that a workload
 continuing as itself cannot extend a chain without bound. Fan-out and rate
 limits remain optional tenant controls. Whether the profile should fix a
 default is open ({{open-items}}).
+
+The IdP MUST enforce each limit that applies, including a shared limit,
+even when requests arrive concurrently, so that concurrent continuations
+never exceed it. The IdP enforces the applicable limits and reserves the
+assertion ({{validation-replay}}) as a single outcome. A request rejected
+because it would exceed a limit leaves no reservation.
 
 # Authorization Server Metadata and Trust Configuration {#metadata}
 
