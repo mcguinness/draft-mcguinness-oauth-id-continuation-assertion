@@ -252,10 +252,12 @@ Unless a case says otherwise, assume:
 * Request: two otherwise valid first presentations of different
   assertions for hops on the chain, arriving at two IdP instances at the
   same time.
-* Response: one succeeds; the other gets `invalid_grant`.
-* Resulting state: one additional hop. The rejected request creates no
-  reservation and consumes no continuation budget.
-* Sections: 4.3.3 (rule 6), 4.3.6, 4.3.8, 5.3.
+* Response: at most one succeeds. A request rejected because the
+  continuation would exceed the hop-count limit gets `invalid_grant`.
+* Resulting state: at most one additional hop. A request rejected by the
+  hop-count limit leaves no reservation and consumes no continuation
+  budget, so its assertion can be presented again until it expires.
+* Sections: 4.3.3 (rule 6), 4.3.6, 4.3.7, 4.3.8, 5.3.
 
 ### 19. Shared reservation state unreachable
 
