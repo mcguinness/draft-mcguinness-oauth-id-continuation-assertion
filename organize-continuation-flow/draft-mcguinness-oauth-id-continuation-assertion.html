@@ -1447,7 +1447,7 @@ that trust a common identity provider.<a href="#section-abstract-2" class="pilcr
                     <p id="section-toc.1-1.13.2.2.2.3.1"><a href="#appendix-B.2.3" class="auto internal xref">B.2.3</a>.  <a href="#name-expenseservice-obtains-the-" class="internal xref">ExpenseService Obtains the Assertion</a></p>
 </li>
                   <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.2.2.4">
-                    <p id="section-toc.1-1.13.2.2.2.4.1"><a href="#appendix-B.2.4" class="auto internal xref">B.2.4</a>.  <a href="#name-continuation-to-travelras-h" class="internal xref">Continuation to TravelRAS (H1)</a></p>
+                    <p id="section-toc.1-1.13.2.2.2.4.1"><a href="#appendix-B.2.4" class="auto internal xref">B.2.4</a>.  <a href="#name-expenseservice-continues-to" class="internal xref">ExpenseService Continues to TravelRAS (H1)</a></p>
 </li>
                   <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.2.2.5">
                     <p id="section-toc.1-1.13.2.2.2.5.1"><a href="#appendix-B.2.5" class="auto internal xref">B.2.5</a>.  <a href="#name-travelservice-continues-to-" class="internal xref">TravelService Continues to BookingRAS (H2)</a></p>
@@ -1552,18 +1552,19 @@ the client, verifies proof of possession of the bound key, and evaluates
 the request. If the IdP authorizes the request, it resolves the user's
 subject identifier for the target RAS and issues an ID-JAG that the client
 redeems there.<a href="#section-1-7" class="pilcrow">¶</a></p>
-<p id="section-1-8">The IdP records each continuation-capable ID-JAG it issues as a hop and
+<p id="section-1-8">The IdP records as a hop each ID-JAG it issues that can be continued and
 includes an opaque handle for the hop in the ID-JAG (<a href="#chain-id" class="auto internal xref">Section 4.1.5</a>). When
 the IdP establishes a chain, the initial ID-JAG exchange, called the root
 exchange, establishes its root hop. Each continuation creates a child of
 the hop identified by the assertion's handle; the root hop and its
 descendants form a chain.<a href="#section-1-8" class="pilcrow">¶</a></p>
-<p id="section-1-9">At the root exchange, the IdP records which actors may continue and what
-authority they may obtain. This chain authorization, together with
+<p id="section-1-9">At the root exchange, the IdP records restrictions on which workloads may
+continue and what authority they may obtain. This chain authorization,
+together with
 current policy, bounds each continuation (<a href="#chain-authorization" class="auto internal xref">Section 4.1.4</a>). The
 scope of the incoming access token alone neither authorizes nor limits
 access at another resource server.<a href="#section-1-9" class="pilcrow">¶</a></p>
-<p id="section-1-10">The root client's obligations are those of the base profile, and the IdP
+<p id="section-1-10">The root client's obligations are those of the base profile. The IdP
 establishes a chain only if the policy of the user's tenant at the IdP
 permits continuation and the subject token of the root exchange resolves
 to an active session or, optionally, a refresh token's grant.
@@ -2513,8 +2514,8 @@ conditions for its type.<a href="#section-4.2.3-1" class="pilcrow">¶</a></p>
             <dd style="margin-left: 1.5em" id="section-4.2.3-2.2">
               <p id="section-4.2.3-2.2.1">The token is unexpired and was issued by the accepting RAS, and the CAI
 attests that RAS's hops. It is valid for a protected resource that the
-authenticated client operates, as determined from the client's
-registration or configuration. The client acts as a resource server
+authenticated client operates, as determined from the CAI's registration
+or configuration of that client. The client acts as a resource server
 exchanging a token it received (Section 2.3 of <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>). A RAS
 acting as CAI resolves its own token. <a href="#separate-cai" class="auto internal xref">Section 4.2.6</a> describes
 resolution by a separate CAI.<a href="#section-4.2.3-2.2.1" class="pilcrow">¶</a></p>
@@ -3204,7 +3205,9 @@ assertion never determine the response.<a href="#section-4.3.6-2.1.1" class="pil
             <li id="section-4.3.6-2.2">
               <p id="section-4.3.6-2.2.1">The IdP returns a chain-state error only after establishing issuer trust
 for the hop's RAS, authenticating the current actor, and verifying proof
-of possession of the <code>cnf</code> key.<a href="#section-4.3.6-2.2.1" class="pilcrow">¶</a></p>
+of possession of the <code>cnf</code> key. This ordering prevents disclosure of
+chain state before the IdP authenticates the actor and verifies proof of
+possession of the <code>cnf</code> key.<a href="#section-4.3.6-2.2.1" class="pilcrow">¶</a></p>
 </li>
             <li id="section-4.3.6-2.3">
               <p id="section-4.3.6-2.3.1">A permanently unusable hop takes precedence over a limit violation.<a href="#section-4.3.6-2.3.1" class="pilcrow">¶</a></p>
@@ -3785,9 +3788,10 @@ a Transaction Token carries the handle to a separate CAI, which checks
 acceptance and eligibility with the RAS (<a href="#separate-cai" class="auto internal xref">Section 4.2.6</a>).<a href="#section-7.1-3" class="pilcrow">¶</a></p>
 <p id="section-7.1-4">A signed JWT access token <span>[<a href="#RFC9068" class="cite xref">RFC9068</a>]</span> can also carry the handle. It reflects
 state at issuance, so a CAI relying on that token alone can miss a later
-withdrawal (<a href="#lifecycle-ending" class="auto internal xref">Section 5.2</a>). For an opaque token, introspection
-<span>[<a href="#RFC7662" class="cite xref">RFC7662</a>]</span> can supply the handle while the token is active. Token activity
-alone does not establish continuation eligibility.<a href="#section-7.1-4" class="pilcrow">¶</a></p>
+withdrawal (<a href="#lifecycle-ending" class="auto internal xref">Section 5.2</a>). For an opaque token, the introspection
+response <span>[<a href="#RFC7662" class="cite xref">RFC7662</a>]</span> can carry the handle as the
+<code>identity_continuation_handle</code> member, present only when <code>active</code> is <code>true</code>.
+Token activity alone does not establish continuation eligibility.<a href="#section-7.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -3826,7 +3830,9 @@ the assertion is the workload's (<a href="#assertion-client-auth" class="auto in
           <li id="section-8.1-2.3">
             <p id="section-8.1-2.3.1">The workload authenticates as the actor in <code>act</code> and proves possession
 of the <code>cnf</code> key at the IdP (<a href="#validation" class="auto internal xref">Section 4.3.3</a>). The IdP binds the onward
-ID-JAG to that key. A stolen assertion alone satisfies neither check.<a href="#section-8.1-2.3.1" class="pilcrow">¶</a></p>
+ID-JAG to that key. A stolen assertion alone satisfies neither check.
+Possession of the actor's client credential alone is insufficient
+without the <code>cnf</code> key.<a href="#section-8.1-2.3.1" class="pilcrow">¶</a></p>
 </li>
         </ol>
 <p id="section-8.1-3">This sequence does not extend to a RAS that does not implement this
@@ -5047,24 +5053,36 @@ Expense CAI, and <code>expense-service</code> behind ExpenseAPI.<a href="#append
             <p id="appendix-B.2-3.3.1">Booking: BookingRAS and BookingAPI, using the base profile.<a href="#appendix-B.2-3.3.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="appendix-B.2-4">Root exchange and H0 propagation:<a href="#appendix-B.2-4" class="pilcrow">¶</a></p>
-<div class="alignLeft art-text artwork" id="appendix-B.2-5">
+<p id="appendix-B.2-4">The IdP records the canonical actor identities of these workloads, the
+values their <code>act</code> entries carry (<a href="#client-identity" class="auto internal xref">Section 4.3.2</a>):
+(<code>https://expenses.example/</code>, <code>expense-app</code>), (<code>https://expenses.example/</code>,
+<code>expense-service</code>), and (<code>https://travel.example/</code>, <code>travel-service</code>).<a href="#appendix-B.2-4" class="pilcrow">¶</a></p>
+<p id="appendix-B.2-5">Root exchange:<a href="#appendix-B.2-5" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="appendix-B.2-6">
 <pre>
-ExpenseApp       IdP        ExpenseRAS      Expense TTS  ExpenseService
-     |            |              |               |              |
-     |-ID Token--&gt;|              |               |              |
-     |&lt;-ID-JAG H0-|              |               |              |
-     |-jwt-bearer: ID-JAG, DPoP-&gt;| bind H0       |              |
-     |&lt;-----------AT1------------|               |              |
-     |---------------call ExpenseAPI: AT1 + DPoP---------------&gt;|
-     |            |              |               |&lt;-----AT1-----|
-     |            |              |&lt;-resolve AT1--|              |
-     |            |              |---bound H0---&gt;|              |
-     |            |              |               |-TT with H0--&gt;|
-</pre><a href="#appendix-B.2-5" class="pilcrow">¶</a>
+ExpenseApp           IdP             ExpenseRAS          ExpenseAPI
+     |                |                   |                   |
+     |----ID Token---&gt;|                   |                   |
+     |&lt;--ID-JAG H0----|                   |                   |
+     |------jwt-bearer: ID-JAG, DPoP-----&gt;| bind H0           |
+     |&lt;---------------AT1-----------------|                   |
+     |--------------call ExpenseAPI: AT1 + DPoP--------------&gt;|
+</pre><a href="#appendix-B.2-6" class="pilcrow">¶</a>
 </div>
-<p id="appendix-B.2-6">Continuation to Travel; Booking repeats the pattern:<a href="#appendix-B.2-6" class="pilcrow">¶</a></p>
-<div class="alignLeft art-text artwork" id="appendix-B.2-7">
+<p id="appendix-B.2-7">H0 propagation in the Expense domain:<a href="#appendix-B.2-7" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="appendix-B.2-8">
+<pre>
+ExpenseAPI       Expense TTS        ExpenseRAS        ExpenseService
+     |                |                  |                   |
+     |------AT1------&gt;|                  |                   |
+     |                |---resolve AT1---&gt;|                   |
+     |                |&lt;----bound H0-----|                   |
+     |&lt;--TT with H0---|                  |                   |
+     |-----------------request + TT with H0-----------------&gt;|
+</pre><a href="#appendix-B.2-8" class="pilcrow">¶</a>
+</div>
+<p id="appendix-B.2-9">Continuation to Travel; Booking repeats the pattern:<a href="#appendix-B.2-9" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="appendix-B.2-10">
 <pre>
 ExpenseService    Expense CAI     IdP       TravelRAS  Travel TTS/API
        |               |           |            |             |
@@ -5076,7 +5094,7 @@ ExpenseService    Expense CAI     IdP       TravelRAS  Travel TTS/API
        |&lt;------------------AT2------------------|             |
        |-------------call TravelAPI: AT2 + DPoP--------------&gt;|
        |               |           |            | TT with H1 to workload
-</pre><a href="#appendix-B.2-7" class="pilcrow">¶</a>
+</pre><a href="#appendix-B.2-10" class="pilcrow">¶</a>
 </div>
 <div id="example-first-hop">
 <section id="appendix-B.2.1">
@@ -5251,8 +5269,8 @@ CAI for ExpenseRAS (<a href="#issuer-trust" class="auto internal xref">Section 6
 </div>
 <div id="example-chained">
 <section id="appendix-B.2.4">
-          <h4 id="name-continuation-to-travelras-h">
-<a href="#appendix-B.2.4" class="section-number selfRef">B.2.4. </a><a href="#name-continuation-to-travelras-h" class="section-name selfRef">Continuation to TravelRAS (H1)</a>
+          <h4 id="name-expenseservice-continues-to">
+<a href="#appendix-B.2.4" class="section-number selfRef">B.2.4. </a><a href="#name-expenseservice-continues-to" class="section-name selfRef">ExpenseService Continues to TravelRAS (H1)</a>
           </h4>
 <p id="appendix-B.2.4-1">ExpenseService requests a TravelRAS ID-JAG using its assertion, client
 credential, and DPoP proof:<a href="#appendix-B.2.4-1" class="pilcrow">¶</a></p>
@@ -5275,7 +5293,10 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 </pre><a href="#appendix-B.2.4-2" class="pilcrow">¶</a>
 </div>
 <p id="appendix-B.2.4-3">The IdP applies <a href="#validation" class="auto internal xref">Section 4.3.3</a>, including trust in Expense CAI for ExpenseRAS,
-the actor/key binding, and authorization for Travel. The assertion's
+the actor/key binding, and authorization for Travel. It maps the
+authenticated client to its canonical actor identity
+(<code>https://expenses.example/</code>, <code>expense-service</code>), which matches <code>act</code>
+(<a href="#client-identity" class="auto internal xref">Section 4.3.2</a>). The assertion's
 issuer is Expense CAI, not ExpenseRAS. The IdP relies on the assertion
 rather than contacting ExpenseRAS, resolves the Travel subject,
 and creates H1 with ExpenseService atop ExpenseApp.<a href="#appendix-B.2.4-3" class="pilcrow">¶</a></p>
@@ -5377,7 +5398,9 @@ AT3. BookingRAS uses the base profile and ignores H2.<a href="#appendix-B.2.5-7"
           </h4>
 <ul class="normal">
 <li class="normal" id="appendix-B.2.6-1.1">
-              <p id="appendix-B.2.6-1.1.1">The IdP trusts a separate CAI for each continuing RAS (<a href="#issuer-trust" class="auto internal xref">Section 6.3</a>).<a href="#appendix-B.2.6-1.1.1" class="pilcrow">¶</a></p>
+              <p id="appendix-B.2.6-1.1.1">The IdP trusts a separate CAI for each continuing RAS (<a href="#issuer-trust" class="auto internal xref">Section 6.3</a>).
+For a co-located RAS, the RAS itself is the CAI, and the same conjunctive
+trust applies to both (<a href="#security-trust-model" class="auto internal xref">Section 8.4</a>).<a href="#appendix-B.2.6-1.1.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="appendix-B.2.6-1.2">
               <p id="appendix-B.2.6-1.2.1">Each TTS derives the handle from RAS state and places it in a Transaction

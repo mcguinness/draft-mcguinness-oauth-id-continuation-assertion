@@ -165,7 +165,7 @@ Table of Contents
        B.2.1.  Root Exchange (H0 at ExpenseRAS)
        B.2.2.  ExpenseRAS Binds H0; Expense TTS Carries It
        B.2.3.  ExpenseService Obtains the Assertion
-       B.2.4.  Continuation to TravelRAS (H1)
+       B.2.4.  ExpenseService Continues to TravelRAS (H1)
        B.2.5.  TravelService Continues to BookingRAS (H2)
        B.2.6.  Differences from the Gateway Example
      B.3.  Background Agent Example (Scheduled Continuation)
@@ -238,28 +238,28 @@ Table of Contents
    authorizes the request, it resolves the user's subject identifier for
    the target RAS and issues an ID-JAG that the client redeems there.
 
-   The IdP records each continuation-capable ID-JAG it issues as a hop
+   The IdP records as a hop each ID-JAG it issues that can be continued
    and includes an opaque handle for the hop in the ID-JAG
    (Section 4.1.5).  When the IdP establishes a chain, the initial ID-
    JAG exchange, called the root exchange, establishes its root hop.
    Each continuation creates a child of the hop identified by the
    assertion's handle; the root hop and its descendants form a chain.
 
-   At the root exchange, the IdP records which actors may continue and
-   what authority they may obtain.  This chain authorization, together
-   with current policy, bounds each continuation (Section 4.1.4).  The
-   scope of the incoming access token alone neither authorizes nor
-   limits access at another resource server.
+   At the root exchange, the IdP records restrictions on which workloads
+   may continue and what authority they may obtain.  This chain
+   authorization, together with current policy, bounds each continuation
+   (Section 4.1.4).  The scope of the incoming access token alone
+   neither authorizes nor limits access at another resource server.
 
-   The root client's obligations are those of the base profile, and the
-   IdP establishes a chain only if the policy of the user's tenant at
-   the IdP permits continuation and the subject token of the root
-   exchange resolves to an active session or, optionally, a refresh
-   token's grant.  Otherwise, an authorized exchange yields an ID-JAG
-   without a continuation handle (Section 4.1.2).  A target RAS that
-   does not implement this specification needs only the base profile's
-   support for redeeming an ID-JAG sender-constrained with Demonstrating
-   Proof of Possession (DPoP) [RFC9449], as described in Section 4.3.5.
+   The root client's obligations are those of the base profile.  The IdP
+   establishes a chain only if the policy of the user's tenant at the
+   IdP permits continuation and the subject token of the root exchange
+   resolves to an active session or, optionally, a refresh token's
+   grant.  Otherwise, an authorized exchange yields an ID-JAG without a
+   continuation handle (Section 4.1.2).  A target RAS that does not
+   implement this specification needs only the base profile's support
+   for redeeming an ID-JAG sender-constrained with Demonstrating Proof
+   of Possession (DPoP) [RFC9449], as described in Section 4.3.5.
 
    This specification complements OAuth Identity Chaining
    [I-D.ietf-oauth-identity-chaining] and defines no new access token
@@ -983,10 +983,11 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    Access token:  The token is unexpired and was issued by the accepting
       RAS, and the CAI attests that RAS's hops.  It is valid for a
       protected resource that the authenticated client operates, as
-      determined from the client's registration or configuration.  The
-      client acts as a resource server exchanging a token it received
-      (Section 2.3 of [RFC8693]).  A RAS acting as CAI resolves its own
-      token.  Section 4.2.6 describes resolution by a separate CAI.
+      determined from the CAI's registration or configuration of that
+      client.  The client acts as a resource server exchanging a token
+      it received (Section 2.3 of [RFC8693]).  A RAS acting as CAI
+      resolves its own token.  Section 4.2.6 describes resolution by a
+      separate CAI.
 
    Transaction Token:  The token is valid for the CAI's trust domain
       under Section 12.2 of [I-D.ietf-oauth-transaction-tokens] and has
@@ -1553,7 +1554,9 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
    2.  The IdP returns a chain-state error only after establishing
        issuer trust for the hop's RAS, authenticating the current actor,
-       and verifying proof of possession of the cnf key.
+       and verifying proof of possession of the cnf key.  This ordering
+       prevents disclosure of chain state before the IdP authenticates
+       the actor and verifies proof of possession of the cnf key.
 
    3.  A permanently unusable hop takes precedence over a limit
        violation.
@@ -2046,9 +2049,10 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
    A signed JWT access token [RFC9068] can also carry the handle.  It
    reflects state at issuance, so a CAI relying on that token alone can
-   miss a later withdrawal (Section 5.2).  For an opaque token,
-   introspection [RFC7662] can supply the handle while the token is
-   active.  Token activity alone does not establish continuation
+   miss a later withdrawal (Section 5.2).  For an opaque token, the
+   introspection response [RFC7662] can carry the handle as the
+   identity_continuation_handle member, present only when active is
+   true.  Token activity alone does not establish continuation
    eligibility.
 
 8.  Security Considerations
@@ -2081,7 +2085,8 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    3.  The workload authenticates as the actor in act and proves
        possession of the cnf key at the IdP (Section 4.3.3).  The IdP
        binds the onward ID-JAG to that key.  A stolen assertion alone
-       satisfies neither check.
+       satisfies neither check.  Possession of the actor's client
+       credential alone is insufficient without the cnf key.
 
    This sequence does not extend to a RAS that does not implement this
    specification, whose token binding is its own policy under the base
@@ -3055,19 +3060,30 @@ B.2.  SaaS Chain Example (Separate CAI and Transaction Token Carrier)
 
    *  Booking: BookingRAS and BookingAPI, using the base profile.
 
-   Root exchange and H0 propagation:
+   The IdP records the canonical actor identities of these workloads,
+   the values their act entries carry (Section 4.3.2):
+   (https://expenses.example/, expense-app), (https://expenses.example/,
+   expense-service), and (https://travel.example/, travel-service).
 
- ExpenseApp       IdP        ExpenseRAS      Expense TTS  ExpenseService
-      |            |              |               |              |
-      |-ID Token-->|              |               |              |
-      |<-ID-JAG H0-|              |               |              |
-      |-jwt-bearer: ID-JAG, DPoP->| bind H0       |              |
-      |<-----------AT1------------|               |              |
-      |---------------call ExpenseAPI: AT1 + DPoP--------------->|
-      |            |              |               |<-----AT1-----|
-      |            |              |<-resolve AT1--|              |
-      |            |              |---bound H0--->|              |
-      |            |              |               |-TT with H0-->|
+   Root exchange:
+
+   ExpenseApp           IdP             ExpenseRAS          ExpenseAPI
+        |                |                   |                   |
+        |----ID Token--->|                   |                   |
+        |<--ID-JAG H0----|                   |                   |
+        |------jwt-bearer: ID-JAG, DPoP----->| bind H0           |
+        |<---------------AT1-----------------|                   |
+        |--------------call ExpenseAPI: AT1 + DPoP-------------->|
+
+   H0 propagation in the Expense domain:
+
+   ExpenseAPI       Expense TTS        ExpenseRAS        ExpenseService
+        |                |                  |                   |
+        |------AT1------>|                  |                   |
+        |                |---resolve AT1--->|                   |
+        |                |<----bound H0-----|                   |
+        |<--TT with H0---|                  |                   |
+        |-----------------request + TT with H0----------------->|
 
    Continuation to Travel; Booking repeats the pattern:
 
@@ -3230,7 +3246,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
      "jti": "b8Rn5Yx1Qe4Nk2Wf6zVc9d"
    }
 
-B.2.4.  Continuation to TravelRAS (H1)
+B.2.4.  ExpenseService Continues to TravelRAS (H1)
 
    ExpenseService requests a TravelRAS ID-JAG using its assertion,
    client credential, and DPoP proof:
@@ -3251,10 +3267,13 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 &client_assertion=<expense-service client assertion>
 
    The IdP applies Section 4.3.3, including trust in Expense CAI for
-   ExpenseRAS, the actor/key binding, and authorization for Travel.  The
-   assertion's issuer is Expense CAI, not ExpenseRAS.  The IdP relies on
-   the assertion rather than contacting ExpenseRAS, resolves the Travel
-   subject, and creates H1 with ExpenseService atop ExpenseApp.
+   ExpenseRAS, the actor/key binding, and authorization for Travel.  It
+   maps the authenticated client to its canonical actor identity
+   (https://expenses.example/, expense-service), which matches act
+   (Section 4.3.2).  The assertion's issuer is Expense CAI, not
+   ExpenseRAS.  The IdP relies on the assertion rather than contacting
+   ExpenseRAS, resolves the Travel subject, and creates H1 with
+   ExpenseService atop ExpenseApp.
 
    On the wire (decoded ID-JAG):
 
@@ -3341,7 +3360,8 @@ B.2.5.  TravelService Continues to BookingRAS (H2)
 B.2.6.  Differences from the Gateway Example
 
    *  The IdP trusts a separate CAI for each continuing RAS
-      (Section 6.3).
+      (Section 6.3).  For a co-located RAS, the RAS itself is the CAI,
+      and the same conjunctive trust applies to both (Section 8.4).
 
    *  Each TTS derives the handle from RAS state and places it in a
       Transaction Token.  The access tokens carry no handles.
