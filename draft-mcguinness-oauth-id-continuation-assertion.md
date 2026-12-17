@@ -1691,11 +1691,12 @@ to a refresh token's grant can support an unattended agent after logout
 ({{example-background}}). The same revocation rules and limits apply to
 both types of chain.
 
-Three independent lifetimes determine how long the client can use each
+Four independent lifetimes determine how long the client can use each
 credential or continue the chain.
 
 | Lifetime | Effect of Expiration |
 |---|---|
+| Identity Continuation Assertion | The IdP rejects the assertion on a first presentation. Recovery of a grant already issued for it follows {{idempotent-retry}}. |
 | ID-JAG | The client can no longer redeem the grant at the target RAS. |
 | Access token | The client can no longer use that token at the resource. |
 | Chain | The IdP rejects new continuations from every hop in the chain. |
