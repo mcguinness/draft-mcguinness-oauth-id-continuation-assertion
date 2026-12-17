@@ -189,7 +189,10 @@ Unless a case says otherwise, assume:
 * Request: the first request again, with invalid client authentication.
 * Response: `invalid_client`.
 * Resulting state: the reservation and the issued grant are unchanged.
-* Sections: 4.3.6, 4.3.8, 4.3.8.1.
+* Contrast: with valid client authentication and an invalid DPoP proof,
+  the request is outside the retry window, so the IdP validates it and
+  returns `invalid_dpop_proof`.
+* Sections: 4.3.3, 4.3.6, 4.3.8, 4.3.8.1.
 
 ### 14. DPoP proof is invalid and the chain is revoked
 
