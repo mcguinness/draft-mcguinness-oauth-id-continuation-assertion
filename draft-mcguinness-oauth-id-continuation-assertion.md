@@ -109,10 +109,11 @@ trust a common identity provider.
 # Introduction
 
 This specification extends the Identity Assertion JWT Authorization Grant
-(ID-JAG) profile {{I-D.ietf-oauth-identity-assertion-authz-grant}} to
-support access to multiple services on behalf of a user, where each
-service's Resource Authorization Server (RAS) trusts a common IdP
-Authorization Server (IdP).
+(ID-JAG) profile {{I-D.ietf-oauth-identity-assertion-authz-grant}} so
+that a service that receives a request on a user's behalf can obtain
+access to other services on that user's behalf, where each service's
+Resource Authorization Server (RAS) trusts a common IdP Authorization
+Server (IdP).
 
 In the base ID-JAG profile, a client exchanges a user's identity assertion
 at the IdP for an ID-JAG. The client redeems the grant at a RAS for an
@@ -129,21 +130,22 @@ authority to obtain access to the wiki on the user's behalf. When the
 services use pairwise subject identifiers, the gateway may also lack the
 user's identifier at the wiki. More generally, a workload may not have
 the user's identity assertion, and the user may no longer be present.
-{{protocol-overview}} walks through the gateway case.
+{{protocol-overview}} illustrates the gateway case.
 
 This specification separates attestation from authorization: a
-Continuation Assertion Issuer (CAI) in the workload's domain attests to
-facts it can verify there, and the IdP decides whether the workload may
+Continuation Assertion Issuer (CAI) attests to facts it can verify in the
+accepting RAS's domain, and the IdP decides whether the workload may
 continue to the target. This specification defines the Identity
 Continuation Assertion, a short-lived, sender-constrained JSON Web Token
 (JWT) {{RFC7519}} that the workload obtains from the CAI and that carries
-its attestation. The IdP trusts the CAI to attest the following
+the CAI's attestation. The IdP trusts the CAI to attest the following
 ({{assertion-issuance}}):
 
 * The receiving service's RAS accepted the earlier ID-JAG and established
-  an authorization from it.
-* That authorization remains active and eligible for continuation.
-* The authenticated workload is associated with that authorization.
+  a RAS authorization from it.
+* That RAS authorization remains active and, by the RAS's own
+  authorization semantics, eligible for continuation.
+* The authenticated workload is associated with that RAS authorization.
 
 The CAI, which can be the accepting RAS itself, binds the assertion to a
 key controlled by the workload.
@@ -153,7 +155,8 @@ as the subject token of an OAuth 2.0 Token Exchange request {{RFC8693}}.
 The request specifies the target and requested access; the assertion
 itself conveys no authority at the target. The IdP authenticates the client,
 verifies proof of possession of the bound key, and evaluates the request.
-If authorized, the IdP resolves the user's subject identifier for the
+If the IdP authorizes the request, it resolves the user's subject
+identifier for the
 target RAS and issues an ID-JAG that the client redeems there.
 
 The IdP records each ID-JAG it issues for continuation as a hop and
