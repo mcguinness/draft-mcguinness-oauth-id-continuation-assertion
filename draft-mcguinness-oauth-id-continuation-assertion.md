@@ -186,9 +186,9 @@ an existing credential within a trust domain.
 
 ## Protocol Overview {#protocol-overview}
 
-The following non-normative example illustrates a single continuation.
-AgentApp calls ToolGateway on Alice's behalf. ToolGateway subsequently
-calls a wiki API. GatewayRAS and WikiRAS are the respective RASes.
+The following non-normative example illustrates a single continuation, in
+which AgentApp calls ToolGateway on Alice's behalf and ToolGateway then
+calls a wiki API. GatewayRAS and WikiRAS are the respective RASes, and
 GatewayRAS also acts as the CAI. In the steps below, "As in ID-JAG"
 identifies processing defined by the base profile and "New" identifies
 the extensions defined by this specification.
