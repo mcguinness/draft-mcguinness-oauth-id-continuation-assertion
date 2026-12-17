@@ -1170,15 +1170,16 @@ assertion bound to the new key.
 
 ### Request Validation {#validation}
 
-If the assertion's (`iss`, `jti`) pair is already reserved, the IdP
-applies {{validation-replay}}. An IdP that supports idempotent retry
-processes a matching ISSUED reservation as recovery ({{idempotent-retry}}).
-Recovery creates no new continuation and applies only the checks in that
-section.
+An IdP that offers idempotent retry processes a request as recovery if,
+within its retry window, the SHA-256 hash of the request's `subject_token`
+equals the hash in the fingerprint of an ISSUED reservation
+({{idempotent-retry}}). Recovery creates no new continuation and applies
+only the checks in that section.
 
-For a first presentation, the IdP MUST reject the request unless all of
-the following conditions are satisfied. {{error-response}} specifies
-which error to return if more than one condition fails.
+For every other request, including a later presentation of a reserved
+assertion, the IdP MUST reject the request unless all of the following
+conditions are satisfied. {{error-response}} specifies which error to
+return if more than one condition fails.
 
 1. **Request parameters.**
    * The request includes each parameter that {{request}} requires, and
@@ -1463,8 +1464,8 @@ On failure, the IdP returns an error response as specified in Section 5.2
 of {{RFC6749}} and Section 2.2.2 of {{RFC8693}}, except as
 {{validation-replay}} specifies for an instance that cannot access the
 shared reservation state. If client authentication
-fails, the IdP MUST return `invalid_client`. Otherwise, on a first
-presentation, it MUST return `unauthorized_client` if the authenticated
+fails, the IdP MUST return `invalid_client`. Otherwise, outside recovery,
+it MUST return `unauthorized_client` if the authenticated
 client is not permitted to use this grant type and, if the client is
 permitted, the error for the first condition of {{validation}} that fails,
 taking each bullet as one condition in the order listed there. This order
@@ -1473,9 +1474,9 @@ and verifies proof of possession of the `cnf` key. The contents of an
 unverified assertion never determine the response. For recovery, the order
 is that of {{idempotent-retry}}.
 
-On a first presentation or a matching ISSUED recovery, the IdP MUST
-return `invalid_continuation` ({{iana}}) if the first failing condition
-is that the handle identifies an issued hop that is permanently unusable.
+The IdP MUST return `invalid_continuation` ({{iana}}) if the first failing
+condition is that the handle identifies an issued hop that is permanently
+unusable.
 This occurs if the chain has expired or ended, the hop or an ancestor is
 revoked, or the tenant has withdrawn the chain's permission to continue
 ({{lifecycle-ending}}). Each of these fails the chain-state rule of
@@ -1492,16 +1493,14 @@ For other failures, the IdP MUST use the following error codes.
   includes failures of assertion well-formedness or issuer trust, a
   mismatch between `act` and the authenticated client's canonical actor
   identity, including a client with no registration in the chain's
-  tenant, an unknown handle, an expired or not-yet-valid assertion on a
-  first presentation, or an assertion lifetime above the accepted
-  maximum. This error also applies if the request fails the
-  request-parameter rule of {{validation}}, such as by including
-  `actor_token` or `actor_token_type`, or if the
-  assertion is already reserved and the presentation does not qualify for
-  recovery: the IdP offers no idempotent retry, the request does not
-  match the reservation's fingerprint, the reservation is RESERVED or
-  FAILED, or the retry window or the issued grant has expired
-  ({{idempotent-retry}}). A failed recovery check otherwise returns the
+  tenant, an unknown handle, an expired or not-yet-valid assertion outside
+  recovery, or an assertion lifetime above the accepted maximum. This
+  error also applies if the request fails the request-parameter rule of
+  {{validation}}, such as by including `actor_token` or
+  `actor_token_type`, or, outside recovery, if the assertion is already
+  reserved. In recovery, it applies if the request does not match the
+  reservation's fingerprint or the issued grant has expired
+  ({{idempotent-retry}}); a failed recovery check otherwise returns the
   error for that check, such as `invalid_client`, `invalid_dpop_proof`, or
   `invalid_continuation`.
 
@@ -1584,7 +1583,8 @@ sibling hop but no additional authority.
 A retry can return `invalid_request` if the request fingerprint differs,
 the reservation is RESERVED or FAILED, the IdP offers no idempotent
 retry, or the retry window or the issued grant has expired
-({{idempotent-retry}}). The response does not distinguish these cases.
+({{validation}}, {{idempotent-retry}}). The response does not distinguish
+these cases.
 Resending the original request can still succeed if the first
 presentation was still pending (RESERVED) or the failed retry differed
 from the original request. To recover the
@@ -1611,8 +1611,8 @@ with HTTP status code 503 (Service Unavailable) and MAY include a
 in the key permits different issuers in one tenant to use the same `jti`.
 An IdP without idempotent retry need only retain the reserved pairs.
 
-The IdP MUST reject a second presentation of a reserved assertion unless it
-offers idempotent retry.
+Outside recovery, a later presentation of a reserved assertion fails the
+replay condition of {{validation}}.
 
 Single use limits each assertion to one grant. It does not establish
 RAS acceptance or the freshness of the CAI's evidence. With a live
@@ -1626,10 +1626,10 @@ An IdP MAY offer idempotent retry by binding the reservation to a fingerprint
 of the request first authorized and recording the reservation as RESERVED,
 ISSUED, or FAILED (distinct from the hop facts of {{hop-activation}}). These
 names describe the states an IdP distinguishes, not a required representation.
-The IdP MUST reject a presentation whose (`iss`, `jti`) matches a reservation
-but whose request does not match that reservation's fingerprint. A presentation
-matching the fingerprint of an ISSUED reservation within the IdP's retry window
-is processed as recovery, defined below. The fingerprint MUST cover:
+Recovery, defined below, applies within the IdP's retry window to a request
+whose `subject_token` hash matches the fingerprint of an ISSUED reservation
+({{validation}}); the checks below, including the rest of the fingerprint,
+still apply. The fingerprint MUST cover:
 
 * `audience` as an exact string;
 * the `resource` values as an order-independent set;
@@ -1645,16 +1645,15 @@ is processed as recovery, defined below. The fingerprint MUST cover:
 An IdP that offers idempotent retry MUST retain the ISSUED reservation, its
 fingerprint, and its result for a retry window it defines, alongside the
 reservation retention of {{validation-replay}}; recovery is available only
-within that window and only while the issued grant is unexpired. Recovery
-does not check the assertion's expiry, so within the window it can succeed
-after the assertion has expired. The window is a deployment choice and MAY
-be advertised or documented.
+within that window and succeeds only while the issued grant is unexpired.
+Recovery does not check the assertion's expiry, so within the window it can
+succeed after the assertion has expired. The window is a deployment choice
+and MAY be advertised or documented.
 
 For recovery, the IdP MUST verify, in this order:
 
 * the requester's client authentication;
-* that the reservation is ISSUED, the retry window has not ended, and the
-  issued grant is unexpired;
+* that the issued grant is unexpired;
 * the request parameters (the request-parameter rule of {{validation}});
 * the requester's canonical actor identity;
 * the request fingerprint, which covers that identity;
@@ -1678,13 +1677,13 @@ the chain's tenant ({{client-identity}}). Recovery creates no hop and
 consumes no fan-out, hop-count, or rate budget. Throttling repeated
 requests is a deployment choice.
 
-A presentation matching a RESERVED reservation, whose first presentation has
-not completed, MUST be rejected with `invalid_request`; the client can retry
-it once that first presentation completes ({{client-recovery}}). A
-reservation that does not reach ISSUED before `exp` plus the permitted
-clock skew becomes FAILED, which is final: a presentation matching a FAILED
-reservation MUST be
-rejected with `invalid_request`, and the client obtains a fresh assertion.
+A reservation is RESERVED while its first presentation has not completed.
+A later presentation of its assertion fails the replay condition of
+{{validation}}, and the client can retry once that first presentation
+completes ({{client-recovery}}). A reservation that does not reach ISSUED
+before `exp` plus the permitted clock skew becomes FAILED, which is final:
+a later presentation fails the freshness and replay rule of {{validation}},
+and the client obtains a fresh assertion.
 
 Application idempotency is outside the scope of this document.
 {{implementation}} provides implementation guidance; discovery of optional
@@ -1703,7 +1702,7 @@ credential or continue the chain.
 
 | Lifetime | Effect of Expiration |
 |---|---|
-| Identity Continuation Assertion | The IdP rejects the assertion on a first presentation. Recovery of a grant already issued for it follows {{idempotent-retry}}. |
+| Identity Continuation Assertion | The IdP rejects the assertion outside recovery. Recovery of a grant already issued for it follows {{idempotent-retry}}. |
 | ID-JAG | The client can no longer redeem the grant at the target RAS. |
 | Access token | The client can no longer use that token at the resource. |
 | Chain | The IdP rejects new continuations from every hop in the chain. |
@@ -1775,7 +1774,7 @@ needed.
 
 RAS-local withdrawal stops fresh assertions once the CAI observes it;
 self-contained acceptance evidence may remain usable until its expiry
-({{assertion-preconditions}}). On a first presentation, previously issued
+({{assertion-preconditions}}). Outside recovery, previously issued
 assertions remain subject to the IdP's current chain, trust, and
 authorization checks ({{validation}}); recovery applies only the checks of
 {{idempotent-retry}}.
