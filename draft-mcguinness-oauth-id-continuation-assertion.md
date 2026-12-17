@@ -119,16 +119,16 @@ at the IdP for an ID-JAG. The client redeems the grant at a RAS for an
 access token and presents the token to a resource server.
 
 The service processing the request may itself need to access another
-service on the user's behalf. The second service may be selected at
-request time, as at a Model Context Protocol (MCP) tool gateway. The
-workload processing the request typically holds the access token it
-received, but the second service's RAS does not accept that token. The
-access token authorizes the caller to access the receiving service. It
-does not establish the receiving workload's authority to obtain access to
-another service on the user's behalf. The workload may not have the user's
-identity assertion, and the user may no longer be present. When the
-services use pairwise subject identifiers, the workload may also lack the
-user's identifier at the second service.
+service on the user's behalf. For example, an application calls a Model
+Context Protocol (MCP) tool gateway, and the gateway selects a wiki
+service at request time. The gateway holds the access token it received,
+but the wiki's RAS does not accept that token. The token authorizes the
+application's call to the gateway; it does not establish the gateway's
+authority to obtain access to the wiki on the user's behalf. When the
+services use pairwise subject identifiers, the gateway may also lack the
+user's identifier at the wiki. More generally, the workload processing a
+request may not have the user's identity assertion, and the user may no
+longer be present. {{protocol-overview}} walks through the gateway case.
 
 This specification defines the Identity Continuation Assertion, a
 short-lived, sender-constrained JSON Web Token (JWT) {{RFC7519}} that the
