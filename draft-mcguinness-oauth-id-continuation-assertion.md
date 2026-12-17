@@ -202,7 +202,7 @@ AgentApp     IdP       GatewayRAS    ToolGateway         WikiRAS
   |<----------|             |             |                 |
   | (2) present ID-JAG (jwt-bearer grant) |                 |
   |------------------------>|             |                 |
-  | access token; RAS binds H0 to it  [new]                 |
+  | access token; RAS binds H0 to authorization  [new]      |
   |<------------------------|             |                 |
   | (3) call: access token                |                 |
   |-------------------------------------->|                 |
