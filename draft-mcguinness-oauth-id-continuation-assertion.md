@@ -736,7 +736,7 @@ state. It may also include the handle in its access token
 ({{example-gateway}}). A separate CAI receives the handle through a carrier
 derived from the RAS binding ({{ras-processing}}). A Transaction Token
 {{I-D.ietf-oauth-transaction-tokens}} is one such carrier, an optional
-intra-domain choice and not a dependency of this profile. The carrier is
+intra-domain choice and not a dependency of this document. The carrier is
 accepted only within that trust domain ({{assertion-issuance}}).
 
 An introspection response {{RFC7662}} MAY include the continuation handle
@@ -1149,7 +1149,7 @@ issuer for the authenticated client. The canonical actor identity remains the
 pair derived from the IdP's configuration ({{rationale-client-id}}).
 
 This mapping applies to every exchange. Client authentication identifies the
-root actor; this profile adds no proof-of-possession requirement to the root
+root actor; this document adds no proof-of-possession requirement to the root
 exchange ({{root-establishment}}). On a continuation exchange ({{request}}),
 the IdP MUST also match the canonical actor identity to the assertion's `act`.
 
@@ -1402,7 +1402,7 @@ DPoP-bound JWT grant, `urn:ietf:params:oauth:grant-type:jwt-dpop`
 the base profile specifies for a key-bound ID-JAG (Section 9.11.1.2.1 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}). The target RAS needs
 no continuation support to redeem this grant. A RAS that
-does not implement this profile may issue a bearer access token under the
+does not implement this specification may issue a bearer access token under the
 base profile. A continuation-aware RAS follows the binding requirements of
 {{ras-processing}}, even if no further continuation occurs.
 
@@ -1763,7 +1763,7 @@ their remaining lifetimes. An access token cannot extend the chain.
 
 A client can redeem an ID-JAG just before it expires. Access can therefore
 persist after revocation for the remaining redemption window plus the
-access token lifetime, which the RAS sets independently of this profile.
+access token lifetime, which the RAS sets independently of this document.
 A refresh token can extend access further. The base profile recommends
 against issuing refresh tokens.
 
@@ -1870,8 +1870,8 @@ metadata; the IdP configures the CAIs and actor identity authorities it trusts.
 
 ## IdP Authorization Server Metadata {#metadata-idp}
 
-An IdP that supports this profile SHOULD signal it in its authorization server
-metadata {{RFC8414}} with the following parameter:
+An IdP that supports this specification SHOULD signal it in its
+authorization server metadata {{RFC8414}} with the following parameter:
 
 `identity_continuation_supported`:
 : OPTIONAL. Boolean, default `false`, indicating that the IdP accepts the
@@ -2004,7 +2004,7 @@ alone does not establish continuation eligibility.
 
 # Security Considerations {#security}
 
-This profile assumes TLS, correct IdP subject mapping and authorization,
+This document assumes TLS, correct IdP subject mapping and authorization,
 and the OAuth guidance of {{RFC9700}}. The adversaries considered are a
 party that captures an assertion or access token, a compromised or
 misdirected workload, a party holding a handle and nothing else, a rogue or
@@ -2031,7 +2031,7 @@ at a continuation-aware RAS. The key changes at the workload boundary.
    without the `cnf` key.
 
 This sequence does not extend to a RAS that does not implement this
-profile, whose token binding is its own policy under the base profile
+specification, whose token binding is its own policy under the base profile
 ({{onward-id-jag}}).
 
 For forwarded requests and scheduled tasks, the CAI checks that the
@@ -2448,7 +2448,7 @@ therefore belong in chain authorization and IdP policy
 ({{chain-authorization}}, {{security-authorization}}).
 
 Deployment policy determines whether the work serves the user's or tenant's
-purpose. This profile defines no purpose claim or agent authorization model.
+purpose. This document defines no purpose claim or agent authorization model.
 
 Single-use limits each assertion to one issued grant. The lifetime bound
 limits how long the assertion can authorize a new continuation
@@ -3389,7 +3389,7 @@ allow the IdP to verify their origin and integrity.
 
 The authors thank the Working Group participants who developed the OAuth
 Identity and Authorization Chaining Across Domains and the Identity Assertion
-JWT Authorization Grant specifications, on whose work this profile builds.
+JWT Authorization Grant specifications, on whose work this document builds.
 
 # Document History
 {:numbered="false"}
