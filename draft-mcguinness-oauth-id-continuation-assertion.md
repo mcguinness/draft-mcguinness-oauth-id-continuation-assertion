@@ -100,9 +100,9 @@ A trusted issuer attests that a resource authorization server accepted an
 earlier ID-JAG and that the resulting authorization remains active and
 eligible for continuation. The workload exchanges this assertion at the
 identity provider, which evaluates the requested access under the chain
-authorization and current policy before issuing an onward ID-JAG. The
-profile supports multi-hop access across resource authorization servers that
-trust a common identity provider.
+authorization and current policy before issuing an onward ID-JAG. This
+mechanism supports multi-hop access across resource authorization servers
+that trust a common identity provider.
 
 --- middle
 
@@ -739,7 +739,7 @@ state. It may also include the handle in its access token
 ({{example-gateway}}). A separate CAI receives the handle through a carrier
 derived from the RAS binding ({{ras-processing}}). A Transaction Token
 {{I-D.ietf-oauth-transaction-tokens}} is one such carrier, an optional
-intra-domain choice and not a dependency of this document. The carrier is
+intra-domain choice that this document does not require. The carrier is
 accepted only within that trust domain ({{assertion-issuance}}).
 
 An introspection response {{RFC7662}} MAY include the continuation handle
@@ -1858,7 +1858,7 @@ chain authorization applies to every chain rooted in it.
 The IdP MUST enforce a finite hop-count limit on every chain, either the
 tenant's configured value or the IdP's default, so that a workload
 continuing as itself cannot extend a chain without bound. Fan-out and rate
-limits remain optional tenant controls. Whether the profile should fix a
+limits remain optional tenant controls. Whether this document should fix a
 default is open ({{open-items}}).
 
 The IdP MUST enforce each limit that applies, including a shared limit,
@@ -2407,7 +2407,7 @@ alternatives ({{open-items}}).
 
 Asymmetric signing avoids sharing secrets between CAIs and IdPs. A single
 compact JWS format simplifies parsing ({{names}}). TLS protects transport;
-the profile does not conceal assertion contents from the carrying workload.
+this document does not conceal assertion contents from the carrying workload.
 
 ## Per-Hop Handles {#rationale-handles}
 
@@ -2514,10 +2514,10 @@ AgentApp        IdP       GatewayRAS/CAI     ToolGateway     WikiRAS/API
 ### Provisioning {#example-gateway-provisioning}
 
 The deployment uses the following registrations and trust settings. Every
-item is an ordinary OAuth or ID-JAG registration except the four the profile
+item is an ordinary OAuth or ID-JAG registration except the four this document
 adds: the IdP's continuation policy, its trust in GatewayRAS as an assertion
 issuer, its advertisement of `identity_continuation_supported`, and
-GatewayRAS's advertisement of the continuation profile.
+GatewayRAS's advertisement of the continuation grant profile.
 
 **IdP** ({{client-identity}}, {{issuer-trust}}, {{root-establishment}}):
 
@@ -3374,8 +3374,8 @@ This non-normative appendix identifies questions for Working Group review.
    300 seconds, recommends that IdPs accept lifetimes of up to 300 seconds and
    leaves the maximum to deployment, and requires a finite hop-count limit
    without fixing a default ({{assertion-claims}}, {{lifecycle-limits}}).
-   Should the 300-second recommendations become requirements, should the
-   profile fix a hop-count default, and should the accepted maximum be
+   Should the 300-second recommendations become requirements, should this
+   document fix a hop-count default, and should the accepted maximum be
    advertised in metadata?
 
 The project issue tracker also records WG questions on authorization bounds
