@@ -2126,12 +2126,11 @@ Claim Name:
 : identity_continuation_handle
 
 Claim Description:
-: An opaque, IdP-generated reference to one hop of a
-  continuation chain, used to resolve the referenced hop and its chain state.
-  This claim appears in an Identity Continuation Assertion and in a
-  continuation-capable ID-JAG, and its value may also travel in intra-domain
-  chain context, including an access token the accepting Resource
-  Authorization Server issues ({{handle-propagation}}).
+: An opaque, IdP-generated reference to one hop of a continuation chain,
+  used to resolve the referenced hop and its chain state. This claim appears
+  in an Identity Continuation Assertion and in a continuation-capable
+  ID-JAG. The accepting Resource Authorization Server may also include it
+  in an access token ({{handle-propagation}}).
 
 Change Controller:
 : IETF
