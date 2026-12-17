@@ -1205,7 +1205,9 @@ return if more than one condition fails.
      identifier.
    * The `iat`, `exp`, and, if present, `nbf` values are NumericDate values.
    * Both `act` and `cnf` are JSON objects. The `cnf` claim specifies exactly
-     one confirmation method. The `act` claim contains no `exp`, `nbf`,
+     one confirmation method, `jkt`, whose value is a base64url-encoded
+     SHA-256 thumbprint ({{assertion-claims}}). The `act` claim contains no
+     `exp`, `nbf`,
      `aud`, `scope`, `cnf`, or nested `act` member.
    * The `alg` value is on the IdP's allowlist and specifies neither
      `none` nor a symmetric algorithm ({{security-alg}}, {{RFC8725}}).
@@ -1508,7 +1510,13 @@ For other failures, the IdP MUST use the following error codes.
   `invalid_continuation`.
 
 `invalid_dpop_proof`:
-: The DPoP proof is missing or invalid.
+: The DPoP proof is missing or invalid (Sections 4.3 and 5 of {{RFC9449}}),
+  or it is a valid proof whose key does not match the assertion's `cnf`
+  claim. The match to `cnf` is a requirement of this document, not of
+  {{RFC9449}}, and this document assigns its failure to this code. If the
+  proof's key matches `cnf` and its only defect is its nonce, the IdP
+  returns `use_dpop_nonce` instead, as specified below. A malformed or
+  unsupported `cnf` claim is a well-formedness failure (`invalid_request`).
 
 `unauthorized_client`:
 : The authenticated client is not permitted to use this grant type
@@ -1554,7 +1562,11 @@ For other failures, the IdP MUST use the following error codes.
   values are not permitted in combination.
 
 DPoP nonce processing and the `use_dpop_nonce` error apply unchanged from
-{{RFC9449}}.
+Section 8 of {{RFC9449}}. If the DPoP proof is the first failing condition
+or recovery check, its key matches the assertion's `cnf` claim, and its only
+defect is that it lacks a nonce the IdP requires or carries a nonce that
+does not match, the IdP returns `use_dpop_nonce` instead of
+`invalid_dpop_proof`.
 
 ### Client Recovery {#client-recovery}
 
