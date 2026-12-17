@@ -845,8 +845,8 @@ conditions for its type.
 Access token:
 : The token is unexpired and was issued by the accepting RAS, and the CAI
   attests that RAS's hops. It is valid for a protected resource that the
-  authenticated client operates, as determined from the client's
-  registration or configuration. The client acts as a resource server
+  authenticated client operates, as determined from the CAI's registration
+  or configuration of that client. The client acts as a resource server
   exchanging a token it received (Section 2.3 of {{RFC8693}}). A RAS
   acting as CAI resolves its own token. {{separate-cai}} describes
   resolution by a separate CAI.
