@@ -1582,8 +1582,11 @@ does not match, the IdP returns `use_dpop_nonce` instead of
 
 Recovery from `invalid_continuation` requires a new root exchange, authorized
 under current policy and resolving to an active anchor
-({{root-establishment}}). Establishing a new chain does not reactivate the old
-chain's handles.
+({{root-establishment}}). A continuing client without a subject token of its
+own that resolves to an anchor for the user ({{lifecycle-anchors}}) depends on
+the root client to establish a new chain; how the root client learns of the
+failure is deployment-specific.
+Establishing a new chain does not reactivate the old chain's handles.
 
 Other errors apply to the request and do not establish that the chain is
 permanently unusable. A client that exceeds a rate limit can retry after
