@@ -1767,8 +1767,10 @@ needed.
 
 RAS-local withdrawal stops fresh assertions once the CAI observes it;
 self-contained acceptance evidence may remain usable until its expiry
-({{assertion-preconditions}}). Previously issued assertions remain subject to
-the IdP's current chain, trust, and authorization checks ({{validation}}).
+({{assertion-preconditions}}). On a first presentation, previously issued
+assertions remain subject to the IdP's current chain, trust, and
+authorization checks ({{validation}}); recovery applies only the checks of
+{{idempotent-retry}}.
 RAS-local withdrawal does not revoke descendants accepted at other RASes;
 stopping their continuation requires IdP revocation of the chain or affected
 subtree.
