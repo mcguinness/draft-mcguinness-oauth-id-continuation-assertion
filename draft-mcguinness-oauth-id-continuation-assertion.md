@@ -134,30 +134,30 @@ the user's identity assertion, and the user may no longer be present.
 
 This specification separates attestation from authorization: a
 Continuation Assertion Issuer (CAI) attests to facts it can verify in the
-accepting RAS's domain, and the IdP decides whether the workload may
-continue to the target. This specification defines the Identity
-Continuation Assertion, a short-lived, sender-constrained JSON Web Token
-(JWT) {{RFC7519}} that the workload obtains from the CAI and that carries
-the CAI's attestation. The IdP trusts the CAI to attest the following
-({{assertion-issuance}}):
+domain of the receiving service's RAS, and the IdP decides whether the
+workload may continue to another service. This specification defines the
+Identity Continuation Assertion, a short-lived, sender-constrained JSON
+Web Token (JWT) {{RFC7519}} that the workload obtains from the CAI and
+that carries the CAI's attestation. The IdP trusts the CAI to attest the
+following ({{assertion-issuance}}):
 
-* The receiving service's RAS accepted the earlier ID-JAG and established
-  a RAS authorization from it.
+* The receiving service's RAS accepted an ID-JAG and established a RAS
+  authorization from it.
 * That RAS authorization remains active and, by the RAS's own
   authorization semantics, eligible for continuation.
 * The authenticated workload is associated with that RAS authorization.
 
-The CAI, which can be the accepting RAS itself, binds the assertion to a
-key controlled by the workload.
+The CAI, which can be the receiving service's RAS itself, binds the
+assertion to a key controlled by the workload.
 
 The workload acts as an OAuth client and presents the assertion to the IdP
 as the subject token of an OAuth 2.0 Token Exchange request {{RFC8693}}.
-The request specifies the target and requested access; the assertion
-itself conveys no authority at the target. The IdP authenticates the client,
-verifies proof of possession of the bound key, and evaluates the request.
-If the IdP authorizes the request, it resolves the user's subject
-identifier for the
-target RAS and issues an ID-JAG that the client redeems there.
+The request specifies the target service and the requested access; the
+assertion itself conveys no authority at the target. The IdP authenticates
+the client, verifies proof of possession of the bound key, and evaluates
+the request. If the IdP authorizes the request, it resolves the user's
+subject identifier for the target RAS and issues an ID-JAG that the client
+redeems there.
 
 The IdP records each continuation-capable ID-JAG it issues as a hop and
 includes an opaque handle for the hop in the ID-JAG ({{chain-id}}). When
