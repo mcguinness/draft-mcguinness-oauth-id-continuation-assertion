@@ -118,17 +118,18 @@ In the base ID-JAG profile, a client exchanges a user's identity assertion
 at the IdP for an ID-JAG. The client redeems the grant at a RAS for an
 access token and presents the token to a resource server.
 
-The service processing the request may itself need to access another
-service on the user's behalf. For example, an application calls a Model
+The service processing the request, called a workload in this document,
+may itself need to access another service on the user's behalf. For
+example, an application calls a Model
 Context Protocol (MCP) tool gateway, and the gateway selects a wiki
 service at request time. The gateway holds the access token it received,
 but the wiki's RAS does not accept that token. The token authorizes the
 application's call to the gateway; it does not establish the gateway's
 authority to obtain access to the wiki on the user's behalf. When the
 services use pairwise subject identifiers, the gateway may also lack the
-user's identifier at the wiki. More generally, the workload processing a
-request may not have the user's identity assertion, and the user may no
-longer be present. {{protocol-overview}} walks through the gateway case.
+user's identifier at the wiki. More generally, a workload may not have
+the user's identity assertion, and the user may no longer be present.
+{{protocol-overview}} walks through the gateway case.
 
 This specification separates attestation from authorization: a
 Continuation Assertion Issuer (CAI) in the workload's domain attests to
@@ -155,20 +156,25 @@ verifies proof of possession of the bound key, and evaluates the request.
 If authorized, the IdP resolves the user's subject identifier for the
 target RAS and issues an ID-JAG that the client redeems there.
 
-Each ID-JAG issued in a chain represents a hop identified by an opaque
-handle, and the initial ID-JAG establishes the root hop. Each continuation
-creates a child of the hop identified by the assertion's continuation
-handle ({{chain-id}}). The IdP evaluates each continuation under the
-authorization recorded at the root exchange and current policy
-({{chain-authorization}}). The scope of the incoming access token alone
+The IdP records each ID-JAG it issues for continuation as a hop and
+includes an opaque handle for the hop in the ID-JAG ({{chain-id}}). The
+initial ID-JAG's hop is the root hop, and the hops that descend from it
+form a chain. The assertion carries the handle of the accepted hop, and
+each continuation creates a child of that hop. The IdP evaluates each
+continuation under current policy and the chain authorization, which it
+records at the root exchange ({{chain-authorization}}). The scope of the
+incoming access token alone
 neither authorizes nor limits access at another resource server.
 
 The root client uses the base ID-JAG exchange, and the IdP establishes a
-chain only if tenant policy permits continuation and the root credential
+chain only if the policy of the user's tenant at the IdP permits
+continuation and the root credential
 resolves to an active session or, optionally, a refresh token's grant.
 Otherwise, an authorized exchange yields an ID-JAG without a continuation
-handle ({{chain-establishment}}). A terminal RAS needs only the base
-profile's support for redeeming a DPoP-bound ID-JAG ({{onward-id-jag}}).
+handle ({{chain-establishment}}). A target RAS that does not implement
+this specification needs only the base profile's support for redeeming
+an ID-JAG bound to a Demonstrating Proof of Possession (DPoP) key
+{{RFC9449}} ({{onward-id-jag}}).
 
 This specification complements OAuth Identity Chaining
 {{I-D.ietf-oauth-identity-chaining}} and defines no new access token format.
@@ -238,8 +244,8 @@ AgentApp     IdP       GatewayRAS    ToolGateway         WikiRAS
    step 2, allowing a further continuation ({{ras-processing}}).
 
 Steps 4 and 5 use the token exchange grant type defined in {{RFC8693}}.
-The client authenticates and presents a Demonstrating Proof of Possession
-(DPoP) proof {{RFC9449}} in both requests. The following table summarizes
+The client authenticates and presents a DPoP proof {{RFC9449}} in both
+requests. The following table summarizes
 the exchanges in this example.
 
 | Parameter | Assertion issuance | Continuation exchange |
