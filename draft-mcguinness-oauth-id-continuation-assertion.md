@@ -110,9 +110,9 @@ trust a common identity provider.
 
 This specification extends the Identity Assertion JWT Authorization Grant
 (ID-JAG) profile {{I-D.ietf-oauth-identity-assertion-authz-grant}} to
-support access to multiple services on behalf of a user. Each service's
-Resource Authorization Server (RAS) trusts a common IdP Authorization
-Server (IdP).
+support access to multiple services on behalf of a user, where each
+service's Resource Authorization Server (RAS) trusts a common IdP
+Authorization Server (IdP).
 
 In the base ID-JAG profile, a client exchanges a user's identity assertion
 at the IdP for an ID-JAG. The client redeems the grant at a RAS for an
@@ -130,7 +130,7 @@ user's identifier at the wiki. More generally, the workload processing a
 request may not have the user's identity assertion, and the user may no
 longer be present. {{protocol-overview}} walks through the gateway case.
 
-This specification separates attestation from authorization. A
+This specification separates attestation from authorization: a
 Continuation Assertion Issuer (CAI) in the workload's domain attests to
 facts it can verify there, and the IdP decides whether the workload may
 continue to the target. This specification defines the Identity
@@ -144,26 +144,26 @@ its attestation. The IdP trusts the CAI to attest the following
 * That authorization remains active and eligible for continuation.
 * The authenticated workload is associated with that authorization.
 
-The CAI binds the assertion to a key controlled by the workload. The
-accepting RAS can also act as the CAI.
+The CAI, which can be the accepting RAS itself, binds the assertion to a
+key controlled by the workload.
 
 The workload acts as an OAuth client and presents the assertion to the IdP
 as the subject token of an OAuth 2.0 Token Exchange request {{RFC8693}}.
-The request specifies the target and requested access. The assertion
-conveys no authority at the target. The IdP authenticates the client,
+The request specifies the target and requested access; the assertion
+itself conveys no authority at the target. The IdP authenticates the client,
 verifies proof of possession of the bound key, and evaluates the request.
 If authorized, the IdP resolves the user's subject identifier for the
 target RAS and issues an ID-JAG that the client redeems there.
 
 Each ID-JAG issued in a chain represents a hop identified by an opaque
-handle. The initial ID-JAG establishes the root hop. Each continuation
+handle, and the initial ID-JAG establishes the root hop. Each continuation
 creates a child of the hop identified by the assertion's continuation
 handle ({{chain-id}}). The IdP evaluates each continuation under the
 authorization recorded at the root exchange and current policy
 ({{chain-authorization}}). The scope of the incoming access token alone
 neither authorizes nor limits access at another resource server.
 
-The root client uses the base ID-JAG exchange. The IdP establishes a
+The root client uses the base ID-JAG exchange, and the IdP establishes a
 chain only if tenant policy permits continuation and the root credential
 resolves to an active session or, optionally, a refresh token's grant.
 Otherwise, an authorized exchange yields an ID-JAG without a continuation
@@ -171,7 +171,7 @@ handle ({{chain-establishment}}). A terminal RAS needs only the base
 profile's support for redeeming a DPoP-bound ID-JAG ({{onward-id-jag}}).
 
 This specification complements OAuth Identity Chaining
-{{I-D.ietf-oauth-identity-chaining}}. It defines no new access token format.
+{{I-D.ietf-oauth-identity-chaining}} and defines no new access token format.
 {{decision-rule}} discusses the relationship to mechanisms for narrowing
 an existing credential within a trust domain.
 
