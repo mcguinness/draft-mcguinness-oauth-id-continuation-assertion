@@ -1467,7 +1467,11 @@ travel RAS's tenant for the same organization.
 
 On failure, the IdP returns an error response as specified in Section 5.2
 of {{RFC6749}} and Section 2.2.2 of {{RFC8693}}, except for the HTTP 503
-response below. If client authentication
+response below. Section 2.2.2 of {{RFC8693}} specifies `invalid_request` for
+a subject token that is invalid or unacceptable based on policy and permits
+other error codes as appropriate; this document uses `invalid_request` for
+an unacceptable assertion except where it specifies a more specific code.
+If client authentication
 fails, the IdP MUST return `invalid_client`. Otherwise, if reservation,
 hop, or limit state is temporarily unavailable to the IdP, it MUST reject
 the request with HTTP status code 503 (Service Unavailable) and MAY include
