@@ -179,8 +179,8 @@ to an active session or, optionally, a refresh token's grant.
 Otherwise, an authorized exchange yields an ID-JAG without a continuation
 handle ({{chain-establishment}}). A target RAS that does not implement
 this specification needs only the base profile's support for redeeming
-an ID-JAG bound to a Demonstrating Proof of Possession (DPoP) key
-{{RFC9449}} ({{onward-id-jag}}).
+an ID-JAG sender-constrained with Demonstrating Proof of Possession (DPoP)
+{{RFC9449}}, as described in {{onward-id-jag}}.
 
 This specification complements OAuth Identity Chaining
 {{I-D.ietf-oauth-identity-chaining}} and defines no new access token format.
