@@ -1510,11 +1510,12 @@ For other failures, the IdP MUST use the following error codes.
   error also applies if the request fails the request-parameter rule of
   {{validation}}, such as by including `actor_token` or
   `actor_token_type`, or, outside recovery, if the assertion is already
-  reserved. In recovery, it applies if the request does not match the
-  reservation's fingerprint or the issued grant has expired
-  ({{idempotent-retry}}); a failed recovery check otherwise returns the
-  error for that check, such as `invalid_client`, `invalid_dpop_proof`, or
-  `invalid_continuation`.
+  reserved. In recovery, it applies if the issued grant has expired, the
+  requester's canonical actor identity does not resolve within the chain's
+  tenant ({{client-identity}}), or the request does not match the
+  reservation's fingerprint ({{idempotent-retry}}); a failed recovery check
+  otherwise returns the error for that check, such as `invalid_client`,
+  `invalid_dpop_proof`, or `invalid_continuation`.
 
 `invalid_dpop_proof`:
 : The DPoP proof is missing or invalid (Sections 4.3 and 5 of {{RFC9449}}),
