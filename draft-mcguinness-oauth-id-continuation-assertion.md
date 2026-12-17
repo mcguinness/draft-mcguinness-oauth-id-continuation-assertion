@@ -784,7 +784,9 @@ can use a single request format to obtain assertions.
 
 The client obtains the token endpoint from the RAS metadata
 ({{metadata-ras}}) or, for a separate CAI, from local configuration.
-Other methods of issuance are deployment-specific. Such a method replaces
+Other methods of issuance are deployment-specific. For example, a RAS
+acting as its own CAI can issue an assertion from authenticated task state
+without a subject token, using such a method. Such a method replaces
 the request parameters, subject token types, response format, and error
 codes of {{assertion-issuance}}. Every other requirement there still
 applies, including actor authentication, proof of possession of the key
