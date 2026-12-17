@@ -229,16 +229,22 @@ Unless a case says otherwise, assume:
 ### 17. Concurrent identical first presentations
 
 * Request: two requests with the same assertion and parameters, each with
-  its own DPoP proof, arriving at two IdP instances at the same time.
+  its own client authentication and DPoP proof, arriving at two IdP
+  instances at the same time.
 * Response: one request acquires the reservation and succeeds. The other
-  gets no grant of its own; it gets one of the following, depending on the
-  reservation's state when the IdP finds the assertion reserved:
-  * `invalid_request` while the reservation is RESERVED, including for a
-    request that passed validation but lost the reservation;
-  * the same grant through recovery once the reservation is ISSUED; or
-  * `invalid_request` from an IdP without idempotent retry.
+  gets no grant of its own. Its response depends on the reservation's
+  state when the IdP routes it:
+  * no reservation yet: the request is validated, but only the first
+    request can acquire the reservation, so it gets `invalid_request`;
+  * RESERVED: the request is validated and fails the replay condition
+    with `invalid_request`;
+  * ISSUED, at an IdP with idempotent retry and within its retry window:
+    the `subject_token` hash matches, so the IdP processes the request as
+    recovery and returns the same grant; or
+  * ISSUED, at an IdP without idempotent retry: the request is validated
+    and fails the replay condition with `invalid_request`.
 * Resulting state: at most one grant and one child hop.
-* Sections: 4.3.6, 4.3.8, 4.3.8.1.
+* Sections: 4.3.3 (rule 5), 4.3.6, 4.3.8, 4.3.8.1.
 
 ### 18. Concurrent continuations against the last hop
 
