@@ -19,6 +19,8 @@ Unless a case says otherwise, assume:
 * The client authenticates afresh on each request, its canonical actor
   identity resolves within the chain's tenant and matches `act`, and its
   DPoP proof is valid for the `cnf` key.
+* An invalid DPoP proof has a defect other than its nonce, so
+  `use_dpop_nonce` does not apply (4.3.6).
 * The client may use this grant type. The `audience` identifies a RAS the
   IdP trusts, and the IdP can resolve the user's subject identifier and the
   actor's client identifier there.
