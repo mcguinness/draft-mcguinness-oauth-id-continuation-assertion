@@ -163,8 +163,8 @@ Unless a case says otherwise, assume:
 
 * State: the first presentation failed with `invalid_grant` on a rate
   limit, so no reservation exists.
-* Request: the same assertion with a new DPoP proof, after the
-  policy-defined window.
+* Request: the same assertion with fresh client authentication and a new
+  DPoP proof, after the policy-defined window.
 * Response: success while the current time is before the assertion's `exp`
   plus the IdP's permitted clock skew; `invalid_request` at or after that
   time.
