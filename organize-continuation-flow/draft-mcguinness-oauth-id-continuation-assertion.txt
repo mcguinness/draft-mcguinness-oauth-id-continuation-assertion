@@ -155,18 +155,18 @@ Table of Contents
      B.1.  Gateway Example (Co-located RAS and CAI)
        B.1.1.  Provisioning
        B.1.2.  Root Exchange
-       B.1.3.  Binding H0 and Issuing the Access Token
-       B.1.4.  Issuing the Assertion to ToolGateway
-       B.1.5.  Continuation to WikiRAS
-       B.1.6.  Redemption at WikiRAS
+       B.1.3.  GatewayRAS Binds H0 and Issues the Access Token
+       B.1.4.  ToolGateway Obtains the Assertion
+       B.1.5.  ToolGateway Continues to WikiRAS
+       B.1.6.  ToolGateway Redeems the ID-JAG at WikiRAS
        B.1.7.  Gateway Implementation Summary
      B.2.  SaaS Chain Example (Separate CAI and Transaction Token
            Carrier)
        B.2.1.  Root Exchange (H0 at ExpenseRAS)
-       B.2.2.  Binding H0 and Carrying It in a Transaction Token
-       B.2.3.  Issuing the Assertion to ExpenseService
+       B.2.2.  ExpenseRAS Binds H0; Expense TTS Carries It
+       B.2.3.  ExpenseService Obtains the Assertion
        B.2.4.  Continuation to TravelRAS (H1)
-       B.2.5.  Continuation to BookingRAS (H2)
+       B.2.5.  TravelService Continues to BookingRAS (H2)
        B.2.6.  Differences from the Gateway Example
      B.3.  Background Agent Example (Scheduled Continuation)
        B.3.1.  Anchoring the Chain to a Grant at Setup
@@ -240,18 +240,16 @@ Table of Contents
 
    The IdP records each continuation-capable ID-JAG it issues as a hop
    and includes an opaque handle for the hop in the ID-JAG
-   (Section 4.1.5).  The root exchange is the base ID-JAG exchange made
-   by a client called the root client.  If the IdP issues a
-   continuation-capable ID-JAG in the root exchange, that ID-JAG's hop
-   is the root hop, and the root hop and the hops that descend from it
-   form a chain.  The assertion carries the handle from the ID-JAG that
-   the receiving service's RAS accepted, and each continuation creates a
-   child of that ID-JAG's hop.  The IdP evaluates each continuation
-   under current policy and under the chain authorization: the decision,
-   recorded at the root exchange, of which actors may continue and what
-   authority they may obtain (Section 4.1.4).  The scope of the incoming
-   access token alone neither authorizes nor limits access at another
-   resource server.
+   (Section 4.1.5).  When the IdP establishes a chain, the initial ID-
+   JAG exchange, called the root exchange, establishes its root hop.
+   Each continuation creates a child of the hop identified by the
+   assertion's handle; the root hop and its descendants form a chain.
+
+   At the root exchange, the IdP records which actors may continue and
+   what authority they may obtain.  This chain authorization, together
+   with current policy, bounds each continuation (Section 4.1.4).  The
+   scope of the incoming access token alone neither authorizes nor
+   limits access at another resource server.
 
    The root client's obligations are those of the base profile, and the
    IdP establishes a chain only if the policy of the user's tenant at
@@ -917,7 +915,10 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    format, and error codes of Section 4.2.  Every other requirement
    there still applies, including actor authentication, proof of
    possession of the key placed in cnf, the conditions of Section 4.2.3,
-   and the prohibition on issuing a renewable credential.
+   and the prohibition on issuing a renewable credential.  Such a method
+   provides the client with the IdP issuer identifier that equals the
+   assertion's aud claim, and the issuer verification requirements of
+   Section 4.2.4 apply to that identifier.
 
    The current actor, acting as an OAuth client, sends an HTTP POST
    request to the CAI's token endpoint as specified in Section 2.1 of
@@ -2816,7 +2817,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
      "jti": "idjag-gateway-01"
    }
 
-B.1.3.  Binding H0 and Issuing the Access Token
+B.1.3.  GatewayRAS Binds H0 and Issues the Access Token
 
    AgentApp redeems the ID-JAG with jwt-bearer.  GatewayRAS chooses a
    bearer access token; the root exchange requires no sender constraint:
@@ -2864,7 +2865,7 @@ grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer
    embedded handle.  Section 8.1 describes bearer-ingress exposure, and
    Appendix B.2 shows a sender-constrained root.
 
-B.1.4.  Issuing the Assertion to ToolGateway
+B.1.4.  ToolGateway Obtains the Assertion
 
    ToolGateway validates the incoming token, selects WikiAPI, and
    exchanges the token at GatewayRAS using its client credential and its
@@ -2924,7 +2925,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
      "jti": "n3Vt7Jq2Xd5PbR9wLc1eKs"
    }
 
-B.1.5.  Continuation to WikiRAS
+B.1.5.  ToolGateway Continues to WikiRAS
 
    ToolGateway uses identity_continuation_authorization_server from the
    GatewayRAS response to find the IdP's token endpoint (Section 4.2.4).
@@ -3009,7 +3010,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    If the chain authorization excludes the target, the IdP returns
    invalid_target without ending the chain (Appendix B.3.4).
 
-B.1.6.  Redemption at WikiRAS
+B.1.6.  ToolGateway Redeems the ID-JAG at WikiRAS
 
    ToolGateway uses jwt-dpop and proves possession of the same key.
    WikiRAS ignores H1, issues the access token, and records no
@@ -3134,7 +3135,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
      "jti": "idjag-expense-01"
    }
 
-B.2.2.  Binding H0 and Carrying It in a Transaction Token
+B.2.2.  ExpenseRAS Binds H0; Expense TTS Carries It
 
    ExpenseApp redeems the ID-JAG at ExpenseRAS for AT1; ExpenseRAS binds
    H0, the IdP, tenant, and continuation eligibility (Section 4.1.6).
@@ -3186,7 +3187,7 @@ B.2.2.  Binding H0 and Carrying It in a Transaction Token
    This token stays within expenses.example; tctx.identity_continuation
    is illustrative, not a standardized carrier schema.
 
-B.2.3.  Issuing the Assertion to ExpenseService
+B.2.3.  ExpenseService Obtains the Assertion
 
    ExpenseService exchanges the Transaction Token at Expense CAI with
    client authentication and its own DPoP key:
@@ -3290,7 +3291,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
      "jti": "idjag-travel-01"
    }
 
-B.2.5.  Continuation to BookingRAS (H2)
+B.2.5.  TravelService Continues to BookingRAS (H2)
 
    ExpenseService redeems the ID-JAG at TravelRAS for AT2 and calls
    TravelAPI.  TravelRAS binds H1.  Travel TTS carries H1 to
