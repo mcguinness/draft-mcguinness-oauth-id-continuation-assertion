@@ -46,6 +46,7 @@ normative:
   RFC8693:
   RFC8707:
   RFC8725:
+  RFC9110:
   RFC9396:
   RFC9449:
   I-D.ietf-oauth-identity-assertion-authz-grant:
@@ -1457,7 +1458,9 @@ travel RAS's tenant for the same organization.
 ### Error Response {#error-response}
 
 On failure, the IdP returns an error response as specified in Section 5.2
-of {{RFC6749}} and Section 2.2.2 of {{RFC8693}}. If client authentication
+of {{RFC6749}} and Section 2.2.2 of {{RFC8693}}, except as
+{{validation-replay}} specifies for an instance that cannot access the
+shared reservation state. If client authentication
 fails, the IdP MUST return `invalid_client`. Otherwise, on a first
 presentation, it MUST return `unauthorized_client` if the authenticated
 client is not permitted to use this grant type and, if the client is
@@ -1600,7 +1603,9 @@ creates a reservation nor modifies an existing one.
 The IdP MUST retain the reservation through `exp` plus the permitted
 clock skew ({{validation}}). The reservation MUST be visible to every
 IdP instance that accepts assertions from the issuer. An instance that
-cannot access the shared state MUST reject the request. Including `iss`
+cannot access the shared state MUST reject the request. It SHOULD respond
+with HTTP status code 503 (Service Unavailable) and MAY include a
+`Retry-After` header field (Section 15.6.4 of {{RFC9110}}). Including `iss`
 in the key permits different issuers in one tenant to use the same `jti`.
 An IdP without idempotent retry need only retain the reserved pairs.
 
