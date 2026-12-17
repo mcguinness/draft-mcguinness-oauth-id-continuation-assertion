@@ -3212,7 +3212,7 @@ separate CAI and a Transaction Token carrier.
 BriefingAgent's canonical identity is
 (`https://platform.example/`, `briefing-agent`).
 
-### Setup: Anchoring the Chain to a Grant {#example-background-setup}
+### Anchoring the Chain to a Grant at Setup {#example-background-setup}
 
 While Alice is present, BriefingAgent exchanges a refresh token at the IdP
 for a root ID-JAG addressed to PlatformRAS. The refresh token's grant
@@ -3253,7 +3253,7 @@ Server-side state (Scheduler):
 task_id: task-123
 ~~~
 
-### Each Run: Deriving H0 from Task State {#example-background-run}
+### Deriving H0 from Task State in Each Run {#example-background-run}
 
 The following figure shows how each run derives H0 from task state:
 
@@ -3272,7 +3272,7 @@ possession of its key. The TTS checks that the task is active and assigned
 to BriefingAgent, then reads H0 from task state ({{handle-propagation}}).
 Neither the Scheduler nor BriefingAgent supplies H0.
 
-### Each Run: Continuing to CalendarRAS {#example-background-continue}
+### Continuing to CalendarRAS in Each Run {#example-background-continue}
 
 The following figure shows how each run continues to CalendarRAS:
 
