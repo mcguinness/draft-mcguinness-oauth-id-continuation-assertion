@@ -2961,6 +2961,8 @@ AT3. BookingRAS uses the base profile and ignores H2.
 ### What Differs from the Gateway Example {#example-differences}
 
 * The IdP trusts a separate CAI for each continuing RAS ({{issuer-trust}}).
+  For a co-located RAS, the RAS itself is the CAI, and the same conjunctive
+  trust applies to both ({{security-trust-model}}).
 * Each TTS derives the handle from RAS state and places it in a Transaction
   Token. The access tokens carry no handles.
 * Two continuations produce three actor entries, including the root actor.
