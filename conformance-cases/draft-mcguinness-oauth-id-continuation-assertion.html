@@ -1991,9 +1991,11 @@ of the authenticated client (<a href="#client-identity" class="auto internal xre
 <code>cnf</code>:</dt>
           <dd style="margin-left: 1.5em" id="section-3.2-4.10">
             <p id="section-3.2-4.10.1"><span class="bcp14">REQUIRED</span>. A confirmation claim <span>[<a href="#RFC7800" class="cite xref">RFC7800</a>]</span> binding the assertion to a key
-the current actor proves. <code>cnf</code> <span class="bcp14">MUST</span> contain exactly one confirmation
-method: <code>jkt</code>, the JWK SHA-256 thumbprint <span>[<a href="#RFC7638" class="cite xref">RFC7638</a>]</span> of the DPoP key
-<span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span> (<a href="#security-pop" class="auto internal xref">Section 8.1</a>).<a href="#section-3.2-4.10.1" class="pilcrow">¶</a></p>
+the current actor proves. The <code>cnf</code> claim <span class="bcp14">MUST</span> contain a <code>jkt</code> member,
+the JWK SHA-256 thumbprint <span>[<a href="#RFC7638" class="cite xref">RFC7638</a>]</span> of the DPoP key <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>
+(<a href="#security-pop" class="auto internal xref">Section 8.1</a>). It <span class="bcp14">MUST NOT</span> contain <code>jwk</code>, <code>jwe</code>, <code>kid</code>, <code>jku</code>,
+<code>x5t#S256</code>, or <code>osc</code>. The IdP <span class="bcp14">MUST</span> ignore other members it does not
+understand. <code>jkt</code> is the only confirmation method this document uses.<a href="#section-3.2-4.10.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 <dt id="section-3.2-4.11">
@@ -2340,31 +2342,35 @@ derived from the RAS binding (<a href="#ras-processing" class="auto internal xre
 <span>[<a href="#I-D.ietf-oauth-transaction-tokens" class="cite xref">I-D.ietf-oauth-transaction-tokens</a>]</span> is one such carrier, an optional
 intra-domain choice and not a dependency of this profile. The carrier is
 accepted only within that trust domain (<a href="#assertion-issuance" class="auto internal xref">Section 4.2</a>).<a href="#section-4.1.7-2" class="pilcrow">¶</a></p>
-<p id="section-4.1.7-3">The source of the authorization context depends on the type of call:<a href="#section-4.1.7-3" class="pilcrow">¶</a></p>
+<p id="section-4.1.7-3">An introspection response <span>[<a href="#RFC7662" class="cite xref">RFC7662</a>]</span> <span class="bcp14">MAY</span> include the continuation handle
+bound to the introspected token's authorization in the
+<code>identity_continuation_handle</code> member. The RAS <span class="bcp14">MUST NOT</span> include this member
+unless <code>active</code> is <code>true</code>.<a href="#section-4.1.7-3" class="pilcrow">¶</a></p>
+<p id="section-4.1.7-4">The source of the authorization context depends on the type of call:<a href="#section-4.1.7-4" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-4.1.7-4.1">
-              <p id="section-4.1.7-4.1.1">For an ingress call, the access token, after the resource verifies its
-proof of possession where the token is sender-constrained.<a href="#section-4.1.7-4.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-4.1.7-5.1">
+              <p id="section-4.1.7-5.1.1">For an ingress call, the access token, after the resource verifies its
+proof of possession where the token is sender-constrained.<a href="#section-4.1.7-5.1.1" class="pilcrow">¶</a></p>
 </li>
-            <li class="normal" id="section-4.1.7-4.2">
-              <p id="section-4.1.7-4.2.1">For a downstream call, a carrier forwarded from that ingress.<a href="#section-4.1.7-4.2.1" class="pilcrow">¶</a></p>
+            <li class="normal" id="section-4.1.7-5.2">
+              <p id="section-4.1.7-5.2.1">For a downstream call, a carrier forwarded from that ingress.<a href="#section-4.1.7-5.2.1" class="pilcrow">¶</a></p>
 </li>
-            <li class="normal" id="section-4.1.7-4.3">
-              <p id="section-4.1.7-4.3.1">For a scheduled run, the task named by an authenticated actor, resolved to
+            <li class="normal" id="section-4.1.7-5.3">
+              <p id="section-4.1.7-5.3.1">For a scheduled run, the task named by an authenticated actor, resolved to
 the task authorization for which that actor is designated. The CAI <span class="bcp14">MUST</span>
 derive a scheduled continuation from durable RAS task authorization, not
 from a scheduler-held handle (<a href="#security-authorization" class="auto internal xref">Section 8.2</a>). The scheduler holds
 only a task identifier; each authenticated run re-derives the handle from
-active task state and still requires an assertion from a trusted CAI.<a href="#section-4.1.7-4.3.1" class="pilcrow">¶</a></p>
+active task state and still requires an assertion from a trusted CAI.<a href="#section-4.1.7-5.3.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
-<p id="section-4.1.7-5">The CAI checks acceptance freshness for every carrier
-(<a href="#assertion-preconditions" class="auto internal xref">Section 4.2.3</a>).<a href="#section-4.1.7-5" class="pilcrow">¶</a></p>
-<p id="section-4.1.7-6">A Resource Server that does not participate in continuation need not
+<p id="section-4.1.7-6">The CAI checks acceptance freshness for every carrier
+(<a href="#assertion-preconditions" class="auto internal xref">Section 4.2.3</a>).<a href="#section-4.1.7-6" class="pilcrow">¶</a></p>
+<p id="section-4.1.7-7">A Resource Server that does not participate in continuation need not
 recognize or process the continuation handle. A carrier <span class="bcp14">SHOULD NOT</span>
 expose the handle to a party with no role in continuation. Deployments keep
 this non-secret but security-sensitive correlation state (<a href="#chain-id" class="auto internal xref">Section 4.1.5</a>) out
-of logs, traces, and responses.<a href="#section-4.1.7-6" class="pilcrow">¶</a></p>
+of logs, traces, and responses.<a href="#section-4.1.7-7" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -2941,11 +2947,10 @@ identifier.<a href="#section-4.3.3-3.2.2.3.1" class="pilcrow">¶</a></p>
                   <p id="section-4.3.3-3.2.2.4.1">The <code>iat</code>, <code>exp</code>, and, if present, <code>nbf</code> values are NumericDate values.<a href="#section-4.3.3-3.2.2.4.1" class="pilcrow">¶</a></p>
 </li>
                 <li class="normal" id="section-4.3.3-3.2.2.5">
-                  <p id="section-4.3.3-3.2.2.5.1">Both <code>act</code> and <code>cnf</code> are JSON objects. The <code>cnf</code> claim specifies exactly
-one confirmation method, <code>jkt</code>, whose value is a base64url-encoded
-SHA-256 thumbprint (<a href="#assertion-claims" class="auto internal xref">Section 3.2</a>). The <code>act</code> claim contains no
-<code>exp</code>, <code>nbf</code>,
-<code>aud</code>, <code>scope</code>, <code>cnf</code>, or nested <code>act</code> member.<a href="#section-4.3.3-3.2.2.5.1" class="pilcrow">¶</a></p>
+                  <p id="section-4.3.3-3.2.2.5.1">Both <code>act</code> and <code>cnf</code> are JSON objects. The <code>cnf</code> claim contains a <code>jkt</code>
+member whose value is a base64url-encoded SHA-256 thumbprint, and none
+of the members that <a href="#assertion-claims" class="auto internal xref">Section 3.2</a> excludes. The <code>act</code> claim
+contains no <code>exp</code>, <code>nbf</code>, <code>aud</code>, <code>scope</code>, <code>cnf</code>, or nested <code>act</code> member.<a href="#section-4.3.3-3.2.2.5.1" class="pilcrow">¶</a></p>
 </li>
                 <li class="normal" id="section-4.3.3-3.2.2.6">
                   <p id="section-4.3.3-3.2.2.6.1">The <code>alg</code> value is on the IdP's allowlist and specifies neither
@@ -3324,11 +3329,12 @@ recovery, or an assertion lifetime above the accepted maximum. This
 error also applies if the request fails the request-parameter rule of
 <a href="#validation" class="auto internal xref">Section 4.3.3</a>, such as by including <code>actor_token</code> or
 <code>actor_token_type</code>, or, outside recovery, if the assertion is already
-reserved. In recovery, it applies if the request does not match the
-reservation's fingerprint or the issued grant has expired
-(<a href="#idempotent-retry" class="auto internal xref">Section 4.3.8.1</a>); a failed recovery check otherwise returns the
-error for that check, such as <code>invalid_client</code>, <code>invalid_dpop_proof</code>, or
-<code>invalid_continuation</code>.<a href="#section-4.3.6-4.4.1" class="pilcrow">¶</a></p>
+reserved. In recovery, it applies if the issued grant has expired, the
+requester's canonical actor identity does not resolve within the chain's
+tenant (<a href="#client-identity" class="auto internal xref">Section 4.3.2</a>), or the request does not match the
+reservation's fingerprint (<a href="#idempotent-retry" class="auto internal xref">Section 4.3.8.1</a>); a failed recovery check
+otherwise returns the error for that check, such as <code>invalid_client</code>,
+<code>invalid_dpop_proof</code>, or <code>invalid_continuation</code>.<a href="#section-4.3.6-4.4.1" class="pilcrow">¶</a></p>
 </dd>
             <dd class="break"></dd>
 <dt id="section-4.3.6-4.5">
@@ -3953,9 +3959,8 @@ acceptance and eligibility with the RAS (<a href="#separate-cai" class="auto int
 <p id="section-7.1-4">A signed JWT access token <span>[<a href="#RFC9068" class="cite xref">RFC9068</a>]</span> can also carry the handle. It reflects
 state at issuance, so a CAI relying on that token alone can miss a later
 withdrawal (<a href="#lifecycle-ending" class="auto internal xref">Section 5.2</a>). For an opaque token, the introspection
-response <span>[<a href="#RFC7662" class="cite xref">RFC7662</a>]</span> can carry the handle as the
-<code>identity_continuation_handle</code> member, present only when <code>active</code> is <code>true</code>.
-Token activity alone does not establish continuation eligibility.<a href="#section-7.1-4" class="pilcrow">¶</a></p>
+response can carry the handle (<a href="#handle-propagation" class="auto internal xref">Section 4.1.7</a>). Token activity
+alone does not establish continuation eligibility.<a href="#section-7.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>

@@ -546,9 +546,12 @@ AgentApp     IdP       GatewayRAS    ToolGateway         WikiRAS
          identity of the authenticated client (Section 4.3.2).
 
    cnf:  REQUIRED.  A confirmation claim [RFC7800] binding the assertion
-      to a key the current actor proves. cnf MUST contain exactly one
-      confirmation method: jkt, the JWK SHA-256 thumbprint [RFC7638] of
-      the DPoP key [RFC9449] (Section 8.1).
+      to a key the current actor proves.  The cnf claim MUST contain a
+      jkt member, the JWK SHA-256 thumbprint [RFC7638] of the DPoP key
+      [RFC9449] (Section 8.1).  It MUST NOT contain jwk, jwe, kid, jku,
+      x5t#S256, or osc.  The IdP MUST ignore other members it does not
+      understand. jkt is the only confirmation method this document
+      uses.
 
    iat, exp:  REQUIRED. exp MUST follow iat.  The assertion is short-
       lived: a CAI SHOULD NOT issue a lifetime (exp - iat) longer than
@@ -843,6 +846,11 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    Token [I-D.ietf-oauth-transaction-tokens] is one such carrier, an
    optional intra-domain choice and not a dependency of this profile.
    The carrier is accepted only within that trust domain (Section 4.2).
+
+   An introspection response [RFC7662] MAY include the continuation
+   handle bound to the introspected token's authorization in the
+   identity_continuation_handle member.  The RAS MUST NOT include this
+   member unless active is true.
 
    The source of the authorization context depends on the type of call:
 
@@ -1332,11 +1340,11 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
        *  The iat, exp, and, if present, nbf values are NumericDate
           values.
 
-       *  Both act and cnf are JSON objects.  The cnf claim specifies
-          exactly one confirmation method, jkt, whose value is a
-          base64url-encoded SHA-256 thumbprint (Section 3.2).  The act
-          claim contains no exp, nbf, aud, scope, cnf, or nested act
-          member.
+       *  Both act and cnf are JSON objects.  The cnf claim contains a
+          jkt member whose value is a base64url-encoded SHA-256
+          thumbprint, and none of the members that Section 3.2 excludes.
+          The act claim contains no exp, nbf, aud, scope, cnf, or nested
+          act member.
 
        *  The alg value is on the IdP's allowlist and specifies neither
           none nor a symmetric algorithm (Section 8.7, [RFC8725]).
@@ -1665,11 +1673,12 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
       the request fails the request-parameter rule of Section 4.3.3,
       such as by including actor_token or actor_token_type, or, outside
       recovery, if the assertion is already reserved.  In recovery, it
-      applies if the request does not match the reservation's
-      fingerprint or the issued grant has expired (Section 4.3.8.1); a
-      failed recovery check otherwise returns the error for that check,
-      such as invalid_client, invalid_dpop_proof, or
-      invalid_continuation.
+      applies if the issued grant has expired, the requester's canonical
+      actor identity does not resolve within the chain's tenant
+      (Section 4.3.2), or the request does not match the reservation's
+      fingerprint (Section 4.3.8.1); a failed recovery check otherwise
+      returns the error for that check, such as invalid_client,
+      invalid_dpop_proof, or invalid_continuation.
 
    invalid_dpop_proof:  The DPoP proof is missing or invalid (Sections
       4.3 and 5 of [RFC9449]), or it is a valid proof whose key does not
@@ -2198,10 +2207,8 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    A signed JWT access token [RFC9068] can also carry the handle.  It
    reflects state at issuance, so a CAI relying on that token alone can
    miss a later withdrawal (Section 5.2).  For an opaque token, the
-   introspection response [RFC7662] can carry the handle as the
-   identity_continuation_handle member, present only when active is
-   true.  Token activity alone does not establish continuation
-   eligibility.
+   introspection response can carry the handle (Section 4.1.7).  Token
+   activity alone does not establish continuation eligibility.
 
 8.  Security Considerations
 
