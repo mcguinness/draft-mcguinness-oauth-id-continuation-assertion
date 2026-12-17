@@ -650,9 +650,11 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 4.1.3.  Root Actor
 
    The root actor is the authenticated OAuth client, identified by the
-   mapping in Section 4.3.2.  The base profile's recommendation to use a
-   confidential client applies to a root exchange that establishes a
-   chain.
+   mapping in Section 4.3.2.  Section 5.1 of
+   [I-D.ietf-oauth-identity-assertion-authz-grant] notes that requiring
+   a confidential client helps prevent the IdP from delegating access to
+   any valid client of the RAS.  That consideration applies to a root
+   exchange that establishes a chain.
 
    This document places no proof-of-possession requirement on the root
    exchange.  The root client's obligations are those of the base
@@ -975,10 +977,11 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    Access token:  The token is unexpired and was issued by the accepting
       RAS, and the CAI attests that RAS's hops.  It is valid for a
       protected resource that the authenticated client operates, as
-      determined from the client's registration or configuration.  The
-      client acts as a resource server exchanging a token it received
-      (Section 2.3 of [RFC8693]).  A RAS acting as CAI resolves its own
-      token.  Section 4.2.6 describes resolution by a separate CAI.
+      determined from the CAI's registration or configuration of that
+      client.  The client acts as a resource server exchanging a token
+      it received (Section 2.3 of [RFC8693]).  A RAS acting as CAI
+      resolves its own token.  Section 4.2.6 describes resolution by a
+      separate CAI.
 
    Transaction Token:  The token is valid for the CAI's trust domain
       under Section 12.2 of [I-D.ietf-oauth-transaction-tokens] and has
@@ -1284,15 +1287,16 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
 4.3.3.  Request Validation
 
-   If the assertion's (iss, jti) pair is already reserved, the IdP
-   applies Section 4.3.8.  An IdP that supports idempotent retry
-   processes a matching ISSUED reservation as recovery
-   (Section 4.3.8.1).  Recovery creates no new continuation and applies
-   only the checks in that section.
+   An IdP that offers idempotent retry processes a request as recovery
+   if, within its retry window, the SHA-256 hash of the request's
+   subject_token equals the hash in the fingerprint of an ISSUED
+   reservation (Section 4.3.8.1).  Recovery creates no new continuation
+   and applies only the checks in that section.
 
-   For a first presentation, the IdP MUST reject the request unless all
-   of the following conditions are satisfied.  Section 4.3.6 specifies
-   which error to return if more than one condition fails.
+   For every other request, including a later presentation of a reserved
+   assertion, the IdP MUST reject the request unless all of the
+   following conditions are satisfied.  Section 4.3.6 specifies which
+   error to return if more than one condition fails.
 
    1.  *Request parameters.*
 
@@ -1329,8 +1333,10 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
           values.
 
        *  Both act and cnf are JSON objects.  The cnf claim specifies
-          exactly one confirmation method.  The act claim contains no
-          exp, nbf, aud, scope, cnf, or nested act member.
+          exactly one confirmation method, jkt, whose value is a
+          base64url-encoded SHA-256 thumbprint (Section 3.2).  The act
+          claim contains no exp, nbf, aud, scope, cnf, or nested act
+          member.
 
        *  The alg value is on the IdP's allowlist and specifies neither
           none nor a symmetric algorithm (Section 8.7, [RFC8725]).
@@ -1616,20 +1622,28 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 4.3.6.  Error Response
 
    On failure, the IdP returns an error response as specified in
-   Section 5.2 of [RFC6749] and Section 2.2.2 of [RFC8693], except as
-   Section 4.3.8 specifies for an instance that cannot access the shared
-   reservation state.  If client authentication fails, the IdP MUST
-   return invalid_client.  Otherwise, on a first presentation, it MUST
+   Section 5.2 of [RFC6749] and Section 2.2.2 of [RFC8693], except for
+   the HTTP 503 response below.  Section 2.2.2 of [RFC8693] specifies
+   invalid_request for a subject token that is invalid or unacceptable
+   based on policy and permits other error codes as appropriate; this
+   document uses invalid_request for an unacceptable assertion except
+   where it specifies a more specific code.  If client authentication
+   fails, the IdP MUST return invalid_client.  Otherwise, if
+   reservation, hop, or limit state is temporarily unavailable to the
+   IdP, it MUST reject the request with HTTP status code 503 (Service
+   Unavailable) and MAY include a Retry-After header field
+   (Section 15.6.4 of [RFC9110]).  Otherwise, outside recovery, it MUST
    return unauthorized_client if the authenticated client is not
    permitted to use this grant type and, if the client is permitted, the
    error for the first condition of Section 4.3.3 that fails, taking
-   each bullet as one condition in the order listed there.  The contents
+   each bullet as one condition in the order listed there.  This order
+   prevents disclosure of chain state before the IdP authenticates the
+   actor and verifies proof of possession of the cnf key.  The contents
    of an unverified assertion never determine the response.  For
    recovery, the order is that of Section 4.3.8.1.
 
-   On a first presentation or a matching ISSUED recovery, the IdP MUST
-   return invalid_continuation (Section 10) if the first failing
-   condition is that the handle identifies an issued hop that is
+   The IdP MUST return invalid_continuation (Section 10) if the first
+   failing condition is that the handle identifies an issued hop that is
    permanently unusable.  This occurs if the chain has expired or ended,
    the hop or an ancestor is revoked, or the tenant has withdrawn the
    chain's permission to continue (Section 5.2).  Each of these fails
@@ -1646,20 +1660,25 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
       or issuer trust, a mismatch between act and the authenticated
       client's canonical actor identity, including a client with no
       registration in the chain's tenant, an unknown handle, an expired
-      or not-yet-valid assertion on a first presentation, or an
-      assertion lifetime above the accepted maximum.  This error also
-      applies if the request fails the request-parameter rule of
-      Section 4.3.3, such as by including actor_token or
-      actor_token_type, or if the assertion is already reserved and the
-      presentation does not qualify for recovery: the IdP offers no
-      idempotent retry, the request does not match the reservation's
-      fingerprint, the reservation is RESERVED or FAILED, or the retry
-      window or the issued grant has expired (Section 4.3.8.1).  A
+      or not-yet-valid assertion outside recovery, or an assertion
+      lifetime above the accepted maximum.  This error also applies if
+      the request fails the request-parameter rule of Section 4.3.3,
+      such as by including actor_token or actor_token_type, or, outside
+      recovery, if the assertion is already reserved.  In recovery, it
+      applies if the request does not match the reservation's
+      fingerprint or the issued grant has expired (Section 4.3.8.1); a
       failed recovery check otherwise returns the error for that check,
       such as invalid_client, invalid_dpop_proof, or
       invalid_continuation.
 
-   invalid_dpop_proof:  The DPoP proof is missing or invalid.
+   invalid_dpop_proof:  The DPoP proof is missing or invalid (Sections
+      4.3 and 5 of [RFC9449]), or it is a valid proof whose key does not
+      match the assertion's cnf claim.  The match to cnf is a
+      requirement of this document, not of [RFC9449], and this document
+      assigns its failure to this code.  If the proof's key matches cnf
+      and its only defect is its nonce, the IdP returns use_dpop_nonce
+      instead, as specified below.  A malformed or unsupported cnf claim
+      is a well-formedness failure (invalid_request).
 
    unauthorized_client:  The authenticated client is not permitted to
       use this grant type (Section 5.2 of [RFC6749]).
@@ -1701,7 +1720,11 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
       values are not permitted in combination.
 
    DPoP nonce processing and the use_dpop_nonce error apply unchanged
-   from [RFC9449].
+   from Section 8 of [RFC9449].  If the DPoP proof is the first failing
+   condition or recovery check, its key matches the assertion's cnf
+   claim, and its only defect is that it lacks a nonce the IdP requires
+   or carries a nonce that does not match, the IdP returns
+   use_dpop_nonce instead of invalid_dpop_proof.
 
 4.3.7.  Client Recovery
 
@@ -1733,9 +1756,9 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    A retry can return invalid_request if the request fingerprint
    differs, the reservation is RESERVED or FAILED, the IdP offers no
    idempotent retry, or the retry window or the issued grant has expired
-   (Section 4.3.8.1).  The response does not distinguish these cases.
-   Resending the original request can still succeed if the first
-   presentation was still pending (RESERVED) or the failed retry
+   (Section 4.3.3, Section 4.3.8.1).  The response does not distinguish
+   these cases.  Resending the original request can still succeed if the
+   first presentation was still pending (RESERVED) or the failed retry
    differed from the original request.  To recover the original grant,
    the client preserves the request fingerprint, authenticates again,
    and generates a new DPoP proof with the same key.  The client can
@@ -1754,16 +1777,14 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
    The IdP MUST retain the reservation through exp plus the permitted
    clock skew (Section 4.3.3).  The reservation MUST be visible to every
-   IdP instance that accepts assertions from the issuer.  An instance
-   that cannot access the shared state MUST reject the request.  It
-   SHOULD respond with HTTP status code 503 (Service Unavailable) and
-   MAY include a Retry-After header field (Section 15.6.4 of [RFC9110]).
+   IdP instance that accepts assertions from the issuer; an instance to
+   which it is unavailable rejects the request (Section 4.3.6).
    Including iss in the key permits different issuers in one tenant to
    use the same jti.  An IdP without idempotent retry need only retain
    the reserved pairs.
 
-   The IdP MUST reject a second presentation of a reserved assertion
-   unless it offers idempotent retry.
+   Outside recovery, a later presentation of a reserved assertion fails
+   the replay condition of Section 4.3.3.
 
    Single use limits each assertion to one grant.  It does not establish
    RAS acceptance or the freshness of the CAI's evidence.  With a live
@@ -1777,12 +1798,11 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    fingerprint of the request first authorized and recording the
    reservation as RESERVED, ISSUED, or FAILED (distinct from the hop
    facts of Section 4.1.6.1).  These names describe the states an IdP
-   distinguishes, not a required representation.  The IdP MUST reject a
-   presentation whose (iss, jti) matches a reservation but whose request
-   does not match that reservation's fingerprint.  A presentation
-   matching the fingerprint of an ISSUED reservation within the IdP's
-   retry window is processed as recovery, defined below.  The
-   fingerprint MUST cover:
+   distinguishes, not a required representation.  Recovery, defined
+   below, applies within the IdP's retry window to a request whose
+   subject_token hash matches the fingerprint of an ISSUED reservation
+   (Section 4.3.3); the checks below, including the rest of the
+   fingerprint, still apply.  The fingerprint MUST cover:
 
    *  audience as an exact string;
 
@@ -1806,18 +1826,17 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    An IdP that offers idempotent retry MUST retain the ISSUED
    reservation, its fingerprint, and its result for a retry window it
    defines, alongside the reservation retention of Section 4.3.8;
-   recovery is available only within that window and only while the
-   issued grant is unexpired.  Recovery does not check the assertion's
-   expiry, so within the window it can succeed after the assertion has
-   expired.  The window is a deployment choice and MAY be advertised or
-   documented.
+   recovery is available only within that window and succeeds only while
+   the issued grant is unexpired.  Recovery does not check the
+   assertion's expiry, so within the window it can succeed after the
+   assertion has expired.  The window is a deployment choice and MAY be
+   advertised or documented.
 
    For recovery, the IdP MUST verify, in this order:
 
    *  the requester's client authentication;
 
-   *  that the reservation is ISSUED, the retry window has not ended,
-      and the issued grant is unexpired;
+   *  that the issued grant is unexpired;
 
    *  the request parameters (the request-parameter rule of
       Section 4.3.3);
@@ -1847,13 +1866,13 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    no fan-out, hop-count, or rate budget.  Throttling repeated requests
    is a deployment choice.
 
-   A presentation matching a RESERVED reservation, whose first
-   presentation has not completed, MUST be rejected with
-   invalid_request; the client can retry it once that first presentation
-   completes (Section 4.3.7).  A reservation that does not reach ISSUED
-   before exp plus the permitted clock skew becomes FAILED, which is
-   final: a presentation matching a FAILED reservation MUST be rejected
-   with invalid_request, and the client obtains a fresh assertion.
+   A reservation is RESERVED while its first presentation has not
+   completed.  A later presentation of its assertion fails the replay
+   condition of Section 4.3.3, and the client can retry once that first
+   presentation completes (Section 4.3.7).  A reservation that does not
+   reach ISSUED before exp plus the permitted clock skew becomes FAILED,
+   which is final: a later presentation fails the freshness and replay
+   rule of Section 4.3.3, and the client obtains a fresh assertion.
 
    Application idempotency is outside the scope of this document.
    Section 7 provides implementation guidance; discovery of optional
@@ -1870,24 +1889,24 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    Four independent lifetimes determine how long the client can use each
    credential or continue the chain.
 
-       +==============+============================================+
-       | Lifetime     | Effect of Expiration                       |
-       +==============+============================================+
-       | Identity     | The IdP rejects the assertion on a first   |
-       | Continuation | presentation.  Recovery of a grant already |
-       | Assertion    | issued for it follows Section 4.3.8.1.     |
-       +--------------+--------------------------------------------+
-       | ID-JAG       | The client can no longer redeem the grant  |
-       |              | at the target RAS.                         |
-       +--------------+--------------------------------------------+
-       | Access token | The client can no longer use that token at |
-       |              | the resource.                              |
-       +--------------+--------------------------------------------+
-       | Chain        | The IdP rejects new continuations from     |
-       |              | every hop in the chain.                    |
-       +--------------+--------------------------------------------+
+    +=======================+========================================+
+    | Lifetime              | Effect of Expiration                   |
+    +=======================+========================================+
+    | Identity Continuation | The IdP rejects the assertion outside  |
+    | Assertion             | recovery.  Recovery of a grant already |
+    |                       | issued for it follows Section 4.3.8.1. |
+    +-----------------------+----------------------------------------+
+    | ID-JAG                | The client can no longer redeem the    |
+    |                       | grant at the target RAS.               |
+    +-----------------------+----------------------------------------+
+    | Access token          | The client can no longer use that      |
+    |                       | token at the resource.                 |
+    +-----------------------+----------------------------------------+
+    | Chain                 | The IdP rejects new continuations from |
+    |                       | every hop in the chain.                |
+    +-----------------------+----------------------------------------+
 
-                                  Table 3
+                                 Table 3
 
    The IdP checks current policy at each continuation and rejects the
    request if it cannot establish authorization (Section 4.3.3).
@@ -1966,12 +1985,12 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
    RAS-local withdrawal stops fresh assertions once the CAI observes it;
    self-contained acceptance evidence may remain usable until its expiry
-   (Section 4.2.3).  On a first presentation, previously issued
-   assertions remain subject to the IdP's current chain, trust, and
-   authorization checks (Section 4.3.3); recovery applies only the
-   checks of Section 4.3.8.1.  RAS-local withdrawal does not revoke
-   descendants accepted at other RASes; stopping their continuation
-   requires IdP revocation of the chain or affected subtree.
+   (Section 4.2.3).  Outside recovery, previously issued assertions
+   remain subject to the IdP's current chain, trust, and authorization
+   checks (Section 4.3.3); recovery applies only the checks of
+   Section 4.3.8.1.  RAS-local withdrawal does not revoke descendants
+   accepted at other RASes; stopping their continuation requires IdP
+   revocation of the chain or affected subtree.
 
    How an IdP surfaces chains to users and administrators for review and
    revocation is deployment-specific; [GRANT-MGMT] describes OAuth grant
@@ -2006,15 +2025,18 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    exchange (Section 4.1) MUST NOT evade that limit.  Revocation of the
    chain authorization applies to every chain rooted in it.
 
-   The IdP MUST enforce each limit that applies, including a shared
-   limit, even when requests arrive concurrently, so that concurrent
-   continuations never exceed it.
-
    The IdP MUST enforce a finite hop-count limit on every chain, either
    the tenant's configured value or the IdP's default, so that a
    workload continuing as itself cannot extend a chain without bound.
    Fan-out and rate limits remain optional tenant controls.  Whether the
    profile should fix a default is open (Appendix C).
+
+   The IdP MUST enforce each limit that applies, including a shared
+   limit, even when requests arrive concurrently, so that concurrent
+   continuations never exceed it.  The IdP enforces the applicable
+   limits and reserves the assertion (Section 4.3.8) as a single
+   outcome.  A request rejected because it would exceed a limit leaves
+   no reservation.
 
 6.  Authorization Server Metadata and Trust Configuration
 
@@ -2175,9 +2197,10 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
    A signed JWT access token [RFC9068] can also carry the handle.  It
    reflects state at issuance, so a CAI relying on that token alone can
-   miss a later withdrawal (Section 5.2).  For an opaque token,
-   introspection [RFC7662] can supply the handle while the token is
-   active.  Token activity alone does not establish continuation
+   miss a later withdrawal (Section 5.2).  For an opaque token, the
+   introspection response [RFC7662] can carry the handle as the
+   identity_continuation_handle member, present only when active is
+   true.  Token activity alone does not establish continuation
    eligibility.
 
 8.  Security Considerations
@@ -2211,7 +2234,8 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    3.  The workload authenticates as the actor in act and proves
        possession of the cnf key at the IdP (Section 4.3.3).  The IdP
        binds the onward ID-JAG to that key.  A stolen assertion alone
-       satisfies neither check.
+       satisfies neither check.  Possession of the actor's client
+       credential alone is insufficient without the cnf key.
 
    This sequence does not extend to a RAS that does not implement this
    profile, whose token binding is its own policy under the base profile
@@ -3195,19 +3219,30 @@ B.2.  SaaS Chain Example (Separate CAI and Transaction Token Carrier)
 
    *  Booking: BookingRAS and BookingAPI, using the base profile.
 
-   Root exchange and H0 propagation:
+   The IdP records the canonical actor identities of these workloads,
+   the values their act entries carry (Section 4.3.2):
+   (https://expenses.example/, expense-app), (https://expenses.example/,
+   expense-service), and (https://travel.example/, travel-service).
 
- ExpenseApp       IdP        ExpenseRAS      Expense TTS  ExpenseService
-      |            |              |               |              |
-      |-ID Token-->|              |               |              |
-      |<-ID-JAG H0-|              |               |              |
-      |-jwt-bearer: ID-JAG, DPoP->| bind H0       |              |
-      |<-----------AT1------------|               |              |
-      |---------------call ExpenseAPI: AT1 + DPoP--------------->|
-      |            |              |               |<-----AT1-----|
-      |            |              |<-resolve AT1--|              |
-      |            |              |---bound H0--->|              |
-      |            |              |               |-TT with H0-->|
+   Root exchange:
+
+   ExpenseApp           IdP             ExpenseRAS          ExpenseAPI
+        |                |                   |                   |
+        |----ID Token--->|                   |                   |
+        |<--ID-JAG H0----|                   |                   |
+        |------jwt-bearer: ID-JAG, DPoP----->| bind H0           |
+        |<---------------AT1-----------------|                   |
+        |--------------call ExpenseAPI: AT1 + DPoP-------------->|
+
+   H0 propagation in the Expense domain:
+
+   ExpenseAPI       Expense TTS        ExpenseRAS        ExpenseService
+        |                |                  |                   |
+        |------AT1------>|                  |                   |
+        |                |---resolve AT1--->|                   |
+        |                |<----bound H0-----|                   |
+        |<--TT with H0---|                  |                   |
+        |-----------------request + TT with H0----------------->|
 
    Continuation to Travel; Booking repeats the pattern:
 
@@ -3392,10 +3427,13 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 &client_assertion=<expense-service client assertion>
 
    The IdP applies Section 4.3.3, including trust in Expense CAI for
-   ExpenseRAS, the actor/key binding, and authorization for Travel.  The
-   assertion's issuer is Expense CAI, not ExpenseRAS.  The IdP relies on
-   the assertion rather than contacting ExpenseRAS, resolves the Travel
-   subject, and creates H1 with ExpenseService atop ExpenseApp.
+   ExpenseRAS, the actor/key binding, and authorization for Travel.  It
+   maps the authenticated client to its canonical actor identity
+   (https://expenses.example/, expense-service), which matches act
+   (Section 4.3.2).  The assertion's issuer is Expense CAI, not
+   ExpenseRAS.  The IdP relies on the assertion rather than contacting
+   ExpenseRAS, resolves the Travel subject, and creates H1 with
+   ExpenseService atop ExpenseApp.
 
    On the wire (decoded ID-JAG):
 
@@ -3484,7 +3522,8 @@ B.2.5.  The Pattern Repeats to BookingRAS (H2)
 B.2.6.  What Differs from the Gateway Example
 
    *  The IdP trusts a separate CAI for each continuing RAS
-      (Section 6.3).
+      (Section 6.3).  For a co-located RAS, the RAS itself is the CAI,
+      and the same conjunctive trust applies to both (Section 8.4).
 
    *  Each TTS derives the handle from RAS state and places it in a
       Transaction Token.  The access tokens carry no handles.
