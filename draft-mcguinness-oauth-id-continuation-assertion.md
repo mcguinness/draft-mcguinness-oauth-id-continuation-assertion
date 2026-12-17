@@ -159,20 +159,23 @@ If the IdP authorizes the request, it resolves the user's subject
 identifier for the
 target RAS and issues an ID-JAG that the client redeems there.
 
-The IdP records each ID-JAG it issues for continuation as a hop and
-includes an opaque handle for the hop in the ID-JAG ({{chain-id}}). The
-initial ID-JAG's hop is the root hop, and the hops that descend from it
-form a chain. The assertion carries the handle of the accepted hop, and
-each continuation creates a child of that hop. The IdP evaluates each
-continuation under current policy and the chain authorization, which it
-records at the root exchange ({{chain-authorization}}). The scope of the
-incoming access token alone
-neither authorizes nor limits access at another resource server.
+The IdP records each continuation-capable ID-JAG it issues as a hop and
+includes an opaque handle for the hop in the ID-JAG ({{chain-id}}). When
+the IdP establishes a chain, the initial ID-JAG exchange, called the root
+exchange, establishes its root hop. Each continuation creates a child of
+the hop identified by the assertion's handle; the root hop and its
+descendants form a chain.
 
-The root client uses the base ID-JAG exchange, and the IdP establishes a
-chain only if the policy of the user's tenant at the IdP permits
-continuation and the root credential
-resolves to an active session or, optionally, a refresh token's grant.
+At the root exchange, the IdP records which actors may continue and what
+authority they may obtain. This chain authorization, together with
+current policy, bounds each continuation ({{chain-authorization}}). The
+scope of the incoming access token alone neither authorizes nor limits
+access at another resource server.
+
+The root client's obligations are those of the base profile, and the IdP
+establishes a chain only if the policy of the user's tenant at the IdP
+permits continuation and the subject token of the root exchange resolves
+to an active session or, optionally, a refresh token's grant.
 Otherwise, an authorized exchange yields an ID-JAG without a continuation
 handle ({{chain-establishment}}). A target RAS that does not implement
 this specification needs only the base profile's support for redeeming
