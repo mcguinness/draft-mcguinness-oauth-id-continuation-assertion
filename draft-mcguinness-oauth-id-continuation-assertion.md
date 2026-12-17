@@ -737,8 +737,12 @@ The CAI checks acceptance freshness for every carrier
 
 A Resource Server that does not participate in continuation need not
 recognize or process the continuation handle. A carrier, including an
-introspection response, SHOULD NOT expose the handle to a party with no role
-in continuation. Deployments keep this non-secret but security-sensitive
+introspection response, SHOULD NOT expose the continuation handle to a party
+unless that party needs to receive, forward, or process the carrier as part
+of continuation. For example, an ID-JAG client can receive an access token
+containing the handle without processing the handle itself. The RAS
+determines whether an introspection caller needs the handle for
+continuation. Deployments keep this non-secret but security-sensitive
 correlation state ({{chain-id}}) out of logs and traces, and out of any
 response other than one that delivers an ID-JAG, an Identity Continuation
 Assertion, or a carrier.
@@ -2145,8 +2149,8 @@ Name:
 
 Description:
 : The continuation handle bound to the introspected token's authorization,
-  present only when `active` is `true`; {{handle-propagation}} limits its
-  exposure to parties with a role in continuation
+  present only when `active` is `true`; {{handle-propagation}} governs its
+  exposure
 
 Change Controller:
 : IETF
