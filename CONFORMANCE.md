@@ -9,17 +9,28 @@ Unless a case says otherwise, assume:
 
 * The chain is active, its anchor is live, and the presented hop and its
   ancestors are unrevoked.
-* The CAI is trusted for the hop's RAS, and the assertion is well-formed,
-  unexpired, and unreserved.
-* The client authenticates, its canonical actor identity resolves within the
-  chain's tenant and matches `act`, and its DPoP proof is valid for the
-  `cnf` key.
+* The CAI is trusted for the hop's RAS, and the tenant pairs it with the
+  actor's identity authority. The assertion is well-formed and unexpired,
+  and its lifetime is within the maximum the IdP accepts. On a first
+  presentation, the assertion is unreserved.
+* The request conforms to 4.3.1. Unless the case says otherwise, it carries
+  neither `scope` nor `authorization_details`, and a policy default scope
+  exists.
+* The client authenticates afresh on each request, its canonical actor
+  identity resolves within the chain's tenant and matches `act`, and its
+  DPoP proof is valid for the `cnf` key.
 * The client may use this grant type. The `audience` identifies a RAS the
   IdP trusts, and the IdP can resolve the user's subject identifier and the
   actor's client identifier there.
 * The chain authorization and current policy permit the actor, the
-  `audience`, and the requested `resource`, and the continuation is within
-  every limit.
+  `audience`, the requested `resource`, and the granted scope or
+  authorization details, alone and in combination, and the continuation is
+  within every limit.
+* Every IdP instance can access the shared reservation, hop, and limit
+  state.
+* For assertion issuance cases, the IdP trusts the CAI for the RAS, the
+  actor authenticates to the CAI and proves possession of its key, and the
+  RAS authorization is active and eligible for continuation.
 * For recovery cases, the IdP offers idempotent retry; the reservation is
   ISSUED, the retry window has not ended, and the grant is unexpired. The
   request is the first request again, with fresh client authentication and
