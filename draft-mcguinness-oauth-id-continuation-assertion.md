@@ -166,8 +166,9 @@ exchange, establishes its root hop. Each continuation creates a child of
 the hop identified by the assertion's handle; the root hop and its
 descendants form a chain.
 
-At the root exchange, the IdP records which actors may continue and what
-authority they may obtain. This chain authorization, together with
+At the root exchange, the IdP records restrictions on which workloads may
+continue and what authority they may obtain. This chain authorization,
+together with
 current policy, bounds each continuation ({{chain-authorization}}). The
 scope of the incoming access token alone neither authorizes nor limits
 access at another resource server.
