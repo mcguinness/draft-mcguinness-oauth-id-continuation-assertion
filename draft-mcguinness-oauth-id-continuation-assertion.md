@@ -715,6 +715,11 @@ derived from the RAS binding ({{ras-processing}}). A Transaction Token
 intra-domain choice and not a dependency of this profile. The carrier is
 accepted only within that trust domain ({{assertion-issuance}}).
 
+An introspection response {{RFC7662}} MAY include the continuation handle
+bound to the introspected token's authorization in the
+`identity_continuation_handle` member. The RAS MUST NOT include this member
+unless `active` is `true`.
+
 The source of the authorization context depends on the type of call:
 
 * For an ingress call, the access token, after the resource verifies its
@@ -1805,9 +1810,8 @@ acceptance and eligibility with the RAS ({{separate-cai}}).
 A signed JWT access token {{RFC9068}} can also carry the handle. It reflects
 state at issuance, so a CAI relying on that token alone can miss a later
 withdrawal ({{lifecycle-ending}}). For an opaque token, the introspection
-response {{RFC7662}} can carry the handle as the
-`identity_continuation_handle` member, present only when `active` is `true`.
-Token activity alone does not establish continuation eligibility.
+response can carry the handle ({{handle-propagation}}). Token activity
+alone does not establish continuation eligibility.
 
 # Security Considerations {#security}
 
