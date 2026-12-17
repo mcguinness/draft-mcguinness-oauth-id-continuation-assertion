@@ -456,9 +456,11 @@ The claims have the following meanings and requirements:
 
 `cnf`:
 : REQUIRED. A confirmation claim {{RFC7800}} binding the assertion to a key
-  the current actor proves. `cnf` MUST contain exactly one confirmation
-  method: `jkt`, the JWK SHA-256 thumbprint {{RFC7638}} of the DPoP key
-  {{RFC9449}} ({{security-pop}}).
+  the current actor proves. The `cnf` claim MUST contain a `jkt` member,
+  the JWK SHA-256 thumbprint {{RFC7638}} of the DPoP key {{RFC9449}}
+  ({{security-pop}}). It MUST NOT contain `jwk`, `jwe`, `kid`, `jku`,
+  `x5t#S256`, or `osc`. The IdP MUST ignore other members it does not
+  understand. `jkt` is the only confirmation method this document uses.
 
 `iat`, `exp`:
 : REQUIRED. `exp` MUST follow `iat`. The assertion is short-lived: a CAI
@@ -1207,11 +1209,10 @@ return if more than one condition fails.
      non-empty strings. The `aud` value exactly matches the IdP's issuer
      identifier.
    * The `iat`, `exp`, and, if present, `nbf` values are NumericDate values.
-   * Both `act` and `cnf` are JSON objects. The `cnf` claim specifies exactly
-     one confirmation method, `jkt`, whose value is a base64url-encoded
-     SHA-256 thumbprint ({{assertion-claims}}). The `act` claim contains no
-     `exp`, `nbf`,
-     `aud`, `scope`, `cnf`, or nested `act` member.
+   * Both `act` and `cnf` are JSON objects. The `cnf` claim contains a `jkt`
+     member whose value is a base64url-encoded SHA-256 thumbprint, and none
+     of the members that {{assertion-claims}} excludes. The `act` claim
+     contains no `exp`, `nbf`, `aud`, `scope`, `cnf`, or nested `act` member.
    * The `alg` value is on the IdP's allowlist and specifies neither
      `none` nor a symmetric algorithm ({{security-alg}}, {{RFC8725}}).
    * The signature verifies with a key from the issuer's trusted
