@@ -278,19 +278,26 @@ Unless a case says otherwise, assume:
 
 ### 20. Scheduled task with durable RAS state
 
-* State: the RAS holds a durable task authorization bound to the hop's
-  handle and designating the actor. The scheduler holds only the task
-  identifier.
-* Request: the designated actor authenticates and names the task; the
-  carrier is derived from the task state, as in B.3.2 and B.3.3.
-* Response: the CAI issues an assertion only if every condition of 4.2.3
-  holds; a domain may add its own conditions. A handle supplied by the
-  scheduler is not accepted.
+* State: the RAS holds a durable task authorization bound to H0 and
+  designating the actor. The scheduler holds only the task identifier.
+* Request to the Transaction Token Service: the designated actor
+  authenticates, proves possession of its key, and names the task. The
+  service checks that the task is active and assigned to the actor, reads
+  H0 from task state, and returns a Transaction Token that carries H0
+  (B.3.2).
+* Request to the CAI: a Token Exchange request with that Transaction Token
+  as the subject token, client authentication, and a DPoP proof (4.2.1).
+* Response: unless a condition the domain adds for issuing fails, the CAI
+  issues an assertion whose handle is H0, whose `act` identifies the actor,
+  and whose `cnf` carries the `jkt` thumbprint of the actor's proven key.
+  The CAI does not accept a handle supplied by the scheduler.
 * Resulting state: the IdP reserves the assertion only when it is
   presented and validated.
 * Variant: a RAS that acts as its own CAI resolves the named task to its
-  own task authorization and reads the handle from it, with no carrier.
-  It has no subject token for Token Exchange, so it uses another issuance
-  method (4.2.1), which replaces the request and response formats. The
-  conditions of 4.2.3 still apply.
-* Sections: 4.1.7, 4.2, 4.2.1, 4.2.3, 4.3.8, B.3.2, B.3.3.
+  own task authorization and reads H0 from it, with no carrier. It has no
+  subject token for Token Exchange, so it uses another issuance method
+  (4.2.1). That method replaces the request parameters, subject token
+  types, response format, and error codes. Actor authentication, proof of
+  possession of the key in `cnf`, the conditions of 4.2.3, the ban on
+  renewable credentials, and the issuer check of 4.2.4 still apply.
+* Sections: 4.1.7, 4.2, 4.2.1, 4.2.3, 4.2.4, 4.3.8, 8.2, B.3.2, B.3.3.
