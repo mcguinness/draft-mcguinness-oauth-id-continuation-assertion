@@ -1524,8 +1524,9 @@ For other failures, the IdP MUST use the following error codes.
   claim. The match to `cnf` is a requirement of this document, not of
   {{RFC9449}}, and this document assigns its failure to this code. If the
   proof's key matches `cnf` and its only defect is its nonce, the IdP
-  returns `use_dpop_nonce` instead, as specified below. A malformed or
-  unsupported `cnf` claim is a well-formedness failure (`invalid_request`).
+  returns `use_dpop_nonce` instead, as specified below. If the `cnf` claim
+  fails the well-formedness rule of {{validation}}, the IdP returns
+  `invalid_request`.
 
 `unauthorized_client`:
 : The authenticated client is not permitted to use this grant type
