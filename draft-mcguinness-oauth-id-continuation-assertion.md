@@ -559,8 +559,11 @@ apply across all chains rooted in it ({{lifecycle-limits}}).
 ### Root Actor {#root-actor}
 
 The root actor is the authenticated OAuth client, identified by the mapping
-in {{client-identity}}. The base profile's recommendation to use a confidential
-client applies to a root exchange that establishes a chain.
+in {{client-identity}}. Section 5.1 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}} notes that requiring a
+confidential client helps prevent the IdP from delegating access to any
+valid client of the RAS. That consideration applies to a root exchange that
+establishes a chain.
 
 This document places no proof-of-possession requirement on the root exchange.
 The root client's obligations are those of the base profile, and sender
