@@ -1178,9 +1178,17 @@ the following conditions are satisfied. {{error-response}} specifies
 which error to return if more than one condition fails.
 
 1. **Request parameters.**
-   * The parameter values and the number of occurrences of each parameter
-     conform to {{request}}.
+   * The request includes each parameter that {{request}} requires, and
+     no parameter that {{request}} defines, other than `resource`, occurs
+     more than once.
+   * The `grant_type`, `requested_token_type`, and `subject_token_type`
+     values are those that {{request}} specifies.
+   * If `authorization_details` is present, its value is a JSON array of
+     JSON objects.
    * The request includes neither `actor_token` nor `actor_token_type`.
+
+   The authorization rule below evaluates the values of `audience`,
+   `resource`, and `scope` and each authorization detail object.
 
 2. **Assertion well-formedness.**
    * The assertion is a signed JWT in JWS Compact Serialization with a
@@ -1262,14 +1270,16 @@ which error to return if more than one condition fails.
    * The `audience` identifies a RAS with which the IdP has a trust
      relationship.
    * The `audience` is permitted.
-   * If `resource` is present, the IdP grants at least one requested
-     resource; if it is absent, the IdP does not require it. A request
-     naming a resource that the RAS does not govern fails this condition
-     when the IdP rejects it under the base profile.
+   * If `resource` is present, each value is a resource indicator as
+     defined in Section 2 of {{RFC8707}}, and the IdP grants at least one
+     requested resource; if it is absent, the IdP does not require it. A
+     request naming a resource that the RAS does not govern fails this
+     condition when the IdP rejects it under the base profile.
    * The IdP can resolve both the user's subject identifier and the
      actor's client identifier for the requested audience
      ({{onward-id-jag}}).
-   * If `scope` is present, the IdP grants at least one requested scope.
+   * If `scope` is present, its value conforms to Section 3.3 of
+     {{RFC6749}}, and the IdP grants at least one requested scope.
      If it is absent and the request carries no `authorization_details`, a
      policy default exists (Section 3.3 of {{RFC6749}}). A request that
      carries `authorization_details` can omit `scope` without a default,
@@ -1479,8 +1489,9 @@ For other failures, the IdP MUST use the following error codes.
   identity, including a client with no registration in the chain's
   tenant, an unknown handle, an expired or not-yet-valid assertion on a
   first presentation, or an assertion lifetime above the accepted
-  maximum. This error also applies
-  if the request includes `actor_token` or `actor_token_type`, or if the
+  maximum. This error also applies if the request fails the
+  request-parameter rule of {{validation}}, such as by including
+  `actor_token` or `actor_token_type`, or if the
   assertion is already reserved and the presentation does not qualify for
   recovery: the IdP offers no idempotent retry, the request does not
   match the reservation's fingerprint, the reservation is RESERVED or
@@ -1502,10 +1513,11 @@ For other failures, the IdP MUST use the following error codes.
 
 `invalid_target`:
 : The `audience` does not identify a RAS with which the IdP has a trust
-  relationship, a requested `resource` is not governed by that RAS, the
-  IdP would grant none of the requested resources, or `resource` is
-  absent and the IdP requires it (Sections
-  4.3.3 and 4.3.4.3 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
+  relationship, a requested `resource` is malformed (Section 2 of
+  {{RFC8707}}) or is not governed by that RAS, the IdP would grant none
+  of the requested resources, or `resource` is absent and the IdP
+  requires it (Sections 4.3.3 and 4.3.4.3 of
+  {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 
 `access_denied`:
 : The chain authorization or current policy does not permit this actor
@@ -1516,8 +1528,9 @@ For other failures, the IdP MUST use the following error codes.
   the actor's client identifier at the target.
 
 `invalid_scope`:
-: Under the chain authorization and current policy, the IdP would grant
-  none of the requested scopes, or the client omitted both `scope` and
+: The requested scope is malformed (Section 3.3 of {{RFC6749}}), the IdP
+  would grant none of the requested scopes under the chain authorization
+  and current policy, or the client omitted both `scope` and
   `authorization_details` and no policy default exists (Section 3.3 of
   {{RFC6749}}). This code also applies if the granted values are not
   permitted in combination, unless the request carries
