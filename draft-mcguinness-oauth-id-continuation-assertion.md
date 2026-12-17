@@ -173,7 +173,7 @@ current policy, bounds each continuation ({{chain-authorization}}). The
 scope of the incoming access token alone neither authorizes nor limits
 access at another resource server.
 
-The root client's obligations are those of the base profile, and the IdP
+The root client's obligations are those of the base profile. The IdP
 establishes a chain only if the policy of the user's tenant at the IdP
 permits continuation and the subject token of the root exchange resolves
 to an active session or, optionally, a refresh token's grant.
