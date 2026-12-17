@@ -772,7 +772,10 @@ the request parameters, subject token types, response format, and error
 codes of {{assertion-issuance}}. Every other requirement there still
 applies, including actor authentication, proof of possession of the key
 placed in `cnf`, the conditions of {{assertion-preconditions}}, and the
-prohibition on issuing a renewable credential.
+prohibition on issuing a renewable credential. Such a method provides the
+client with the IdP issuer identifier that equals the assertion's `aud`
+claim, and the issuer verification requirements of {{assertion-response}}
+apply to that identifier.
 
 The current actor, acting as an OAuth client, sends an HTTP POST request
 to the CAI's token endpoint as specified in Section 2.1 of {{RFC8693}}.
