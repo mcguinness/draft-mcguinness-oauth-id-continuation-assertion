@@ -78,9 +78,19 @@ Unless a case says otherwise, assume:
 * Resulting state: no reservation and no hop.
 * Sections: 4.3.3 (rule 7, last condition), 4.3.6, 4.3.8.
 
-## Tenant Changes
+### 5. No requested resource granted
 
-### 5. Tenant disables the actor after issuance
+* State: the chain authorization and current policy permit none of the
+  requested resources, so the IdP grants none of them.
+* Request: continuation exchange with one `resource` value.
+* Response: `invalid_target`.
+* Resulting state: no reservation and no hop. The assertion can be
+  presented again until it expires.
+* Sections: 4.3.3 (rule 7), 4.3.6, 4.3.8.
+
+## Tenant and Trust Changes
+
+### 6. Tenant disables the actor after issuance
 
 * State: after the grant is issued, the tenant disables the client for
   the chain's tenant. Its registration remains.
@@ -94,7 +104,7 @@ Unless a case says otherwise, assume:
   `invalid_request`.
 * Sections: 4.3.2, 4.3.3 (rules 4 and 7), 4.3.6, 4.3.8.1.
 
-### 6. Tenant withdraws permission to continue the chain
+### 7. Tenant withdraws permission to continue the chain
 
 * State: tenant policy withdraws the chain's permission to continue.
 * Request: a first presentation of an assertion for a hop on the chain, or
@@ -104,9 +114,20 @@ Unless a case says otherwise, assume:
   new root exchange.
 * Sections: 4.3.3 (rule 6), 4.3.6, 4.3.7, 4.3.8.1, 5.2.
 
+### 8. Tenant withdraws trust in the CAI after issuance
+
+* State: after the grant is issued, the tenant withdraws its trust in the
+  CAI that issued the assertion.
+* Request: the first request again.
+* Response: the original grant, unchanged.
+* Resulting state: unchanged; no hop and no budget consumed.
+* Contrast: a first presentation of another assertion from that CAI fails
+  the signature-key or issuer-trust check with `invalid_request`.
+* Sections: 4.3.3 (rules 2 and 3), 4.3.6, 4.3.8.1.
+
 ## Recovery and Lifetimes
 
-### 7. Assertion expired, grant and retry window live
+### 9. Assertion expired, grant and retry window live
 
 * State: the reservation is ISSUED; the retry window has not ended; the
   grant is unexpired; the current time is at or after the assertion's
@@ -117,7 +138,7 @@ Unless a case says otherwise, assume:
 * Resulting state: unchanged; no hop and no budget consumed.
 * Sections: 4.3.3 (rule 5), 4.3.6, 4.3.8.1.
 
-### 8. Grant expired, retry window live
+### 10. Grant expired, retry window live
 
 * State: the reservation is ISSUED; the retry window has not ended; the
   grant has expired.
@@ -126,7 +147,7 @@ Unless a case says otherwise, assume:
 * Resulting state: unchanged. The client obtains a fresh assertion.
 * Sections: 4.3.6, 4.3.7, 4.3.8.1.
 
-### 9. Retry after `invalid_grant`
+### 11. Retry after `invalid_grant`
 
 * State: the first presentation failed with `invalid_grant` on a rate
   limit, so no reservation exists.
@@ -139,9 +160,18 @@ Unless a case says otherwise, assume:
   is recorded.
 * Sections: 4.3.3 (rules 5 and 6), 4.3.6, 4.3.7, 4.3.8, 5.3.
 
+### 12. Request changed during recovery
+
+* Request: the first request again, except with a different set of
+  scopes.
+* Response: `invalid_request`.
+* Resulting state: the reservation and the issued grant are unchanged. The
+  first request again, unchanged, then returns the original grant.
+* Sections: 4.3.6, 4.3.7, 4.3.8, 4.3.8.1.
+
 ## Simultaneous Failures
 
-### 10. Client authentication fails and the retry window has ended
+### 13. Client authentication fails and the retry window has ended
 
 * State: the reservation is ISSUED, and the retry window has ended.
 * Request: the first request again, with invalid client authentication.
@@ -149,7 +179,7 @@ Unless a case says otherwise, assume:
 * Resulting state: the reservation and the issued grant are unchanged.
 * Sections: 4.3.6, 4.3.8, 4.3.8.1.
 
-### 11. DPoP proof is invalid and the chain is revoked
+### 14. DPoP proof is invalid and the chain is revoked
 
 * State: an ancestor of the presented hop is revoked.
 * Request: a first presentation, or the first request again for an ISSUED
@@ -158,9 +188,33 @@ Unless a case says otherwise, assume:
 * Resulting state: no reservation is created or modified.
 * Sections: 4.3.3 (rules 4 and 6), 4.3.6, 4.3.8, 4.3.8.1.
 
+### 15. Unsupported authorization detail and invalid DPoP proof
+
+* State: the IdP does not implement the authorization semantics of the
+  requested authorization detail's type.
+* Request: a first presentation with `authorization_details` containing
+  that detail, no `scope`, and an invalid DPoP proof.
+* Response: `invalid_dpop_proof`. The request-parameter rule checks only
+  that `authorization_details` is a JSON array of objects; the
+  authorization rule evaluates the detail's type after the DPoP proof.
+* Resulting state: no reservation and no hop.
+* Contrast: with a valid DPoP proof, the IdP returns
+  `invalid_authorization_details`.
+* Sections: 4.3.3 (rules 1, 4, and 7), 4.3.6, 4.3.8.
+
+### 16. Malformed resource and a revoked ancestor
+
+* State: an ancestor of the presented hop is revoked.
+* Request: a first presentation whose `resource` value is not an absolute
+  URI.
+* Response: `invalid_continuation`. The chain-state rule precedes the
+  authorization rule, which evaluates `resource` values.
+* Resulting state: no reservation and no hop.
+* Sections: 4.3.3 (rules 6 and 7), 4.3.6, 4.3.8.
+
 ## Concurrency
 
-### 12. Concurrent identical first presentations
+### 17. Concurrent identical first presentations
 
 * Request: two requests with the same assertion and parameters, each with
   its own DPoP proof, arriving at two IdP instances at the same time.
@@ -176,7 +230,7 @@ Unless a case says otherwise, assume:
 
 ## Assertion Issuance
 
-### 13. Scheduled task with durable RAS state
+### 18. Scheduled task with durable RAS state
 
 * State: the RAS holds a durable task authorization bound to the hop's
   handle and designating the actor. The scheduler holds only the task
