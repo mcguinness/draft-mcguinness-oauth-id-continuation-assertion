@@ -259,17 +259,20 @@ Unless a case says otherwise, assume:
   budget, so its assertion can be presented again until it expires.
 * Sections: 4.3.3 (rule 6), 4.3.6, 4.3.7, 4.3.8, 5.3.
 
-### 19. Shared reservation state unreachable
+### 19. Shared state unavailable
 
-* State: the IdP instance that receives the request cannot reach the
-  shared reservation state.
+* State: reservation, hop, or limit state is temporarily unavailable to the
+  IdP instance that receives the request.
 * Request: a first presentation, or the first request again for an ISSUED
   reservation.
-* Response: the instance rejects the request. It should return HTTP 503
-  (Service Unavailable) and may include a `Retry-After` header field.
+* Response: HTTP 503 (Service Unavailable). The response may include a
+  `Retry-After` header field.
 * Resulting state: no reservation is created or modified, and no hop is
   recorded.
-* Sections: 4.3.6, 4.3.8.
+* Contrast: a request that would also fail a validation condition, such as
+  a malformed request, still gets 503; only a client authentication
+  failure precedes it.
+* Sections: 4.3.6, 4.3.8, 4.3.8.1.
 
 ## Assertion Issuance
 
