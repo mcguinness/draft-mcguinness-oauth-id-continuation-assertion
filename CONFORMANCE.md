@@ -30,6 +30,7 @@ Unless a case says otherwise, assume:
 ### 1. Some requested scopes permitted
 
 * State: policy permits `mail.read` but not `mail.send` at the audience.
+  The IdP grants the permitted subset rather than refusing the request.
 * Request: continuation exchange with `scope=mail.read mail.send`.
 * Response: success. The response and the ID-JAG carry the granted
   `scope`, `mail.read`.
@@ -62,7 +63,9 @@ Unless a case says otherwise, assume:
 ### 4. Values permitted alone, not in combination
 
 * State: each requested value is permitted, but policy does not permit the
-  granted resource, scope, and authorization detail values together.
+  granted resource, scope, and authorization detail values together. The
+  grant the IdP selects contains every requested value, and the IdP does
+  not narrow it to a combination that policy permits.
 * Request and response, by request shape:
 
   | Request carries | Response |
@@ -106,12 +109,13 @@ Unless a case says otherwise, assume:
 ### 7. Assertion expired, grant and retry window live
 
 * State: the reservation is ISSUED; the retry window has not ended; the
-  grant is unexpired; the assertion's `exp` has passed.
+  grant is unexpired; the current time is at or after the assertion's
+  `exp` plus the IdP's permitted clock skew.
 * Request: the first request again.
 * Response: the original grant, unchanged. If the response includes
   `expires_in`, it gives the grant's remaining lifetime.
 * Resulting state: unchanged; no hop and no budget consumed.
-* Sections: 4.3.6, 4.3.8.1.
+* Sections: 4.3.3 (rule 5), 4.3.6, 4.3.8.1.
 
 ### 8. Grant expired, retry window live
 
@@ -126,20 +130,24 @@ Unless a case says otherwise, assume:
 
 * State: the first presentation failed with `invalid_grant` on a rate
   limit, so no reservation exists.
-* Request: the same assertion, after the policy-defined window.
-* Response: success while the assertion is unexpired; `invalid_request`
-  after it expires.
+* Request: the same assertion with a new DPoP proof, after the
+  policy-defined window.
+* Response: success while the current time is before the assertion's `exp`
+  plus the IdP's permitted clock skew; `invalid_request` at or after that
+  time.
 * Resulting state: on success, the assertion is reserved and one child hop
   is recorded.
-* Sections: 4.3.3 (rules 5 and 6), 4.3.6, 4.3.7, 4.3.8.
+* Sections: 4.3.3 (rules 5 and 6), 4.3.6, 4.3.7, 4.3.8, 5.3.
 
 ## Simultaneous Failures
 
 ### 10. Client authentication fails and the retry window has ended
 
+* State: the reservation is ISSUED, and the retry window has ended.
 * Request: the first request again, with invalid client authentication.
 * Response: `invalid_client`.
-* Sections: 4.3.6, 4.3.8.1.
+* Resulting state: the reservation and the issued grant are unchanged.
+* Sections: 4.3.6, 4.3.8, 4.3.8.1.
 
 ### 11. DPoP proof is invalid and the chain is revoked
 
@@ -157,11 +165,14 @@ Unless a case says otherwise, assume:
 * Request: two requests with the same assertion and parameters, each with
   its own DPoP proof, arriving at two IdP instances at the same time.
 * Response: one request acquires the reservation and succeeds. The other
-  gets `invalid_request` while the reservation is RESERVED. After the
-  reservation is ISSUED, the other gets the same grant through recovery, or
-  `invalid_request` from an IdP without idempotent retry.
+  gets no grant of its own; it gets one of the following, depending on the
+  reservation's state when the IdP finds the assertion reserved:
+  * `invalid_request` while the reservation is RESERVED, including for a
+    request that passed validation but lost the reservation;
+  * the same grant through recovery once the reservation is ISSUED; or
+  * `invalid_request` from an IdP without idempotent retry.
 * Resulting state: at most one grant and one child hop.
-* Sections: 4.3.8, 4.3.8.1.
+* Sections: 4.3.6, 4.3.8, 4.3.8.1.
 
 ## Assertion Issuance
 
@@ -172,8 +183,14 @@ Unless a case says otherwise, assume:
   identifier.
 * Request: the designated actor authenticates and names the task; the
   carrier is derived from the task state, as in B.3.2 and B.3.3.
-* Response: the CAI issues an assertion when every condition of 4.2.3
-  holds. A handle supplied by the scheduler is not accepted.
+* Response: the CAI issues an assertion only if every condition of 4.2.3
+  holds; a domain may add its own conditions. A handle supplied by the
+  scheduler is not accepted.
 * Resulting state: the IdP reserves the assertion only when it is
   presented and validated.
-* Sections: 4.1.7, 4.2, 4.2.3, 4.3.8, B.3.2, B.3.3.
+* Variant: a RAS that acts as its own CAI resolves the named task to its
+  own task authorization and reads the handle from it, with no carrier.
+  It has no subject token for Token Exchange, so it uses another issuance
+  method (4.2.1), which replaces the request and response formats. The
+  conditions of 4.2.3 still apply.
+* Sections: 4.1.7, 4.2, 4.2.1, 4.2.3, 4.3.8, B.3.2, B.3.3.
