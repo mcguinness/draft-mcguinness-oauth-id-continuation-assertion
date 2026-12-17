@@ -2650,20 +2650,28 @@ values their `act` entries carry ({{client-identity}}):
 (`https://expenses.example/`, `expense-app`), (`https://expenses.example/`,
 `expense-service`), and (`https://travel.example/`, `travel-service`).
 
-Root exchange and H0 propagation:
+Root exchange:
 
 ~~~
-ExpenseApp       IdP        ExpenseRAS      Expense TTS  ExpenseService
-     |            |              |               |              |
-     |-ID Token-->|              |               |              |
-     |<-ID-JAG H0-|              |               |              |
-     |-jwt-bearer: ID-JAG, DPoP->| bind H0       |              |
-     |<-----------AT1------------|               |              |
-     |---------------call ExpenseAPI: AT1 + DPoP--------------->|
-     |            |              |               |<-----AT1-----|
-     |            |              |<-resolve AT1--|              |
-     |            |              |---bound H0--->|              |
-     |            |              |               |-TT with H0-->|
+ExpenseApp           IdP             ExpenseRAS          ExpenseAPI
+     |                |                   |                   |
+     |----ID Token--->|                   |                   |
+     |<--ID-JAG H0----|                   |                   |
+     |------jwt-bearer: ID-JAG, DPoP----->| bind H0           |
+     |<---------------AT1-----------------|                   |
+     |--------------call ExpenseAPI: AT1 + DPoP-------------->|
+~~~
+
+H0 propagation in the Expense domain:
+
+~~~
+ExpenseAPI       Expense TTS        ExpenseRAS        ExpenseService
+     |                |                  |                   |
+     |------AT1------>|                  |                   |
+     |                |---resolve AT1--->|                   |
+     |                |<----bound H0-----|                   |
+     |<--TT with H0---|                  |                   |
+     |-----------------request + TT with H0----------------->|
 ~~~
 
 Continuation to Travel; Booking repeats the pattern:
