@@ -861,11 +861,15 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
    A Resource Server that does not participate in continuation need not
    recognize or process the continuation handle.  A carrier, including
-   an introspection response, SHOULD NOT expose the handle to a party
-   with no role in continuation.  Deployments keep this non-secret but
-   security-sensitive correlation state (Section 4.1.5) out of logs and
-   traces, and out of any response other than one that delivers an ID-
-   JAG, an Identity Continuation Assertion, or a carrier.
+   an introspection response, SHOULD NOT expose the continuation handle
+   to a party unless that party needs to receive, forward, or process
+   the carrier as part of continuation.  For example, an ID-JAG client
+   can receive an access token containing the handle without processing
+   the handle itself.  The RAS determines whether an introspection
+   caller needs the handle for continuation.  Deployments keep this non-
+   secret but security-sensitive correlation state (Section 4.1.5) out
+   of logs and traces, and out of any response other than one that
+   delivers an ID-JAG, an Identity Continuation Assertion, or a carrier.
 
 4.2.  Identity Continuation Assertion Issuance
 
@@ -2337,10 +2341,9 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    Claim Description:  An opaque, IdP-generated reference to one hop of
       a continuation chain, used to resolve the referenced hop and its
       chain state.  This claim appears in an Identity Continuation
-      Assertion and in a continuation-capable ID-JAG, and its value may
-      also travel in intra-domain chain context, including an access
-      token the accepting Resource Authorization Server issues
-      (Section 4.1.7).
+      Assertion and in a continuation-capable ID-JAG.  The accepting
+      Resource Authorization Server may also include it in an access
+      token (Section 4.1.7).
 
    Change Controller:  IETF
 
@@ -2355,8 +2358,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
    Description:  The continuation handle bound to the introspected
       token's authorization, present only when active is true;
-      Section 4.1.7 limits its exposure to parties with a role in
-      continuation
+      Section 4.1.7 governs its exposure
 
    Change Controller:  IETF
 
