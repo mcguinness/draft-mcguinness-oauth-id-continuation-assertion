@@ -644,7 +644,7 @@ The following rules apply:
 
 4. A continuation-aware RAS binds the handle to the authorization state it
    establishes ({{ras-processing}}), and a hop is continuable only after that
-   acceptance and binding ({{hop-activation}}). RASes, Resource Servers, and
+   acceptance and binding ({{hop-activation}}). RASes, resource servers, and
    CAIs MUST NOT modify the value. The IdP MUST use the handle only to resolve
    hop state, subject, and policy, never as authority.
 
@@ -759,7 +759,7 @@ The source of the authorization context depends on the type of call:
 The CAI checks acceptance freshness for every carrier
 ({{assertion-preconditions}}).
 
-A Resource Server that does not participate in continuation need not
+A resource server that does not participate in continuation need not
 recognize or process the continuation handle. A carrier, including an
 introspection response, SHOULD NOT expose the continuation handle to a party
 unless that party needs to receive, forward, or process the carrier as part
@@ -1779,7 +1779,8 @@ The root subject token resolves to one of these anchors
 * for a durable chain, a refresh token's OAuth grant.
 
 The IdP MUST NOT root a chain from an unresolved anchor or an access token;
-non-user-rooted authority is out of scope. `sid` and `SessionIndex` are used
+non-user-rooted authority is outside the scope of this document. `sid` and
+`SessionIndex` are used
 only for resolution and MUST NOT enter assertions or chain context.
 
 Support for grant anchors is OPTIONAL; a session-anchored implementation is
@@ -1990,7 +1991,7 @@ acceptance evidence.
 | Topology | CAI role held by | Source | Fits when |
 |---|---|---|---|
 | Co-located | the accepting RAS | RAS state | one operator runs the domain |
-| Separate | a separate CAI the IdP trusts for the RAS | domain carrier | the RAS is shared infrastructure, the gateway is only a Resource Server, or keys and audit need isolation |
+| Separate | a separate CAI the IdP trusts for the RAS | domain carrier | the RAS is shared infrastructure, the gateway is only a resource server, or keys and audit need isolation |
 
 In {{example-gateway}}, the RAS looks up its own binding. In {{example}},
 a Transaction Token carries the handle to a separate CAI, which checks
