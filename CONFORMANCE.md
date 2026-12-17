@@ -227,9 +227,35 @@ Unless a case says otherwise, assume:
 * Resulting state: no reservation and no hop.
 * Sections: 4.3.3 (rules 6 and 7), 4.3.6, 4.3.8.
 
-## Concurrency
+## Replay
 
-### 17. Concurrent identical first presentations
+### 17. Replay at an IdP without retry
+
+* State: the IdP offers no idempotent retry. An earlier presentation of the
+  assertion succeeded, so the assertion is reserved.
+* Request: the same assertion again, with a valid DPoP proof.
+* Response: `invalid_request`. The request is validated and fails the
+  replay condition.
+* Resulting state: the reservation is unchanged, and no hop is recorded.
+* Sections: 4.3.3 (rule 5), 4.3.6, 4.3.8.
+
+### 18. Replay with an invalid DPoP proof at an IdP without retry
+
+* State: the IdP offers no idempotent retry. An earlier presentation of the
+  assertion succeeded, so the assertion is reserved.
+* Request: the same assertion again, with an invalid DPoP proof.
+* Response: `invalid_dpop_proof`. The request is validated, and the
+  current-actor rule precedes the replay condition.
+* Resulting state: the reservation is unchanged, and no hop is recorded.
+* Contrast: at an IdP that offers idempotent retry, the unchanged first
+  request, presented again within the retry window, matches the ISSUED
+  reservation's `subject_token` hash, so the IdP processes it as recovery.
+  Recovery also checks the DPoP proof and returns `invalid_dpop_proof`.
+* Sections: 4.3.3 (rules 4 and 5), 4.3.6, 4.3.8, 4.3.8.1.
+
+## Concurrency and Availability
+
+### 19. Concurrent identical first presentations
 
 * Request: two requests with the same assertion and parameters, each with
   its own client authentication and DPoP proof, arriving at two IdP
@@ -249,7 +275,7 @@ Unless a case says otherwise, assume:
 * Resulting state: at most one grant and one child hop.
 * Sections: 4.3.3 (rule 5), 4.3.6, 4.3.8, 4.3.8.1.
 
-### 18. Concurrent continuations against the last hop
+### 20. Concurrent continuations against the last hop
 
 * State: the chain has room for one more hop under its hop-count limit.
 * Request: two otherwise valid first presentations of different
@@ -262,7 +288,7 @@ Unless a case says otherwise, assume:
   budget, so its assertion can be presented again until it expires.
 * Sections: 4.3.3 (rule 6), 4.3.6, 4.3.7, 4.3.8, 5.3.
 
-### 19. Shared state unavailable
+### 21. Shared state unavailable
 
 * State: reservation, hop, or limit state is temporarily unavailable to the
   IdP instance that receives the request.
@@ -277,9 +303,20 @@ Unless a case says otherwise, assume:
   failure precedes it.
 * Sections: 4.3.6, 4.3.8, 4.3.8.1.
 
+### 22. Client authentication fails and shared state is unavailable
+
+* State: reservation, hop, or limit state is temporarily unavailable to the
+  IdP instance that receives the request.
+* Request: a first presentation with invalid client authentication.
+* Response: `invalid_client`. A client authentication failure precedes the
+  503 response.
+* Resulting state: no reservation is created or modified, and no hop is
+  recorded.
+* Sections: 4.3.6.
+
 ## Assertion Issuance
 
-### 20. Scheduled task with durable RAS state
+### 23. Scheduled task with durable RAS state
 
 * State: the RAS holds a durable task authorization bound to H0 and
   designating the actor. The scheduler holds only the task identifier.
