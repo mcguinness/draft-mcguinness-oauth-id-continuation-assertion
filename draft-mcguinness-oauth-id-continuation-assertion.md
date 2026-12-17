@@ -721,7 +721,7 @@ RAS acceptance and recorded eligibility ({{ras-processing}}) are prerequisites
 for CAI issuance. The IdP authorizes downstream access
 under the chain authorization and current policy ({{validation}}).
 
-### Handle Carriers Within the Domain {#handle-propagation}
+### Handle Carriers within the Domain {#handle-propagation}
 
 Each call includes a credential or context that identifies exactly one
 RAS-bound authorization. The CAI MUST use the handle bound to that
@@ -2822,7 +2822,7 @@ ToolGateway can reuse the token for further wiki calls ({{implementation}}).
 For a different target, it starts again at {{example-gateway-ica}}. A
 successful continuation creates a sibling of H1 under H0.
 
-### What a Gateway Implements {#example-gateway-checklist}
+### Gateway Implementation Summary {#example-gateway-checklist}
 
 The gateway domain adds two capabilities:
 
@@ -3129,7 +3129,7 @@ On the wire (decoded ID-JAG):
 }
 ~~~
 
-### The Pattern Repeats to BookingRAS (H2) {#example-third-hop}
+### TravelService Continues to BookingRAS (H2) {#example-third-hop}
 
 ExpenseService redeems the ID-JAG at TravelRAS for AT2 and calls TravelAPI.
 TravelRAS binds H1. Travel TTS carries H1 to TravelService in a new
@@ -3179,7 +3179,7 @@ On the wire (selected ID-JAG claims):
 TravelService redeems the ID-JAG at BookingRAS and calls BookingAPI with
 AT3. BookingRAS uses the base profile and ignores H2.
 
-### What Differs from the Gateway Example {#example-differences}
+### Differences from the Gateway Example {#example-differences}
 
 * The IdP trusts a separate CAI for each continuing RAS ({{issuer-trust}}).
   For a co-located RAS, the RAS itself is the CAI, and the same conjunctive
@@ -3324,7 +3324,7 @@ without a new chain. If the request also names an excluded `mail.send`
 scope, the IdP grants `mail.read` alone. The `access_denied` failure
 leaves other authorized continuations available.
 
-### What Differs from the SaaS Chain Example {#example-background-differences}
+### Differences from the SaaS Chain Example {#example-background-differences}
 
 * An optional grant anchor permits continuation after logout.
 * Each run derives H0 from active task state and obtains a fresh assertion.
