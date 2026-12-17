@@ -2643,6 +2643,11 @@ subjects. Each domain identifies its own workloads.
 * Travel: TravelRAS, Travel TTS, Travel CAI, and `travel-service`.
 * Booking: BookingRAS and BookingAPI, using the base profile.
 
+The IdP records the canonical actor identities of these workloads, the
+values their `act` entries carry ({{client-identity}}):
+(`https://expenses.example/`, `expense-app`), (`https://expenses.example/`,
+`expense-service`), and (`https://travel.example/`, `travel-service`).
+
 Root exchange and H0 propagation:
 
 ~~~
@@ -2858,7 +2863,10 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 ~~~
 
 The IdP applies {{validation}}, including trust in Expense CAI for ExpenseRAS,
-the actor/key binding, and authorization for Travel. The assertion's
+the actor/key binding, and authorization for Travel. It maps the
+authenticated client to its canonical actor identity
+(`https://expenses.example/`, `expense-service`), which matches `act`
+({{client-identity}}). The assertion's
 issuer is Expense CAI, not ExpenseRAS. The IdP relies on the assertion
 rather than contacting ExpenseRAS, resolves the Travel subject,
 and creates H1 with ExpenseService atop ExpenseApp.
