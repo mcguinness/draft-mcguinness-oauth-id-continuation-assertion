@@ -5,8 +5,8 @@
 Web Authorization Protocol                                 K. McGuinness
 Internet-Draft                                               Independent
 Intended status: Standards Track                              A. Parecki
-Expires: 19 June 2027                                               Okta
-                                                        16 December 2026
+Expires: 20 June 2027                                               Okta
+                                                        17 December 2026
 
 
       Identity Continuation Assertion for OAuth 2.0 Token Exchange
@@ -65,7 +65,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 19 June 2027.
+   This Internet-Draft will expire on 20 June 2027.
 
 Copyright Notice
 
@@ -900,12 +900,17 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
    The client obtains the token endpoint from the RAS metadata
    (Section 6.2) or, for a separate CAI, from local configuration.
-   Other methods of issuance are deployment-specific.  Such a method
-   replaces the request parameters, subject token types, response
+   Other methods of issuance are deployment-specific.  For example, a
+   RAS acting as its own CAI can issue an assertion from authenticated
+   task state without a subject token, using such a method.  Such a
+   method replaces the request parameters, subject token types, response
    format, and error codes of Section 4.2.  Every other requirement
    there still applies, including actor authentication, proof of
    possession of the key placed in cnf, the conditions of Section 4.2.3,
-   and the prohibition on issuing a renewable credential.
+   and the prohibition on issuing a renewable credential.  Such a method
+   provides the client with the IdP issuer identifier that equals the
+   assertion's aud claim, and the issuer verification requirements of
+   Section 4.2.4 apply to that identifier.
 
    The current actor, acting as an OAuth client, sends an HTTP POST
    request to the CAI's token endpoint as specified in Section 2.1 of
@@ -1291,10 +1296,20 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
    1.  *Request parameters.*
 
-       *  The parameter values and the number of occurrences of each
-          parameter conform to Section 4.3.1.
+       *  The request includes each parameter that Section 4.3.1
+          requires, and no parameter that Section 4.3.1 defines, other
+          than resource, occurs more than once.
+
+       *  The grant_type, requested_token_type, and subject_token_type
+          values are those that Section 4.3.1 specifies.
+
+       *  If authorization_details is present, its value is a JSON array
+          of JSON objects.
 
        *  The request includes neither actor_token nor actor_token_type.
+
+       The authorization rule below evaluates the values of audience,
+       resource, and scope and each authorization detail object.
 
    2.  *Assertion well-formedness.*
 
@@ -1402,17 +1417,20 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
        *  The audience is permitted.
 
-       *  If resource is present, at least one requested resource is
-          permitted; if it is absent, the IdP does not require it.  A
-          request naming a resource that the RAS does not govern fails
-          this condition when the IdP rejects it under the base profile.
+       *  If resource is present, each value is a resource indicator as
+          defined in Section 2 of [RFC8707], and the IdP grants at least
+          one requested resource; if it is absent, the IdP does not
+          require it.  A request naming a resource that the RAS does not
+          govern fails this condition when the IdP rejects it under the
+          base profile.
 
        *  The IdP can resolve both the user's subject identifier and the
           actor's client identifier for the requested audience
           (Section 4.3.5).
 
-       *  If scope is present, the IdP grants at least one requested
-          scope.  If it is absent and the request carries no
+       *  If scope is present, its value conforms to Section 3.3 of
+          [RFC6749], and the IdP grants at least one requested scope.
+          If it is absent and the request carries no
           authorization_details, a policy default exists (Section 3.3 of
           [RFC6749]).  A request that carries authorization_details can
           omit scope without a default, a rule of this document that
@@ -1598,15 +1616,16 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 4.3.6.  Error Response
 
    On failure, the IdP returns an error response as specified in
-   Section 5.2 of [RFC6749] and Section 2.2.2 of [RFC8693].  If client
-   authentication fails, the IdP MUST return invalid_client.  Otherwise,
-   on a first presentation, it MUST return unauthorized_client if the
-   authenticated client is not permitted to use this grant type and, if
-   the client is permitted, the error for the first condition of
-   Section 4.3.3 that fails, taking each bullet as one condition in the
-   order listed there.  The contents of an unverified assertion never
-   determine the response.  For recovery, the order is that of
-   Section 4.3.8.1.
+   Section 5.2 of [RFC6749] and Section 2.2.2 of [RFC8693], except as
+   Section 4.3.8 specifies for an instance that cannot access the shared
+   reservation state.  If client authentication fails, the IdP MUST
+   return invalid_client.  Otherwise, on a first presentation, it MUST
+   return unauthorized_client if the authenticated client is not
+   permitted to use this grant type and, if the client is permitted, the
+   error for the first condition of Section 4.3.3 that fails, taking
+   each bullet as one condition in the order listed there.  The contents
+   of an unverified assertion never determine the response.  For
+   recovery, the order is that of Section 4.3.8.1.
 
    On a first presentation or a matching ISSUED recovery, the IdP MUST
    return invalid_continuation (Section 10) if the first failing
@@ -1629,14 +1648,16 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
       registration in the chain's tenant, an unknown handle, an expired
       or not-yet-valid assertion on a first presentation, or an
       assertion lifetime above the accepted maximum.  This error also
-      applies if the request includes actor_token or actor_token_type,
-      or if the assertion is already reserved and the presentation does
-      not qualify for recovery: the IdP offers no idempotent retry, the
-      request does not match the reservation's fingerprint, the
-      reservation is RESERVED or FAILED, or the retry window or the
-      issued grant has expired (Section 4.3.8.1).  A failed recovery
-      check otherwise returns the error for that check, such as
-      invalid_client, invalid_dpop_proof, or invalid_continuation.
+      applies if the request fails the request-parameter rule of
+      Section 4.3.3, such as by including actor_token or
+      actor_token_type, or if the assertion is already reserved and the
+      presentation does not qualify for recovery: the IdP offers no
+      idempotent retry, the request does not match the reservation's
+      fingerprint, the reservation is RESERVED or FAILED, or the retry
+      window or the issued grant has expired (Section 4.3.8.1).  A
+      failed recovery check otherwise returns the error for that check,
+      such as invalid_client, invalid_dpop_proof, or
+      invalid_continuation.
 
    invalid_dpop_proof:  The DPoP proof is missing or invalid.
 
@@ -1647,10 +1668,10 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
       lineage depth, fan-out, hop count, or rate (Section 5.3).
 
    invalid_target:  The audience does not identify a RAS with which the
-      IdP has a trust relationship, a requested resource is not governed
-      by that RAS, the chain authorization and current policy permit
-      none of the requested resources, or resource is absent and the IdP
-      requires it (Sections 4.3.3 and 4.3.4.3 of
+      IdP has a trust relationship, a requested resource is malformed
+      (Section 2 of [RFC8707]) or is not governed by that RAS, the IdP
+      would grant none of the requested resources, or resource is absent
+      and the IdP requires it (Sections 4.3.3 and 4.3.4.3 of
       [I-D.ietf-oauth-identity-assertion-authz-grant]).
 
    access_denied:  The chain authorization or current policy does not
@@ -1661,12 +1682,13 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
       also uses this code if the IdP cannot resolve the user's subject
       identifier or the actor's client identifier at the target.
 
-   invalid_scope:  Under the chain authorization and current policy, the
-      IdP would grant none of the requested scopes, or the client
-      omitted both scope and authorization_details and no policy default
-      exists (Section 3.3 of [RFC6749]).  This code also applies if the
-      granted values are not permitted in combination, unless the
-      request carries authorization_details but no scope.
+   invalid_scope:  The requested scope is malformed (Section 3.3 of
+      [RFC6749]), the IdP would grant none of the requested scopes under
+      the chain authorization and current policy, or the client omitted
+      both scope and authorization_details and no policy default exists
+      (Section 3.3 of [RFC6749]).  This code also applies if the granted
+      values are not permitted in combination, unless the request
+      carries authorization_details but no scope.
 
    invalid_authorization_details:  An authorization detail does not
       conform to its type's definition or has a type whose authorization
@@ -1733,7 +1755,9 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    The IdP MUST retain the reservation through exp plus the permitted
    clock skew (Section 4.3.3).  The reservation MUST be visible to every
    IdP instance that accepts assertions from the issuer.  An instance
-   that cannot access the shared state MUST reject the request.
+   that cannot access the shared state MUST reject the request.  It
+   SHOULD respond with HTTP status code 503 (Service Unavailable) and
+   MAY include a Retry-After header field (Section 15.6.4 of [RFC9110]).
    Including iss in the key permits different issuers in one tenant to
    use the same jti.  An IdP without idempotent retry need only retain
    the reserved pairs.
@@ -1843,23 +1867,27 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    agent after logout (Appendix B.3).  The same revocation rules and
    limits apply to both types of chain.
 
-   Three independent lifetimes determine how long the client can use
-   each credential or continue the chain.
+   Four independent lifetimes determine how long the client can use each
+   credential or continue the chain.
 
-             +==========+===================================+
-             | Lifetime | Effect of Expiration              |
-             +==========+===================================+
-             | ID-JAG   | The client can no longer redeem   |
-             |          | the grant at the target RAS.      |
-             +----------+-----------------------------------+
-             | Access   | The client can no longer use that |
-             | token    | token at the resource.            |
-             +----------+-----------------------------------+
-             | Chain    | The IdP rejects new continuations |
-             |          | from every hop in the chain.      |
-             +----------+-----------------------------------+
+       +==============+============================================+
+       | Lifetime     | Effect of Expiration                       |
+       +==============+============================================+
+       | Identity     | The IdP rejects the assertion on a first   |
+       | Continuation | presentation.  Recovery of a grant already |
+       | Assertion    | issued for it follows Section 4.3.8.1.     |
+       +--------------+--------------------------------------------+
+       | ID-JAG       | The client can no longer redeem the grant  |
+       |              | at the target RAS.                         |
+       +--------------+--------------------------------------------+
+       | Access token | The client can no longer use that token at |
+       |              | the resource.                              |
+       +--------------+--------------------------------------------+
+       | Chain        | The IdP rejects new continuations from     |
+       |              | every hop in the chain.                    |
+       +--------------+--------------------------------------------+
 
-                                 Table 3
+                                  Table 3
 
    The IdP checks current policy at each continuation and rejects the
    request if it cannot establish authorization (Section 4.3.3).
@@ -1938,11 +1966,12 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
    RAS-local withdrawal stops fresh assertions once the CAI observes it;
    self-contained acceptance evidence may remain usable until its expiry
-   (Section 4.2.3).  Previously issued assertions remain subject to the
-   IdP's current chain, trust, and authorization checks (Section 4.3.3).
-   RAS-local withdrawal does not revoke descendants accepted at other
-   RASes; stopping their continuation requires IdP revocation of the
-   chain or affected subtree.
+   (Section 4.2.3).  On a first presentation, previously issued
+   assertions remain subject to the IdP's current chain, trust, and
+   authorization checks (Section 4.3.3); recovery applies only the
+   checks of Section 4.3.8.1.  RAS-local withdrawal does not revoke
+   descendants accepted at other RASes; stopping their continuation
+   requires IdP revocation of the chain or affected subtree.
 
    How an IdP surfaces chains to users and administrators for review and
    revocation is deployment-specific; [GRANT-MGMT] describes OAuth grant
@@ -1976,6 +2005,10 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    all chains rooted in the same chain authorization.  A retried root
    exchange (Section 4.1) MUST NOT evade that limit.  Revocation of the
    chain authorization applies to every chain rooted in it.
+
+   The IdP MUST enforce each limit that applies, including a shared
+   limit, even when requests arrive concurrently, so that concurrent
+   continuations never exceed it.
 
    The IdP MUST enforce a finite hop-count limit on every chain, either
    the tenant's configured value or the IdP's default, so that a
@@ -2566,6 +2599,11 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
               Current Practices", BCP 225, RFC 8725,
               DOI 10.17487/RFC8725, February 2020,
               <https://www.rfc-editor.org/rfc/rfc8725>.
+
+   [RFC9110]  Fielding, R., Ed., Nottingham, M., Ed., and J. Reschke,
+              Ed., "HTTP Semantics", STD 97, RFC 9110,
+              DOI 10.17487/RFC9110, June 2022,
+              <https://www.rfc-editor.org/rfc/rfc9110>.
 
    [RFC9396]  Lodderstedt, T., Richer, J., and B. Campbell, "OAuth 2.0
               Rich Authorization Requests", RFC 9396,
