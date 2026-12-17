@@ -1379,7 +1379,9 @@ error for the earliest failure, subject to the following precedence rules.
    assertion never determine the response.
 2. The IdP returns a chain-state error only after establishing issuer trust
    for the hop's RAS, authenticating the current actor, and verifying proof
-   of possession of the `cnf` key.
+   of possession of the `cnf` key. This ordering prevents disclosure of
+   chain state before the IdP authenticates the actor and verifies proof of
+   possession of the `cnf` key.
 3. A permanently unusable hop takes precedence over a limit violation.
 
 For recovery, client authentication, key proof, and fingerprint matching
