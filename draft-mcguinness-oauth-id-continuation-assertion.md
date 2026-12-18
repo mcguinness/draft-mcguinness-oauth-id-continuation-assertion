@@ -97,7 +97,8 @@ service need not hold the user's identity assertion, and the user need not
 be present. An issuer trusted by the identity provider attests that the
 service is associated with an active authorization established from an
 earlier ID-JAG and eligible for continuation. The identity provider decides
-whether to issue the next ID-JAG, which can itself be continued.
+whether to issue the next ID-JAG. This process can repeat across services
+that support continuation.
 
 --- middle
 
