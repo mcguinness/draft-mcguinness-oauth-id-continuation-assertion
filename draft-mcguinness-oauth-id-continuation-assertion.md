@@ -111,15 +111,15 @@ To process a protected resource request, an OAuth 2.0 resource server
 In doing so, the resource server acts as an OAuth client (Section 1 of
 {{RFC8693}}).
 
-For example, an application calls a tool gateway that needs to retrieve
-a page from a wiki. The application's access token authorizes the request
-to the gateway. The gateway needs a separate access token to call the
-wiki API. The authorization servers for the gateway and the wiki trust
-the same identity provider (IdP).
+For example, an application calls a tool gateway that needs to retrieve a
+page from a wiki. The application's access token authorizes the request to
+the gateway. The gateway needs a separate access token to call the wiki API.
+The authorization servers for the gateway and the wiki trust the same
+identity provider.
 
 Under the Identity Assertion JWT Authorization Grant (ID-JAG) profile
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}, a client obtains an
-ID-JAG from the IdP Authorization Server and redeems it at a Resource
+ID-JAG from the IdP Authorization Server (IdP) and redeems it at a Resource
 Authorization Server (RAS) for an access token.
 
 To obtain the ID-JAG, the client presents an identity assertion issued to it
