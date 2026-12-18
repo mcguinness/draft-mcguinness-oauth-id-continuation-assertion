@@ -824,9 +824,10 @@ exactly once.
   `urn:ietf:params:oauth:token-type:txn_token`
   {{I-D.ietf-oauth-transaction-tokens}}, matching the `subject_token`.
 
-The client MUST NOT include `audience`, `resource`, `scope`, `actor_token`,
-or `actor_token_type`. The client specifies the target and scope in the
-continuation request ({{request}}). The CAI identifies the actor from
+The client MUST NOT include `audience`, `resource`, `scope`,
+`authorization_details`, `actor_token`, or `actor_token_type`. The client
+specifies the requested access in the continuation request ({{request}}).
+The CAI identifies the actor from
 the authenticated client ({{assertion-client-auth}}).
 
 The following example uses an access token as the subject token.
