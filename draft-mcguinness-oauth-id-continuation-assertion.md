@@ -1005,8 +1005,8 @@ The client uses the issuer identifier to locate the IdP's token endpoint.
   identifier. Before sending the assertion or its credentials to that
   endpoint, the client MUST verify that the metadata's `issuer` exactly
   matches `identity_continuation_authorization_server`.
-* If the IdP publishes no metadata, the client uses configuration
-  bound to the issuer identifier.
+* If the IdP publishes no metadata, the client uses configuration bound to
+  the issuer identifier ({{metadata}}).
 
 The client SHOULD present the assertion only to an IdP it is configured
 to trust. The response parameter identifies the destination but does
