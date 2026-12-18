@@ -315,13 +315,6 @@ shown before form encoding. Values in angle brackets are placeholders.
 
 The following additional terms apply.
 
-Actor-lineage depth:
-: The number of entries in the actor lineage derived from the IdP's own
-  hop records. The IdP counts entries after merging consecutive entries
-  for the same actor and before limiting what the onward `act` claim
-  discloses ({{onward-id-jag}}). Tenant policy limits depth per branch
-  ({{lifecycle-limits}}).
-
 Chain:
 : A tree of hops the IdP maintains under one chain authorization.
   Parent references link the hops ({{onward-id-jag}}). The authorization
