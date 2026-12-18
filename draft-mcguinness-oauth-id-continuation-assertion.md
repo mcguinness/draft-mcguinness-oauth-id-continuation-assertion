@@ -495,9 +495,9 @@ addressed to the next RAS ({{token-exchange}}).
 
 ## Chain Establishment and Hop Acceptance {#root-establishment}
 
-A chain begins in a root exchange, when the IdP issues a
-continuation-capable ID-JAG, one that carries the
-`identity_continuation_handle` claim ({{chain-id}}). The root subject token
+An ID-JAG is continuation-capable if it contains the
+`identity_continuation_handle` claim ({{chain-id}}). A chain begins when the
+IdP issues such an ID-JAG in a root exchange. The root subject token
 identifies an active IdP session or, optionally, a refresh token's grant
 ({{lifecycle-anchors}}). The RAS processing in {{ras-processing}} applies to
 both root and onward ID-JAGs.
