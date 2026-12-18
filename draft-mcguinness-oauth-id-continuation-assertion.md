@@ -96,10 +96,11 @@ Assertion JWT Authorization Grant (ID-JAG) for another service on a
 user's behalf. The service need not hold the user's identity assertion,
 and the user need not be present.
 
-A trusted issuer attests that the service is associated with an active
-authorization derived from an earlier ID-JAG and eligible for
-continuation. The identity provider decides whether to issue the next
-ID-JAG. The process can repeat across services that support continuation.
+An issuer trusted by the identity provider attests that the service is
+associated with an active authorization derived from an earlier ID-JAG and
+eligible for continuation. The identity provider decides whether to issue
+the next ID-JAG. The process can repeat across services that support
+continuation.
 
 --- middle
 
