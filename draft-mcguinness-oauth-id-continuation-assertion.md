@@ -236,9 +236,10 @@ the extensions defined here.
    and is bound to ToolGateway's key ({{assertion}}).
 
 5. New: ToolGateway presents the assertion to the IdP. The IdP uses
-   the handle to locate H0, verifies that ToolGateway controls the
-   same key, and checks the request against the chain authorization
-   and current policy ({{validation}}).
+   the handle to locate H0, confirms that it trusts the assertion's
+   issuer (GatewayRAS) to attest to H0, verifies that ToolGateway
+   controls the same key, and checks the request against the chain
+   authorization and current policy ({{validation}}).
 
    The IdP records H1 as a child of H0 and issues an ID-JAG for
    WikiRAS. It includes H1's handle and Alice's subject identifier for
