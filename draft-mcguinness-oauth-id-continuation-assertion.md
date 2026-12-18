@@ -2236,6 +2236,16 @@ associated with the accepted authorization context, whose continuation
 request the IdP evaluates ({{assertion-claims}}, {{validation}}); it asserts
 no downstream authority.
 
+Section 9.10 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}
+distinguishes client authentication from actor identification. This
+document identifies the authenticated client of the root exchange as the
+root actor ({{root-actor}}). The IdP derives the client's canonical actor
+identity from its registration of the client or its configuration of the
+client's credential issuer, independently of the client authentication
+method ({{client-identity}}). At each continuation, the IdP also verifies
+that the authenticated client's canonical actor identity matches the actor
+identified by the CAI in the assertion's `act` claim ({{validation}}).
+
 A workload can have different client identifiers at different RASes.
 The canonical identity in `act` preserves its lineage across registrations
 ({{client-identity}}). The onward ID-JAG's `client_id` tells the target RAS
@@ -3174,7 +3184,11 @@ https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/i
 Further extension topics include client-requested limits or permitted actors,
 intra-domain actor lineage and audit ({{I-D.mcguinness-oauth-actor-receipts}},
 {{I-D.mcguinness-oauth-actor-proofs}}), non-user roots, and RAS-derived
-narrowing ({{hop-activation}}).
+narrowing. Scopes at different RASes can have different meanings.
+RAS-derived narrowing would therefore require rules for combining the
+RAS's constraints with the chain authorization ({{rationale-boundary}}).
+Where the workload conveys the constraints to the IdP, a signature would
+allow the IdP to verify their origin and integrity.
 
 # Acknowledgments
 {:numbered="false"}
