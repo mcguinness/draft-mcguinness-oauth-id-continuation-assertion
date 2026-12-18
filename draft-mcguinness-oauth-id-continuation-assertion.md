@@ -1372,9 +1372,10 @@ policy.
 
 ### Successful Response {#success-response}
 
-The IdP returns the ID-JAG in `access_token` and sets `token_type` to
-`N_A` (not applicable), as in the base profile (Section 2.2.1 of
-{{RFC8693}}).
+The response follows the base ID-JAG profile (Section 4.3.4 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}}): the IdP returns the
+ID-JAG in `access_token` and sets `token_type` to `N_A` (not applicable;
+Section 2.2.1 of {{RFC8693}}).
 
 The IdP MUST NOT include a `refresh_token`. A renewable credential
 could let the workload obtain further grants without fresh CAI
