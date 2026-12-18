@@ -135,11 +135,13 @@ as the subject token in an OAuth 2.0 Token Exchange request {{RFC8693}}
 to obtain an ID-JAG for another service (the target). This process is
 called continuation.
 
-In the example, the gateway obtains the assertion from its RAS. The RAS
-attests that the gateway is associated with the authorization established
-when the application redeemed its ID-JAG and that the authorization
-remains active and eligible for continuation. The gateway exchanges the
-assertion at the IdP for an ID-JAG addressed to the wiki's RAS.
+A Continuation Assertion Issuer (CAI) that the IdP trusts issues the
+assertion to the workload. In the example, the gateway's RAS acts as the
+CAI. It attests that the gateway is associated with the authorization
+established when the application redeemed its ID-JAG and that the
+authorization remains active and eligible for continuation. The gateway
+exchanges the assertion at the IdP for an ID-JAG addressed to the wiki's
+RAS.
 
 The assertion itself conveys no authority at the target. In deciding
 whether to issue the requested ID-JAG, the IdP applies current policy
@@ -216,10 +218,10 @@ AgentApp     IdP       GatewayRAS    ToolGateway         WikiRAS
 3. AgentApp presents the access token to ToolGateway. ToolGateway
    validates it as a resource server, then acts as an OAuth client.
 
-4. New: ToolGateway exchanges the access token at GatewayRAS for an
-   Identity Continuation Assertion ({{assertion-issuance}}). In this
-   example, GatewayRAS acts as the Continuation Assertion Issuer (CAI).
-   The IdP trusts the CAI to attest to the following.
+4. New: ToolGateway exchanges the access token at GatewayRAS for an Identity
+   Continuation Assertion ({{assertion-issuance}}). In this example,
+   GatewayRAS acts as the CAI. The IdP trusts the CAI to attest to the
+   following.
 
    * GatewayRAS accepted the ID-JAG and established an authorization
      from it.
