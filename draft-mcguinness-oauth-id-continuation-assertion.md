@@ -202,7 +202,7 @@ AgentApp     IdP       GatewayRAS    ToolGateway         WikiRAS
 
 1. As in ID-JAG, AgentApp exchanges Alice's ID Token at the IdP for an
    ID-JAG addressed to GatewayRAS. This is the root exchange
-   ({{root-establishment}}).
+   ({{root-request}}).
 
    New: the IdP establishes a chain because tenant policy permits
    continuation and the ID Token resolves to Alice's active IdP session
