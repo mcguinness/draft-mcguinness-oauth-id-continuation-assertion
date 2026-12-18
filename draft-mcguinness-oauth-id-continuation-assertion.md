@@ -213,7 +213,7 @@ the extensions defined here.
    ({{root-request}}).
 
    New: the IdP establishes a chain because tenant policy permits
-   continuation and Alice's ID Token resolves to an active session
+   continuation and Alice's ID Token resolves to her active IdP session
    ({{chain-establishment}}). The IdP includes H0's handle in the
    ID-JAG ({{chain-id}}). The IdP also records the chain authorization,
    which restricts which workloads may continue and what authority they
