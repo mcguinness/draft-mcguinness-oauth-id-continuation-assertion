@@ -90,14 +90,14 @@ informative:
 --- abstract
 
 This specification defines the Identity Continuation Assertion, a
-short-lived, sender-constrained JSON Web Token (JWT) with which a service
-acting on a user's behalf obtains an Identity Assertion JWT Authorization
-Grant (ID-JAG) for another service without the user's identity assertion or
-presence. An issuer trusted by the identity provider attests that the
-service's authorization server accepted an ID-JAG and that the resulting
-authorization remains active. The identity provider accepts the assertion
-through OAuth 2.0 Token Exchange and decides whether to issue the next
-ID-JAG, allowing access to continue across multiple hops.
+short-lived, sender-constrained JSON Web Token (JWT). A service uses the
+assertion in OAuth 2.0 Token Exchange to request an Identity Assertion JWT
+Authorization Grant (ID-JAG) for another service on a user's behalf. The
+service need not hold the user's identity assertion, and the user need not
+be present. An issuer trusted by the identity provider attests that the
+service is associated with an active authorization established from an
+earlier ID-JAG and eligible for continuation. The identity provider decides
+whether to issue the next ID-JAG, which can itself be continued.
 
 --- middle
 
