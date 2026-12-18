@@ -1882,8 +1882,9 @@ policy event or at the next continuation attempt. Restoring permission
 cannot revive the chain. Its handles remain permanently unusable
 ({{error-response}}), so continuation requires a new chain.
 
-Ending a chain blocks only new continuations. Redemption is a separate
-operation, so an issued ID-JAG remains redeemable until it expires.
+Ending a chain blocks new continuations and recovery ({{idempotent-retry}}).
+Redemption is a separate operation, so an issued ID-JAG remains redeemable
+until it expires.
 
 Withdrawal at a RAS has narrower effects.
 
