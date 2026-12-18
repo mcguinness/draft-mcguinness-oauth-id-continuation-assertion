@@ -255,8 +255,9 @@ Table of Contents
 1.1.  Protocol Overview
 
    In this non-normative example, AgentApp calls ToolGateway on Alice's
-   behalf.  ToolGateway then calls a wiki API.  GatewayRAS protects
-   ToolGateway and acts as the CAI.  WikiRAS protects the wiki API.
+   behalf, and ToolGateway then calls a wiki API.  GatewayRAS protects
+   ToolGateway and also acts as the CAI, and WikiRAS protects the wiki
+   API.
 
    "As in ID-JAG" identifies base profile processing.  "New" identifies
    the extensions defined here.
@@ -303,10 +304,10 @@ AgentApp     IdP       GatewayRAS    ToolGateway         WikiRAS
 
    4.  New: ToolGateway exchanges the access token at GatewayRAS for an
        Identity Continuation Assertion carrying H0's handle (Section 3).
-       GatewayRAS verifies that ToolGateway operates the identified
-       resource and that the authorization is active and eligible for
-       continuation.  It binds the assertion to the key ToolGateway
-       proves it possesses (Section 4.2).
+       GatewayRAS verifies that ToolGateway operates the resource the
+       access token identifies and that the authorization is active and
+       eligible for continuation.  It binds the assertion to the key
+       ToolGateway proves it possesses (Section 4.2).
 
    5.  New: ToolGateway exchanges the assertion at the IdP for an ID-JAG
        addressed to WikiRAS (Section 4.3).  The IdP authenticates
@@ -424,18 +425,18 @@ AgentApp     IdP       GatewayRAS    ToolGateway         WikiRAS
    Continuation-capable:  Describes an ID-JAG that carries the
       identity_continuation_handle claim (Section 4.1.5).
 
-   Current actor:  The workload that presents the assertion to the IdP.
-      The act claim names the workload.  The IdP maps the authenticated
-      workload to its canonical actor identity, the (iss, sub) pair
+   Current actor:  The workload that presents the assertion to the IdP,
+      named by the act claim.  The IdP maps the authenticated workload
+      to its canonical actor identity, the (iss, sub) pair
       (Section 4.3.2).
 
    Durable chain:  A chain anchored to a refresh token's OAuth grant.
       It can continue after the user logs out of the IdP (Section 5.1).
 
-   Hop:  The IdP's record of an ID-JAG it issued in a chain.  Each hop
-      except the root has an immutable reference to its parent
-      (Section 4.3.5).  A hop's lineage is its path to the root.  A hop
-      is terminal if no workload continues from it.
+   Hop:  The IdP's record of an ID-JAG it issued in a chain, with an
+      immutable reference to its parent hop unless it is the root
+      (Section 4.3.5).  A hop's lineage is its path to the root, and a
+      hop is terminal if no workload continues from it.
 
    ID-JAG:  An Identity Assertion JWT Authorization Grant
       [I-D.ietf-oauth-identity-assertion-authz-grant] issued for a
@@ -671,8 +672,8 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    chain.
 
    The base profile governs the root client's obligations.  This
-   document adds no proof-of-possession requirement to the root
-   exchange.  It requires sender constraint for actors that continue
+   document adds no proof-of-possession requirement to the root exchange
+   but requires sender constraint for actors that continue
    (Section 4.3.2).
 
 4.1.4.  Chain Authorization
@@ -714,10 +715,11 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    target will continue the chain.  Section 9 describes the resulting
    correlation exposure.
 
-   A handle is non-secret but security-sensitive.  It confers no
-   authority by itself.  Exposure is more serious if an attacker also
-   controls a trusted CAI and the actor's credential (Section 8.1,
-   Section 8.5).  Section 4.1.7 limits where handles travel.
+   A handle is non-secret but security-sensitive: it confers no
+   authority by itself, but a handle together with a CAI trust path and
+   the actor's credential is a larger compromise than the actor's
+   credential alone (Section 8.1, Section 8.5).  Section 4.1.7 limits
+   where handles travel.
 
    The following rules apply.
 
@@ -924,8 +926,9 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
       context.  It received the request authorized by the hop or was
       designated to process it.
 
-   The IdP decides whether the actor may continue and to which targets
-   under the chain authorization and current policy (Section 4.3.3).
+   The IdP decides whether the actor may continue, and with what
+   authority, under the chain authorization and current policy
+   (Section 4.3.3).
 
 4.2.1.  Assertion Issuance Request
 
@@ -1124,7 +1127,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
       exactly matches identity_continuation_authorization_server.
 
    *  If the IdP publishes no metadata, the client uses configuration
-      bound to the issuer identifier.
+      bound to the issuer identifier (Section 6).
 
    The client SHOULD present the assertion only to an IdP it is
    configured to trust.  The response parameter identifies the
@@ -1769,12 +1772,12 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
       actor's client identifier at the target.
 
    invalid_scope:  The requested scope is malformed (Section 3.3 of
-      [RFC6749]), or the chain authorization and current policy would
-      allow none of the requested scopes.  This code also applies if the
-      client omitted both scope and authorization_details and no policy
-      default exists.  It also applies if the granted values are not
-      permitted in combination, unless the request carries
-      authorization_details but no scope.
+      [RFC6749]), or the IdP would grant none of the requested scopes
+      under the chain authorization and current policy.  This code also
+      applies if the client omitted both scope and authorization_details
+      and no policy default exists (Section 3.3 of [RFC6749]).  It also
+      applies if the granted values are not permitted in combination,
+      unless the request carries authorization_details but no scope.
 
    invalid_authorization_details:  A detail does not conform to its type
       definition, the IdP does not implement the type's semantics
@@ -2916,8 +2919,8 @@ A.5.  Authorization Boundary
 
 Appendix B.  Examples
 
-   These non-normative examples illustrate deployment policy.  The
-   authorization decisions impose no conformance requirements.
+   These examples are non-normative.  Their authorization outcomes
+   illustrate deployment policy rather than conformance requirements.
 
    *  A tool gateway selects its target at request time.  This baseline
       uses a bearer root access token (Appendix B.1).
@@ -3363,7 +3366,8 @@ B.2.  SaaS Chain Example (Separate CAI and Transaction Token Carrier)
         |<--TT with H0---|                  |                   |
         |-----------------request + TT with H0----------------->|
 
-   Travel and Booking follow the same continuation steps.
+   The following diagram shows the continuation to Travel.  Booking
+   repeats the same steps.
 
 ExpenseService    Expense CAI     IdP       TravelRAS  Travel TTS/API
        |               |           |            |             |
