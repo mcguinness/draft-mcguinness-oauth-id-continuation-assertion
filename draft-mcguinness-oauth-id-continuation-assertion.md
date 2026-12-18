@@ -154,9 +154,9 @@ subject identifier for the target RAS ({{token-exchange}}).
 The initial ID-JAG exchange is the root exchange. A chain is the IdP's
 record of the ID-JAGs issued in that exchange and its continuations. The IdP
 establishes a chain only if tenant policy permits continuation and the root
-subject token resolves to an active IdP session or, where supported, a
-refresh token's grant. Otherwise, an authorized exchange yields an ID-JAG
-that cannot be continued ({{chain-establishment}}).
+exchange's subject token resolves to an active IdP session or, where
+supported, a refresh token's grant. Otherwise, an authorized exchange yields
+an ID-JAG that cannot be continued ({{chain-establishment}}).
 
 When it establishes a chain, the IdP records restrictions on which workloads
 may continue and what authority they may obtain. This chain authorization
