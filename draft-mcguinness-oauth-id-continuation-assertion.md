@@ -1283,9 +1283,11 @@ The IdP MUST reject the request if it cannot establish that authorization.
 
 The IdP processes `audience`, `resource`, `scope`, and
 `authorization_details` as specified in Section 4.3.3 of
-{{I-D.ietf-oauth-identity-assertion-authz-grant}}. Within these
-bounds, it can grant a subset of the requested resources and scopes,
-select defaults, and modify, filter, or omit authorization details.
+{{I-D.ietf-oauth-identity-assertion-authz-grant}}. For this processing,
+the IdP applies both the chain authorization for the referenced hop and
+current policy. Subject to both, the IdP can grant a subset of the
+requested resources and scopes, select defaults, and modify, filter,
+or omit authorization details.
 
 The following conditions apply in the order listed.
 
