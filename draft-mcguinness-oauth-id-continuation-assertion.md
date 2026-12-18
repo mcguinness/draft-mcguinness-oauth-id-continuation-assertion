@@ -627,11 +627,11 @@ in every onward ID-JAG because it does not know whether the target will
 continue the chain. {{privacy}} describes the resulting correlation
 exposure.
 
-A handle is non-secret but security-sensitive. It confers no authority
-by itself. Exposure is more serious if an attacker also controls a
-trusted CAI and the actor's credential ({{security-pop}},
-{{security-topology}}). {{handle-propagation}} limits where handles
-travel.
+A handle is non-secret but security-sensitive: it confers no authority by
+itself, but a handle together with a CAI trust path and the actor's
+credential is a larger compromise than the actor's credential alone
+({{security-pop}}, {{security-topology}}). {{handle-propagation}} limits
+where handles travel.
 
 The following rules apply.
 
