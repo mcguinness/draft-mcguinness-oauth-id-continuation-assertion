@@ -1220,9 +1220,9 @@ more than one condition fails.
 
    The `iss` claim identifies the accepting RAS or an issuer the tenant
    authorizes to attest to that RAS's hops. The IdP trusts the issuer and
-   signing key for the hop's tenant and RAS and permits the issuer's
-   pairing with the actor's identity authority for that tenant
-   ({{issuer-trust}}).
+   signing key for the hop's tenant and RAS ({{issuer-trust}}) and
+   permits the issuer's pairing with the actor's identity authority
+   for that tenant ({{client-identity}}).
 
 4. Current actor and binding. The `act` claim conforms to
    {{assertion-claims}} and identifies the authenticated client's
@@ -1304,9 +1304,9 @@ The following conditions apply in the order listed.
 * The requested audience is permitted.
 * If `resource` is present, each value conforms to Section 2 of
   {{RFC8707}} and the IdP grants at least one requested resource. If
-  `resource` is absent, the IdP does not require it. This check also
-  covers rejection under the base profile of a resource the RAS does
-  not govern.
+  `resource` is absent, the IdP does not require it. A request naming a
+  resource that the RAS does not govern fails this condition when the
+  IdP rejects it under the base profile.
 * The IdP can resolve the user's subject identifier and the actor's
   client identifier at the target RAS ({{onward-id-jag}}).
 * If `scope` is present, it conforms to Section 3.3 of {{RFC6749}} and
@@ -1322,15 +1322,10 @@ The following conditions apply in the order listed.
 * Both the chain authorization and current policy permit each combination
   of granted resources, scopes, and authorization details.
 
-The base profile permits a subset of the requested scopes without
-specifying a minimum. This document requires the IdP to grant at least
-one requested scope when `scope` is present.
-
-This document also permits a request with `authorization_details` to
-omit `scope` without a default scope, provided the IdP grants at least
-one detail derived from the request. This allows an API to use a single
-form of authorization requirement, as Section 3.1 of {{RFC9396}}
-recommends.
+The minimum grants for scopes and authorization details are specific to
+this document. Allowing a request with `authorization_details` to omit
+`scope` without a default lets an API use a single form of authorization
+requirement, as Section 3.1 of {{RFC9396}} recommends.
 
 Target or purpose hints reaching the CAI ({{assertion-preconditions}})
 MUST NOT control the IdP's target decision. Propagated context MUST NOT
