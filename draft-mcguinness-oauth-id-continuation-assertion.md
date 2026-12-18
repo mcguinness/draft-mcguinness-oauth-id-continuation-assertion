@@ -163,8 +163,8 @@ and current policy bound each continuation ({{chain-authorization}}). The
 scope of the incoming access token alone neither authorizes nor limits
 access at the target.
 
-The root client's obligations are those of the base profile, and a target
-RAS that does not implement this specification needs only the base profile's
+The root client's obligations are those of the base profile. A target RAS
+that does not implement this specification needs only the base profile's
 support for redeeming an ID-JAG sender-constrained with Demonstrating Proof
 of Possession (DPoP) {{RFC9449}} ({{onward-id-jag}}).
 
