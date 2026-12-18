@@ -1825,7 +1825,7 @@ The IdP resolves the root subject token to a lifecycle anchor
 * The `sid` claim of an ID Token {{OIDC.FrontChannelLogout}} or a SAML
   `SessionIndex` {{SAML2.Core}} resolves to an active IdP session for
   that user and client.
-* A refresh token's OAuth grant anchors a durable chain.
+* A refresh token's OAuth grant can serve as a lifecycle anchor.
 
 The IdP MUST NOT root a chain from an unresolved anchor or an access
 token. Authority that does not derive from a user is outside the scope
