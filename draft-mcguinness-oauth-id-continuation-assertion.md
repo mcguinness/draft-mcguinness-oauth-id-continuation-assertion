@@ -126,15 +126,12 @@ subject identifiers, the workload may also lack the user's identifier at the
 target.
 
 This specification extends the base profile so that the workload can
-obtain an ID-JAG for the target when the target RAS trusts the same IdP. It
-separates attestation from authorization: a Continuation Assertion Issuer
-(CAI) trusted by the IdP attests what the workload's RAS has accepted, and
-the IdP decides whether the workload may continue to the target. The CAI can
-be the workload's RAS itself.
-
-This specification defines the Identity Continuation Assertion, a
-short-lived, sender-constrained JSON Web Token (JWT) {{RFC7519}} that the
-CAI issues to the workload to attest the following ({{assertion-issuance}}):
+continue to the target, obtaining an ID-JAG for it, when the target RAS
+trusts the same IdP. It defines the Identity Continuation Assertion, a
+short-lived JSON Web Token (JWT) {{RFC7519}} that a Continuation Assertion
+Issuer (CAI) trusted by the IdP issues to the workload and binds to a key
+the workload controls. The CAI can be the workload's RAS itself. In the
+assertion, the CAI attests the following ({{assertion-issuance}}):
 
 * The workload's RAS accepted an ID-JAG and established an authorization
   from it.
@@ -142,6 +139,8 @@ CAI issues to the workload to attest the following ({{assertion-issuance}}):
   semantics, eligible for continuation.
 * The authenticated workload is associated with that authorization.
 
+Attestation is thus separate from authorization: the CAI attests these
+facts, and the IdP decides whether the workload may continue to the target.
 The workload, acting as an OAuth client, presents the assertion to the IdP
 as the subject token of a Token Exchange request. If the IdP authorizes
 access to the target, it issues an ID-JAG carrying the user's subject
