@@ -48,7 +48,7 @@ Unless a case says otherwise, assume:
 * Response: success. The response and the ID-JAG carry the granted
   `scope`, `mail.read`.
 * Resulting state: the assertion is reserved; one child hop is recorded.
-* Sections: 4.3.3 (rule 7), 4.3.4, 4.3.8, B.3.4.
+* Sections: 4.3.3 (rule 7), 4.3.3.2, 4.3.4, 4.3.8, B.3.4.
 
 ### 2. Details-only request, no detail granted
 
@@ -58,7 +58,7 @@ Unless a case says otherwise, assume:
 * Response: `invalid_authorization_details`.
 * Resulting state: no reservation and no hop. The assertion can be
   presented again until it expires.
-* Sections: 4.3.3 (rule 7), 4.3.6, 4.3.8.
+* Sections: 4.3.3 (rule 7), 4.3.3.2, 4.3.6, 4.3.8.
 
 ### 3. Mixed request, every detail omitted
 
@@ -72,7 +72,7 @@ Unless a case says otherwise, assume:
 * Resulting state: the assertion is reserved; one child hop is recorded.
 * Contrast: an IdP that refuses the detail instead returns
   `invalid_authorization_details`.
-* Sections: 4.3.3 (rule 7), 4.3.4, 4.3.6, 4.3.8.
+* Sections: 4.3.3 (rule 7), 4.3.3.2, 4.3.4, 4.3.6, 4.3.8.
 
 ### 4. Values permitted alone, not in combination
 
@@ -90,7 +90,7 @@ Unless a case says otherwise, assume:
   | Neither (policy default scope) | `invalid_scope` |
 
 * Resulting state: no reservation and no hop.
-* Sections: 4.3.3 (rule 7, last condition), 4.3.6, 4.3.8.
+* Sections: 4.3.3 (rule 7), 4.3.3.2 (last condition), 4.3.6, 4.3.8.
 
 ### 5. No requested resource granted
 
@@ -100,7 +100,7 @@ Unless a case says otherwise, assume:
 * Response: `invalid_target`.
 * Resulting state: no reservation and no hop. The assertion can be
   presented again until it expires.
-* Sections: 4.3.3 (rule 7), 4.3.6, 4.3.8.
+* Sections: 4.3.3 (rule 7), 4.3.3.2, 4.3.6, 4.3.8.
 
 ## Tenant and Trust Changes
 
@@ -124,7 +124,7 @@ Unless a case says otherwise, assume:
   | Recovery of the issued grant | the original grant, unchanged | `invalid_request` (actor identity) |
   | Fresh assertion, chain also revoked | `invalid_continuation` (rule 6 precedes rule 7) | `invalid_request` (rule 4 precedes rule 6) |
 
-* Sections: 4.3.2, 4.3.3 (rules 4, 6 and 7), 4.3.6, 4.3.8.1.
+* Sections: 4.3.2, 4.3.3 (rules 4, 6 and 7), 4.3.3.2, 4.3.6, 4.3.8.1.
 
 ### 7. Tenant withdraws permission to continue the chain
 
@@ -147,7 +147,7 @@ Unless a case says otherwise, assume:
 * Resulting state: unchanged; no hop and no budget consumed.
 * Contrast: a first presentation of another assertion from that CAI fails
   the signature-key or issuer-trust check with `invalid_request`.
-* Sections: 4.3.3 (rules 2 and 3), 4.3.6, 4.3.8.1, 6.3.
+* Sections: 4.3.3 (rules 2 and 3), 4.3.3.1, 4.3.6, 4.3.8.1, 6.3.
 
 ## Recovery and Lifetimes
 
@@ -227,7 +227,7 @@ Unless a case says otherwise, assume:
 * Resulting state: no reservation and no hop.
 * Contrast: with a valid DPoP proof, the IdP returns
   `invalid_authorization_details`.
-* Sections: 4.3.3 (rules 1, 4, and 7), 4.3.6, 4.3.8.
+* Sections: 4.3.3 (rules 1, 4, and 7), 4.3.3.2, 4.3.6, 4.3.8.
 
 ### 16. Malformed resource and a revoked ancestor
 
@@ -237,7 +237,7 @@ Unless a case says otherwise, assume:
 * Response: `invalid_continuation`. The chain-state rule precedes the
   authorization rule, which evaluates `resource` values.
 * Resulting state: no reservation and no hop.
-* Sections: 4.3.3 (rules 6 and 7), 4.3.6, 4.3.8.
+* Sections: 4.3.3 (rules 6 and 7), 4.3.3.2, 4.3.6, 4.3.8.
 
 ## Replay
 
@@ -381,7 +381,7 @@ Unless a case says otherwise, assume:
 * Request: a first presentation, with a DPoP proof for the `jkt` key.
 * Response: success. The IdP ignores the unknown member.
 * Resulting state: the assertion is reserved; one child hop is recorded.
-* Sections: 3.2, 4.3.3 (rule 2).
+* Sections: 3.2, 4.3.3 (rule 2), 4.3.3.1.
 
 ### 26. Excluded confirmation method in `cnf`
 
@@ -393,7 +393,7 @@ Unless a case says otherwise, assume:
   `kid`, `jku`, or `osc` instead of `x5t#S256`, or contains no `jkt`, and
   also if the DPoP proof is invalid, because well-formedness (rule 2)
   precedes the DPoP check (rule 4).
-* Sections: 3.2, 4.3.3 (rules 2 and 4), 4.3.6.
+* Sections: 3.2, 4.3.3 (rules 2 and 4), 4.3.3.1, 4.3.6.
 
 ## Signing Keys
 
@@ -410,4 +410,4 @@ Unless a case says otherwise, assume:
 * Resulting state: no reservation, and no hop is recorded.
 * Contrast: the response is the same if the DPoP proof is also invalid,
   because issuer trust (rule 3) precedes the DPoP check (rule 4).
-* Sections: 4.3.3 (rules 2, 3 and 4), 4.3.6, 6.3.
+* Sections: 4.3.3 (rules 2, 3 and 4), 4.3.3.1, 4.3.6, 6.3.
