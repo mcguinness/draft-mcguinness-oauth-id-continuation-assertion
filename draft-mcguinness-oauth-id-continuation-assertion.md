@@ -582,11 +582,11 @@ apply across all chains rooted in it ({{lifecycle-limits}}).
 
 ### Root Actor {#root-actor}
 
-The IdP identifies the root actor as specified in {{client-identity}}.
-Requiring a confidential client helps prevent the IdP from delegating
-access to any valid client of the RAS (Section 5.1 of
-{{I-D.ietf-oauth-identity-assertion-authz-grant}}). This consideration
-also applies when the root exchange establishes a chain.
+The root actor is the authenticated client, identified as specified in
+{{client-identity}}. Requiring a confidential client helps prevent the IdP
+from delegating access to any valid client of the RAS (Section 5.1 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}}). This consideration also
+applies when the root exchange establishes a chain.
 
 The base profile governs the root client's obligations. This document
 adds no proof-of-possession requirement to the root exchange. It requires
