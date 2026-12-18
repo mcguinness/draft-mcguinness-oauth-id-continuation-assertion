@@ -2222,13 +2222,13 @@ hop records are authoritative.
 
 The checks in {{assertion-validation}} address three attacks.
 
-* Token substitution. The required `typ` value prevents the IdP from
-  accepting another JWT, such as an ID-JAG, as an assertion.
-* Algorithm downgrade. The signature algorithm allowlist excludes
-  `none` and symmetric algorithms.
-* Key substitution. To prevent attackers from selecting keys they
-  control, the IdP uses only the issuer's trusted configuration.
-  It never uses a `jku`, `x5u`, or embedded `jwk` header parameter.
+* The required `typ` value prevents token substitution: the IdP does not
+  accept another JWT, such as an ID-JAG, as an assertion.
+* The signature algorithm allowlist prevents algorithm downgrade by
+  excluding `none` and symmetric algorithms.
+* The IdP prevents key substitution by taking keys only from the issuer's
+  trusted configuration, never from a `jku`, `x5u`, or embedded `jwk` header
+  parameter, so an attacker cannot select a key it controls.
 
 # Privacy Considerations {#privacy}
 
