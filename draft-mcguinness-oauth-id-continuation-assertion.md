@@ -2990,7 +2990,8 @@ ExpenseAPI       Expense TTS        ExpenseRAS        ExpenseService
      |-----------------request + TT with H0----------------->|
 ~~~
 
-Travel and Booking follow the same continuation steps.
+The following diagram shows the continuation to Travel. Booking repeats the
+same steps.
 
 ~~~
 ExpenseService    Expense CAI     IdP       TravelRAS  Travel TTS/API
