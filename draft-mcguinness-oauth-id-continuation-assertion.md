@@ -147,15 +147,12 @@ access to the target, it issues an ID-JAG carrying the user's subject
 identifier for the target RAS ({{token-exchange}}). The assertion itself
 conveys no authority at the target.
 
-For each ID-JAG it issues that can be continued, the IdP records a hop and
-includes an opaque handle for the hop in the ID-JAG ({{chain-id}}). The
-initial ID-JAG exchange, called the root exchange, can establish a chain and
-its root hop; each continuation adds a child of the hop identified by the
-assertion's handle, and the root hop and its descendants form the chain. At
-the root exchange, the IdP records restrictions on which workloads may
-continue and what authority they may obtain. This chain authorization,
-together with current policy, bounds each continuation
-({{chain-authorization}}); the scope of the incoming access token alone
+The initial ID-JAG exchange is called the root exchange. The ID-JAGs that
+the IdP issues from a root exchange and its continuations form a chain.
+When it establishes a chain, the IdP records restrictions on which
+workloads may continue and what authority they may obtain. This chain
+authorization, together with current policy, bounds each continuation
+({{chain-authorization}}). The scope of the incoming access token alone
 neither authorizes nor limits access at the target.
 
 The root client's obligations are those of the base profile, and a target
@@ -210,25 +207,30 @@ AgentApp     IdP       GatewayRAS    ToolGateway         WikiRAS
 ~~~
 
 1. As in ID-JAG, AgentApp exchanges Alice's ID Token at the IdP for an
-   ID-JAG addressed to GatewayRAS. New: the IdP records the root hop H0
-   and the chain authorization and includes H0's handle in the ID-JAG
+   ID-JAG addressed to GatewayRAS. New: this is the root exchange. Tenant
+   policy permits continuation and Alice's ID Token resolves to her active
+   IdP session, so the IdP establishes a chain. It records the ID-JAG as
+   the chain's first hop, the root hop H0, together with the chain
+   authorization, and includes an opaque handle for H0 in the ID-JAG
    ({{root-establishment}}, {{chain-id}}).
 2. As in ID-JAG, AgentApp redeems the ID-JAG at GatewayRAS for an access
    token. New: GatewayRAS binds H0 to the resulting authorization
    ({{ras-processing}}).
 3. AgentApp presents the access token to ToolGateway.
 4. New: ToolGateway exchanges the access token at GatewayRAS for an
-   Identity Continuation Assertion ({{assertion}}). GatewayRAS verifies
-   that the authorization is active and eligible for continuation and
-   that ToolGateway operates the resource identified by the token. It
-   binds the assertion to the key ToolGateway proves it possesses
-   ({{assertion-issuance}}).
+   Identity Continuation Assertion carrying H0's handle ({{assertion}}).
+   GatewayRAS verifies that the authorization is active and eligible for
+   continuation and that ToolGateway operates the resource identified by
+   the token. It binds the assertion to the key ToolGateway proves it
+   possesses ({{assertion-issuance}}).
 5. New: ToolGateway exchanges the assertion at the IdP for an ID-JAG
    addressed to WikiRAS ({{token-exchange}}). The IdP authenticates
    ToolGateway, verifies possession of the same key, and authorizes wiki
    access under the chain authorization and current policy ({{validation}}).
-   The ID-JAG contains Alice's wiki subject identifier and a new handle
-   for H1, a child of H0 ({{onward-id-jag}}).
+   Each continuation adds a child of the hop identified by the
+   assertion's handle: the IdP records H1 as a child of H0 and includes
+   H1's handle and Alice's wiki subject identifier in the ID-JAG
+   ({{onward-id-jag}}).
 6. As in ID-JAG, ToolGateway redeems the ID-JAG at WikiRAS for an access
    token and calls the wiki API. WikiRAS implements only the base profile
    and ignores H1. New: a continuation-aware RAS would bind H1 as in
