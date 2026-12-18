@@ -503,9 +503,9 @@ The assertion MUST NOT contain any of the following.
   `authorization_details`, or `requested_token_type`. These belong in
   the request.
 
-The assertion is a Token Exchange `subject_token` {{RFC8693}} and
-carries no user subject. The IdP resolves the user from the referenced
-hop. The JWT profile of {{RFC7523}} does not apply.
+The assertion is a Token Exchange `subject_token` {{RFC8693}} and carries no
+user subject. The IdP resolves the user from the referenced hop. The JWT
+profile of {{RFC7523}} does not apply to the assertion.
 
 Other top-level claims MAY appear but MUST be ignored for validation,
 authorization, and issuance.
