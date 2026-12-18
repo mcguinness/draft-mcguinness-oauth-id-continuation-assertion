@@ -810,7 +810,7 @@ The CAI attests three facts about its own domain.
   context. It received the request authorized by the hop or was
   designated to process it.
 
-The IdP decides whether the actor may continue and to which targets
+The IdP decides whether the actor may continue, and with what authority,
 under the chain authorization and current policy ({{validation}}).
 
 ### Assertion Issuance Request {#assertion-token-exchange}
