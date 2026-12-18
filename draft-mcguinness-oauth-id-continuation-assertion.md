@@ -115,16 +115,15 @@ service that the RAS protects.
 That service, called a workload in this specification, may need to access
 another service, the target, on the same user's behalf. For example, an
 application calls a Model Context Protocol (MCP) tool gateway, which selects
-a wiki service at request time ({{protocol-overview}}). The access token
-the gateway received authorizes the application's call to the gateway, not
-the gateway's access to the wiki. Nor does the base profile cover this case:
-the subject token of its OAuth 2.0 Token Exchange {{RFC8693}} request is an
-identity assertion issued to the requesting client or a refresh token bound
-to that client (Section 4.3 of
-{{I-D.ietf-oauth-identity-assertion-authz-grant}}). A workload usually holds
-neither, and the user may no longer be present. When services use pairwise
-subject identifiers, the workload may also lack the user's identifier at the
-target.
+a wiki service at request time ({{protocol-overview}}). The access token the
+gateway received authorizes the application's call to the gateway, not the
+gateway's access to the wiki. The base profile requires a different subject
+token for its OAuth 2.0 Token Exchange {{RFC8693}} request: an identity
+assertion issued to the requesting client or a refresh token bound to that
+client (Section 4.3 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}). A
+workload usually holds neither, and the user may no longer be present. When
+services use pairwise subject identifiers, the workload may also lack the
+user's identifier at the target.
 
 This specification extends the base profile so that the workload can
 continue to the target, obtaining an ID-JAG for it, when the target RAS
