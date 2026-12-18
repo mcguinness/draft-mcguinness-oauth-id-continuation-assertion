@@ -128,7 +128,9 @@ Unless a case says otherwise, assume:
 
 ### 7. Tenant withdraws permission to continue the chain
 
-* State: tenant policy withdraws the chain's permission to continue.
+* State: tenant policy withdraws the chain's permission to continue. The
+  IdP still recognizes the presented handle as identifying a hop on that
+  chain.
 * Request: a first presentation of an assertion for a hop on the chain, or
   the first request again for an ISSUED reservation.
 * Response: `invalid_continuation` in both cases.
