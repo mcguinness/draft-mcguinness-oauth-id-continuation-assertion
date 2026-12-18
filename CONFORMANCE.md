@@ -259,10 +259,12 @@ Unless a case says otherwise, assume:
 * Response: `invalid_dpop_proof`. The request is validated, and the
   current-actor rule precedes the replay condition.
 * Resulting state: the reservation is unchanged, and no hop is recorded.
-* Contrast: at an IdP that offers idempotent retry, the unchanged first
-  request, presented again within the retry window, matches the ISSUED
-  reservation's `subject_token` hash, so the IdP processes it as recovery.
-  Recovery also checks the DPoP proof and returns `invalid_dpop_proof`.
+* Contrast: at an IdP that offers idempotent retry, the first request
+  again, within the retry window and while the grant is unexpired, with
+  the same invalid DPoP proof also returns `invalid_dpop_proof`. The
+  request matches the ISSUED reservation's `subject_token` hash, so the IdP
+  processes it as recovery, and recovery checks the fingerprint before the
+  DPoP proof.
 * Sections: 4.3.3 (rules 4 and 5), 4.3.6, 4.3.8, 4.3.8.1.
 
 ## Concurrency and Availability
