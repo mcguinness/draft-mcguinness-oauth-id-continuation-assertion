@@ -227,8 +227,8 @@ AgentApp     IdP       GatewayRAS    ToolGateway         WikiRAS
 
    * GatewayRAS accepted the ID-JAG and established an authorization
      from it.
-   * The authorization remains active and eligible for continuation
-     under GatewayRAS's policy.
+   * The authorization remains active and, under GatewayRAS's own
+     authorization semantics, eligible for continuation.
    * The authenticated client, ToolGateway, is associated with that
      authorization as the operator of the resource identified by the
      access token.
