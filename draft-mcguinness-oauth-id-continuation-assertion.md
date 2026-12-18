@@ -2180,9 +2180,10 @@ The IdP checks that the CAI can attest hops for the accepting RAS and
 that the tenant permits the pairing of the CAI and the actor's identity
 authority ({{issuer-trust}}).
 
-The IdP also authenticates the actor, verifies proof of possession,
-and checks authorization ({{validation}}). A CAI's attestation and
-the actor's authentication are independent. Both are required.
+The IdP also authenticates the actor, verifies proof of possession, and
+checks authorization ({{validation}}). Continuation requires all of these
+checks, and no one of them suffices alone. CAI attestation and actor
+authentication are independent, and neither substitutes for the other.
 
 ## Topology and Trust {#security-topology}
 
