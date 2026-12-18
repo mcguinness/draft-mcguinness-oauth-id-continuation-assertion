@@ -270,8 +270,9 @@ Each response carries its result in `access_token`. Only the result
 of step 6 authorizes wiki API calls. {{example-gateway}} shows the
 messages and server state. {{implementation}} describes token reuse.
 
-AgentApp's obligations are unchanged. WikiRAS needs only the base
-profile's support for DPoP-bound ID-JAGs.
+The root client's obligations are unchanged. A target RAS that does
+not implement continuation, such as WikiRAS, needs only the base
+profile's support for DPoP-bound ID-JAGs ({{onward-id-jag}}).
 
 This specification complements OAuth Identity Chaining
 {{I-D.ietf-oauth-identity-chaining}} and defines no new access token
