@@ -128,10 +128,11 @@ user's identifier at the target.
 This specification extends the base profile so that the workload can
 continue to the target, obtaining an ID-JAG for it, when the target RAS
 trusts the same IdP. It defines the Identity Continuation Assertion, a
-short-lived JSON Web Token (JWT) {{RFC7519}} that a Continuation Assertion
-Issuer (CAI) trusted by the IdP issues to the workload and binds to a key
-the workload controls. The CAI can be the workload's RAS itself. In the
-assertion, the CAI attests the following ({{assertion-issuance}}):
+short-lived JSON Web Token (JWT) {{RFC7519}}. A Continuation Assertion
+Issuer (CAI) trusted by the IdP issues the assertion to the workload and
+binds it to a key the workload controls. The CAI can be the workload's RAS
+itself. In the assertion, the CAI attests the following
+({{assertion-issuance}}):
 
 * The workload's RAS accepted an ID-JAG and established an authorization
   from it.
