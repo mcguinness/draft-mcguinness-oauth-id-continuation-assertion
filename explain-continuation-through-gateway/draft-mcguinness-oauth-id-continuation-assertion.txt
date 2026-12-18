@@ -187,19 +187,20 @@ Table of Contents
    retrieve a page from a wiki.  The application's access token
    authorizes the request to the gateway.  The gateway needs a separate
    access token to call the wiki API.  The authorization servers for the
-   gateway and the wiki trust the same identity provider (IdP).
+   gateway and the wiki trust the same identity provider.
 
    Under the Identity Assertion JWT Authorization Grant (ID-JAG) profile
    [I-D.ietf-oauth-identity-assertion-authz-grant], a client obtains an
-   ID-JAG from the IdP Authorization Server and redeems it at a Resource
-   Authorization Server (RAS) for an access token.
+   ID-JAG from the IdP Authorization Server (IdP) and redeems it at a
+   Resource Authorization Server (RAS) for an access token.
 
    To obtain the ID-JAG, the client presents an identity assertion
    issued to it or, where supported, a refresh token bound to it
    (Section 4.3 of [I-D.ietf-oauth-identity-assertion-authz-grant]).  In
    the example, the application can present the user's ID Token.  The
    gateway typically has neither credential, and the user may no longer
-   be present.
+   be present.  With pairwise subject identifiers, the gateway may also
+   lack the user's identifier at the wiki.
 
    This specification extends the ID-JAG profile by defining the
    Identity Continuation Assertion, a short-lived, sender-constrained
@@ -208,12 +209,13 @@ Table of Contents
    Exchange request [RFC8693] to obtain an ID-JAG for another service
    (the target).  This process is called continuation.
 
-   In the example, the gateway obtains the assertion from its RAS.  The
-   RAS attests that the gateway is associated with the authorization
-   established when the application redeemed its ID-JAG and that the
-   authorization remains active and eligible for continuation.  The
-   gateway exchanges the assertion at the IdP for an ID-JAG addressed to
-   the wiki's RAS.
+   A Continuation Assertion Issuer (CAI) that the IdP trusts issues the
+   assertion to the workload.  In the example, the gateway's RAS acts as
+   the CAI.  It attests that the gateway is associated with the
+   authorization established when the application redeemed its ID-JAG
+   and that the authorization remains active and eligible for
+   continuation.  The gateway exchanges the assertion at the IdP for an
+   ID-JAG addressed to the wiki's RAS.
 
    The assertion itself conveys no authority at the target.  In deciding
    whether to issue the requested ID-JAG, the IdP applies current policy
@@ -270,7 +272,7 @@ AgentApp     IdP       GatewayRAS    ToolGateway         WikiRAS
 
    1.  As in ID-JAG, AgentApp exchanges Alice's ID Token at the IdP for
        an ID-JAG addressed to GatewayRAS.  This is the root exchange
-       (Section 4.1).
+       (Section 4.1.1).
 
        New: the IdP establishes a chain because tenant policy permits
        continuation and the ID Token resolves to Alice's active IdP
@@ -290,14 +292,14 @@ AgentApp     IdP       GatewayRAS    ToolGateway         WikiRAS
 
    4.  New: ToolGateway exchanges the access token at GatewayRAS for an
        Identity Continuation Assertion (Section 4.2).  In this example,
-       GatewayRAS acts as the Continuation Assertion Issuer (CAI).  The
-       IdP trusts the CAI to attest to the following.
+       GatewayRAS acts as the CAI.  The IdP trusts the CAI to attest to
+       the following.
 
        *  GatewayRAS accepted the ID-JAG and established an
           authorization from it.
 
-       *  The authorization remains active and eligible for continuation
-          under GatewayRAS's policy.
+       *  The authorization remains active and, under GatewayRAS's own
+          authorization semantics, eligible for continuation.
 
        *  The authenticated client, ToolGateway, is associated with that
           authorization as the operator of the resource identified by
