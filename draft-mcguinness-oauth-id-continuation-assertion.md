@@ -2553,8 +2553,8 @@ lifetime limits how long the actor can present it for a new grant
 
 # Examples {#examples}
 
-These non-normative examples illustrate deployment policy. The
-authorization decisions impose no conformance requirements.
+These examples are non-normative. Their authorization outcomes illustrate
+deployment policy rather than conformance requirements.
 
 * A tool gateway selects its target at request time. This baseline uses
   a bearer root access token ({{example-gateway}}).
