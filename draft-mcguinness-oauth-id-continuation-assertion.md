@@ -303,11 +303,14 @@ Continuing client:
 This specification uses "client", "authorization server", "resource server",
 "token endpoint", "access token", and "refresh token" as defined in
 {{RFC6749}}. It uses "subject token" as in {{RFC8693}} and "JWT" and "Claim"
-as defined in {{RFC7519}}. It uses "IdP Authorization Server (IdP)" and
-"Resource Authorization Server", abbreviated here as RAS, as defined in
-Section 2.1 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}, and
-"ID-JAG" for the Identity Assertion JWT Authorization Grant defined in
-Section 3 of that specification.
+as defined in {{RFC7519}}.
+
+This specification uses the roles "IdP Authorization Server" and "Resource
+Authorization Server" as defined in Section 2.1 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}}. The latter is abbreviated
+as RAS in this document. The term "ID-JAG" refers to the Identity Assertion
+JWT Authorization Grant defined in Section 3 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}}.
 
 HTTP request and response examples are non-normative. Line breaks in
 form-encoded request bodies are for display only. Parameter values are
