@@ -1590,12 +1590,12 @@ For other failures, the IdP MUST use the following error codes.
   * The assertion has expired, is not yet valid, exceeds the maximum
     lifetime, or is already reserved.
 
-  During recovery, `invalid_request` also applies if the grant has
-  expired, the requester's canonical identity cannot be resolved in
-  the chain's tenant, or the request does not match the reservation's
-  fingerprint ({{idempotent-retry}}). Other failed recovery checks
-  return their own errors, such as `invalid_client`,
-  `invalid_dpop_proof`, or `invalid_continuation`.
+  During recovery, `invalid_request` also applies if the grant has expired,
+  the requester's canonical actor identity cannot be resolved in the chain's
+  tenant, or the request does not match the reservation's fingerprint
+  ({{idempotent-retry}}). Other failed recovery checks return their own
+  errors, such as `invalid_client`, `invalid_dpop_proof`, or
+  `invalid_continuation`.
 
 `invalid_dpop_proof`:
 : The DPoP proof is missing or invalid (Sections 4.3 and 5 of {{RFC9449}}).
@@ -1788,10 +1788,10 @@ The IdP never extends or reissues the grant. If the response includes
 `expires_in`, it gives the grant's remaining lifetime. After the grant
 expires, the client obtains a fresh assertion.
 
-Recovery applies no other validation or policy checks. Changes to
-issuer trust or to actor or target authorization do not prevent
-recovery. This includes changes to tenant enablement and permission
-to use the grant type.
+Recovery applies no other validation or policy checks. Changes to issuer
+trust or to actor or target authorization do not prevent recovery. This
+includes changes to the client's enablement for the chain's tenant and to
+its permission to use the grant type.
 
 Recovery adds no hop and consumes no fan-out, hop-count, or rate
 budget. Deployments can throttle repeated requests.
