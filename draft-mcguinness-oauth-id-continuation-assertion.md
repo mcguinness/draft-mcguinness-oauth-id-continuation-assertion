@@ -298,11 +298,10 @@ Continuing client:
 
 {::boilerplate bcp14-tagged}
 
-This specification uses the terms "client", "authorization server",
-"resource server", "token endpoint", "access token", and "refresh token"
-as defined in {{RFC6749}}, the terms "subject token" and "actor token"
-as used in {{RFC8693}}, and the terms "JWT" and "Claim" as defined in
-{{RFC7519}}.
+This specification uses "client", "authorization server", "resource
+server", "token endpoint", "access token", and "refresh token" as defined
+in {{RFC6749}}. It uses "subject token" and "actor token" as in
+{{RFC8693}} and "JWT" and "Claim" as defined in {{RFC7519}}.
 
 HTTP request and response examples are non-normative. Line breaks in
 form-encoded request bodies are for display only. Parameter values are
@@ -311,16 +310,16 @@ shown before form encoding. Values in angle brackets are placeholders.
 The following additional terms apply.
 
 Actor-lineage depth:
-: The number of entries in the actor lineage the IdP derives from its own
-  hop records, after consecutive entries for the same actor are merged and
-  before any narrowing of what the onward `act` discloses
-  ({{onward-id-jag}}). Tenant policy bounds it per branch
+: The number of entries in the actor lineage derived from the IdP's own
+  hop records. The IdP counts entries after merging consecutive entries
+  for the same actor and before limiting what the onward `act` claim
+  discloses ({{onward-id-jag}}). Tenant policy limits depth per branch
   ({{lifecycle-limits}}).
 
 Chain:
-: An IdP-held tree of hops under one chain authorization; each hop's
-  parent reference gives the tree its shape ({{onward-id-jag}}), and the
-  authorization bounds its lifetime ({{lifecycle}}).
+: A tree of hops the IdP maintains under one chain authorization.
+  Parent references link the hops ({{onward-id-jag}}). The authorization
+  limits the chain's lifetime ({{lifecycle}}).
 
 Chain authorization:
 : The tenant's authorization decision recorded by the IdP at the root exchange
@@ -341,19 +340,19 @@ Continuation-capable:
   ({{chain-id}}).
 
 Current actor:
-: The workload presenting the assertion to the IdP, named by `act`. Its
-  canonical actor identity is the (`iss`, `sub`) pair that its authentication
-  to the IdP resolves to ({{client-identity}}).
+: The workload that presents the assertion to the IdP. The `act` claim
+  names the workload. The IdP maps the authenticated workload to its
+  canonical actor identity, the (`iss`, `sub`) pair ({{client-identity}}).
 
 Durable chain:
-: A chain anchored to a refresh token's OAuth grant rather than to the user's
-  IdP session, so that it can continue after logout ({{lifecycle-anchors}}).
+: A chain anchored to a refresh token's OAuth grant. It can continue
+  after the user logs out of the IdP ({{lifecycle-anchors}}).
 
 Hop:
-: One link of a chain: the IdP's record of an ID-JAG it issued, with an
-  immutable reference to its parent hop unless it is the root
-  ({{onward-id-jag}}). Its hop lineage is its path to the root; a hop from
-  which no workload continues is terminal.
+: The IdP's record of an ID-JAG it issued in a chain. Each hop except
+  the root has an immutable reference to its parent ({{onward-id-jag}}).
+  A hop's lineage is its path to the root. A hop is terminal if no
+  workload continues from it.
 
 ID-JAG:
 : An Identity Assertion JWT Authorization Grant
@@ -372,9 +371,10 @@ Pairwise subject:
   user to have different identifiers at different audiences.
 
 Resource Authorization Server (RAS):
-: An Authorization Server that protects a particular API, trusts the IdP for
+: An authorization server that protects an API, trusts the IdP for
   subject resolution, and exchanges an ID-JAG for an API access token.
-  {{I-D.ietf-oauth-identity-assertion-authz-grant}} abbreviates this role (AS).
+  {{I-D.ietf-oauth-identity-assertion-authz-grant}} abbreviates this
+  role as AS.
 
 Tenant:
 : The administrative boundary within which the chain and CAI trust are
@@ -391,13 +391,13 @@ Trust domain:
   deployment-defined.
 
 Workload:
-: A service that received a request on a user's behalf and may continue it to
-  a further service.
+: A service that receives a request on a user's behalf and may continue
+  it to another service.
 
 # The Identity Continuation Assertion {#assertion}
 
-A CAI issues the assertion ({{assertion-issuance}}); the IdP validates it
-({{validation}}).
+The CAI issues the assertion ({{assertion-issuance}}). The IdP validates
+it ({{validation}}).
 
 ## Token Type and Media Type {#names}
 
@@ -406,15 +406,16 @@ The Identity Continuation Assertion has token type
 `application/oauth-identity-continuation+jwt` ({{iana}}). It is a JWT
 {{RFC7519}} in JSON Web Signature (JWS) Compact Serialization.
 
-The CAI MUST set the JSON Object Signing and Encryption (JOSE) `typ` header
-to `oauth-identity-continuation+jwt`. The CAI MUST sign the assertion with
-an asymmetric algorithm the IdP accepts ({{security-alg}}). The assertion
-MUST NOT be encrypted with JSON Web Encryption (JWE) or use nested signing.
+The CAI MUST set the JSON Object Signing and Encryption (JOSE) `typ`
+header parameter to `oauth-identity-continuation+jwt`. The CAI MUST sign
+the assertion with an asymmetric algorithm the IdP accepts
+({{security-alg}}). The assertion MUST NOT be encrypted with JSON Web
+Encryption (JWE) or use nested signing.
 
 ## Claims {#assertion-claims}
 
-The following is a non-normative example of the Identity Continuation Assertion
-claim set:
+The following non-normative example shows the claims in an Identity
+Continuation Assertion.
 
 ~~~ json
 {
@@ -437,7 +438,7 @@ claim set:
 }
 ~~~
 
-The claims have the following meanings and requirements:
+The following requirements apply to the claims.
 
 `iss`:
 : REQUIRED. The CAI that issued the assertion. The IdP verifies the
@@ -445,42 +446,46 @@ The claims have the following meanings and requirements:
   rule of {{validation}}.
 
 `aud`:
-: REQUIRED. A single string exactly matching the IdP issuer identifier: not
-  its token endpoint URL, and not the requested target.
+: REQUIRED. A single string that exactly matches the IdP issuer
+  identifier. Neither the IdP's token endpoint URL nor the requested
+  target is a valid audience.
 
 `identity_continuation_handle`:
-: REQUIRED. The hop being continued ({{chain-id}}).
+: REQUIRED. The handle of the hop being continued ({{chain-id}}).
 
 `act`:
-: REQUIRED. The current actor presenting the Token Exchange request, encoded
-  as a single-level `act` claim per {{RFC8693}}:
+: REQUIRED. A single-level `act` claim per {{RFC8693}} identifying the
+  current actor making the Token Exchange request.
 
-  * `iss` and `sub` are REQUIRED, non-empty strings: the actor's canonical
-    actor identity as {{client-identity}} defines it. Only `iss` and `sub`
-    form the canonical actor identity under this document.
+  * The `iss` and `sub` members are REQUIRED non-empty strings. These two
+    members alone form the canonical actor identity ({{client-identity}}).
   * Additional members MAY carry further information about the actor but
     MUST NOT affect processing defined by this document unless another
     specification profiles their use.
   * A recipient MUST ignore members it does not understand.
-  * `exp`, `nbf`, `aud`, `scope`, `cnf`, and a nested `act` MUST NOT be
-    present; the IdP rejects an assertion whose `act` carries one
-    ({{assertion-validation}}).
+  * The `act` claim MUST NOT contain `exp`, `nbf`, `aud`, `scope`, `cnf`,
+    or a nested `act`. The IdP rejects an assertion containing any of
+    these members in `act` ({{assertion-validation}}).
   * The IdP compares both `iss` and `sub` with the canonical actor identity
     of the authenticated client ({{client-identity}}).
 
 `cnf`:
-: REQUIRED. A confirmation claim {{RFC7800}} binding the assertion to a key
-  the current actor proves. The `cnf` claim MUST contain a `jkt` member,
-  the JSON Web Key (JWK) SHA-256 thumbprint {{RFC7638}} of the DPoP key
-  {{RFC9449}} ({{security-pop}}). It MUST NOT contain `jwk`, `jwe`, `kid`,
-  `jku`, `x5t#S256`, or `osc`. The IdP MUST ignore other members it does not
-  understand. `jkt` is the only confirmation method this document uses.
+: REQUIRED. A confirmation claim {{RFC7800}} that binds the assertion
+  to a key the current actor proves it possesses. This specification
+  uses only the `jkt` confirmation method.
+
+  * The `cnf` claim MUST contain the `jkt` member, the JSON Web Key (JWK)
+    SHA-256 thumbprint {{RFC7638}} of the DPoP key {{RFC9449}}
+    ({{security-pop}}).
+  * The `cnf` claim MUST NOT contain `jwk`, `jwe`, `kid`, `jku`,
+    `x5t#S256`, or `osc`.
+  * The IdP MUST ignore other members it does not understand.
 
 `iat`, `exp`:
-: REQUIRED. `exp` MUST follow `iat`. The assertion is short-lived: a CAI
-  SHOULD NOT issue a lifetime (`exp - iat`) longer than 300 seconds, and an
-  IdP SHOULD accept lifetimes of up to 300 seconds. The IdP rejects a lifetime
-  longer than the maximum it accepts ({{validation}}).
+: REQUIRED. `exp` MUST follow `iat`. The CAI SHOULD NOT issue an
+  assertion with a lifetime (`exp - iat`) longer than 300 seconds.
+  The IdP SHOULD accept lifetimes up to 300 seconds. It rejects
+  lifetimes above the maximum it accepts ({{validation}}).
 
 `nbf`:
 : OPTIONAL. If present, processed as {{RFC7519}} specifies.
@@ -490,16 +495,16 @@ The claims have the following meanings and requirements:
   during the assertion validity window, with negligible probability of
   collision. It SHOULD contain at least 128 bits of entropy.
 
-The assertion MUST NOT contain:
+The assertion MUST NOT contain any of the following.
 
-* a top-level `sub`, `auth_time`, `acr`, `amr`, or `sid` claim; or
-* the Token Exchange request parameters `audience`, `resource`, `scope`,
-  `authorization_details`, or `requested_token_type` (these are supplied by
-  the request).
+* A top-level `sub`, `auth_time`, `acr`, `amr`, or `sid` claim.
+* The Token Exchange parameters `audience`, `resource`, `scope`,
+  `authorization_details`, or `requested_token_type`. These belong in
+  the request.
 
-The assertion occupies the `subject_token` role of Token Exchange {{RFC8693}}:
-it carries no user subject, and the IdP resolves the user from the referenced
-hop. It is not an {{RFC7523}} JWT-profile assertion.
+The assertion is a Token Exchange `subject_token` {{RFC8693}} and
+carries no user subject. The IdP resolves the user from the referenced
+hop. The JWT profile of {{RFC7523}} does not apply.
 
 Other top-level claims MAY appear but MUST be ignored for validation,
 authorization, and issuance.
