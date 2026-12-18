@@ -211,12 +211,12 @@ AgentApp     IdP       GatewayRAS    ToolGateway         WikiRAS
 ~~~
 
 1. As in ID-JAG, AgentApp exchanges Alice's ID Token at the IdP for an
-   ID-JAG addressed to GatewayRAS. New: this is the root exchange. Tenant
-   policy permits continuation and Alice's ID Token resolves to her active
-   IdP session, so the IdP establishes a chain. It records the ID-JAG as
-   the chain's first hop, the root hop H0, together with the chain
-   authorization, and includes an opaque handle for H0 in the ID-JAG
-   ({{root-establishment}}, {{chain-id}}).
+   ID-JAG addressed to GatewayRAS. New: the IdP establishes a chain, because
+   tenant policy permits continuation and Alice's ID Token resolves to her
+   active IdP session. The IdP records the ID-JAG as the chain's first hop,
+   the root hop H0, together with the chain authorization, and includes an
+   opaque handle for H0 in the ID-JAG ({{root-establishment}},
+   {{chain-id}}).
 2. As in ID-JAG, AgentApp redeems the ID-JAG at GatewayRAS for an access
    token. New: GatewayRAS binds H0 to the resulting authorization
    ({{ras-processing}}).
