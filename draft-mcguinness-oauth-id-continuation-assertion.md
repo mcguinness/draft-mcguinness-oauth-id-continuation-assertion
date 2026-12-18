@@ -132,11 +132,11 @@ continue to the target, that is, obtain an ID-JAG for it, when the target's
 RAS trusts the same IdP. In the example, the gateway acts first as a
 resource server and then as an OAuth client.
 
-A Continuation Assertion Issuer (CAI) trusted by the IdP issues the
-workload an Identity Continuation Assertion, a short-lived JSON Web
-Token (JWT) {{RFC7519}} bound to a key the workload controls. The
-workload's RAS can act as the CAI. The assertion attests to three
-facts ({{assertion-issuance}}).
+A Continuation Assertion Issuer (CAI) trusted by the IdP issues the workload
+an Identity Continuation Assertion, a short-lived JSON Web Token (JWT)
+{{RFC7519}} bound to a key the workload controls. The CAI, which can be the
+workload's RAS, attests to three facts in the assertion
+({{assertion-issuance}}):
 
 * The workload's RAS accepted an ID-JAG and established an authorization
   from it.
