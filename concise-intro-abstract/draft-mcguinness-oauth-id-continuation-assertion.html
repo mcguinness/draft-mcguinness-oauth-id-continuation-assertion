@@ -16,7 +16,8 @@ service need not hold the user's identity assertion, and the user need not
 be present. An issuer trusted by the identity provider attests that the
 service is associated with an active authorization established from an
 earlier ID-JAG and eligible for continuation. The identity provider decides
-whether to issue the next ID-JAG, which can itself be continued. 
+whether to issue the next ID-JAG. This process can repeat across services
+that support continuation. 
     " name="description">
 <meta content="xml2rfc 3.35.0" name="generator">
 <meta content="oauth" name="keyword">
@@ -1101,7 +1102,8 @@ service need not hold the user's identity assertion, and the user need not
 be present. An issuer trusted by the identity provider attests that the
 service is associated with an active authorization established from an
 earlier ID-JAG and eligible for continuation. The identity provider decides
-whether to issue the next ID-JAG, which can itself be continued.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
+whether to issue the next ID-JAG. This process can repeat across services
+that support continuation.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
 </section>
 <section class="note rfcEditorRemove" id="section-note.1">
       <h2 id="name-about-this-document">
@@ -1502,23 +1504,23 @@ service that the RAS protects.<a href="#section-1-1" class="pilcrow">¶</a></p>
 <p id="section-1-2">That service, called a workload in this specification, may need to access
 another service, the target, on the same user's behalf. For example, an
 application calls a Model Context Protocol (MCP) tool gateway, which selects
-a wiki service at request time (<a href="#protocol-overview" class="auto internal xref">Section 1.1</a>). The access token
-the gateway received authorizes the application's call to the gateway, not
-the gateway's access to the wiki. Nor does the base profile cover this case:
-the subject token of its OAuth 2.0 Token Exchange <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> request is an
-identity assertion issued to the requesting client or a refresh token bound
-to that client (Section 4.3 of
-<span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>). A workload usually holds
-neither, and the user may no longer be present. When services use pairwise
-subject identifiers, the workload may also lack the user's identifier at the
-target.<a href="#section-1-2" class="pilcrow">¶</a></p>
+a wiki service at request time (<a href="#protocol-overview" class="auto internal xref">Section 1.1</a>). The access token the
+gateway received authorizes the application's call to the gateway, not the
+gateway's access to the wiki. The base profile requires a different subject
+token for its OAuth 2.0 Token Exchange <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> request: an identity
+assertion issued to the requesting client or a refresh token bound to that
+client (Section 4.3 of <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>). A
+workload usually holds neither, and the user may no longer be present. When
+services use pairwise subject identifiers, the workload may also lack the
+user's identifier at the target.<a href="#section-1-2" class="pilcrow">¶</a></p>
 <p id="section-1-3">This specification extends the base profile so that the workload can
 continue to the target, obtaining an ID-JAG for it, when the target RAS
 trusts the same IdP. It defines the Identity Continuation Assertion, a
-short-lived JSON Web Token (JWT) <span>[<a href="#RFC7519" class="cite xref">RFC7519</a>]</span> that a Continuation Assertion
-Issuer (CAI) trusted by the IdP issues to the workload and binds to a key
-the workload controls. The CAI can be the workload's RAS itself. In the
-assertion, the CAI attests the following (<a href="#assertion-issuance" class="auto internal xref">Section 4.2</a>):<a href="#section-1-3" class="pilcrow">¶</a></p>
+short-lived JSON Web Token (JWT) <span>[<a href="#RFC7519" class="cite xref">RFC7519</a>]</span>. A Continuation Assertion
+Issuer (CAI) trusted by the IdP issues the assertion to the workload and
+binds it to a key the workload controls. The CAI can be the workload's RAS
+itself. In the assertion, the CAI attests the following
+(<a href="#assertion-issuance" class="auto internal xref">Section 4.2</a>):<a href="#section-1-3" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-1-4.1">
           <p id="section-1-4.1.1">The workload's RAS accepted an ID-JAG and established an authorization
@@ -1534,30 +1536,32 @@ semantics, eligible for continuation.<a href="#section-1-4.2.1" class="pilcrow">
       </ul>
 <p id="section-1-5">Attestation is thus separate from authorization: the CAI attests these
 facts, and the IdP decides whether the workload may continue to the target.
-The workload, acting as an OAuth client, presents the assertion to the IdP
-as the subject token of a Token Exchange request. If the IdP authorizes
-access to the target, it issues an ID-JAG carrying the user's subject
-identifier for the target RAS (<a href="#token-exchange" class="auto internal xref">Section 4.3</a>). The assertion itself
-conveys no authority at the target.<a href="#section-1-5" class="pilcrow">¶</a></p>
-<p id="section-1-6">The initial ID-JAG exchange is called the root exchange. The ID-JAGs that
-the IdP issues from a root exchange and its continuations form a chain. The
-IdP establishes a chain only if the user's tenant policy permits
-continuation and the root exchange's subject token resolves to an active
-IdP session or, where the IdP supports it, a refresh token's grant;
-otherwise, an authorized exchange yields an ID-JAG that cannot be continued
-(<a href="#chain-establishment" class="auto internal xref">Section 4.1.2</a>). When it establishes a chain, the IdP records
-restrictions on which workloads may continue and what authority they may
-obtain. This chain authorization, together with current policy, bounds each
-continuation (<a href="#chain-authorization" class="auto internal xref">Section 4.1.4</a>). The scope of the incoming access
-token alone neither authorizes nor limits access at the target.<a href="#section-1-6" class="pilcrow">¶</a></p>
-<p id="section-1-7">The root client's obligations are those of the base profile, and a target
-RAS that does not implement this specification needs only the base profile's
+The workload acts first as a resource server and then as an OAuth client. As
+a client, it presents the assertion to the IdP as the subject token of a
+Token Exchange request. If the IdP authorizes access to the target, it
+issues an ID-JAG carrying the user's subject identifier for the target RAS
+(<a href="#token-exchange" class="auto internal xref">Section 4.3</a>). The assertion itself conveys no authority at the
+target.<a href="#section-1-5" class="pilcrow">¶</a></p>
+<p id="section-1-6">The initial ID-JAG exchange is called the root exchange. A chain is the
+IdP's record of the ID-JAGs issued from a root exchange and from each later
+continuation. The IdP establishes a chain only if the user's tenant policy
+permits continuation and the root exchange's subject token resolves to an
+active IdP session or, where the IdP supports it, a refresh token's grant.
+Otherwise, an authorized exchange yields an ID-JAG that cannot be continued
+(<a href="#chain-establishment" class="auto internal xref">Section 4.1.2</a>).<a href="#section-1-6" class="pilcrow">¶</a></p>
+<p id="section-1-7">When it establishes a chain, the IdP records restrictions on which workloads
+may continue and what authority they may obtain. This chain authorization
+and current policy bound each continuation (<a href="#chain-authorization" class="auto internal xref">Section 4.1.4</a>). The
+scope of the incoming access token alone neither authorizes nor limits
+access at the target.<a href="#section-1-7" class="pilcrow">¶</a></p>
+<p id="section-1-8">The root client's obligations are those of the base profile. A target RAS
+that does not implement this specification needs only the base profile's
 support for redeeming an ID-JAG sender-constrained with Demonstrating Proof
-of Possession (DPoP) <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span> (<a href="#onward-id-jag" class="auto internal xref">Section 4.3.5</a>).<a href="#section-1-7" class="pilcrow">¶</a></p>
-<p id="section-1-8">This specification complements OAuth Identity Chaining
+of Possession (DPoP) <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span> (<a href="#onward-id-jag" class="auto internal xref">Section 4.3.5</a>).<a href="#section-1-8" class="pilcrow">¶</a></p>
+<p id="section-1-9">This specification complements OAuth Identity Chaining
 <span>[<a href="#I-D.ietf-oauth-identity-chaining" class="cite xref">I-D.ietf-oauth-identity-chaining</a>]</span> and defines no new access token format.
 <a href="#decision-rule" class="auto internal xref">Appendix A.1</a> discusses the relationship to mechanisms for narrowing
-an existing credential within a trust domain.<a href="#section-1-8" class="pilcrow">¶</a></p>
+an existing credential within a trust domain.<a href="#section-1-9" class="pilcrow">¶</a></p>
 <div id="protocol-overview">
 <section id="section-1.1">
         <h3 id="name-protocol-overview">
@@ -1601,12 +1605,12 @@ AgentApp     IdP       GatewayRAS    ToolGateway         WikiRAS
 <ol start="1" type="1" class="normal type-1" id="section-1.1-3">
 <li id="section-1.1-3.1">
             <p id="section-1.1-3.1.1">As in ID-JAG, AgentApp exchanges Alice's ID Token at the IdP for an
-ID-JAG addressed to GatewayRAS. New: this is the root exchange. Tenant
-policy permits continuation and Alice's ID Token resolves to her active
-IdP session, so the IdP establishes a chain. It records the ID-JAG as
-the chain's first hop, the root hop H0, together with the chain
-authorization, and includes an opaque handle for H0 in the ID-JAG
-(<a href="#root-establishment" class="auto internal xref">Section 4.1</a>, <a href="#chain-id" class="auto internal xref">Section 4.1.5</a>).<a href="#section-1.1-3.1.1" class="pilcrow">¶</a></p>
+ID-JAG addressed to GatewayRAS. New: the IdP establishes a chain, because
+tenant policy permits continuation and Alice's ID Token resolves to her
+active IdP session. The IdP records the ID-JAG as the chain's first hop,
+the root hop H0, together with the chain authorization, and includes an
+opaque handle for H0 in the ID-JAG (<a href="#root-establishment" class="auto internal xref">Section 4.1</a>,
+<a href="#chain-id" class="auto internal xref">Section 4.1.5</a>).<a href="#section-1.1-3.1.1" class="pilcrow">¶</a></p>
 </li>
           <li id="section-1.1-3.2">
             <p id="section-1.1-3.2.1">As in ID-JAG, AgentApp redeems the ID-JAG at GatewayRAS for an access

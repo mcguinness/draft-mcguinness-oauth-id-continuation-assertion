@@ -23,7 +23,8 @@ Abstract
    the identity provider attests that the service is associated with an
    active authorization established from an earlier ID-JAG and eligible
    for continuation.  The identity provider decides whether to issue the
-   next ID-JAG, which can itself be continued.
+   next ID-JAG.  This process can repeat across services that support
+   continuation.
 
 About This Document
 
@@ -189,10 +190,10 @@ Table of Contents
    example, an application calls a Model Context Protocol (MCP) tool
    gateway, which selects a wiki service at request time (Section 1.1).
    The access token the gateway received authorizes the application's
-   call to the gateway, not the gateway's access to the wiki.  Nor does
-   the base profile cover this case: the subject token of its OAuth 2.0
-   Token Exchange [RFC8693] request is an identity assertion issued to
-   the requesting client or a refresh token bound to that client
+   call to the gateway, not the gateway's access to the wiki.  The base
+   profile requires a different subject token for its OAuth 2.0 Token
+   Exchange [RFC8693] request: an identity assertion issued to the
+   requesting client or a refresh token bound to that client
    (Section 4.3 of [I-D.ietf-oauth-identity-assertion-authz-grant]).  A
    workload usually holds neither, and the user may no longer be
    present.  When services use pairwise subject identifiers, the
@@ -201,11 +202,11 @@ Table of Contents
    This specification extends the base profile so that the workload can
    continue to the target, obtaining an ID-JAG for it, when the target
    RAS trusts the same IdP.  It defines the Identity Continuation
-   Assertion, a short-lived JSON Web Token (JWT) [RFC7519] that a
-   Continuation Assertion Issuer (CAI) trusted by the IdP issues to the
-   workload and binds to a key the workload controls.  The CAI can be
-   the workload's RAS itself.  In the assertion, the CAI attests the
-   following (Section 4.2):
+   Assertion, a short-lived JSON Web Token (JWT) [RFC7519].  A
+   Continuation Assertion Issuer (CAI) trusted by the IdP issues the
+   assertion to the workload and binds it to a key the workload
+   controls.  The CAI can be the workload's RAS itself.  In the
+   assertion, the CAI attests the following (Section 4.2):
 
    *  The workload's RAS accepted an ID-JAG and established an
       authorization from it.
@@ -217,27 +218,28 @@ Table of Contents
 
    Attestation is thus separate from authorization: the CAI attests
    these facts, and the IdP decides whether the workload may continue to
-   the target.  The workload, acting as an OAuth client, presents the
-   assertion to the IdP as the subject token of a Token Exchange
-   request.  If the IdP authorizes access to the target, it issues an
-   ID-JAG carrying the user's subject identifier for the target RAS
-   (Section 4.3).  The assertion itself conveys no authority at the
-   target.
+   the target.  The workload acts first as a resource server and then as
+   an OAuth client.  As a client, it presents the assertion to the IdP
+   as the subject token of a Token Exchange request.  If the IdP
+   authorizes access to the target, it issues an ID-JAG carrying the
+   user's subject identifier for the target RAS (Section 4.3).  The
+   assertion itself conveys no authority at the target.
 
-   The initial ID-JAG exchange is called the root exchange.  The ID-JAGs
-   that the IdP issues from a root exchange and its continuations form a
-   chain.  The IdP establishes a chain only if the user's tenant policy
-   permits continuation and the root exchange's subject token resolves
-   to an active IdP session or, where the IdP supports it, a refresh
-   token's grant; otherwise, an authorized exchange yields an ID-JAG
-   that cannot be continued (Section 4.1.2).  When it establishes a
-   chain, the IdP records restrictions on which workloads may continue
-   and what authority they may obtain.  This chain authorization,
-   together with current policy, bounds each continuation
+   The initial ID-JAG exchange is called the root exchange.  A chain is
+   the IdP's record of the ID-JAGs issued from a root exchange and from
+   each later continuation.  The IdP establishes a chain only if the
+   user's tenant policy permits continuation and the root exchange's
+   subject token resolves to an active IdP session or, where the IdP
+   supports it, a refresh token's grant.  Otherwise, an authorized
+   exchange yields an ID-JAG that cannot be continued (Section 4.1.2).
+
+   When it establishes a chain, the IdP records restrictions on which
+   workloads may continue and what authority they may obtain.  This
+   chain authorization and current policy bound each continuation
    (Section 4.1.4).  The scope of the incoming access token alone
    neither authorizes nor limits access at the target.
 
-   The root client's obligations are those of the base profile, and a
+   The root client's obligations are those of the base profile.  A
    target RAS that does not implement this specification needs only the
    base profile's support for redeeming an ID-JAG sender-constrained
    with Demonstrating Proof of Possession (DPoP) [RFC9449]
@@ -285,13 +287,12 @@ AgentApp     IdP       GatewayRAS    ToolGateway         WikiRAS
   |           |             |             |<----------------|
 
    1.  As in ID-JAG, AgentApp exchanges Alice's ID Token at the IdP for
-       an ID-JAG addressed to GatewayRAS.  New: this is the root
-       exchange.  Tenant policy permits continuation and Alice's ID
-       Token resolves to her active IdP session, so the IdP establishes
-       a chain.  It records the ID-JAG as the chain's first hop, the
-       root hop H0, together with the chain authorization, and includes
-       an opaque handle for H0 in the ID-JAG (Section 4.1,
-       Section 4.1.5).
+       an ID-JAG addressed to GatewayRAS.  New: the IdP establishes a
+       chain, because tenant policy permits continuation and Alice's ID
+       Token resolves to her active IdP session.  The IdP records the
+       ID-JAG as the chain's first hop, the root hop H0, together with
+       the chain authorization, and includes an opaque handle for H0 in
+       the ID-JAG (Section 4.1, Section 4.1.5).
 
    2.  As in ID-JAG, AgentApp redeems the ID-JAG at GatewayRAS for an
        access token.  New: GatewayRAS binds H0 to the resulting
