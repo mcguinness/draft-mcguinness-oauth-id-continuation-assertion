@@ -1482,10 +1482,12 @@ it MUST return `unauthorized_client` if the authenticated
 client is not permitted to use this grant type and, if the client is
 permitted, the error for the first condition of {{validation}} that fails,
 taking each bullet as one condition in the order listed there. This order
-prevents disclosure of chain state before the IdP authenticates the actor
-and verifies proof of possession of the `cnf` key. The contents of an
-unverified assertion never determine the response. For recovery, the order
-is that of {{idempotent-retry}}.
+withholds the errors of the chain-state rule of {{validation}} until the IdP
+has authenticated the actor and verified proof of possession of the `cnf`
+key. An unknown handle fails earlier, under the issuer-trust rule, which
+needs the hop's RAS and tenant. The contents of an unverified assertion
+never determine the response. For recovery, the order is that of
+{{idempotent-retry}}.
 
 The IdP MUST return `invalid_continuation` ({{iana}}) if the first failing
 condition is that the handle identifies an issued hop that is permanently
