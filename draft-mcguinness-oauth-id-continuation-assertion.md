@@ -321,10 +321,9 @@ Chain:
   limits the chain's lifetime ({{lifecycle}}).
 
 Chain authorization:
-: The tenant's authorization decision recorded by the IdP at the root exchange
-  and associated with the chain's lifecycle anchor ({{lifecycle-anchors}}).
-  It determines which actors may continue and what authority they may obtain,
-  subject to current policy ({{chain-authorization}}).
+: The tenant's authorization decision that the IdP records at the root
+  exchange. It determines which actors may continue and what authority they
+  may obtain, subject to current policy ({{chain-authorization}}).
 
 Continuation Assertion Issuer (CAI):
 : The role the IdP trusts to issue Identity Continuation Assertions for a
