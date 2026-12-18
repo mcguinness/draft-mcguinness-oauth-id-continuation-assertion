@@ -225,12 +225,12 @@ AgentApp     IdP       GatewayRAS    ToolGateway         WikiRAS
 3. AgentApp presents the access token to ToolGateway. ToolGateway
    validates it as a resource server, then acts as an OAuth client.
 
-4. New: ToolGateway exchanges the access token at GatewayRAS for an
-   Identity Continuation Assertion carrying H0's handle ({{assertion}}).
-   GatewayRAS verifies that ToolGateway operates the identified resource
-   and that the authorization is active and eligible for continuation.
-   It binds the assertion to the key ToolGateway proves it possesses
-   ({{assertion-issuance}}).
+4. New: ToolGateway exchanges the access token at GatewayRAS for an Identity
+   Continuation Assertion carrying H0's handle ({{assertion}}). GatewayRAS
+   verifies that ToolGateway operates the resource the access token
+   identifies and that the authorization is active and eligible for
+   continuation. It binds the assertion to the key ToolGateway proves it
+   possesses ({{assertion-issuance}}).
 
 5. New: ToolGateway exchanges the assertion at the IdP for an ID-JAG
    addressed to WikiRAS ({{token-exchange}}). The IdP authenticates
