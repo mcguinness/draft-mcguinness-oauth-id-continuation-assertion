@@ -357,9 +357,7 @@ Tenant:
 : The administrative boundary within which the chain and CAI trust are
   configured. An ID-JAG from a multi-tenant IdP names the tenant in its
   `tenant` claim (Section 6.1 of
-  {{I-D.ietf-oauth-identity-assertion-authz-grant}}). The tenant is
-  determined from authenticated material, never from requester-supplied
-  input ({{issuer-trust}}).
+  {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 
 Trust domain:
 : An administrative and authentication boundary within which workloads can be
