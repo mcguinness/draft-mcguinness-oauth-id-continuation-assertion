@@ -122,11 +122,13 @@ Under the Identity Assertion JWT Authorization Grant (ID-JAG) profile
 ID-JAG from the IdP Authorization Server and redeems it at a Resource
 Authorization Server (RAS) for an access token.
 
-To obtain the ID-JAG, the client presents an identity assertion issued
-to it or, where supported, a refresh token bound to it (Section 4.3 of
+To obtain the ID-JAG, the client presents an identity assertion issued to it
+or, where supported, a refresh token bound to it (Section 4.3 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}). In the example, the
 application can present the user's ID Token. The gateway typically has
-neither credential, and the user may no longer be present.
+neither credential, and the user may no longer be present. With pairwise
+subject identifiers, the gateway may also lack the user's identifier at the
+wiki.
 
 This specification extends the ID-JAG profile by defining the Identity
 Continuation Assertion, a short-lived, sender-constrained JSON Web Token
