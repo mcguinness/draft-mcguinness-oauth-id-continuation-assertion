@@ -390,12 +390,14 @@ AgentApp     IdP       GatewayRAS    ToolGateway         WikiRAS
    This specification uses "client", "authorization server", "resource
    server", "token endpoint", "access token", and "refresh token" as
    defined in [RFC6749].  It uses "subject token" as in [RFC8693] and
-   "JWT" and "Claim" as defined in [RFC7519].  It uses "IdP
-   Authorization Server (IdP)" and "Resource Authorization Server",
-   abbreviated here as RAS, as defined in Section 2.1 of
-   [I-D.ietf-oauth-identity-assertion-authz-grant], and "ID-JAG" for the
+   "JWT" and "Claim" as defined in [RFC7519].
+
+   This specification uses the roles "IdP Authorization Server" and
+   "Resource Authorization Server" as defined in Section 2.1 of
+   [I-D.ietf-oauth-identity-assertion-authz-grant].  The latter is
+   abbreviated as RAS in this document.  The term "ID-JAG" refers to the
    Identity Assertion JWT Authorization Grant defined in Section 3 of
-   that specification.
+   [I-D.ietf-oauth-identity-assertion-authz-grant].
 
    HTTP request and response examples are non-normative.  Line breaks in
    form-encoded request bodies are for display only.  Parameter values
@@ -575,12 +577,12 @@ AgentApp     IdP       GatewayRAS    ToolGateway         WikiRAS
 
 4.1.  Chain Establishment and Hop Acceptance
 
-   A chain begins in a root exchange, when the IdP issues a
-   continuation-capable ID-JAG, one that carries the
-   identity_continuation_handle claim (Section 4.1.5).  The root subject
-   token identifies an active IdP session or, optionally, a refresh
-   token's grant (Section 5.1).  The RAS processing in Section 4.1.6
-   applies to both root and onward ID-JAGs.
+   An ID-JAG is continuation-capable if it contains the
+   identity_continuation_handle claim (Section 4.1.5).  A chain begins
+   when the IdP issues such an ID-JAG in a root exchange.  The root
+   subject token identifies an active IdP session or, optionally, a
+   refresh token's grant (Section 5.1).  The RAS processing in
+   Section 4.1.6 applies to both root and onward ID-JAGs.
 
 4.1.1.  Root Exchange Request
 
@@ -1995,7 +1997,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
       SessionIndex [SAML2.Core] resolves to an active IdP session for
       that user and client.
 
-   *  A refresh token's OAuth grant anchors a durable chain.
+   *  A refresh token's OAuth grant can serve as a lifecycle anchor.
 
    The IdP MUST NOT root a chain from an unresolved anchor or an access
    token.  Authority that does not derive from a user is outside the
