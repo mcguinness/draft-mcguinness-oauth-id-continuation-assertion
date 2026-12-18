@@ -1304,7 +1304,8 @@ The following conditions apply in the order listed.
   client identifier at the target RAS ({{onward-id-jag}}).
 * If `scope` is present, it conforms to Section 3.3 of {{RFC6749}} and
   the IdP grants at least one requested scope. If the request omits
-  both `scope` and `authorization_details`, a policy default scope exists.
+  both `scope` and `authorization_details`, a policy default scope exists
+  (Section 3.3 of {{RFC6749}}).
 * Each authorization detail conforms to its type definition and the
   IdP implements the semantics of that type (Sections 5 and 8 of
   {{RFC9396}}). This condition fails if the IdP refuses the request
@@ -1314,9 +1315,15 @@ The following conditions apply in the order listed.
 * Both the chain authorization and current policy permit each combination
   of granted resources, scopes, and authorization details.
 
-The minimum grants for scopes and authorization details are specific
-to this document. A request with `authorization_details` and no `scope`
-needs no default scope (see Section 3.1 of {{RFC9396}}).
+The base profile permits a subset of the requested scopes without
+specifying a minimum. This document requires the IdP to grant at least
+one requested scope when `scope` is present.
+
+This document also permits a request with `authorization_details` to
+omit `scope` without a default scope, provided the IdP grants at least
+one detail derived from the request. This allows an API to use a single
+form of authorization requirement, as Section 3.1 of {{RFC9396}}
+recommends.
 
 Target or purpose hints reaching the CAI ({{assertion-preconditions}})
 MUST NOT control the IdP's target decision. Propagated context MUST NOT
