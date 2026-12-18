@@ -1199,12 +1199,16 @@ Otherwise, the IdP MUST reject the request unless all of the following
 conditions hold. {{error-response}} specifies which error to return if
 more than one condition fails.
 
-1. The request contains all required parameters. Of those defined
-   in {{request}}, only `resource` can occur more than once. The
-   `grant_type`, `requested_token_type`, and `subject_token_type` values
-   are those specified in {{request}}. If present, `authorization_details`
-   is a JSON array of objects. The request contains neither `actor_token`
-   nor `actor_token_type`.
+1. The request includes each parameter required by {{request}}.
+   No parameter defined there occurs more than once, except for
+   `resource`. The `grant_type`, `requested_token_type`, and
+   `subject_token_type` values are those specified in {{request}}.
+   If present, `authorization_details` is a JSON array of objects.
+   The request includes neither `actor_token` nor `actor_token_type`.
+
+   The IdP evaluates the values of `audience`, `resource`, and `scope`
+   and each object in `authorization_details` under the authorization
+   rule ({{continuation-authorization}}).
 
 2. The assertion is well formed and its signature is valid
    ({{assertion-validation}}).
