@@ -247,9 +247,9 @@ AgentApp     IdP       GatewayRAS    ToolGateway         WikiRAS
    and ignores H1's handle. New: a continuation-aware RAS would bind the
    handle as in step 2, allowing further continuation ({{ras-processing}}).
 
-In steps 4 through 6, ToolGateway authenticates and presents a fresh
-DPoP proof {{RFC9449}} with each request. It signs all three proofs
-with its own DPoP key.
+ToolGateway authenticates as a client in steps 4 and 5. In steps 4 through
+6, it presents a fresh DPoP proof {{RFC9449}} with each request and signs
+all three proofs with its own DPoP key.
 
 | Step | Server | Grant type | Input | Result |
 |---|---|---|---|---|
@@ -258,8 +258,9 @@ with its own DPoP key.
 | 6 | WikiRAS | `jwt-dpop` | ID-JAG | Wiki access token |
 
 Steps 4 and 5 use `subject_token` {{RFC8693}}. ToolGateway specifies
-`audience` (WikiRAS), `resource` (the wiki API), and `scope`
-(`wiki.read`) only in step 5. Step 6 uses `assertion` ({{onward-id-jag}}).
+`audience` (WikiRAS), `resource` (the wiki API), and `scope` (`wiki.read`)
+only in step 5. Step 6 uses `assertion` (Section 4.4 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 
 Each response carries its result in `access_token` (Section 2.2.1 of
 {{RFC8693}} for steps 4 and 5). Only the token from step 6 authorizes
