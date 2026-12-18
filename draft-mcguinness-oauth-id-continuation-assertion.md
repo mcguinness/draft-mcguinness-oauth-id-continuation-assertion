@@ -145,11 +145,12 @@ workload's RAS, attests to three facts in the assertion
 
 Acting as an OAuth client, the workload presents the assertion as the
 subject token in a Token Exchange request to the IdP. In the example, the
-gateway is thus first a resource server and then a client. Attestation stays
-separate from authorization: the CAI attests, the IdP decides whether the
-workload may continue, and the assertion itself conveys no authority at the
-target. If the IdP authorizes access, it issues an ID-JAG with the user's
-subject identifier for the target RAS ({{token-exchange}}).
+gateway acts first as a resource server and then as a client.
+
+The CAI attests to the facts above, and the IdP decides whether the
+workload may continue. The assertion itself conveys no authority at the target.
+If the IdP authorizes access, it issues an ID-JAG with the user's subject
+identifier for the target RAS ({{token-exchange}}).
 
 The initial ID-JAG exchange is the root exchange. A chain is the IdP's
 record of the ID-JAGs issued in that exchange and its continuations. The IdP
@@ -247,9 +248,9 @@ AgentApp     IdP       GatewayRAS    ToolGateway         WikiRAS
    and ignores H1's handle. New: a continuation-aware RAS would bind the
    handle as in step 2, allowing further continuation ({{ras-processing}}).
 
-ToolGateway authenticates as a client in steps 4 and 5. In steps 4 through
-6, it presents a fresh DPoP proof {{RFC9449}} with each request and signs
-all three proofs with its own DPoP key.
+ToolGateway authenticates as a client in steps 4 and 5. It signs a fresh
+DPoP proof {{RFC9449}} with the same key for each of the three token
+endpoint requests in steps 4 through 6.
 
 | Step | Server | Grant type | Input | Result |
 |---|---|---|---|---|
@@ -1440,9 +1441,9 @@ the chain authorization ({{chain-authorization}}). The base profile
 takes this value from the subject token. The Identity Continuation
 Assertion defines no `tenant` claim.
 
-The target RAS's tenant (`aud_tenant`) can differ from the user's
-tenant at the IdP. The IdP selects the target tenant and its identifiers
-as specified in Sections 6.2 and 6.4 of
+The IdP and the target RAS can use different tenant identifiers
+(`tenant` and `aud_tenant`) for the same organization. The IdP selects
+the target tenant and its identifiers as specified in Sections 6.2 and 6.4 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}.
 
 The onward ID-JAG carries `cnf`. To redeem it, the actor uses the
@@ -2006,11 +2007,12 @@ This section is non-normative.
 
 Continuation is per authorization context, not per call. In
 {{protocol-overview}}, the first call to a target takes three exchanges, and
-later calls with the same valid target access token take none. The workload
-can reuse that token while it remains valid and covers the requested access
-for the same user, tenant, actor, key, and source hop. Reusing a sibling's
-token would associate the call with the wrong branch for lineage and
-revocation.
+later calls with the same access token take none.
+
+The workload can reuse the token while it remains valid and covers the
+requested access for the same user, tenant, actor, key, and source hop.
+Reusing a sibling's token would associate the call with the wrong branch
+for lineage and revocation.
 
 Once the onward ID-JAG expires, replacing the access token requires
 a fresh assertion and another continuation unless the target RAS
