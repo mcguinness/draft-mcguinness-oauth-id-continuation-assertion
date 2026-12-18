@@ -1533,8 +1533,10 @@ For other failures, the IdP MUST use the following error codes.
   `invalid_request`.
 
 `unauthorized_client`:
-: The authenticated client is not permitted to use this grant type
-  (Section 5.2 of {{RFC6749}}).
+: The authenticated client is not permitted to use the Token Exchange
+  grant type (Section 5.2 of {{RFC6749}}). Any restriction on whether the
+  actor may continue, from one hop or from every hop, is evaluated under
+  the authorization rule of {{validation}}.
 
 `invalid_grant`:
 : The continuation would exceed a limit on actor-lineage depth, fan-out,
