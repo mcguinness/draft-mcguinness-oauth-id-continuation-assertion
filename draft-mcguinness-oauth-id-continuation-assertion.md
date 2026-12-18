@@ -1651,10 +1651,11 @@ For other failures, the IdP MUST use the following error codes.
   request or the granted values are not permitted in combination.
 
 `use_dpop_nonce`:
-: The DPoP proof is the first failed validation or recovery check,
-  its key matches `cnf`, and its only defect is a missing required
-  nonce or a nonce mismatch. The IdP returns this error in place of
-  `invalid_dpop_proof` (Section 8 of {{RFC9449}}).
+: The DPoP proof is the first failed validation or recovery check, its key
+  matches `cnf`, and its only defect is a missing required nonce or a nonce
+  mismatch. The IdP returns this error in place of `invalid_dpop_proof`.
+  DPoP nonce processing otherwise applies unchanged from Section 8 of
+  {{RFC9449}}.
 
 ### Client Recovery {#client-recovery}
 
