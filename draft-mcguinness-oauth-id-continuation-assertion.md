@@ -334,10 +334,6 @@ Continuation Handle (`identity_continuation_handle`):
 : An opaque, unguessable, IdP-generated reference to one hop of a chain
   ({{chain-id}}).
 
-Continuation-capable:
-: Describes an ID-JAG that carries the `identity_continuation_handle` claim
-  ({{chain-id}}).
-
 Current actor:
 : The workload that presents the assertion to the IdP, named by the `act`
   claim. The IdP maps the authenticated workload to its canonical actor
@@ -500,10 +496,12 @@ addressed to the next RAS ({{token-exchange}}).
 
 ## Chain Establishment and Hop Acceptance {#root-establishment}
 
-A chain begins when the IdP issues a continuation-capable ID-JAG in a
-root exchange. The root subject token identifies an active IdP session
-or, optionally, a refresh token's grant ({{lifecycle-anchors}}). The RAS
-processing in {{ras-processing}} applies to both root and onward ID-JAGs.
+A chain begins in a root exchange, when the IdP issues a
+continuation-capable ID-JAG, one that carries the
+`identity_continuation_handle` claim ({{chain-id}}). The root subject token
+identifies an active IdP session or, optionally, a refresh token's grant
+({{lifecycle-anchors}}). The RAS processing in {{ras-processing}} applies to
+both root and onward ID-JAGs.
 
 ### Root Exchange Request {#root-request}
 
