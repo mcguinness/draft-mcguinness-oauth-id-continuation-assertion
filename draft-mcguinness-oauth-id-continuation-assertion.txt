@@ -2624,6 +2624,17 @@ A.4.  Actor Identity and Target Client Identity
    context, whose continuation request the IdP evaluates (Section 3.2,
    Section 4.3.3); it asserts no downstream authority.
 
+   Section 9.10 of [I-D.ietf-oauth-identity-assertion-authz-grant]
+   distinguishes client authentication from actor identification.  This
+   document identifies the authenticated client of the root exchange as
+   the root actor (Section 4.1.3).  The IdP derives the client's
+   canonical actor identity from its registration of the client or its
+   configuration of the client's credential issuer, independently of the
+   client authentication method (Section 4.3.2).  At each continuation,
+   the IdP also verifies that the authenticated client's canonical actor
+   identity matches the actor identified by the CAI in the assertion's
+   act claim (Section 4.3.3).
+
    A workload can have different client identifiers at different RASes.
    The canonical identity in act preserves its lineage across
    registrations (Section 4.3.2).  The onward ID-JAG's client_id tells
@@ -3556,7 +3567,11 @@ Appendix C.  Open Items for Working Group Discussion
    actors, intra-domain actor lineage and audit
    ([I-D.mcguinness-oauth-actor-receipts],
    [I-D.mcguinness-oauth-actor-proofs]), non-user roots, and RAS-derived
-   narrowing (Section 4.1.6.1).
+   narrowing.  Scopes at different RASes can have different meanings.
+   RAS-derived narrowing would therefore require rules for combining the
+   RAS's constraints with the chain authorization (Appendix A.5).  Where
+   the workload conveys the constraints to the IdP, a signature would
+   allow the IdP to verify their origin and integrity.
 
 Acknowledgments
 
