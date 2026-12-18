@@ -2463,11 +2463,10 @@ Each continuation requires an available IdP to resolve the user's
 subject at the target and check current authorization and chain state
 ({{validation}}).
 
-If the target accepts the existing subject and issuer, a service can
-narrow and forward a credential without contacting the IdP. Deployments
-can use this offline attenuation
-({{I-D.li-oauth-delegated-authorization}}) within a domain and return
-to the IdP when crossing domains.
+If the target accepts the existing subject and issuer, a service can narrow
+and forward a credential without contacting the IdP. This is offline
+attenuation ({{I-D.li-oauth-delegated-authorization}}). Deployments can use
+it within a domain and return to the IdP when crossing domains.
 
 A target that does not trust the common IdP needs another trust agreement
 and profile, such as {{I-D.fletcher-transaction-token-chaining-profile}}.
