@@ -106,9 +106,10 @@ ID-JAG, allowing access to continue across multiple hops.
 The Identity Assertion JWT Authorization Grant (ID-JAG) profile
 {{I-D.ietf-oauth-identity-assertion-authz-grant}} lets a client exchange a
 user's identity assertion at an IdP Authorization Server (IdP) for an
-ID-JAG, redeem the ID-JAG for an access token at a Resource Authorization
-Server (RAS) that trusts the IdP for single sign-on and subject resolution,
-and present the token to the service that the RAS protects.
+ID-JAG. The client redeems the ID-JAG for an access token at a Resource
+Authorization Server (RAS) that trusts the IdP for single sign-on and
+subject resolution. The client then presents the access token to the
+service that the RAS protects.
 
 That service, called a workload in this specification, may need to access
 another service, the target, on the same user's behalf. For example, an
