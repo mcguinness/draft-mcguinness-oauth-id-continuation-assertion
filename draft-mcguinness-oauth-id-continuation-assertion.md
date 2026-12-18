@@ -3409,10 +3409,11 @@ to durable task state.
 * It rechecks that H0's authorization remains active and eligible for
   continuation.
 
-Platform CAI then issues a fresh assertion. BriefingAgent uses the same
-DPoP key to exchange the assertion at the IdP and redeem the resulting
-ID-JAG at CalendarRAS. The assertion and ID-JAG use the formats shown
-in {{example-ica}} and {{example-chained}}, respectively.
+Platform CAI then issues a fresh assertion. BriefingAgent uses the same DPoP
+key to exchange the assertion at the IdP and redeem the resulting ID-JAG at
+CalendarRAS. The assertion and ID-JAG use the formats shown in
+{{example-ica}} and {{example-chained}}, respectively, with Platform CAI as
+the assertion issuer.
 
 Each run creates a child of H0. The IdP records both hops but includes
 BriefingAgent only once in the `act` claim because it is both the root
