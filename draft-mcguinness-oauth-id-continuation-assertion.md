@@ -1634,12 +1634,13 @@ For other failures, the IdP MUST use the following error codes.
   client identifier at the target.
 
 `invalid_scope`:
-: The requested scope is malformed (Section 3.3 of {{RFC6749}}), or the
-  chain authorization and current policy would allow none of the requested
-  scopes. This code also applies if the client omitted both `scope` and
-  `authorization_details` and no policy default exists. It also applies if
-  the granted values are not permitted in combination, unless the request
-  carries `authorization_details` but no `scope`.
+: The requested scope is malformed (Section 3.3 of {{RFC6749}}), or the IdP
+  would grant none of the requested scopes under the chain authorization and
+  current policy. This code also applies if the client omitted both `scope`
+  and `authorization_details` and no policy default exists (Section 3.3 of
+  {{RFC6749}}). It also applies if the granted values are not permitted in
+  combination, unless the request carries `authorization_details` but no
+  `scope`.
 
 `invalid_authorization_details`:
 : A detail does not conform to its type definition, the IdP does not
