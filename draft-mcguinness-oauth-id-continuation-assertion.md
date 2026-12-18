@@ -115,18 +115,17 @@ subject resolution. The client then presents the access token to the
 service that the RAS protects.
 
 The receiving service, called a workload, may need access to another
-service on the user's behalf. For example, an application calls a Model
-Context Protocol (MCP) tool gateway that selects a wiki at request time
-({{protocol-overview}}). The access token authorizes the application's
+service, the target, on the user's behalf. For example, an application calls
+a Model Context Protocol (MCP) tool gateway that selects a wiki at request
+time ({{protocol-overview}}). The access token authorizes the application's
 call to the gateway. It gives the gateway no access to the wiki.
 
 Under the base profile, the subject token for OAuth 2.0 Token Exchange
 {{RFC8693}} is an identity assertion issued to the requesting client or,
 where supported, a refresh token bound to that client (Section 4.3 of
-{{I-D.ietf-oauth-identity-assertion-authz-grant}}). A workload usually
-holds neither. The user may no longer be present. With pairwise subject
-identifiers, the workload may also lack the user's identifier at the
-target service.
+{{I-D.ietf-oauth-identity-assertion-authz-grant}}). A workload usually holds
+neither. The user may no longer be present. With pairwise subject
+identifiers, the workload may also lack the user's identifier at the target.
 
 This specification extends the base profile so that a workload can
 obtain an ID-JAG for a target whose RAS trusts the same IdP. In the
