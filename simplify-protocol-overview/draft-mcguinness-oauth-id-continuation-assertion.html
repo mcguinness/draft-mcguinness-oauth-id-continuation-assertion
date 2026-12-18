@@ -1559,7 +1559,7 @@ its own access token and calls the wiki API.<a href="#section-1.1-2.2.1" class="
 <p id="section-1.1-3">GatewayRAS protects ToolGateway and acts as the CAI. WikiRAS protects
 the wiki API. Both trust Alice's IdP for single sign-on and subject
 resolution.<a href="#section-1.1-3" class="pilcrow">¶</a></p>
-<p id="section-1.1-4">The IdP links the two ID-JAGs in a chain. It records each grant as a
+<p id="section-1.1-4">The IdP links the two ID-JAGs in a chain. It records each ID-JAG as a
 hop identified by an opaque handle. H0 denotes the hop for GatewayRAS
 and H1 the hop for WikiRAS.<a href="#section-1.1-4" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="section-1.1-5">
@@ -1595,14 +1595,15 @@ the extensions defined here.<a href="#section-1.1-6" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="section-1.1-7">
 <li id="section-1.1-7.1">
             <p id="section-1.1-7.1.1">As in ID-JAG, AgentApp exchanges Alice's ID Token at the IdP for an
-ID-JAG addressed to GatewayRAS (<a href="#root-request" class="auto internal xref">Section 4.1.1</a>).<a href="#section-1.1-7.1.1" class="pilcrow">¶</a></p>
+ID-JAG addressed to GatewayRAS. This is the root exchange
+(<a href="#root-request" class="auto internal xref">Section 4.1.1</a>).<a href="#section-1.1-7.1.1" class="pilcrow">¶</a></p>
 <p id="section-1.1-7.1.2">
 New: the IdP establishes a chain because tenant policy permits
-continuation and Alice's ID Token resolves to an active session
+continuation and Alice's ID Token resolves to her active IdP session
 (<a href="#chain-establishment" class="auto internal xref">Section 4.1.2</a>). The IdP includes H0's handle in the
-ID-JAG (<a href="#chain-id" class="auto internal xref">Section 4.1.5</a>). The chain authorization records restrictions on
-which workloads may continue and what authority they may obtain
-(<a href="#chain-authorization" class="auto internal xref">Section 4.1.4</a>).<a href="#section-1.1-7.1.2" class="pilcrow">¶</a></p>
+ID-JAG (<a href="#chain-id" class="auto internal xref">Section 4.1.5</a>). The IdP also records the chain authorization,
+which restricts which workloads may continue and what authority they
+may obtain (<a href="#chain-authorization" class="auto internal xref">Section 4.1.4</a>).<a href="#section-1.1-7.1.2" class="pilcrow">¶</a></p>
 </li>
           <li id="section-1.1-7.2">
             <p id="section-1.1-7.2.1">As in ID-JAG, AgentApp redeems the ID-JAG at GatewayRAS for an
@@ -1620,14 +1621,16 @@ GatewayRAS for an Identity Continuation Assertion
 <p id="section-1.1-7.4.2">
 GatewayRAS verifies that ToolGateway operates the resource named
 in the token and that the authorization from step 2 remains active
-and eligible for continuation. The assertion carries H0's handle
-and is bound to ToolGateway's key (<a href="#assertion" class="auto internal xref">Section 3</a>).<a href="#section-1.1-7.4.2" class="pilcrow">¶</a></p>
+and, under GatewayRAS's own authorization semantics, eligible for
+continuation. The assertion carries H0's handle and is bound to
+ToolGateway's key (<a href="#assertion" class="auto internal xref">Section 3</a>).<a href="#section-1.1-7.4.2" class="pilcrow">¶</a></p>
 </li>
           <li id="section-1.1-7.5">
             <p id="section-1.1-7.5.1">New: ToolGateway presents the assertion to the IdP. The IdP uses
-the handle to locate H0, verifies that ToolGateway controls the
-same key, and checks the request against the chain authorization
-and current policy (<a href="#validation" class="auto internal xref">Section 4.3.3</a>).<a href="#section-1.1-7.5.1" class="pilcrow">¶</a></p>
+the handle to locate H0, confirms that it trusts the assertion's
+issuer (GatewayRAS) to attest to H0, verifies that ToolGateway
+controls the same key, and checks the request against the chain
+authorization and current policy (<a href="#validation" class="auto internal xref">Section 4.3.3</a>).<a href="#section-1.1-7.5.1" class="pilcrow">¶</a></p>
 <p id="section-1.1-7.5.2">
 The IdP records H1 as a child of H0 and issues an ID-JAG for
 WikiRAS. It includes H1's handle and Alice's subject identifier for
@@ -1637,8 +1640,8 @@ WikiRAS, which can differ from her identifier at GatewayRAS
           <li id="section-1.1-7.6">
             <p id="section-1.1-7.6.1">As in ID-JAG, ToolGateway redeems the ID-JAG at WikiRAS and uses
 the resulting access token to call the wiki API. WikiRAS ignores
-H1's handle. New: a RAS that supports continuation would bind the
-handle as in step 2 (<a href="#ras-processing" class="auto internal xref">Section 4.1.6</a>).<a href="#section-1.1-7.6.1" class="pilcrow">¶</a></p>
+H1's handle. New: a continuation-aware RAS would bind the handle as
+in step 2, allowing further continuation (<a href="#ras-processing" class="auto internal xref">Section 4.1.6</a>).<a href="#section-1.1-7.6.1" class="pilcrow">¶</a></p>
 </li>
         </ol>
 <p id="section-1.1-8">ToolGateway authenticates as a client in steps 4 and 5. It uses
@@ -1693,8 +1696,9 @@ grant (<code>jwt-dpop</code>, Section 4.4 of
 <p id="section-1.1-11">Each response carries its result in <code>access_token</code>. Only the result
 of step 6 authorizes wiki API calls. <a href="#example-gateway" class="auto internal xref">Appendix B.1</a> shows the
 messages and server state. <a href="#implementation" class="auto internal xref">Section 7</a> describes token reuse.<a href="#section-1.1-11" class="pilcrow">¶</a></p>
-<p id="section-1.1-12">AgentApp's obligations are unchanged. WikiRAS needs only the base
-profile's support for DPoP-bound ID-JAGs.<a href="#section-1.1-12" class="pilcrow">¶</a></p>
+<p id="section-1.1-12">The root client's obligations are unchanged. A target RAS that does
+not implement continuation, such as WikiRAS, needs only the base
+profile's support for DPoP-bound ID-JAGs (<a href="#onward-id-jag" class="auto internal xref">Section 4.3.5</a>).<a href="#section-1.1-12" class="pilcrow">¶</a></p>
 <p id="section-1.1-13">This specification complements OAuth Identity Chaining
 <span>[<a href="#I-D.ietf-oauth-identity-chaining" class="cite xref">I-D.ietf-oauth-identity-chaining</a>]</span> and defines no new access token
 format. <a href="#decision-rule" class="auto internal xref">Appendix A.1</a> discusses narrowing a credential within a
