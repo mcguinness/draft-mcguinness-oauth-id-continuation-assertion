@@ -142,11 +142,12 @@ itself. In the assertion, the CAI attests the following
 
 Attestation is thus separate from authorization: the CAI attests these
 facts, and the IdP decides whether the workload may continue to the target.
-The workload, acting as an OAuth client, presents the assertion to the IdP
-as the subject token of a Token Exchange request. If the IdP authorizes
-access to the target, it issues an ID-JAG carrying the user's subject
-identifier for the target RAS ({{token-exchange}}). The assertion itself
-conveys no authority at the target.
+The workload acts first as a resource server and then as an OAuth client. As
+a client, it presents the assertion to the IdP as the subject token of a
+Token Exchange request. If the IdP authorizes access to the target, it
+issues an ID-JAG carrying the user's subject identifier for the target RAS
+({{token-exchange}}). The assertion itself conveys no authority at the
+target.
 
 The initial ID-JAG exchange is called the root exchange. The ID-JAGs that
 the IdP issues from a root exchange and its continuations form a chain. The
