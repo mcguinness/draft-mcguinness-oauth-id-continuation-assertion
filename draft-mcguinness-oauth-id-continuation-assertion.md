@@ -174,7 +174,7 @@ GatewayRAS protects ToolGateway and acts as the CAI. WikiRAS protects
 the wiki API. Both trust Alice's IdP for single sign-on and subject
 resolution.
 
-The IdP links the two ID-JAGs in a chain. It records each grant as a
+The IdP links the two ID-JAGs in a chain. It records each ID-JAG as a
 hop identified by an opaque handle. H0 denotes the hop for GatewayRAS
 and H1 the hop for WikiRAS.
 
