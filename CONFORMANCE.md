@@ -356,9 +356,25 @@ Unless a case says otherwise, assume:
   renewable credentials, and the issuer check of 4.2.4 still apply.
 * Sections: 4.1.7, 4.2, 4.2.1, 4.2.3, 4.2.4, 4.3.8, 8.2, B.3.2, B.3.3.
 
+### 24. Authorization details in the assertion issuance request
+
+* State: the client holds an access token for a RAS authorization that is
+  bound to a handle.
+* Request to the CAI: a Token Exchange request with the access token as the
+  subject token, client authentication, and a DPoP proof, that also
+  includes `authorization_details`.
+* Response: `invalid_request`. The client must not send
+  `authorization_details` to the CAI (4.2.1), and the CAI returns
+  `invalid_request` for a prohibited parameter (4.2.5).
+* Resulting state: no assertion is issued.
+* Contrast: the client requests authorization details in the continuation
+  request instead (4.3.1). A request to the CAI that includes `audience`,
+  `resource`, or `scope` gets the same response.
+* Sections: 4.2.1, 4.2.5, 4.3.1.
+
 ## Confirmation Claim
 
-### 24. Unknown member in `cnf`
+### 25. Unknown member in `cnf`
 
 * State: the assertion's `cnf` claim contains `jkt` and a member the IdP
   does not understand, such as `"example_ext": "v1"`.
@@ -367,7 +383,7 @@ Unless a case says otherwise, assume:
 * Resulting state: the assertion is reserved; one child hop is recorded.
 * Sections: 3.2, 4.3.3 (rule 2).
 
-### 25. Excluded confirmation method in `cnf`
+### 26. Excluded confirmation method in `cnf`
 
 * State: the assertion's `cnf` claim contains `jkt` and `x5t#S256`.
 * Request: a first presentation, with a DPoP proof for the `jkt` key.
@@ -381,7 +397,7 @@ Unless a case says otherwise, assume:
 
 ## Signing Keys
 
-### 26. Signing key trusted only for another tenant
+### 27. Signing key trusted only for another tenant
 
 * State: the CAI signs with a separate key for each tenant it serves, and
   the IdP trusts each key only for its own tenant. The assertion is
