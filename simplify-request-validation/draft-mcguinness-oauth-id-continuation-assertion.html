@@ -2944,9 +2944,9 @@ array.<a href="#section-4.3.3-3.3.1" class="pilcrow">¶</a></p>
 <p id="section-4.3.3-3.3.2">
 The <code>iss</code> claim identifies the accepting RAS or an issuer the tenant
 authorizes to attest to that RAS's hops. The IdP trusts the issuer and
-signing key for the hop's tenant and RAS and permits the issuer's
-pairing with the actor's identity authority for that tenant
-(<a href="#issuer-trust" class="auto internal xref">Section 6.3</a>).<a href="#section-4.3.3-3.3.2" class="pilcrow">¶</a></p>
+signing key for the hop's tenant and RAS (<a href="#issuer-trust" class="auto internal xref">Section 6.3</a>) and
+permits the issuer's pairing with the actor's identity authority
+for that tenant (<a href="#client-identity" class="auto internal xref">Section 4.3.2</a>).<a href="#section-4.3.3-3.3.2" class="pilcrow">¶</a></p>
 </li>
             <li id="section-4.3.3-3.4">
               <p id="section-4.3.3-3.4.1">Current actor and binding. The <code>act</code> claim conforms to
@@ -3060,9 +3060,9 @@ continue from this hop.<a href="#section-4.3.3.2-4.1.1" class="pilcrow">¶</a></
               <li class="normal" id="section-4.3.3.2-4.4">
                 <p id="section-4.3.3.2-4.4.1">If <code>resource</code> is present, each value conforms to Section 2 of
 <span>[<a href="#RFC8707" class="cite xref">RFC8707</a>]</span> and the IdP grants at least one requested resource. If
-<code>resource</code> is absent, the IdP does not require it. This check also
-covers rejection under the base profile of a resource the RAS does
-not govern.<a href="#section-4.3.3.2-4.4.1" class="pilcrow">¶</a></p>
+<code>resource</code> is absent, the IdP does not require it. A request naming a
+resource that the RAS does not govern fails this condition when the
+IdP rejects it under the base profile.<a href="#section-4.3.3.2-4.4.1" class="pilcrow">¶</a></p>
 </li>
               <li class="normal" id="section-4.3.3.2-4.5">
                 <p id="section-4.3.3.2-4.5.1">The IdP can resolve the user's subject identifier and the actor's
@@ -3087,18 +3087,14 @@ least one detail derived from the request.<a href="#section-4.3.3.2-4.7.1" class
 of granted resources, scopes, and authorization details.<a href="#section-4.3.3.2-4.8.1" class="pilcrow">¶</a></p>
 </li>
             </ul>
-<p id="section-4.3.3.2-5">The base profile permits a subset of the requested scopes without
-specifying a minimum. This document requires the IdP to grant at least
-one requested scope when <code>scope</code> is present.<a href="#section-4.3.3.2-5" class="pilcrow">¶</a></p>
-<p id="section-4.3.3.2-6">This document also permits a request with <code>authorization_details</code> to
-omit <code>scope</code> without a default scope, provided the IdP grants at least
-one detail derived from the request. This allows an API to use a single
-form of authorization requirement, as Section 3.1 of <span>[<a href="#RFC9396" class="cite xref">RFC9396</a>]</span>
-recommends.<a href="#section-4.3.3.2-6" class="pilcrow">¶</a></p>
-<p id="section-4.3.3.2-7">Target or purpose hints reaching the CAI (<a href="#assertion-preconditions" class="auto internal xref">Section 4.2.3</a>)
+<p id="section-4.3.3.2-5">The minimum grants for scopes and authorization details are specific to
+this document. Allowing a request with <code>authorization_details</code> to omit
+<code>scope</code> without a default lets an API use a single form of authorization
+requirement, as Section 3.1 of <span>[<a href="#RFC9396" class="cite xref">RFC9396</a>]</span> recommends.<a href="#section-4.3.3.2-5" class="pilcrow">¶</a></p>
+<p id="section-4.3.3.2-6">Target or purpose hints reaching the CAI (<a href="#assertion-preconditions" class="auto internal xref">Section 4.2.3</a>)
 <span class="bcp14">MUST NOT</span> control the IdP's target decision. Propagated context <span class="bcp14">MUST NOT</span>
 expand the authority permitted by the chain authorization and current
-policy.<a href="#section-4.3.3.2-7" class="pilcrow">¶</a></p>
+policy.<a href="#section-4.3.3.2-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
