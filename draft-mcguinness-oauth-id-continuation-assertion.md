@@ -327,10 +327,17 @@ Continuing client:
 
 {::boilerplate bcp14-tagged}
 
-This specification uses "client", "authorization server", "resource
-server", "token endpoint", "access token", and "refresh token" as defined
-in {{RFC6749}}. It uses "subject token" and "actor token" as in
-{{RFC8693}} and "JWT" and "Claim" as defined in {{RFC7519}}.
+This specification uses "client", "authorization server", "resource server",
+"token endpoint", "access token", and "refresh token" as defined in
+{{RFC6749}}. It uses "subject token" as in {{RFC8693}} and "JWT" and "Claim"
+as defined in {{RFC7519}}.
+
+This specification uses the roles "IdP Authorization Server" and "Resource
+Authorization Server" as defined in Section 2.1 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}}. The latter is abbreviated
+as RAS in this document. The term "ID-JAG" refers to the Identity Assertion
+JWT Authorization Grant defined in Section 3 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}}.
 
 HTTP request and response examples are non-normative. Line breaks in
 form-encoded request bodies are for display only. Parameter values are
@@ -338,23 +345,15 @@ shown before form encoding. Values in angle brackets are placeholders.
 
 The following additional terms apply.
 
-Actor-lineage depth:
-: The number of entries in the actor lineage derived from the IdP's own
-  hop records. The IdP counts entries after merging consecutive entries
-  for the same actor and before limiting what the onward `act` claim
-  discloses ({{onward-id-jag}}). Tenant policy limits depth per branch
-  ({{lifecycle-limits}}).
-
 Chain:
 : A tree of hops the IdP maintains under one chain authorization.
   Parent references link the hops ({{onward-id-jag}}). The authorization
   limits the chain's lifetime ({{lifecycle}}).
 
 Chain authorization:
-: The tenant's authorization decision recorded by the IdP at the root exchange
-  and associated with the chain's lifecycle anchor ({{lifecycle-anchors}}).
-  It determines which actors may continue and what authority they may obtain,
-  subject to current policy ({{chain-authorization}}).
+: The tenant's authorization decision that the IdP records at the root
+  exchange. It determines which actors may continue and what authority they
+  may obtain, subject to current policy ({{chain-authorization}}).
 
 Continuation Assertion Issuer (CAI):
 : The role the IdP trusts to issue Identity Continuation Assertions for a
@@ -364,18 +363,9 @@ Continuation Handle (`identity_continuation_handle`):
 : An opaque, unguessable, IdP-generated reference to one hop of a chain
   ({{chain-id}}).
 
-Continuation-capable:
-: Describes an ID-JAG that carries the `identity_continuation_handle` claim
-  ({{chain-id}}).
-
 Current actor:
 : The workload that presents the assertion to the IdP, named by the `act`
-  claim. The IdP maps the authenticated workload to its canonical actor
-  identity, the (`iss`, `sub`) pair ({{client-identity}}).
-
-Durable chain:
-: A chain anchored to a refresh token's OAuth grant. It can continue
-  after the user logs out of the IdP ({{lifecycle-anchors}}).
+  claim ({{client-identity}}).
 
 Hop:
 : The IdP's record of an ID-JAG it issued in a chain, with an immutable
@@ -383,35 +373,19 @@ Hop:
   hop's lineage is its path to the root, and a hop is terminal if no
   workload continues from it.
 
-ID-JAG:
-: An Identity Assertion JWT Authorization Grant
-  {{I-D.ietf-oauth-identity-assertion-authz-grant}} issued for a target RAS.
-
 Identity Continuation Assertion:
 : A short-lived, sender-constrained JWT from a CAI, presented to the IdP as a
   Token Exchange `subject_token` to obtain an onward ID-JAG ({{assertion}}).
-
-IdP Authorization Server (IdP):
-: The authority that authenticates the user, determines the user's subject
-  identifier for each target RAS, and issues onward grants.
 
 Pairwise subject:
 : A subject identifier specific to a RAS or group of RASes, allowing the same
   user to have different identifiers at different audiences.
 
-Resource Authorization Server (RAS):
-: An authorization server that protects an API, trusts the IdP for
-  subject resolution, and exchanges an ID-JAG for an API access token.
-  {{I-D.ietf-oauth-identity-assertion-authz-grant}} abbreviates this
-  role as AS.
-
 Tenant:
 : The administrative boundary within which the chain and CAI trust are
   configured. An ID-JAG from a multi-tenant IdP names the tenant in its
   `tenant` claim (Section 6.1 of
-  {{I-D.ietf-oauth-identity-assertion-authz-grant}}). The tenant is
-  determined from authenticated material, never from requester-supplied
-  input ({{issuer-trust}}).
+  {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 
 Trust domain:
 : An administrative and authentication boundary within which workloads can be
@@ -548,10 +522,12 @@ addressed to the next RAS ({{token-exchange}}).
 
 ## Chain Establishment and Hop Acceptance {#root-establishment}
 
-A chain begins when the IdP issues a continuation-capable ID-JAG in a
-root exchange. The root subject token identifies an active IdP session
-or, optionally, a refresh token's grant ({{lifecycle-anchors}}). The RAS
-processing in {{ras-processing}} applies to both root and onward ID-JAGs.
+An ID-JAG is continuation-capable if it contains the
+`identity_continuation_handle` claim ({{chain-id}}). A chain begins when the
+IdP issues such an ID-JAG in a root exchange. The root subject token
+identifies an active IdP session or, optionally, a refresh token's grant
+({{lifecycle-anchors}}). The RAS processing in {{ras-processing}} applies to
+both root and onward ID-JAGs.
 
 ### Root Exchange Request {#root-request}
 
@@ -1876,7 +1852,7 @@ The IdP resolves the root subject token to a lifecycle anchor
 * The `sid` claim of an ID Token {{OIDC.FrontChannelLogout}} or a SAML
   `SessionIndex` {{SAML2.Core}} resolves to an active IdP session for
   that user and client.
-* A refresh token's OAuth grant anchors a durable chain.
+* A refresh token's OAuth grant can serve as a lifecycle anchor.
 
 The IdP MUST NOT root a chain from an unresolved anchor or an access
 token. Authority that does not derive from a user is outside the scope
