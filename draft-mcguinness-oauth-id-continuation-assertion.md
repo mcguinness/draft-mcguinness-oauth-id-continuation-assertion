@@ -118,13 +118,13 @@ The receiving service, called a workload, may need access to another
 service, the target, on the user's behalf. For example, an application calls
 a Model Context Protocol (MCP) tool gateway that selects a wiki at request
 time ({{protocol-overview}}). The access token authorizes the application's
-call to the gateway. It gives the gateway no access to the wiki.
+call to the gateway but gives the gateway no access to the wiki.
 
 Under the base profile, the subject token for OAuth 2.0 Token Exchange
 {{RFC8693}} is an identity assertion issued to the requesting client or,
 where supported, a refresh token bound to that client (Section 4.3 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}). A workload usually holds
-neither. The user may no longer be present. With pairwise subject
+neither, and the user may no longer be present. With pairwise subject
 identifiers, the workload may also lack the user's identifier at the target.
 
 This specification extends the base profile so that the workload can
@@ -152,12 +152,11 @@ target. If the IdP authorizes access, it issues an ID-JAG with the user's
 subject identifier for the target RAS ({{token-exchange}}).
 
 The initial ID-JAG exchange is the root exchange. A chain is the IdP's
-record of the ID-JAGs issued in that exchange and its continuations.
-
-The IdP establishes a chain only if tenant policy permits continuation
-and the root subject token resolves to an active IdP session or, where
-supported, a refresh token's grant. Otherwise, an authorized exchange
-yields an ID-JAG that cannot be continued ({{chain-establishment}}).
+record of the ID-JAGs issued in that exchange and its continuations. The IdP
+establishes a chain only if tenant policy permits continuation and the root
+subject token resolves to an active IdP session or, where supported, a
+refresh token's grant. Otherwise, an authorized exchange yields an ID-JAG
+that cannot be continued ({{chain-establishment}}).
 
 When it establishes a chain, the IdP records restrictions on which workloads
 may continue and what authority they may obtain. This chain authorization
