@@ -1657,8 +1657,7 @@ For other failures, the IdP MUST use the following error codes.
 
 ### Client Recovery {#client-recovery}
 
-Only `invalid_continuation` establishes that the client can no longer
-continue from this hop. Recovery requires a new root exchange that
+Recovery from `invalid_continuation` requires a new root exchange that
 current policy authorizes and that resolves to an active anchor
 ({{root-establishment}}). A new chain does not reactivate old handles.
 
