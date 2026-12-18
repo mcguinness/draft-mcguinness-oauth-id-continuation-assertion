@@ -165,10 +165,10 @@ and current policy bound each continuation ({{chain-authorization}}). The
 scope of the incoming access token alone neither authorizes nor limits
 access at the target.
 
-The root client's obligations are those of the base profile. A target
-RAS needs only the base profile's support for accepting ID-JAGs bound
-to a Demonstrating Proof of Possession (DPoP) key {{RFC9449}}
-({{onward-id-jag}}).
+The root client's obligations are those of the base profile. A target RAS
+that does not implement this specification needs only the base profile's
+support for accepting ID-JAGs bound to a Demonstrating Proof of Possession
+(DPoP) key {{RFC9449}} ({{onward-id-jag}}).
 
 This specification complements OAuth Identity Chaining
 {{I-D.ietf-oauth-identity-chaining}} and defines no new access token format.
