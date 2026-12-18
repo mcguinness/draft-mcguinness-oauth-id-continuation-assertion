@@ -176,9 +176,9 @@ an existing credential within a trust domain.
 
 ## Protocol Overview {#protocol-overview}
 
-In this non-normative example, AgentApp calls ToolGateway on Alice's
-behalf. ToolGateway then calls a wiki API. GatewayRAS protects
-ToolGateway and acts as the CAI. WikiRAS protects the wiki API.
+In this non-normative example, AgentApp calls ToolGateway on Alice's behalf,
+and ToolGateway then calls a wiki API. GatewayRAS protects ToolGateway and
+also acts as the CAI, and WikiRAS protects the wiki API.
 
 "As in ID-JAG" identifies base profile processing. "New" identifies
 the extensions defined here.
@@ -341,18 +341,18 @@ Continuation-capable:
   ({{chain-id}}).
 
 Current actor:
-: The workload that presents the assertion to the IdP. The `act` claim
-  names the workload. The IdP maps the authenticated workload to its
-  canonical actor identity, the (`iss`, `sub`) pair ({{client-identity}}).
+: The workload that presents the assertion to the IdP, named by the `act`
+  claim. The IdP maps the authenticated workload to its canonical actor
+  identity, the (`iss`, `sub`) pair ({{client-identity}}).
 
 Durable chain:
 : A chain anchored to a refresh token's OAuth grant. It can continue
   after the user logs out of the IdP ({{lifecycle-anchors}}).
 
 Hop:
-: The IdP's record of an ID-JAG it issued in a chain. Each hop except
-  the root has an immutable reference to its parent ({{onward-id-jag}}).
-  A hop's lineage is its path to the root. A hop is terminal if no
+: The IdP's record of an ID-JAG it issued in a chain, with an immutable
+  reference to its parent hop unless it is the root ({{onward-id-jag}}). A
+  hop's lineage is its path to the root, and a hop is terminal if no
   workload continues from it.
 
 ID-JAG:
@@ -589,9 +589,9 @@ from delegating access to any valid client of the RAS (Section 5.1 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}). This consideration also
 applies when the root exchange establishes a chain.
 
-The base profile governs the root client's obligations. This document
-adds no proof-of-possession requirement to the root exchange. It requires
-sender constraint for actors that continue ({{client-identity}}).
+The base profile governs the root client's obligations. This document adds
+no proof-of-possession requirement to the root exchange but requires sender
+constraint for actors that continue ({{client-identity}}).
 
 ### Chain Authorization {#chain-authorization}
 
