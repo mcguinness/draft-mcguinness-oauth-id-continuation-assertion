@@ -129,8 +129,7 @@ identifiers, the workload may also lack the user's identifier at the target.
 
 This specification extends the base profile so that the workload can
 continue to the target, that is, obtain an ID-JAG for it, when the target's
-RAS trusts the same IdP. In the example, the gateway acts first as a
-resource server and then as an OAuth client.
+RAS trusts the same IdP.
 
 A Continuation Assertion Issuer (CAI) trusted by the IdP issues the workload
 an Identity Continuation Assertion, a short-lived JSON Web Token (JWT)
@@ -144,12 +143,13 @@ workload's RAS, attests to three facts in the assertion
   semantics, eligible for continuation.
 * The authenticated workload is associated with that authorization.
 
-The workload presents the assertion as the subject token in a Token Exchange
-request to the IdP. Attestation stays separate from authorization: the CAI
-attests, the IdP decides whether the workload may continue, and the
-assertion itself conveys no authority at the target. If the IdP authorizes
-access, it issues an ID-JAG with the user's subject identifier for the
-target RAS ({{token-exchange}}).
+Acting as an OAuth client, the workload presents the assertion as the
+subject token in a Token Exchange request to the IdP. In the example, the
+gateway is thus first a resource server and then a client. Attestation stays
+separate from authorization: the CAI attests, the IdP decides whether the
+workload may continue, and the assertion itself conveys no authority at the
+target. If the IdP authorizes access, it issues an ID-JAG with the user's
+subject identifier for the target RAS ({{token-exchange}}).
 
 The initial ID-JAG exchange is the root exchange. A chain is the IdP's
 record of the ID-JAGs issued in that exchange and its continuations.
