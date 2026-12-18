@@ -248,8 +248,8 @@ the extensions defined here.
 
 6. As in ID-JAG, ToolGateway redeems the ID-JAG at WikiRAS and uses
    the resulting access token to call the wiki API. WikiRAS ignores
-   H1's handle. New: a RAS that supports continuation would bind the
-   handle as in step 2 ({{ras-processing}}).
+   H1's handle. New: a continuation-aware RAS would bind the handle as
+   in step 2, allowing further continuation ({{ras-processing}}).
 
 ToolGateway authenticates as a client in steps 4 and 5. It uses
 Demonstrating Proof of Possession (DPoP) {{RFC9449}} at all three token
