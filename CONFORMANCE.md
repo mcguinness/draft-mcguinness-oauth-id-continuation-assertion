@@ -374,3 +374,20 @@ Unless a case says otherwise, assume:
   also if the DPoP proof is invalid, because well-formedness (rule 2)
   precedes the DPoP check (rule 4).
 * Sections: 3.2, 4.3.3 (rules 2 and 4), 4.3.6.
+
+## Signing Keys
+
+### 26. Signing key trusted only for another tenant
+
+* State: the CAI signs with a separate key for each tenant it serves, and
+  the IdP trusts each key only for its own tenant. The assertion is
+  otherwise valid, but it is signed with the key for another tenant, not
+  the tenant recorded for the hop.
+* Request: a first presentation.
+* Response: `invalid_request`. The signature verifies with a key from the
+  issuer's trusted configuration (rule 2), but the IdP does not trust that
+  key for the hop's tenant and RAS (rule 3).
+* Resulting state: no reservation, and no hop is recorded.
+* Contrast: the response is the same if the DPoP proof is also invalid,
+  because issuer trust (rule 3) precedes the DPoP check (rule 4).
+* Sections: 4.3.3 (rules 2, 3 and 4), 4.3.6, 6.3.

@@ -72,5 +72,6 @@ in one processing section with references from examples and security rationale.
 
 [CONFORMANCE.md](CONFORMANCE.md) lists informative cases for partial grants,
 tenant and trust changes, recovery, simultaneous failures, replay, concurrency
-and availability, scheduled tasks, and the `cnf` claim. When a change alters
-the behavior a case describes, update the case in the same change.
+and availability, scheduled tasks, the `cnf` claim, and signing keys. When a
+change alters the behavior a case describes, update the case in the same
+change.
