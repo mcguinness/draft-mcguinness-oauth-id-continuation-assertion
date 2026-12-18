@@ -215,9 +215,9 @@ the extensions defined here.
    New: the IdP establishes a chain because tenant policy permits
    continuation and Alice's ID Token resolves to an active session
    ({{chain-establishment}}). The IdP includes H0's handle in the
-   ID-JAG ({{chain-id}}). The chain authorization records restrictions on
-   which workloads may continue and what authority they may obtain
-   ({{chain-authorization}}).
+   ID-JAG ({{chain-id}}). The IdP also records the chain authorization,
+   which restricts which workloads may continue and what authority they
+   may obtain ({{chain-authorization}}).
 
 2. As in ID-JAG, AgentApp redeems the ID-JAG at GatewayRAS for an
    access token using the `jwt-bearer` grant. New: GatewayRAS binds
