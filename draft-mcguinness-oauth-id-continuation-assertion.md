@@ -1999,11 +1999,13 @@ Deployments grant and withdraw CAI trust through IdP configuration.
 
 This section is non-normative.
 
-In {{protocol-overview}}, the first call to a target takes three
-exchanges. The workload can reuse the access token while it remains valid
-and covers the requested access for the same user, tenant, actor, key,
-and source hop. Reusing a sibling's token would associate the call
-with the wrong branch for lineage and revocation.
+Continuation is per authorization context, not per call. In
+{{protocol-overview}}, the first call to a target takes three exchanges, and
+later calls with the same valid target access token take none. The workload
+can reuse that token while it remains valid and covers the requested access
+for the same user, tenant, actor, key, and source hop. Reusing a sibling's
+token would associate the call with the wrong branch for lineage and
+revocation.
 
 Once the onward ID-JAG expires, replacing the access token requires
 a fresh assertion and another continuation unless the target RAS
