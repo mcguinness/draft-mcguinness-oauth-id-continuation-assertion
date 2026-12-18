@@ -90,15 +90,17 @@ informative:
 --- abstract
 
 This specification defines the Identity Continuation Assertion, a
-short-lived, sender-constrained JSON Web Token (JWT). A service uses the
-assertion in OAuth 2.0 Token Exchange to request an Identity Assertion JWT
-Authorization Grant (ID-JAG) for another service on a user's behalf. The
-service need not hold the user's identity assertion, and the user need not
-be present. An issuer trusted by the identity provider attests that the
-service is associated with an active authorization established from an
-earlier ID-JAG and eligible for continuation. The identity provider decides
-whether to issue the next ID-JAG. This process can repeat across services
-that support continuation.
+short-lived, sender-constrained JSON Web Token (JWT). A service uses
+this assertion in OAuth 2.0 Token Exchange to request an Identity
+Assertion JWT Authorization Grant (ID-JAG) for another service on a
+user's behalf. The service need not hold the user's identity assertion,
+and the user need not be present.
+
+An issuer trusted by the identity provider attests that the service is
+associated with an active authorization derived from an earlier ID-JAG and
+eligible for continuation. The identity provider decides whether to issue
+the next ID-JAG. The process can repeat across services that support
+continuation.
 
 --- middle
 
@@ -112,26 +114,27 @@ Authorization Server (RAS) that trusts the IdP for single sign-on and
 subject resolution. The client then presents the access token to the
 service that the RAS protects.
 
-That service, called a workload in this specification, may need to access
-another service, the target, on the same user's behalf. For example, an
-application calls a Model Context Protocol (MCP) tool gateway, which selects
-a wiki service at request time ({{protocol-overview}}). The access token the
-gateway received authorizes the application's call to the gateway, not the
-gateway's access to the wiki. The base profile requires a different subject
-token for its OAuth 2.0 Token Exchange {{RFC8693}} request: an identity
-assertion issued to the requesting client or a refresh token bound to that
-client (Section 4.3 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}). A
-workload usually holds neither, and the user may no longer be present. When
-services use pairwise subject identifiers, the workload may also lack the
-user's identifier at the target.
+The receiving service, called a workload, may need access to another
+service, the target, on the user's behalf. For example, an application calls
+a Model Context Protocol (MCP) tool gateway that selects a wiki at request
+time ({{protocol-overview}}). The access token authorizes the application's
+call to the gateway but gives the gateway no access to the wiki.
+
+Under the base profile, the subject token for OAuth 2.0 Token Exchange
+{{RFC8693}} is an identity assertion issued to the requesting client or,
+where supported, a refresh token bound to that client (Section 4.3 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}}). A workload usually holds
+neither, and the user may no longer be present. With pairwise subject
+identifiers, the workload may also lack the user's identifier at the target.
 
 This specification extends the base profile so that the workload can
-continue to the target, obtaining an ID-JAG for it, when the target RAS
-trusts the same IdP. It defines the Identity Continuation Assertion, a
-short-lived JSON Web Token (JWT) {{RFC7519}}. A Continuation Assertion
-Issuer (CAI) trusted by the IdP issues the assertion to the workload and
-binds it to a key the workload controls. The CAI can be the workload's RAS
-itself. In the assertion, the CAI attests the following
+continue to the target, that is, obtain an ID-JAG for it, when the target's
+RAS trusts the same IdP.
+
+A Continuation Assertion Issuer (CAI) trusted by the IdP issues the workload
+an Identity Continuation Assertion, a short-lived JSON Web Token (JWT)
+{{RFC7519}} bound to a key the workload controls. The CAI, which can be the
+workload's RAS, attests to three facts in the assertion
 ({{assertion-issuance}}):
 
 * The workload's RAS accepted an ID-JAG and established an authorization
@@ -140,22 +143,21 @@ itself. In the assertion, the CAI attests the following
   semantics, eligible for continuation.
 * The authenticated workload is associated with that authorization.
 
-Attestation is thus separate from authorization: the CAI attests these
-facts, and the IdP decides whether the workload may continue to the target.
-The workload acts first as a resource server and then as an OAuth client. As
-a client, it presents the assertion to the IdP as the subject token of a
-Token Exchange request. If the IdP authorizes access to the target, it
-issues an ID-JAG carrying the user's subject identifier for the target RAS
-({{token-exchange}}). The assertion itself conveys no authority at the
-target.
+Acting as an OAuth client, the workload presents the assertion as the
+subject token in a Token Exchange request to the IdP. In the example, the
+gateway acts first as a resource server and then as a client.
 
-The initial ID-JAG exchange is called the root exchange. A chain is the
-IdP's record of the ID-JAGs issued from a root exchange and from each later
-continuation. The IdP establishes a chain only if the user's tenant policy
-permits continuation and the root exchange's subject token resolves to an
-active IdP session or, where the IdP supports it, a refresh token's grant.
-Otherwise, an authorized exchange yields an ID-JAG that cannot be continued
-({{chain-establishment}}).
+The CAI attests to the facts above, and the IdP decides whether the
+workload may continue. The assertion itself conveys no authority at the target.
+If the IdP authorizes access, it issues an ID-JAG with the user's subject
+identifier for the target RAS ({{token-exchange}}).
+
+The initial ID-JAG exchange is the root exchange. A chain is the IdP's
+record of the ID-JAGs issued in that exchange and its continuations. The IdP
+establishes a chain only if tenant policy permits continuation and the root
+exchange's subject token resolves to an active IdP session or, where
+supported, a refresh token's grant. Otherwise, an authorized exchange yields
+an ID-JAG that cannot be continued ({{chain-establishment}}).
 
 When it establishes a chain, the IdP records restrictions on which workloads
 may continue and what authority they may obtain. This chain authorization
@@ -165,8 +167,8 @@ access at the target.
 
 The root client's obligations are those of the base profile. A target RAS
 that does not implement this specification needs only the base profile's
-support for redeeming an ID-JAG sender-constrained with Demonstrating Proof
-of Possession (DPoP) {{RFC9449}} ({{onward-id-jag}}).
+support for accepting ID-JAGs bound to a Demonstrating Proof of Possession
+(DPoP) key {{RFC9449}} ({{onward-id-jag}}).
 
 This specification complements OAuth Identity Chaining
 {{I-D.ietf-oauth-identity-chaining}} and defines no new access token format.
@@ -175,12 +177,12 @@ an existing credential within a trust domain.
 
 ## Protocol Overview {#protocol-overview}
 
-The following non-normative example illustrates a single continuation, in
-which AgentApp calls ToolGateway on Alice's behalf and ToolGateway then
-calls a wiki API. GatewayRAS and WikiRAS are the respective RASes, and
-GatewayRAS also acts as the CAI. In the steps below, "As in ID-JAG"
-identifies processing defined by the base profile and "New" identifies
-the extensions defined by this specification.
+In this non-normative example, AgentApp calls ToolGateway on Alice's behalf,
+and ToolGateway then calls a wiki API. GatewayRAS protects ToolGateway and
+also acts as the CAI, and WikiRAS protects the wiki API.
+
+"As in ID-JAG" identifies base profile processing. "New" identifies
+the extensions defined here.
 
 ~~~
 AgentApp     IdP       GatewayRAS    ToolGateway         WikiRAS
@@ -211,52 +213,60 @@ AgentApp     IdP       GatewayRAS    ToolGateway         WikiRAS
 ~~~
 
 1. As in ID-JAG, AgentApp exchanges Alice's ID Token at the IdP for an
-   ID-JAG addressed to GatewayRAS. New: the IdP establishes a chain, because
-   tenant policy permits continuation and Alice's ID Token resolves to her
-   active IdP session. The IdP records the ID-JAG as the chain's first hop,
-   the root hop H0, together with the chain authorization, and includes an
-   opaque handle for H0 in the ID-JAG ({{root-establishment}},
-   {{chain-id}}).
+   ID-JAG addressed to GatewayRAS. New: the IdP establishes a chain
+   because tenant policy permits continuation and the ID Token resolves
+   to Alice's active IdP session. It records the chain authorization and
+   the first hop (the root hop H0) and includes an opaque handle for H0
+   in the ID-JAG ({{root-establishment}}, {{chain-id}}).
+
 2. As in ID-JAG, AgentApp redeems the ID-JAG at GatewayRAS for an access
-   token. New: GatewayRAS binds H0 to the resulting authorization
-   ({{ras-processing}}).
-3. AgentApp presents the access token to ToolGateway.
-4. New: ToolGateway exchanges the access token at GatewayRAS for an
-   Identity Continuation Assertion carrying H0's handle ({{assertion}}).
-   GatewayRAS verifies that the authorization is active and eligible for
-   continuation and that ToolGateway operates the resource identified by
-   the token. It binds the assertion to the key ToolGateway proves it
+   token. New: GatewayRAS binds H0's handle to the resulting
+   authorization ({{ras-processing}}).
+
+3. AgentApp presents the access token to ToolGateway. ToolGateway
+   validates it as a resource server, then acts as an OAuth client.
+
+4. New: ToolGateway exchanges the access token at GatewayRAS for an Identity
+   Continuation Assertion carrying H0's handle ({{assertion}}). GatewayRAS
+   verifies that ToolGateway operates the resource the access token
+   identifies and that the authorization is active and eligible for
+   continuation. It binds the assertion to the key ToolGateway proves it
    possesses ({{assertion-issuance}}).
+
 5. New: ToolGateway exchanges the assertion at the IdP for an ID-JAG
    addressed to WikiRAS ({{token-exchange}}). The IdP authenticates
    ToolGateway, verifies possession of the same key, and authorizes wiki
    access under the chain authorization and current policy ({{validation}}).
-   Each continuation adds a child of the hop identified by the
-   assertion's handle: the IdP records H1 as a child of H0 and includes
-   H1's handle and Alice's wiki subject identifier in the ID-JAG
+
+   Each continuation adds a child to the hop identified by the
+   assertion's handle. Here, the IdP records H1 as a child of H0 and
+   includes H1's handle and Alice's wiki subject identifier in the ID-JAG
    ({{onward-id-jag}}).
+
 6. As in ID-JAG, ToolGateway redeems the ID-JAG at WikiRAS for an access
    token and calls the wiki API. WikiRAS implements only the base profile
-   and ignores H1. New: a continuation-aware RAS would bind H1 as in
-   step 2, allowing a further continuation ({{ras-processing}}).
+   and ignores H1's handle. New: a continuation-aware RAS would bind the
+   handle as in step 2, allowing further continuation ({{ras-processing}}).
 
-Steps 4 and 5 use the token exchange grant type defined in {{RFC8693}}.
-The client authenticates and presents a DPoP proof {{RFC9449}} in both
-requests. The following table summarizes the exchanges in this example.
+ToolGateway authenticates as a client in steps 4 and 5. It signs a fresh
+DPoP proof {{RFC9449}} with the same key for each of the three token
+endpoint requests in steps 4 through 6.
 
-| Parameter | Assertion issuance | Continuation exchange |
-|---|---|---|
-| `subject_token` | Access token | Continuation assertion |
-| `audience` | Omitted | WikiRAS |
-| `resource` | Omitted | Wiki API |
-| `scope` | Omitted | `wiki.read` |
-| `access_token` in response | Continuation assertion | ID-JAG |
+| Step | Server | Grant type | Input | Result |
+|---|---|---|---|---|
+| 4 | GatewayRAS | Token Exchange | Access token | Assertion |
+| 5 | IdP | Token Exchange | Assertion | ID-JAG |
+| 6 | WikiRAS | `jwt-dpop` | ID-JAG | Wiki access token |
 
-The `access_token` response parameter in each exchange carries the issued
-security token (Section 2.2.1 of {{RFC8693}}). ToolGateway obtains the
-access token for the wiki API in step 6. {{example-gateway}} provides the
-messages and corresponding server state. {{implementation}} describes when
-the client can reuse the access token.
+Steps 4 and 5 use `subject_token` {{RFC8693}}. ToolGateway specifies
+`audience` (WikiRAS), `resource` (the wiki API), and `scope` (`wiki.read`)
+only in step 5. Step 6 uses `assertion` (Section 4.4 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}}).
+
+Each response carries its result in `access_token` (Section 2.2.1 of
+{{RFC8693}} for steps 4 and 5). Only the token from step 6 authorizes
+wiki API calls. {{example-gateway}} shows the messages and server state.
+{{implementation}} describes when ToolGateway can reuse the token.
 
 ## Protocol Roles {#protocol-roles}
 
@@ -290,11 +300,10 @@ Continuing client:
 
 {::boilerplate bcp14-tagged}
 
-This specification uses the terms "client", "authorization server",
-"resource server", "token endpoint", "access token", and "refresh token"
-as defined in {{RFC6749}}, the terms "subject token" and "actor token"
-as used in {{RFC8693}}, and the terms "JWT" and "Claim" as defined in
-{{RFC7519}}.
+This specification uses "client", "authorization server", "resource
+server", "token endpoint", "access token", and "refresh token" as defined
+in {{RFC6749}}. It uses "subject token" and "actor token" as in
+{{RFC8693}} and "JWT" and "Claim" as defined in {{RFC7519}}.
 
 HTTP request and response examples are non-normative. Line breaks in
 form-encoded request bodies are for display only. Parameter values are
@@ -303,16 +312,16 @@ shown before form encoding. Values in angle brackets are placeholders.
 The following additional terms apply.
 
 Actor-lineage depth:
-: The number of entries in the actor lineage the IdP derives from its own
-  hop records, after consecutive entries for the same actor are merged and
-  before any narrowing of what the onward `act` discloses
-  ({{onward-id-jag}}). Tenant policy bounds it per branch
+: The number of entries in the actor lineage derived from the IdP's own
+  hop records. The IdP counts entries after merging consecutive entries
+  for the same actor and before limiting what the onward `act` claim
+  discloses ({{onward-id-jag}}). Tenant policy limits depth per branch
   ({{lifecycle-limits}}).
 
 Chain:
-: An IdP-held tree of hops under one chain authorization; each hop's
-  parent reference gives the tree its shape ({{onward-id-jag}}), and the
-  authorization bounds its lifetime ({{lifecycle}}).
+: A tree of hops the IdP maintains under one chain authorization.
+  Parent references link the hops ({{onward-id-jag}}). The authorization
+  limits the chain's lifetime ({{lifecycle}}).
 
 Chain authorization:
 : The tenant's authorization decision recorded by the IdP at the root exchange
@@ -333,19 +342,19 @@ Continuation-capable:
   ({{chain-id}}).
 
 Current actor:
-: The workload presenting the assertion to the IdP, named by `act`. Its
-  canonical actor identity is the (`iss`, `sub`) pair that its authentication
-  to the IdP resolves to ({{client-identity}}).
+: The workload that presents the assertion to the IdP, named by the `act`
+  claim. The IdP maps the authenticated workload to its canonical actor
+  identity, the (`iss`, `sub`) pair ({{client-identity}}).
 
 Durable chain:
-: A chain anchored to a refresh token's OAuth grant rather than to the user's
-  IdP session, so that it can continue after logout ({{lifecycle-anchors}}).
+: A chain anchored to a refresh token's OAuth grant. It can continue
+  after the user logs out of the IdP ({{lifecycle-anchors}}).
 
 Hop:
-: One link of a chain: the IdP's record of an ID-JAG it issued, with an
-  immutable reference to its parent hop unless it is the root
-  ({{onward-id-jag}}). Its hop lineage is its path to the root; a hop from
-  which no workload continues is terminal.
+: The IdP's record of an ID-JAG it issued in a chain, with an immutable
+  reference to its parent hop unless it is the root ({{onward-id-jag}}). A
+  hop's lineage is its path to the root, and a hop is terminal if no
+  workload continues from it.
 
 ID-JAG:
 : An Identity Assertion JWT Authorization Grant
@@ -364,9 +373,10 @@ Pairwise subject:
   user to have different identifiers at different audiences.
 
 Resource Authorization Server (RAS):
-: An Authorization Server that protects a particular API, trusts the IdP for
+: An authorization server that protects an API, trusts the IdP for
   subject resolution, and exchanges an ID-JAG for an API access token.
-  {{I-D.ietf-oauth-identity-assertion-authz-grant}} abbreviates this role (AS).
+  {{I-D.ietf-oauth-identity-assertion-authz-grant}} abbreviates this
+  role as AS.
 
 Tenant:
 : The administrative boundary within which the chain and CAI trust are
@@ -383,13 +393,13 @@ Trust domain:
   deployment-defined.
 
 Workload:
-: A service that received a request on a user's behalf and may continue it to
-  a further service.
+: A service that receives a request on a user's behalf and may continue
+  it to another service.
 
 # The Identity Continuation Assertion {#assertion}
 
-A CAI issues the assertion ({{assertion-issuance}}); the IdP validates it
-({{validation}}).
+The CAI issues the assertion ({{assertion-issuance}}). The IdP validates
+it ({{validation}}).
 
 ## Token Type and Media Type {#names}
 
@@ -398,15 +408,16 @@ The Identity Continuation Assertion has token type
 `application/oauth-identity-continuation+jwt` ({{iana}}). It is a JWT
 {{RFC7519}} in JSON Web Signature (JWS) Compact Serialization.
 
-The CAI MUST set the JSON Object Signing and Encryption (JOSE) `typ` header
-to `oauth-identity-continuation+jwt`. The CAI MUST sign the assertion with
-an asymmetric algorithm the IdP accepts ({{security-alg}}). The assertion
-MUST NOT be encrypted with JSON Web Encryption (JWE) or use nested signing.
+The CAI MUST set the JSON Object Signing and Encryption (JOSE) `typ`
+header parameter to `oauth-identity-continuation+jwt`. The CAI MUST sign
+the assertion with an asymmetric algorithm the IdP accepts
+({{security-alg}}). The assertion MUST NOT be encrypted with JSON Web
+Encryption (JWE) or use nested signing.
 
 ## Claims {#assertion-claims}
 
-The following is a non-normative example of the Identity Continuation Assertion
-claim set:
+The following non-normative example shows the claims in an Identity
+Continuation Assertion.
 
 ~~~ json
 {
@@ -429,7 +440,7 @@ claim set:
 }
 ~~~
 
-The claims have the following meanings and requirements:
+The following requirements apply to the claims.
 
 `iss`:
 : REQUIRED. The CAI that issued the assertion. The IdP verifies the
@@ -437,42 +448,46 @@ The claims have the following meanings and requirements:
   rule of {{validation}}.
 
 `aud`:
-: REQUIRED. A single string exactly matching the IdP issuer identifier: not
-  its token endpoint URL, and not the requested target.
+: REQUIRED. A single string that exactly matches the IdP issuer
+  identifier. Neither the IdP's token endpoint URL nor the requested
+  target is a valid audience.
 
 `identity_continuation_handle`:
-: REQUIRED. The hop being continued ({{chain-id}}).
+: REQUIRED. The handle of the hop being continued ({{chain-id}}).
 
 `act`:
-: REQUIRED. The current actor presenting the Token Exchange request, encoded
-  as a single-level `act` claim per {{RFC8693}}:
+: REQUIRED. A single-level `act` claim per {{RFC8693}} identifying the
+  current actor making the Token Exchange request.
 
-  * `iss` and `sub` are REQUIRED, non-empty strings: the actor's canonical
-    actor identity as {{client-identity}} defines it. Only `iss` and `sub`
-    form the canonical actor identity under this document.
+  * The `iss` and `sub` members are REQUIRED non-empty strings. These two
+    members alone form the canonical actor identity ({{client-identity}}).
   * Additional members MAY carry further information about the actor but
     MUST NOT affect processing defined by this document unless another
     specification profiles their use.
   * A recipient MUST ignore members it does not understand.
-  * `exp`, `nbf`, `aud`, `scope`, `cnf`, and a nested `act` MUST NOT be
-    present; the IdP rejects an assertion whose `act` carries one
-    ({{assertion-validation}}).
+  * The `act` claim MUST NOT contain `exp`, `nbf`, `aud`, `scope`, `cnf`,
+    or a nested `act`. The IdP rejects an assertion containing any of
+    these members in `act` ({{assertion-validation}}).
   * The IdP compares both `iss` and `sub` with the canonical actor identity
     of the authenticated client ({{client-identity}}).
 
 `cnf`:
-: REQUIRED. A confirmation claim {{RFC7800}} binding the assertion to a key
-  the current actor proves. The `cnf` claim MUST contain a `jkt` member,
-  the JSON Web Key (JWK) SHA-256 thumbprint {{RFC7638}} of the DPoP key
-  {{RFC9449}} ({{security-pop}}). It MUST NOT contain `jwk`, `jwe`, `kid`,
-  `jku`, `x5t#S256`, or `osc`. The IdP MUST ignore other members it does not
-  understand. `jkt` is the only confirmation method this document uses.
+: REQUIRED. A confirmation claim {{RFC7800}} that binds the assertion
+  to a key the current actor proves it possesses. This specification
+  uses only the `jkt` confirmation method.
+
+  * The `cnf` claim MUST contain the `jkt` member, the JSON Web Key (JWK)
+    SHA-256 thumbprint {{RFC7638}} of the DPoP key {{RFC9449}}
+    ({{security-pop}}).
+  * The `cnf` claim MUST NOT contain `jwk`, `jwe`, `kid`, `jku`,
+    `x5t#S256`, or `osc`.
+  * The IdP MUST ignore other members it does not understand.
 
 `iat`, `exp`:
-: REQUIRED. `exp` MUST follow `iat`. The assertion is short-lived: a CAI
-  SHOULD NOT issue a lifetime (`exp - iat`) longer than 300 seconds, and an
-  IdP SHOULD accept lifetimes of up to 300 seconds. The IdP rejects a lifetime
-  longer than the maximum it accepts ({{validation}}).
+: REQUIRED. `exp` MUST follow `iat`. The CAI SHOULD NOT issue an
+  assertion with a lifetime (`exp - iat`) longer than 300 seconds.
+  The IdP SHOULD accept lifetimes up to 300 seconds. It rejects
+  lifetimes above the maximum it accepts ({{validation}}).
 
 `nbf`:
 : OPTIONAL. If present, processed as {{RFC7519}} specifies.
@@ -482,16 +497,16 @@ The claims have the following meanings and requirements:
   during the assertion validity window, with negligible probability of
   collision. It SHOULD contain at least 128 bits of entropy.
 
-The assertion MUST NOT contain:
+The assertion MUST NOT contain any of the following.
 
-* a top-level `sub`, `auth_time`, `acr`, `amr`, or `sid` claim; or
-* the Token Exchange request parameters `audience`, `resource`, `scope`,
-  `authorization_details`, or `requested_token_type` (these are supplied by
-  the request).
+* A top-level `sub`, `auth_time`, `acr`, `amr`, or `sid` claim.
+* The Token Exchange parameters `audience`, `resource`, `scope`,
+  `authorization_details`, or `requested_token_type`. These belong in
+  the request.
 
-The assertion occupies the `subject_token` role of Token Exchange {{RFC8693}}:
-it carries no user subject, and the IdP resolves the user from the referenced
-hop. It is not an {{RFC7523}} JWT-profile assertion.
+The assertion is a Token Exchange `subject_token` {{RFC8693}} and carries no
+user subject. The IdP resolves the user from the referenced hop. The JWT
+profile of {{RFC7523}} does not apply to the assertion.
 
 Other top-level claims MAY appear but MUST be ignored for validation,
 authorization, and issuance.
@@ -535,25 +550,28 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 &client_assertion=<JWT>
 ~~~
 
-Processing an `actor_token` on the root exchange is outside the scope of both
-this document and the base profile (Section 4.3.3 of
-{{I-D.ietf-oauth-identity-assertion-authz-grant}}), and the root actor is
-the authenticated client ({{root-actor}}).
+The authenticated client is the root actor ({{root-actor}}). Processing
+an `actor_token` in the root exchange is outside the scope of both this
+document and the base profile (Section 4.3.3 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 
 ### Chain Establishment {#chain-establishment}
 
-The IdP MUST establish a chain when tenant policy permits continuation
-for the root exchange and the root subject token resolves to a lifecycle
-anchor ({{lifecycle-anchors}}). To establish the chain, the IdP MUST
-include the root handle in the ID-JAG. If policy does not permit
-continuation, the IdP MUST NOT establish a chain or include an
-`identity_continuation_handle`. If the subject token resolves to no
-anchor, the IdP issues the ID-JAG without a handle under the base profile.
+The IdP MUST establish a chain when both conditions hold.
 
-The root request has no parameter for requesting chain establishment.
-Tenant policy can restrict establishment to particular clients, grants,
-or targets. Advertising support ({{metadata-idp}}) indicates capability
-only.
+* Tenant policy permits continuation for the root exchange.
+* The root subject token resolves to a lifecycle anchor
+  ({{lifecycle-anchors}}).
+
+To establish the chain, the IdP MUST include the root handle in the
+ID-JAG. If policy does not permit continuation, the IdP MUST NOT
+establish a chain or include the `identity_continuation_handle` claim.
+If the subject token resolves to no anchor, the IdP issues the ID-JAG
+without a handle under the base profile.
+
+Tenant policy can restrict chain establishment to particular clients,
+grants, or targets. The root request has no parameter to request a
+chain. Advertising support ({{metadata-idp}}) indicates capability only.
 
 For each root or child hop, the IdP MUST record the RAS audience it
 includes in the ID-JAG. At each exchange, the IdP uses current tenant
@@ -566,38 +584,36 @@ apply across all chains rooted in it ({{lifecycle-limits}}).
 
 ### Root Actor {#root-actor}
 
-The root actor is the authenticated OAuth client, identified by the mapping
-in {{client-identity}}. Section 5.1 of
-{{I-D.ietf-oauth-identity-assertion-authz-grant}} notes that requiring a
-confidential client helps prevent the IdP from delegating access to any
-valid client of the RAS. That consideration applies to a root exchange that
-establishes a chain.
+The root actor is the authenticated client, identified as specified in
+{{client-identity}}. Requiring a confidential client helps prevent the IdP
+from delegating access to any valid client of the RAS (Section 5.1 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}}). This consideration also
+applies when the root exchange establishes a chain.
 
-This document places no proof-of-possession requirement on the root exchange.
-The root client's obligations are those of the base profile, and sender
-constraint becomes a requirement for an actor that continues
-({{client-identity}}).
+The base profile governs the root client's obligations. This document adds
+no proof-of-possession requirement to the root exchange but requires sender
+constraint for actors that continue ({{client-identity}}).
 
 ### Chain Authorization {#chain-authorization}
 
 The IdP MUST associate each chain with the chain authorization under
-which it was established. The IdP records:
+which it was established. The IdP records the following information.
 
-* the authenticated user and tenant;
-* the root actor;
-* the authentication context (`auth_time`, `acr`, `amr`);
-* the lifecycle anchor; and
-* restrictions on which actors may continue and what authority they may obtain.
+* The authenticated user and tenant.
+* The root actor.
+* The authentication context (`auth_time`, `acr`, `amr`).
+* The lifecycle anchor.
+* Restrictions on which actors may continue and what authority they
+  may obtain.
 
-The representation is implementation-specific. The association, root facts,
-and restrictions remain fixed for the chain's lifetime. Later requests or
-policy changes cannot replace the authorization, change those facts, or relax
-those restrictions.
+The representation is implementation-specific. The association, root
+facts, and restrictions remain fixed for the chain's lifetime. Neither
+a later request nor a policy change can replace the authorization,
+alter those facts, or relax the restrictions.
 
-The IdP authorizes each continuation under the recorded chain
-authorization and current policy ({{validation}}). Policy can restrict
-access but cannot exceed that authorization. Policy evaluation is outside
-the scope of this document.
+At each continuation, current policy can further restrict access within
+the recorded chain authorization ({{validation}}). How the IdP evaluates
+policy is outside the scope of this document.
 
 The root request's audience and scope describe the root ID-JAG. They do not
 by themselves authorize or limit later targets. RAS-local permissions and CAI
@@ -605,131 +621,137 @@ attestation do not independently authorize onward access.
 
 ### Continuation Handles (`identity_continuation_handle`) {#chain-id}
 
-An `identity_continuation_handle` is an opaque, non-bearer reference to one
-IdP-held hop of a chain. The IdP generates a fresh handle for each hop and
-includes it in that hop's ID-JAG. Each continuation creates a child hop with
-its own handle and a reference to its parent. Every onward ID-JAG includes a
-handle because the IdP does not know whether the target will continue the
-chain. {{privacy}} describes the resulting correlation exposure.
+An `identity_continuation_handle` is an opaque, non-bearer reference to
+one hop in the IdP's records. Each continuation creates a child hop with
+its own handle and a reference to its parent. The IdP includes a handle
+in every onward ID-JAG because it does not know whether the target will
+continue the chain. {{privacy}} describes the resulting correlation
+exposure.
 
-A handle is non-secret but security-sensitive correlation state: it confers no
-authority by itself, yet a handle together with a CAI trust path and the
-actor's credential is a larger compromise than the actor's credential alone
-({{security-pop}}); {{handle-propagation}} limits where it travels.
+A handle is non-secret but security-sensitive: it confers no authority by
+itself, but a handle together with a CAI trust path and the actor's
+credential is a larger compromise than the actor's credential alone
+({{security-pop}}, {{security-topology}}). {{handle-propagation}} limits
+where handles travel.
 
-The following rules apply:
+The following rules apply.
 
-1. When it establishes or continues a chain ({{root-establishment}}), the IdP
-   MUST embed a fresh `identity_continuation_handle` claim in the issued
-   ID-JAG, for that root or child hop, and MUST NOT reuse a handle across
-   hops.
+1. When establishing or continuing a chain ({{root-establishment}}),
+   the IdP MUST include a fresh `identity_continuation_handle` claim in
+   the ID-JAG for the root or child hop. The IdP MUST NOT reuse a handle
+   across hops.
 
 2. `identity_continuation_handle` MUST provide at least 128 bits of
-   unpredictability, MUST NOT contain user-identifying information, and MUST
-   consist of characters drawn from the base64url alphabet (`A`-`Z`, `a`-`z`,
-   `0`-`9`, `-`, `_`); it SHOULD NOT exceed 256 characters.
+   unpredictability and MUST NOT contain user-identifying information.
+   It MUST use only characters from the base64url alphabet (`A`-`Z`,
+   `a`-`z`, `0`-`9`, `-`, `_`). It SHOULD NOT exceed 256 characters.
 
-3. Across a trust boundary, the handle is accepted only inside an ID-JAG (by
-   the RAS) or an Identity Continuation Assertion (by the IdP), never as a
-   standalone value. Inside the accepting RAS's domain, the CAI obtains it
-   from RAS state or a carrier ({{handle-propagation}}); afterward it travels
-   in the assertion.
+3. Across a trust boundary, the RAS accepts the handle only in an ID-JAG
+   and the IdP only in an Identity Continuation Assertion. Neither accepts
+   a standalone handle. Within the accepting RAS's domain, the CAI obtains
+   the handle from RAS state or a carrier ({{handle-propagation}}) and
+   includes it in the assertion.
 
-4. A continuation-aware RAS binds the handle to the authorization state it
-   establishes ({{ras-processing}}), and a hop is continuable only after that
-   acceptance and binding ({{hop-activation}}). RASes, resource servers, and
-   CAIs MUST NOT modify the value. The IdP MUST use the handle only to resolve
-   hop state, subject, and policy, never as authority.
+4. A continuation-aware RAS binds the handle to the authorization state
+   it establishes ({{ras-processing}}). Only after acceptance and binding
+   can a workload continue from the hop ({{hop-activation}}). RASes,
+   resource servers, and CAIs MUST NOT modify the handle. The IdP MUST use
+   it only to resolve hop state, subject, and policy, never as authority.
 
 ### Continuation-Aware RAS Processing {#ras-processing}
 
 A continuation-aware RAS implements this extension and advertises the
-continuation grant profile ({{metadata-ras}}). A RAS that does not implement
-it processes an ordinary ID-JAG and ignores the handle. An ID-JAG that such a
-RAS accepts cannot become a continuation source.
+continuation grant profile ({{metadata-ras}}). Other RASes process the
+ID-JAG under the base profile and ignore the handle. A workload cannot
+continue from an ID-JAG accepted by such a RAS.
 
-On accepting a continuation-capable ID-JAG, a continuation-aware RAS MUST:
+When accepting a continuation-capable ID-JAG, a continuation-aware RAS
+MUST do all of the following.
 
-1. accept the ID-JAG per {{I-D.ietf-oauth-identity-assertion-authz-grant}};
-2. bind `identity_continuation_handle`, the ID-JAG's issuer, its `tenant`
-   claim if present, and any confirmed key to the authorization state it
-   establishes, and record whether the authorization is eligible for
-   continuation under the RAS's own policy; and
-3. when the ID-JAG's `cnf` carries `jkt`, as every onward ID-JAG's does
-   ({{onward-id-jag}}) and a root ID-JAG's may, issue the access token
-   bound to that key with `token_type` `DPoP` (Section 5 of {{RFC9449}}),
-   never as a bearer token.
+1. Accept the ID-JAG under {{I-D.ietf-oauth-identity-assertion-authz-grant}}.
+2. Bind the `identity_continuation_handle` claim, the ID-JAG's issuer,
+   its `tenant` claim if present, and any confirmed key to the resulting
+   authorization state. Record whether the RAS's own policy makes that
+   authorization eligible for continuation.
+3. If the `cnf` claim contains a `jkt` member, bind the access token to
+   that key and issue it with `token_type` set to `DPoP` (Section 5 of
+   {{RFC9449}}), never as a bearer token.
 
-An ID-JAG from a multi-tenant IdP carries the `tenant` claim, which the RAS
-validates under the base profile (Sections 4.4.1 and 6.1 of
-{{I-D.ietf-oauth-identity-assertion-authz-grant}}).
+Under the base profile, the RAS validates the grant, authenticates the
+client, applies local authorization policy, and issues an access token.
+An ID-JAG from a multi-tenant IdP carries the `tenant` claim, which the
+RAS validates under Sections 4.4.1 and 6.1 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}}.
 
-Under the base profile, the RAS validates the grant, authenticates the client,
-applies local authorization policy, and issues an access token. An ID-JAG
-whose `cnf` carries `jkt` uses the DPoP-bound JWT grant, which verifies its
-sender constraint ({{onward-id-jag}}). A root ID-JAG bound to a
-certificate (`x5t#S256`) is processed as the base profile specifies
-(Section 9.11.2 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
-When a root ID-JAG lacks `cnf` ({{root-establishment}}), the RAS's own
-policy decides whether that access token is sender-constrained.
+Sender constraint depends on the ID-JAG's `cnf` claim.
 
-Three rules govern binding the handle:
+* Every onward ID-JAG carries `jkt` in `cnf`. A root ID-JAG may also
+  carry it. In either case, the RAS verifies the sender constraint
+  using the DPoP-bound JWT grant ({{onward-id-jag}}).
+* For a root ID-JAG bound to a certificate (`x5t#S256`), the RAS follows
+  Section 9.11.2 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}.
+* If a root ID-JAG lacks `cnf` ({{root-establishment}}), the RAS applies
+  its own policy to decide whether to sender-constrain the access token.
 
-* The RAS MUST bind the handle and issue the access token as one outcome: no
-  access token without its binding, and no binding without a token.
-* All successful redemptions of one continuation-capable ID-JAG, identified
-  by its validated issuer and handle and qualified by its `tenant` claim
-  if present, MUST resolve to the same hop binding, so that no
-  redemption creates a distinct continuation source. A matching handle under
-  another issuer is a different grant, not a retry.
-* The RAS exposes the binding, its record linking the handle to authorization
-  state, only within its trust domain; the handle itself travels in the access
-  token or another carrier as {{handle-propagation}} describes.
+Three rules govern the handle binding.
+
+* The RAS MUST bind the handle and issue the access token together.
+  Neither operation can succeed without the other.
+* All successful redemptions of the same continuation-capable ID-JAG MUST
+  resolve to the same hop binding. This prevents any redemption, including a
+  retry, from creating a distinct continuation source. The validated issuer,
+  handle, and `tenant` claim, if present, identify the ID-JAG. The same
+  handle under another issuer identifies a different grant.
+* The RAS exposes the binding between the handle and authorization state
+  only within its trust domain. The handle itself travels in the access
+  token or another carrier ({{handle-propagation}}).
 
 #### Hop Acceptance {#hop-activation}
 
-Two parties hold facts about a hop, neither carried on the wire:
+The IdP and the RAS record distinct facts about each hop. Neither
+record travels on the wire.
 
 | Fact | Held by | Meaning |
 |---|---|---|
 | Issuance | IdP | The IdP issued the ID-JAG and recorded the hop. |
 | Acceptance | RAS | The RAS accepted the ID-JAG and bound the handle to the resulting authorization. |
 
-The IdP learns of acceptance through a trusted CAI's attestation and maintains
-no synchronized acceptance state. The CAI attests only
-hops the RAS has accepted. A RAS acting as CAI attests its own hops; a separate
-CAI confirms acceptance and activity according to the RAS's authorization
-semantics ({{assertion-issuance}}).
+The IdP learns of acceptance through a trusted CAI's attestation.
+It maintains no synchronized acceptance state. A RAS acting as CAI
+attests its own hops. A separate CAI confirms acceptance and activity
+under the RAS's authorization semantics ({{assertion-issuance}}).
 
-An issued hop cannot be continued without a trusted CAI's attestation. Unless
-the CAI is compromised ({{security-trust-model}}), no trusted CAI attests an
-issued-but-rejected ID-JAG, so continuation fails closed.
+The CAI issues an assertion only if the RAS accepted the ID-JAG and
+recorded eligibility for continuation ({{ras-processing}}). Unless
+compromised, a trusted CAI will never attest acceptance of a rejected
+grant ({{security-topology}}).
 
-A hop is continuable while a CAI trusted for its RAS can attest it as accepted
-and still active, and neither it nor any ancestor is revoked; whether a
-particular continuation from it succeeds is decided by the validation rules of
-the continuation exchange ({{validation}}).
+Continuation requires both of the following.
 
-RAS acceptance and recorded eligibility ({{ras-processing}}) are prerequisites
-for CAI issuance. The IdP authorizes downstream access
-under the chain authorization and current policy ({{validation}}).
+* A CAI trusted for the RAS attests that the RAS accepted the hop
+  and that the authorization remains active.
+* Neither the hop nor any ancestor has been revoked.
+
+The IdP decides whether to authorize each request under the chain
+authorization and current policy ({{validation}}).
 
 ### Handle Carriers within the Domain {#handle-propagation}
 
 Each call includes a credential or context that identifies exactly one
 RAS-bound authorization. The CAI MUST use the handle bound to that
-authorization, whether it reads RAS
-state directly or receives a carrier derived from it. A requester chooses
-which credential to present, but cannot supply or override its handle
-separately. A session or subject alone is not enough to select the
-authorization: doing so could attach another user's handle to the call.
+authorization, whether it reads RAS state directly or receives a carrier
+derived from that state. The requester can choose which credential to
+present but cannot supply or override its handle separately.
 
-When the RAS also acts as CAI, it reads the handle from its authorization
-state. It may also include the handle in its access token
-({{example-gateway}}). A separate CAI receives the handle through a carrier
-derived from the RAS binding ({{ras-processing}}). A Transaction Token
-{{I-D.ietf-oauth-transaction-tokens}} is one such carrier, an optional
-intra-domain choice that this document does not require. The carrier is
+A session or subject alone is insufficient to select the authorization.
+Doing so could attach another user's handle to the call.
+
+A RAS acting as CAI reads the handle from its authorization state and
+may include it in the access token ({{example-gateway}}).
+
+A separate CAI receives the handle in a carrier derived from the RAS
+binding ({{ras-processing}}). A Transaction Token
+{{I-D.ietf-oauth-transaction-tokens}} is one option. The carrier is
 accepted only within that trust domain ({{assertion-issuance}}).
 
 An introspection response {{RFC7662}} MAY include the continuation handle
@@ -737,54 +759,60 @@ bound to the introspected token's authorization in the
 `identity_continuation_handle` member. The RAS MUST NOT include this member
 unless `active` is `true`.
 
-The source of the authorization context depends on the type of call:
+The source of the authorization context depends on the call.
 
-* For an ingress call, the access token, after the resource verifies its
-  proof of possession where the token is sender-constrained.
-* For a downstream call, a carrier forwarded from that ingress.
-* For a scheduled run, the task named by an authenticated actor, resolved to
-  the task authorization for which that actor is designated. The CAI MUST
-  derive a scheduled continuation from durable RAS task authorization, not
-  from a scheduler-held handle ({{security-authorization}}). The scheduler holds
-  only a task identifier; each authenticated run re-derives the handle from
-  active task state and still requires an assertion from a trusted CAI.
+* For an ingress call, the access token supplies the context. If the
+  token is sender-constrained, the resource server first verifies proof
+  of possession.
+* For a downstream call, a carrier forwarded from that ingress supplies
+  the context.
+* For a scheduled run, the authenticated actor names a task. The task
+  resolves to the authorization for which that actor is designated.
+
+The CAI MUST derive a scheduled continuation from durable RAS task
+authorization. A handle held by the scheduler cannot serve this purpose
+({{security-authorization}}). The scheduler holds only a task identifier.
+Each authenticated run derives the handle anew from active task state
+and requires an assertion from a trusted CAI.
 
 The CAI checks acceptance freshness for every carrier
 ({{assertion-preconditions}}).
 
 A resource server that does not participate in continuation need not
-recognize or process the continuation handle. A carrier, including an
-introspection response, SHOULD NOT expose the continuation handle to a party
-unless that party needs to receive, forward, or process the carrier as part
-of continuation. For example, an ID-JAG client can receive an access token
-containing the handle without processing the handle itself. The RAS
-determines whether an introspection caller needs the handle for
-continuation. Deployments keep this non-secret but security-sensitive
-correlation state ({{chain-id}}) out of logs and traces, and out of any
-response other than one that delivers an ID-JAG, an Identity Continuation
+recognize or process the handle. A carrier, including an introspection
+response, SHOULD NOT expose the handle to a party unless that party
+needs to receive, forward, or process the carrier for continuation.
+
+For example, an ID-JAG client can receive an access token containing
+the handle without processing the handle itself. The RAS determines
+whether an introspection caller needs the handle for continuation.
+
+Deployments keep this non-secret but security-sensitive correlation
+state ({{chain-id}}) out of logs and traces. They exclude it from all
+responses except those that deliver an ID-JAG, an Identity Continuation
 Assertion, or a carrier.
 
 ## Identity Continuation Assertion Issuance {#assertion-issuance}
 
-The CAI issues the Identity Continuation Assertion that a workload presents to
-continue a chain across a boundary. The CAI MUST set the assertion's `aud` to
-the IdP recorded in the hop's RAS binding ({{ras-processing}}). The CAI
-MUST NOT accept an IdP audience supplied by the requester. The CAI
-MUST NOT issue a renewable credential, such as a refresh token, with an
-assertion: such a credential would let a client obtain further
+The CAI MUST set the assertion's `aud` claim to the IdP issuer
+identifier recorded in the hop's RAS binding ({{ras-processing}}).
+The CAI MUST NOT accept an IdP audience supplied by the requester.
+
+The CAI MUST NOT issue a renewable credential, such as a refresh token,
+with an assertion. Such a credential would let the client obtain further
 assertions without presenting a token or passing the acceptance check.
 
-The CAI attests three facts about its own domain:
+The CAI attests three facts about its own domain.
 
 * The RAS accepted the ID-JAG for the hop.
-* The authorization the RAS established from it is active and, by the RAS's
-  own authorization semantics, eligible for continuation.
-* The authenticated workload is associated with that authorization context,
-  in which it received, or was designated to process, the request that hop
-  authorized.
+* The resulting authorization is active and eligible for continuation
+  under the RAS's own authorization semantics.
+* The authenticated workload is associated with that authorization
+  context. It received the request authorized by the hop or was
+  designated to process it.
 
-Whether that actor may continue, and to what, is the IdP's decision under the
-chain authorization and current policy ({{validation}}).
+The IdP decides whether the actor may continue, and with what authority,
+under the chain authorization and current policy ({{validation}}).
 
 ### Assertion Issuance Request {#assertion-token-exchange}
 
@@ -793,22 +821,26 @@ token endpoint using OAuth 2.0 Token Exchange {{RFC8693}}. A RAS acting
 as its own CAI SHOULD support this method so that workloads in its domain
 can use a single request format to obtain assertions.
 
-The client obtains the token endpoint from the RAS metadata
-({{metadata-ras}}) or, for a separate CAI, from local configuration.
-Other methods of issuance are deployment-specific. For example, a RAS
-acting as its own CAI can issue an assertion from authenticated task state
-without a subject token, using such a method. Such a method replaces
-the request parameters, subject token types, response format, and error
-codes of {{assertion-issuance}}. Every other requirement there still
-applies, including actor authentication, proof of possession of the key
-placed in `cnf`, the conditions of {{assertion-preconditions}}, and the
-prohibition on issuing a renewable credential. Such a method provides the
-client with the IdP issuer identifier that equals the assertion's `aud`
-claim, and the issuer verification requirements of {{assertion-response}}
-apply to that identifier.
+When the RAS acts as CAI, the client obtains the token endpoint from
+RAS metadata ({{metadata-ras}}). For a separate CAI, the client uses
+local configuration.
 
-The current actor, acting as an OAuth client, sends an HTTP POST request
-to the CAI's token endpoint as specified in Section 2.1 of {{RFC8693}}.
+A deployment can use another issuance method. For example, a RAS acting
+as its own CAI can issue an assertion from authenticated task state
+without a subject token. The following rules apply to such methods.
+
+* The method replaces the request parameters, subject token types,
+  response format, and error codes of {{assertion-issuance}}.
+* All other requirements in that section apply, including actor
+  authentication, proof of possession of the key in `cnf`, the checks
+  in {{assertion-preconditions}}, and the prohibition on issuing a
+  renewable credential.
+* The method gives the client the IdP issuer identifier matching the
+  assertion's `aud` claim. The client verifies that identifier as
+  specified in {{assertion-response}}.
+
+For Token Exchange, the client sends an HTTP POST request to the
+CAI's token endpoint as specified in Section 2.1 of {{RFC8693}}.
 The request body uses the `application/x-www-form-urlencoded` format
 with UTF-8 encoding. The client includes each of the following parameters
 exactly once.
@@ -833,8 +865,8 @@ exactly once.
 The client MUST NOT include `audience`, `resource`, `scope`,
 `authorization_details`, `actor_token`, or `actor_token_type`. The client
 specifies the requested access in the continuation request ({{request}}).
-The CAI identifies the actor from
-the authenticated client ({{assertion-client-auth}}).
+The CAI identifies the actor from the authenticated client
+({{assertion-client-auth}}).
 
 The following example uses an access token as the subject token.
 
@@ -854,18 +886,20 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
 ### Client Authentication {#assertion-client-auth}
 
-The client MUST authenticate to the CAI, at its token endpoint for Token
-Exchange (Section 2.3 of {{RFC6749}}). The client MUST prove possession
-of its own key, with a DPoP proof {{RFC9449}} for Token Exchange. The CAI
-MUST verify that proof and bind the assertion to the proven key in `cnf`.
-The CAI's verification is
-defense in depth: the actor proves possession of that key again to the IdP
-at the continuation exchange, which is the security boundary for
-continuation ({{client-identity}}).
+The client MUST authenticate to the CAI. For Token Exchange, it does so
+at the CAI's token endpoint (Section 2.3 of {{RFC6749}}). The client
+MUST prove possession of its own key, using a DPoP proof {{RFC9449}}
+for Token Exchange. The CAI MUST verify the proof and bind the assertion
+to the proven key in the `cnf` claim.
 
-The CAI MUST issue only for an actor it is authoritative to associate with the
-RAS-accepted authorization, typically one in the RAS's trust domain; actor
-authentication is deployment-specific.
+The CAI verifies the proof for defense in depth. The actor proves
+possession of the same key again to the IdP at the continuation exchange,
+the security boundary for continuation ({{client-identity}}).
+
+The CAI MUST issue an assertion only if it has authority to attest to
+the actor's association with the RAS authorization. The actor typically
+belongs to the RAS's trust domain. Actor authentication is
+deployment-specific.
 
 ### Request Validation {#assertion-preconditions}
 
@@ -874,13 +908,14 @@ types, matches the declared `subject_token_type`, and satisfies the
 conditions for its type.
 
 Access token:
-: The token is unexpired and was issued by the accepting RAS, and the CAI
-  attests that RAS's hops. It is valid for a protected resource that the
-  authenticated client operates, as determined from the CAI's registration
-  or configuration of that client. The client acts as a resource server
-  exchanging a token it received (Section 2.3 of {{RFC8693}}). A RAS
-  acting as CAI resolves its own token. {{separate-cai}} describes
-  resolution by a separate CAI.
+: The accepting RAS issued the token and the CAI attests that RAS's
+  hops. The token is unexpired and valid for a protected resource that
+  the authenticated client operates, as determined by the CAI's
+  registration or configuration of that client.
+
+  The client acts as a resource server exchanging a token it received
+  (Section 2.3 of {{RFC8693}}). A RAS acting as CAI resolves its own
+  token. {{separate-cai}} describes resolution by a separate CAI.
 
 Transaction Token:
 : The token is valid for the CAI's trust domain under Section 12.2 of
@@ -894,7 +929,7 @@ Assertions, fail this check ({{assertion-error-response}}). The subject
 token identifies the RAS authorization context. The CAI does not copy its
 subject into the assertion.
 
-For either token type, and for any other method of issuance, the CAI MUST
+For both token types and all other issuance methods, the CAI MUST
 authenticate the actor and establish all of the following before issuing
 the assertion.
 
@@ -917,40 +952,45 @@ the assertion.
    handle within one. The CAI verifies the handle against that context.
    The handle alone conveys no authority ({{chain-id}}).
 
-5. The authorization remains active and its binding records it as
-   eligible for continuation. The CAI verifies these facts with evidence
-   that is authoritative under the RAS's own authorization semantics,
-   whatever the carrier: RAS authorization state or, if the RAS defines
-   the authorization by a self-contained, short-lived token it issued,
-   the validity of that token ({{separate-cai}}).
+5. The authorization remains active and the binding records eligibility
+   for continuation. Regardless of the carrier, the CAI uses evidence
+   authoritative under the RAS's own authorization semantics
+   ({{separate-cai}}). It checks RAS authorization state or, if the RAS
+   defines the authorization by a self-contained, short-lived token it
+   issued, verifies that token's validity.
 
 {{security-pop}} describes how these checks bind the assertion to the
 authorization established at ID-JAG redemption.
 
-A live recheck SHOULD be used where the tenant requires withdrawal of a hop's
-authorization to stop fresh assertions before the RAS's token would expire.
-With self-contained evidence, the CAI stops issuing when that token expires,
-as for any OAuth access token. Where the evidence is a self-contained token,
-the assertion's `exp` SHOULD NOT exceed that token's expiry, so that an
-assertion cannot start a new continuation after the evidence that supported
-it has lapsed ({{lifecycle-ending}}).
+The CAI SHOULD perform a live recheck if the tenant requires withdrawal
+of a hop's authorization to stop new assertions before the RAS token
+expires.
 
-A domain may add its own conditions for issuing, for example limiting which of
-its workloads may obtain assertions, but such conditions narrow issuance only.
-Target or purpose hints can narrow CAI issuance, but neither they nor
-propagated context expand the authority the IdP may issue ({{validation}}).
+When the evidence is a self-contained token, the CAI stops issuing
+assertions when the token expires, as for any OAuth access token. The
+assertion's `exp` SHOULD NOT exceed the token's expiry. This prevents a
+new continuation from starting after the supporting evidence expires
+({{lifecycle-ending}}).
+
+A domain can further restrict issuance, for example by limiting which
+workloads can obtain assertions. Target or purpose hints can also
+restrict issuance. Neither these hints nor propagated context can
+expand the authority the IdP may grant ({{validation}}).
 
 ### Successful Response {#assertion-response}
 
-A successful response is a Token Exchange response (Section 2.2.1 of
-{{RFC8693}}) in which `access_token` carries the Identity Continuation
-Assertion,
-`issued_token_type` is
-`urn:ietf:params:oauth:token-type:identity-continuation`, `token_type` is
-`N_A` (not applicable), and `expires_in` reflects the assertion's lifetime.
-The `access_token` member is the {{RFC8693}} response container; the assertion
-is not an OAuth access token, which `token_type` `N_A` signals. This document
-adds one parameter:
+On success, the CAI returns a Token Exchange response (Section 2.2.1
+of {{RFC8693}}) with the following parameters.
+
+* The `access_token` member defined in {{RFC8693}} carries the Identity
+  Continuation Assertion.
+* `issued_token_type` is
+  `urn:ietf:params:oauth:token-type:identity-continuation`.
+* `token_type` is `N_A` (not applicable), indicating that the assertion
+  is not an OAuth access token.
+* `expires_in` reflects the assertion's lifetime.
+
+This specification adds one response parameter.
 
 `identity_continuation_authorization_server`:
 : REQUIRED. A JSON string containing the issuer identifier ({{RFC8414}}) of
@@ -958,16 +998,20 @@ adds one parameter:
   ID-JAG. The CAI MUST set its value to the assertion's `aud` claim. The client
   uses this parameter to identify the IdP without decoding the assertion.
 
-The client obtains that IdP's `token_endpoint` from its authorization server
-metadata ({{RFC8414}}), retrieved with the `oauth-authorization-server`
-well-known URI suffix under the issuer identifier. Before sending the assertion
-or its own credentials there, the client MUST confirm that the returned `issuer`
-exactly matches `identity_continuation_authorization_server`. Where the IdP
-publishes no metadata, the client uses configuration bound to that issuer
-identifier ({{metadata}}).
+The client uses the issuer identifier to locate the IdP's token endpoint.
 
-The client SHOULD present the assertion only to an IdP it is configured to
-trust; this parameter identifies the destination but does not establish trust.
+* If the IdP publishes metadata {{RFC8414}}, the client obtains
+  `token_endpoint` by retrieving that metadata using the
+  `oauth-authorization-server` well-known URI suffix under the issuer
+  identifier. Before sending the assertion or its credentials to that
+  endpoint, the client MUST verify that the metadata's `issuer` exactly
+  matches `identity_continuation_authorization_server`.
+* If the IdP publishes no metadata, the client uses configuration bound to
+  the issuer identifier ({{metadata}}).
+
+The client SHOULD present the assertion only to an IdP it is configured
+to trust. The response parameter identifies the destination but does
+not establish trust.
 
 The response contains no `refresh_token` ({{assertion-issuance}}).
 
@@ -1014,46 +1058,47 @@ DPoP nonce processing and the `use_dpop_nonce` error apply unchanged from
 
 ### Separate CAI {#separate-cai}
 
-A separate CAI MUST obtain the handle and evidence of RAS acceptance and
-continued eligibility from a source authoritative for that RAS within its
-domain ({{deployment-topologies}}):
+A separate CAI MUST obtain the handle and evidence of RAS acceptance
+and continued eligibility from one of the following sources authoritative
+for the RAS within its domain ({{deployment-topologies}}).
 
-* the RAS's authorization state;
-* its introspection response {{RFC7662}}; or
-* a self-contained short-lived token issued by the RAS.
+* The RAS's authorization state.
+* The RAS's introspection response {{RFC7662}}.
+* A self-contained, short-lived token issued by the RAS.
 
-For an access-token `subject_token` ({{assertion-token-exchange}}), the CAI
-uses introspection or validates a self-contained token.
+If the `subject_token` is an access token ({{assertion-token-exchange}}),
+the CAI uses introspection or validates a self-contained token.
 
-The handle alone does not convey the originating IdP, tenant, or eligibility
-for continuation. The introspection response's `active` member reports token
-activity, not continuation eligibility (Section 2.2 of {{RFC7662}}). A
-separate CAI relying on introspection therefore obtains the eligibility and
-the originating IdP and tenant from deployment-defined evidence or
-configuration, as the requirement above already demands.
+The handle alone conveys no information about the originating IdP, tenant,
+or eligibility for continuation. The `active` member of an introspection
+response reports only token activity (Section 2.2 of {{RFC7662}}). A
+separate CAI that uses introspection therefore obtains the originating IdP,
+tenant, and eligibility from deployment-defined evidence or configuration,
+as the requirement above already demands.
 
-With a Transaction Token, the handle arrives through the carrier of
-{{handle-propagation}}. Validating that token alone does not establish RAS
-acceptance or eligibility for continuation.
+A Transaction Token carries the handle ({{handle-propagation}}).
+Validating that token alone does not establish RAS acceptance or
+eligibility for continuation.
 
-The IdP accepts a separate CAI's attestation only where it trusts that CAI to
-attest the accepting RAS's hops, from tenant configuration
+The IdP accepts a separate CAI's attestation only if tenant configuration
+establishes trust in that CAI for the accepting RAS's hops
 ({{issuer-trust}}, the issuer-trust rule of {{validation}}).
 
 ## Continuation Exchange {#token-exchange}
 
-A continuation exchange is an OAuth 2.0 Token Exchange request {{RFC8693}}
-whose `subject_token` is an Identity Continuation Assertion. It uses the same
-Token Exchange framework as the root exchange ({{root-establishment}}),
-substituting the assertion for the root credential and adding the actor
-authentication and DPoP proof described below. Because a CAI issues the
-assertion, the base profile's check that the IdP issued the subject token
-(Section 4.3.3 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}) does
-not apply; the IdP validates the assertion under this section instead.
+Like the root exchange ({{root-establishment}}), the continuation
+exchange uses OAuth 2.0 Token Exchange {{RFC8693}}. The actor presents
+the Identity Continuation Assertion as the `subject_token`,
+authenticates, and proves possession of the key bound to the assertion
+({{client-identity}}).
 
-Before a chain can continue to a target, the current actor needs a client
-registration or resolvable client identity at that target's RAS
-({{onward-id-jag}}).
+Because the CAI issued the assertion, the IdP validates it under
+{{validation}} in place of the base profile's check that the IdP
+issued the subject token (Section 4.3.3 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}}).
+
+The actor needs a client registration or a resolvable client identity
+at the target RAS ({{onward-id-jag}}).
 
 ### Continuation Request {#request}
 
@@ -1094,11 +1139,12 @@ the following parameters occurs at most once, except for `resource`.
   {{RFC9396}}.
 
 The client MUST NOT include `actor_token` or `actor_token_type`. The
-authenticated client is the actor identified by the assertion's `act`
-claim ({{client-identity}}). The client specifies the requested
-access in the request parameters. The assertion omits `audience`,
-`resource`, `scope`, `authorization_details`, and `requested_token_type`
-({{assertion-claims}}).
+assertion's `act` claim identifies the authenticated client as the actor
+({{client-identity}}).
+
+The client requests access to the target in this exchange. The assertion
+omits `audience`, `resource`, `scope`, `authorization_details`, and
+`requested_token_type` ({{assertion-claims}}).
 
 The following example requests access to a travel API.
 
@@ -1121,33 +1167,35 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
 ### Client Authentication {#client-identity}
 
-The current actor MUST authenticate as an OAuth client with a credential that
-resolves to its canonical actor identity. The canonical actor identity is the
-(`iss`, `sub`) pair the IdP holds for that client.
+The current actor MUST authenticate as an OAuth client with a credential
+that resolves to its canonical actor identity, the (`iss`, `sub`) pair
+the IdP holds for that client.
 
-The `iss` member identifies the actor's identity authority, which determines
-issuer pairing ({{validation}}, {{security-trust-model}}) independently of the
-credential parameter. If the client registration specifies no other canonical
-actor identity, `iss` is the IdP's issuer identifier and `sub` is the
-`client_id`. This applies, for example, to a client registered without a
-workload identity that authenticates with a client secret or mutual-TLS
-certificate.
+The IdP MUST derive the pair from its registration of the client or
+its configuration of the client's credential issuer, independently of
+the client authentication method. The IdP MUST NOT accept a
+self-asserted mapping.
 
-The IdP MUST derive that pair from its registration of the client or its
-configuration of the client's credential issuer, not from the client
-authentication method, and MUST NOT accept a self-asserted mapping.
+Unless the registration specifies another canonical actor identity,
+`iss` is the IdP's issuer identifier and `sub` is the `client_id`.
+For example, this default applies to a client registered without a
+workload identity that authenticates with a client secret or mutual TLS.
 
-For {{RFC7523}} client authentication, the IdP MUST authorize the assertion's
-issuer for the authenticated client. The canonical actor identity remains the
-pair derived from the IdP's configuration ({{rationale-client-id}}).
+The `iss` member identifies the actor's identity authority. That
+authority determines issuer pairing independently of the credential
+parameter ({{validation}}, {{security-trust-model}}). For {{RFC7523}}
+client authentication, the IdP MUST authorize the client assertion's
+issuer for the authenticated client. The IdP's configured mapping still
+determines the actor identity ({{rationale-client-id}}).
 
-This mapping applies to every exchange. Client authentication identifies the
-root actor; this document adds no proof-of-possession requirement to the root
-exchange ({{root-establishment}}). On a continuation exchange ({{request}}),
-the IdP MUST also match the canonical actor identity to the assertion's `act`.
+The same mapping applies to both exchanges.
 
-The comparison runs between actor identities, never between a raw OAuth client
-identifier and an `act` value:
+* In a root exchange, client authentication identifies the root actor.
+  This document adds no proof-of-possession requirement
+  ({{root-establishment}}).
+* In a continuation exchange ({{request}}), the IdP MUST match the
+  canonical actor identity to the assertion's `act` claim. It never
+  compares `act` directly with an OAuth client identifier.
 
 ~~~
 authenticated OAuth client
@@ -1159,31 +1207,33 @@ canonical actor identity (iss, sub)
        act
 ~~~
 
-The IdP MUST compare the actor `iss` and `sub` as case-sensitive strings with
-no transformation or canonicalization ({{RFC7519}}): the assertion's `act` is
-compared with the canonical actor identity. The IdP MUST resolve that
-identity within the tenant recorded for the chain, from a registration of
-the client in that tenant or one that applies to every tenant. A client
-with neither does not match, even with equal `iss` and `sub`, and the
-request fails as an `act` mismatch. Whether a resolved client is enabled
-for that tenant is a matter of authorization ({{validation}}).
+The IdP MUST compare the actor's `iss` and `sub` as case-sensitive
+strings without transformation or canonicalization ({{RFC7519}}).
+The IdP MUST resolve the identity within the chain's tenant using a
+registration for that tenant or one that applies to every tenant.
 
-The actor MUST prove possession of the key in `cnf`; for the `jkt` method, that
-proof is a DPoP proof {{RFC9449}}. The IdP MUST bind the onward ID-JAG to a key
-the actor proves in the request. This version defines only DPoP confirmation;
-the target validates it using {{RFC9449}}. Support for mutual-TLS confirmation
-{{RFC8705}} remains an open question ({{open-items}}).
+Without either registration, the request fails as an `act` mismatch
+even if both strings match. Whether a resolved client is enabled for
+the tenant is an authorization decision ({{continuation-authorization}}).
+Recovery omits this decision ({{idempotent-retry}}).
 
-A request contains one DPoP proof, so the assertion and resulting ID-JAG are
-bound to the same key. Client authentication may use an independent
-credential. Other confirmation methods could support different keys
-({{open-items}}). Key rotation takes effect when the actor obtains an
-assertion bound to the new key.
+The actor MUST prove possession of the key identified by `cnf`. For
+`jkt`, the actor sends a DPoP proof {{RFC9449}}. The IdP MUST bind the
+onward ID-JAG to a key the actor proves in the request. The target RAS
+verifies the binding using {{RFC9449}}.
+
+This version defines only DPoP confirmation. The request carries one
+DPoP proof, so the assertion and the ID-JAG use the same key. The
+client can authenticate with a separate credential. To rotate the key, the
+actor obtains an assertion bound to the new key.
+
+Other confirmation methods could allow different keys. Support for
+mutual-TLS confirmation {{RFC8705}} remains open ({{open-items}}).
 
 ### Request Validation {#validation}
 
-If the request qualifies for recovery ({{idempotent-retry}}), only
-the checks in that section apply.
+For requests that qualify for recovery, the IdP applies only the
+checks in {{idempotent-retry}}.
 
 Otherwise, the IdP MUST reject the request unless all of the following
 conditions hold. {{error-response}} specifies which error to return if
@@ -1203,10 +1253,9 @@ more than one condition fails.
 2. Assertion well-formedness. The assertion meets the format and
    signature requirements in {{assertion-validation}}.
 
-3. Issuer trust. The handle identifies a hop issued by the IdP. The hop
-   record identifies the tenant and the accepting RAS. The IdP identifies
-   the RAS by the recorded ID-JAG `aud` value, a string or a one-element
-   array.
+3. Issuer trust. The handle identifies a hop the IdP issued. The hop
+   record supplies the tenant and the ID-JAG's `aud` value, a string
+   or a one-element array identifying the accepting RAS.
 
    The `iss` claim identifies the accepting RAS or an issuer the tenant
    authorizes to attest to that RAS's hops. The IdP trusts the issuer and
@@ -1279,12 +1328,12 @@ the entire grant, including defaults. The IdP MUST reject the request
 if it cannot establish that authorization.
 
 The IdP processes `audience`, `resource`, `scope`, and
-`authorization_details` as specified in Section 4.3.3 of
-{{I-D.ietf-oauth-identity-assertion-authz-grant}}. For this processing,
-the IdP applies both the chain authorization for the referenced hop and
-current policy. Subject to both, the IdP can grant a subset of the
-requested resources and scopes, select defaults, and modify, filter,
-or omit authorization details.
+`authorization_details` under Section 4.3.3 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}}. For that processing,
+the IdP applies both the chain authorization for the referenced hop
+and current policy. Subject to both, the IdP can grant a subset of
+the requested resources and scopes, select defaults, and modify,
+filter, or omit authorization details.
 
 The following conditions apply in the order listed.
 
@@ -1324,20 +1373,28 @@ policy.
 
 ### Successful Response {#success-response}
 
-The response to a continuation exchange follows the base ID-JAG profile: the
-IdP returns the ID-JAG in `access_token`, with `token_type` `N_A` (not
-applicable; Section 2.2.1 of {{RFC8693}}). The IdP MUST NOT include a
-`refresh_token`: a renewable credential would let the workload obtain further
-grants without fresh CAI attestation, or root a new chain through the
-refresh-token anchor, outside the hop's revocation dependencies. As
+The response follows the base ID-JAG profile (Section 4.3.4 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}}): the IdP returns the
+ID-JAG in `access_token` and sets `token_type` to `N_A` (not applicable;
+Section 2.2.1 of {{RFC8693}}).
+
+The IdP MUST NOT include a `refresh_token`. A renewable credential
+could let the workload obtain further grants without fresh CAI
+attestation or start a new chain anchored to the refresh token's grant.
+Either would bypass the hop's revocation dependencies.
+
 Section 4.3.4 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}
-requires, the response includes the granted `scope` if it differs from
-the requested scope, including a policy default applied to an omitted
-`scope`, and the granted `authorization_details` if the IdP modified,
-filtered, or omitted requested authorization details. If the request
-carries `authorization_details` and the IdP grants no authorization
-detail, the response includes `authorization_details` with the value
-`[]`, a rule of this document; the issued ID-JAG can omit the claim.
+specifies when the IdP reports the access granted.
+
+* The response includes `scope` if the granted scope differs from the
+  request, including when the IdP applies a default to an omitted `scope`.
+* The response includes the granted `authorization_details` if the IdP
+  modified, filtered, or omitted any requested detail.
+
+If the request includes `authorization_details` and the IdP grants no
+authorization detail, this document requires the response to include
+`authorization_details` with the value `[]`. In this case the ID-JAG
+can omit the claim.
 
 ~~~
 HTTP/1.1 200 OK
@@ -1359,70 +1416,69 @@ and the child hop's fresh handle. A successful idempotent retry returns
 the previously issued grant unchanged and creates no new hop or handle
 ({{idempotent-retry}}).
 
-The hop reference is delivered as the ID-JAG's `identity_continuation_handle`
-claim ({{chain-id}}), a claim inside `access_token` and not a separate Token
-Exchange response parameter; the accepting RAS binds it ({{ras-processing}}),
-and the CAI reaches it through RAS state or intra-domain context
-({{handle-propagation}}).
+The `identity_continuation_handle` claim appears inside the ID-JAG
+({{chain-id}}). There is no separate handle parameter. A
+continuation-aware RAS binds the handle at redemption
+({{ras-processing}}). The CAI obtains it from RAS state or a carrier
+within the domain ({{handle-propagation}}).
 
-There is no chain-expiry response parameter: chain lifetime is authoritative
-at the IdP ({{lifecycle}}), and a deployment needing advance warning conveys
-it through task or authorization state, an optional ID-JAG claim, or a
-management API.
+The IdP determines chain lifetime ({{lifecycle}}). The response has no
+chain-expiry parameter. Deployments can convey advance notice through
+task or authorization state, an optional ID-JAG claim, or a management
+API.
 
 ### Onward ID-JAG Construction {#onward-id-jag}
 
-The onward ID-JAG conforms to the base ID-JAG profile
-({{I-D.ietf-oauth-identity-assertion-authz-grant}}), with the additions
-this section specifies. As the base profile requires, its `sub` is the
-IdP's subject identifier for the target audience, and `aud_sub` remains
-available where the target's native subject namespace differs (Sections
-3.1 and 5.2 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
+The onward ID-JAG follows the base profile
+{{I-D.ietf-oauth-identity-assertion-authz-grant}} with the extensions
+below. The `sub` claim is the IdP's subject identifier for the target
+audience. The IdP can include `aud_sub` if the target uses a different
+subject namespace (Sections 3.1 and 5.2 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 
-A multi-tenant IdP MUST set the onward ID-JAG's `tenant` claim to the tenant
-recorded in the chain authorization ({{chain-authorization}}). The base
-profile takes the tenant from the subject token (Section 6.4 of
-{{I-D.ietf-oauth-identity-assertion-authz-grant}}), but this document
-defines no tenant claim in the assertion. That tenant is the user's tenant
-at the IdP. The target RAS tenant (`aud_tenant`) and the identifiers the
-IdP selects for it follow the base profile (Sections 6.2 and 6.4 of
-{{I-D.ietf-oauth-identity-assertion-authz-grant}}), so the two tenant
-identifiers can differ.
+A multi-tenant IdP MUST set `tenant` to the user's tenant recorded in
+the chain authorization ({{chain-authorization}}). The base profile
+takes this value from the subject token. The Identity Continuation
+Assertion defines no `tenant` claim.
 
-Because the onward ID-JAG carries `cnf`, the actor redeems it with the
-DPoP-bound JWT grant, `urn:ietf:params:oauth:grant-type:jwt-dpop`
-({{I-D.parecki-oauth-jwt-dpop-grant}}), and a DPoP proof of the bound key, as
-the base profile specifies for a key-bound ID-JAG (Section 9.11.1.2.1 of
-{{I-D.ietf-oauth-identity-assertion-authz-grant}}). The target RAS needs
-no continuation support to redeem this grant. A RAS that
-does not implement this specification may issue a bearer access token under the
-base profile. A continuation-aware RAS follows the binding requirements of
-{{ras-processing}}, even if no further continuation occurs.
+The IdP and the target RAS can use different tenant identifiers
+(`tenant` and `aud_tenant`) for the same organization. The IdP selects
+the target tenant and its identifiers as specified in Sections 6.2 and 6.4 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}}.
+
+The onward ID-JAG carries `cnf`. To redeem it, the actor uses the
+DPoP-bound JWT grant (`urn:ietf:params:oauth:grant-type:jwt-dpop`)
+and a DPoP proof of the bound key ({{I-D.parecki-oauth-jwt-dpop-grant}},
+Section 9.11.1.2.1 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
+
+* A RAS that does not implement continuation can accept this grant
+  and may issue a bearer access token under the base profile.
+* A continuation-aware RAS follows the binding requirements in
+  {{ras-processing}} even if no further continuation occurs.
 
 Where the recorded root authentication context contains `auth_time`, `acr`, or
 `amr`, the IdP MUST include them in the onward ID-JAG unchanged. Continuation
 MUST NOT extend or strengthen the authentication context, for example by
 raising `acr` or adding `amr` beyond the user's root authentication.
 
-The IdP constructs `act` as follows:
+The following rules govern the `act` claim.
 
-* It places the authenticated current actor atop the presented hop's lineage,
-  whose origin is the authenticated client of the root exchange even if
-  the root ID-JAG carries no `act` ({{root-actor}}); it never copies lineage
-  from the assertion, and siblings do not contribute.
-* A hop's parent reference is immutable. The IdP MUST derive lineage from
-  that hop's ancestry to the root, excluding sibling branches. Storage and
-  traversal methods are implementation-specific.
-* Consecutive identical actors, those whose canonical actor identities are
-  equal under the comparison rules of {{client-identity}}, both `iss` and
-  `sub`, merge into one entry, though the hop record
-  remains; policy MAY limit disclosed depth, narrowing what a target sees
-  without changing the actor-lineage depth bound the IdP enforces
+* The IdP MUST derive the lineage from the presented hop's ancestry
+  to the root, excluding sibling branches. Each parent reference is
+  immutable. Storage and traversal methods are implementation-specific.
+* The IdP places the authenticated current actor at the head of that
+  lineage. The authenticated root client remains its origin even if
+  the root ID-JAG omits `act` ({{root-actor}}). The IdP never copies
+  lineage from the assertion.
+* Consecutive entries with the same canonical `iss` and `sub`
+  ({{client-identity}}) merge into one entry. The hop records remain.
+* Policy MAY limit the depth disclosed to the target. This does not
+  change the actor-lineage depth limit the IdP enforces
   (the chain-state rule of {{validation}}).
-* A RAS MUST NOT read the absence of a further nested `act` as proof that no
-  earlier actor exists, because policy may narrow what is disclosed: `act` is
-  the disclosed actor lineage, not the authoritative history, which only the
-  IdP's hop records hold.
+
+Because policy can limit disclosure, a RAS MUST NOT infer from the
+absence of a nested `act` that no earlier actor exists. Only the IdP's
+hop records provide the authoritative history.
 
 The onward ID-JAG's `client_id` identifies the current actor's OAuth client
 at the target RAS and may differ from its client identifier at the IdP.
@@ -1474,12 +1530,11 @@ travel RAS's tenant for the same organization.
 
 ### Error Response {#error-response}
 
-On failure, the IdP returns an error response as specified in Section 5.2
-of {{RFC6749}} and Section 2.2.2 of {{RFC8693}}, except for the HTTP 503
-response below. Section 2.2.2 of {{RFC8693}} specifies `invalid_request` for
-a subject token that is invalid or unacceptable based on policy and permits
-other error codes as appropriate; this document uses `invalid_request` for
-an unacceptable assertion except where it specifies a more specific code.
+Except for the HTTP 503 response below, the IdP follows Section 5.2
+of {{RFC6749}} and Section 2.2.2 of {{RFC8693}}. For an invalid or
+unacceptable subject token, {{RFC8693}} specifies `invalid_request`
+and permits other appropriate codes. The IdP uses `invalid_request`
+unless this document specifies a more specific error.
 
 If client authentication fails, the IdP MUST return `invalid_client`.
 Otherwise, if reservation, hop, or limit state is temporarily unavailable,
@@ -1498,21 +1553,23 @@ applicable error in the following order.
    {{assertion-validation}} for assertion well-formedness and in
    {{continuation-authorization}} for authorization.
 
-This order withholds chain-state errors until the IdP has authenticated
-the actor and verified proof of possession of the `cnf` key.
-An unknown handle fails the issuer-trust rule, which
-requires the hop's RAS and tenant. The contents of an unverified assertion
-never determine the response. For recovery, the order is that of
-{{idempotent-retry}}.
+This order withholds chain-state errors until the IdP authenticates
+the actor and verifies possession of the `cnf` key. An unknown handle
+fails the issuer-trust rule because the IdP cannot identify the hop's
+RAS and tenant. An unverified assertion never determines the response.
 
-The IdP MUST return `invalid_continuation` ({{iana}}) if the first failing
-condition is that the handle identifies an issued hop that is permanently
-unusable.
-This occurs if the chain has expired or ended, the hop or an ancestor is
-revoked, or the tenant has withdrawn the chain's permission to continue
-({{lifecycle-ending}}). Each of these fails the chain-state rule of
-{{validation}}. The IdP MUST NOT return `invalid_continuation` in any other
-case.
+For recovery, the order in {{idempotent-retry}} applies.
+
+The IdP MUST return `invalid_continuation` ({{iana}}) if the first
+check to fail establishes that the handle identifies an issued hop
+that is permanently unusable. The chain-state rule of {{validation}}
+detects this failure in the following cases ({{lifecycle-ending}}).
+
+* The chain has expired or ended.
+* The hop or an ancestor has been revoked.
+* The tenant has withdrawn permission to continue the chain.
+
+The IdP MUST NOT return `invalid_continuation` in any other case.
 
 For other failures, the IdP MUST use the following error codes.
 
@@ -1520,31 +1577,33 @@ For other failures, the IdP MUST use the following error codes.
 : Client authentication failed (Section 5.2 of {{RFC6749}}).
 
 `invalid_request`:
-: The token is malformed, inconsistent, or otherwise unacceptable. This
-  includes failures of assertion well-formedness or issuer trust, a
-  mismatch between `act` and the authenticated client's canonical actor
-  identity, including a client with no registration in the chain's
-  tenant, an unknown handle, an expired or not-yet-valid assertion outside
-  recovery, or an assertion lifetime above the accepted maximum. This
-  error also applies if the request fails the request-parameter rule of
-  {{validation}}, such as by including `actor_token` or
-  `actor_token_type`, or, outside recovery, if the assertion is already
-  reserved. In recovery, it applies if the issued grant has expired, the
-  requester's canonical actor identity does not resolve within the chain's
-  tenant ({{client-identity}}), or the request does not match the
-  reservation's fingerprint ({{idempotent-retry}}); a failed recovery check
-  otherwise returns the error for that check, such as `invalid_client`,
-  `invalid_dpop_proof`, or `invalid_continuation`.
+: The request fails the request-parameter rule of {{validation}}, for
+  example by including `actor_token` or `actor_token_type`, or the
+  token is malformed, inconsistent, or otherwise unacceptable.
+
+  Outside recovery, this includes the following failures.
+
+  * The assertion fails the well-formedness or issuer-trust rule.
+    An unknown handle fails issuer trust.
+  * The `act` claim does not match the authenticated client's canonical
+    actor identity. This includes a client with no applicable
+    registration in the chain's tenant ({{client-identity}}).
+  * The assertion has expired, is not yet valid, exceeds the maximum
+    lifetime, or is already reserved.
+
+  During recovery, `invalid_request` also applies if the grant has expired,
+  the requester's canonical actor identity cannot be resolved in the chain's
+  tenant, or the request does not match the reservation's fingerprint
+  ({{idempotent-retry}}). Other failed recovery checks return their own
+  errors, such as `invalid_client`, `invalid_dpop_proof`, or
+  `invalid_continuation`.
 
 `invalid_dpop_proof`:
-: The DPoP proof is missing or invalid (Sections 4.3 and 5 of {{RFC9449}}),
-  or it is a valid proof whose key does not match the assertion's `cnf`
-  claim. The match to `cnf` is a requirement of this document, not of
-  {{RFC9449}}, and this document assigns its failure to this code. If the
-  proof's key matches `cnf` and its only defect is its nonce, the IdP
-  returns `use_dpop_nonce` instead, as specified below. If the `cnf` claim
-  fails the checks in {{assertion-validation}}, the IdP returns
-  `invalid_request`.
+: The DPoP proof is missing or invalid (Sections 4.3 and 5 of {{RFC9449}}).
+  This document also assigns this code to a valid proof whose key does
+  not match the assertion's `cnf` claim. A `cnf` claim that fails
+  {{assertion-validation}} results in `invalid_request`. For a nonce
+  failure alone, see `use_dpop_nonce` below.
 
 `unauthorized_client`:
 : The authenticated client is not permitted to use the Token Exchange
@@ -1557,90 +1616,100 @@ For other failures, the IdP MUST use the following error codes.
   hop count, or rate ({{lifecycle-limits}}).
 
 `invalid_target`:
-: The `audience` does not identify a RAS with which the IdP has a trust
-  relationship, a requested `resource` is malformed (Section 2 of
-  {{RFC8707}}) or is not governed by that RAS, the IdP would grant none
-  of the requested resources, or `resource` is absent and the IdP
-  requires it (Sections 4.3.3 and 4.3.4.3 of
+: One of the following conditions holds
+  (Sections 4.3.3 and 4.3.4.3 of
   {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 
+  * The `audience` does not identify a RAS the IdP trusts.
+  * A `resource` value is malformed (Section 2 of {{RFC8707}}) or
+    identifies a resource the RAS does not govern.
+  * The IdP would grant none of the requested resources.
+  * The IdP requires `resource` and the client omitted it.
+
 `access_denied`:
-: The chain authorization or current policy does not permit this actor
-  to continue from the hop, though other actors may be permitted, or does
-  not permit the requested `audience` (Section 4.3.4.3 of
-  {{I-D.ietf-oauth-identity-assertion-authz-grant}}). This document also
-  uses this code if the IdP cannot resolve the user's subject identifier or
-  the actor's client identifier at the target.
+: The chain authorization or current policy denies this actor permission
+  to continue from the hop or denies the requested `audience` (Section
+  4.3.4.3 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}). Other
+  actors may still have permission. This document also uses this code
+  if the IdP cannot resolve the user's subject identifier or the actor's
+  client identifier at the target.
 
 `invalid_scope`:
-: The requested scope is malformed (Section 3.3 of {{RFC6749}}), the IdP
-  would grant none of the requested scopes under the chain authorization
-  and current policy, or the client omitted both `scope` and
-  `authorization_details` and no policy default exists (Section 3.3 of
-  {{RFC6749}}). This code also applies if the granted values are not
-  permitted in combination, unless the request carries
-  `authorization_details` but no `scope`.
+: The requested scope is malformed (Section 3.3 of {{RFC6749}}), or the IdP
+  would grant none of the requested scopes under the chain authorization and
+  current policy. This code also applies if the client omitted both `scope`
+  and `authorization_details` and no policy default exists (Section 3.3 of
+  {{RFC6749}}). It also applies if the granted values are not permitted in
+  combination, unless the request carries `authorization_details` but no
+  `scope`.
 
 `invalid_authorization_details`:
-: An authorization detail does not conform to its type's definition or
-  has a type whose authorization semantics the IdP does not implement
-  (Sections 5 and 8 of {{RFC9396}}), or the IdP refuses an authorization
-  detail that the chain authorization and current policy do not permit
-  (Section 6 of {{RFC9396}}). This code also applies if the request
-  carries `authorization_details` but no `scope` and either the IdP would
-  grant no authorization detail derived from the request or the granted
-  values are not permitted in combination.
+: A detail does not conform to its type definition, the IdP does not
+  implement the type's semantics (Sections 5 and 8 of {{RFC9396}}), or
+  the IdP refuses a detail disallowed under the chain authorization
+  and current policy (Section 6 of {{RFC9396}}).
 
-DPoP nonce processing and the `use_dpop_nonce` error apply unchanged from
-Section 8 of {{RFC9449}}. If the DPoP proof is the first failing condition
-or recovery check, its key matches the assertion's `cnf` claim, and its only
-defect is that it lacks a nonce the IdP requires or carries a nonce that
-does not match, the IdP returns `use_dpop_nonce` instead of
-`invalid_dpop_proof`.
+  This code also applies if the client supplied `authorization_details`
+  without `scope` and either the IdP would grant no detail derived from the
+  request or the granted values are not permitted in combination.
+
+`use_dpop_nonce`:
+: The DPoP proof is the first failed validation or recovery check, its key
+  matches `cnf`, and its only defect is a missing required nonce or a nonce
+  mismatch. The IdP returns this error in place of `invalid_dpop_proof`.
+  DPoP nonce processing otherwise applies unchanged from Section 8 of
+  {{RFC9449}}.
 
 ### Client Recovery {#client-recovery}
 
-Recovery from `invalid_continuation` requires a new root exchange, authorized
-under current policy and resolving to an active anchor
-({{root-establishment}}). A continuing client without a subject token of its
-own that resolves to an anchor for the user ({{lifecycle-anchors}}) depends on
-the root client to establish a new chain; how the root client learns of the
-failure is deployment-specific.
-Establishing a new chain does not reactivate the old chain's handles.
+Recovery from `invalid_continuation` requires a new root exchange that
+current policy authorizes and that resolves to an active anchor
+({{root-establishment}}). A new chain does not reactivate old handles.
 
-Other errors apply to the request and do not establish that the chain is
-permanently unusable. A client that exceeds a rate limit can retry after
-the policy-defined window. Other limit failures require a different
-request unless policy changes. For example, a continuation
-that exceeds the actor-lineage depth limit can fail while another that
-merges into an existing lineage entry succeeds from the same hop. The
-`invalid_grant` code does not identify the limit, so a client that cannot
-tell which applied can retry with increasing delays and stop after a
-bounded number of attempts. A retry after `invalid_grant` reuses the
-assertion only while it is unexpired; after that, the client obtains a
-fresh assertion, which the CAI
-issues only if its conditions still hold ({{assertion-preconditions}}).
+A continuing client without its own subject token that resolves to an
+anchor for the user ({{lifecycle-anchors}}) depends on the root client
+to establish the new chain. How the root client learns of the failure
+is deployment-specific.
 
-After a lost response, the client MAY retry the same assertion where the IdP
-offers idempotent retry ({{idempotent-retry}}), or obtain a fresh assertion.
-Expired acceptance evidence can prevent fresh assertion issuance; shared
-fan-out or hop-count limits can prevent a subsequent exchange
-({{lifecycle-limits}}). A fresh assertion may create an equivalent grant and
-sibling hop but no additional authority.
+Other errors apply to the request and do not establish that the chain
+is permanently unusable.
 
-A retry can return `invalid_request` if the request fingerprint differs,
-the reservation is RESERVED or FAILED, the IdP offers no idempotent
-retry, or the retry window or the issued grant has expired
-({{validation}}, {{idempotent-retry}}). The response does not distinguish
-these cases.
+The `invalid_grant` error does not identify which limit the request
+exceeded.
+
+* For a rate limit, the client can retry after the policy-defined window.
+* Other limits require a different request unless policy changes.
+  For example, a request that merges consecutive entries for the same
+  actor can succeed where adding an actor would exceed the depth limit.
+* If the client cannot identify the limit, it can retry with increasing
+  delays for a bounded number of attempts.
+
+After `invalid_grant`, the client can reuse the assertion only until it
+expires. The CAI issues a fresh assertion only if the conditions in
+{{assertion-preconditions}} still hold.
+
+After a lost response, the client MAY retry the same assertion if the
+IdP offers idempotent retry ({{idempotent-retry}}), or obtain a fresh
+assertion.
+
+* To recover the original grant, the client preserves the request
+  fingerprint, authenticates again, and generates a fresh DPoP proof
+  with the same key.
+* A fresh assertion can yield an equivalent grant and a sibling hop
+  without adding authority. Expired acceptance evidence can prevent
+  issuance. Shared fan-out or hop-count limits can prevent the exchange
+  ({{lifecycle-limits}}).
+
+A retry can return `invalid_request` for a fingerprint mismatch, a
+RESERVED or FAILED reservation, lack of retry support, or expiry of
+the retry window or grant ({{validation}}, {{idempotent-retry}}).
+The response does not distinguish these cases.
+
 Resending the original request can still succeed if the first
-presentation was still pending (RESERVED) or the failed retry differed
-from the original request. To recover the
-original grant, the client preserves the request fingerprint, authenticates
-again, and generates a new DPoP proof with the same key. The client can
-also obtain a fresh assertion. Other causes of `invalid_request`, such as
-malformed requests or prohibited parameters, require correcting or
-abandoning the request.
+presentation was pending or the failed retry differed from the
+original. The client can also obtain a fresh assertion. For a malformed
+request or a prohibited parameter, the client corrects or abandons the
+request.
 
 ### Replay Prevention {#validation-replay}
 
@@ -1652,13 +1721,13 @@ creates a reservation nor modifies an existing one.
 
 The IdP MUST retain the reservation through `exp` plus the permitted
 clock skew ({{validation}}). The reservation MUST be visible to every
-IdP instance that accepts assertions from the issuer; an instance to which
-it is unavailable rejects the request ({{error-response}}). Including `iss`
-in the key permits different issuers in one tenant to use the same `jti`.
-An IdP without idempotent retry need only retain the reserved pairs.
+IdP instance that accepts assertions from the issuer. An instance that
+cannot access it rejects the request ({{error-response}}).
 
-Outside recovery, a later presentation of a reserved assertion fails the
-replay condition of {{validation}}.
+Including `iss` in the key lets different issuers in one tenant use
+the same `jti`. An IdP without idempotent retry need only retain the
+reserved pairs. Outside recovery, presenting a reserved assertion again
+fails the replay condition of {{validation}}.
 
 Single use limits each assertion to one grant. It does not establish
 RAS acceptance or the freshness of the CAI's evidence. With a live
@@ -1668,10 +1737,11 @@ until the RAS token expires ({{assertion-preconditions}}, {{security-pop}}).
 
 #### Idempotent Retry {#idempotent-retry}
 
-An IdP MAY offer idempotent retry by binding the reservation to a fingerprint
-of the request first authorized and recording the reservation as RESERVED,
-ISSUED, or FAILED (distinct from the hop facts of {{hop-activation}}). These
-names describe the states an IdP distinguishes, not a required representation.
+An IdP MAY offer idempotent retry by binding the reservation to a
+fingerprint of the first authorized request and recording its state as
+RESERVED, ISSUED, or FAILED. These reservation states are distinct from
+hop issuance and acceptance ({{hop-activation}}). Their representation
+is implementation-specific.
 
 An IdP that offers idempotent retry processes a request as recovery if,
 within its retry window, the SHA-256 hash of the request's `subject_token`
@@ -1680,76 +1750,75 @@ Recovery creates no new continuation. The checks below still apply,
 including comparison of the entire fingerprint. All other requests
 follow {{validation}}.
 
-The fingerprint MUST cover:
+The fingerprint MUST cover all of the following.
 
-* `audience` as an exact string;
-* the `resource` values as an order-independent set;
-* `scope` as an order-independent set;
-* the exact `authorization_details` JSON after form decoding (a different
-  serialization is a different request);
-* the `iss` and `sub` of the authenticated client's canonical actor
-  identity;
-* the confirmation key in `cnf` (its `jkt` thumbprint in this version); and
-* a SHA-256 hash of the exact `subject_token` after form decoding, which binds
-  the fingerprint to the specific assertion and its handle.
+* The exact `audience` string.
+* The `resource` values as an order-independent set.
+* The `scope` values as an order-independent set.
+* The exact `authorization_details` JSON after form decoding. A
+  different serialization constitutes a different request.
+* The `iss` and `sub` of the authenticated client's canonical actor
+  identity.
+* The confirmation key in `cnf` (its `jkt` thumbprint in this version).
+* A SHA-256 hash of the exact `subject_token` after form decoding.
+  This binds the fingerprint to the assertion and its handle.
 
-An IdP that offers idempotent retry MUST retain the ISSUED reservation, its
-fingerprint, and its result for a retry window it defines, alongside the
-reservation retention of {{validation-replay}}; recovery is available only
-within that window and succeeds only while the issued grant is unexpired.
-Recovery does not check the assertion's expiry, so within the window it can
-succeed after the assertion has expired. The window is a deployment choice
-and MAY be advertised or documented.
+In addition to the retention required by {{validation-replay}}, an
+IdP offering idempotent retry MUST retain the ISSUED reservation, its
+fingerprint, and its result for a retry window it defines. The IdP MAY
+advertise or document that window.
 
-For recovery, the IdP MUST verify, in this order:
+Recovery can succeed only within the retry window and before the
+issued grant expires. It can succeed after the assertion expires.
 
-* the requester's client authentication;
-* that the issued grant is unexpired;
-* the request parameters (the request-parameter rule of {{validation}});
-* the requester's canonical actor identity;
-* the request fingerprint, which covers that identity;
-* the DPoP proof of the `cnf` key; and
-* that the presented hop and every ancestor remain unrevoked and the chain
-  has not ended, including through anchor expiry or withdrawal of the chain's
-  permission to continue ({{lifecycle-ending}}).
+For recovery, the IdP MUST verify the following conditions in order.
 
-If these checks succeed, the IdP MUST return that grant unchanged.
-Otherwise, it MUST reject the request under
-{{error-response}}. The IdP never extends or reissues the grant; after its
-`exp`, the client obtains a fresh assertion. If a recovered response
-includes `expires_in`, it gives the grant's remaining lifetime.
+1. The requesting client authenticates successfully.
+2. The issued grant has not expired.
+3. The request satisfies the request-parameter rule of {{validation}}.
+4. The requester's canonical actor identity resolves within the chain's
+   tenant ({{client-identity}}).
+5. The request matches the fingerprint, including that identity.
+6. The DPoP proof demonstrates possession of the `cnf` key.
+7. Neither the presented hop nor any ancestor is revoked. The chain
+   has not ended, including through anchor expiry or withdrawal of
+   permission to continue ({{lifecycle-ending}}).
 
-Recovery applies no other validation or policy checks. Changes to actor or
-target authorization, including the client's enablement for the chain's
-tenant and its permission to use this grant type, or to issuer trust do
-not prevent recovery of an already-issued grant. The requester's canonical
-actor identity is still resolved within
-the chain's tenant ({{client-identity}}). Recovery creates no hop and
-consumes no fan-out, hop-count, or rate budget. Throttling repeated
-requests is a deployment choice.
+If these checks succeed, the IdP MUST return the grant unchanged.
+Otherwise, it MUST reject the request under {{error-response}}.
+The IdP never extends or reissues the grant. If the response includes
+`expires_in`, it gives the grant's remaining lifetime. After the grant
+expires, the client obtains a fresh assertion.
 
-A reservation is RESERVED while its first presentation has not completed.
-A later presentation of its assertion fails the replay condition of
-{{validation}}, and the client can retry once that first presentation
-completes ({{client-recovery}}). A reservation that does not reach ISSUED
-before `exp` plus the permitted clock skew becomes FAILED, which is final:
-a later presentation fails the freshness and replay rule of {{validation}},
+Recovery applies no other validation or policy checks. Changes to issuer
+trust or to actor or target authorization do not prevent recovery. This
+includes changes to the client's enablement for the chain's tenant and to
+its permission to use the grant type.
+
+Recovery adds no hop and consumes no fan-out, hop-count, or rate
+budget. Deployments can throttle repeated requests.
+
+While the first presentation is pending (RESERVED), a second
+presentation fails the replay check ({{validation}}). The client can
+retry once the first presentation completes ({{client-recovery}}).
+
+A reservation that has not reached ISSUED before `exp` plus the
+permitted clock skew becomes FAILED. This state is final. Subsequent
+presentations fail the freshness and replay rule of {{validation}},
 and the client obtains a fresh assertion.
 
 Application idempotency is outside the scope of this document.
-{{implementation}} provides implementation guidance; discovery of optional
-recovery support remains an open question ({{open-items}}).
+{{implementation}} gives implementation guidance. Discovery of retry
+support remains open ({{open-items}}).
 
 # Chain Lifetime and Revocation {#lifecycle}
 
 A chain is active only while its anchor and chain authorization remain
 valid. A session-anchored chain ends with the session. A chain anchored
 to a refresh token's grant can support an unattended agent after logout
-({{example-background}}). The same revocation rules and limits apply to
-both types of chain.
+({{example-background}}). Both have the same revocation rules and limits.
 
-Four independent lifetimes determine how long the client can use each
-credential or continue the chain.
+Credential and chain lifetimes are independent.
 
 | Lifetime | Effect of Expiration |
 |---|---|
@@ -1760,83 +1829,83 @@ credential or continue the chain.
 
 The IdP checks current policy at each continuation and rejects the
 request if it cannot establish authorization ({{validation}}). Revoking
-a hop stops continuation from that hop and its descendants at the next
+a hop blocks continuation from that hop and its descendants at the next
 attempt. With offline attenuation, a token can remain usable until it
-expires without a further check by the issuing authority ({{decision-rule}}).
+expires without another check by the issuing authority
+({{decision-rule}}).
 
-Revocation leaves previously issued ID-JAGs and access tokens valid for
-their remaining lifetimes. An access token cannot extend the chain.
-
-A client can redeem an ID-JAG just before it expires. Access can therefore
-persist after revocation for the remaining redemption window plus the
-access token lifetime, which the RAS sets independently of this document.
-A refresh token can extend access further. The base profile recommends
-against issuing refresh tokens.
+Revocation leaves issued ID-JAGs and access tokens valid until they
+expire. A client can redeem an ID-JAG just before expiry, so access can
+persist for the remaining redemption window plus the access token
+lifetime. The RAS sets that lifetime independently of this document.
+An access token cannot extend the chain. A refresh token can extend
+access further, though the base profile recommends against issuing one.
 
 ## Anchors {#lifecycle-anchors}
 
-The root subject token resolves to one of these anchors
-({{root-establishment}}):
+The IdP resolves the root subject token to a lifecycle anchor
+({{root-establishment}}).
 
-* an ID Token `sid` {{OIDC.FrontChannelLogout}} resolving to an active IdP
-  session for that user and client;
-* a SAML `SessionIndex` {{SAML2.Core}} resolving to an active IdP session
-  for that user and client; or
-* for a durable chain, a refresh token's OAuth grant.
+* The `sid` claim of an ID Token {{OIDC.FrontChannelLogout}} or a SAML
+  `SessionIndex` {{SAML2.Core}} resolves to an active IdP session for
+  that user and client.
+* A refresh token's OAuth grant anchors a durable chain.
 
-The IdP MUST NOT root a chain from an unresolved anchor or an access token;
-non-user-rooted authority is outside the scope of this document. `sid` and
-`SessionIndex` are used only for resolution and MUST NOT enter assertions or
-chain context.
+The IdP MUST NOT root a chain from an unresolved anchor or an access
+token. Authority that does not derive from a user is outside the scope
+of this document. The identifiers `sid` and `SessionIndex` serve only
+for resolution and MUST NOT appear in assertions or chain context.
 
-Support for grant anchors is OPTIONAL; a session-anchored implementation is
-complete. Without it, base processing of a
-refresh-token subject is unchanged; any otherwise-authorized ID-JAG omits the
-continuation handle ({{chain-establishment}}). Rotation of a refresh token
+Support for grant anchors is OPTIONAL. Session anchors alone suffice.
+Without grant anchors, the IdP processes a refresh-token subject under
+the base profile and omits the continuation handle from any otherwise
+authorized ID-JAG ({{chain-establishment}}). Refresh token rotation
 does not affect the grant anchor.
 
 ## Ending a Chain {#lifecycle-ending}
 
-A chain ends when:
+A chain MUST NOT outlive its anchor ({{lifecycle-anchors}}). It ends
+when any of the following occurs.
 
-* the session it is anchored to terminates;
-* the grant it is anchored to expires or is revoked; or
-* tenant policy withdraws permission to continue it.
+* The session that anchors the chain terminates.
+* The grant that anchors the chain expires or is revoked.
+* Tenant policy withdraws permission to continue the chain.
 
-A chain MUST NOT outlive its anchor ({{lifecycle-anchors}}): a session-anchored
-chain ends with the session, and only a grant-anchored chain may outlive
-logout. An authorization that a session produced but that has its own
-lifecycle, such as a refresh token's grant, is a grant anchor, so logout ends
-a chain only when the session itself is the anchor. Ending a chain this way
-bounds only new continuations; an ID-JAG already issued remains redeemable for
-its own lifetime, since redemption is not a continuation.
+Logout ends a session-anchored chain. Only a grant-anchored chain can
+outlive logout. An authorization with its own lifetime, such as a
+refresh token's grant, is a grant anchor even if the session produced it.
 
-The IdP has these duties over chain lifetime:
+The IdP enforces the following rules.
 
-* it MUST bound chain lifetime by the chain authorization;
-* it MUST support administrative revocation of an entire chain and MAY
-  revoke an individual hop's subtree; and
-* it MUST reject continuation on a revoked, expired, or ended chain.
+* It MUST bound chain lifetime by the chain authorization.
+* It MUST support administrative revocation of an entire chain and MAY
+  revoke an individual hop's subtree.
+* It MUST reject continuation on a revoked, expired, or ended chain.
 
-The IdP ends a chain when it observes the withdrawal, whether through a
-policy event or at the next continuation attempt, and an ended chain stays
-ended: restoring the policy that withdrew permission does not revive it, its
-handles remain permanently unusable ({{error-response}}), and a new chain is
-needed.
+The IdP ends the chain when it observes policy withdrawal, through a
+policy event or at the next continuation attempt. Restoring permission
+cannot revive the chain. Its handles remain permanently unusable
+({{error-response}}), so continuation requires a new chain.
 
-RAS-local withdrawal stops fresh assertions once the CAI observes it;
-self-contained acceptance evidence may remain usable until its expiry
-({{assertion-preconditions}}). Outside recovery, previously issued
-assertions remain subject to the IdP's current chain, trust, and
-authorization checks ({{validation}}); recovery applies only the checks of
-{{idempotent-retry}}.
-RAS-local withdrawal does not revoke descendants accepted at other RASes;
-stopping their continuation requires IdP revocation of the chain or affected
-subtree.
+Ending a chain blocks new continuations and recovery ({{idempotent-retry}}).
+Redemption is a separate operation, so an issued ID-JAG remains redeemable
+until it expires.
 
-How an IdP surfaces chains to users and administrators for review and
-revocation is deployment-specific; {{GRANT-MGMT}} describes OAuth grant
-management for that purpose.
+Withdrawal at a RAS has narrower effects.
+
+* The CAI stops issuing assertions when it observes withdrawal.
+  Self-contained acceptance evidence may remain usable until it expires
+  ({{assertion-preconditions}}).
+* Outside recovery, the IdP checks existing assertions against current
+  chain state, trust, and authorization ({{validation}}). Recovery
+  applies only the checks in {{idempotent-retry}}.
+* Withdrawal does not revoke descendants accepted at other RASes.
+  Stopping continuation from those hops requires IdP revocation of the
+  chain or the affected subtree.
+
+Each deployment determines how users and administrators review and
+revoke chains at the IdP. {{GRANT-MGMT}} describes OAuth grant
+management for this purpose.
 
 ## Limits {#lifecycle-limits}
 
@@ -1849,136 +1918,129 @@ Each limit applies to a hop, a chain, or a branch.
 | Rate | New continuations issued in a policy-defined window | One chain |
 | Actor-lineage depth | Actor entries after merging | One branch |
 
-Rate counts successful issuances only. The IdP measures actor-lineage
-depth after merging consecutive entries for the same actor and before
-limiting disclosure to the target ({{onward-id-jag}}).
+The rate limit counts only successful issuances. The IdP measures
+actor-lineage depth after merging consecutive entries for the same
+actor and before limiting disclosure to the target ({{onward-id-jag}}).
 
-Tenant policy can also specify a shared hop-count or rate limit for all
-chains rooted in the same chain authorization. A retried root exchange
-({{root-establishment}}) MUST NOT evade that limit. Revocation of the
-chain authorization applies to every chain rooted in it.
+Tenant policy can set a shared hop-count or rate limit across all chains
+rooted in the same chain authorization. A retried root exchange
+({{root-establishment}}) MUST NOT evade that limit. Revoking the chain
+authorization affects every chain rooted in it.
 
-The IdP MUST enforce a finite hop-count limit on every chain, either the
-tenant's configured value or the IdP's default, so that a workload
-continuing as itself cannot extend a chain without bound. Fan-out and rate
-limits remain optional tenant controls. Whether this document should fix a
-default is open ({{open-items}}).
+The IdP MUST enforce a finite hop-count limit on every chain, using
+the tenant's configured value or the IdP's default. This prevents a
+workload continuing as itself from extending a chain indefinitely.
+Fan-out and rate limits are optional tenant controls. Whether this
+document should specify a default remains open ({{open-items}}).
 
-The IdP MUST enforce each limit that applies, including a shared limit,
-even when requests arrive concurrently, so that concurrent continuations
-never exceed it. The IdP enforces the applicable limits and reserves the
-assertion ({{validation-replay}}) as a single outcome. A request rejected
-because it would exceed a limit leaves no reservation.
+The IdP MUST enforce all applicable limits, including shared limits,
+so even concurrent continuations cannot exceed them. The IdP enforces
+the limits and reserves the assertion ({{validation-replay}}) as a
+single outcome. A request rejected because it would exceed a limit
+leaves no reservation.
 
 # Authorization Server Metadata and Trust Configuration {#metadata}
 
-An IdP and a Resource Authorization Server advertise support in their
-metadata; the IdP configures the CAIs and actor identity authorities it trusts.
+Metadata describes the capabilities of the IdP and RAS. The IdP
+configures which CAIs and actor identity authorities it trusts.
 
 ## IdP Authorization Server Metadata {#metadata-idp}
 
-An IdP that supports this specification SHOULD signal it in its
-authorization server metadata {{RFC8414}} with the following parameter:
+An IdP that supports this specification SHOULD advertise support with
+the following authorization server metadata parameter {{RFC8414}}.
 
 `identity_continuation_supported`:
-: OPTIONAL. Boolean, default `false`, indicating that the IdP accepts the
-  `urn:ietf:params:oauth:token-type:identity-continuation` subject token type
-  and issues continuation-capable ID-JAGs. Such an ID-JAG is still the
-  `urn:ietf:params:oauth:token-type:id-jag` type; an IdP that sets this flag
-  also lists that type in `identity_chaining_requested_token_types_supported`
-  ({{I-D.ietf-oauth-identity-chaining}}). This flag adds only the continuation
-  capability.
+: OPTIONAL. Boolean, default `false`. Indicates whether the IdP accepts
+  the `urn:ietf:params:oauth:token-type:identity-continuation` subject
+  token type and issues continuation-capable ID-JAGs. This flag adds
+  only the continuation capability. An IdP that sets it also lists the
+  ID-JAG token type `urn:ietf:params:oauth:token-type:id-jag` in
+  `identity_chaining_requested_token_types_supported`
+  ({{I-D.ietf-oauth-identity-chaining}}).
 
 ## Resource Authorization Server Metadata {#metadata-ras}
 
-A Resource Authorization Server that binds the
-`identity_continuation_handle` claim to authorization state MUST advertise
-support by listing the grant profile
-`urn:ietf:params:oauth:grant-profile:id-jag-continuation` in
-its `authorization_grant_profiles_supported`
-{{I-D.ietf-oauth-identity-assertion-authz-grant}}. This value indicates that the
-server recognizes continuation-capable ID-JAGs and performs that binding
-({{ras-processing}}). The base ID-JAG grant profile indicates ordinary grant
-processing without handle binding.
+A RAS that binds the `identity_continuation_handle` claim to
+authorization state MUST list
+`urn:ietf:params:oauth:grant-profile:id-jag-continuation` in its
+`authorization_grant_profiles_supported` metadata parameter
+{{I-D.ietf-oauth-identity-assertion-authz-grant}}. This profile indicates
+that the RAS recognizes continuation-capable ID-JAGs and binds their
+handles ({{ras-processing}}). The base profile alone indicates ordinary
+grant processing without handle binding. Advertising the continuation
+profile does not identify the CAI ({{assertion-token-exchange}}).
 
-A Resource Authorization Server that advertises
-`urn:ietf:params:oauth:grant-profile:id-jag-continuation` MUST also advertise
-the base `urn:ietf:params:oauth:grant-profile:id-jag` profile and the
-`urn:ietf:params:oauth:grant-type:jwt-bearer` grant type on which ID-JAG
-depends ({{I-D.ietf-oauth-identity-assertion-authz-grant}}). It MUST also
-advertise `urn:ietf:params:oauth:grant-type:jwt-dpop`, since every onward
-ID-JAG it redeems carries `cnf` ({{onward-id-jag}}).
+A RAS advertising `urn:ietf:params:oauth:grant-profile:id-jag-continuation`
+MUST also advertise the base `urn:ietf:params:oauth:grant-profile:id-jag`
+profile and the `urn:ietf:params:oauth:grant-type:jwt-bearer` grant type
+on which ID-JAG depends
+({{I-D.ietf-oauth-identity-assertion-authz-grant}}). It MUST also
+advertise `urn:ietf:params:oauth:grant-type:jwt-dpop` because every
+onward ID-JAG it redeems carries the `cnf` claim ({{onward-id-jag}}).
 
 ## Issuer Trust Configuration {#issuer-trust}
 
-The IdP MUST authorize CAI and actor identity authority pairings per tenant;
-separate trust in each is insufficient ({{security-trust-model}}). The IdP
-MUST scope CAI trust by issuer, keys, tenant, and the RAS it attests for.
-Tenant determination MUST derive from authenticated material, not
+The IdP MUST authorize pairings of CAIs and actor identity authorities
+per tenant. Trusting each separately is insufficient
+({{security-trust-model}}). The IdP MUST scope CAI trust by issuer,
+keys, tenant, and the RAS whose hops the CAI attests. The IdP MUST
+determine the tenant from authenticated material and never from
 requester-supplied input.
 
-When a CAI's issuer identifier is that of an OAuth authorization server, the
-IdP obtains its signing keys from the `jwks_uri` in that server's metadata
-({{RFC8414}}); a CAI without such a `jwks_uri`, like any other CAI, uses
-authenticated configuration. The IdP MUST refresh remotely obtained keys
-under a bounded cache policy, so a key removed from the JWK Set stops
-validating once the refresh takes effect.
+If the CAI uses the issuer identifier of an OAuth authorization server,
+the IdP obtains the CAI's signing keys from the `jwks_uri` in that
+server's metadata ({{RFC8414}}). For CAIs without such a `jwks_uri`,
+the IdP uses authenticated configuration. The IdP MUST refresh remotely
+obtained keys under a bounded cache policy. Once the refresh takes
+effect, a key removed from the JWK Set can no longer validate assertions.
 
-The IdP evaluates issuer trust and keys against its current trusted issuer
-and key state, so removing an issuer or revoking its keys de-authorizes it
-for existing chains: continuation from such a CAI's assertions is refused at
-the next continuation exchange (the issuer-trust rule of {{validation}}).
+The IdP uses current issuer and key configuration even for existing
+chains. After removing a CAI or revoking its keys, the IdP rejects
+new continuations based on that CAI's assertions under the issuer-trust
+rule of {{validation}}. Recovery follows {{idempotent-retry}}.
 
-CAI trust is provisioned and withdrawn through deployment-specific
-configuration at the IdP.
+Deployments grant and withdraw CAI trust through IdP configuration.
 
 # Implementation Considerations {#implementation}
 
 This section is non-normative.
 
-Continuation is per authorization context, not per call. A workload
-continues once to obtain an access token for a target, then reuses that
-token while it remains valid and covers the requested access for the same
-user, tenant, actor, key, and source hop. Using a sibling's token would tie
-the call to the wrong branch for lineage and revocation.
+Continuation is per authorization context, not per call. In
+{{protocol-overview}}, the first call to a target takes three exchanges, and
+later calls with the same access token take none.
 
-The first call to a target takes three exchanges: the workload requests
-an assertion from the CAI, exchanges it at the IdP, and redeems the ID-JAG
-at the target RAS. Later calls with the same valid token take none.
+The workload can reuse the token while it remains valid and covers the
+requested access for the same user, tenant, actor, key, and source hop.
+Reusing a sibling's token would associate the call with the wrong branch
+for lineage and revocation.
 
-Once the onward ID-JAG has expired, a replacement access token requires
-another continuation with a fresh assertion, unless the target RAS issued
-a refresh token ({{lifecycle}}). That continuation succeeds only if the
-CAI's preconditions and the IdP's validation still pass
-({{assertion-preconditions}}, {{validation}}).
+Once the onward ID-JAG expires, replacing the access token requires
+a fresh assertion and another continuation unless the target RAS
+issued a refresh token ({{lifecycle}}). Each continuation depends on
+IdP availability ({{decision-rule}}) and successful checks at both
+the CAI and the IdP ({{assertion-preconditions}}, {{validation}}).
 
-Every continuation depends on IdP availability ({{decision-rule}}). A
-separate CAI also needs access to the RAS's acceptance evidence.
+The following implementation choices affect storage and processing.
 
-The IdP retains hop records for the chain's lifetime. It can
-defer building the tree until the first continuation if the handle still
-resolves to the same root and chain authorization. Ancestry caches can speed
-up lineage and revocation checks.
+* The IdP retains hop records for the chain's lifetime. It can defer
+  building the tree until the first continuation if the handle still
+  resolves to the same root and chain authorization. Caching ancestry
+  can speed up lineage and revocation checks.
+* Replay reservations apply even if the IdP defers building the tree
+  ({{validation-replay}}). Recovery also requires the issued grant and
+  request fingerprint ({{idempotent-retry}}).
+* The IdP can derive handles with a keyed one-way function if they
+  remain unlinkable and satisfy {{chain-id}}.
+* The RAS can commit the handle binding and access token in one local
+  transaction or revoke the token if the binding fails ({{ras-processing}}).
+* For audit, the CAI can log issuance and limit enforcement, the IdP
+  can correlate chain events, and each RAS can log its local subject.
 
-Replay reservations follow {{validation-replay}} even if the IdP defers
-building the tree. Optional recovery also requires the issued grant and
-request fingerprint ({{idempotent-retry}}).
+Consecutive continuations by the same actor add hops without increasing
+actor-lineage depth ({{lifecycle-limits}}). Recovering an issued grant
+adds no hop and consumes no budget ({{idempotent-retry}}).
 
-The IdP can derive handles with a keyed one-way function if the results
-remain unlinkable and meet the requirements in {{chain-id}}.
-
-A RAS can use a local transaction to commit the handle binding and the
-access token together, or a compensating action to revoke a token whose
-binding did not commit ({{ras-processing}}).
-
-For audit, the CAI can log issuance and limit enforcement, the IdP can
-correlate events across the chain, and each RAS can log its local subject.
-
-Consecutive continuations by the same actor add hops without
-increasing actor-lineage depth ({{lifecycle-limits}}). Recovering an issued
-grant adds no hop and consumes no budget ({{idempotent-retry}}).
-
-Failure paths worth testing before deployment:
+Before deployment, test the following cases.
 
 * Concurrent redemption of one ID-JAG.
 * A crash between issuing an ID-JAG and recording its hop.
@@ -1988,105 +2050,122 @@ Failure paths worth testing before deployment:
 
 ## Deployment Topologies {#deployment-topologies}
 
-Both topologies use the same assertion and issuance checks. They differ in
-how the CAI obtains the handle and confirms the RAS's authorization. Both
-require the same number of exchanges. Co-location reduces configuration and
-trust relationships; a separate CAI also requires a carrier and access to
-acceptance evidence.
+The accepting RAS can issue assertions itself or rely on a separate
+CAI. Both deployments use the same assertion, issuance checks, and
+number of exchanges.
 
-| Topology | CAI role held by | Source | Fits when |
-|---|---|---|---|
-| Co-located | the accepting RAS | RAS state | one operator runs the domain |
-| Separate | a separate CAI the IdP trusts for the RAS | domain carrier | the RAS is shared infrastructure, the gateway is only a resource server, or keys and audit need isolation |
+Co-located RAS and CAI:
+: The RAS looks up its own binding ({{example-gateway}}). This reduces
+  configuration and trust relationships when one operator runs the
+  domain.
 
-In {{example-gateway}}, the RAS looks up its own binding. In {{example}},
-a Transaction Token carries the handle to a separate CAI, which checks
-acceptance and eligibility with the RAS ({{separate-cai}}).
+Separate CAI:
+: The IdP trusts the CAI to attest to the RAS's hops. The CAI obtains
+  the handle from a carrier within the domain and needs evidence of
+  acceptance and eligibility ({{separate-cai}}). In {{example}}, a
+  Transaction Token carries the handle.
 
-A signed JWT access token {{RFC9068}} can also carry the handle. It reflects
-state at issuance, so a CAI relying on that token alone can miss a later
-withdrawal ({{lifecycle-ending}}). For an opaque token, the introspection
-response can carry the handle ({{handle-propagation}}). Token activity
-alone does not establish continuation eligibility.
+  This arrangement can suit a shared RAS, a gateway that operates only
+  as a resource server, or deployments that isolate keys and audit logs.
+
+A signed JWT access token {{RFC9068}} can carry the handle but reflects
+state at issuance. A CAI relying on it alone can miss a later withdrawal
+({{lifecycle-ending}}). For an opaque token, the introspection response
+can carry the handle ({{handle-propagation}}). Token activity alone
+does not establish continuation eligibility.
 
 # Security Considerations {#security}
 
-This document assumes TLS, correct IdP subject mapping and authorization,
-and the OAuth guidance of {{RFC9700}}. The adversaries considered are a
-party that captures an assertion or access token, a compromised or
-misdirected workload, a party holding a handle and nothing else, a rogue or
-over-scoped actor identity authority, a compromised RAS or CAI, an actor
-that forges lineage, and an attacker that substitutes token types,
-algorithms, or keys. {{privacy}} covers correlation and disclosure.
+This document assumes TLS, correct subject mapping and authorization
+by the IdP, and the OAuth guidance in {{RFC9700}}. It considers the
+following threats.
+
+* An attacker captures an assertion or access token.
+* A workload is compromised or misdirected.
+* An attacker holds only a handle.
+* An actor identity authority is rogue or trusted too broadly.
+* A RAS or CAI is compromised.
+* An actor forges lineage.
+* An attacker substitutes token types, algorithms, or keys.
+
+{{privacy}} covers correlation and disclosure.
 
 ## Sender Constraint and Proof of Possession {#security-pop}
 
-The following sequence starts with an ID-JAG bound to a DPoP key (`jkt`)
-at a continuation-aware RAS. The key changes at the workload boundary.
+When a caller redeems an ID-JAG bound to a DPoP key (`jkt`) at a
+continuation-aware RAS, the key changes at the workload boundary.
 
-1. The caller proves possession of the ID-JAG's key at the RAS. The RAS
-   binds the access token to that key ({{ras-processing}}). The workload
-   verifies the caller's DPoP proof on the API call ({{RFC9449}}).
-2. The workload authenticates to the CAI and proves possession of its own
-   key. The CAI binds the assertion to that key without comparing it to the
-   caller's key, because the access token is the caller's credential and
-   the assertion is the workload's ({{assertion-client-auth}}).
-3. The workload authenticates as the actor in `act` and proves possession
-   of the `cnf` key at the IdP ({{validation}}). The IdP binds the onward
-   ID-JAG to that key. A stolen assertion alone satisfies neither check.
-   Possession of the actor's client credential alone is insufficient
-   without the `cnf` key.
+1. The caller proves possession of the ID-JAG's key at the RAS. The
+   RAS binds the access token to that key ({{ras-processing}}). The
+   workload verifies the caller's DPoP proof on the API call
+   ({{RFC9449}}).
+2. The workload authenticates to the CAI and proves possession of its
+   own key. The CAI binds the assertion to that key without comparing
+   it to the caller's key. The access token belongs to the caller and
+   the assertion to the workload ({{assertion-client-auth}}).
+3. At the IdP, the workload authenticates as the actor in the `act`
+   claim and proves possession of the key in the `cnf` claim
+   ({{validation}}). The IdP binds the onward ID-JAG to that key.
+   A stolen assertion alone satisfies neither check. An attacker with
+   the actor's client credential still needs the `cnf` key.
 
-This sequence does not extend to a RAS that does not implement this
-specification, whose token binding is its own policy under the base profile
-({{onward-id-jag}}).
+A RAS that does not implement this specification sets its own token
+binding policy under the base profile ({{onward-id-jag}}).
 
 For forwarded requests and scheduled tasks, the CAI checks that the
 authenticated workload received the context or was assigned the task
-({{assertion-preconditions}}). The workload still proves its own key.
+({{assertion-preconditions}}). The workload still proves possession of
+its own key.
 
-A root ID-JAG can omit `cnf`, allowing the RAS to issue a bearer access
-token. So can a root ID-JAG bound to a certificate, since the base profile
-does not require a certificate-bound access token (Section 9.11.2 of
-{{I-D.ietf-oauth-identity-assertion-authz-grant}}). A thief can use that
-token to call an honest workload and induce
-it to continue. The workload's own proof succeeds because it is the
-legitimate actor. The resulting access can reach any target the chain
-authorization and current policy permit, even beyond the root token's
-audience. Binding the incoming token to the caller's key prevents this use
-of a stolen token alone.
+A RAS can issue a bearer access token if the root ID-JAG omits `cnf`
+or is bound to a certificate. The base profile does not require a
+certificate-bound access token in the latter case (Section 9.11.2 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 
-Replay of a captured assertion is confined to the IdP continuation
-exchange and requires authenticating as the actor and proving possession
-of its key. An unexpired assertion might still be usable after the CAI
-would refuse to issue another. Without single-use, an actor whose RAS
-authorization had lapsed could keep continuing from a consumed assertion
-until it expired, to any target the chain authorization and current policy
-permit. Single-use limits that exposure to one grant. Optional recovery
-returns the same grant ({{validation-replay}}).
+An attacker can use a stolen bearer token to induce an honest workload
+to continue. The workload's proof succeeds because it is the
+legitimate actor. Access can reach any target the chain authorization
+and current policy permit, even beyond the root token's audience.
+Binding the incoming token to the caller's key prevents this use of a
+stolen token alone.
+
+Replay of a captured assertion is possible only at the IdP continuation
+exchange and requires actor authentication and proof of possession of
+the actor's key. An unexpired assertion may remain usable after the CAI
+would refuse to issue another.
+
+Without a single-use rule, an actor whose RAS authorization had lapsed
+could reuse a consumed assertion until expiry for any target the chain
+authorization and current policy permit. Single use limits that exposure
+to one grant. Optional recovery returns the same grant
+({{validation-replay}}).
 
 ## Authorization Enforcement {#security-authorization}
 
-The IdP evaluates the chain's own authorization, even if the user or actor
-could obtain access under another ({{chain-authorization}}). RAS acceptance
-and CAI attestation supply no onward authority. The CAI checks any offline
-attenuation segment ({{assertion-preconditions}}).
+The IdP evaluates the chain's own authorization even if the user or
+actor could obtain access under another ({{chain-authorization}}).
+Neither RAS acceptance nor CAI attestation authorizes onward access.
+The CAI checks any offline attenuation segment
+({{assertion-preconditions}}).
 
 Broad permissions increase the damage a compromised workload can cause.
-If the chain authorization fixes the permitted targets, adding a service
-to tenant policy cannot expand that list. If it leaves targets to current
-policy, adding the service can expand access for every active chain under
-that authorization. The same distinction applies to actors ({{validation}}).
 
-A substituted handle could continue the wrong user's chain. The CAI checks
-that the handle comes from the RAS authorization associated with the
-workload's request ({{assertion-preconditions}}). For a scheduled run it
+* If the chain authorization fixes the permitted targets, adding a
+  service to tenant policy cannot expand that list.
+* If it leaves targets to current policy, adding the service can expand
+  access for every active chain under that authorization.
+
+The same distinction applies to actors ({{validation}}).
+
+A substituted handle could continue the wrong user's chain. The CAI
+checks the handle against the RAS authorization for the workload's
+request ({{assertion-preconditions}}). For scheduled runs, the CAI
 derives the handle from active task state. Accepting a handle from the
 scheduler would bypass that check ({{handle-propagation}}).
 
-Because the CAI issues only for an actor it is authoritative to associate
-with the accepted authorization ({{assertion-issuance}}), a party that
-merely holds a handle cannot bypass the RAS-acceptance path.
+The CAI issues assertions only for actors it has authority to associate
+with the accepted authorization ({{assertion-issuance}}). Possession of
+a handle alone cannot bypass RAS acceptance.
 
 Copying root authentication context unchanged prevents an actor from raising
 `acr` or `amr` to bypass a target's step-up requirements ({{onward-id-jag}}).
@@ -2095,22 +2174,23 @@ so targets relying on those claims should also check `auth_time`.
 
 ## Trust in Actor Identity Authorities {#security-actor-issuers}
 
-A rogue identity authority, or one trusted too broadly, could name an
-actor in another domain or tenant, letting a workload authenticate to the
-IdP as that actor. The IdP determines which authority can name an
-actor from its client registrations or trusted credential issuer
+A rogue identity authority or one trusted too broadly could name an
+actor in another domain or tenant, letting a workload authenticate to
+the IdP as that actor. The IdP determines which authority can name
+each actor from client registrations or trusted credential issuer
 configuration ({{client-identity}}).
 
 ## Conjunctive Trust and Issuer Pairing {#security-trust-model}
 
-Two issuers may each be trusted for a tenant but serve different domains.
+Two issuers trusted for the same tenant may serve different domains.
 The IdP checks that the CAI can attest hops for the accepting RAS and
-that the tenant permits the CAI and the actor's identity authority to work
-together ({{issuer-trust}}). The IdP also authenticates the actor, verifies
-its key proof, and checks authorization ({{validation}}). Continuation
-requires all of these checks, and no one of them suffices alone. CAI
-attestation of the hop and authentication of the actor are independent
-checks, and neither substitutes for the other.
+that the tenant permits the pairing of the CAI and the actor's identity
+authority ({{issuer-trust}}).
+
+The IdP also authenticates the actor, verifies proof of possession, and
+checks authorization ({{validation}}). Continuation requires all of these
+checks, and no one of them suffices alone. CAI attestation and actor
+authentication are independent, and neither substitutes for the other.
 
 ## Topology and Trust {#security-topology}
 
@@ -2118,15 +2198,18 @@ Even when the RAS acts as CAI, its issuer identifier alone establishes no
 trust in its keys or issuer pairings. A separate CAI can isolate signing
 keys, but the IdP still receives only one attestation.
 
-A workload that obtains the assertion by exchanging the access token or
-Transaction Token it holds for the call ({{assertion-token-exchange}})
-presents nothing it did not already hold; what it gains is the CAI's
-attestation, gated by policy and the acceptance check.
+A workload can exchange the access token or Transaction Token it
+already holds for the call ({{assertion-token-exchange}}). The
+exchange adds the CAI's attestation, subject to policy and the
+acceptance check.
 
-A compromised RAS can fabricate acceptance in either topology, since a
-separate CAI treats the RAS's acceptance state as authoritative. A
-compromised separate CAI can also attest a hop the RAS refused. Chain
-authorization and current policy still bound the result.
+Chain authorization and current policy bound the effects of compromise
+in either topology.
+
+* A compromised RAS can fabricate acceptance even with a separate CAI,
+  since that CAI treats RAS acceptance state as authoritative.
+* A compromised separate CAI can attest a hop the RAS refused.
+
 {{lifecycle-ending}} covers delays in observing RAS withdrawal.
 
 ## Actor Chain Integrity {#security-actor-chain}
@@ -2136,46 +2219,49 @@ a delegation. The IdP prevents this by matching the assertion's sole actor
 to the authenticated client and deriving lineage from its own hop records
 ({{validation}}, {{onward-id-jag}}).
 
-The disclosed `act` may be minimized and excludes offline segments the IdP
-does not observe. It therefore cannot support a rule such as "deny if an
-actor ever participated"; the IdP's hop records are authoritative.
+The IdP may limit the actor lineage it discloses in `act`. The claim
+also excludes offline segments the IdP does not observe. It cannot
+support a rule such as "deny if an actor ever participated." The IdP's
+hop records are authoritative.
 
 ## Token, Type, and Algorithm Confusion {#security-alg}
 
-An attacker may present another JWT, such as an ID-JAG, as an assertion,
-downgrade the signature algorithm, or steer verification to a key it
-controls. The checks in {{assertion-validation}} prevent each: the
-required `typ` value rejects other token types, the algorithm allowlist
-excludes `none` and symmetric algorithms, and the IdP takes keys only from
-the issuer's trusted configuration, never from a `jku`, `x5u`, or `jwk`
-header parameter.
+The checks in {{assertion-validation}} address three attacks.
+
+* The required `typ` value prevents token substitution: the IdP does not
+  accept another JWT, such as an ID-JAG, as an assertion.
+* The signature algorithm allowlist prevents algorithm downgrade by
+  excluding `none` and symmetric algorithms.
+* The IdP prevents key substitution by taking keys only from the issuer's
+  trusted configuration, never from a `jku`, `x5u`, or embedded `jwk` header
+  parameter, so an attacker cannot select a key it controls.
 
 # Privacy Considerations {#privacy}
 
-A handle is visible to the ID-JAG client, accepting RAS, CAI, continuing
-client, and IdP. Propagating it exposes it to carrier recipients, including
+The ID-JAG client, accepting RAS, CAI, continuing client, and IdP see
+the handle. Propagation also exposes it to carrier recipients, including
 the audiences of an access token carrying it ({{handle-propagation}}).
 
-Each hop has a distinct opaque handle, so handles do not provide a common
-cross-RAS identifier for a user. Parties that see the same handle can link
-their observations, and the IdP sees the whole chain. Even across different
-handles, similar timing and matching actors in `act` can reveal a shared
-transaction. The onward ID-JAG's `act` also names the prior actors to the
-accepting RAS outright, with no correlation needed; policy can limit how
-many prior actors that RAS sees ({{onward-id-jag}}).
+Each hop has a distinct opaque handle, so handles provide no common
+user identifier across RASes. Parties that see the same handle can
+link their observations, and the IdP sees the entire chain. Even with
+different handles, similar timing and matching actors in the `act`
+claim can reveal a shared transaction.
+
+The onward ID-JAG's `act` claim directly identifies prior actors to
+the accepting RAS. Policy can limit how many it sees ({{onward-id-jag}}).
 
 # IANA Considerations {#iana}
 
-Note: The token type URI `urn:ietf:params:oauth:token-type:id-jag` referenced by
-this document is registered by
-{{I-D.ietf-oauth-identity-assertion-authz-grant}} and is not registered here.
+{{I-D.ietf-oauth-identity-assertion-authz-grant}} registers the token
+type URI `urn:ietf:params:oauth:token-type:id-jag`.
 
-Note: The `authorization_grant_profiles_supported` metadata parameter and the
-base `urn:ietf:params:oauth:grant-profile:id-jag` value referenced by this
-document are defined and registered by
-{{I-D.ietf-oauth-identity-assertion-authz-grant}} and are not registered here;
-this document registers only the
-`urn:ietf:params:oauth:grant-profile:id-jag-continuation` value.
+{{I-D.ietf-oauth-identity-assertion-authz-grant}} also defines and
+registers the `authorization_grant_profiles_supported` metadata
+parameter and its base `urn:ietf:params:oauth:grant-profile:id-jag`
+value. This document registers only the additional
+`urn:ietf:params:oauth:grant-profile:id-jag-continuation` value for
+that parameter.
 
 ## OAuth Extensions Error Registration
 
@@ -2376,13 +2462,15 @@ This non-normative appendix records the principal design choices.
 
 ## IdP-Mediated Continuation {#decision-rule}
 
-Each continuation requires an available IdP to resolve the user's subject
-at the target and check current authorization and chain state ({{validation}}).
+Each continuation requires an available IdP to resolve the user's
+subject at the target and check current authorization and chain state
+({{validation}}).
 
-Where the existing subject and issuer are accepted, a service can narrow
+If the target accepts the existing subject and issuer, a service can narrow
 and forward a credential without contacting the IdP. This is offline
-attenuation ({{I-D.li-oauth-delegated-authorization}}). A deployment can
-use it within a domain and return to the IdP when crossing domains.
+attenuation ({{I-D.li-oauth-delegated-authorization}}). Deployments can use
+it within a domain and return to the IdP when crossing domains.
+
 A target that does not trust the common IdP needs another trust agreement
 and profile, such as {{I-D.fletcher-transaction-token-chaining-profile}}.
 
@@ -2402,47 +2490,51 @@ and binds the assertion to the workload's key ({{assertion-preconditions}}).
 Direct exchange of either incoming credential would need rules to establish
 both bindings ({{open-items}}).
 
-The assertion omits the user subject. The IdP resolves it for the target
-and returns an ID-JAG so the target can use its existing redemption
-interface. Target-side resolution of a reference would require additional
-target processing; it and a direct recipient-bound credential remain open
-alternatives ({{open-items}}).
+The assertion omits the user subject. The IdP resolves it for the
+target and returns an ID-JAG so the target can use its existing
+redemption interface. Resolving a reference at the target would add
+processing there. That approach and a direct recipient-bound credential
+remain open alternatives ({{open-items}}).
 
-Asymmetric signing avoids sharing secrets between CAIs and IdPs. A single
-compact JWS format simplifies parsing ({{names}}). TLS protects transport;
-this document does not conceal assertion contents from the carrying workload.
+Asymmetric signing avoids sharing secrets between CAIs and IdPs.
+A single compact JWS format simplifies parsing ({{names}}). TLS
+protects transport. This document does not conceal assertion contents
+from the workload that carries it.
 
 ## Per-Hop Handles {#rationale-handles}
 
-Two children of the same hop share a chain but can be revoked separately.
-A distinct handle for each hop lets the IdP trace its ancestry and revoke
-one branch without affecting its siblings ({{chain-id}}, {{lifecycle-ending}}).
-The handle reveals neither the user nor the ancestry, though observers can
-still correlate its uses ({{privacy}}).
+A distinct handle for each hop lets the IdP trace its ancestry and
+revoke one branch without affecting siblings in the same chain
+({{chain-id}}, {{lifecycle-ending}}). The handle reveals neither the
+user nor the ancestry, though observers can correlate its uses
+({{privacy}}).
 
 ## Actor Identity and Target Client Identity {#rationale-client-id}
 
-In {{RFC8693}}, `act` normally records a delegation relationship, the party
-acting for the subject of the token that carries it. In an Identity
-Continuation Assertion it instead identifies the authenticated actor
-associated with the accepted authorization context, whose continuation
-request the IdP evaluates ({{assertion-claims}}, {{validation}}); it asserts
-no downstream authority.
+In {{RFC8693}}, the `act` claim normally records a delegation by naming
+the party acting for the token's subject. In an Identity Continuation
+Assertion, it identifies the authenticated actor associated with the
+accepted authorization context. The IdP evaluates that actor's
+continuation request ({{assertion-claims}}, {{validation}}). The claim
+asserts no downstream authority.
 
 Section 9.10 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}
-distinguishes client authentication from actor identification. This
-document identifies the authenticated client of the root exchange as the
-root actor ({{root-actor}}). The IdP derives the client's canonical actor
-identity from its registration of the client or its configuration of the
-client's credential issuer, independently of the client authentication
-method ({{client-identity}}). At each continuation, the IdP also verifies
-that the authenticated client's canonical actor identity matches the actor
-identified by the CAI in the assertion's `act` claim ({{validation}}).
+distinguishes client authentication from actor identification. This document
+applies that distinction as follows:
+
+* At the root exchange, the authenticated client is the root actor
+  ({{root-actor}}).
+* Regardless of the authentication method, the IdP derives the client's
+  canonical actor identity from the client registration or credential
+  issuer configuration ({{client-identity}}).
+* At each continuation, the IdP verifies that this identity matches the
+  actor the CAI names in the assertion's `act` claim ({{validation}}).
 
 A workload can have different client identifiers at different RASes.
-The canonical identity in `act` preserves its lineage across registrations
-({{client-identity}}). The onward ID-JAG's `client_id` tells the target RAS
-which local client can redeem the grant ({{onward-id-jag}}).
+The canonical identity in `act` preserves its lineage across
+registrations ({{client-identity}}). The onward ID-JAG's `client_id`
+claim tells the target RAS which local client can redeem the grant
+({{onward-id-jag}}).
 
 The `may_act` claim (Section 4.4 of {{RFC8693}}) can inform actor
 authorization but supplies neither acceptance evidence nor target subject
@@ -2457,43 +2549,46 @@ therefore belong in chain authorization and IdP policy
 Deployment policy determines whether the work serves the user's or tenant's
 purpose. This document defines no purpose claim or agent authorization model.
 
-Single-use limits each assertion to one issued grant. The lifetime bound
-limits how long the assertion can authorize a new continuation
+Single use limits each assertion to one issued grant. The assertion's
+lifetime limits how long the actor can present it for a new grant
 ({{validation-replay}}).
 
 # Examples {#examples}
 
-This non-normative appendix illustrates three deployments: a tool
-gateway that selects its upstream at request time ({{example-gateway}}),
-a SaaS chain across three domains with separate CAIs ({{example}}), and an
-unattended background agent ({{example-background}}). The gateway example is
-the baseline. Authorization outcomes illustrate deployment policy rather than
-conformance requirements.
+These examples are non-normative. Their authorization outcomes illustrate
+deployment policy rather than conformance requirements.
 
-* "On the wire" crosses a trust boundary; "Intra-domain context" stays within
-  a domain; "Server-side state" is not transmitted.
-* H0, H1, and so on identify hops. Diagrams run downward in time.
-* JWTs are decoded payloads without headers or signatures; client
-  authentication is omitted except where shown. Key proofs use DPoP.
-* The gateway uses a bearer root token; the SaaS root RAS chooses sender
-  constraint. Onward continuation-aware RASes bind tokens as {{ras-processing}}
-  requires.
+* A tool gateway selects its target at request time. This baseline uses
+  a bearer root access token ({{example-gateway}}).
+* A SaaS chain spans three domains with separate CAIs. The root RAS
+  sender-constrains the access token ({{example}}).
+* A background agent runs unattended after logout ({{example-background}}).
+
+Onward continuation-aware RASes bind tokens as {{ras-processing}}
+requires. H0, H1, and so on identify hops. Time runs downward in diagrams.
+
+* "On the wire" crosses a trust boundary.
+* "Intra-domain context" stays within a domain.
+* "Server-side state" is not transmitted.
+
+The examples show decoded JWT payloads without headers or signatures.
+They omit some client authentication details. Key proofs use DPoP.
 
 ## Gateway Example (Co-located RAS and CAI) {#example-gateway}
 
-AgentApp calls ToolGateway for Alice and obtains access only to
-ToolGateway. The gateway selects WikiAPI at request time without receiving
-Alice's identity assertion. GatewayRAS also acts as CAI and carries
-handles in access tokens.
+AgentApp can call only ToolGateway on Alice's behalf. ToolGateway selects
+WikiAPI at request time without receiving Alice's identity assertion.
+GatewayRAS also acts as the CAI and includes handles in access tokens.
 
 All parties trust `https://idp.example/`, tenant `tenant-123`. The IdP maps
 Alice's pairwise subjects at GatewayRAS and WikiRAS.
 
-* Agent domain: confidential client `agent-app` roots the chain.
+* Agent domain: the confidential client `agent-app` initiates the root
+  exchange.
 * Gateway domain: GatewayRAS at `https://ras.gateway.example/` protects
   `tool-gateway` at `https://gateway.example/` and binds root H0.
 * Wiki domain: WikiRAS at `https://ras.wiki.example/` protects
-  `https://api.wiki.example/`. It uses the base profile; H1 is terminal.
+  `https://api.wiki.example/`. It uses the base profile. H1 is terminal.
 
 ~~~
 AgentApp        IdP       GatewayRAS/CAI     ToolGateway     WikiRAS/API
@@ -2516,11 +2611,10 @@ AgentApp        IdP       GatewayRAS/CAI     ToolGateway     WikiRAS/API
 
 ### Provisioning {#example-gateway-provisioning}
 
-The deployment uses the following registrations and trust settings. Every
-item is an ordinary OAuth or ID-JAG registration except the four this document
-adds: the IdP's continuation policy, its trust in GatewayRAS as an assertion
-issuer, its advertisement of `identity_continuation_supported`, and
-GatewayRAS's advertisement of the continuation grant profile.
+Four settings supplement ordinary OAuth and ID-JAG registrations. The
+IdP sets continuation policy, trusts GatewayRAS to issue assertions, and
+advertises `identity_continuation_supported`. GatewayRAS advertises the
+continuation grant profile.
 
 **IdP** ({{client-identity}}, {{issuer-trust}}, {{root-establishment}}):
 
@@ -2547,8 +2641,8 @@ GatewayRAS's advertisement of the continuation grant profile.
 **WikiRAS:** trust the IdP, register ToolGateway, and support the DPoP-bound
 JWT grant ({{onward-id-jag}}).
 
-ToolGateway uses this client assertion at the IdP; its GatewayRAS exchange
-uses a separate assertion addressed there ({{example-gateway-ica}}):
+ToolGateway uses a separate client assertion for GatewayRAS
+({{example-gateway-ica}}). The following assertion addresses the IdP.
 
 ~~~ json
 {
@@ -2561,13 +2655,14 @@ uses a separate assertion addressed there ({{example-gateway-ica}}):
 }
 ~~~
 
-Here `iss` and `sub` match its configured canonical actor identity.
+The `iss` and `sub` claims match ToolGateway's configured canonical actor
+identity.
 
 ### Root Exchange {#example-gateway-root}
 
 AgentApp exchanges Alice's ID Token at the IdP for an ID-JAG addressed to
-GatewayRAS. The token's `sid` anchors the chain to her session
-({{root-establishment}}):
+GatewayRAS. The ID Token's `sid` claim anchors the chain to her session
+({{root-establishment}}).
 
 ~~~
 POST /token HTTP/1.1
@@ -2585,9 +2680,10 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 &client_assertion=<agent-app JWT>
 ~~~
 
-The chain authorization admits read access to services currently classified
-as productivity tools. Adding or removing a wiki from that class changes
-subsequent access without replacing the chain ({{security-authorization}}).
+Chain authorization permits read access to services currently classified
+as productivity tools. Changes to a wiki's membership in this class
+affect subsequent access without replacing the chain
+({{security-authorization}}).
 
 On the wire (decoded ID-JAG for GatewayRAS):
 
@@ -2616,8 +2712,8 @@ On the wire (decoded ID-JAG for GatewayRAS):
 
 ### GatewayRAS Binds H0 and Issues the Access Token {#example-gateway-bind}
 
-AgentApp redeems the ID-JAG with jwt-bearer. GatewayRAS chooses a bearer
-access token; the root exchange requires no sender constraint:
+AgentApp redeems the ID-JAG using `jwt-bearer`. The root exchange
+requires no sender constraint. GatewayRAS chooses a bearer access token.
 
 ~~~
 POST /token HTTP/1.1
@@ -2630,8 +2726,9 @@ grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer
 &client_assertion=<agent-app JWT>
 ~~~
 
-GatewayRAS binds H0, the IdP, and tenant while issuing the token
-({{ras-processing}}). With no ID-JAG `cnf`, there is no key to record.
+At issuance, GatewayRAS binds H0, the IdP, and the tenant to the
+authorization ({{ras-processing}}). Without an ID-JAG `cnf` claim,
+GatewayRAS has no key to record.
 
 Server-side state at GatewayRAS:
 
@@ -2664,9 +2761,9 @@ On the wire (signed JWT access token carrying H0):
 }
 ~~~
 
-AgentApp calls the gateway with this token; it cannot alter the embedded
-handle. {{security-pop}} describes bearer-ingress exposure, and {{example}}
-shows a sender-constrained root.
+AgentApp calls ToolGateway with this token. Altering the handle would
+invalidate the signature. {{security-pop}} describes the risks of
+accepting a bearer token. {{example}} shows a sender-constrained root.
 
 ### ToolGateway Obtains the Assertion {#example-gateway-ica}
 
@@ -2687,16 +2784,16 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 &client_assertion=<tool-gateway JWT>
 ~~~
 
-The DPoP proof demonstrates possession of the `tool-gateway` key, which
-GatewayRAS places in the assertion's `cnf`. The access token is the
-caller's credential and the assertion is ToolGateway's. Had the access
-token been sender-constrained, GatewayRAS would not compare the token's
-`cnf` with this proof ({{security-pop}}).
+The access token is AgentApp's credential. ToolGateway proves possession of
+its own key for the assertion. Even for a sender-constrained access token,
+GatewayRAS would not compare the token's `cnf` claim with ToolGateway's
+proof ({{security-pop}}).
 
-GatewayRAS validates the token and checks that ToolGateway operates the
-resource in `aud`. It confirms that H0's authorization remains active and
-eligible for continuation, then binds the assertion to ToolGateway's proven
-key ({{assertion-preconditions}}).
+GatewayRAS validates the token, checks that ToolGateway operates the
+resource named in the `aud` claim, and confirms that H0's authorization
+remains active and eligible for continuation. It binds the assertion
+to ToolGateway's key via the thumbprint in the `cnf` claim
+({{assertion-preconditions}}).
 
 On the wire (response naming the IdP for continuation):
 
@@ -2735,14 +2832,20 @@ On the wire (decoded assertion):
 
 ### ToolGateway Continues to WikiRAS {#example-gateway-continue}
 
-ToolGateway uses `identity_continuation_authorization_server` from the
-GatewayRAS response to find the IdP's token endpoint ({{assertion-response}}).
-It requests an ID-JAG for WikiRAS.
+GatewayRAS returns `https://idp.example/` in
+`identity_continuation_authorization_server`. ToolGateway trusts this
+issuer by configuration. It obtains the token endpoint from the IdP's
+metadata and verifies that the `issuer` exactly matches the returned
+identifier before sending credentials or the assertion
+({{assertion-response}}).
 
-The Identity Continuation Assertion in `subject_token` identifies the
-authorization GatewayRAS established for H0. The separate `client_assertion`
-authenticates ToolGateway to the IdP. The DPoP proof shows that ToolGateway
-controls the key named in the continuation assertion's `cnf` claim.
+ToolGateway requests an ID-JAG for WikiRAS.
+
+* The Identity Continuation Assertion in the `subject_token` parameter
+  identifies the authorization GatewayRAS established for H0.
+* The `client_assertion` parameter authenticates ToolGateway to the IdP.
+* The DPoP proof shows that ToolGateway controls the key identified by
+  the continuation assertion's `cnf` claim.
 
 ~~~
 POST /token HTTP/1.1
@@ -2761,21 +2864,21 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 &client_assertion=<tool-gateway client assertion>
 ~~~
 
-The IdP applies {{validation}}:
+The IdP applies the rules in {{validation}}, including these checks.
 
-* Issuer trust: the assertion is signed by GatewayRAS, the RAS recorded for
-  H0's hop, which the issuer-trust rule accepts directly. GatewayRAS is
-  trusted for this tenant and paired with ToolGateway's actor identity
-  authority.
-* Current actor and binding: `act` matches the authenticated client's
-  canonical identity, and the DPoP proof matches `cnf`.
-* Chain state: H0 belongs to an active chain, and GatewayRAS's assertion
+* Issuer trust. GatewayRAS signed the assertion. As the RAS recorded
+  for H0, it can attest H0 directly. The IdP trusts GatewayRAS for
+  this tenant and permits its pairing with ToolGateway's actor
+  identity authority.
+* Current actor and binding. The `act` claim matches the authenticated
+  client's canonical identity. The DPoP proof matches `cnf`.
+* Chain state. H0 belongs to an active chain. GatewayRAS's assertion
   attests that it accepted the grant.
-* Authorization: chain authorization and current policy permit `wiki.read`.
-  The root `tools.invoke` scope grants no independent wiki authority.
+* Authorization. Chain authorization and current policy permit
+  `wiki.read`. The root scope `tools.invoke` grants no wiki access.
 
-The IdP resolves Alice's wiki subject and creates H1 with ToolGateway atop
-AgentApp in the lineage.
+The IdP resolves Alice's wiki subject and creates H1, nesting AgentApp's
+entry within ToolGateway's `act` claim.
 
 On the wire (decoded ID-JAG for WikiRAS):
 
@@ -2830,18 +2933,17 @@ successful continuation creates a sibling of H1 under H0.
 
 ### Gateway Implementation Summary {#example-gateway-checklist}
 
-The gateway domain adds two capabilities:
+The gateway domain implements continuation in two places.
 
-* GatewayRAS advertises continuation, binds H0 and records whether the
-  authorization is eligible for continuation, carries H0 in the access
-  token, and issues assertions ({{ras-processing}}, {{assertion-issuance}},
-  {{metadata-ras}}).
-* ToolGateway exchanges its incoming token for an assertion, then presents
-  that assertion once ({{validation-replay}}) at the IdP using its own
-  identity and key.
+* GatewayRAS advertises continuation, binds H0, and records the
+  authorization's eligibility for continuation. It includes H0 in the
+  access token and issues assertions ({{ras-processing}},
+  {{assertion-issuance}}, {{metadata-ras}}).
+* ToolGateway exchanges the incoming token for an assertion and presents
+  it once at the IdP using its own identity and key ({{validation-replay}}).
 
-{{example-gateway-provisioning}} supplies the registrations. AgentApp and
-WikiRAS use the base profile. AgentApp proves no key anywhere, and Alice's
+{{example-gateway-provisioning}} lists the registrations. AgentApp and
+WikiRAS use the base profile. AgentApp sends no DPoP proof. Alice's
 identity assertion never reaches the gateway.
 
 ## SaaS Chain Example (Separate CAI and Transaction Token Carrier) {#example}
@@ -2859,10 +2961,12 @@ subjects. Each domain identifies its own workloads.
 * Travel: TravelRAS, Travel TTS, Travel CAI, and `travel-service`.
 * Booking: BookingRAS and BookingAPI, using the base profile.
 
-The IdP records the canonical actor identities of these workloads, the
-values their `act` entries carry ({{client-identity}}):
-(`https://expenses.example/`, `expense-app`), (`https://expenses.example/`,
-`expense-service`), and (`https://travel.example/`, `travel-service`).
+The IdP records each actor's canonical identity. The corresponding
+`act` entries carry these pairs ({{client-identity}}).
+
+* (`https://expenses.example/`, `expense-app`)
+* (`https://expenses.example/`, `expense-service`)
+* (`https://travel.example/`, `travel-service`)
 
 Root exchange:
 
@@ -2888,7 +2992,8 @@ ExpenseAPI       Expense TTS        ExpenseRAS        ExpenseService
      |-----------------request + TT with H0----------------->|
 ~~~
 
-Continuation to Travel; Booking repeats the pattern:
+The following diagram shows the continuation to Travel. Booking repeats the
+same steps.
 
 ~~~
 ExpenseService    Expense CAI     IdP       TravelRAS  Travel TTS/API
@@ -2905,7 +3010,8 @@ ExpenseService    Expense CAI     IdP       TravelRAS  Travel TTS/API
 
 ### Root Exchange (H0 at ExpenseRAS) {#example-first-hop}
 
-ExpenseApp exchanges an ID Token whose `sid` anchors the chain:
+ExpenseApp exchanges an ID Token whose `sid` claim anchors the chain to
+the user's session.
 
 ~~~
 POST /token HTTP/1.1
@@ -2965,9 +3071,9 @@ On the wire (decoded ID-JAG with root H0):
 
 ### ExpenseRAS Binds H0; Expense TTS Carries It {#example-context}
 
-ExpenseApp redeems the ID-JAG at ExpenseRAS for AT1; ExpenseRAS binds H0,
-the IdP, tenant, and continuation eligibility ({{ras-processing}}). AT1 does
-not carry the handle.
+ExpenseApp redeems the ID-JAG at ExpenseRAS for AT1. ExpenseRAS binds
+H0, the IdP, the tenant, and continuation eligibility to the authorization
+({{ras-processing}}). AT1 carries no handle.
 
 Server-side state at ExpenseRAS:
 
@@ -2984,11 +3090,13 @@ Server-side state at ExpenseRAS:
 }
 ~~~
 
-ExpenseAPI requests a Transaction Token from Expense TTS. The TTS resolves
-AT1 at ExpenseRAS to obtain H0 and records the assignment to `expense-service`
-in authenticated routing state. The token's `req_wl` identifies the requester
-(`expense-api`). Only the routing state establishes who handles the request.
-ExpenseApp, ExpenseAPI, and ExpenseService do not supply H0.
+ExpenseAPI requests a Transaction Token from Expense TTS. The TTS
+resolves AT1 at ExpenseRAS to obtain H0. ExpenseApp, ExpenseAPI, and
+ExpenseService do not supply H0.
+
+The token's `req_wl` claim identifies the requester (`expense-api`).
+Only the authenticated routing state recorded by the TTS establishes
+that `expense-service` handles the request.
 
 Intra-domain context (decoded Transaction Token):
 
@@ -3015,8 +3123,9 @@ Intra-domain context (decoded Transaction Token):
 }
 ~~~
 
-This token stays within `expenses.example`; `tctx.identity_continuation` is
-illustrative, not a standardized carrier schema.
+This token stays within `expenses.example`. The
+`tctx.identity_continuation` structure is only an example. This
+specification defines no carrier schema.
 
 ### ExpenseService Obtains the Assertion {#example-ica}
 
@@ -3037,10 +3146,11 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 &client_assertion=<expense-service JWT>
 ~~~
 
-The CAI verifies the token, checks ExpenseService's routing assignment, and
-rechecks active, eligible authorization with ExpenseRAS before issuing
-({{assertion-preconditions}}). The IdP's tenant configuration trusts this
-CAI for ExpenseRAS ({{issuer-trust}}).
+Expense CAI verifies the token and checks ExpenseService's routing
+assignment. Before issuing the assertion, it rechecks with ExpenseRAS
+that the authorization remains active and eligible for continuation
+({{assertion-preconditions}}). The IdP trusts this CAI for ExpenseRAS
+in this tenant ({{issuer-trust}}).
 
 On the wire (decoded assertion):
 
@@ -3087,14 +3197,14 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 &client_assertion=<expense-service client assertion>
 ~~~
 
-The IdP applies {{validation}}, including trust in Expense CAI for ExpenseRAS,
-the actor/key binding, and authorization for Travel. It maps the
-authenticated client to its canonical actor identity
-(`https://expenses.example/`, `expense-service`), which matches `act`
-({{client-identity}}). The assertion's
-issuer is Expense CAI, not ExpenseRAS. The IdP relies on the assertion
-rather than contacting ExpenseRAS, resolves the Travel subject,
-and creates H1 with ExpenseService atop ExpenseApp.
+The IdP applies {{validation}}. It trusts Expense CAI to attest for
+ExpenseRAS and relies on its assertion without contacting ExpenseRAS.
+
+The IdP maps the authenticated client to
+(`https://expenses.example/`, `expense-service`), matching the `act`
+claim ({{client-identity}}). It verifies the actor's key binding and
+authorization for Travel, resolves the user's Travel subject, and
+creates H1 with ExpenseApp nested in ExpenseService's `act` claim.
 
 On the wire (decoded ID-JAG):
 
@@ -3153,9 +3263,10 @@ Intra-domain context (excerpt):
 }
 ~~~
 
-TravelService obtains an assertion from Travel CAI and continues to Booking
-with its own credential and key. Chain authorization and policy permit
-`stays.book`; the IdP creates H2 under H1 and extends lineage.
+TravelService obtains an assertion from Travel CAI and continues to
+Booking with its own credential and key. Chain authorization and policy
+permit `stays.book`. The IdP creates H2 under H1 and adds TravelService
+to the actor lineage.
 
 On the wire (selected ID-JAG claims):
 
@@ -3188,20 +3299,20 @@ AT3. BookingRAS uses the base profile and ignores H2.
 ### Differences from the Gateway Example {#example-differences}
 
 * The IdP trusts a separate CAI for each continuing RAS ({{issuer-trust}}).
-  For a co-located RAS, the RAS itself is the CAI, and the same conjunctive
-  trust applies to both ({{security-trust-model}}).
+  The same trust checks apply when the RAS itself acts as the CAI
+  ({{security-trust-model}}).
 * Each TTS derives the handle from RAS state and places it in a Transaction
   Token. The access tokens carry no handles.
 * Two continuations produce three actor entries, including the root actor.
-* ExpenseRAS chooses sender constraint at the root, so ExpenseApp proves its
-  key at redemption and on its API call.
+* ExpenseRAS sender-constrains AT1, so ExpenseApp proves possession of
+  its key both at redemption and when it calls ExpenseAPI.
 
 ## Background Agent Example (Scheduled Continuation) {#example-background}
 
 Alice authorizes BriefingAgent to summarize her calendar every morning.
-The briefing needs to run even after Alice logs out, so the IdP anchors
-the chain to a grant that outlives her session. The platform uses a
-separate CAI and a Transaction Token carrier.
+To allow briefings after Alice logs out, the IdP anchors the chain to
+a grant that outlives her session. The platform uses a separate CAI and
+carries the handle in a Transaction Token.
 
 * Platform domain: PlatformRAS binds H0 to task state. Platform TTS and
   Platform CAI issue credentials for `briefing-agent`.
@@ -3258,7 +3369,7 @@ task_id: task-123
 
 ### Deriving H0 from Task State in Each Run {#example-background-run}
 
-The following figure shows how each run derives H0 from task state:
+Platform TTS derives H0 from task state on each run.
 
 ~~~
  Scheduler   BriefingAgent      Platform TTS
@@ -3270,14 +3381,15 @@ The following figure shows how each run derives H0 from task state:
 ~~~
 
 The Scheduler sends an authenticated trigger. The identifier `task-123`
-only locates the task. BriefingAgent authenticates to the TTS and proves
-possession of its key. The TTS checks that the task is active and assigned
-to BriefingAgent, then reads H0 from task state ({{handle-propagation}}).
-Neither the Scheduler nor BriefingAgent supplies H0.
+only locates the task. Neither the Scheduler nor BriefingAgent supplies H0.
+
+BriefingAgent authenticates to the TTS and proves possession of its key.
+The TTS verifies that the task is active and assigned to BriefingAgent,
+then reads H0 from task state ({{handle-propagation}}).
 
 ### Continuing to CalendarRAS in Each Run {#example-background-continue}
 
-The following figure shows how each run continues to CalendarRAS:
+On each run, BriefingAgent obtains a new access token for CalendarAPI.
 
 ~~~
  BriefingAgent    Platform CAI       IdP         CalendarRAS
@@ -3293,25 +3405,32 @@ The following figure shows how each run continues to CalendarRAS:
        |               |             |      no binding (terminal)
 ~~~
 
-BriefingAgent exchanges the Transaction Token at Platform CAI. Platform
-CAI applies {{assertion-preconditions}} to durable task state rather than
-to an incoming user request. It authenticates BriefingAgent and verifies
-its key, confirms that the Transaction Token was issued to BriefingAgent
-for `task-123`, and rechecks that H0's authorization remains active and
-eligible for continuation. It then issues a fresh assertion.
-BriefingAgent exchanges the assertion at the IdP and redeems the resulting
-ID-JAG at CalendarRAS using the same DPoP key. The assertion and onward
-ID-JAG use the formats shown in {{example-ica}} and {{example-chained}},
-with Platform CAI as the assertion issuer.
+BriefingAgent exchanges the Transaction Token at Platform CAI. With no
+incoming user request, Platform CAI applies {{assertion-preconditions}}
+to durable task state.
+
+* It authenticates BriefingAgent and verifies its key proof.
+* It confirms that Platform TTS issued the Transaction Token to
+  BriefingAgent for `task-123`.
+* It rechecks that H0's authorization remains active and eligible for
+  continuation.
+
+Platform CAI then issues a fresh assertion. BriefingAgent uses the same DPoP
+key to exchange the assertion at the IdP and redeem the resulting ID-JAG at
+CalendarRAS. The assertion and ID-JAG use the formats shown in
+{{example-ica}} and {{example-chained}}, respectively, with Platform CAI as
+the assertion issuer.
 
 Each run creates a child of H0. The IdP records both hops but includes
-BriefingAgent only once in `act` because it is both the root and current
-actor ({{onward-id-jag}}). CalendarRAS ignores the child handle.
+BriefingAgent only once in the `act` claim because it is both the root
+and current actor ({{onward-id-jag}}). CalendarRAS ignores the child
+handle.
 
 ### A Newly Requested Target {#example-dynamic}
 
-Adding mail to the briefing requires MailRAS. The grant excludes it, so
-continuation fails even if general tenant policy permits mail access:
+Adding mail to the briefing requires MailRAS. The grant excludes
+MailRAS, so the IdP denies continuation even if general tenant policy
+permits mail access.
 
 ~~~
 HTTP/1.1 400 Bad Request
@@ -3324,18 +3443,19 @@ Pragma: no-cache
 }
 ~~~
 
-Under an authorization leaving productivity targets to current policy
-({{example-gateway-root}}), adding Mail could instead permit `mail.read`
-without a new chain. If the request also names an excluded `mail.send`
-scope, the IdP grants `mail.read` alone. The `access_denied` failure
-leaves other authorized continuations available.
+The `access_denied` error leaves other authorized continuations available.
+
+If chain authorization leaves productivity targets to current policy
+({{example-gateway-root}}), adding Mail could permit `mail.read` without
+a new chain. If the request also includes an excluded `mail.send` scope,
+the IdP grants only `mail.read`.
 
 ### Differences from the SaaS Chain Example {#example-background-differences}
 
 * An optional grant anchor permits continuation after logout.
 * Each run derives H0 from active task state and obtains a fresh assertion.
   Stealing the task record reveals H0 but not the agent's key.
-* Run-specific hops are siblings under H0.
+* The hops for successive runs are siblings under H0.
 
 Every chain starts with an authorized root exchange that resolves to an
 active session or a supported grant anchor. Administrative policy alone
@@ -3347,53 +3467,59 @@ This non-normative appendix identifies questions for Working Group review.
 
 \[\[ To be removed before publication as an RFC ]]
 
-1. **Acceptance attestation.** Could a recipient-bound design, in which the IdP
-   binds a continuation credential to an intended actor, actor class, trust
-   domain, or key, or a target-resolved design replace the CAI assertion while
-   still supplying evidence of RAS acceptance and of the actor's association
-   with that context, which today only a party in the RAS's domain can provide
-   ({{rationale-grant-type}})?
+1. **Acceptance attestation.** Only a party in the RAS's domain can
+   currently attest RAS acceptance and the actor's association with the
+   resulting authorization ({{rationale-grant-type}}). Could a
+   target-resolved or recipient-bound design replace the CAI assertion
+   and supply both forms of evidence? In a recipient-bound design,
+   the IdP would bind the continuation credential to an intended actor,
+   actor class, trust domain, or key.
 
-2. **Sender constraint.** Should continuation support mutual-TLS
-   confirmation, which the base profile now defines for the ID-JAG
-   (Section 9.11.2 of {{I-D.ietf-oauth-identity-assertion-authz-grant}})?
-   Should the assertion and ID-JAG permit different proven keys, and how
-   should supported methods be advertised ({{client-identity}})?
+2. **Sender constraint.** The base profile defines mutual-TLS confirmation
+   for the ID-JAG
+   (Section 9.11.2 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
+   Should continuation support this method? Should the assertion and
+   ID-JAG permit different proven keys? How should participants advertise
+   supported methods ({{client-identity}})?
 
-3. **Client establishment control.** Should root clients be able to require or
-   suppress chain establishment ({{root-establishment}})? The authors' current
-   position is that establishment remains a tenant policy decision, so that
-   existing clients need no change to participate in a chain.
+3. **Client establishment control.** Should root clients be able to
+   require or suppress chain establishment ({{root-establishment}})?
+   The authors currently favor leaving this decision to tenant policy so
+   existing clients can participate without changes.
 
-4. **Stateless handles.** Can self-verifying handles preserve ancestry and
-   subtree revocation within the recommended size bound, and at what privacy
-   and operational cost ({{chain-id}}, {{onward-id-jag}})?
+4. **Stateless handles.** Can self-verifying handles preserve ancestry
+   and subtree revocation within the recommended size bound? What would
+   the privacy and operational costs be ({{chain-id}}, {{onward-id-jag}})?
 
-5. **Idempotent recovery.** Should optional support be discoverable, and if so
-   should an IdP advertise that it offers recovery, the retry window, or both
-   ({{idempotent-retry}})?
+5. **Idempotent recovery.** Should clients be able to discover support
+   for optional recovery? If so, should the IdP advertise support, the
+   retry window, or both ({{idempotent-retry}})?
 
-6. **Limits.** The document recommends that an assertion's lifetime not exceed
-   300 seconds, recommends that IdPs accept lifetimes of up to 300 seconds and
-   leaves the maximum to deployment, and requires a finite hop-count limit
-   without fixing a default ({{assertion-claims}}, {{lifecycle-limits}}).
-   Should the 300-second recommendations become requirements, should this
-   document fix a hop-count default, and should the accepted maximum be
-   advertised in metadata?
+6. **Limits.** This specification recommends that CAIs limit assertion
+   lifetimes to 300 seconds and that IdPs accept lifetimes up to 300
+   seconds ({{assertion-claims}}). Should both recommendations become
+   requirements? Each deployment sets its own maximum accepted lifetime.
+   Should the IdP advertise that maximum in metadata?
+
+   This specification requires a finite hop-count limit
+   ({{lifecycle-limits}}). Should it also specify a default?
 
 The project issue tracker also records WG questions on authorization bounds
 (#106), acceptance freshness (#107), actor identity evidence (#108), CAI
 discovery (#109), bearer ingress (#110), and acceptance accountability (#41):
 https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues
 
-Further extension topics include client-requested limits or permitted actors,
-intra-domain actor lineage and audit ({{I-D.mcguinness-oauth-actor-receipts}},
+Other possible extensions include client-requested limits or permitted
+actors, intra-domain actor lineage and audit
+({{I-D.mcguinness-oauth-actor-receipts}},
 {{I-D.mcguinness-oauth-actor-proofs}}), non-user roots, and RAS-derived
-narrowing. Scopes at different RASes can have different meanings.
-RAS-derived narrowing would therefore require rules for combining the
-RAS's constraints with the chain authorization ({{rationale-boundary}}).
-Where the workload conveys the constraints to the IdP, a signature would
-allow the IdP to verify their origin and integrity.
+narrowing.
+
+Scopes can mean different things at different RASes. RAS-derived
+narrowing would therefore require rules for combining the RAS's
+constraints with the chain authorization ({{rationale-boundary}}).
+If the workload conveys the constraints to the IdP, a signature would
+let the IdP verify their origin and integrity.
 
 # Acknowledgments
 {:numbered="false"}
