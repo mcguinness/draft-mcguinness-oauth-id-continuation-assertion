@@ -2513,7 +2513,8 @@ continuation request ({{assertion-claims}}, {{validation}}). The claim
 asserts no downstream authority.
 
 Section 9.10 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}
-distinguishes client authentication from actor identification.
+distinguishes client authentication from actor identification. This document
+applies that distinction as follows:
 
 * At the root exchange, the authenticated client is the root actor
   ({{root-actor}}).
