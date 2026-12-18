@@ -350,10 +350,6 @@ Current actor:
   claim. The IdP maps the authenticated workload to its canonical actor
   identity, the (`iss`, `sub`) pair ({{client-identity}}).
 
-Durable chain:
-: A chain anchored to a refresh token's OAuth grant. It can continue
-  after the user logs out of the IdP ({{lifecycle-anchors}}).
-
 Hop:
 : The IdP's record of an ID-JAG it issued in a chain, with an immutable
   reference to its parent hop unless it is the root ({{onward-id-jag}}). A
