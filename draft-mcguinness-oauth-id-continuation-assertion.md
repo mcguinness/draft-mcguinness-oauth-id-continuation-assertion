@@ -336,8 +336,7 @@ Continuation Handle (`identity_continuation_handle`):
 
 Current actor:
 : The workload that presents the assertion to the IdP, named by the `act`
-  claim. The IdP maps the authenticated workload to its canonical actor
-  identity, the (`iss`, `sub`) pair ({{client-identity}}).
+  claim ({{client-identity}}).
 
 Hop:
 : The IdP's record of an ID-JAG it issued in a chain, with an immutable
