@@ -696,11 +696,11 @@ Three rules govern the handle binding.
 
 * The RAS MUST bind the handle and issue the access token together.
   Neither operation can succeed without the other.
-* All successful redemptions of the same continuation-capable ID-JAG
-  MUST resolve to the same hop binding. This prevents a retry from
-  creating a distinct continuation source. The validated issuer, handle,
-  and `tenant` claim, if present, identify the ID-JAG. The same handle
-  under another issuer identifies a different grant.
+* All successful redemptions of the same continuation-capable ID-JAG MUST
+  resolve to the same hop binding. This prevents any redemption, including a
+  retry, from creating a distinct continuation source. The validated issuer,
+  handle, and `tenant` claim, if present, identify the ID-JAG. The same
+  handle under another issuer identifies a different grant.
 * The RAS exposes the binding between the handle and authorization state
   only within its trust domain. The handle itself travels in the access
   token or another carrier ({{handle-propagation}}).
