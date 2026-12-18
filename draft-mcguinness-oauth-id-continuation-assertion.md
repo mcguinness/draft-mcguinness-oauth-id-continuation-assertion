@@ -1227,9 +1227,10 @@ return if more than one condition fails.
      has configured to attest to that RAS's hops ({{issuer-trust}}). The
      IdP identifies the RAS by the ID-JAG `aud` recorded for the hop,
      either a string or a one-element array.
-   * The IdP trusts the issuer for the tenant recorded at chain
-     establishment and permits its pairing with the actor's identity
-     authority for that tenant ({{client-identity}}).
+   * The IdP trusts the issuer and the key used to verify the assertion for
+     the tenant and RAS recorded for the hop ({{issuer-trust}}), and permits
+     the issuer's pairing with the actor's identity authority for that
+     tenant ({{client-identity}}).
 
 4. **Current actor and binding.**
    * The `act` claim conforms to {{assertion-claims}} and identifies the
