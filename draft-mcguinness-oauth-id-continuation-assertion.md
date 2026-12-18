@@ -1632,10 +1632,12 @@ For other failures, the IdP MUST use the following error codes.
   client identifier at the target.
 
 `invalid_scope`:
-: The requested scope is malformed (Section 3.3 of {{RFC6749}}), or
-  the chain authorization and current policy would allow none of the
-  requested scopes. This code also applies if the client omitted both
-  `scope` and `authorization_details` and no policy default exists.
+: The requested scope is malformed (Section 3.3 of {{RFC6749}}), or the
+  chain authorization and current policy would allow none of the requested
+  scopes. This code also applies if the client omitted both `scope` and
+  `authorization_details` and no policy default exists. It also applies if
+  the granted values are not permitted in combination, unless the request
+  carries `authorization_details` but no `scope`.
 
 `invalid_authorization_details`:
 : A detail does not conform to its type definition, the IdP does not
@@ -1644,21 +1646,14 @@ For other failures, the IdP MUST use the following error codes.
   and current policy (Section 6 of {{RFC9396}}).
 
   This code also applies if the client supplied `authorization_details`
-  without `scope` and the IdP would grant no detail derived from the
-  request.
+  without `scope` and either the IdP would grant no detail derived from the
+  request or the granted values are not permitted in combination.
 
 `use_dpop_nonce`:
 : The DPoP proof is the first failed validation or recovery check,
   its key matches `cnf`, and its only defect is a missing required
   nonce or a nonce mismatch. The IdP returns this error in place of
   `invalid_dpop_proof` (Section 8 of {{RFC9449}}).
-
-If the granted values are not permitted in combination, the error
-depends on the request.
-
-* With `authorization_details` and no `scope`, the IdP returns
-  `invalid_authorization_details`.
-* In all other such cases, it returns `invalid_scope`.
 
 ### Client Recovery {#client-recovery}
 
