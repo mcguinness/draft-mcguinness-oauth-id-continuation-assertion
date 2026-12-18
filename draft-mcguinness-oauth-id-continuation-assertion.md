@@ -232,8 +232,9 @@ the extensions defined here.
 
    GatewayRAS verifies that ToolGateway operates the resource named
    in the token and that the authorization from step 2 remains active
-   and eligible for continuation. The assertion carries H0's handle
-   and is bound to ToolGateway's key ({{assertion}}).
+   and, under GatewayRAS's own authorization semantics, eligible for
+   continuation. The assertion carries H0's handle and is bound to
+   ToolGateway's key ({{assertion}}).
 
 5. New: ToolGateway presents the assertion to the IdP. The IdP uses
    the handle to locate H0, confirms that it trusts the assertion's
