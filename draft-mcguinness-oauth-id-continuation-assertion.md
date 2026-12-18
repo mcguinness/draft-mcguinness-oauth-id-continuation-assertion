@@ -127,10 +127,10 @@ where supported, a refresh token bound to that client (Section 4.3 of
 neither. The user may no longer be present. With pairwise subject
 identifiers, the workload may also lack the user's identifier at the target.
 
-This specification extends the base profile so that a workload can
-obtain an ID-JAG for a target whose RAS trusts the same IdP. In the
-example, the gateway acts first as a resource server and then as an
-OAuth client.
+This specification extends the base profile so that the workload can
+continue to the target, that is, obtain an ID-JAG for it, when the target's
+RAS trusts the same IdP. In the example, the gateway acts first as a
+resource server and then as an OAuth client.
 
 A Continuation Assertion Issuer (CAI) trusted by the IdP issues the
 workload an Identity Continuation Assertion, a short-lived JSON Web
