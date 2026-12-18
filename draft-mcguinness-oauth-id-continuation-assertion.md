@@ -1213,11 +1213,16 @@ more than one condition fails.
 2. Assertion well-formedness. The assertion meets the format and
    signature requirements in {{assertion-validation}}.
 
-3. Issuer trust. The handle identifies a hop issued by the IdP. The `iss`
-   claim identifies the accepting RAS or an issuer the tenant authorizes
-   to attest to that RAS's hops. The IdP trusts the issuer and signing
-   key for the hop's tenant and RAS and permits the issuer's pairing with
-   the actor's identity authority for that tenant ({{issuer-trust}}).
+3. Issuer trust. The handle identifies a hop issued by the IdP. The hop
+   record identifies the tenant and the accepting RAS. The IdP identifies
+   the RAS by the recorded ID-JAG `aud` value, a string or a one-element
+   array.
+
+   The `iss` claim identifies the accepting RAS or an issuer the tenant
+   authorizes to attest to that RAS's hops. The IdP trusts the issuer and
+   signing key for the hop's tenant and RAS and permits the issuer's
+   pairing with the actor's identity authority for that tenant
+   ({{issuer-trust}}).
 
 4. Current actor and binding. The `act` claim conforms to
    {{assertion-claims}} and identifies the authenticated client's
@@ -1230,8 +1235,12 @@ more than one condition fails.
    future, the assertion has not expired, and any `nbf` time has passed
    (Section 4.1.5 of {{RFC7519}}). The `exp` value follows `iat`. The
    assertion's lifetime does not exceed the maximum the IdP accepts
-   ({{assertion-claims}}). The IdP has no reservation for the (`iss`,
-   `jti`) pair ({{validation-replay}}).
+   ({{assertion-claims}}). The IdP has no reservation for the assertion's
+   (`iss`, `jti`) pair ({{validation-replay}}).
+
+   The IdP applies the same clock skew to `iat`, `exp`, `nbf`, and
+   reservation retention ({{validation-replay}}). The skew SHOULD NOT
+   exceed 60 seconds.
 
 6. Chain state. The hop belongs to an active chain. Neither the hop nor
    any ancestor is revoked. After consecutive entries for the same actor
@@ -1239,24 +1248,21 @@ more than one condition fails.
    limit. The continuation is within the fan-out, rate, and hop-count
    limits ({{lifecycle-limits}}).
 
+   A valid assertion from a CAI trusted for the hop's RAS attests to
+   acceptance of the hop. No separate claim conveys acceptance
+   ({{hop-activation}}).
+
 7. Authorization. The actor may continue from this hop and the resulting
    grant is authorized ({{continuation-authorization}}).
 
-The hop record supplies the tenant and the accepting RAS. The IdP
-identifies the RAS by the recorded ID-JAG `aud` value, a string or a
-one-element array. A valid assertion from a CAI trusted for that RAS
-attests to acceptance of the hop ({{hop-activation}}).
-
-The IdP applies the same clock skew to `iat`, `exp`, `nbf`, and
-reservation retention ({{validation-replay}}). The skew SHOULD NOT
-exceed 60 seconds.
-
 #### Assertion Format and Signature {#assertion-validation}
 
-The assertion in `subject_token` satisfies all of the following conditions.
+Under the assertion well-formedness rule of {{validation}}, the IdP
+checks that the assertion in `subject_token` satisfies all of the
+following conditions.
 
-* It is a signed JWT in JWS Compact Serialization. The `typ` Header
-  Parameter is `oauth-identity-continuation+jwt`. The assertion is
+* It is a signed JWT in JWS Compact Serialization. The `typ` header
+  parameter is `oauth-identity-continuation+jwt`. The assertion is
   neither a JWE nor a nested JWT ({{names}}).
 * Each required claim has exactly one value and no prohibited claim is
   present ({{assertion-claims}}).
@@ -1272,14 +1278,15 @@ The assertion in `subject_token` satisfies all of the following conditions.
 * The signature verifies with a key from the issuer's trusted
   configuration ({{issuer-trust}}). The IdP MAY use `kid` to select
   a configured key. It does not obtain the key from a `jku`, `x5u`, or
-  embedded `jwk` Header Parameter.
+  embedded `jwk` header parameter.
 
 #### Authorization of the Continuation {#continuation-authorization}
 
-The IdP MUST issue an ID-JAG only if both the chain authorization
-({{chain-authorization}}) and current policy permit the actor to
-continue from the hop and permit the entire grant, including defaults.
-The IdP MUST reject the request if it cannot establish that authorization.
+Under the authorization rule of {{validation}}, the IdP MUST issue an
+ID-JAG only if both the chain authorization ({{chain-authorization}})
+and current policy permit the actor to continue from the hop and permit
+the entire grant, including defaults. The IdP MUST reject the request
+if it cannot establish that authorization.
 
 The IdP processes `audience`, `resource`, `scope`, and
 `authorization_details` as specified in Section 4.3.3 of
