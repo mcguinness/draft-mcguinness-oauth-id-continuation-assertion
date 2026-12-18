@@ -1067,12 +1067,12 @@ for the RAS within its domain ({{deployment-topologies}}).
 If the `subject_token` is an access token ({{assertion-token-exchange}}),
 the CAI uses introspection or validates a self-contained token.
 
-The handle alone conveys no information about the originating IdP,
-tenant, or eligibility for continuation. The `active` member of an
-introspection response reports only token activity (Section 2.2 of
-{{RFC7662}}). A separate CAI that uses introspection therefore obtains
-the originating IdP, tenant, and eligibility from deployment-defined
-evidence or configuration.
+The handle alone conveys no information about the originating IdP, tenant,
+or eligibility for continuation. The `active` member of an introspection
+response reports only token activity (Section 2.2 of {{RFC7662}}). A
+separate CAI that uses introspection therefore obtains the originating IdP,
+tenant, and eligibility from deployment-defined evidence or configuration,
+as the requirement above already demands.
 
 A Transaction Token carries the handle ({{handle-propagation}}).
 Validating that token alone does not establish RAS acceptance or
