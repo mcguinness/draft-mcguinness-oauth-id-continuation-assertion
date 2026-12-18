@@ -148,21 +148,21 @@ identifier for the target RAS ({{token-exchange}}). The assertion itself
 conveys no authority at the target.
 
 The initial ID-JAG exchange is called the root exchange. The ID-JAGs that
-the IdP issues from a root exchange and its continuations form a chain.
-When it establishes a chain, the IdP records restrictions on which
-workloads may continue and what authority they may obtain. This chain
-authorization, together with current policy, bounds each continuation
-({{chain-authorization}}). The scope of the incoming access token alone
-neither authorizes nor limits access at the target.
+the IdP issues from a root exchange and its continuations form a chain. The
+IdP establishes a chain only if the user's tenant policy permits
+continuation and the root exchange's subject token resolves to an active
+IdP session or, where the IdP supports it, a refresh token's grant;
+otherwise, an authorized exchange yields an ID-JAG that cannot be continued
+({{chain-establishment}}). When it establishes a chain, the IdP records
+restrictions on which workloads may continue and what authority they may
+obtain. This chain authorization, together with current policy, bounds each
+continuation ({{chain-authorization}}). The scope of the incoming access
+token alone neither authorizes nor limits access at the target.
 
 The root client's obligations are those of the base profile, and a target
 RAS that does not implement this specification needs only the base profile's
 support for redeeming an ID-JAG sender-constrained with Demonstrating Proof
-of Possession (DPoP) {{RFC9449}} ({{onward-id-jag}}). The IdP establishes a
-chain only if the user's tenant policy permits continuation and the root
-exchange's subject token resolves to an active session or, at an IdP that
-supports it, a refresh token's grant; otherwise, an authorized exchange
-yields an ID-JAG without a continuation handle ({{chain-establishment}}).
+of Possession (DPoP) {{RFC9449}} ({{onward-id-jag}}).
 
 This specification complements OAuth Identity Chaining
 {{I-D.ietf-oauth-identity-chaining}} and defines no new access token format.
