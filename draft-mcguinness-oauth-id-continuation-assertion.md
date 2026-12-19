@@ -271,8 +271,9 @@ Demonstrating Proof of Possession (DPoP) key {{RFC9449}}.
   that the authorization remains active and eligible for continuation.
 
   The assertion carries the root handle and identifies ToolGateway
-  and its key. GatewayRAS returns the IdP's issuer identifier
-  separately so ToolGateway need not decode the assertion
+  and its key. It omits Alice's subject identifier, which the IdP
+  finds through the handle. GatewayRAS returns the IdP's issuer
+  identifier separately so ToolGateway need not decode the assertion
   ({{assertion-response}}).
 
 * At the IdP, ToolGateway first checks that the returned identifier
