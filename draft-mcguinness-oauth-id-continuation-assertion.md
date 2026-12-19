@@ -350,7 +350,8 @@ Pairwise subject:
 : A subject identifier specific to a RAS or group of RASes.
 
 Tenant:
-: The administrative boundary for chain and CAI trust configuration.
+: The administrative boundary within which the chain and CAI trust are
+  configured.
 
 Trust domain:
 : An administrative boundary within which workloads can be directly
