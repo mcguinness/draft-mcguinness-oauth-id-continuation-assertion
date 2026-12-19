@@ -1560,10 +1560,13 @@ outside recovery and the following codes during recovery.
 : The DPoP proof is missing or invalid (Sections 4.3 and 5 of
   {{RFC9449}}), or signed with a key that does not match `cnf`.
 
-In either path, `use_dpop_nonce` replaces `invalid_dpop_proof` if
-the key matches `cnf` and the only defect is a missing or incorrect
-required nonce (Section 8 of {{RFC9449}}). A malformed `cnf` fails
-assertion validation with `invalid_request`.
+During recovery, failed client authentication returns
+`invalid_client`, and a revoked hop or ancestor, or an ended chain,
+returns `invalid_continuation`, as specified above. In either path,
+`use_dpop_nonce` replaces `invalid_dpop_proof` if the key matches
+`cnf` and the only defect is a missing or incorrect required nonce
+(Section 8 of {{RFC9449}}). A malformed `cnf` fails assertion
+validation with `invalid_request`.
 
 ### Replay Prevention {#validation-replay}
 
