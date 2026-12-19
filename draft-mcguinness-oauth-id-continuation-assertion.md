@@ -3108,10 +3108,10 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 ~~~
 
 Expense CAI verifies the token and checks ExpenseService's routing
-assignment. Before issuing the assertion, it rechecks with ExpenseRAS
-that the authorization remains active and eligible for continuation
-({{assertion-preconditions}}). The IdP trusts this CAI for ExpenseRAS
-in this tenant ({{issuer-trust}}).
+assignment. Before issuing the assertion, it confirms with ExpenseRAS
+that H0 is bound to an authorization that remains active and eligible
+for continuation ({{assertion-preconditions}}, {{separate-cai}}). The
+IdP trusts this CAI for ExpenseRAS in this tenant ({{issuer-trust}}).
 
 On the wire (decoded assertion):
 
@@ -3373,8 +3373,9 @@ to durable task state.
 * It authenticates BriefingAgent and verifies its key proof.
 * It confirms that Platform TTS issued the Transaction Token to
   BriefingAgent for `task-123`.
-* It rechecks that H0's authorization remains active and eligible for
-  continuation.
+* It confirms with PlatformRAS that H0 is bound to the task
+  authorization and that the authorization remains active and eligible
+  for continuation.
 
 Platform CAI then issues a fresh assertion. BriefingAgent uses the same DPoP
 key to exchange the assertion at the IdP and redeem the resulting ID-JAG at
