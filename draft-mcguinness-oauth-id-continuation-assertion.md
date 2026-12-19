@@ -292,6 +292,10 @@ reuse it for subsequent calls in the same authorization context
 {{example-gateway-provisioning}} describes the client registrations.
 {{example-gateway-ica}} shows how ToolGateway obtains the assertion.
 
+The root client's obligations are unchanged. A target RAS that does not
+implement continuation, such as WikiRAS, needs only the base profile's
+support for DPoP-bound ID-JAGs ({{onward-id-jag}}).
+
 
 # Conventions and Definitions {#terms}
 
