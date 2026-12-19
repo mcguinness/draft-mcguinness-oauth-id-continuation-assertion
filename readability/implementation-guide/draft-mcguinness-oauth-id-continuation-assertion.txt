@@ -1009,9 +1009,10 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    [RFC9449] for Token Exchange.  The CAI MUST verify the proof and bind
    the assertion to the proven key in the cnf claim.
 
-   The CAI verifies the proof for defense in depth.  The actor proves
-   possession of the same key again to the IdP at the continuation
-   exchange, the security boundary for continuation (Section 4.6.2).
+   The CAI verifies the proof for defense in depth.  The continuing
+   client proves possession of the same key again to the IdP at the
+   continuation exchange, the security boundary for continuation
+   (Section 4.6.2).
 
    The CAI MUST issue an assertion only if it has authority to attest to
    the actor's association with the RAS authorization.  The actor
@@ -2237,42 +2238,23 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
 7.2.  Client Registration and Provisioning
 
-   Appendix B.1.1 illustrates the following configuration for a gateway
-   that uses Token Exchange to obtain an assertion.
-
-   *  At the CAI, associate the gateway's client registration with the
-      protected resource it operates.
-
-   *  At the IdP, register the gateway and configure its actor identity.
-      Authorize the CAI and its signing keys for the accepting RAS and
-      tenant.  Permit the pairing of the CAI with the actor's identity
-      authority for that tenant (Section 6.3).
-
-   *  At the target RAS, register the gateway for DPoP-bound ID-JAG
-      redemption.  The IdP needs to resolve the gateway's client
-      identifier at that RAS (Section 4.6.5).
-
-   If the incoming access token is DPoP-bound, the gateway verifies the
-   caller's proof.  For each token request, the gateway signs a fresh
-   proof with its own DPoP key (Section 8.1).
-
-   The gateway can use the issuer identifier returned by the CAI to
-   locate the IdP without parsing the assertion.  Section 4.5.4
-   specifies the trust and metadata checks.
+   Appendix B.1.1 lists the registrations and trust settings for a
+   gateway that exchanges its incoming access token.
 
 7.3.  Access Token Reuse
 
-   The client can reuse an access token while it remains valid and
-   covers the requested access for the same user, tenant, actor, key,
-   and source hop.  A sibling hop can have the same user and target.
-   Reusing its token would associate the call with the wrong branch for
-   lineage and revocation.
+   Continuation is per authorization context, not per call.  The client
+   can reuse an access token while it remains valid and covers the
+   requested access for the same user, tenant, actor, key, and source
+   hop.  A sibling hop can have the same user and target.  Reusing its
+   token would associate the call with the wrong branch for lineage and
+   revocation.
 
    Once the onward ID-JAG expires, replacing the access token requires a
    fresh assertion and another continuation unless the target RAS issued
    a refresh token (Section 5).  Each new continuation depends on IdP
-   availability and successful checks at both the CAI and the IdP
-   (Section 4.5.3, Section 4.6.3).
+   availability (Appendix A.1) and successful checks at both the CAI and
+   the IdP (Section 4.5.3, Section 4.6.3).
 
 7.4.  Server State
 

@@ -2522,9 +2522,9 @@ at the CAI's token endpoint (Section 2.3 of <span>[<a href="#RFC6749" class="cit
 <span class="bcp14">MUST</span> prove possession of its own key, using a DPoP proof <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>
 for Token Exchange. The CAI <span class="bcp14">MUST</span> verify the proof and bind the assertion
 to the proven key in the <code>cnf</code> claim.<a href="#section-4.5.2-1" class="pilcrow">¶</a></p>
-<p id="section-4.5.2-2">The CAI verifies the proof for defense in depth. The actor proves
-possession of the same key again to the IdP at the continuation exchange,
-the security boundary for continuation (<a href="#client-identity" class="auto internal xref">Section 4.6.2</a>).<a href="#section-4.5.2-2" class="pilcrow">¶</a></p>
+<p id="section-4.5.2-2">The CAI verifies the proof for defense in depth. The continuing client
+proves possession of the same key again to the IdP at the continuation
+exchange, the security boundary for continuation (<a href="#client-identity" class="auto internal xref">Section 4.6.2</a>).<a href="#section-4.5.2-2" class="pilcrow">¶</a></p>
 <p id="section-4.5.2-3">The CAI <span class="bcp14">MUST</span> issue an assertion only if it has authority to attest to
 the actor's association with the RAS authorization. The actor typically
 belongs to the RAS's trust domain. Actor authentication is
@@ -4016,31 +4016,8 @@ does not establish continuation eligibility.<a href="#section-7.1-4" class="pilc
         <h3 id="name-client-registration-and-pro">
 <a href="#section-7.2" class="section-number selfRef">7.2. </a><a href="#name-client-registration-and-pro" class="section-name selfRef">Client Registration and Provisioning</a>
         </h3>
-<p id="section-7.2-1"><a href="#example-gateway-provisioning" class="auto internal xref">Appendix B.1.1</a> illustrates the following configuration
-for a gateway that uses Token Exchange to obtain an assertion.<a href="#section-7.2-1" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-7.2-2.1">
-            <p id="section-7.2-2.1.1">At the CAI, associate the gateway's client registration with the
-protected resource it operates.<a href="#section-7.2-2.1.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="section-7.2-2.2">
-            <p id="section-7.2-2.2.1">At the IdP, register the gateway and configure its actor identity.
-Authorize the CAI and its signing keys for the accepting RAS and
-tenant. Permit the pairing of the CAI with the actor's identity
-authority for that tenant (<a href="#issuer-trust" class="auto internal xref">Section 6.3</a>).<a href="#section-7.2-2.2.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="section-7.2-2.3">
-            <p id="section-7.2-2.3.1">At the target RAS, register the gateway for DPoP-bound ID-JAG
-redemption. The IdP needs to resolve the gateway's client identifier
-at that RAS (<a href="#onward-id-jag" class="auto internal xref">Section 4.6.5</a>).<a href="#section-7.2-2.3.1" class="pilcrow">¶</a></p>
-</li>
-        </ul>
-<p id="section-7.2-3">If the incoming access token is DPoP-bound, the gateway verifies the
-caller's proof. For each token request, the gateway signs a fresh proof
-with its own DPoP key (<a href="#security-pop" class="auto internal xref">Section 8.1</a>).<a href="#section-7.2-3" class="pilcrow">¶</a></p>
-<p id="section-7.2-4">The gateway can use the issuer identifier returned by the CAI to locate
-the IdP without parsing the assertion. <a href="#assertion-response" class="auto internal xref">Section 4.5.4</a> specifies
-the trust and metadata checks.<a href="#section-7.2-4" class="pilcrow">¶</a></p>
+<p id="section-7.2-1"><a href="#example-gateway-provisioning" class="auto internal xref">Appendix B.1.1</a> lists the registrations and trust
+settings for a gateway that exchanges its incoming access token.<a href="#section-7.2-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="token-reuse">
@@ -4048,7 +4025,8 @@ the trust and metadata checks.<a href="#section-7.2-4" class="pilcrow">¶</a></p
         <h3 id="name-access-token-reuse">
 <a href="#section-7.3" class="section-number selfRef">7.3. </a><a href="#name-access-token-reuse" class="section-name selfRef">Access Token Reuse</a>
         </h3>
-<p id="section-7.3-1">The client can reuse an access token while it remains valid and covers
+<p id="section-7.3-1">Continuation is per authorization context, not per call. The client
+can reuse an access token while it remains valid and covers
 the requested access for the same user, tenant, actor, key, and source
 hop. A sibling hop can have the same user and target. Reusing its
 token would associate the call with the wrong branch for lineage and
@@ -4056,8 +4034,8 @@ revocation.<a href="#section-7.3-1" class="pilcrow">¶</a></p>
 <p id="section-7.3-2">Once the onward ID-JAG expires, replacing the access token requires
 a fresh assertion and another continuation unless the target RAS
 issued a refresh token (<a href="#lifecycle" class="auto internal xref">Section 5</a>). Each new continuation depends
-on IdP availability and successful checks at both the CAI and the IdP
-(<a href="#assertion-preconditions" class="auto internal xref">Section 4.5.3</a>, <a href="#validation" class="auto internal xref">Section 4.6.3</a>).<a href="#section-7.3-2" class="pilcrow">¶</a></p>
+on IdP availability (<a href="#decision-rule" class="auto internal xref">Appendix A.1</a>) and successful checks at both
+the CAI and the IdP (<a href="#assertion-preconditions" class="auto internal xref">Section 4.5.3</a>, <a href="#validation" class="auto internal xref">Section 4.6.3</a>).<a href="#section-7.3-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="implementation-state">
