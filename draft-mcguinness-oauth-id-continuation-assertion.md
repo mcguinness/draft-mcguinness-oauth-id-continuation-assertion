@@ -2201,7 +2201,9 @@ signing keys, but the IdP still receives only one attestation.
   CAI relies on the RAS for authoritative evidence.
 * A compromised separate CAI can attest to a hop the RAS refused.
 
-In either case, the IdP still checks the actor's identity and key.
+In either case, an attacker still needs to authenticate as the actor
+named in the assertion ({{actor-identification}}). The IdP's key check
+does not limit a compromised CAI, which chooses the key in `cnf`.
 Chain authorization and current policy bound the effects of compromise
 in either topology.
 
