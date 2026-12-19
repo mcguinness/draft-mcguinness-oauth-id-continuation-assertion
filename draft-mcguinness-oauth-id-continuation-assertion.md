@@ -1683,7 +1683,9 @@ budget. Deployments can throttle repeated requests.
 For a malformed request or a prohibited parameter, the client corrects
 or abandons the request. An authorization error such as
 `access_denied` applies to this actor and request, and another actor
-can still have permission. See {{error-response}} for error codes.
+can still have permission. The following sections describe how the
+client handles `invalid_continuation`, `invalid_grant`, and lost
+responses. {{error-response}} specifies the error codes.
 
 ### Permanent Continuation Failure {#permanent-failure}
 
