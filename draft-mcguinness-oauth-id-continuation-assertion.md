@@ -2418,6 +2418,13 @@ lineage, though observers can correlate its uses ({{privacy}}).
 
 ## Actor Identity and Target Client Identity {#rationale-client-id}
 
+In {{RFC8693}}, the `act` claim normally records a delegation by
+naming the party acting for the token's subject. In an Identity
+Continuation Assertion, it identifies the authenticated actor
+associated with the accepted authorization context. The IdP
+evaluates that actor's continuation request ({{assertion-claims}},
+{{validation}}).
+
 Client authentication alone does not establish actor identity
 (Section 9.10 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 The IdP identifies the root actor from the authenticated client's
