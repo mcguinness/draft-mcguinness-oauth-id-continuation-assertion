@@ -344,7 +344,7 @@ Current actor:
 Hop:
 : The IdP's record of an ID-JAG issued in a chain. Each hop except
   the root has an immutable parent. Its lineage is the path to the
-  root. A terminal hop has no continuation.
+  root. A hop is terminal if no workload continues from it.
 
 Pairwise subject:
 : A subject identifier specific to a RAS or group of RASes.
