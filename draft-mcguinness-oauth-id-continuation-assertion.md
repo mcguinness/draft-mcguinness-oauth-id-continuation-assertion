@@ -1736,7 +1736,9 @@ support remains open ({{open-items}}).
 ### Client Error Handling {#client-recovery}
 
 For a malformed request or a prohibited parameter, the client corrects
-or abandons the request.
+or abandons the request. The following sections describe how the
+client handles `invalid_continuation`, `invalid_grant`, and lost
+responses.
 
 #### Permanent Continuation Failure {#permanent-failure}
 
