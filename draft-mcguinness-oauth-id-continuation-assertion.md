@@ -1870,8 +1870,12 @@ Binding the incoming token to the caller's key prevents this use of a
 stolen token alone.
 
 A previously issued assertion can remain usable after the CAI stops
-issuing assertions for that authorization. Single use bounds that
-exposure to one grant. Recovery returns the same grant.
+issuing assertions for that authorization. Without single use, an
+actor whose RAS authorization had lapsed could reuse a consumed
+assertion until it expires, for any target the chain authorization
+and current policy permit. Single use bounds that exposure to one
+grant. Optional recovery returns the same grant
+({{validation-replay}}).
 
 ## Authorization Enforcement {#security-authorization}
 
@@ -2234,6 +2238,10 @@ to another target would require rules for combining it with chain
 authorization. A signature would let the IdP verify the origin and
 integrity of restrictions relayed by the workload. This specification
 leaves purpose enforcement to deployment policy.
+
+Single use limits each assertion to one issued grant. The assertion's
+lifetime limits how long the actor can present it for a new grant
+({{validation-replay}}).
 
 # Examples {#examples}
 
