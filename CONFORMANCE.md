@@ -141,7 +141,14 @@ Unless a case says otherwise, assume:
 * Response: `invalid_continuation` in both cases.
 * Resulting state: the chain has ended. The client recovers only through a
   new root exchange.
-* Sections: 4.6.3 (rule 6), 4.6.6, 4.6.8, 4.6.7.1, 5.2.
+* Contrast: the chain remains active. The IdP issues an ID-JAG for H1
+  from an assertion identifying H0. The response is lost and the
+  administrator revokes only H1. On a matching retry within the
+  retry window, the IdP returns the same unexpired ID-JAG because
+  the revocation check covers H0 and its ancestors. H1 remains revoked.
+  An otherwise valid first presentation of an assertion identifying
+  H1 returns `invalid_continuation`.
+* Sections: 4.6.3 (rule 6), 4.6.6, 4.6.8, 4.6.7.1, 5, 5.2.
 
 ### 8. Tenant withdraws trust in the CAI after issuance
 
