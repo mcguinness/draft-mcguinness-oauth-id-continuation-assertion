@@ -1932,12 +1932,15 @@ This section is non-normative.
 
 ## Deployment Topologies {#deployment-topologies}
 
-The RAS's continuation grant profile advertises handle binding.
-It does not identify the CAI ({{metadata-ras}}).
+A continuing client first determines which RAS accepted the ID-JAG
+and which CAI can attest to that acceptance. The RAS's continuation
+grant profile advertises handle binding. It does not identify the
+CAI ({{metadata-ras}}).
 
-RAS acting as CAI:
+Co-located RAS and CAI:
 : If the RAS issues assertions by Token Exchange, the client uses
-  the RAS's token endpoint ({{example-gateway}}).
+  the RAS's token endpoint ({{example-gateway}}). This arrangement
+  reduces configuration when one operator runs the domain.
 
 Separate CAI:
 : The client locates the CAI through local configuration. The CAI
@@ -1951,9 +1954,10 @@ Both deployments use the same assertion, issuance checks, and number
 of client exchanges. A Transaction Token is one option for conveying
 the handle to a separate CAI ({{example}}).
 
-A CAI relying on a signed JWT access token {{RFC9068}} alone can
-miss withdrawal before expiry ({{lifecycle-ending}}). Introspection
-can convey the handle, but token activity alone does not establish
+A signed JWT access token {{RFC9068}} can carry the handle but
+reflects state at issuance. A CAI relying on it alone can miss a
+later withdrawal ({{lifecycle-ending}}). Introspection can convey
+the handle, but token activity alone does not establish
 continuation eligibility.
 
 ## Client Registration and Provisioning {#implementation-provisioning}
