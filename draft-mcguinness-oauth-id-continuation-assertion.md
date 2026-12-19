@@ -1813,8 +1813,11 @@ assertion and continuation unless the target RAS issued a refresh token.
 
 The IdP retains hop records for the chain's lifetime. It can defer
 building the tree until the first continuation if the handle still
-resolves to the same root and chain authorization. Replay reservations
-apply independently ({{validation-replay}}).
+resolves to the same root and chain authorization. The IdP can derive
+handles with a keyed one-way function if they remain unlinkable and
+satisfy {{chain-id}}. Replay reservations apply independently
+({{validation-replay}}). Recovery also requires the issued grant and
+request fingerprint ({{idempotent-retry}}).
 
 The RAS can commit the binding and token in a single transaction,
 releasing the token only after the binding succeeds.
