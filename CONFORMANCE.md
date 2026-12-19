@@ -98,6 +98,11 @@ Unless a case says otherwise, assume:
   requested resources, so the IdP grants none of them.
 * Request: continuation exchange with one `resource` value.
 * Response: `invalid_target`.
+* Variant: the request carries two `resource` values and a `scope`, and
+  the RAS governs only the first resource. The IdP grants that resource
+  and omits the other instead of rejecting the request, then grants none
+  of the requested scopes. The resource condition holds, so the response
+  is `invalid_scope`.
 * Resulting state: no reservation and no hop. The assertion can be
   presented again until it expires.
 * Sections: 4.6.3 (rule 7), 4.6.3.2, 4.6.6, 4.6.7.
