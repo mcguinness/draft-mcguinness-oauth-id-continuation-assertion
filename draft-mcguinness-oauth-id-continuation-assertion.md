@@ -1099,7 +1099,7 @@ establishes trust in that CAI for the accepting RAS's hops
 ## Continuation Exchange {#token-exchange}
 
 Like the root exchange ({{root-establishment}}), the continuation
-exchange uses OAuth 2.0 Token Exchange {{RFC8693}}. The actor presents
+exchange uses OAuth 2.0 Token Exchange {{RFC8693}}. The client presents
 the Identity Continuation Assertion as the `subject_token`,
 authenticates, and proves possession of the key bound to the assertion
 ({{client-identity}}).
@@ -1109,7 +1109,7 @@ Because the CAI issued the assertion, the IdP validates it under
 issued the subject token (Section 4.3.3 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 
-The actor needs a client registration or a resolvable client identity
+The client needs a registration or a resolvable client identity
 at the target RAS ({{onward-id-jag}}).
 
 ### Continuation Request {#request}
@@ -1229,15 +1229,15 @@ even if both strings match. Whether a resolved client is enabled for
 the tenant is an authorization decision ({{continuation-authorization}}).
 Recovery omits this decision ({{idempotent-retry}}).
 
-The actor MUST prove possession of the key identified by `cnf`. For
-`jkt`, the actor sends a DPoP proof {{RFC9449}}. The IdP MUST bind the
-onward ID-JAG to a key the actor proves in the request. The target RAS
-verifies the binding using {{RFC9449}}.
+The continuing client MUST prove possession of the key identified by
+`cnf`. For `jkt`, the client sends a DPoP proof {{RFC9449}}. The IdP
+MUST bind the onward ID-JAG to a key the client proves in the request.
+The target RAS verifies the binding using {{RFC9449}}.
 
 This version defines only DPoP confirmation. The request carries one
 DPoP proof, so the assertion and the ID-JAG use the same key. The
 client can authenticate with a separate credential. To rotate the key, the
-actor obtains an assertion bound to the new key.
+client obtains an assertion bound to the new key.
 
 Other confirmation methods could allow different keys. Support for
 mutual-TLS confirmation {{RFC8705}} remains open ({{open-items}}).
@@ -1458,7 +1458,7 @@ The IdP and the target RAS can use different tenant identifiers
 the target tenant and its identifiers as specified in Sections 6.2 and 6.4 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}.
 
-The onward ID-JAG carries `cnf`. To redeem it, the actor uses the
+The onward ID-JAG carries `cnf`. To redeem it, the client uses the
 DPoP-bound JWT grant (`urn:ietf:params:oauth:grant-type:jwt-dpop`)
 and a DPoP proof of the bound key ({{I-D.parecki-oauth-jwt-dpop-grant}},
 Section 9.11.1.2.1 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
@@ -2020,22 +2020,78 @@ Deployments grant and withdraw CAI trust through IdP configuration.
 
 This section is non-normative.
 
-Continuation is per authorization context, not per call. In
-{{protocol-overview}}, the first call to a target takes three exchanges, and
-later calls with the same access token take none.
+In {{protocol-overview}}, ToolGateway makes three token requests for
+its first wiki call. While it can reuse the access token, subsequent
+calls require no exchange ({{token-reuse}}).
 
-The workload can reuse the token while it remains valid and covers the
-requested access for the same user, tenant, actor, key, and source hop.
-Reusing a sibling's token would associate the call with the wrong branch
-for lineage and revocation.
+## Deployment Topologies {#deployment-topologies}
+
+First determine which RAS accepted the ID-JAG and which CAI can attest
+to that acceptance. The RAS's continuation grant profile advertises
+handle binding. It does not identify the CAI ({{metadata-ras}}).
+
+Co-located RAS and CAI:
+: The RAS looks up its own binding and issues the assertion. The
+  client can use the RAS's token endpoint if it supports assertion
+  issuance by Token Exchange ({{example-gateway}}). This arrangement
+  reduces configuration when one operator runs the domain.
+
+Separate CAI:
+: The client uses local configuration to locate the CAI. The CAI needs
+  the handle and evidence that the RAS accepted the grant and that
+  the authorization remains active and eligible ({{separate-cai}}).
+  This arrangement can suit a shared RAS, a gateway operator that
+  runs only the resource server, or a deployment that isolates signing
+  keys and audit logs.
+
+Both deployments use the same assertion, issuance checks, and number
+of client exchanges. A Transaction Token is one option for conveying
+the handle to a separate CAI ({{example}}).
+
+A signed JWT access token {{RFC9068}} can carry the handle but reflects
+state at issuance. A CAI relying on it alone can miss a later withdrawal
+({{lifecycle-ending}}). For an opaque token, the introspection response
+can carry the handle ({{handle-propagation}}). Token activity alone
+does not establish continuation eligibility.
+
+## Client Registration and Provisioning {#implementation-provisioning}
+
+{{example-gateway-provisioning}} illustrates the following configuration
+for a gateway that uses Token Exchange to obtain an assertion.
+
+* At the CAI, associate the gateway's client registration with the
+  protected resource it operates.
+* At the IdP, register the gateway and configure its actor identity.
+  Authorize the CAI and its signing keys for the accepting RAS and
+  tenant. Permit the pairing of the CAI with the actor's identity
+  authority for that tenant ({{issuer-trust}}).
+* At the target RAS, register the gateway for DPoP-bound ID-JAG
+  redemption. The IdP needs to resolve the gateway's client identifier
+  at that RAS ({{onward-id-jag}}).
+
+If the incoming access token is DPoP-bound, the gateway verifies the
+caller's proof. For each token request, the gateway signs a fresh proof
+with its own DPoP key ({{security-pop}}).
+
+The gateway can use the issuer identifier returned by the CAI to locate
+the IdP without parsing the assertion. {{assertion-response}} specifies
+the trust and metadata checks.
+
+## Access Token Reuse {#token-reuse}
+
+The client can reuse an access token while it remains valid and covers
+the requested access for the same user, tenant, actor, key, and source
+hop. A sibling hop can have the same user and target. Reusing its
+token would associate the call with the wrong branch for lineage and
+revocation.
 
 Once the onward ID-JAG expires, replacing the access token requires
 a fresh assertion and another continuation unless the target RAS
-issued a refresh token ({{lifecycle}}). Each continuation depends on
-IdP availability ({{decision-rule}}) and successful checks at both
-the CAI and the IdP ({{assertion-preconditions}}, {{validation}}).
+issued a refresh token ({{lifecycle}}). Each new continuation depends
+on IdP availability and successful checks at both the CAI and the IdP
+({{assertion-preconditions}}, {{validation}}).
 
-The following implementation choices affect storage and processing.
+## Server State {#implementation-state}
 
 * The IdP retains hop records for the chain's lifetime. It can defer
   building the tree until the first continuation if the handle still
@@ -2055,6 +2111,8 @@ Consecutive continuations by the same actor add hops without increasing
 actor-lineage depth ({{lifecycle-limits}}). Recovering an issued grant
 adds no hop and consumes no budget ({{idempotent-retry}}).
 
+## Deployment Tests {#deployment-tests}
+
 Before deployment, test the following cases.
 
 * Concurrent redemption of one ID-JAG.
@@ -2062,32 +2120,6 @@ Before deployment, test the following cases.
 * A policy change between continuations.
 * A credential from the wrong tenant.
 * Local revocation after assertion issuance.
-
-## Deployment Topologies {#deployment-topologies}
-
-The accepting RAS can issue assertions itself or rely on a separate
-CAI. Both deployments use the same assertion, issuance checks, and
-number of exchanges.
-
-Co-located RAS and CAI:
-: The RAS looks up its own binding ({{example-gateway}}). This reduces
-  configuration and trust relationships when one operator runs the
-  domain.
-
-Separate CAI:
-: The IdP trusts the CAI to attest to the RAS's hops. The CAI obtains
-  the handle from a carrier within the domain and needs evidence of
-  acceptance and eligibility ({{separate-cai}}). In {{example}}, a
-  Transaction Token carries the handle.
-
-  This arrangement can suit a shared RAS, a gateway that operates only
-  as a resource server, or deployments that isolate keys and audit logs.
-
-A signed JWT access token {{RFC9068}} can carry the handle but reflects
-state at issuance. A CAI relying on it alone can miss a later withdrawal
-({{lifecycle-ending}}). For an opaque token, the introspection response
-can carry the handle ({{handle-propagation}}). Token activity alone
-does not establish continuation eligibility.
 
 # Security Considerations {#security}
 
@@ -2942,7 +2974,7 @@ ToolGateway uses `jwt-dpop` and proves possession of the same key. WikiRAS
 ignores H1, issues the access token, and records no continuation binding.
 ToolGateway calls WikiAPI and returns the result to AgentApp.
 
-ToolGateway can reuse the token for further wiki calls ({{implementation}}).
+ToolGateway can reuse the token for further wiki calls ({{token-reuse}}).
 For a different target, it starts again at {{example-gateway-ica}}. A
 successful continuation creates a sibling of H1 under H0.
 
