@@ -239,10 +239,11 @@ the IdP for an ID-JAG addressed to GatewayRAS. This is the root exchange
 ({{root-establishment}}). AgentApp sends the same request whether or
 not the IdP allows continuation.
 
-In this example, tenant policy permits continuation and the ID Token
-resolves to Alice's active session. The IdP starts a chain and records
-who may continue and what access they may obtain. This decision is
-the chain authorization.
+This specification adds two steps to this call, one at the IdP and one
+at GatewayRAS. In this example, tenant policy permits continuation and
+the ID Token resolves to Alice's active session. The IdP starts a chain
+and records who may continue and what access they may obtain. This
+decision is the chain authorization.
 
 The IdP records the first ID-JAG as the root hop and includes an
 opaque reference to that hop in the ID-JAG. This reference is the
