@@ -216,34 +216,36 @@ WikiRAS issues access tokens for the wiki API. Both authorization
 servers trust Alice's IdP for single sign-on and subject resolution.
 
 ~~~
-  AgentApp      IdP    GatewayRAS          ToolGateway         WikiRAS
-(root client)             (RAS)         (resource server)   (target RAS)
-      | ID Token |          |                   |                 |
-      |--------->|          |                   |                 |
-      |  ID-JAG  |          |                   |                 |
-      |<---------|          |                   |                 |
-      |        ID-JAG       |                   |                 |
-      |-------------------->|                   |                 |
-      |     Access token    |                   |                 |
-      |<--------------------|                   |                 |
+  AgentApp        IdP    GatewayRAS        ToolGateway         WikiRAS
+(root client)               (RAS)       (resource server)   (target RAS)
+      |  ID Token  |          |                 |                 |
+      |----------->|          |                 |                 |
+      | ID-JAG for |          |                 |                 |
+      | GatewayRAS |          |                 |                 |
+      |<-----------|          |                 |                 |
+      |         ID-JAG        |                 |                 |
+      |---------------------->|                 |                 |
+      |      Access token     |                 |                 |
+      |<----------------------|                 |                 |
       |      API request with access token      |                 |
       |---------------------------------------->|                 |
-      |          |          |                   |                 |
-      |          |  GatewayRAS (CAI)       ToolGateway            |
-      |          |          |          (continuing client)        |
-      |          |          |                   |                 |
-      |          |          |    Access token   |                 |
-      |          |          |<------------------|                 |
-      |          |          |     Assertion     |                 |
-      |          |          |------------------>|                 |
-      |          |          Assertion           |                 |
-      |          |<-----------------------------|                 |
-      |          |      ID-JAG for WikiRAS      |                 |
-      |          |----------------------------->|                 |
-      |          |          |                   |      ID-JAG     |
-      |          |          |                   |---------------->|
-      |          |          |                   |  Access token   |
-      |          |          |                   |<----------------|
+      |            |          |                 |                 |
+      |            |  GatewayRAS (CAI)     ToolGateway            |
+      |            |          |        (continuing client)        |
+      |            |          |                 |                 |
+      |            |          |   Access token  |                 |
+      |            |          |<----------------|                 |
+      |            |          |   Continuation  |                 |
+      |            |          |    Assertion    |                 |
+      |            |          |---------------->|                 |
+      |            |   Continuation Assertion   |                 |
+      |            |<---------------------------|                 |
+      |            |     ID-JAG for WikiRAS     |                 |
+      |            |--------------------------->|                 |
+      |            |          |                 |      ID-JAG     |
+      |            |          |                 |---------------->|
+      |            |          |                 |   Access token  |
+      |            |          |                 |<----------------|
 ~~~
 
 ### AgentApp Calls ToolGateway {#overview-root}
