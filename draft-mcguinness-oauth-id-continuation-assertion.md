@@ -248,8 +248,8 @@ processing at the IdP and GatewayRAS.
   chain. It includes an opaque reference to the root hop in the
   first ID-JAG. This reference is the continuation handle.
 
-* At GatewayRAS, AgentApp redeems the ID-JAG using `jwt-bearer`.
-  GatewayRAS binds the handle to the resulting authorization
+* At GatewayRAS, AgentApp redeems the ID-JAG using the `jwt-bearer`
+  grant. GatewayRAS binds the handle to the resulting authorization
   ({{ras-processing}}) and issues an access token.
 
 AgentApp sends ToolGateway the access token. ToolGateway never
@@ -288,10 +288,10 @@ Demonstrating Proof of Possession (DPoP) key {{RFC9449}}.
   The grant carries a fresh handle, Alice's subject identifier
   for WikiRAS, and ToolGateway's key binding.
 
-* At WikiRAS, ToolGateway redeems the ID-JAG using `jwt-dpop`.
-  WikiRAS ignores the handle and issues an access token for the
-  wiki. A continuation-aware RAS would bind the handle to allow
-  further continuation ({{ras-processing}}).
+* At WikiRAS, ToolGateway redeems the ID-JAG using the base profile's
+  DPoP-bound JWT grant (`jwt-dpop`). WikiRAS ignores the handle and
+  issues an access token for the wiki. A continuation-aware RAS would
+  bind the handle to allow further continuation ({{ras-processing}}).
 
 The two Token Exchange requests use `subject_token`. The redemption
 request uses `assertion`. All three responses carry the result in
