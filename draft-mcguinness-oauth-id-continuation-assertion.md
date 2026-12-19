@@ -2992,9 +2992,24 @@ for this tenant. The IdP maps the authenticated client to
 (`https://expenses.example/`, `expense-service`), matching `act`.
 
 The chain authorization and current policy permit the request.
-The IdP records H1 as a child of H0 and issues the ID-JAG with
-`tenant` set to `tenant-123`, `aud_tenant` set to `acme-travel`, and
-`identity_continuation_handle` set to `Uc9fB3mHs5LdK7gEnX2wRj` (H1).
+The IdP records H1 as a child of H0. TravelRAS uses its own tenant
+identifier, `acme-travel`, so the ID-JAG carries both `tenant` and
+`aud_tenant`.
+
+On the wire (selected ID-JAG claims for TravelRAS):
+
+~~~ json
+{
+  "iss": "https://idp.example/",
+  "aud": "https://ras.travel.example/",
+  "sub": "travel-pairwise-subject",
+  "tenant": "tenant-123",
+  "aud_tenant": "acme-travel",
+  "client_id": "expense-service",
+  "scope": "trips.read",
+  "identity_continuation_handle": "Uc9fB3mHs5LdK7gEnX2wRj"
+}
+~~~
 
 ExpenseService redeems the ID-JAG with the same key. TravelRAS binds
 H1 and issues a DPoP-bound access token. ExpenseService uses it to
