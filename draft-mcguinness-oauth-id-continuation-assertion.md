@@ -529,7 +529,7 @@ refresh token, or Security Assertion Markup Language (SAML) assertion.
 
 The base profile governs the exchange and the resulting ID-JAG except
 as specified here. Processing an `actor_token` in the root exchange is
-outside the scope of both profiles (Section 4.3.3 of
+outside the scope of this document and the base profile (Section 4.3.3 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 
 ### Chain Establishment {#chain-establishment}
