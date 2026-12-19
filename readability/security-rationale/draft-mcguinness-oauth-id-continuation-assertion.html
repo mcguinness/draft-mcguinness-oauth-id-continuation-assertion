@@ -4096,11 +4096,11 @@ and current policy permit, even beyond the root token's audience.
 Binding the incoming token to the caller's key prevents this use of a
 stolen token alone.<a href="#section-8.1-7" class="pilcrow">¶</a></p>
 <p id="section-8.1-8">An unexpired assertion can remain usable at the IdP after the CAI
-would refuse to issue another. Without single use, an actor could
-reuse a consumed assertion for other targets after its RAS
-authorization had lapsed. The reservation limits that exposure to
-one grant. Optional recovery returns the same grant
-(<a href="#validation-replay" class="auto internal xref">Section 4.6.7</a>).<a href="#section-8.1-8" class="pilcrow">¶</a></p>
+would refuse to issue another. Without single use, an actor whose RAS
+authorization had lapsed could reuse a consumed assertion until it
+expires, for any target the chain authorization and current policy
+permit. Single use limits that exposure to one grant. Optional
+recovery returns the same grant (<a href="#validation-replay" class="auto internal xref">Section 4.6.7</a>).<a href="#section-8.1-8" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="security-authorization">
@@ -4126,9 +4126,10 @@ access for every active chain under that authorization.<a href="#section-8.2-3.2
         </ul>
 <p id="section-8.2-4">The same distinction applies to actors (<a href="#validation" class="auto internal xref">Section 4.6.3</a>).<a href="#section-8.2-4" class="pilcrow">¶</a></p>
 <p id="section-8.2-5">A substituted handle could continue the wrong user's chain. The CAI
-can attest only to associations it has authority to establish. It
-checks the handle against the authorization for the workload's
-request (<a href="#assertion-preconditions" class="auto internal xref">Section 4.5.3</a>). For a scheduled run, taking a
+issues assertions only for actors it has authority to associate with
+the RAS authorization (<a href="#assertion-client-auth" class="auto internal xref">Section 4.5.2</a>). It checks the handle
+against that authorization for the workload's request
+(<a href="#assertion-preconditions" class="auto internal xref">Section 4.5.3</a>). For a scheduled run, taking a
 handle from the scheduler would bypass the check against active task
 state (<a href="#handle-propagation" class="auto internal xref">Section 4.4</a>).<a href="#section-8.2-5" class="pilcrow">¶</a></p>
 <p id="section-8.2-6">Copying root authentication context unchanged prevents an actor from raising
@@ -4841,6 +4842,9 @@ therefore belong in chain authorization and IdP policy
 (<a href="#chain-authorization" class="auto internal xref">Section 4.1.4</a>, <a href="#security-authorization" class="auto internal xref">Section 8.2</a>).<a href="#appendix-A.5-1" class="pilcrow">¶</a></p>
 <p id="appendix-A.5-2">Deployment policy determines whether the work serves the user's or tenant's
 purpose. This document defines no purpose claim or agent authorization model.<a href="#appendix-A.5-2" class="pilcrow">¶</a></p>
+<p id="appendix-A.5-3">Single use limits each assertion to one issued grant. The assertion's
+lifetime limits how long the actor can present it for a new grant
+(<a href="#validation-replay" class="auto internal xref">Section 4.6.7</a>).<a href="#appendix-A.5-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
