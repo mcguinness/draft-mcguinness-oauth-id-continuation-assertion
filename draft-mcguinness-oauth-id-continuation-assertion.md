@@ -501,17 +501,15 @@ authorization, and issuance.
 
 # Multi-Hop Cross-Domain Access {#access}
 
-The IdP can establish a chain in a root exchange ({{root-establishment}}).
-Each ID-JAG in the chain carries a handle that identifies its hop
-({{chain-id}}). A continuation-aware RAS that accepts a root or onward
-ID-JAG binds the handle to the resulting authorization
-({{ras-processing}}).
+The IdP records each ID-JAG it issues in a chain as a hop. The
+ID-JAG carries a handle that identifies the hop. A continuation-aware
+RAS that accepts the ID-JAG binds the handle to the resulting
+authorization.
 
-The CAI obtains that handle from RAS state or from a carrier within the
-RAS's domain ({{handle-propagation}}). To continue from an accepted hop,
-the client obtains an Identity Continuation Assertion from the CAI
-({{assertion-issuance}}) and exchanges it at the IdP for an ID-JAG
-addressed to the next RAS ({{token-exchange}}).
+To continue, the client obtains an assertion from the CAI and
+presents it to the IdP. The IdP uses the handle in the assertion to
+locate the hop and decides whether to issue an ID-JAG for the next
+RAS. Each onward ID-JAG creates a child hop.
 
 ## Root Exchange {#root-establishment}
 
@@ -610,11 +608,14 @@ a child hop with a reference to its parent.
 Every onward ID-JAG carries a handle because the IdP does not know
 whether the target will continue the chain.
 
-A handle is non-secret but security-sensitive. Together with a CAI
-trust path and the actor's credential, a handle is a larger compromise
-than the actor's credential alone ({{security-pop}},
-{{security-topology}}). {{handle-disclosure}} limits exposure and
-{{privacy}} describes correlation risks.
+A handle is non-secret but security-sensitive. A compromised CAI
+trusted for the hop could use the handle to falsely attest that the
+RAS accepted the ID-JAG ({{security-topology}}). The attacker would
+still need to authenticate as the actor and prove possession of the
+key identified in the assertion ({{security-pop}}).
+
+{{handle-disclosure}} limits exposure of handles. {{privacy}}
+describes the correlation risks.
 
 The following rules apply.
 
@@ -893,31 +894,35 @@ For both token types and all other issuance methods, the CAI MUST
 authenticate the actor and establish all of the following before issuing
 the assertion.
 
-1. The CAI obtained the handle through an authenticated, confidential,
-   integrity-protected channel or equivalent authenticated state. When the
-   subject token carries the handle, its integrity protection and the
-   authenticated request satisfy this condition.
+1. Handle integrity. The CAI obtained the handle through an
+   authenticated, confidential, integrity-protected channel or
+   equivalent authenticated state. When the subject token carries the
+   handle, its integrity protection and the authenticated request
+   satisfy this condition.
 
-2. The actor has proved possession of the key in `cnf`.
+2. Proof of possession. The actor has proved possession of the key in
+   `cnf`.
 
-3. The `act` claim identifies the authenticated actor. If the actor
-   received an attenuated credential, the CAI has validated that
-   credential, whether it is the subject token or the carrier that
-   conveyed it ({{decision-rule}}).
+3. Actor identity. The `act` claim identifies the authenticated actor.
+   If the actor received an attenuated credential, the CAI has
+   validated that credential, whether it is the subject token or the
+   carrier that conveyed it ({{decision-rule}}).
 
-4. The handle is bound to the RAS authorization context for the request.
-   The actor received that context or was designated to perform the task
-   it authorizes ({{handle-propagation}}, {{hop-activation}}).
-   The actor can select among intact contexts but cannot substitute a
-   handle within one. The CAI verifies the handle against that context.
-   The handle alone conveys no authority ({{chain-id}}).
+4. Authorization binding. The handle is bound to the RAS authorization
+   context for the request. The actor received that context or was
+   designated to perform the task it authorizes
+   ({{handle-propagation}}, {{hop-activation}}). The actor can select
+   among intact contexts but cannot substitute a handle within one. The
+   CAI verifies the handle against that context. The handle alone
+   conveys no authority ({{chain-id}}).
 
-5. The authorization remains active and the binding records eligibility
-   for continuation. Regardless of the carrier, the CAI uses evidence
-   authoritative under the RAS's own authorization semantics
-   ({{separate-cai}}). It checks RAS authorization state or, if the RAS
-   defines the authorization by a self-contained, short-lived token it
-   issued, verifies that token's validity.
+5. Acceptance and eligibility. The authorization remains active and the
+   binding records eligibility for continuation. Regardless of the
+   carrier, the CAI uses evidence authoritative under the RAS's own
+   authorization semantics ({{separate-cai}}). It checks RAS
+   authorization state or, if the RAS defines the authorization by a
+   self-contained, short-lived token it issued, verifies that token's
+   validity.
 
 {{security-pop}} describes how these checks bind the assertion to the
 authorization established at ID-JAG redemption.
