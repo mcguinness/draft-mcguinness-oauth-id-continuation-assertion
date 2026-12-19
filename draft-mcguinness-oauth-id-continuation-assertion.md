@@ -2387,14 +2387,23 @@ common IdP needs another arrangement, such as
 
 ## CAI Attestation and ID-JAG Redemption {#rationale-grant-type}
 
-The caller redeems its ID-JAG at the RAS. The resulting access
-token authorizes the caller to use the workload. Neither credential
-shows the IdP that the workload requesting onward access is handling
-that call.
+Neither incoming credential authorizes the workload to act as a new
+client at the IdP.
 
-The CAI attests to the workload's association with the authorization
-and binds the assertion to the workload's key. The IdP issues an
-ID-JAG so the target RAS can use its existing redemption interface.
+* The ID-JAG addresses the RAS. Only the client named in `client_id`
+  can redeem it ({{I-D.ietf-oauth-identity-assertion-authz-grant}}).
+* The access token authorizes the caller to use the workload.
+  Verifying the caller's proof gives the workload no control over the
+  caller's key ({{security-pop}}).
+
+Direct exchange at the IdP would require a way to link the workload
+to the active RAS authorization and bind the evidence to the
+workload's own key. The CAI establishes both bindings
+({{assertion-preconditions}}).
+
+The IdP resolves the user and returns an ID-JAG so the target RAS can
+use its existing redemption interface. Resolving a reference at the
+target would require additional processing there ({{open-items}}).
 
 Asymmetric signing avoids sharing secrets between CAIs and IdPs.
 A single compact JWS format simplifies parsing ({{names}}). TLS
