@@ -119,8 +119,8 @@ identity provider.
 
 Under the Identity Assertion JWT Authorization Grant (ID-JAG) profile
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}, a client obtains an
-ID-JAG from the Identity Provider (IdP) Authorization Server and redeems
-it at a Resource Authorization Server (RAS) for an access token.
+ID-JAG from the IdP Authorization Server (IdP) and redeems it at a
+Resource Authorization Server (RAS) for an access token.
 
 To obtain the ID-JAG, the client presents an identity assertion issued to it
 or, where supported, a refresh token bound to it (Section 4.3 of
@@ -173,7 +173,7 @@ Root client:
 : Obtains an ID-JAG for the first service and redeems it for an access
   token as in the base profile ({{root-request}}).
 
-Identity Provider (IdP) Authorization Server:
+IdP Authorization Server:
 : Issues ID-JAGs. When the IdP establishes a chain, it records each
   ID-JAG as a hop and includes an opaque handle for that hop in the
   ID-JAG ({{root-establishment}}, {{chain-id}}). The IdP decides which
