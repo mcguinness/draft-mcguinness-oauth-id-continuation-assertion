@@ -2924,6 +2924,22 @@ deployment-specific `tctx` structure):
 
 ### ExpenseService Obtains the Assertion {#example-ica}
 
+The following diagram shows the continuation to Travel. TravelService
+repeats these steps to reach BookingRAS.
+
+~~~
+ExpenseService    Expense CAI     IdP       TravelRAS  Travel TTS/API
+       |               |           |            |             |
+       |-exchange TT-->|           |            |             |
+       |<--assertion---|           |            |             |
+       |--assertion, actor, DPoP-->|            |             |
+       |<--------ID-JAG H1---------|            |             |
+       |-------jwt-dpop: ID-JAG + DPoP--------->| bind H1     |
+       |<------------------AT2------------------|             |
+       |-------------call TravelAPI: AT2 + DPoP-------------->|
+       |               |           |            | TT with H1 to workload
+~~~
+
 ExpenseService authenticates to the Expense CAI and proves
 possession of its own key. Its Token Exchange request
 ({{example-gateway-ica}}) includes the following parameters.
