@@ -2831,9 +2831,11 @@ BriefingAgent exchanges the assertion at the IdP for an ID-JAG
 with scope `calendar.read` and redeems it at CalendarRAS. It proves
 possession of the same DPoP key at all three endpoints.
 
-Each successful continuation creates a child of H0. BriefingAgent
-appears only once in `act` because it is both the root and current
-actor ({{onward-id-jag}}). CalendarRAS ignores the child handle.
+Each successful continuation creates a child of H0. BriefingAgent's
+canonical actor identity is (`https://platform.example/`,
+`briefing-agent`). It appears only once in `act` because it is both
+the root and current actor ({{onward-id-jag}}). CalendarRAS ignores
+the child handle.
 
 At the hop-count limit, an otherwise valid request fails with
 `invalid_grant`. Waiting for the next run does not reset the limit
