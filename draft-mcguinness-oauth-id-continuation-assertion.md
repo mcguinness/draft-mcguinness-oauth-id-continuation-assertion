@@ -1371,8 +1371,8 @@ The response includes no separate parameter for the handle or
 the chain's expiry. Deployments can signal expiry through task or
 authorization state, an optional ID-JAG claim, or a management API.
 
-The IdP returns the ID-JAG for WikiRAS in `access_token`.
-ToolGateway redeems this grant at WikiRAS ({{example-gateway-terminal}}).
+The following example shows the response to ToolGateway's request
+in {{request}}.
 
 ~~~
 HTTP/1.1 200 OK
