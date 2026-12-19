@@ -2035,9 +2035,9 @@ For a gateway that exchanges an incoming access token for an assertion,
 * The IdP trusts the CAI for the accepting RAS's hops and permits its
   pairing with the gateway's identity authority for that tenant
   ({{issuer-trust}}).
-* Tenant policy permits continuation to the target
+* Tenant policy permits the gateway to continue to the target
   ({{continuation-authorization}}). The IdP can resolve the gateway's
-  client identifier there ({{onward-id-jag}}).
+  client identifier at the target RAS ({{onward-id-jag}}).
 
 ## Access Token Reuse {#token-reuse}
 
