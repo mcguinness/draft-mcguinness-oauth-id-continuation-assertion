@@ -1874,7 +1874,8 @@ cannot revive the chain. Its handles remain permanently unusable
 
 Ending a chain blocks new continuations and recovery ({{idempotent-retry}}).
 Redemption is a separate operation, so an issued ID-JAG remains redeemable
-until it expires.
+until it expires. Revoking a hop's subtree blocks continuation from the
+revoked hops but does not invalidate ID-JAGs already issued for them.
 
 Withdrawal at a RAS has narrower effects.
 
