@@ -2758,7 +2758,8 @@ token (AT1) bound to ExpenseApp's key. AT1 carries no handle.
 
 ### ExpenseAPI Forwards the Request {#example-context}
 
-ExpenseAPI verifies ExpenseApp's proof and requests a Transaction
+ExpenseApp calls ExpenseAPI with AT1 and a fresh DPoP proof signed
+with its key. ExpenseAPI verifies the proof and requests a Transaction
 Token (TT) from the Expense Transaction Token Service (TTS).
 
 ~~~
