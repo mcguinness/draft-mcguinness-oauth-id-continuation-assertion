@@ -3098,9 +3098,13 @@ BriefingAgent's key.
 
 \[\[ To be removed before publication as an RFC ]]
 
-* Could a recipient-bound credential or resolution at the target
-  establish both RAS acceptance and the actor's association with
-  the authorization ({{rationale-grant-type}})?
+* Only a party in the RAS's domain can currently attest RAS
+  acceptance and the actor's association with the resulting
+  authorization ({{rationale-grant-type}}). Could a target-resolved
+  or recipient-bound design replace the CAI assertion and supply
+  both forms of evidence? In a recipient-bound design, the IdP would
+  bind the continuation credential to an intended actor, actor
+  class, trust domain, or key.
 * Should continuation support mutual TLS {{RFC8705}} or distinct
   keys for the assertion and the ID-JAG? How would participants
   advertise supported methods?
