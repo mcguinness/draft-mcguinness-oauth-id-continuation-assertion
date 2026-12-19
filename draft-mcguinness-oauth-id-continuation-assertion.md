@@ -320,6 +320,10 @@ ToolGateway retrieves the policy and returns it to AgentApp.
 {{metadata}} describes trust configuration and {{implementation}}
 describes token reuse.
 
+The root client's obligations are unchanged. A target RAS that does not
+implement continuation, such as WikiRAS, needs only the base profile's
+support for DPoP-bound ID-JAGs ({{onward-id-jag}}).
+
 # Conventions and Definitions {#terms}
 
 {::boilerplate bcp14-tagged}
