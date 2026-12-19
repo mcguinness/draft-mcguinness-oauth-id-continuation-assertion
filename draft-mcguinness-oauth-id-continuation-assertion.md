@@ -190,8 +190,8 @@ two new requests before redeeming the ID-JAG at WikiRAS. It obtains
 an assertion from GatewayRAS and exchanges it at the IdP.
 
 The IdP trusts GatewayRAS to issue assertions for authorizations
-that GatewayRAS established. Other deployments can use a separate
-CAI ({{deployment-topologies}}).
+that GatewayRAS established ({{issuer-trust}}). Other deployments can
+use a separate CAI ({{deployment-topologies}}).
 
 ~~~
   AgentApp        IdP    GatewayRAS        ToolGateway         WikiRAS
@@ -298,6 +298,7 @@ token from WikiRAS authorizes a call to the wiki. ToolGateway can
 reuse it for subsequent calls in the same authorization context
 ({{implementation}}).
 
+{{example-gateway}} shows the messages and server state.
 {{example-gateway-provisioning}} describes the client registrations.
 {{example-gateway-ica}} shows how ToolGateway obtains the assertion.
 
