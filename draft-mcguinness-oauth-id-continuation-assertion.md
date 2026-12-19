@@ -2924,10 +2924,20 @@ bearer credential.
 ### Deriving H0 from Task State in Each Run {#example-background-run}
 
 The scheduler sends an authenticated trigger naming `task-123`.
-BriefingAgent authenticates to the Platform TTS and proves possession
-of its key. The TTS checks that the task is active and assigned to
-BriefingAgent. It reads H0 from task state and issues a Transaction
-Token carrying H0. Neither the scheduler nor the agent supplies H0.
+BriefingAgent authenticates to the TTS and proves possession of its
+key. The TTS checks that the task is active and assigned to the agent.
+It reads H0 from task state and issues a Transaction Token (TT).
+
+~~~
+Scheduler        BriefingAgent        Platform TTS
+    |                   |                   |
+    |--- task-123 ----->|                   |
+    |                   |-task-123 + proof->|
+    |                   |                   | Read H0 from task state
+    |                   |<-- TT with H0 ----|
+~~~
+
+Neither the scheduler nor BriefingAgent supplies H0.
 
 ### Continuing to CalendarRAS in Each Run {#example-background-continue}
 
