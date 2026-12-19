@@ -890,7 +890,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 &subject_token=<access token from AgentApp>
 &subject_token_type=urn:ietf:params:oauth:token-type:access_token
 &client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer
-&client_assertion=<tool-gateway JWT>
+&client_assertion=<ToolGateway client assertion for GatewayRAS>
 
 4.5.2.  Client Authentication
 
@@ -1171,7 +1171,8 @@ Pragma: no-cache
    ToolGateway now requests wiki.read at the IdP (Section 1.2).  It
    presents the assertion from GatewayRAS as the subject_token,
    authenticates with a separate client_assertion, and signs a fresh
-   DPoP proof with the key bound to the assertion (Section 4.6.2.3).
+   DPoP proof with the key bound to the Identity Continuation Assertion
+   (Section 4.6.2.3).
 
 POST /token HTTP/1.1
 Host: idp.example
@@ -1186,7 +1187,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 &subject_token=<identity-continuation-assertion>
 &subject_token_type=urn:ietf:params:oauth:token-type:identity-continuation
 &client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer
-&client_assertion=<tool-gateway client assertion>
+&client_assertion=<ToolGateway client assertion for the IdP>
 
 4.6.2.  Client Authentication
 
@@ -1240,8 +1241,9 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
    Without either registration, the request fails as an act mismatch
    even if both strings match.  Whether a resolved client is enabled for
-   the tenant is an authorization decision (Section 4.6.3.2).  Recovery
-   omits this decision (Section 4.6.7.1).
+   the tenant is an authorization decision (Section 4.6.3.2).  Optional
+   recovery of a previously issued grant omits this decision
+   (Section 4.6.7.1).
 
 4.6.2.3.  Proof of Possession
 
@@ -1259,8 +1261,8 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
 4.6.3.  Request Validation
 
-   For requests that qualify for recovery, the IdP applies only the
-   checks in Section 4.6.7.1.
+   For requests that qualify for recovery of a previously issued grant,
+   the IdP applies only the checks in Section 4.6.7.1.
 
    Otherwise, the IdP MUST reject the request unless all of the
    following conditions hold.  A failed check results in invalid_request
@@ -1471,8 +1473,8 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    chain's expiry.  Deployments can signal expiry through task or
    authorization state, an optional ID-JAG claim, or a management API.
 
-   The IdP returns the ID-JAG for WikiRAS in access_token.  ToolGateway
-   redeems this grant at WikiRAS (Appendix B.1.6).
+   The following example shows the response to ToolGateway's request in
+   Section 4.6.1.
 
    HTTP/1.1 200 OK
    Content-Type: application/json
@@ -1574,8 +1576,13 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
        including the assertion checks (Section 4.6.3.1) and
        authorization checks (Section 4.6.3.2).
 
-   An unknown handle fails the issuer-trust check with invalid_request.
-   An unverified assertion never determines the response.
+   Outside recovery, the chain-state check in Section 4.6.3 assigns
+   invalid_continuation and invalid_grant, and the authorization checks
+   (Section 4.6.3.2) assign access_denied, invalid_target,
+   invalid_scope, and invalid_authorization_details.  An unknown handle
+   fails the issuer-trust check with invalid_request because the IdP
+   cannot identify the hop's RAS and tenant.  An unverified assertion
+   never determines the response.
 
    For recovery, the IdP follows the order in Section 4.6.7.1.  Both
    paths withhold chain-state errors until the actor authenticates and
@@ -2034,25 +2041,26 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
 7.2.  Client Registration and Provisioning
 
-   For a gateway, configure the following (Appendix B.1.1).
+   A gateway deployment includes the following configuration
+   (Appendix B.1.1).
 
-   *  At the CAI, associate the gateway with the protected resource.
+   *  The CAI associates the gateway with the protected resource.
 
-   *  At the IdP, configure trust in the CAI for the RAS, its pairing
-      with the gateway's identity authority, and tenant policy
-      permitting continuation to the target.
+   *  The IdP trusts the CAI for the RAS, permits the CAI's pairing with
+      the gateway's identity authority, and has tenant policy permitting
+      continuation to the target.
 
-   *  Register the gateway so the IdP can resolve its actor identity in
+   *  Registrations let the IdP resolve the gateway's actor identity in
       the chain's tenant and its client identifier at the target RAS.
 
 7.3.  Access Token Reuse
 
    A gateway can reuse a valid access token covering the requested
-   access for the same user, tenant, actor, key, and source hop.  Cache
-   it under the incoming authorization context.  A sibling hop may have
-   the same user and target but different lineage and revocation state.
-   If the gateway cannot establish that the context matches, it obtains
-   a new token.
+   access for the same user, tenant, actor, key, and source hop.  It can
+   cache the token under the incoming authorization context.  A sibling
+   hop may have the same user and target but different lineage and
+   revocation state.  If the gateway cannot establish that the context
+   matches, it obtains a new token.
 
    After the ID-JAG expires, replacing the access token requires another
    assertion and continuation unless the target RAS issued a refresh
@@ -2060,20 +2068,23 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
 7.4.  Server State
 
-   The IdP retains hop records for the chain's lifetime.  It can defer
-   building the tree until the first continuation if the handle still
-   resolves to the same root and chain authorization.  The IdP can
-   derive handles with a keyed one-way function if they remain
-   unlinkable and satisfy Section 4.2.  Replay reservations apply
-   independently (Section 4.6.7).  Recovery also requires the issued
-   grant and request fingerprint (Section 4.6.7.1).
+   *  The IdP retains hop records for the chain's lifetime.  It can
+      defer building the tree until the first continuation if the handle
+      still resolves to the same root and chain authorization.
 
-   The RAS can commit the binding and token in a single transaction,
-   releasing the token only after the binding succeeds.
+   *  Replay reservations apply even if the IdP defers building the tree
+      (Section 4.6.7).  Recovery also requires the issued grant and
+      request fingerprint (Section 4.6.7.1).
+
+   *  The IdP can derive handles with a keyed one-way function if they
+      remain unlinkable and satisfy Section 4.2.
+
+   *  The RAS can commit the binding and token in a single transaction,
+      releasing the token only after the binding succeeds.
 
 7.5.  Deployment Tests
 
-   Before deployment, test the following cases.
+   Testing before deployment can cover the following cases.
 
    *  Concurrent redemption of one ID-JAG.
 
@@ -2775,7 +2786,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 &subject_token=<id_token>
 &subject_token_type=urn:ietf:params:oauth:token-type:id_token
 &client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer
-&client_assertion=<agent-app JWT>
+&client_assertion=<AgentApp client assertion for the IdP>
 
    Chain authorization permits read access to services currently
    classified as productivity tools.  Changes to a wiki's membership in
@@ -2818,7 +2829,7 @@ Content-Type: application/x-www-form-urlencoded
 grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer
 &assertion=<the ID-JAG above>
 &client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer
-&client_assertion=<agent-app JWT>
+&client_assertion=<AgentApp client assertion for GatewayRAS>
 
    At issuance, GatewayRAS binds H0, the IdP, and the tenant to the
    authorization (Section 4.3).  Without an ID-JAG cnf claim, GatewayRAS
@@ -2872,7 +2883,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 &subject_token=<the access token above>
 &subject_token_type=urn:ietf:params:oauth:token-type:access_token
 &client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer
-&client_assertion=<tool-gateway JWT>
+&client_assertion=<ToolGateway client assertion for GatewayRAS>
 
    The access token is AgentApp's credential.  ToolGateway proves
    possession of its own key for the assertion.  Even for a sender-
@@ -2949,7 +2960,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 &subject_token=<identity-continuation-assertion>
 &subject_token_type=urn:ietf:params:oauth:token-type:identity-continuation
 &client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer
-&client_assertion=<tool-gateway client assertion>
+&client_assertion=<ToolGateway client assertion for the IdP>
 
    The IdP applies the rules in Section 4.6.3, including these checks.
 
@@ -3078,8 +3089,10 @@ B.2.1.  ExpenseRAS Accepts the Root ID-JAG
 
 B.2.2.  ExpenseAPI Forwards the Request
 
-   ExpenseAPI verifies ExpenseApp's proof and requests a Transaction
-   Token (TT) from the Expense Transaction Token Service (TTS).
+   ExpenseApp calls ExpenseAPI with AT1 and a fresh DPoP proof signed
+   with its key.  ExpenseAPI verifies the proof and requests a
+   Transaction Token (TT) from the Expense Transaction Token Service
+   (TTS).
 
    ExpenseAPI       Expense TTS        ExpenseRAS        ExpenseService
         |                |                  |                   |
@@ -3236,7 +3249,8 @@ B.3.3.  Continuing to CalendarRAS in Each Run
 
    BriefingAgent exchanges the assertion at the IdP for an ID-JAG with
    scope calendar.read and redeems it at CalendarRAS.  It proves
-   possession of the same DPoP key at all three endpoints.
+   possession of the same DPoP key at the Platform CAI, the IdP, and
+   CalendarRAS.
 
    Each successful continuation creates a child of H0.  BriefingAgent's
    canonical actor identity is (https://platform.example/, briefing-
@@ -3290,8 +3304,9 @@ Appendix C.  Open Items for Working Group Discussion
    *  Should the 300-second lifetime recommendations in Section 3.2 be
       mandatory?  Should the IdP advertise its maximum?
 
-   *  Should there be a default hop-count limit?  How can a recurring
-      task continue after reaching it (Appendix B.3)?
+   *  Should this specification define a default hop-count limit?  How
+      can a recurring task continue after reaching that limit
+      (Appendix B.3)?
 
    The project issue tracker covers authorization bounds (#106),
    acceptance freshness (#107), actor identity evidence (#108), CAI
