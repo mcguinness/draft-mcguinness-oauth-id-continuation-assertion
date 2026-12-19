@@ -223,10 +223,10 @@ CAI ({{deployment-topologies}}).
 
 ### AgentApp Calls ToolGateway {#overview-root}
 
-AgentApp exchanges Alice's ID Token at the IdP for an ID-JAG addressed
-to GatewayRAS. This is the root exchange ({{root-establishment}}).
-AgentApp sends the same request whether or not the IdP allows
-continuation.
+As in the base ID-JAG profile, AgentApp exchanges Alice's ID Token at
+the IdP for an ID-JAG addressed to GatewayRAS. This is the root exchange
+({{root-establishment}}). AgentApp sends the same request whether or
+not the IdP allows continuation.
 
 In this example, tenant policy permits continuation and the ID Token
 resolves to Alice's active session. The IdP therefore starts a chain
@@ -242,8 +242,10 @@ GatewayRAS binds the handle to the resulting authorization
 ({{ras-processing}}) and issues an access token. AgentApp uses that
 token to call ToolGateway. ToolGateway never receives Alice's ID Token.
 
-Without a chain, AgentApp can still call ToolGateway. ToolGateway
-cannot use that authorization to continue to the wiki.
+This specification adds two steps to this call: the IdP starts a
+chain, and GatewayRAS binds the handle. Without a chain, AgentApp can
+still call ToolGateway. ToolGateway cannot use that authorization to
+continue to the wiki.
 
 ### ToolGateway Calls the Wiki API {#overview-continuation}
 
