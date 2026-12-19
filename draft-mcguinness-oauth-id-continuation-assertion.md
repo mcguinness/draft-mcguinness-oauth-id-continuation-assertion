@@ -3055,6 +3055,8 @@ uses the base profile and ignores the handle for H2.
 The IdP applies the same trust checks to a separate CAI as to a RAS
 acting as CAI. Here each TTS derives the handle from RAS state and
 carries it in a Transaction Token. The access tokens omit the handle.
+ExpenseRAS sender-constrains AT1, so ExpenseApp proves possession of
+its key both at redemption and when it calls ExpenseAPI.
 
 ## Scheduled Continuation {#example-background}
 
