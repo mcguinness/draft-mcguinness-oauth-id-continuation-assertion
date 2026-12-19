@@ -129,9 +129,10 @@ This specification defines the Identity Continuation Assertion, a
 short-lived, sender-constrained JSON Web Token (JWT) {{RFC7519}}.
 In the example, the gateway exchanges the incoming access token at
 its RAS for this assertion. It then uses OAuth 2.0 Token Exchange
-{{RFC8693}} to obtain an ID-JAG from the IdP for the wiki's RAS (the
-target). This process is called continuation. The gateway never needs
-the user's identity assertion, and the user need not be present.
+{{RFC8693}} to obtain an ID-JAG from the IdP for the wiki (the target),
+addressed to the wiki's RAS. This process is called continuation. The
+gateway never needs the user's identity assertion, and the user need
+not be present.
 
 The assertion links the gateway to the authorization for the incoming
 request. It grants no access at the wiki. The IdP decides whether to
