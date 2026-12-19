@@ -733,7 +733,8 @@ Continuation Assertion, or a carrier.
 
 ## Identity Continuation Assertion Issuance {#assertion-issuance}
 
-The CAI attests to three facts ({{assertion-preconditions}}).
+The CAI attests to three facts about its own domain
+({{assertion-preconditions}}).
 
 * The RAS accepted the ID-JAG.
 * The resulting authorization remains active and eligible for continuation
