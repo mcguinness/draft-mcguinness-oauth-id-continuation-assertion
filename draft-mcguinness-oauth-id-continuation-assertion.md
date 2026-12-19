@@ -1581,7 +1581,9 @@ clock skew ({{validation}}). The reservation MUST be visible to every
 IdP instance that accepts assertions from the issuer. An instance that
 cannot access it rejects the request ({{error-response}}).
 
-An IdP without idempotent retry need retain only the reserved pairs.
+Including `iss` in the reserved pair lets different issuers in one
+tenant use the same `jti`. An IdP without idempotent retry need
+retain only the reserved pairs.
 Presenting a reserved assertion outside recovery fails the replay
 check ({{validation}}). Single use establishes neither RAS acceptance
 nor the freshness of the CAI's evidence ({{assertion-preconditions}}).
