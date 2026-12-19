@@ -1695,6 +1695,11 @@ trust or to actor or target authorization do not prevent recovery. This
 includes changes to the client's enablement for the chain's tenant and to
 its permission to use the grant type.
 
+Recovery checks the hop identified by the assertion and its ancestors.
+Revoking only the child hop created by the original exchange blocks
+continuation from that child. The client can still recover the
+unexpired ID-JAG under the conditions above ({{lifecycle-ending}}).
+
 Recovery adds no hop and consumes no fan-out, hop-count, or rate
 budget. Deployments can throttle repeated requests.
 
@@ -1740,9 +1745,13 @@ The `invalid_grant` error indicates that the request would exceed a
 limit ({{lifecycle-limits}}). It does not identify the limit.
 
 * For a rate limit, the client can retry after the policy-defined window.
-* Other limits require a different request unless policy changes.
-  For example, a request that merges consecutive entries for the same
-  actor can succeed where adding an actor would exceed the depth limit.
+* Once a hop reaches its fan-out limit, the client needs another
+  eligible hop unless policy changes.
+* Once a chain reaches its hop-count limit, the client needs another
+  eligible chain unless policy changes. Shared limits still apply.
+* For an actor-lineage depth limit, a request that merges consecutive
+  entries for the same actor can succeed where adding an actor would
+  exceed the limit.
 * If the client cannot identify the limit, it can retry with increasing
   delays for a bounded number of attempts.
 
@@ -3409,10 +3418,14 @@ CalendarRAS. The assertion and ID-JAG use the formats shown in
 {{example-ica}} and {{example-chained}}, respectively, with Platform CAI as
 the assertion issuer.
 
-Each run creates a child of H0. The IdP records both hops but includes
-BriefingAgent only once in the `act` claim because it is both the root
-and current actor ({{onward-id-jag}}). CalendarRAS ignores the child
-handle.
+Each successful continuation creates a child of H0. Because
+BriefingAgent is both the root and current actor, it appears only
+once in `act` ({{onward-id-jag}}). CalendarRAS ignores the child handle.
+
+Once the chain reaches its hop-count limit, the IdP rejects an
+otherwise valid continuation request with `invalid_grant` even if the
+task and grant remain active. The limit does not reset between runs
+({{client-limits}}, {{lifecycle-limits}}).
 
 ### A Newly Requested Target {#example-dynamic}
 
