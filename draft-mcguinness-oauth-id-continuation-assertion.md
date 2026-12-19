@@ -1977,7 +1977,7 @@ A gateway deployment includes the following configuration
 
 Continuation is per authorization context, not per call. A client
 can reuse a valid access token covering the requested access for the
-same user, tenant, actor, key, and source hop. A sibling hop can
+same user, tenant, actor, key, and referenced hop. A sibling hop can
 have the same user and target. Reusing its token would associate the
 call with the wrong branch for lineage and revocation. A gateway can
 meet this condition by caching each access token under the incoming
