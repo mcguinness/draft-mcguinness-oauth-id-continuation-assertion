@@ -1696,7 +1696,8 @@ failure is deployment-specific.
 The `invalid_grant` error indicates that the request would exceed
 a limit ({{lifecycle-limits}}). It does not identify the limit.
 
-* For a rate limit, the client can retry after the policy window.
+* For a rate limit, the client can retry after the policy-defined
+  window.
 * At the fan-out limit, the client needs another eligible hop unless
   policy changes.
 * At the hop-count limit, the client needs another eligible chain
