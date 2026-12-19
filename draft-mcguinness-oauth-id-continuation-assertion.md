@@ -2855,8 +2855,10 @@ exchanges before ordinary ID-JAG redemption. AgentApp and WikiRAS
 use the base profile unchanged.
 
 ToolGateway can reuse the token for further wiki calls ({{token-reuse}}).
-For a different target, it starts again at {{example-gateway-ica}}. A
-successful continuation creates a sibling of H1 under H0.
+Each assertion yields at most one grant ({{validation-replay}}). For a
+different target, ToolGateway obtains a fresh assertion
+({{example-gateway-ica}}). A successful continuation creates a sibling
+of H1 under H0.
 
 ## Separate CAI and Forwarded Request {#example}
 
