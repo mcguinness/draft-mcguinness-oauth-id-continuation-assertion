@@ -212,7 +212,7 @@ Context Protocol (MCP) gateway, to retrieve a travel policy from a
 wiki on Alice's behalf. ToolGateway receives the request as a resource
 server and calls the wiki API as an OAuth client.
 
-GatewayRAS issues access tokens for ToolGateway and acts as its CAI.
+GatewayRAS issues access tokens for ToolGateway and acts as the CAI.
 WikiRAS issues access tokens for the wiki API. Both authorization
 servers trust Alice's IdP for single sign-on and subject resolution.
 
