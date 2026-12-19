@@ -800,14 +800,6 @@ Assertion, or a carrier.
 
 ## Identity Continuation Assertion Issuance {#assertion-issuance}
 
-The CAI MUST set the assertion's `aud` claim to the IdP issuer
-identifier recorded in the hop's RAS binding ({{ras-processing}}).
-The CAI MUST NOT accept an IdP audience supplied by the requester.
-
-The CAI MUST NOT issue a renewable credential, such as a refresh token,
-with an assertion. Such a credential would let the client obtain further
-assertions without presenting a token or passing the acceptance check.
-
 The CAI attests three facts about its own domain.
 
 * The RAS accepted the ID-JAG for the hop.
@@ -819,6 +811,16 @@ The CAI attests three facts about its own domain.
 
 The IdP decides whether the actor may continue, and with what authority,
 under the chain authorization and current policy ({{validation}}).
+
+The following requirements apply regardless of the method used to issue
+the assertion ({{assertion-token-exchange}}). The CAI MUST set the
+assertion's `aud` claim to the IdP issuer identifier recorded in the
+hop's RAS binding ({{ras-processing}}). The CAI MUST NOT accept an IdP
+audience supplied by the requester.
+
+The CAI MUST NOT issue a renewable credential, such as a refresh token,
+with an assertion. Such a credential would let the client obtain further
+assertions without presenting a token or passing the acceptance check.
 
 ### Assertion Issuance Request {#assertion-token-exchange}
 
