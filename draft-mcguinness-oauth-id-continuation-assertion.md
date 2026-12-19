@@ -2152,9 +2152,10 @@ Broad permissions increase the damage a compromised workload can cause.
 The same distinction applies to actors ({{validation}}).
 
 A substituted handle could continue the wrong user's chain. The CAI
-can attest only to associations it has authority to establish. It
-checks the handle against the authorization for the workload's
-request ({{assertion-preconditions}}). For a scheduled run, taking a
+issues assertions only for actors it has authority to associate with
+the RAS authorization ({{assertion-client-auth}}). It checks the handle
+against that authorization for the workload's request
+({{assertion-preconditions}}). For a scheduled run, taking a
 handle from the scheduler would bypass the check against active task
 state ({{handle-propagation}}).
 
