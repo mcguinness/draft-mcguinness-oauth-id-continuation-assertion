@@ -1612,7 +1612,8 @@ For other failures, the IdP MUST use the following error codes.
   During recovery, this code applies to a failed request-parameter
   check, an expired grant, a client identity that cannot be resolved
   in the chain's tenant, or a fingerprint mismatch. Other failed
-  recovery checks return the error for that check ({{idempotent-retry}}).
+  recovery checks return their own errors, such as `invalid_client`,
+  `invalid_dpop_proof`, or `invalid_continuation` ({{idempotent-retry}}).
 
 `invalid_dpop_proof`:
 : The DPoP proof is missing, invalid, or for the wrong key (Sections 4.3
