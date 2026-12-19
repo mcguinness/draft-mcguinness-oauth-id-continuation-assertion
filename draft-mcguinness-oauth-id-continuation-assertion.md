@@ -2380,8 +2380,10 @@ accepts its issuer and subject. This is offline attenuation
 ({{I-D.li-oauth-delegated-authorization}}).
 Continuation instead lets the IdP map the user at a new audience and
 check current policy and revocation. It requires an available IdP.
-A target outside this trust relationship needs another arrangement,
-such as {{I-D.fletcher-transaction-token-chaining-profile}}.
+Deployments can use offline attenuation within a domain and return
+to the IdP when crossing domains. A target that does not trust the
+common IdP needs another arrangement, such as
+{{I-D.fletcher-transaction-token-chaining-profile}}.
 
 ## CAI Attestation and ID-JAG Redemption {#rationale-grant-type}
 
