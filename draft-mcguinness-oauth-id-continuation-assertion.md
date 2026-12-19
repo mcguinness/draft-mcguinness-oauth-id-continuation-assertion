@@ -1624,9 +1624,9 @@ For other failures, the IdP MUST use the following error codes.
   {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 
   * The `audience` does not identify a RAS the IdP trusts.
-  * A `resource` value is malformed (Section 2 of {{RFC8707}}), or it
-    identifies a resource the RAS does not govern and the IdP rejects
-    the request under the base profile.
+  * A `resource` value is malformed (Section 2 of {{RFC8707}}).
+  * The IdP rejects the request because a `resource` value identifies a
+    resource the RAS does not govern.
   * The IdP would grant none of the requested resources.
   * The IdP requires `resource` and the client omitted it.
 
