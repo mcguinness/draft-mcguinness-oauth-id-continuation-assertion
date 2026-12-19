@@ -507,20 +507,25 @@ authorization, and issuance.
 
 # Multi-Hop Cross-Domain Access {#access}
 
-The IdP establishes the chain and the first RAS accepts the root ID-JAG
-({{root-establishment}}). To continue from an accepted hop, the client
-obtains an Identity Continuation Assertion from the CAI
+The IdP can establish a chain in a root exchange ({{root-establishment}}).
+Each ID-JAG in the chain carries a handle that identifies its hop
+({{chain-id}}). A continuation-aware RAS that accepts a root or onward
+ID-JAG binds the handle to the resulting authorization
+({{ras-processing}}).
+
+The CAI obtains that handle from RAS state or from a carrier within the
+RAS's domain ({{handle-propagation}}). To continue from an accepted hop,
+the client obtains an Identity Continuation Assertion from the CAI
 ({{assertion-issuance}}) and exchanges it at the IdP for an ID-JAG
 addressed to the next RAS ({{token-exchange}}).
 
-## Chain Establishment and Hop Acceptance {#root-establishment}
+## Root Exchange {#root-establishment}
 
 An ID-JAG is continuation-capable if it contains the
 `identity_continuation_handle` claim ({{chain-id}}). A chain begins when the
 IdP issues such an ID-JAG in a root exchange. The root subject token
 identifies an active IdP session or, optionally, a refresh token's grant
-({{lifecycle-anchors}}). The RAS processing in {{ras-processing}} applies to
-both root and onward ID-JAGs.
+({{lifecycle-anchors}}).
 
 ### Root Exchange Request {#root-request}
 
@@ -615,7 +620,7 @@ The root request's audience and scope describe the root ID-JAG. They do not
 by themselves authorize or limit later targets. RAS-local permissions and CAI
 attestation do not independently authorize onward access.
 
-### Continuation Handles (`identity_continuation_handle`) {#chain-id}
+## Continuation Handles (`identity_continuation_handle`) {#chain-id}
 
 An `identity_continuation_handle` is an opaque, non-bearer reference to
 one hop in the IdP's records. Each continuation creates a child hop with
@@ -632,10 +637,10 @@ where handles travel.
 
 The following rules apply.
 
-1. When establishing or continuing a chain ({{root-establishment}}),
-   the IdP MUST include a fresh `identity_continuation_handle` claim in
-   the ID-JAG for the root or child hop. The IdP MUST NOT reuse a handle
-   across hops.
+1. When establishing a chain ({{root-establishment}}) or continuing it
+   ({{token-exchange}}), the IdP MUST include a fresh
+   `identity_continuation_handle` claim in the ID-JAG for the root or
+   child hop. The IdP MUST NOT reuse a handle across hops.
 
 2. `identity_continuation_handle` MUST provide at least 128 bits of
    unpredictability and MUST NOT contain user-identifying information.
@@ -654,7 +659,7 @@ The following rules apply.
    resource servers, and CAIs MUST NOT modify the handle. The IdP MUST use
    it only to resolve hop state, subject, and policy, never as authority.
 
-### Continuation-Aware RAS Processing {#ras-processing}
+## Continuation-Aware RAS Processing {#ras-processing}
 
 A continuation-aware RAS implements this extension and advertises the
 continuation grant profile ({{metadata-ras}}). Other RASes process the
@@ -702,7 +707,7 @@ Three rules govern the handle binding.
   only within its trust domain. The handle itself travels in the access
   token or another carrier ({{handle-propagation}}).
 
-#### Hop Acceptance {#hop-activation}
+### Hop Acceptance {#hop-activation}
 
 The IdP and the RAS record distinct facts about each hop. Neither
 record travels on the wire.
@@ -731,7 +736,7 @@ Continuation requires both of the following.
 The IdP decides whether to authorize each request under the chain
 authorization and current policy ({{validation}}).
 
-### Handle Carriers within the Domain {#handle-propagation}
+## Handle Carriers within the Domain {#handle-propagation}
 
 Each call includes a credential or context that identifies exactly one
 RAS-bound authorization. The CAI MUST use the handle bound to that
@@ -790,14 +795,6 @@ Assertion, or a carrier.
 
 ## Identity Continuation Assertion Issuance {#assertion-issuance}
 
-The CAI MUST set the assertion's `aud` claim to the IdP issuer
-identifier recorded in the hop's RAS binding ({{ras-processing}}).
-The CAI MUST NOT accept an IdP audience supplied by the requester.
-
-The CAI MUST NOT issue a renewable credential, such as a refresh token,
-with an assertion. Such a credential would let the client obtain further
-assertions without presenting a token or passing the acceptance check.
-
 The CAI attests three facts about its own domain.
 
 * The RAS accepted the ID-JAG for the hop.
@@ -809,6 +806,16 @@ The CAI attests three facts about its own domain.
 
 The IdP decides whether the actor may continue, and with what authority,
 under the chain authorization and current policy ({{validation}}).
+
+The following requirements apply regardless of the method used to issue
+the assertion ({{assertion-token-exchange}}). The CAI MUST set the
+assertion's `aud` claim to the IdP issuer identifier recorded in the
+hop's RAS binding ({{ras-processing}}). The CAI MUST NOT accept an IdP
+audience supplied by the requester.
+
+The CAI MUST NOT issue a renewable credential, such as a refresh token,
+with an assertion. Such a credential would let the client obtain further
+assertions without presenting a token or passing the acceptance check.
 
 ### Assertion Issuance Request {#assertion-token-exchange}
 
@@ -1656,57 +1663,6 @@ For other failures, the IdP MUST use the following error codes.
   DPoP nonce processing otherwise applies unchanged from Section 8 of
   {{RFC9449}}.
 
-### Client Recovery {#client-recovery}
-
-Recovery from `invalid_continuation` requires a new root exchange that
-current policy authorizes and that resolves to an active anchor
-({{root-establishment}}). A new chain does not reactivate old handles.
-
-A continuing client without its own subject token that resolves to an
-anchor for the user ({{lifecycle-anchors}}) depends on the root client
-to establish the new chain. How the root client learns of the failure
-is deployment-specific.
-
-Other errors apply to the request and do not establish that the chain
-is permanently unusable.
-
-The `invalid_grant` error does not identify which limit the request
-exceeded.
-
-* For a rate limit, the client can retry after the policy-defined window.
-* Other limits require a different request unless policy changes.
-  For example, a request that merges consecutive entries for the same
-  actor can succeed where adding an actor would exceed the depth limit.
-* If the client cannot identify the limit, it can retry with increasing
-  delays for a bounded number of attempts.
-
-After `invalid_grant`, the client can reuse the assertion only until it
-expires. The CAI issues a fresh assertion only if the conditions in
-{{assertion-preconditions}} still hold.
-
-After a lost response, the client MAY retry the same assertion if the
-IdP offers idempotent retry ({{idempotent-retry}}), or obtain a fresh
-assertion.
-
-* To recover the original grant, the client preserves the request
-  fingerprint, authenticates again, and generates a fresh DPoP proof
-  with the same key.
-* A fresh assertion can yield an equivalent grant and a sibling hop
-  without adding authority. Expired acceptance evidence can prevent
-  issuance. Shared fan-out or hop-count limits can prevent the exchange
-  ({{lifecycle-limits}}).
-
-A retry can return `invalid_request` for a fingerprint mismatch, a
-RESERVED or FAILED reservation, lack of retry support, or expiry of
-the retry window or grant ({{validation}}, {{idempotent-retry}}).
-The response does not distinguish these cases.
-
-Resending the original request can still succeed if the first
-presentation was pending or the failed retry differed from the
-original. The client can also obtain a fresh assertion. For a malformed
-request or a prohibited parameter, the client corrects or abandons the
-request.
-
 ### Replay Prevention {#validation-replay}
 
 The IdP MUST issue at most one grant per assertion, even if requests
@@ -1806,6 +1762,59 @@ and the client obtains a fresh assertion.
 Application idempotency is outside the scope of this document.
 {{implementation}} gives implementation guidance. Discovery of retry
 support remains open ({{open-items}}).
+
+### Client Error Handling {#client-recovery}
+
+An `invalid_continuation` error indicates that the hop identified by the
+continuation handle is permanently unusable ({{error-response}}). If the
+chain has ended, continuing requires a new root exchange that current
+policy authorizes and that resolves to an active anchor
+({{root-establishment}}). A new chain does not reactivate old handles.
+
+A continuing client without its own subject token that resolves to an
+anchor for the user ({{lifecycle-anchors}}) depends on the root client
+to establish the new chain. How the root client learns of the failure
+is deployment-specific.
+
+Other errors apply to the request and do not establish that the hop is
+permanently unusable.
+
+The `invalid_grant` error does not identify which limit the request
+exceeded.
+
+* For a rate limit, the client can retry after the policy-defined window.
+* Other limits require a different request unless policy changes.
+  For example, a request that merges consecutive entries for the same
+  actor can succeed where adding an actor would exceed the depth limit.
+* If the client cannot identify the limit, it can retry with increasing
+  delays for a bounded number of attempts.
+
+After `invalid_grant`, the client can reuse the assertion only until it
+expires. The CAI issues a fresh assertion only if the conditions in
+{{assertion-preconditions}} still hold.
+
+After a lost response, the client MAY retry the same assertion if the
+IdP offers idempotent retry ({{idempotent-retry}}), or obtain a fresh
+assertion.
+
+* To recover the original grant, the client preserves the request
+  fingerprint, authenticates again, and generates a fresh DPoP proof
+  with the same key.
+* A fresh assertion can yield an equivalent grant and a sibling hop
+  without adding authority. Expired acceptance evidence can prevent
+  issuance. Shared fan-out or hop-count limits can prevent the exchange
+  ({{lifecycle-limits}}).
+
+A retry can return `invalid_request` for a fingerprint mismatch, a
+RESERVED or FAILED reservation, lack of retry support, or expiry of
+the retry window or grant ({{validation}}, {{idempotent-retry}}).
+The response does not distinguish these cases.
+
+Resending the original request can still succeed if the first
+presentation was pending or the failed retry differed from the
+original. The client can also obtain a fresh assertion. For a malformed
+request or a prohibited parameter, the client corrects or abandons the
+request.
 
 # Chain Lifetime and Revocation {#lifecycle}
 
