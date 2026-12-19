@@ -690,7 +690,9 @@ bound to the introspected token's authorization in the
 `identity_continuation_handle` member. The RAS MUST NOT include this member
 unless `active` is `true`.
 
-The CAI checks acceptance freshness for each carrier ({{assertion-preconditions}}).
+The CAI checks acceptance freshness for each carrier
+({{assertion-preconditions}}). The source of the authorization context
+depends on the call.
 
 Direct request:
 : The incoming access token identifies the authorization. If the token
