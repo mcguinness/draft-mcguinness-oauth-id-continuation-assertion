@@ -147,9 +147,9 @@ trust domain.
 
 ## Protocol Roles {#protocol-roles}
 
-An entity can perform more than one role. For example, a service
-that receives a request on a user's behalf (a workload) can act as
-both a resource server and a client.
+An entity can perform more than one role. A service acting on a
+user's behalf (a workload) can be a resource server when it receives
+a request and a client when it calls another service.
 
 Root client:
 : Obtains an ID-JAG and redeems it for an access token to call the
@@ -379,8 +379,8 @@ Trust domain:
   deployment-defined.
 
 Workload:
-: A service that receives a request on a user's behalf and may continue
-  it to another service.
+: A service that processes a request or performs an authorized task
+  on a user's behalf. It may call another service in doing so.
 
 # The Identity Continuation Assertion {#assertion}
 
@@ -2007,15 +2007,19 @@ does not establish continuation eligibility.
 
 ## Client Registration and Provisioning {#implementation-provisioning}
 
-A gateway needs a client registration at the CAI that associates it
-with the resource it operates, and one at the IdP that gives it a
-canonical actor identity ({{client-identity}}). The IdP trusts the CAI
-to attest the accepting RAS's hops, pairs that CAI with the gateway's
-identity authority ({{issuer-trust}}), and permits the gateway to
-continue under tenant policy ({{continuation-authorization}}). The IdP
-also needs the gateway's client identifier at the target RAS
-({{onward-id-jag}}). {{example-gateway-provisioning}} illustrates these
-registrations and trust settings.
+For a gateway that exchanges an incoming access token for an assertion,
+{{example-gateway-provisioning}} illustrates the following settings.
+
+* The CAI uses client registration or local configuration to associate
+  the authenticated gateway with its resource ({{assertion-preconditions}}).
+* The IdP resolves the gateway's canonical actor identity from a
+  registration that applies to the chain's tenant ({{client-identity}}).
+* The IdP trusts the CAI for the accepting RAS's hops and permits its
+  pairing with the gateway's identity authority for that tenant
+  ({{issuer-trust}}).
+* Tenant policy permits continuation to the target
+  ({{continuation-authorization}}). The IdP can resolve the gateway's
+  client identifier there ({{onward-id-jag}}).
 
 ## Access Token Reuse {#token-reuse}
 
