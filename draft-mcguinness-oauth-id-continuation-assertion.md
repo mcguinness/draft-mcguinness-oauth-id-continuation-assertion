@@ -2001,6 +2001,8 @@ Each new continuation depends on IdP availability ({{decision-rule}}).
   remain unlinkable and satisfy {{chain-id}}.
 * The RAS can commit the handle binding and token in a single
   transaction, releasing the token only after the binding succeeds.
+* For audit, the CAI can log issuance and limit enforcement, the IdP
+  can correlate chain events, and each RAS can log its local subject.
 
 ## Deployment Tests {#deployment-tests}
 
