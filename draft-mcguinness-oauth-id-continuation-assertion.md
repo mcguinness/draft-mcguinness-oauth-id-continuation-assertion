@@ -499,14 +499,19 @@ authorization, and issuance.
 
 # Multi-Hop Cross-Domain Access {#access}
 
-The IdP can establish a chain in a root exchange. Each ID-JAG in
-the chain carries an opaque handle identifying its hop. A
-continuation-aware RAS binds the handle to the authorization it
-establishes when it accepts the ID-JAG.
+The IdP can establish a chain in a root exchange ({{root-establishment}}).
+Each ID-JAG in the chain carries an opaque handle identifying its hop
+({{chain-id}}). A continuation-aware RAS binds the handle to the
+authorization it establishes when it accepts the ID-JAG
+({{ras-processing}}).
 
-To continue, a workload obtains an Identity Continuation Assertion
-from a trusted CAI and exchanges it at the IdP for an ID-JAG addressed
-to the next RAS. Each onward ID-JAG creates a child hop.
+The CAI obtains the handle within the RAS's domain
+({{handle-propagation}}). To continue, a workload obtains an Identity
+Continuation Assertion from a trusted CAI ({{assertion-issuance}}) and
+exchanges it at the IdP for an ID-JAG addressed to the next RAS. The
+IdP uses the handle in the assertion to locate the hop and decides
+whether to issue the ID-JAG ({{token-exchange}}). Each onward ID-JAG
+creates a child hop.
 
 ## Root Exchange {#root-establishment}
 
