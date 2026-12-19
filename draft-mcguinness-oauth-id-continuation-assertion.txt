@@ -5,8 +5,8 @@
 Web Authorization Protocol                                 K. McGuinness
 Internet-Draft                                               Independent
 Intended status: Standards Track                              A. Parecki
-Expires: 21 June 2027                                               Okta
-                                                        18 December 2026
+Expires: 22 June 2027                                               Okta
+                                                        19 December 2026
 
 
       Identity Continuation Assertion for OAuth 2.0 Token Exchange
@@ -62,7 +62,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 21 June 2027.
+   This Internet-Draft will expire on 22 June 2027.
 
 Copyright Notice
 
@@ -233,148 +233,137 @@ Table of Contents
 
 1.1.  Protocol Overview
 
-   The following non-normative example illustrates continuation.  An
-   application (AgentApp) calls a Model Context Protocol (MCP) tool
-   gateway (ToolGateway) on Alice's behalf.  ToolGateway calls a wiki
-   API to retrieve her company's travel policy.
+   In this non-normative example, AgentApp uses a Model Context Protocol
+   (MCP) gateway, ToolGateway, to retrieve a travel policy from a wiki
+   on Alice's behalf.
 
-   GatewayRAS and WikiRAS are the authorization servers for ToolGateway
-   and the wiki API, respectively.  Both trust Alice's IdP for single
-   sign-on and subject resolution.
+   *  In steps 1 through 3, AgentApp obtains an access token and calls
+      ToolGateway.  ToolGateway acts as a resource server.
+
+   *  In steps 4 through 6, ToolGateway acts as an OAuth client.  It
+      obtains its own access token and calls the wiki API.
+
+   GatewayRAS protects ToolGateway and acts as the CAI.  WikiRAS
+   protects the wiki API.  Both trust Alice's IdP for single sign-on and
+   subject resolution.
 
    The IdP links the two ID-JAGs in a chain.  It records each ID-JAG as
-   a hop identified by an opaque handle.  In the figure, H0 denotes the
-   hop for GatewayRAS and H1 the hop for WikiRAS.
+   a hop identified by an opaque handle.  H0 denotes the hop for
+   GatewayRAS and H1 the hop for WikiRAS.
+
+AgentApp          IdP   GatewayRAS         ToolGateway           WikiRAS
+    | (1) ID Token |         |                  |                   |
+    |------------->|         |                  |                   |
+    | ID-JAG (H0)  |         |                  |                   |
+    |<-------------|         |                  |                   |
+    |    (2) ID-JAG (H0)     |                  |                   |
+    |----------------------->|                  |                   |
+    |      Access token      |                  |                   |
+    |<-----------------------|                  |                   |
+    |     (3) API request with access token     |                   |
+    |------------------------------------------>|                   |
+    |              |         |                  |                   |
+    |              |         | (4) Access token |                   |
+    |              |         |<-----------------|                   |
+    |              |         |  Assertion (H0)  |                   |
+    |              |         |----------------->|                   |
+    |              |     (5) Assertion (H0)     |                   |
+    |              |<---------------------------|                   |
+    |              |        ID-JAG (H1)         |                   |
+    |              |--------------------------->|                   |
+    |              |         |                  |  (6) ID-JAG (H1)  |
+    |              |         |                  |------------------>|
+    |              |         |                  | Wiki access token |
+    |              |         |                  |<------------------|
 
    "As in ID-JAG" identifies base profile processing.  "New" identifies
    the extensions defined here.
-
-AgentApp     IdP       GatewayRAS    ToolGateway         WikiRAS
-  |           |             |             |                 |
-  | (1) exchange ID Token for ID-JAG      |                 |
-  |---------->|             |             |                 |
-  | ID-JAG with handle H0  [new claim]    |                 |
-  |<----------|             |             |                 |
-  | (2) present ID-JAG (jwt-bearer grant) |                 |
-  |------------------------>|             |                 |
-  | access token; RAS binds H0 to authorization  [new]      |
-  |<------------------------|             |                 |
-  | (3) call: access token                |                 |
-  |-------------------------------------->|                 |
-  |           |             |             |                 |
-  |           |             | (4) exchange access token: assertion [new]
-  |           |             |<------------|                 |
-  |           |             | assertion: H0 accepted, active, eligible [new]
-  |           |             |------------>|                 |
-  |           | (5) exchange assertion for next ID-JAG  [new]
-  |           |<--------------------------|                 |
-  |           | ID-JAG for wiki, handle H1 (child of H0)    |
-  |           |-------------------------->|                 |
-  |           |             |             | (6) present ID-JAG
-  |           |             |             |---------------->|
-  |           |             |             | access token; base profile
-  |           |             |             |<----------------|
 
    1.  As in ID-JAG, AgentApp exchanges Alice's ID Token at the IdP for
        an ID-JAG addressed to GatewayRAS.  This is the root exchange
        (Section 4.1.1).
 
        New: the IdP establishes a chain because tenant policy permits
-       continuation and the ID Token resolves to Alice's active IdP
-       session (Section 4.1.2).  The IdP records the root hop (H0) and
-       includes its handle in the ID-JAG (Section 4.1.5).
+       continuation and Alice's ID Token resolves to her active IdP
+       session (Section 4.1.2).  The IdP includes H0's handle in the ID-
+       JAG (Section 4.1.5).  The IdP also records the chain
+       authorization, including restrictions on which workloads may
+       continue and what authority they may obtain (Section 4.1.4).
 
-       The IdP also records the chain authorization, including
-       restrictions on which workloads may continue and what authority
-       they may obtain (Section 4.1.4).
+       If the IdP does not establish a chain, the root exchange can
+       still succeed, but the resulting ID-JAG cannot be continued.
 
    2.  As in ID-JAG, AgentApp redeems the ID-JAG at GatewayRAS for an
-       access token.  New: GatewayRAS binds H0's handle to the resulting
-       authorization (Section 4.1.6).
+       access token using the jwt-bearer grant.  New: GatewayRAS binds
+       H0's handle to the resulting authorization (Section 4.1.6).
 
-   3.  AgentApp presents the access token to ToolGateway.  ToolGateway
-       validates it as a resource server, then acts as an OAuth client.
+   3.  AgentApp calls ToolGateway with the access token.  ToolGateway
+       validates the token.  It never receives Alice's ID Token.
 
-   4.  New: ToolGateway exchanges the access token at GatewayRAS for an
-       Identity Continuation Assertion (Section 4.2).  In this example,
-       GatewayRAS acts as the CAI.  The IdP trusts the CAI to attest to
-       the following.
+   4.  New: ToolGateway exchanges the access token from step 3 at
+       GatewayRAS for an Identity Continuation Assertion (Section 4.2).
 
-       *  GatewayRAS accepted the ID-JAG and established an
-          authorization from it.
+       GatewayRAS verifies that ToolGateway operates the resource
+       identified by the access token.  Under its own authorization
+       semantics, GatewayRAS determines that the authorization from step
+       2 remains active and eligible for continuation.
 
-       *  The authorization remains active and, under GatewayRAS's own
-          authorization semantics, eligible for continuation.
+       The assertion carries H0's handle and is bound to ToolGateway's
+       Demonstrating Proof of Possession (DPoP) key [RFC9449]
+       (Section 3).
 
-       *  The authenticated client, ToolGateway, is associated with that
-          authorization as the operator of the resource identified by
-          the access token.
+   5.  New: ToolGateway presents the assertion to the IdP.  The IdP uses
+       the handle to locate H0 and confirms that it trusts the
+       assertion's issuer (GatewayRAS) to attest to that hop.  It
+       verifies that ToolGateway controls the key bound to the assertion
+       and evaluates the request under the chain authorization and
+       current policy (Section 4.3.3).
 
-       ToolGateway uses Demonstrating Proof of Possession (DPoP)
-       [RFC9449].  GatewayRAS binds the assertion to the key ToolGateway
-       used to sign the DPoP proof and includes the handle for H0 in the
-       assertion (Section 3).
+       The IdP records H1 as a child of H0.  It issues an ID-JAG for
+       WikiRAS and binds it to the same DPoP key.  The ID-JAG includes
+       H1's handle and Alice's subject identifier for WikiRAS, which can
+       differ from her identifier at GatewayRAS (Section 4.3.5).
 
-   5.  New: ToolGateway exchanges the assertion at the IdP for an ID-JAG
-       addressed to WikiRAS (Section 4.3).  The IdP authenticates
-       ToolGateway, verifies possession of the same key, and authorizes
-       issuance of the ID-JAG under the chain authorization and current
-       policy (Section 4.3.3).
-
-       The IdP records H1 as a child of the hop identified by the
-       assertion's handle (H0).  The ID-JAG includes the handle for H1
-       and Alice's subject identifier for WikiRAS, which can differ from
-       her identifier at GatewayRAS (Section 4.3.5).
-
-   6.  As in ID-JAG, ToolGateway redeems the ID-JAG at WikiRAS for an
-       access token and calls the wiki API.  WikiRAS implements only the
-       base profile and ignores H1's handle.  New: a continuation-aware
-       RAS would bind the handle as in step 2, allowing further
-       continuation (Section 4.1.6).
+   6.  As in ID-JAG, ToolGateway redeems the ID-JAG at WikiRAS and uses
+       the resulting access token to call the wiki API.  WikiRAS ignores
+       H1's handle.  New: a continuation-aware RAS would bind the handle
+       as in step 2, allowing further continuation (Section 4.1.6).
 
    ToolGateway authenticates as a client in steps 4 and 5.  It signs a
    fresh DPoP proof with the same key for each of the three token
    endpoint requests in steps 4 through 6.
 
-    +======+============+================+==============+=============+
-    | Step | Server     | Grant type     | Input        | Result      |
-    +======+============+================+==============+=============+
-    | 4    | GatewayRAS | Token Exchange | Access token | Assertion   |
-    +------+------------+----------------+--------------+-------------+
-    | 5    | IdP        | Token Exchange | Assertion    | ID-JAG      |
-    +------+------------+----------------+--------------+-------------+
-    | 6    | WikiRAS    | jwt-dpop       | ID-JAG       | Wiki access |
-    |      |            |                |              | token       |
-    +------+------------+----------------+--------------+-------------+
+    +======+============+===============+==============+=============+
+    | Step | Server     | Parameter     | Value        | Result      |
+    +======+============+===============+==============+=============+
+    | 4    | GatewayRAS | subject_token | Access token | Assertion   |
+    +------+------------+---------------+--------------+-------------+
+    | 5    | IdP        | subject_token | Assertion    | ID-JAG      |
+    +------+------------+---------------+--------------+-------------+
+    | 6    | WikiRAS    | assertion     | ID-JAG       | Wiki access |
+    |      |            |               |              | token       |
+    +------+------------+---------------+--------------+-------------+
 
-                                  Table 1
+                                 Table 1
 
-   In steps 4 and 5, ToolGateway presents the token to be exchanged in
-   the subject_token parameter [RFC8693].  ToolGateway specifies
+   Steps 4 and 5 use Token Exchange [RFC8693].  ToolGateway specifies
    audience (WikiRAS), resource (the wiki API), and scope (wiki.read)
-   only in step 5.  In step 6, it presents the ID-JAG in the assertion
-   parameter (Section 4.4 of
+   only in step 5 (Section 4.3).  Step 6 uses the DPoP-bound JWT grant
+   (jwt-dpop, Section 4.4 of
    [I-D.ietf-oauth-identity-assertion-authz-grant]).
 
-   Each response carries its result in access_token (Section 2.2.1 of
-   [RFC8693] for steps 4 and 5).  Only the token from step 6 authorizes
-   wiki API calls.  Appendix B.1 shows the messages and server state.
-   Section 7 describes when ToolGateway can reuse the token.
+   Each response carries its result in access_token.  Only the result of
+   step 6 authorizes wiki API calls.  Appendix B.1 shows the messages
+   and server state.  Section 7 describes token reuse.
 
-   The root client's obligations are unchanged.  The IdP establishes a
-   chain only when tenant policy permits continuation and the root
-   subject token resolves to an active IdP session or, where supported,
-   a refresh token's grant.  Otherwise, the root exchange can still
-   succeed, but the resulting ID-JAG cannot be continued
-   (Section 4.1.2).
-
-   A target RAS that does not implement continuation needs only the base
-   profile's support for accepting DPoP-bound ID-JAGs (Section 4.3.5).
+   The root client's obligations are unchanged.  A target RAS that does
+   not implement continuation, such as WikiRAS, needs only the base
+   profile's support for DPoP-bound ID-JAGs (Section 4.3.5).
 
    This specification complements OAuth Identity Chaining
    [I-D.ietf-oauth-identity-chaining] and defines no new access token
-   format.  Appendix A.1 discusses how continuation relates to narrowing
-   an existing credential within a trust domain.
+   format.  Appendix A.1 discusses narrowing a credential within a trust
+   domain.
 
 1.2.  Protocol Roles
 
