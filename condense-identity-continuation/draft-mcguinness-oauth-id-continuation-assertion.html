@@ -5252,16 +5252,27 @@ possession of its own key. Its Token Exchange request
               <p id="appendix-B.2.3-2.2.1"><code>subject_token_type</code> is <code>urn:ietf:params:oauth:token-type:txn_token</code>.<a href="#appendix-B.2.3-2.2.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
-<p id="appendix-B.2.3-3">The <code>req_wl</code> claim identifies ExpenseAPI, which requested the token.
-To verify that ExpenseService received the request, the CAI checks
+<p id="appendix-B.2.3-3">To verify that ExpenseService received the request, the CAI checks
 the TTS's authenticated routing state. It confirms with ExpenseRAS
 that H0 is bound to the authorization for that request and that
 the authorization remains active and eligible (<a href="#separate-cai" class="auto internal xref">Section 4.5.6</a>).<a href="#appendix-B.2.3-3" class="pilcrow">¶</a></p>
-<p id="appendix-B.2.3-4">The CAI issues an assertion carrying the handle for H0. Its <code>iss</code>
-claim is <code>https://cai.expenses.example/</code>, the Expense CAI's issuer
-identifier, rather than ExpenseRAS's. Its <code>act</code> claim identifies
-ExpenseService and its <code>cnf</code> claim binds the assertion to
-ExpenseService's key.<a href="#appendix-B.2.3-4" class="pilcrow">¶</a></p>
+<p id="appendix-B.2.3-4">The Expense CAI signs the assertion and binds it to ExpenseService's
+key in <code>cnf</code>. The Transaction Token's <code>req_wl</code> names ExpenseAPI,
+which requested the token. The assertion's <code>act</code> names ExpenseService,
+which received the forwarded request.<a href="#appendix-B.2.3-4" class="pilcrow">¶</a></p>
+<p id="appendix-B.2.3-5">On the wire (selected assertion claims):<a href="#appendix-B.2.3-5" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="appendix-B.2.3-6">
+<pre>
+{
+  "iss": "https://cai.expenses.example/",
+  "identity_continuation_handle": "kW4uJ8pTe2NxA6rQvD1zYs",
+  "act": {
+    "iss": "https://expenses.example/",
+    "sub": "expense-service"
+  }
+}
+</pre><a href="#appendix-B.2.3-6" class="pilcrow">¶</a>
+</div>
 </section>
 </div>
 <div id="example-chained">
@@ -5375,10 +5386,20 @@ bearer credential.<a href="#appendix-B.3.1-4" class="pilcrow">¶</a></p>
 <a href="#appendix-B.3.2" class="section-number selfRef">B.3.2. </a><a href="#name-deriving-h0-from-task-state" class="section-name selfRef">Deriving H0 from Task State in Each Run</a>
           </h4>
 <p id="appendix-B.3.2-1">The scheduler sends an authenticated trigger naming <code>task-123</code>.
-BriefingAgent authenticates to the Platform TTS and proves possession
-of its key. The TTS checks that the task is active and assigned to
-BriefingAgent. It reads H0 from task state and issues a Transaction
-Token carrying H0. Neither the scheduler nor the agent supplies H0.<a href="#appendix-B.3.2-1" class="pilcrow">¶</a></p>
+BriefingAgent authenticates to the TTS and proves possession of its
+key. The TTS checks that the task is active and assigned to the agent.
+It reads H0 from task state and issues a Transaction Token (TT).<a href="#appendix-B.3.2-1" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="appendix-B.3.2-2">
+<pre>
+Scheduler        BriefingAgent        Platform TTS
+    |                   |                   |
+    |--- task-123 -----&gt;|                   |
+    |                   |-task-123 + proof-&gt;|
+    |                   |                   | Read H0 from task state
+    |                   |&lt;-- TT with H0 ----|
+</pre><a href="#appendix-B.3.2-2" class="pilcrow">¶</a>
+</div>
+<p id="appendix-B.3.2-3">Neither the scheduler nor BriefingAgent supplies H0.<a href="#appendix-B.3.2-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="example-background-continue">

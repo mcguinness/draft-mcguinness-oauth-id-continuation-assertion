@@ -3130,17 +3130,26 @@ B.2.3.  ExpenseService Obtains the Assertion
 
    *  subject_token_type is urn:ietf:params:oauth:token-type:txn_token.
 
-   The req_wl claim identifies ExpenseAPI, which requested the token.
    To verify that ExpenseService received the request, the CAI checks
    the TTS's authenticated routing state.  It confirms with ExpenseRAS
    that H0 is bound to the authorization for that request and that the
    authorization remains active and eligible (Section 4.5.6).
 
-   The CAI issues an assertion carrying the handle for H0.  Its iss
-   claim is https://cai.expenses.example/, the Expense CAI's issuer
-   identifier, rather than ExpenseRAS's.  Its act claim identifies
-   ExpenseService and its cnf claim binds the assertion to
-   ExpenseService's key.
+   The Expense CAI signs the assertion and binds it to ExpenseService's
+   key in cnf.  The Transaction Token's req_wl names ExpenseAPI, which
+   requested the token.  The assertion's act names ExpenseService, which
+   received the forwarded request.
+
+   On the wire (selected assertion claims):
+
+   {
+     "iss": "https://cai.expenses.example/",
+     "identity_continuation_handle": "kW4uJ8pTe2NxA6rQvD1zYs",
+     "act": {
+       "iss": "https://expenses.example/",
+       "sub": "expense-service"
+     }
+   }
 
 B.2.4.  ExpenseService Continues to TravelRAS (H1)
 
@@ -3234,10 +3243,19 @@ B.3.1.  Anchoring the Chain to a Grant at Setup
 B.3.2.  Deriving H0 from Task State in Each Run
 
    The scheduler sends an authenticated trigger naming task-123.
-   BriefingAgent authenticates to the Platform TTS and proves possession
-   of its key.  The TTS checks that the task is active and assigned to
-   BriefingAgent.  It reads H0 from task state and issues a Transaction
-   Token carrying H0.  Neither the scheduler nor the agent supplies H0.
+   BriefingAgent authenticates to the TTS and proves possession of its
+   key.  The TTS checks that the task is active and assigned to the
+   agent.  It reads H0 from task state and issues a Transaction Token
+   (TT).
+
+   Scheduler        BriefingAgent        Platform TTS
+       |                   |                   |
+       |--- task-123 ----->|                   |
+       |                   |-task-123 + proof->|
+       |                   |                   | Read H0 from task state
+       |                   |<-- TT with H0 ----|
+
+   Neither the scheduler nor BriefingAgent supplies H0.
 
 B.3.3.  Continuing to CalendarRAS in Each Run
 
