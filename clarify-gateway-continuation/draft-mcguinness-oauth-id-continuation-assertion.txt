@@ -575,15 +575,18 @@ Table of Contents
 
 4.  Multi-Hop Cross-Domain Access
 
-   The IdP records each ID-JAG it issues in a chain as a hop.  The ID-
-   JAG carries a handle that identifies the hop.  A continuation-aware
-   RAS that accepts the ID-JAG binds the handle to the resulting
-   authorization.
+   The IdP can establish a chain in a root exchange (Section 4.1).  It
+   records each ID-JAG it issues in the chain as a hop, and the ID-JAG
+   carries a handle that identifies the hop (Section 4.2).  A
+   continuation-aware RAS that accepts the ID-JAG binds the handle to
+   the resulting authorization (Section 4.3).
 
-   To continue, the client obtains an assertion from the CAI and
-   presents it to the IdP.  The IdP uses the handle in the assertion to
-   locate the hop and decides whether to issue an ID-JAG for the next
-   RAS.  Each onward ID-JAG creates a child hop.
+   The CAI obtains the handle from RAS state or a carrier within the
+   RAS's domain (Section 4.4).  To continue, the client obtains an
+   assertion from the CAI (Section 4.5) and presents it to the IdP.  The
+   IdP uses the handle in the assertion to locate the hop and decides
+   whether to issue an ID-JAG for the next RAS (Section 4.6).  Each
+   onward ID-JAG creates a child hop.
 
 4.1.  Root Exchange
 
@@ -693,8 +696,7 @@ Table of Contents
    A handle is non-secret but security-sensitive.  A compromised CAI
    trusted for the hop could use the handle to falsely attest that the
    RAS accepted the ID-JAG (Section 8.5).  The attacker would still need
-   to authenticate as the actor and prove possession of the key
-   identified in the assertion (Section 8.1).
+   to authenticate as the actor named in the assertion (Section 4.6.2).
 
    Section 4.4.1 limits exposure of handles.  Section 9 describes the
    correlation risks.
@@ -1745,10 +1747,6 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
 4.6.7.  Replay Prevention
 
-   An assertion can yield only one ID-JAG.  If the IdP supports
-   idempotent retry, the client can recover that ID-JAG after a lost
-   response (Section 4.6.7.1).
-
    The IdP MUST issue at most one grant per assertion, even if requests
    arrive concurrently, by atomically reserving the assertion's (iss,
    jti) pair after validation succeeds and before issuing the grant.
@@ -1862,7 +1860,9 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 4.6.8.  Client Error Handling
 
    For a malformed request or a prohibited parameter, the client
-   corrects or abandons the request.
+   corrects or abandons the request.  The following sections describe
+   how the client handles invalid_continuation, invalid_grant, and lost
+   responses.
 
 4.6.8.1.  Permanent Continuation Failure
 
@@ -2201,9 +2201,9 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
       its pairing with the gateway's identity authority for that tenant
       (Section 6.3).
 
-   *  Tenant policy permits continuation to the target
+   *  Tenant policy permits the gateway to continue to the target
       (Section 4.6.3.2).  The IdP can resolve the gateway's client
-      identifier there (Section 4.6.5).
+      identifier at the target RAS (Section 4.6.5).
 
 7.3.  Access Token Reuse
 
@@ -3260,8 +3260,10 @@ B.1.6.  ToolGateway Redeems the ID-JAG at WikiRAS
    grant_type=urn:ietf:params:oauth:grant-type:jwt-dpop
    &assertion=<the ID-JAG for WikiRAS>
 
-   WikiRAS verifies the proof against the ID-JAG's cnf claim and issues
-   an access token.  It ignores the handle for H1 and records no
+   WikiRAS checks that client_id identifies the authenticated client
+   (Section 4.4.1 of [I-D.ietf-oauth-identity-assertion-authz-grant]),
+   verifies the proof against the ID-JAG's cnf claim, and issues an
+   access token.  It ignores the handle for H1 and records no
    continuation binding.  ToolGateway calls WikiAPI and returns the
    result to AgentApp.
 
