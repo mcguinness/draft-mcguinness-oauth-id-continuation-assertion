@@ -2659,7 +2659,9 @@ pairwise subjects.
 ### ExpenseRAS Accepts the Root ID-JAG {#example-first-hop}
 
 ExpenseApp obtains an ID-JAG for ExpenseRAS as in {{example-gateway-root}},
-requesting `expenses.read`. At redemption, ExpenseApp supplies a DPoP
+requesting `expenses.read`. The chain authorization lists
+`expenses.read` at ExpenseRAS, `trips.read` at TravelRAS, and
+`stays.book` at BookingRAS. At redemption, ExpenseApp supplies a DPoP
 proof. ExpenseRAS binds H0 to the authorization and issues an access
 token (AT1) bound to ExpenseApp's key. AT1 carries no handle.
 
