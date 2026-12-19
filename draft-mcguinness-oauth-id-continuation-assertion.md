@@ -1128,9 +1128,10 @@ Support for mutual-TLS confirmation remains open ({{open-items}}).
 
 ### Request Validation {#validation}
 
-Because the CAI issued the assertion, these rules replace the base
-profile's check that the IdP issued the subject token (Section 4.3.3
-of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
+Because the CAI issued the assertion, the rules in this section
+replace the base profile's check that the IdP issued the subject
+token (Section 4.3.3 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 
 If the IdP supports idempotent retry and the request qualifies for
 recovery of a previously issued grant ({{idempotent-retry}}), the IdP
