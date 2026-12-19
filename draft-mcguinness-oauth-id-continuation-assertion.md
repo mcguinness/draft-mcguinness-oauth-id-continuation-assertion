@@ -1036,10 +1036,12 @@ assertion's `aud`. The client verifies it as in {{assertion-response}}.
 
 ## Continuation Exchange {#token-exchange}
 
-The client exchanges the CAI's assertion at the IdP for an ID-JAG.
-Here the client specifies the target and the access it requests.
-It needs a registration or a resolvable client identity at the target
-RAS.
+Like the root exchange ({{root-establishment}}), the continuation
+exchange uses OAuth 2.0 Token Exchange {{RFC8693}}. The client
+exchanges the CAI's assertion at the IdP for an ID-JAG and requests
+access to the target in this exchange, not in the assertion request
+({{assertion-token-exchange}}). It needs a registration or a
+resolvable client identity at the target RAS ({{onward-id-jag}}).
 
 Because the CAI issued the assertion, the IdP applies {{validation}}
 in place of the base profile's check that the IdP issued the subject
