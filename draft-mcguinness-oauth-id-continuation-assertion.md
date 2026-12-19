@@ -1207,6 +1207,8 @@ one DPoP proof, so the assertion and the ID-JAG use the same key.
 The client can authenticate with a separate credential. To rotate
 the key, the client obtains an assertion bound to the new key.
 
+Support for mutual-TLS confirmation remains open ({{open-items}}).
+
 ### Request Validation {#validation}
 
 For requests that qualify for recovery, the IdP applies only the
