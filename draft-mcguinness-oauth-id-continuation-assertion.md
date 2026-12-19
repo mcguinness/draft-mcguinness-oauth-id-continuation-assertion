@@ -119,8 +119,8 @@ identity provider.
 
 Under the Identity Assertion JWT Authorization Grant (ID-JAG) profile
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}, a client obtains an
-ID-JAG from the IdP Authorization Server (IdP) and redeems it at a Resource
-Authorization Server (RAS) for an access token.
+ID-JAG from the IdP Authorization Server (IdP) and redeems it at a
+Resource Authorization Server (RAS) for an access token.
 
 To obtain the ID-JAG, the client presents an identity assertion issued to it
 or, where supported, a refresh token bound to it (Section 4.3 of
@@ -159,130 +159,6 @@ neither authorizes nor limits access at the target.
 As in the base profile, the target RAS decides whether to accept the
 ID-JAG and what access to grant.
 
-## Protocol Overview {#protocol-overview}
-
-In this non-normative example, AgentApp uses a Model Context Protocol
-(MCP) gateway, ToolGateway, to retrieve a travel policy from a wiki on
-Alice's behalf.
-
-* In steps 1 through 3, AgentApp obtains an access token and calls
-  ToolGateway. ToolGateway acts as a resource server.
-* In steps 4 through 6, ToolGateway acts as an OAuth client. It obtains
-  its own access token and calls the wiki API.
-
-GatewayRAS protects ToolGateway and acts as the CAI. WikiRAS protects
-the wiki API. Both trust Alice's IdP for single sign-on and subject
-resolution.
-
-The IdP links the two ID-JAGs in a chain. It records each ID-JAG as a
-hop identified by an opaque handle. H0 denotes the hop for GatewayRAS
-and H1 the hop for WikiRAS.
-
-~~~
-AgentApp          IdP   GatewayRAS         ToolGateway           WikiRAS
-    | (1) ID Token |         |                  |                   |
-    |------------->|         |                  |                   |
-    | ID-JAG (H0)  |         |                  |                   |
-    |<-------------|         |                  |                   |
-    |    (2) ID-JAG (H0)     |                  |                   |
-    |----------------------->|                  |                   |
-    |      Access token      |                  |                   |
-    |<-----------------------|                  |                   |
-    |     (3) API request with access token     |                   |
-    |------------------------------------------>|                   |
-    |              |         |                  |                   |
-    |              |         | (4) Access token |                   |
-    |              |         |<-----------------|                   |
-    |              |         |  Assertion (H0)  |                   |
-    |              |         |----------------->|                   |
-    |              |     (5) Assertion (H0)     |                   |
-    |              |<---------------------------|                   |
-    |              |        ID-JAG (H1)         |                   |
-    |              |--------------------------->|                   |
-    |              |         |                  |  (6) ID-JAG (H1)  |
-    |              |         |                  |------------------>|
-    |              |         |                  | Wiki access token |
-    |              |         |                  |<------------------|
-~~~
-
-"As in ID-JAG" identifies base profile processing. "New" identifies
-the extensions defined here.
-
-1. As in ID-JAG, AgentApp exchanges Alice's ID Token at the IdP for an
-   ID-JAG addressed to GatewayRAS. This is the root exchange
-   ({{root-request}}).
-
-   New: the IdP establishes a chain because tenant policy permits
-   continuation and Alice's ID Token resolves to her active IdP session
-   ({{chain-establishment}}). The IdP includes H0's handle in the
-   ID-JAG ({{chain-id}}). The IdP also records the chain authorization,
-   including restrictions on which workloads may continue and what
-   authority they may obtain ({{chain-authorization}}).
-
-   If the IdP does not establish a chain, the root exchange can still
-   succeed, but the resulting ID-JAG cannot be continued.
-
-2. As in ID-JAG, AgentApp redeems the ID-JAG at GatewayRAS for an
-   access token using the `jwt-bearer` grant. New: GatewayRAS binds
-   H0's handle to the resulting authorization ({{ras-processing}}).
-
-3. AgentApp calls ToolGateway with the access token. ToolGateway
-   validates the token. It never receives Alice's ID Token.
-
-4. New: ToolGateway exchanges the access token from step 3 at
-   GatewayRAS for an Identity Continuation Assertion
-   ({{assertion-issuance}}).
-
-   GatewayRAS verifies that ToolGateway operates the resource identified
-   by the access token. Under its own authorization semantics, GatewayRAS
-   determines that the authorization from step 2 remains active and
-   eligible for continuation.
-
-   The assertion carries H0's handle and is bound to ToolGateway's
-   Demonstrating Proof of Possession (DPoP) key {{RFC9449}}
-   ({{assertion}}).
-
-5. New: ToolGateway presents the assertion to the IdP. The IdP uses the
-   handle to locate H0 and confirms that it trusts the assertion's
-   issuer (GatewayRAS) to attest to that hop. It verifies that
-   ToolGateway controls the key bound to the assertion and evaluates
-   the request under the chain authorization and current policy
-   ({{validation}}).
-
-   The IdP records H1 as a child of H0. It issues an ID-JAG for WikiRAS
-   and binds it to the same DPoP key. The ID-JAG includes H1's handle and
-   Alice's subject identifier for WikiRAS, which can differ from her
-   identifier at GatewayRAS ({{onward-id-jag}}).
-
-6. As in ID-JAG, ToolGateway redeems the ID-JAG at WikiRAS and uses
-   the resulting access token to call the wiki API. WikiRAS ignores
-   H1's handle. New: a continuation-aware RAS would bind the handle as
-   in step 2, allowing further continuation ({{ras-processing}}).
-
-ToolGateway authenticates as a client in steps 4 and 5. It signs a fresh
-DPoP proof with the same key for each of the three token endpoint
-requests in steps 4 through 6.
-
-| Step | Server | Parameter | Value | Result |
-|---|---|---|---|---|
-| 4 | GatewayRAS | `subject_token` | Access token | Assertion |
-| 5 | IdP | `subject_token` | Assertion | ID-JAG |
-| 6 | WikiRAS | `assertion` | ID-JAG | Wiki access token |
-
-Steps 4 and 5 use Token Exchange {{RFC8693}}. ToolGateway specifies
-`audience` (WikiRAS), `resource` (the wiki API), and `scope` (`wiki.read`)
-only in step 5 ({{token-exchange}}). Step 6 uses the DPoP-bound JWT
-grant (`jwt-dpop`, Section 4.4 of
-{{I-D.ietf-oauth-identity-assertion-authz-grant}}).
-
-Each response carries its result in `access_token`. Only the result
-of step 6 authorizes wiki API calls. {{example-gateway}} shows the
-messages and server state. {{implementation}} describes token reuse.
-
-The root client's obligations are unchanged. A target RAS that does
-not implement continuation, such as WikiRAS, needs only the base
-profile's support for DPoP-bound ID-JAGs ({{onward-id-jag}}).
-
 This specification complements OAuth Identity Chaining
 {{I-D.ietf-oauth-identity-chaining}} and defines no new access token
 format. {{decision-rule}} discusses narrowing a credential within a
@@ -290,31 +166,164 @@ trust domain.
 
 ## Protocol Roles {#protocol-roles}
 
-The following roles participate in multi-hop cross-domain access
+An entity can perform more than one of the following roles
 ({{access}}).
 
-IdP:
-: Establishes the chain ({{root-establishment}}), authorizes each
-  continuation ({{token-exchange}}), and enforces chain lifetime and
-  limits ({{lifecycle}}). {{metadata}} describes issuer trust and metadata.
+Root client:
+: Obtains an ID-JAG for the first service and redeems it for an access
+  token as in the base profile ({{root-request}}).
 
-Continuation-aware RAS:
-: Binds the handle to the authorization established at redemption
-  ({{ras-processing}}), makes it available within the domain
-  ({{handle-propagation}}), and advertises support ({{metadata-ras}}).
+IdP Authorization Server:
+: Issues ID-JAGs. When the IdP establishes a chain, it records each
+  ID-JAG as a hop and includes an opaque handle for that hop in the
+  ID-JAG ({{root-establishment}}, {{chain-id}}). The IdP decides which
+  continuations to authorize ({{token-exchange}}) and enforces chain
+  lifetime and limits ({{lifecycle}}).
 
-CAI:
-: Verifies the authorization and the workload's association with it,
-  then issues the assertion ({{assertion}}, {{assertion-issuance}}).
-  {{handle-propagation}} describes how the CAI obtains the handle.
-  {{separate-cai}} specifies the evidence required when the CAI and
-  the accepting RAS are separate.
+Resource Authorization Server (RAS):
+: Accepts an ID-JAG and issues an access token for a protected resource.
+  A continuation-aware RAS binds the handle to the resulting
+  authorization ({{ras-processing}}), makes the handle available within
+  its domain ({{handle-propagation}}), and advertises support
+  ({{metadata-ras}}).
+
+Resource server:
+: Validates the access token presented by the client and serves the
+  protected resource. It can act as a continuing client when it needs
+  to call another service on the user's behalf.
+
+Continuation Assertion Issuer (CAI):
+: Verifies that the authorization is active and, under the RAS's own
+  authorization semantics, eligible for continuation, and that the
+  workload is associated with it. The CAI then issues an
+  Identity Continuation Assertion to the workload ({{assertion-issuance}}).
+  The RAS and CAI can be separate ({{separate-cai}}).
 
 Continuing client:
-: Obtains the assertion from the CAI ({{assertion-issuance}}), exchanges
-  it at the IdP ({{token-exchange}}), and redeems the resulting ID-JAG at
-  the target RAS ({{onward-id-jag}}). {{client-recovery}} describes how
-  the client handles errors and lost responses.
+: Obtains the assertion from the CAI, exchanges it at the IdP for an
+  ID-JAG, and redeems the ID-JAG at the target RAS ({{onward-id-jag}}).
+  {{client-recovery}} describes how the client handles errors and lost
+  responses.
+
+## Protocol Overview {#protocol-overview}
+
+In this non-normative example, AgentApp asks ToolGateway, a Model
+Context Protocol (MCP) gateway, to retrieve a travel policy from a
+wiki on Alice's behalf. ToolGateway receives the request as a resource
+server and calls the wiki API as an OAuth client.
+
+GatewayRAS issues access tokens for ToolGateway and acts as the CAI.
+WikiRAS issues access tokens for the wiki API. Both authorization
+servers trust Alice's IdP for single sign-on and subject resolution.
+
+~~~
+  AgentApp        IdP    GatewayRAS        ToolGateway         WikiRAS
+(root client)               (RAS)       (resource server)   (target RAS)
+      |  ID Token  |          |                 |                 |
+      |----------->|          |                 |                 |
+      | ID-JAG for |          |                 |                 |
+      | GatewayRAS |          |                 |                 |
+      |<-----------|          |                 |                 |
+      |         ID-JAG        |                 |                 |
+      |---------------------->|                 |                 |
+      |      Access token     |                 |                 |
+      |<----------------------|                 |                 |
+      |      API request with access token      |                 |
+      |---------------------------------------->|                 |
+      |            |          |                 |                 |
+      |            |  GatewayRAS (CAI)     ToolGateway            |
+      |            |          |        (continuing client)        |
+      |            |          |                 |                 |
+      |            |          |   Access token  |                 |
+      |            |          |<----------------|                 |
+      |            |          |   Continuation  |                 |
+      |            |          |    Assertion    |                 |
+      |            |          |---------------->|                 |
+      |            |   Continuation Assertion   |                 |
+      |            |<---------------------------|                 |
+      |            |     ID-JAG for WikiRAS     |                 |
+      |            |--------------------------->|                 |
+      |            |          |                 |      ID-JAG     |
+      |            |          |                 |---------------->|
+      |            |          |                 |   Access token  |
+      |            |          |                 |<----------------|
+~~~
+
+### AgentApp Calls ToolGateway {#overview-root}
+
+As in the base ID-JAG profile, AgentApp exchanges Alice's ID Token at
+the IdP for an ID-JAG addressed to GatewayRAS. This is the root exchange
+({{root-request}}). The root request has no parameter for continuation.
+
+This specification adds two steps to this call: the IdP establishes a
+chain, and GatewayRAS binds the root hop's handle. The IdP establishes
+the chain here because tenant policy permits continuation and Alice's ID
+Token resolves to her active IdP session ({{chain-establishment}}). It
+includes the root hop's handle in the ID-JAG and records the chain
+authorization, which restricts which workloads may continue and what
+authority they may obtain ({{chain-authorization}}).
+
+AgentApp redeems the ID-JAG at GatewayRAS using the `jwt-bearer` grant.
+GatewayRAS binds the handle to the resulting authorization
+({{ras-processing}}) and issues an access token. AgentApp presents
+that token to ToolGateway. ToolGateway validates the access token and
+never receives Alice's ID Token.
+
+If the IdP does not establish a chain, AgentApp can still obtain an
+access token and call ToolGateway. ToolGateway cannot continue from
+that authorization.
+
+### ToolGateway Calls the Wiki API {#overview-continuation}
+
+ToolGateway now acts as the continuing client. It uses its own
+Demonstrating Proof of Possession (DPoP) key {{RFC9449}} to sign a fresh
+proof for each of the following token requests. This specification
+defines the requests to GatewayRAS and the IdP; the redemption at
+WikiRAS follows the base profile.
+
+ToolGateway authenticates to GatewayRAS and presents the incoming access
+token as the `subject_token` in a Token Exchange request {{RFC8693}}.
+GatewayRAS verifies that ToolGateway operates the resource identified by
+the token. Under its own authorization semantics, GatewayRAS determines
+that the authorization remains active and eligible for continuation. It
+issues an Identity Continuation Assertion that carries the root hop's
+handle and is bound to ToolGateway's DPoP key ({{assertion}},
+{{assertion-issuance}}).
+
+ToolGateway authenticates to the IdP and presents the assertion as the
+`subject_token` in a Token Exchange request. ToolGateway specifies the
+`audience` (WikiRAS), `resource` (the wiki API), and `scope`
+(`wiki.read`) only in this request ({{token-exchange}}).
+
+The IdP uses the handle to locate the root hop and checks that it trusts
+GatewayRAS to attest to that hop ({{issuer-trust}}). It verifies
+ToolGateway's proof of possession and applies the chain authorization
+and current policy ({{validation}}).
+
+The IdP records a child hop and issues an ID-JAG for WikiRAS bound to
+the same key. The ID-JAG carries the child hop's handle and Alice's
+subject identifier for WikiRAS, which can differ from her identifier at
+GatewayRAS ({{onward-id-jag}}).
+
+As in the base profile, ToolGateway redeems the ID-JAG at WikiRAS in the
+`assertion` parameter of the DPoP-bound JWT grant (`jwt-dpop`,
+Section 4.4 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
+WikiRAS supports DPoP-bound ID-JAGs but does not implement continuation.
+It ignores the handle and issues the wiki access token. A
+continuation-aware RAS would bind the handle to the authorization to
+allow further continuation ({{ras-processing}}).
+
+Each token endpoint returns its result in `access_token`. Only the
+access token from WikiRAS authorizes ToolGateway to call the wiki API.
+ToolGateway retrieves the policy and returns it to AgentApp.
+
+{{example-gateway}} shows the messages and server state.
+{{metadata}} describes trust configuration and {{implementation}}
+describes token reuse.
+
+The root client's obligations are unchanged. A target RAS that does not
+implement continuation, such as WikiRAS, needs only the base profile's
+support for DPoP-bound ID-JAGs ({{onward-id-jag}}).
 
 # Conventions and Definitions {#terms}
 
