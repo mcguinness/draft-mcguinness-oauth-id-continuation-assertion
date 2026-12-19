@@ -1784,7 +1784,18 @@ Separate CAI:
 : The client locates the CAI through local configuration. The CAI
   needs an authoritative source for the handle and evidence that
   the RAS accepted the grant and the authorization remains active
-  and eligible ({{separate-cai}}).
+  and eligible ({{separate-cai}}). This arrangement can suit a shared
+  RAS, a gateway operator that runs only the resource server, or a
+  deployment that isolates signing keys and audit logs.
+
+Both deployments use the same assertion, issuance checks, and number
+of client exchanges. A Transaction Token is one option for conveying
+the handle to a separate CAI ({{example}}).
+
+A CAI relying on a signed JWT access token {{RFC9068}} alone can
+miss withdrawal before expiry ({{lifecycle-ending}}). Introspection
+can convey the handle, but token activity alone does not establish
+continuation eligibility.
 
 ## Client Registration and Provisioning {#implementation-provisioning}
 
@@ -1821,11 +1832,6 @@ request fingerprint ({{idempotent-retry}}).
 
 The RAS can commit the binding and token in a single transaction,
 releasing the token only after the binding succeeds.
-
-A CAI relying on a signed JWT access token {{RFC9068}} alone can
-miss withdrawal before expiry ({{lifecycle-ending}}). Introspection
-can convey the handle, but token activity alone does not establish
-continuation eligibility.
 
 ## Deployment Tests {#deployment-tests}
 
