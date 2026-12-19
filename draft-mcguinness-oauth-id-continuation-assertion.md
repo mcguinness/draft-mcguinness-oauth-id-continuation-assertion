@@ -1079,10 +1079,10 @@ The client MUST NOT include `actor_token` or `actor_token_type`. The
 assertion's `act` claim identifies the authenticated client as the actor
 ({{client-identity}}).
 
-ToolGateway now requests `wiki.read` at the IdP. It presents the
-assertion from GatewayRAS as the `subject_token`, authenticates
-with a separate `client_assertion`, and signs a fresh DPoP proof
-with the same key.
+ToolGateway now requests `wiki.read` at the IdP ({{protocol-overview}}).
+It presents the assertion from GatewayRAS as the `subject_token`,
+authenticates with a separate `client_assertion`, and signs a fresh
+DPoP proof with the key bound to the assertion ({{continuation-proof}}).
 
 ~~~
 POST /token HTTP/1.1
