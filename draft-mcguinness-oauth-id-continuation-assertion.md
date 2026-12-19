@@ -3085,8 +3085,8 @@ status:                       active
 continuation_eligible:        true
 ~~~
 
-The scheduler stores only `task-123`. The task record contains no
-bearer credential.
+A platform scheduler stores only `task-123`. The task record contains
+no bearer credential.
 
 ### Deriving H0 from Task State in Each Run {#example-background-run}
 
