@@ -700,7 +700,8 @@ RAS authorization. The CAI MUST use the handle bound to that
 authorization, whether it reads RAS state directly or uses a carrier.
 The requester can select a credential but cannot supply or override
 its handle separately. A session or subject alone is insufficient to
-select the authorization and could lead to use of the wrong handle.
+select the authorization. Doing so could attach another user's handle
+to the call.
 
 A RAS acting as CAI reads its own binding and may include the handle
 in an access token ({{example-gateway}}). A separate CAI obtains the
