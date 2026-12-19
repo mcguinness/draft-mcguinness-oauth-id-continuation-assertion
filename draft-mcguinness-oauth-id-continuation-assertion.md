@@ -1611,16 +1611,20 @@ For other failures, the IdP MUST use the following error codes.
   Other actors may still have permission.
 
 `invalid_scope`:
-: The requested scope is malformed, the IdP grants none of the
-  requested scopes, or a request without `scope` or
-  `authorization_details` has no default scope. Some combinations of
-  granted values also produce this code ({{continuation-authorization}}).
+: The `scope` value is malformed or the IdP grants none of the
+  scopes requested in `scope`. This code also applies when the request
+  omits both `scope` and `authorization_details` and no default scope
+  exists.
 
 `invalid_authorization_details`:
-: An authorization detail is invalid, of an unsupported type, or
-  disallowed, or a request with `authorization_details` and no `scope`
-  is granted none. Some combinations of granted values also produce
-  this code ({{continuation-authorization}}).
+: An authorization detail is invalid or has an unsupported type, or
+  the IdP refuses the request because of a disallowed detail. This
+  code also applies if the request includes `authorization_details`
+  without `scope` and the IdP grants no detail derived from the request.
+
+If the combination of granted values is not permitted,
+{{continuation-authorization}} determines whether the IdP returns
+`invalid_scope` or `invalid_authorization_details`.
 
 ### Replay Prevention {#validation-replay}
 
@@ -1759,8 +1763,8 @@ assertion.
   with the same key.
 * A fresh assertion can yield an equivalent grant and a sibling hop
   without adding authority. Expired acceptance evidence can prevent
-  issuance. Shared fan-out or hop-count limits can prevent the exchange
-  ({{lifecycle-limits}}).
+  issuance. Fan-out, hop-count, or rate limits can prevent the
+  exchange ({{lifecycle-limits}}).
 
 A retry can return `invalid_request` for a fingerprint mismatch, a
 RESERVED or FAILED reservation, lack of retry support, or expiry of
