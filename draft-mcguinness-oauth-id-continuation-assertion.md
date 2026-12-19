@@ -501,15 +501,18 @@ authorization, and issuance.
 
 # Multi-Hop Cross-Domain Access {#access}
 
-The IdP records each ID-JAG it issues in a chain as a hop. The
-ID-JAG carries a handle that identifies the hop. A continuation-aware
-RAS that accepts the ID-JAG binds the handle to the resulting
-authorization.
+The IdP can establish a chain in a root exchange ({{root-establishment}}).
+It records each ID-JAG it issues in the chain as a hop, and the ID-JAG
+carries a handle that identifies the hop ({{chain-id}}). A
+continuation-aware RAS that accepts the ID-JAG binds the handle to the
+resulting authorization ({{ras-processing}}).
 
-To continue, the client obtains an assertion from the CAI and
-presents it to the IdP. The IdP uses the handle in the assertion to
-locate the hop and decides whether to issue an ID-JAG for the next
-RAS. Each onward ID-JAG creates a child hop.
+The CAI obtains the handle from RAS state or a carrier within the RAS's
+domain ({{handle-propagation}}). To continue, the client obtains an
+assertion from the CAI ({{assertion-issuance}}) and presents it to the
+IdP. The IdP uses the handle in the assertion to locate the hop and
+decides whether to issue an ID-JAG for the next RAS ({{token-exchange}}).
+Each onward ID-JAG creates a child hop.
 
 ## Root Exchange {#root-establishment}
 
