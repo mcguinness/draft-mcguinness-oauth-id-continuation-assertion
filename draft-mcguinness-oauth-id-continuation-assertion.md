@@ -1428,11 +1428,8 @@ and the child hop's fresh handle. A successful idempotent retry returns
 the previously issued grant unchanged and creates no new hop or handle
 ({{idempotent-retry}}).
 
-The `identity_continuation_handle` claim appears inside the ID-JAG
-({{chain-id}}). There is no separate handle parameter. A
-continuation-aware RAS binds the handle at redemption
-({{ras-processing}}). The CAI obtains it from RAS state or a carrier
-within the domain ({{handle-propagation}}).
+The response has no separate handle parameter. {{ras-processing}}
+specifies how the RAS binds the handle at redemption.
 
 The IdP determines chain lifetime ({{lifecycle}}). The response has no
 chain-expiry parameter. Deployments can convey advance notice through
@@ -1691,11 +1688,9 @@ the same `jti`. An IdP without idempotent retry need only retain the
 reserved pairs. Outside recovery, presenting a reserved assertion again
 fails the replay condition of {{validation}}.
 
-Single use limits each assertion to one grant. It does not establish
-RAS acceptance or the freshness of the CAI's evidence. With a live
-check, the CAI stops issuing assertions when the authorization lapses.
-With self-contained evidence, the CAI can continue issuing assertions
-until the RAS token expires ({{assertion-preconditions}}, {{security-pop}}).
+Single use does not establish RAS acceptance or the freshness of the
+CAI's evidence. {{assertion-preconditions}} specifies when the CAI
+can issue another assertion.
 
 #### Idempotent Retry {#idempotent-retry}
 
@@ -2092,37 +2087,25 @@ does not establish continuation eligibility.
 # Security Considerations {#security}
 
 This document assumes TLS, correct subject mapping and authorization
-by the IdP, and the OAuth guidance in {{RFC9700}}. It considers the
-following threats.
-
-* An attacker captures an assertion or access token.
-* A workload is compromised or misdirected.
-* An attacker holds only a handle.
-* An actor identity authority is rogue or trusted too broadly.
-* A RAS or CAI is compromised.
-* An actor forges lineage.
-* An attacker substitutes token types, algorithms, or keys.
-
-{{privacy}} covers correlation and disclosure.
+by the IdP, and the OAuth guidance in {{RFC9700}}. {{privacy}} covers
+correlation and disclosure.
 
 ## Sender Constraint and Proof of Possession {#security-pop}
 
-When a caller redeems an ID-JAG bound to a DPoP key (`jkt`) at a
-continuation-aware RAS, the key changes at the workload boundary.
+When a caller redeems a DPoP-bound ID-JAG at a continuation-aware
+RAS, the key changes at the workload boundary.
 
-1. The caller proves possession of the ID-JAG's key at the RAS. The
-   RAS binds the access token to that key ({{ras-processing}}). The
-   workload verifies the caller's DPoP proof on the API call
-   ({{RFC9449}}).
-2. The workload authenticates to the CAI and proves possession of its
-   own key. The CAI binds the assertion to that key without comparing
-   it to the caller's key. The access token belongs to the caller and
-   the assertion to the workload ({{assertion-client-auth}}).
-3. At the IdP, the workload authenticates as the actor in the `act`
-   claim and proves possession of the key in the `cnf` claim
-   ({{validation}}). The IdP binds the onward ID-JAG to that key.
-   A stolen assertion alone satisfies neither check. An attacker with
-   the actor's client credential still needs the `cnf` key.
+* The caller proves possession of the ID-JAG's key at the RAS.
+  The RAS binds the access token to that key ({{ras-processing}}).
+  The workload verifies the caller's proof on the API call ({{RFC9449}}).
+* The workload authenticates to the CAI and proves possession of its
+  own key. The CAI binds the assertion to that key without comparing
+  it with the caller's key ({{assertion-client-auth}}).
+
+At the IdP, the workload authenticates as the actor in `act` and
+proves possession of the key in `cnf` ({{validation}}). A stolen
+assertion alone satisfies neither check. Even an attacker with the
+workload's client credential still needs the key bound to the assertion.
 
 A RAS that does not implement this specification sets its own token
 binding policy under the base profile ({{onward-id-jag}}).
@@ -2144,21 +2127,17 @@ and current policy permit, even beyond the root token's audience.
 Binding the incoming token to the caller's key prevents this use of a
 stolen token alone.
 
-Replay of a captured assertion is possible only at the IdP continuation
-exchange and requires actor authentication and proof of possession of
-the actor's key. An unexpired assertion may remain usable after the CAI
-would refuse to issue another.
-
-Without a single-use rule, an actor whose RAS authorization had lapsed
-could reuse a consumed assertion until expiry for any target the chain
-authorization and current policy permit. Single use limits that exposure
-to one grant. Optional recovery returns the same grant
+An unexpired assertion can remain usable at the IdP after the CAI
+would refuse to issue another. Without single use, an actor could
+reuse a consumed assertion for other targets after its RAS
+authorization had lapsed. The reservation limits that exposure to
+one grant. Optional recovery returns the same grant
 ({{validation-replay}}).
 
 ## Authorization Enforcement {#security-authorization}
 
-The IdP evaluates the chain's own authorization even if the user or
-actor could obtain access under another ({{chain-authorization}}).
+The IdP evaluates the authorization for this chain even if the user
+or actor has broader access under another ({{chain-authorization}}).
 Neither RAS acceptance nor CAI attestation authorizes onward access.
 The CAI checks any offline attenuation segment
 ({{assertion-preconditions}}).
@@ -2173,14 +2152,11 @@ Broad permissions increase the damage a compromised workload can cause.
 The same distinction applies to actors ({{validation}}).
 
 A substituted handle could continue the wrong user's chain. The CAI
-checks the handle against the RAS authorization for the workload's
-request ({{assertion-preconditions}}). For scheduled runs, the CAI
-derives the handle from active task state. Accepting a handle from the
-scheduler would bypass that check ({{handle-propagation}}).
-
-The CAI issues assertions only for actors it has authority to associate
-with the accepted authorization ({{assertion-issuance}}). Possession of
-a handle alone cannot bypass RAS acceptance.
+can attest only to associations it has authority to establish. It
+checks the handle against the authorization for the workload's
+request ({{assertion-preconditions}}). For a scheduled run, taking a
+handle from the scheduler would bypass the check against active task
+state ({{handle-propagation}}).
 
 Copying root authentication context unchanged prevents an actor from raising
 `acr` or `amr` to bypass a target's step-up requirements ({{onward-id-jag}}).
@@ -2197,33 +2173,29 @@ configuration ({{client-identity}}).
 
 ## Conjunctive Trust and Issuer Pairing {#security-trust-model}
 
-Two issuers trusted for the same tenant may serve different domains.
-The IdP checks that the CAI can attest hops for the accepting RAS and
-that the tenant permits the pairing of the CAI and the actor's identity
-authority ({{issuer-trust}}).
+A tenant might trust a CAI for one domain and an actor identity
+authority for another. Trusting both independently could allow the
+CAI to attest to an actor outside its domain. The IdP checks that
+the tenant permits the pairing and that the CAI can attest to hops
+for the accepting RAS ({{issuer-trust}}).
 
-The IdP also authenticates the actor, verifies proof of possession, and
-checks authorization ({{validation}}). Continuation requires all of these
-checks, and no one of them suffices alone. CAI attestation and actor
-authentication are independent, and neither substitutes for the other.
+Even an authorized pairing cannot substitute for authenticating the
+actor, verifying possession of the key, or authorizing the request
+({{validation}}).
 
 ## Topology and Trust {#security-topology}
 
-Even when the RAS acts as CAI, its issuer identifier alone establishes no
-trust in its keys or issuer pairings. A separate CAI can isolate signing
-keys, but the IdP still receives only one attestation.
+Even when the RAS acts as CAI, its issuer identifier alone establishes
+no trust in its keys or issuer pairings. A separate CAI can isolate
+signing keys, but the IdP still receives only one attestation.
 
-A workload can exchange the access token or Transaction Token it
-already holds for the call ({{assertion-token-exchange}}). The
-exchange adds the CAI's attestation, subject to policy and the
-acceptance check.
+* A compromised RAS can fabricate acceptance because even a separate
+  CAI relies on the RAS for authoritative evidence.
+* A compromised separate CAI can attest to a hop the RAS refused.
 
+In either case, the IdP still checks the actor's identity and key.
 Chain authorization and current policy bound the effects of compromise
 in either topology.
-
-* A compromised RAS can fabricate acceptance even with a separate CAI,
-  since that CAI treats RAS acceptance state as authoritative.
-* A compromised separate CAI can attest a hop the RAS refused.
 
 {{lifecycle-ending}} covers delays in observing RAS withdrawal.
 
@@ -2243,13 +2215,12 @@ hop records are authoritative.
 
 The checks in {{assertion-validation}} address three attacks.
 
-* The required `typ` value prevents token substitution: the IdP does not
-  accept another JWT, such as an ID-JAG, as an assertion.
-* The signature algorithm allowlist prevents algorithm downgrade by
-  excluding `none` and symmetric algorithms.
-* The IdP prevents key substitution by taking keys only from the issuer's
-  trusted configuration, never from a `jku`, `x5u`, or embedded `jwk` header
-  parameter, so an attacker cannot select a key it controls.
+* Explicit typing prevents substitution of another JWT, such as an
+  ID-JAG, for the assertion.
+* The algorithm allowlist prevents downgrade to an unsigned assertion
+  or a symmetric algorithm.
+* Selecting keys only from trusted issuer configuration prevents an
+  attacker from supplying a verification key in the JWT header.
 
 # Privacy Considerations {#privacy}
 
@@ -2491,25 +2462,22 @@ and profile, such as {{I-D.fletcher-transaction-token-chaining-profile}}.
 
 ## CAI Attestation and ID-JAG Redemption {#rationale-grant-type}
 
-Neither incoming credential authorizes its recipient to act as a new client
-at the IdP.
+Neither incoming credential authorizes the workload to act as a new
+client at the IdP.
 
-* The ID-JAG names the RAS as its audience. Only the client named in
-  `client_id` can redeem it ({{I-D.ietf-oauth-identity-assertion-authz-grant}}).
-* The access token authorizes the caller to use the receiving workload.
-  Verifying the caller's proof gives the workload no control over the
-  caller's key ({{security-pop}}).
+* The ID-JAG addresses the RAS. Only the client named in `client_id`
+  can redeem it ({{I-D.ietf-oauth-identity-assertion-authz-grant}}).
+* The access token authorizes the caller to use the workload. Verifying
+  the caller's proof gives the workload no control over the caller's
+  key ({{security-pop}}).
 
-The CAI links the workload to the active authorization the RAS established
-and binds the assertion to the workload's key ({{assertion-preconditions}}).
-Direct exchange of either incoming credential would need rules to establish
-both bindings ({{open-items}}).
+Direct exchange at the IdP would require a way to link the workload
+to the active RAS authorization and bind the evidence to the workload's
+own key. The CAI establishes both bindings ({{assertion-preconditions}}).
 
-The assertion omits the user subject. The IdP resolves it for the
-target and returns an ID-JAG so the target can use its existing
-redemption interface. Resolving a reference at the target would add
-processing there. That approach and a direct recipient-bound credential
-remain open alternatives ({{open-items}}).
+The IdP resolves the user and returns an ID-JAG so the target can use
+its existing redemption interface. Resolving a reference at the target
+would require additional processing there ({{open-items}}).
 
 Asymmetric signing avoids sharing secrets between CAIs and IdPs.
 A single compact JWS format simplifies parsing ({{names}}). TLS
@@ -2534,21 +2502,17 @@ continuation request ({{assertion-claims}}, {{validation}}). The claim
 asserts no downstream authority.
 
 Section 9.10 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}
-distinguishes client authentication from actor identification. This document
-applies that distinction as follows:
+distinguishes client authentication from actor identification. The
+authenticated root client is the root actor ({{root-actor}}). Its
+identity comes from the IdP's registration or credential issuer
+configuration, independently of the authentication method
+({{client-identity}}).
 
-* At the root exchange, the authenticated client is the root actor
-  ({{root-actor}}).
-* Regardless of the authentication method, the IdP derives the client's
-  canonical actor identity from the client registration or credential
-  issuer configuration ({{client-identity}}).
-* At each continuation, the IdP verifies that this identity matches the
-  actor the CAI names in the assertion's `act` claim ({{validation}}).
-
-A workload can have different client identifiers at different RASes.
-The canonical identity in `act` preserves its lineage across
-registrations ({{client-identity}}). The onward ID-JAG's `client_id`
-claim tells the target RAS which local client can redeem the grant
+At continuation, the same mapping lets the IdP compare the authenticated
+client's identity with the CAI's `act` claim. A workload can have
+different client identifiers at different RASes. The canonical identity
+in `act` preserves its lineage across registrations. The onward ID-JAG's
+`client_id` identifies the local client that can redeem the grant
 ({{onward-id-jag}}).
 
 The `may_act` claim (Section 4.4 of {{RFC8693}}) can inform actor
@@ -2563,10 +2527,6 @@ therefore belong in chain authorization and IdP policy
 
 Deployment policy determines whether the work serves the user's or tenant's
 purpose. This document defines no purpose claim or agent authorization model.
-
-Single use limits each assertion to one issued grant. The assertion's
-lifetime limits how long the actor can present it for a new grant
-({{validation-replay}}).
 
 # Examples {#examples}
 
