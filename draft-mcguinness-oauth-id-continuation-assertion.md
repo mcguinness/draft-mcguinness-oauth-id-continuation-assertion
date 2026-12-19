@@ -2208,6 +2208,11 @@ The CAI attests to the workload's association with the authorization
 and binds the assertion to the workload's key. The IdP issues an
 ID-JAG so the target RAS can use its existing redemption interface.
 
+Asymmetric signing avoids sharing secrets between CAIs and IdPs.
+A single compact JWS format simplifies parsing ({{names}}). TLS
+protects transport. This document does not conceal assertion contents
+from the workload that carries it.
+
 ## Per-Hop Handles {#rationale-handles}
 
 A separate handle for each hop lets the IdP revoke one branch
