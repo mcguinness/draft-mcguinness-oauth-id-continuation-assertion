@@ -1634,6 +1634,10 @@ If the combination of granted values is not permitted,
 
 ### Replay Prevention {#validation-replay}
 
+An assertion can yield only one ID-JAG. If the IdP supports idempotent
+retry, the client can recover that ID-JAG after a lost response
+({{idempotent-retry}}).
+
 The IdP MUST issue at most one grant per assertion, even if requests
 arrive concurrently, by atomically reserving the assertion's (`iss`, `jti`)
 pair after validation succeeds and before issuing the grant. Only the
@@ -1732,6 +1736,11 @@ support remains open ({{open-items}}).
 
 ### Client Error Handling {#client-recovery}
 
+For a malformed request or a prohibited parameter, the client corrects
+or abandons the request.
+
+#### Permanent Continuation Failure {#permanent-failure}
+
 An `invalid_continuation` error indicates that the hop identified by the
 continuation handle is permanently unusable ({{error-response}}). If the
 chain has ended, continuing requires a new root exchange that current
@@ -1746,8 +1755,10 @@ is deployment-specific.
 Other errors apply to the request and do not establish that the hop is
 permanently unusable.
 
-The `invalid_grant` error does not identify which limit the request
-exceeded.
+#### Continuation Limits {#client-limits}
+
+The `invalid_grant` error indicates that the request would exceed a
+limit ({{lifecycle-limits}}). It does not identify the limit.
 
 * For a rate limit, the client can retry after the policy-defined window.
 * Other limits require a different request unless policy changes.
@@ -1759,6 +1770,8 @@ exceeded.
 After `invalid_grant`, the client can reuse the assertion only until it
 expires. The CAI issues a fresh assertion only if the conditions in
 {{assertion-preconditions}} still hold.
+
+#### Lost Responses and Retries {#lost-response}
 
 After a lost response, the client MAY retry the same assertion if the
 IdP offers idempotent retry ({{idempotent-retry}}), or obtain a fresh
@@ -1779,9 +1792,7 @@ The response does not distinguish these cases.
 
 Resending the original request can still succeed if the first
 presentation was pending or the failed retry differed from the
-original. The client can also obtain a fresh assertion. For a malformed
-request or a prohibited parameter, the client corrects or abandons the
-request.
+original. The client can also obtain a fresh assertion.
 
 # Chain Lifetime and Revocation {#lifecycle}
 
