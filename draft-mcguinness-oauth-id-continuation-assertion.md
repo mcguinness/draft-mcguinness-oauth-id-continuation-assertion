@@ -2056,26 +2056,8 @@ does not establish continuation eligibility.
 
 ## Client Registration and Provisioning {#implementation-provisioning}
 
-{{example-gateway-provisioning}} illustrates the following configuration
-for a gateway that uses Token Exchange to obtain an assertion.
-
-* At the CAI, associate the gateway's client registration with the
-  protected resource it operates.
-* At the IdP, register the gateway and configure its actor identity.
-  Authorize the CAI and its signing keys for the accepting RAS and
-  tenant. Permit the pairing of the CAI with the actor's identity
-  authority for that tenant ({{issuer-trust}}).
-* At the target RAS, register the gateway for DPoP-bound ID-JAG
-  redemption. The IdP needs to resolve the gateway's client identifier
-  at that RAS ({{onward-id-jag}}).
-
-If the incoming access token is DPoP-bound, the gateway verifies the
-caller's proof. For each token request, the gateway signs a fresh proof
-with its own DPoP key ({{security-pop}}).
-
-The gateway can use the issuer identifier returned by the CAI to locate
-the IdP without parsing the assertion. {{assertion-response}} specifies
-the trust and metadata checks.
+{{example-gateway-provisioning}} lists the registrations and trust
+settings for a gateway that exchanges its incoming access token.
 
 ## Access Token Reuse {#token-reuse}
 
