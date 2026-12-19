@@ -295,11 +295,12 @@ Demonstrating Proof of Possession (DPoP) key {{RFC9449}}.
   issues an access token for the wiki. A continuation-aware RAS would
   bind the handle to allow further continuation ({{ras-processing}}).
 
-The two Token Exchange requests use `subject_token`. The redemption
-request uses `assertion`. All three responses carry the result in
-`access_token`. Only the last token authorizes the wiki API call.
-ToolGateway uses it to retrieve the page and can reuse it in the
-same authorization context ({{token-reuse}}).
+ToolGateway's two Token Exchange requests carry their input token in
+`subject_token`, and the redemption request carries the ID-JAG in
+`assertion`. All three token endpoints return their result in
+`access_token`. Only the access token from WikiRAS authorizes the wiki
+API call. ToolGateway uses it to retrieve the page for AgentApp and can
+reuse it in the same authorization context ({{token-reuse}}).
 
 The root client's obligations are unchanged. A target RAS that does not
 implement continuation, such as WikiRAS, needs only the base profile's
