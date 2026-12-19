@@ -188,23 +188,26 @@ Table of Contents
    an OAuth client [RFC8693].
 
    The authorization servers for both services trust the same identity
-   provider (IdP).  Under the Identity Assertion JWT Authorization Grant
-   (ID-JAG) profile [I-D.ietf-oauth-identity-assertion-authz-grant], a
-   client obtains an ID-JAG from the IdP Authorization Server.  It
+   provider.  Under the Identity Assertion JWT Authorization Grant (ID-
+   JAG) profile [I-D.ietf-oauth-identity-assertion-authz-grant], a
+   client obtains an ID-JAG from the IdP Authorization Server (IdP).  It
    redeems the ID-JAG at a Resource Authorization Server (RAS) for an
    access token.
 
    To obtain the ID-JAG, the client ordinarily presents an identity
    assertion issued to it or, where supported, a refresh token bound to
-   it.  The gateway typically has neither credential.
+   it.  The gateway typically has neither credential.  With pairwise
+   subject identifiers, the gateway may also lack the user's identifier
+   at the wiki.
 
    This specification defines the Identity Continuation Assertion, a
    short-lived, sender-constrained JSON Web Token (JWT) [RFC7519].  In
    the example, the gateway exchanges the incoming access token at its
    RAS for this assertion.  It then uses OAuth 2.0 Token Exchange
-   [RFC8693] to obtain an ID-JAG from the IdP for the wiki's RAS.  This
-   process is called continuation.  The gateway never needs the user's
-   identity assertion, and the user need not be present.
+   [RFC8693] to obtain an ID-JAG from the IdP for the wiki's RAS (the
+   target).  This process is called continuation.  The gateway never
+   needs the user's identity assertion, and the user need not be
+   present.
 
    The assertion links the gateway to the authorization for the incoming
    request.  It grants no access at the wiki.  The IdP decides whether
@@ -230,14 +233,18 @@ Table of Contents
       each continuation, and keeps a record of related grants.
 
    Resource Authorization Server (RAS):  Validates an ID-JAG and decides
-      what access to grant at the protected resource.
+      what access to grant at the protected resource.  A continuation-
+      aware RAS also binds the ID-JAG's continuation handle
+      (Section 4.2) to the resulting authorization (Section 4.3) and
+      makes it available within its domain (Section 4.4).
 
    Resource server:  Validates the client's access token and serves the
       protected resource.
 
    Continuation Assertion Issuer (CAI):  Issues a signed assertion
-      linking a workload to an authorization that the RAS considers
-      active and eligible for continuation.  The RAS can act as the CAI.
+      linking a workload to an authorization that is active and, under
+      the RAS's own authorization semantics, eligible for continuation.
+      The RAS can act as the CAI.
 
    Continuing client:  The workload that exchanges the assertion at the
       IdP for an ID-JAG and redeems it at the RAS for the next service.
@@ -254,8 +261,8 @@ Table of Contents
    an assertion from GatewayRAS and exchanges it at the IdP.
 
    The IdP trusts GatewayRAS to issue assertions for authorizations that
-   GatewayRAS established.  Other deployments can use a separate CAI
-   (Section 7.1).
+   GatewayRAS established (Section 6.3).  Other deployments can use a
+   separate CAI (Section 7.1).
 
   AgentApp        IdP    GatewayRAS        ToolGateway         WikiRAS
 (root client)               (RAS)       (resource server)   (target RAS)
@@ -290,10 +297,10 @@ Table of Contents
 
 1.2.1.  AgentApp Calls ToolGateway
 
-   AgentApp exchanges Alice's ID Token at the IdP for an ID-JAG
-   addressed to GatewayRAS.  This is the root exchange (Section 4.1).
-   AgentApp sends the same request whether or not the IdP allows
-   continuation.
+   As in the base ID-JAG profile, AgentApp exchanges Alice's ID Token at
+   the IdP for an ID-JAG addressed to GatewayRAS.  This is the root
+   exchange (Section 4.1).  AgentApp sends the same request whether or
+   not the IdP allows continuation.
 
    In this example, tenant policy permits continuation and the ID Token
    resolves to Alice's active session.  The IdP therefore starts a chain
@@ -309,8 +316,10 @@ Table of Contents
    (Section 4.3) and issues an access token.  AgentApp uses that token
    to call ToolGateway.  ToolGateway never receives Alice's ID Token.
 
-   Without a chain, AgentApp can still call ToolGateway.  ToolGateway
-   cannot use that authorization to continue to the wiki.
+   This specification adds two steps to this call: the IdP starts a
+   chain, and GatewayRAS binds the handle.  Without a chain, AgentApp
+   can still call ToolGateway.  ToolGateway cannot use that
+   authorization to continue to the wiki.
 
 1.2.2.  ToolGateway Calls the Wiki API
 
@@ -322,8 +331,8 @@ Table of Contents
    ToolGateway authenticates to GatewayRAS and exchanges the incoming
    access token for an Identity Continuation Assertion (Section 4.5).
    GatewayRAS checks that ToolGateway operates the resource named by the
-   token and that the authorization remains active and eligible for
-   continuation.
+   token.  Under its own authorization semantics, GatewayRAS determines
+   that the authorization remains active and eligible for continuation.
 
    The assertion carries the handle and identifies ToolGateway and its
    key.  It omits Alice's subject identifier.  ToolGateway can use the
@@ -348,16 +357,22 @@ Table of Contents
    ToolGateway redeems the ID-JAG at WikiRAS using the base profile's
    DPoP-bound JWT grant (jwt-dpop).  WikiRAS need not implement
    continuation.  It ignores the handle and issues the access token that
-   ToolGateway uses to retrieve the page.  ToolGateway returns the page
-   to AgentApp.
+   ToolGateway uses to retrieve the page.  A continuation-aware RAS
+   would bind the handle to allow further continuation (Section 4.3).
+   ToolGateway returns the page to AgentApp.
 
    Each token endpoint returns its result in access_token.  Only the
    token from WikiRAS authorizes a call to the wiki.  ToolGateway can
    reuse it for subsequent calls in the same authorization context
    (Section 7).
 
-   Appendix B.1.1 describes the client registrations.  Appendix B.1.4
-   shows how ToolGateway obtains the assertion.
+   Appendix B.1 shows the messages and server state.  Appendix B.1.1
+   describes the client registrations.  Appendix B.1.4 shows how
+   ToolGateway obtains the assertion.
+
+   The root client's obligations are unchanged.  A target RAS that does
+   not implement continuation, such as WikiRAS, needs only the base
+   profile's support for DPoP-bound ID-JAGs (Section 4.6.5).
 
 2.  Conventions and Definitions
 
