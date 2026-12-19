@@ -287,17 +287,18 @@ child of the root hop. The ID-JAG carries a fresh handle and Alice's
 subject identifier for WikiRAS, which can differ from her identifier
 at GatewayRAS.
 
-ToolGateway redeems the ID-JAG at WikiRAS using the base profile's
-DPoP-bound JWT grant (`jwt-dpop`). WikiRAS need not implement
-continuation. It ignores the handle and issues the access token that
-ToolGateway uses to retrieve the page. A continuation-aware RAS would
-bind the handle to allow further continuation ({{ras-processing}}).
-ToolGateway returns the page to AgentApp.
+ToolGateway redeems the ID-JAG at WikiRAS in the `assertion` parameter
+of the base profile's DPoP-bound JWT grant (`jwt-dpop`). WikiRAS need
+not implement continuation. It ignores the handle and issues the access
+token that ToolGateway uses to retrieve the page. A continuation-aware
+RAS would bind the handle to allow further continuation
+({{ras-processing}}). ToolGateway returns the page to AgentApp.
 
-Each token endpoint returns its result in `access_token`. Only the
-token from WikiRAS authorizes a call to the wiki. ToolGateway can
-reuse it for subsequent calls in the same authorization context
-({{implementation}}).
+ToolGateway's two Token Exchange requests carry their input token in
+`subject_token`, and each token endpoint returns its result in
+`access_token`. Only the token from WikiRAS authorizes a call to the
+wiki. ToolGateway can reuse it for subsequent calls in the same
+authorization context ({{implementation}}).
 
 {{example-gateway}} shows the messages and server state.
 {{example-gateway-provisioning}} describes the client registrations.
