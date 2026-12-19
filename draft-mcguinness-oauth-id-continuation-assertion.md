@@ -251,8 +251,8 @@ servers trust Alice's IdP for single sign-on and subject resolution.
 ### AgentApp Calls ToolGateway {#overview-root}
 
 As in the base ID-JAG profile, AgentApp exchanges Alice's ID Token at
-the IdP for an ID-JAG addressed to GatewayRAS ({{root-request}}).
-The root request has no parameter for continuation.
+the IdP for an ID-JAG addressed to GatewayRAS. This is the root exchange
+({{root-request}}). The root request has no parameter for continuation.
 
 In this example, tenant policy permits continuation and Alice's ID Token
 resolves to her active IdP session. The IdP therefore establishes a
