@@ -2371,6 +2371,8 @@ Specification Document(s):
 
 # Design Rationale {#rationale}
 
+This appendix is non-normative.
+
 ## IdP-Mediated Continuation {#decision-rule}
 
 A workload can narrow a credential offline when the next service
