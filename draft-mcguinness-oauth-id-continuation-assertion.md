@@ -685,9 +685,9 @@ to the call.
 
 A RAS acting as CAI reads its own binding and may include the handle
 in an access token ({{example-gateway}}). A separate CAI reads the
-handle from an authoritative source or verifies a carried handle
-against it ({{separate-cai}}). Carriers are accepted only within the
-RAS's trust domain.
+handle from a source authoritative for the RAS or verifies a carried
+handle against such a source ({{separate-cai}}). Carriers are
+accepted only within the RAS's trust domain.
 
 An introspection response {{RFC7662}} MAY include the continuation handle
 bound to the introspected token's authorization in the
