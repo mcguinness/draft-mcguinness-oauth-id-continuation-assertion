@@ -639,10 +639,10 @@ where handles travel.
 
 The following rules apply.
 
-1. When establishing or continuing a chain ({{root-establishment}}),
-   the IdP MUST include a fresh `identity_continuation_handle` claim in
-   the ID-JAG for the root or child hop. The IdP MUST NOT reuse a handle
-   across hops.
+1. When establishing a chain ({{root-establishment}}) or continuing it
+   ({{token-exchange}}), the IdP MUST include a fresh
+   `identity_continuation_handle` claim in the ID-JAG for the root or
+   child hop. The IdP MUST NOT reuse a handle across hops.
 
 2. `identity_continuation_handle` MUST provide at least 128 bits of
    unpredictability and MUST NOT contain user-identifying information.
