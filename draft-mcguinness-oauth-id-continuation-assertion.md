@@ -2103,9 +2103,10 @@ RAS, the key changes at the workload boundary.
   it with the caller's key ({{assertion-client-auth}}).
 
 At the IdP, the workload authenticates as the actor in `act` and
-proves possession of the key in `cnf` ({{validation}}). A stolen
-assertion alone satisfies neither check. Even an attacker with the
-workload's client credential still needs the key bound to the assertion.
+proves possession of the key in `cnf` ({{validation}}). The IdP binds
+the onward ID-JAG to that key. A stolen assertion alone satisfies
+neither check. Even an attacker with the workload's client credential
+still needs the key bound to the assertion.
 
 A RAS that does not implement this specification sets its own token
 binding policy under the base profile ({{onward-id-jag}}).
