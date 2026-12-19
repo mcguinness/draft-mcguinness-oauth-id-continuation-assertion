@@ -957,7 +957,7 @@ Pragma: no-cache
 }
 ~~~
 
-For the decoded assertion, see {{example-gateway-ica}}.
+{{assertion-claims}} shows the decoded assertion.
 
 ### Error Response {#assertion-error-response}
 
