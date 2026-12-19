@@ -2715,9 +2715,11 @@ the TTS's authenticated routing state. It confirms with ExpenseRAS
 that H0 is bound to the authorization for that request and that
 the authorization remains active and eligible ({{separate-cai}}).
 
-The CAI issues an assertion carrying the handle for H0. Its `act`
-claim identifies ExpenseService and its `cnf` claim binds the
-assertion to ExpenseService's key.
+The CAI issues an assertion carrying the handle for H0. Its `iss`
+claim is `https://cai.expenses.example/`, the Expense CAI's issuer
+identifier, rather than ExpenseRAS's. Its `act` claim identifies
+ExpenseService and its `cnf` claim binds the assertion to
+ExpenseService's key.
 
 ### ExpenseService Continues to TravelRAS (H1) {#example-chained}
 
