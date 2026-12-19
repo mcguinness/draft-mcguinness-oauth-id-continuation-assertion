@@ -2940,12 +2940,22 @@ ExpenseService    Expense CAI     IdP       TravelRAS  Travel TTS/API
        |               |           |            | TT with H1 to workload
 ~~~
 
-ExpenseService authenticates to the Expense CAI and proves
-possession of its own key. Its Token Exchange request
-({{example-gateway-ica}}) includes the following parameters.
+ExpenseService exchanges the Transaction Token at the Expense CAI
+with client authentication and its own DPoP key:
 
-* `subject_token` carries the Transaction Token.
-* `subject_token_type` is `urn:ietf:params:oauth:token-type:txn_token`.
+~~~
+POST /token HTTP/1.1
+Host: cai.expenses.example
+Content-Type: application/x-www-form-urlencoded
+DPoP: <proof signed by the expense-service key>
+
+grant_type=urn:ietf:params:oauth:grant-type:token-exchange
+&requested_token_type=urn:ietf:params:oauth:token-type:identity-continuation
+&subject_token=<the Transaction Token above>
+&subject_token_type=urn:ietf:params:oauth:token-type:txn_token
+&client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer
+&client_assertion=<ExpenseService client assertion for the Expense CAI>
+~~~
 
 To verify that ExpenseService received the request, the CAI checks
 the TTS's authenticated routing state. It confirms with ExpenseRAS
