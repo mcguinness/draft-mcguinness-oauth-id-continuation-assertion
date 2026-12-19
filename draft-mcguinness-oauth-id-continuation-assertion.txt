@@ -1525,11 +1525,8 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    returns the previously issued grant unchanged and creates no new hop
    or handle (Section 4.6.7.1).
 
-   The identity_continuation_handle claim appears inside the ID-JAG
-   (Section 4.2).  There is no separate handle parameter.  A
-   continuation-aware RAS binds the handle at redemption (Section 4.3).
-   The CAI obtains it from RAS state or a carrier within the domain
-   (Section 4.4).
+   The response has no separate handle parameter.  Section 4.3 specifies
+   how the RAS binds the handle at redemption.
 
    The IdP determines chain lifetime (Section 5).  The response has no
    chain-expiry parameter.  Deployments can convey advance notice
@@ -1755,11 +1752,9 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    reserved pairs.  Outside recovery, presenting a reserved assertion
    again fails the replay condition of Section 4.6.3.
 
-   Single use limits each assertion to one grant.  It does not establish
-   RAS acceptance or the freshness of the CAI's evidence.  With a live
-   check, the CAI stops issuing assertions when the authorization
-   lapses.  With self-contained evidence, the CAI can continue issuing
-   assertions until the RAS token expires (Section 4.5.3, Section 8.1).
+   Single use does not establish RAS acceptance or the freshness of the
+   CAI's evidence.  Section 4.5.3 specifies when the CAI can issue
+   another assertion.
 
 4.6.7.1.  Idempotent Retry
 
@@ -2241,45 +2236,27 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 8.  Security Considerations
 
    This document assumes TLS, correct subject mapping and authorization
-   by the IdP, and the OAuth guidance in [RFC9700].  It considers the
-   following threats.
-
-   *  An attacker captures an assertion or access token.
-
-   *  A workload is compromised or misdirected.
-
-   *  An attacker holds only a handle.
-
-   *  An actor identity authority is rogue or trusted too broadly.
-
-   *  A RAS or CAI is compromised.
-
-   *  An actor forges lineage.
-
-   *  An attacker substitutes token types, algorithms, or keys.
-
-   Section 9 covers correlation and disclosure.
+   by the IdP, and the OAuth guidance in [RFC9700].  Section 9 covers
+   correlation and disclosure.
 
 8.1.  Sender Constraint and Proof of Possession
 
-   When a caller redeems an ID-JAG bound to a DPoP key (jkt) at a
-   continuation-aware RAS, the key changes at the workload boundary.
+   When a caller redeems a DPoP-bound ID-JAG at a continuation-aware
+   RAS, the key changes at the workload boundary.
 
-   1.  The caller proves possession of the ID-JAG's key at the RAS.  The
-       RAS binds the access token to that key (Section 4.3).  The
-       workload verifies the caller's DPoP proof on the API call
-       ([RFC9449]).
+   *  The caller proves possession of the ID-JAG's key at the RAS.  The
+      RAS binds the access token to that key (Section 4.3).  The
+      workload verifies the caller's proof on the API call ([RFC9449]).
 
-   2.  The workload authenticates to the CAI and proves possession of
-       its own key.  The CAI binds the assertion to that key without
-       comparing it to the caller's key.  The access token belongs to
-       the caller and the assertion to the workload (Section 4.5.2).
+   *  The workload authenticates to the CAI and proves possession of its
+      own key.  The CAI binds the assertion to that key without
+      comparing it with the caller's key (Section 4.5.2).
 
-   3.  At the IdP, the workload authenticates as the actor in the act
-       claim and proves possession of the key in the cnf claim
-       (Section 4.6.3).  The IdP binds the onward ID-JAG to that key.  A
-       stolen assertion alone satisfies neither check.  An attacker with
-       the actor's client credential still needs the cnf key.
+   At the IdP, the workload authenticates as the actor in act and proves
+   possession of the key in cnf (Section 4.6.3).  The IdP binds the
+   onward ID-JAG to that key.  A stolen assertion alone satisfies
+   neither check.  Even an attacker with the workload's client
+   credential still needs the key bound to the assertion.
 
    A RAS that does not implement this specification sets its own token
    binding policy under the base profile (Section 4.6.5).
@@ -2301,22 +2278,18 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    audience.  Binding the incoming token to the caller's key prevents
    this use of a stolen token alone.
 
-   Replay of a captured assertion is possible only at the IdP
-   continuation exchange and requires actor authentication and proof of
-   possession of the actor's key.  An unexpired assertion may remain
-   usable after the CAI would refuse to issue another.
-
-   Without a single-use rule, an actor whose RAS authorization had
-   lapsed could reuse a consumed assertion until expiry for any target
-   the chain authorization and current policy permit.  Single use limits
-   that exposure to one grant.  Optional recovery returns the same grant
-   (Section 4.6.7).
+   An unexpired assertion can remain usable at the IdP after the CAI
+   would refuse to issue another.  Without single use, an actor whose
+   RAS authorization had lapsed could reuse a consumed assertion until
+   it expires, for any target the chain authorization and current policy
+   permit.  Single use limits that exposure to one grant.  Optional
+   recovery returns the same grant (Section 4.6.7).
 
 8.2.  Authorization Enforcement
 
-   The IdP evaluates the chain's own authorization even if the user or
-   actor could obtain access under another (Section 4.1.4).  Neither RAS
-   acceptance nor CAI attestation authorizes onward access.  The CAI
+   The IdP evaluates the authorization for this chain even if the user
+   or actor has broader access under another (Section 4.1.4).  Neither
+   RAS acceptance nor CAI attestation authorizes onward access.  The CAI
    checks any offline attenuation segment (Section 4.5.3).
 
    Broad permissions increase the damage a compromised workload can
@@ -2331,14 +2304,11 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    The same distinction applies to actors (Section 4.6.3).
 
    A substituted handle could continue the wrong user's chain.  The CAI
-   checks the handle against the RAS authorization for the workload's
-   request (Section 4.5.3).  For scheduled runs, the CAI derives the
-   handle from active task state.  Accepting a handle from the scheduler
-   would bypass that check (Section 4.4).
-
-   The CAI issues assertions only for actors it has authority to
-   associate with the accepted authorization (Section 4.5).  Possession
-   of a handle alone cannot bypass RAS acceptance.
+   issues assertions only for actors it has authority to associate with
+   the RAS authorization (Section 4.5.2).  It checks the handle against
+   that authorization for the workload's request (Section 4.5.3).  For a
+   scheduled run, taking a handle from the scheduler would bypass the
+   check against active task state (Section 4.4).
 
    Copying root authentication context unchanged prevents an actor from
    raising acr or amr to bypass a target's step-up requirements
@@ -2356,16 +2326,15 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
 8.4.  Conjunctive Trust and Issuer Pairing
 
-   Two issuers trusted for the same tenant may serve different domains.
-   The IdP checks that the CAI can attest hops for the accepting RAS and
-   that the tenant permits the pairing of the CAI and the actor's
-   identity authority (Section 6.3).
+   A tenant might trust a CAI for one domain and an actor identity
+   authority for another.  Trusting both independently could allow the
+   CAI to attest to an actor outside its domain.  The IdP checks that
+   the tenant permits the pairing and that the CAI can attest to hops
+   for the accepting RAS (Section 6.3).
 
-   The IdP also authenticates the actor, verifies proof of possession,
-   and checks authorization (Section 4.6.3).  Continuation requires all
-   of these checks, and no one of them suffices alone.  CAI attestation
-   and actor authentication are independent, and neither substitutes for
-   the other.
+   Even an authorized pairing cannot substitute for authenticating the
+   actor, verifying possession of the key, or authorizing the request
+   (Section 4.6.3).
 
 8.5.  Topology and Trust
 
@@ -2374,17 +2343,14 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    can isolate signing keys, but the IdP still receives only one
    attestation.
 
-   A workload can exchange the access token or Transaction Token it
-   already holds for the call (Section 4.5.1).  The exchange adds the
-   CAI's attestation, subject to policy and the acceptance check.
+   *  A compromised RAS can fabricate acceptance because even a separate
+      CAI relies on the RAS for authoritative evidence.
 
+   *  A compromised separate CAI can attest to a hop the RAS refused.
+
+   In either case, the IdP still checks the actor's identity and key.
    Chain authorization and current policy bound the effects of
    compromise in either topology.
-
-   *  A compromised RAS can fabricate acceptance even with a separate
-      CAI, since that CAI treats RAS acceptance state as authoritative.
-
-   *  A compromised separate CAI can attest a hop the RAS refused.
 
    Section 5.2 covers delays in observing RAS withdrawal.
 
@@ -2404,16 +2370,14 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
    The checks in Section 4.6.3.1 address three attacks.
 
-   *  The required typ value prevents token substitution: the IdP does
-      not accept another JWT, such as an ID-JAG, as an assertion.
+   *  Explicit typing prevents substitution of another JWT, such as an
+      ID-JAG, for the assertion.
 
-   *  The signature algorithm allowlist prevents algorithm downgrade by
-      excluding none and symmetric algorithms.
+   *  The algorithm allowlist prevents downgrade to an unsigned
+      assertion or a symmetric algorithm.
 
-   *  The IdP prevents key substitution by taking keys only from the
-      issuer's trusted configuration, never from a jku, x5u, or embedded
-      jwk header parameter, so an attacker cannot select a key it
-      controls.
+   *  Selecting verification keys only from trusted issuer configuration
+      prevents an attacker from substituting a key it controls.
 
 9.  Privacy Considerations
 
@@ -2801,27 +2765,24 @@ A.1.  IdP-Mediated Continuation
 
 A.2.  CAI Attestation and ID-JAG Redemption
 
-   Neither incoming credential authorizes its recipient to act as a new
+   Neither incoming credential authorizes the workload to act as a new
    client at the IdP.
 
-   *  The ID-JAG names the RAS as its audience.  Only the client named
-      in client_id can redeem it
-      ([I-D.ietf-oauth-identity-assertion-authz-grant]).
+   *  The ID-JAG addresses the RAS.  Only the client named in client_id
+      can redeem it ([I-D.ietf-oauth-identity-assertion-authz-grant]).
 
-   *  The access token authorizes the caller to use the receiving
-      workload.  Verifying the caller's proof gives the workload no
-      control over the caller's key (Section 8.1).
+   *  The access token authorizes the caller to use the workload.
+      Verifying the caller's proof gives the workload no control over
+      the caller's key (Section 8.1).
 
-   The CAI links the workload to the active authorization the RAS
-   established and binds the assertion to the workload's key
-   (Section 4.5.3).  Direct exchange of either incoming credential would
-   need rules to establish both bindings (Appendix C).
+   Direct exchange at the IdP would require a way to link the workload
+   to the active RAS authorization and bind the evidence to the
+   workload's own key.  The CAI establishes both bindings
+   (Section 4.5.3).
 
-   The assertion omits the user subject.  The IdP resolves it for the
-   target and returns an ID-JAG so the target can use its existing
-   redemption interface.  Resolving a reference at the target would add
-   processing there.  That approach and a direct recipient-bound
-   credential remain open alternatives (Appendix C).
+   The IdP resolves the user and returns an ID-JAG so the target can use
+   its existing redemption interface.  Resolving a reference at the
+   target would require additional processing there (Appendix C).
 
    Asymmetric signing avoids sharing secrets between CAIs and IdPs.  A
    single compact JWS format simplifies parsing (Section 3.1).  TLS
@@ -2845,25 +2806,18 @@ A.4.  Actor Identity and Target Client Identity
    Section 4.6.3).  The claim asserts no downstream authority.
 
    Section 9.10 of [I-D.ietf-oauth-identity-assertion-authz-grant]
-   distinguishes client authentication from actor identification.  This
-   document applies that distinction as follows:
+   distinguishes client authentication from actor identification.  The
+   authenticated root client is the root actor (Section 4.1.3).  Its
+   identity comes from the IdP's registration or credential issuer
+   configuration, independently of the authentication method
+   (Section 4.6.2).
 
-   *  At the root exchange, the authenticated client is the root actor
-      (Section 4.1.3).
-
-   *  Regardless of the authentication method, the IdP derives the
-      client's canonical actor identity from the client registration or
-      credential issuer configuration (Section 4.6.2).
-
-   *  At each continuation, the IdP verifies that this identity matches
-      the actor the CAI names in the assertion's act claim
-      (Section 4.6.3).
-
-   A workload can have different client identifiers at different RASes.
-   The canonical identity in act preserves its lineage across
-   registrations (Section 4.6.2).  The onward ID-JAG's client_id claim
-   tells the target RAS which local client can redeem the grant
-   (Section 4.6.5).
+   At continuation, the same mapping lets the IdP compare the
+   authenticated client's identity with the CAI's act claim.  A workload
+   can have different client identifiers at different RASes.  The
+   canonical identity in act preserves its lineage across registrations.
+   The onward ID-JAG's client_id identifies the local client that can
+   redeem the grant (Section 4.6.5).
 
    The may_act claim (Section 4.4 of [RFC8693]) can inform actor
    authorization but supplies neither acceptance evidence nor target
