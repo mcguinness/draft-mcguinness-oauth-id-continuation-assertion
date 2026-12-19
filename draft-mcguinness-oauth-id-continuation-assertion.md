@@ -1013,8 +1013,10 @@ codes apply.
   or the subject token is invalid or unacceptable under policy. Examples
   include an unknown, expired, or revoked token, a mismatch with
   `subject_token_type`, or a token invalid for the resource the client
-  operates. This error also applies if the token has no bound handle or
-  the binding does not record eligibility for continuation.
+  operates. This error also applies if the authorization has no bound
+  handle, the handle carried in the token differs from the bound
+  handle, or the binding does not record eligibility for continuation
+  ({{assertion-preconditions}}).
 
 `unauthorized_client`:
 : The client is not permitted to use this grant type.
@@ -1038,11 +1040,16 @@ for the RAS within its domain ({{deployment-topologies}}).
 If the `subject_token` is an access token ({{assertion-token-exchange}}),
 the CAI uses introspection or validates a self-contained token.
 
-The handle alone conveys no information about the originating IdP, tenant,
-or eligibility for continuation. The `active` member of an introspection
-response reports only token activity (Section 2.2 of {{RFC7662}}). A
-separate CAI that uses introspection therefore obtains the originating IdP,
-tenant, and eligibility from deployment-defined evidence or configuration.
+The handle alone conveys no information about the originating IdP,
+tenant, or continuation eligibility. A CAI using introspection obtains
+this information from deployment-specific evidence or configuration.
+The `active` member reports only token activity (Section 2.2 of
+{{RFC7662}}).
+
+If the response omits eligibility, the CAI can consult the RAS's
+authorization state to confirm both the handle and eligibility for
+that same authorization. Trust in the RAS alone does not establish
+eligibility.
 
 A Transaction Token can carry the handle from the RAS binding
 ({{handle-propagation}}). The CAI verifies the handle against one of
@@ -2070,8 +2077,9 @@ the CAI and the IdP ({{assertion-preconditions}}, {{validation}}).
   request fingerprint ({{idempotent-retry}}).
 * The IdP can derive handles with a keyed one-way function if they
   remain unlinkable and satisfy {{chain-id}}.
-* The RAS can commit the handle binding and access token in one local
-  transaction or revoke the token if the binding fails ({{ras-processing}}).
+* The RAS can commit the handle binding and access token in one
+  transaction. It releases the token to the client only after the
+  binding succeeds ({{ras-processing}}).
 * For audit, the CAI can log issuance and limit enforcement, the IdP
   can correlate chain events, and each RAS can log its local subject.
 
