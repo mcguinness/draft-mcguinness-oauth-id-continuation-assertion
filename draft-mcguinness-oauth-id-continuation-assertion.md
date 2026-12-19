@@ -158,7 +158,10 @@ IdP Authorization Server:
 
 Resource Authorization Server (RAS):
 : Validates an ID-JAG and decides what access to grant at the
-  protected resource.
+  protected resource. A continuation-aware RAS also binds the ID-JAG's
+  continuation handle ({{chain-id}}) to the resulting authorization
+  ({{ras-processing}}) and makes it available within its domain
+  ({{handle-propagation}}).
 
 Resource server:
 : Validates the client's access token and serves the protected
@@ -284,8 +287,9 @@ at GatewayRAS.
 ToolGateway redeems the ID-JAG at WikiRAS using the base profile's
 DPoP-bound JWT grant (`jwt-dpop`). WikiRAS need not implement
 continuation. It ignores the handle and issues the access token that
-ToolGateway uses to retrieve the page. ToolGateway returns the page
-to AgentApp.
+ToolGateway uses to retrieve the page. A continuation-aware RAS would
+bind the handle to allow further continuation ({{ras-processing}}).
+ToolGateway returns the page to AgentApp.
 
 Each token endpoint returns its result in `access_token`. Only the
 token from WikiRAS authorizes a call to the wiki. ToolGateway can
