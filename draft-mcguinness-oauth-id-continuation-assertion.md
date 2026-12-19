@@ -904,9 +904,9 @@ MUST prove possession of its own key, using a DPoP proof {{RFC9449}}
 for Token Exchange. The CAI MUST verify the proof and bind the assertion
 to the proven key in the `cnf` claim.
 
-The CAI verifies the proof for defense in depth. The actor proves
-possession of the same key again to the IdP at the continuation exchange,
-the security boundary for continuation ({{client-identity}}).
+The CAI verifies the proof for defense in depth. The continuing client
+proves possession of the same key again to the IdP at the continuation
+exchange, the security boundary for continuation ({{client-identity}}).
 
 The CAI MUST issue an assertion only if it has authority to attest to
 the actor's association with the RAS authorization. The actor typically
