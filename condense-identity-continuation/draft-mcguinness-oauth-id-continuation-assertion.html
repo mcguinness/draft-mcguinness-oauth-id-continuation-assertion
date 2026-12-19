@@ -2408,7 +2408,24 @@ call.<a href="#section-4.5.1-4.6.1" class="pilcrow">¶</a></p>
 <code>authorization_details</code>, <code>actor_token</code>, or <code>actor_token_type</code>. The client
 requests access at the IdP (<a href="#request" class="auto internal xref">Section 4.6.1</a>). The CAI identifies the actor
 from client authentication (<a href="#assertion-client-auth" class="auto internal xref">Section 4.5.2</a>).<a href="#section-4.5.1-5" class="pilcrow">¶</a></p>
-<p id="section-4.5.1-6">For an example request and response, see <a href="#example-gateway-ica" class="auto internal xref">Appendix B.1.4</a>.<a href="#section-4.5.1-6" class="pilcrow">¶</a></p>
+<p id="section-4.5.1-6">In <a href="#protocol-overview" class="auto internal xref">Section 1.2</a>, ToolGateway presents AgentApp's access
+token as the subject token. ToolGateway authenticates with its own
+client assertion and signs the DPoP proof with its own key.<a href="#section-4.5.1-6" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="section-4.5.1-7">
+<pre>
+POST /token HTTP/1.1
+Host: ras.gateway.example
+Content-Type: application/x-www-form-urlencoded
+DPoP: &lt;proof signed by the tool-gateway key&gt;
+
+grant_type=urn:ietf:params:oauth:grant-type:token-exchange
+&amp;requested_token_type=urn:ietf:params:oauth:token-type:identity-continuation
+&amp;subject_token=&lt;access token from AgentApp&gt;
+&amp;subject_token_type=urn:ietf:params:oauth:token-type:access_token
+&amp;client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer
+&amp;client_assertion=&lt;tool-gateway JWT&gt;
+</pre><a href="#section-4.5.1-7" class="pilcrow">¶</a>
+</div>
 </section>
 </div>
 <div id="assertion-client-auth">
@@ -2570,6 +2587,25 @@ to the issuer identifier.<a href="#section-4.5.4-6.2.1" class="pilcrow">¶</a></
 to trust. The response parameter identifies the destination but does
 not establish trust.<a href="#section-4.5.4-7" class="pilcrow">¶</a></p>
 <p id="section-4.5.4-8">The response contains no <code>refresh_token</code> (<a href="#assertion-issuance" class="auto internal xref">Section 4.5</a>).<a href="#section-4.5.4-8" class="pilcrow">¶</a></p>
+<p id="section-4.5.4-9">GatewayRAS returns the assertion and the issuer identifier of the
+IdP at which ToolGateway can exchange it.<a href="#section-4.5.4-9" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="section-4.5.4-10">
+<pre>
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: no-store
+Pragma: no-cache
+
+{
+  "issued_token_type": "urn:ietf:params:oauth:token-type:identity-continuation",
+  "access_token": "&lt;Identity Continuation Assertion, compact JWS&gt;",
+  "token_type": "N_A",
+  "identity_continuation_authorization_server": "https://idp.example/",
+  "expires_in": 120
+}
+</pre><a href="#section-4.5.4-10" class="pilcrow">¶</a>
+</div>
+<p id="section-4.5.4-11">For the decoded assertion, see <a href="#example-gateway-ica" class="auto internal xref">Appendix B.1.4</a>.<a href="#section-4.5.4-11" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="assertion-error-response">
@@ -2754,7 +2790,28 @@ as an order-independent set.<a href="#section-4.6.1-2.12.1" class="pilcrow">¶</
 <p id="section-4.6.1-3">The client <span class="bcp14">MUST NOT</span> include <code>actor_token</code> or <code>actor_token_type</code>. The
 assertion's <code>act</code> claim identifies the authenticated client as the actor
 (<a href="#client-identity" class="auto internal xref">Section 4.6.2</a>).<a href="#section-4.6.1-3" class="pilcrow">¶</a></p>
-<p id="section-4.6.1-4">For a request with <code>scope</code> set to <code>wiki.read</code>, see <a href="#example-gateway-continue" class="auto internal xref">Appendix B.1.5</a>.<a href="#section-4.6.1-4" class="pilcrow">¶</a></p>
+<p id="section-4.6.1-4">ToolGateway now requests <code>wiki.read</code> at the IdP. It presents the
+assertion from GatewayRAS as the <code>subject_token</code>, authenticates
+with a separate <code>client_assertion</code>, and signs a fresh DPoP proof
+with the same key.<a href="#section-4.6.1-4" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="section-4.6.1-5">
+<pre>
+POST /token HTTP/1.1
+Host: idp.example
+Content-Type: application/x-www-form-urlencoded
+DPoP: &lt;proof signed by the tool-gateway key&gt;
+
+grant_type=urn:ietf:params:oauth:grant-type:token-exchange
+&amp;requested_token_type=urn:ietf:params:oauth:token-type:id-jag
+&amp;audience=https://ras.wiki.example/
+&amp;resource=https://api.wiki.example/
+&amp;scope=wiki.read
+&amp;subject_token=&lt;identity-continuation-assertion&gt;
+&amp;subject_token_type=urn:ietf:params:oauth:token-type:identity-continuation
+&amp;client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer
+&amp;client_assertion=&lt;tool-gateway client assertion&gt;
+</pre><a href="#section-4.6.1-5" class="pilcrow">¶</a>
+</div>
 </section>
 </div>
 <div id="client-identity">
@@ -3089,6 +3146,23 @@ the previously issued grant unchanged and creates no new hop or handle
 <p id="section-4.6.4-7">The response includes no separate parameter for the handle or
 the chain's expiry. Deployments can signal expiry through task or
 authorization state, an optional ID-JAG claim, or a management API.<a href="#section-4.6.4-7" class="pilcrow">¶</a></p>
+<p id="section-4.6.4-8">The IdP returns the ID-JAG for WikiRAS in <code>access_token</code>.
+ToolGateway redeems this grant at WikiRAS (<a href="#example-gateway-terminal" class="auto internal xref">Appendix B.1.6</a>).<a href="#section-4.6.4-8" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="section-4.6.4-9">
+<pre>
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: no-store
+Pragma: no-cache
+
+{
+  "issued_token_type": "urn:ietf:params:oauth:token-type:id-jag",
+  "access_token": "&lt;continuation-capable ID-JAG, compact JWS&gt;",
+  "token_type": "N_A",
+  "expires_in": 300
+}
+</pre><a href="#section-4.6.4-9" class="pilcrow">¶</a>
+</div>
 </section>
 </div>
 <div id="onward-id-jag">
