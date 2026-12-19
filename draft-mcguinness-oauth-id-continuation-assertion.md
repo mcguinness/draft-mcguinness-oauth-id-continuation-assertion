@@ -1141,9 +1141,9 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
 ### Client Authentication {#client-identity}
 
-In a continuation exchange, the IdP authenticates the client,
-determines its canonical actor identity, and verifies possession
-of the key bound to the assertion.
+In both exchanges, the IdP authenticates the client and determines
+its canonical actor identity. In a continuation exchange, it also
+verifies possession of the key bound to the assertion.
 
 #### Actor Identification {#actor-identification}
 
