@@ -2027,15 +2027,18 @@ RAS binds the access token to the caller's key ({{ras-processing}}).
 The caller proves possession at redemption and on the API call.
 Other RASes follow the base profile ({{onward-id-jag}}).
 
-The workload proves possession of its own key at the CAI and the
-IdP. The CAI binds the assertion to that key without comparing it
-with the caller's key. The IdP binds the onward ID-JAG to the same
-key. For a forwarded request or scheduled task, the CAI also checks
-that the workload received the context or was assigned the task.
+The key changes at the workload boundary. The workload proves
+possession of its own key at the CAI and the IdP. The CAI binds the
+assertion to that key without comparing it with the caller's key.
+The IdP binds the onward ID-JAG to the same key. For a forwarded
+request or scheduled task, the CAI also checks that the workload
+received the context or was assigned the task.
 
-At the IdP, a stolen assertion alone satisfies neither client
-authentication nor proof of possession. Even an attacker with the
-client credential still needs the key bound to the assertion.
+At the IdP, the workload authenticates as the actor in `act` and
+proves possession of the key in `cnf` ({{validation}}). A stolen
+assertion alone satisfies neither client authentication nor proof
+of possession. Even an attacker with the workload's client
+credential still needs the key bound to the assertion.
 
 A RAS can issue a bearer access token if the root ID-JAG omits `cnf`
 or is bound to a certificate. The base profile does not require a
