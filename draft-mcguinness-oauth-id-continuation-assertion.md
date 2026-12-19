@@ -1969,8 +1969,9 @@ A gateway deployment includes the following configuration
 * The IdP trusts the CAI for the RAS, permits the CAI's pairing with
   the gateway's identity authority, and has tenant policy permitting
   continuation to the target.
-* Registrations let the IdP resolve the gateway's actor identity in
-  the chain's tenant and its client identifier at the target RAS.
+* Registrations let the IdP resolve the gateway's canonical actor
+  identity in the chain's tenant and its client identifier at the
+  target RAS.
 
 ## Access Token Reuse {#token-reuse}
 
