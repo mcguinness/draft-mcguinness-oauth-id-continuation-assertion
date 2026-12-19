@@ -1112,65 +1112,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 &client_assertion=<ToolGateway client assertion for the IdP>
 ~~~
 
-### Client Authentication {#client-identity}
-
-In both the root exchange and the continuation exchange, the IdP
-authenticates the client and determines its canonical actor identity.
-In the continuation exchange, the IdP also verifies possession of
-the key bound to the assertion.
-
-#### Actor Identification {#actor-identification}
-
-The current actor MUST authenticate as an OAuth client with a credential
-that resolves to its canonical actor identity, the (`iss`, `sub`) pair
-the IdP holds for that client.
-
-The IdP MUST derive the pair from its registration of the client or
-its configuration of the client's credential issuer, independently of
-the client authentication method. The IdP MUST NOT accept a
-self-asserted mapping.
-
-Unless the registration specifies another identity, `iss` is the
-IdP's issuer identifier and `sub` is the `client_id`. For example,
-this default applies to a client registered without a workload
-identity that authenticates with a client secret or mutual TLS.
-
-The IdP uses the canonical `iss` to identify the actor's identity
-authority for issuer pairing ({{validation}}, {{security-trust-model}}).
-For {{RFC7523}} client authentication, the IdP MUST authorize the
-client assertion's issuer for the authenticated client. The configured
-mapping still determines the actor identity ({{rationale-client-id}}).
-
-The same mapping identifies the root actor ({{root-actor}}). In a
-continuation exchange, the IdP MUST match the canonical actor identity
-to the assertion's `act` claim. It never compares `act` directly with
-an OAuth client identifier.
-
-~~~
-authenticated OAuth client
-        |  IdP registration or credential issuer configuration
-        v
-canonical actor identity (iss, sub)
-        ^
-        |  equal
-       act
-~~~
-
-The IdP MUST compare the actor's `iss` and `sub` as case-sensitive
-strings without transformation or canonicalization ({{RFC7519}}).
-
-#### Tenant-Specific Registration {#tenant-registration}
-
-The IdP MUST resolve the identity within the chain's tenant using a
-registration for that tenant or one that applies to every tenant.
-
-Without either registration, the request fails as an `act` mismatch
-even if both strings match. Whether a resolved client is enabled for
-the tenant is an authorization decision ({{continuation-authorization}}).
-Optional recovery of a previously issued grant omits this decision
-({{idempotent-retry}}).
-
-#### Proof of Possession {#continuation-proof}
+### Client Authentication and Proof of Possession {#continuation-proof}
 
 The continuing client MUST prove possession of the key identified by
 `cnf`. For `jkt`, the client sends a DPoP proof {{RFC9449}}. The IdP
@@ -1400,7 +1342,133 @@ Pragma: no-cache
 }
 ~~~
 
-### Onward ID-JAG Construction {#onward-id-jag}
+### Error Response {#error-response}
+
+Except for the HTTP 503 response below, the IdP follows Section 5.2
+of {{RFC6749}} and Section 2.2.2 of {{RFC8693}}. For an invalid or
+unacceptable subject token, {{RFC8693}} specifies `invalid_request`
+and permits other appropriate codes. An unacceptable subject token
+results in `invalid_request` unless a more specific error applies.
+
+If client authentication fails, the IdP MUST return `invalid_client`.
+Otherwise, if reservation, hop, or limit state is temporarily unavailable,
+the IdP MUST reject the request with HTTP status code 503 (Service
+Unavailable) and MAY include a `Retry-After` header field (Section 15.6.4
+of {{RFC9110}}).
+
+For other failures outside recovery, the IdP MUST return the first
+applicable error in this order.
+
+1. If the client lacks permission to use the Token Exchange grant
+   type, the error is `unauthorized_client`. Whether the actor may
+   continue from this hop is a separate authorization check.
+2. Otherwise, the first failed condition in {{validation}} determines
+   the error. The listed order applies both among and within rules,
+   including the assertion checks ({{assertion-validation}}) and
+   authorization checks ({{continuation-authorization}}).
+
+Outside recovery, the following validation checks determine the
+error.
+
+* The chain-state check in {{validation}} assigns
+  `invalid_continuation` and `invalid_grant`.
+* The authorization checks in {{continuation-authorization}} assign
+  `access_denied`, `invalid_target`, `invalid_scope`, and
+  `invalid_authorization_details`. Section 4.3.4.3 of
+  {{I-D.ietf-oauth-identity-assertion-authz-grant}} describes
+  `access_denied` and `invalid_target` for the base profile.
+
+An unknown handle fails the issuer-trust check with `invalid_request`
+because the IdP cannot identify the hop's RAS and tenant. An
+unverified assertion never determines the response.
+
+For recovery, the IdP follows the order in {{idempotent-retry}}.
+Both paths withhold chain-state errors until the actor authenticates
+and proves possession of the key.
+
+The IdP MUST return `invalid_continuation` if the first failed check
+establishes that the handle identifies an issued hop that is
+permanently unusable. The IdP MUST NOT return it otherwise.
+
+For all other failures, the IdP MUST use the codes in {{validation}}
+outside recovery and the following codes during recovery.
+
+`invalid_request`:
+: The issued grant has expired, the request fails the parameter
+  check, the IdP cannot resolve the actor in the chain's tenant,
+  or the request does not match the fingerprint.
+
+`invalid_dpop_proof`:
+: The DPoP proof is missing or invalid (Sections 4.3 and 5 of
+  {{RFC9449}}), or signed with a key that does not match `cnf`.
+
+During recovery, the IdP returns `invalid_continuation` if the chain
+has ended or if the hop identified by the assertion or any of its
+ancestors has been revoked ({{idempotent-retry}}). In either path,
+`use_dpop_nonce` replaces `invalid_dpop_proof` if the key matches
+`cnf` and the only defect is a missing or incorrect required nonce
+(Section 8 of {{RFC9449}}). A malformed `cnf` fails assertion
+validation with `invalid_request`.
+
+## Actor Identity at the IdP {#client-identity}
+
+In both the root exchange and the continuation exchange, the IdP
+authenticates the client and determines its canonical actor identity.
+In the continuation exchange, the IdP also verifies possession of
+the key bound to the assertion.
+
+### Actor Identification {#actor-identification}
+
+The current actor MUST authenticate as an OAuth client with a credential
+that resolves to its canonical actor identity, the (`iss`, `sub`) pair
+the IdP holds for that client.
+
+The IdP MUST derive the pair from its registration of the client or
+its configuration of the client's credential issuer, independently of
+the client authentication method. The IdP MUST NOT accept a
+self-asserted mapping.
+
+Unless the registration specifies another identity, `iss` is the
+IdP's issuer identifier and `sub` is the `client_id`. For example,
+this default applies to a client registered without a workload
+identity that authenticates with a client secret or mutual TLS.
+
+The IdP uses the canonical `iss` to identify the actor's identity
+authority for issuer pairing ({{validation}}, {{security-trust-model}}).
+For {{RFC7523}} client authentication, the IdP MUST authorize the
+client assertion's issuer for the authenticated client. The configured
+mapping still determines the actor identity ({{rationale-client-id}}).
+
+The same mapping identifies the root actor ({{root-actor}}). In a
+continuation exchange, the IdP MUST match the canonical actor identity
+to the assertion's `act` claim. It never compares `act` directly with
+an OAuth client identifier.
+
+~~~
+authenticated OAuth client
+        |  IdP registration or credential issuer configuration
+        v
+canonical actor identity (iss, sub)
+        ^
+        |  equal
+       act
+~~~
+
+The IdP MUST compare the actor's `iss` and `sub` as case-sensitive
+strings without transformation or canonicalization ({{RFC7519}}).
+
+### Tenant-Specific Registration {#tenant-registration}
+
+The IdP MUST resolve the identity within the chain's tenant using a
+registration for that tenant or one that applies to every tenant.
+
+Without either registration, the request fails as an `act` mismatch
+even if both strings match. Whether a resolved client is enabled for
+the tenant is an authorization decision ({{continuation-authorization}}).
+Optional recovery of a previously issued grant omits this decision
+({{idempotent-retry}}).
+
+## Onward ID-JAG Construction {#onward-id-jag}
 
 The base profile governs the onward ID-JAG, including subject
 resolution and target tenant selection (Sections 3.1, 5.2, 6.2, and
@@ -1501,75 +1569,7 @@ tenant at the IdP. For an example with `aud_tenant`, see
 }
 ~~~
 
-### Error Response {#error-response}
-
-Except for the HTTP 503 response below, the IdP follows Section 5.2
-of {{RFC6749}} and Section 2.2.2 of {{RFC8693}}. For an invalid or
-unacceptable subject token, {{RFC8693}} specifies `invalid_request`
-and permits other appropriate codes. An unacceptable subject token
-results in `invalid_request` unless a more specific error applies.
-
-If client authentication fails, the IdP MUST return `invalid_client`.
-Otherwise, if reservation, hop, or limit state is temporarily unavailable,
-the IdP MUST reject the request with HTTP status code 503 (Service
-Unavailable) and MAY include a `Retry-After` header field (Section 15.6.4
-of {{RFC9110}}).
-
-For other failures outside recovery, the IdP MUST return the first
-applicable error in this order.
-
-1. If the client lacks permission to use the Token Exchange grant
-   type, the error is `unauthorized_client`. Whether the actor may
-   continue from this hop is a separate authorization check.
-2. Otherwise, the first failed condition in {{validation}} determines
-   the error. The listed order applies both among and within rules,
-   including the assertion checks ({{assertion-validation}}) and
-   authorization checks ({{continuation-authorization}}).
-
-Outside recovery, the following validation checks determine the
-error.
-
-* The chain-state check in {{validation}} assigns
-  `invalid_continuation` and `invalid_grant`.
-* The authorization checks in {{continuation-authorization}} assign
-  `access_denied`, `invalid_target`, `invalid_scope`, and
-  `invalid_authorization_details`. Section 4.3.4.3 of
-  {{I-D.ietf-oauth-identity-assertion-authz-grant}} describes
-  `access_denied` and `invalid_target` for the base profile.
-
-An unknown handle fails the issuer-trust check with `invalid_request`
-because the IdP cannot identify the hop's RAS and tenant. An
-unverified assertion never determines the response.
-
-For recovery, the IdP follows the order in {{idempotent-retry}}.
-Both paths withhold chain-state errors until the actor authenticates
-and proves possession of the key.
-
-The IdP MUST return `invalid_continuation` if the first failed check
-establishes that the handle identifies an issued hop that is
-permanently unusable. The IdP MUST NOT return it otherwise.
-
-For all other failures, the IdP MUST use the codes in {{validation}}
-outside recovery and the following codes during recovery.
-
-`invalid_request`:
-: The issued grant has expired, the request fails the parameter
-  check, the IdP cannot resolve the actor in the chain's tenant,
-  or the request does not match the fingerprint.
-
-`invalid_dpop_proof`:
-: The DPoP proof is missing or invalid (Sections 4.3 and 5 of
-  {{RFC9449}}), or signed with a key that does not match `cnf`.
-
-During recovery, the IdP returns `invalid_continuation` if the chain
-has ended or if the hop identified by the assertion or any of its
-ancestors has been revoked ({{idempotent-retry}}). In either path,
-`use_dpop_nonce` replaces `invalid_dpop_proof` if the key matches
-`cnf` and the only defect is a missing or incorrect required nonce
-(Section 8 of {{RFC9449}}). A malformed `cnf` fails assertion
-validation with `invalid_request`.
-
-### Replay Prevention {#validation-replay}
+## Replay Prevention {#validation-replay}
 
 The IdP MUST issue at most one grant per assertion, even if requests
 arrive concurrently, by atomically reserving the assertion's (`iss`, `jti`)
@@ -1589,7 +1589,7 @@ Presenting a reserved assertion outside recovery fails the replay
 check ({{validation}}). Single use establishes neither RAS acceptance
 nor the freshness of the CAI's evidence ({{assertion-preconditions}}).
 
-#### Idempotent Retry {#idempotent-retry}
+### Idempotent Retry {#idempotent-retry}
 
 An IdP MAY offer idempotent retry by binding the reservation to a
 fingerprint of the first authorized request and recording its state as
@@ -1670,7 +1670,7 @@ Application idempotency is outside the scope of this document.
 {{implementation}} gives implementation guidance. Discovery of retry
 support remains open ({{open-items}}).
 
-### Client Error Handling {#client-recovery}
+## Client Error Handling {#client-recovery}
 
 For a malformed request or a prohibited parameter, the client corrects
 or abandons the request. An authorization error such as
@@ -1679,7 +1679,7 @@ can still have permission. The following sections describe how the
 client handles `invalid_continuation`, `invalid_grant`, and lost
 responses.
 
-#### Permanent Continuation Failure {#permanent-failure}
+### Permanent Continuation Failure {#permanent-failure}
 
 Only `invalid_continuation` establishes that the presented hop is
 permanently unusable. If the chain has ended, continuation requires
@@ -1692,7 +1692,7 @@ an anchor for the user ({{lifecycle-anchors}}) depends on the root
 client to establish the new chain. How the root client learns of the
 failure is deployment-specific.
 
-#### Continuation Limits {#client-limits}
+### Continuation Limits {#client-limits}
 
 The `invalid_grant` error indicates that the request would exceed
 a limit ({{lifecycle-limits}}). It does not identify the limit.
@@ -1713,7 +1713,7 @@ After `invalid_grant`, the client can reuse the assertion only until
 it expires. The CAI issues another assertion only if the conditions
 in {{assertion-preconditions}} still hold.
 
-#### Lost Responses and Retries {#lost-response}
+### Lost Responses and Retries {#lost-response}
 
 After a lost response, the client MAY retry the same assertion if the
 IdP offers idempotent retry ({{idempotent-retry}}), or obtain a fresh
