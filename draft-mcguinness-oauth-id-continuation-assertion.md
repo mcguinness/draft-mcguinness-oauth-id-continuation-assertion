@@ -166,8 +166,8 @@ Resource server:
 
 Continuation Assertion Issuer (CAI):
 : Issues a signed assertion linking a workload to an authorization
-  that the RAS considers active and eligible for continuation.
-  The RAS can act as the CAI.
+  that is active and, under the RAS's own authorization semantics,
+  eligible for continuation. The RAS can act as the CAI.
 
 Continuing client:
 : The workload that exchanges the assertion at the IdP for an ID-JAG
@@ -257,8 +257,9 @@ token request.
 ToolGateway authenticates to GatewayRAS and exchanges the incoming
 access token for an Identity Continuation Assertion
 ({{assertion-issuance}}). GatewayRAS checks that ToolGateway operates
-the resource named by the token and that the authorization remains
-active and eligible for continuation.
+the resource named by the token. Under its own authorization
+semantics, GatewayRAS determines that the authorization remains active
+and eligible for continuation.
 
 The assertion carries the handle and identifies ToolGateway and its
 key. It omits Alice's subject identifier. ToolGateway can use the
