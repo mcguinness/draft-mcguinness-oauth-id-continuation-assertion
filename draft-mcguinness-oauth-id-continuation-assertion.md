@@ -2221,8 +2221,8 @@ The checks in {{assertion-validation}} address three attacks.
   ID-JAG, for the assertion.
 * The algorithm allowlist prevents downgrade to an unsigned assertion
   or a symmetric algorithm.
-* Selecting keys only from trusted issuer configuration prevents an
-  attacker from supplying a verification key in the JWT header.
+* Selecting verification keys only from trusted issuer configuration
+  prevents an attacker from substituting a key it controls.
 
 # Privacy Considerations {#privacy}
 
