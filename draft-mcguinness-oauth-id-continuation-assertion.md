@@ -255,12 +255,13 @@ As in the base ID-JAG profile, AgentApp exchanges Alice's ID Token at
 the IdP for an ID-JAG addressed to GatewayRAS. This is the root exchange
 ({{root-request}}). The root request has no parameter for continuation.
 
-In this example, tenant policy permits continuation and Alice's ID Token
-resolves to her active IdP session. The IdP therefore establishes a
-chain and includes the root hop's handle in the ID-JAG
-({{chain-establishment}}). It also records the chain authorization,
-which restricts which workloads may continue and what authority they
-may obtain ({{chain-authorization}}).
+This specification adds two steps to this call: the IdP establishes a
+chain, and GatewayRAS binds the root hop's handle. The IdP establishes
+the chain here because tenant policy permits continuation and Alice's ID
+Token resolves to her active IdP session ({{chain-establishment}}). It
+includes the root hop's handle in the ID-JAG and records the chain
+authorization, which restricts which workloads may continue and what
+authority they may obtain ({{chain-authorization}}).
 
 AgentApp redeems the ID-JAG at GatewayRAS using the `jwt-bearer` grant.
 GatewayRAS binds the handle to the resulting authorization
@@ -275,8 +276,10 @@ that authorization.
 ### ToolGateway Calls the Wiki API {#overview-continuation}
 
 ToolGateway now acts as the continuing client. It uses its own
-Demonstrating Proof of Possession (DPoP) key {{RFC9449}} to sign a
-fresh proof for each of the following token requests.
+Demonstrating Proof of Possession (DPoP) key {{RFC9449}} to sign a fresh
+proof for each of the following token requests. This specification
+defines the requests to GatewayRAS and the IdP; the redemption at
+WikiRAS follows the base profile.
 
 GatewayRAS (CAI):
 : ToolGateway authenticates to GatewayRAS and presents the incoming
