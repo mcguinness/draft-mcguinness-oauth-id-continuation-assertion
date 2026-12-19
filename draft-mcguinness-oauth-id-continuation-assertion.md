@@ -281,42 +281,37 @@ proof for each of the following token requests. This specification
 defines the requests to GatewayRAS and the IdP; the redemption at
 WikiRAS follows the base profile.
 
-GatewayRAS (CAI):
-: ToolGateway authenticates to GatewayRAS and presents the incoming
-  access token as the `subject_token` in a Token Exchange request
-  {{RFC8693}}.
+ToolGateway authenticates to GatewayRAS and presents the incoming access
+token as the `subject_token` in a Token Exchange request {{RFC8693}}.
+GatewayRAS verifies that ToolGateway operates the resource identified by
+the token. Under its own authorization semantics, GatewayRAS determines
+that the authorization remains active and eligible for continuation. It
+issues an Identity Continuation Assertion that carries the root hop's
+handle and is bound to ToolGateway's DPoP key ({{assertion}},
+{{assertion-issuance}}).
 
-  GatewayRAS verifies that ToolGateway operates the resource identified
-  by the token. Under its own authorization semantics, GatewayRAS
-  determines that the authorization remains active and eligible for
-  continuation. It issues an Identity Continuation Assertion that
-  carries the root hop's handle and is bound to ToolGateway's DPoP key
-  ({{assertion}}, {{assertion-issuance}}).
+ToolGateway authenticates to the IdP and presents the assertion as the
+`subject_token` in a Token Exchange request. ToolGateway specifies the
+`audience` (WikiRAS), `resource` (the wiki API), and `scope`
+(`wiki.read`) only in this request ({{token-exchange}}).
 
-IdP:
-: ToolGateway authenticates to the IdP and presents the assertion as
-  the `subject_token` in a Token Exchange request. ToolGateway specifies
-  the `audience` (WikiRAS), `resource` (the wiki API), and `scope`
-  (`wiki.read`) only in this request ({{token-exchange}}).
+The IdP uses the handle to locate the root hop and checks that it trusts
+GatewayRAS to attest to that hop ({{issuer-trust}}). It verifies
+ToolGateway's proof of possession and applies the chain authorization
+and current policy ({{validation}}).
 
-  The IdP uses the handle to locate the root hop and checks that it
-  trusts GatewayRAS to attest to that hop ({{issuer-trust}}). It
-  verifies ToolGateway's proof of possession and applies the chain
-  authorization and current policy ({{validation}}).
+The IdP records a child hop and issues an ID-JAG for WikiRAS bound to
+the same key. The ID-JAG carries the child hop's handle and Alice's
+subject identifier for WikiRAS, which can differ from her identifier at
+GatewayRAS ({{onward-id-jag}}).
 
-  The IdP records a child hop and issues an ID-JAG for WikiRAS bound
-  to the same key. The ID-JAG carries the child hop's handle and
-  Alice's subject identifier for WikiRAS, which can differ from her
-  identifier at GatewayRAS ({{onward-id-jag}}).
-
-WikiRAS (target RAS):
-: As in the base profile, ToolGateway redeems the ID-JAG in the
-  `assertion` parameter of the DPoP-bound JWT grant (`jwt-dpop`,
-  Section 4.4 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
-  WikiRAS supports DPoP-bound ID-JAGs but does not implement
-  continuation. It ignores the handle and issues the wiki access token.
-  A continuation-aware RAS would bind the handle to the authorization
-  to allow further continuation ({{ras-processing}}).
+As in the base profile, ToolGateway redeems the ID-JAG at WikiRAS in the
+`assertion` parameter of the DPoP-bound JWT grant (`jwt-dpop`,
+Section 4.4 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
+WikiRAS supports DPoP-bound ID-JAGs but does not implement continuation.
+It ignores the handle and issues the wiki access token. A
+continuation-aware RAS would bind the handle to the authorization to
+allow further continuation ({{ras-processing}}).
 
 Each token endpoint returns its result in `access_token`. Only the
 access token from WikiRAS authorizes ToolGateway to call the wiki API.
