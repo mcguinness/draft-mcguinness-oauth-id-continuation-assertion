@@ -266,9 +266,9 @@ Demonstrating Proof of Possession (DPoP) key {{RFC9449}}.
 
 * At GatewayRAS, ToolGateway exchanges the incoming access token
   for an Identity Continuation Assertion ({{assertion-issuance}}).
-  GatewayRAS checks that ToolGateway operates the protected resource.
-  Under its own authorization semantics, GatewayRAS determines that
-  the authorization remains active and eligible for continuation.
+  GatewayRAS checks that ToolGateway operates the resource named by the
+  token. Under its own authorization semantics, GatewayRAS determines
+  that the authorization remains active and eligible for continuation.
 
   The assertion carries the root handle and identifies ToolGateway
   and its key. GatewayRAS returns the IdP's issuer identifier
