@@ -2079,7 +2079,8 @@ the trust and metadata checks.
 
 ## Access Token Reuse {#token-reuse}
 
-The client can reuse an access token while it remains valid and covers
+Continuation is per authorization context, not per call. The client
+can reuse an access token while it remains valid and covers
 the requested access for the same user, tenant, actor, key, and source
 hop. A sibling hop can have the same user and target. Reusing its
 token would associate the call with the wrong branch for lineage and
