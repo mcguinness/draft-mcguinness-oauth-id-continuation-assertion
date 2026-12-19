@@ -2931,8 +2931,9 @@ JWT Authorization Grant specifications, on whose work this document builds.
   Removed RAS nomination of CAIs and the same-domain restriction.
 * Replaced `actor_token` with actor identification from client
   authentication. Distinguished actor lineage from hop ancestry.
-* Removed the root proof requirement. Specified DPoP for continuation
-  and access-token binding at continuation-aware RASes.
+* Removed the root proof requirement. Specified DPoP-bound redemption
+  of onward ID-JAGs and access-token binding at continuation-aware
+  RASes.
 * Revised lifetimes, limits, withdrawal, replay, and error precedence.
   Added the handle to the introspection response registry.
 * Added Aaron Parecki as an author.
