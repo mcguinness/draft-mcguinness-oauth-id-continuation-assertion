@@ -1768,9 +1768,10 @@ support remains open ({{open-items}}).
 
 ### Client Error Handling {#client-recovery}
 
-Recovery from `invalid_continuation` requires a new root exchange that
-current policy authorizes and that resolves to an active anchor
-({{root-establishment}}). A new chain does not reactivate old handles.
+After `invalid_continuation`, the client can continue only under a new
+chain. Establishing one requires a root exchange that current policy
+authorizes and that resolves to an active anchor ({{root-establishment}}).
+A new chain does not reactivate old handles.
 
 A continuing client without its own subject token that resolves to an
 anchor for the user ({{lifecycle-anchors}}) depends on the root client
