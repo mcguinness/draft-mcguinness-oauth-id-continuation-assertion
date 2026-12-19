@@ -2073,7 +2073,10 @@ can reuse an access token while it remains valid and covers
 the requested access for the same user, tenant, actor, key, and source
 hop. A sibling hop can have the same user and target. Reusing its
 token would associate the call with the wrong branch for lineage and
-revocation.
+revocation. A gateway can meet this condition by caching each access
+token under the incoming authorization context from which it obtained
+the token. When it cannot establish that a later request has the same
+context, it obtains a new token.
 
 Once the onward ID-JAG expires, replacing the access token requires
 a fresh assertion and another continuation unless the target RAS
