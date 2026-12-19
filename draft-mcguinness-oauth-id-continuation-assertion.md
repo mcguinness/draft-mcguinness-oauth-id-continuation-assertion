@@ -1467,6 +1467,10 @@ applicable error in this order.
    including the assertion checks ({{assertion-validation}}) and
    authorization checks ({{continuation-authorization}}).
 
+Outside recovery, the chain-state check in {{validation}} assigns
+`invalid_continuation` and `invalid_grant`, and the authorization
+checks ({{continuation-authorization}}) assign `access_denied`,
+`invalid_target`, `invalid_scope`, and `invalid_authorization_details`.
 An unknown handle fails the issuer-trust check with `invalid_request`
 because the IdP cannot identify the hop's RAS and tenant. An
 unverified assertion never determines the response.
