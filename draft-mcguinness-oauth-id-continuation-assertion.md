@@ -1362,7 +1362,7 @@ the IdP MUST reject the request with HTTP status code 503 (Service
 Unavailable) and MAY include a `Retry-After` header field (Section 15.6.4
 of {{RFC9110}}).
 
-If neither error applies and the request qualifies for recovery,
+If neither applies and the request qualifies for recovery,
 the IdP MUST use the error code for the first failed check in
 {{recovery-checks}}.
 
