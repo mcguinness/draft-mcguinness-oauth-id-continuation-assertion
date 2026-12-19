@@ -1168,10 +1168,10 @@ Pragma: no-cache
    assertion's act claim identifies the authenticated client as the
    actor (Section 4.6.2).
 
-   ToolGateway now requests wiki.read at the IdP.  It presents the
-   assertion from GatewayRAS as the subject_token, authenticates with a
-   separate client_assertion, and signs a fresh DPoP proof with the same
-   key.
+   ToolGateway now requests wiki.read at the IdP (Section 1.2).  It
+   presents the assertion from GatewayRAS as the subject_token,
+   authenticates with a separate client_assertion, and signs a fresh
+   DPoP proof with the key bound to the assertion (Section 4.6.2.3).
 
 POST /token HTTP/1.1
 Host: idp.example
