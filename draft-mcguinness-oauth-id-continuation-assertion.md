@@ -1770,18 +1770,19 @@ support remains open ({{open-items}}).
 
 ### Client Error Handling {#client-recovery}
 
-After `invalid_continuation`, the client can continue only under a new
-chain. Establishing one requires a root exchange that current policy
-authorizes and that resolves to an active anchor ({{root-establishment}}).
-A new chain does not reactivate old handles.
+An `invalid_continuation` error indicates that the hop identified by the
+continuation handle is permanently unusable ({{error-response}}). If the
+chain has ended, continuing requires a new root exchange that current
+policy authorizes and that resolves to an active anchor
+({{root-establishment}}). A new chain does not reactivate old handles.
 
 A continuing client without its own subject token that resolves to an
 anchor for the user ({{lifecycle-anchors}}) depends on the root client
 to establish the new chain. How the root client learns of the failure
 is deployment-specific.
 
-Other errors apply to the request and do not establish that the chain
-is permanently unusable.
+Other errors apply to the request and do not establish that the hop is
+permanently unusable.
 
 The `invalid_grant` error does not identify which limit the request
 exceeded.
