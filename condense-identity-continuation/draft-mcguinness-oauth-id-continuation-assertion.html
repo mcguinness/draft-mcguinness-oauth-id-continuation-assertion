@@ -1716,8 +1716,9 @@ token. Under its own authorization semantics, GatewayRAS determines
 that the authorization remains active and eligible for continuation.<a href="#section-1.2.2-2.1.1" class="pilcrow">¶</a></p>
 <p id="section-1.2.2-2.1.2">
 The assertion carries the root handle and identifies ToolGateway
-and its key. GatewayRAS returns the IdP's issuer identifier
-separately so ToolGateway need not decode the assertion
+and its key. It omits Alice's subject identifier, which the IdP
+finds through the handle. GatewayRAS returns the IdP's issuer
+identifier separately so ToolGateway need not decode the assertion
 (<a href="#assertion-response" class="auto internal xref">Section 4.5.4</a>).<a href="#section-1.2.2-2.1.2" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-1.2.2-2.2">
@@ -3363,9 +3364,9 @@ or the request does not match the fingerprint.<a href="#section-4.6.6-11.2.1" cl
 </dd>
           <dd class="break"></dd>
 </dl>
-<p id="section-4.6.6-12">During recovery, failed client authentication returns
-<code>invalid_client</code>, and a revoked hop or ancestor, or an ended chain,
-returns <code>invalid_continuation</code>, as specified above. In either path,
+<p id="section-4.6.6-12">During recovery, the IdP returns <code>invalid_continuation</code> if the chain
+has ended or if the hop identified by the assertion or any of its
+ancestors has been revoked (<a href="#idempotent-retry" class="auto internal xref">Section 4.6.7.1</a>). In either path,
 <code>use_dpop_nonce</code> replaces <code>invalid_dpop_proof</code> if the key matches
 <code>cnf</code> and the only defect is a missing or incorrect required nonce
 (Section 8 of <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>). A malformed <code>cnf</code> fails assertion
@@ -5286,8 +5287,10 @@ binding. ToolGateway calls WikiAPI and returns the result to AgentApp.<a href="#
 exchanges before ordinary ID-JAG redemption. AgentApp and WikiRAS
 use the base profile unchanged.<a href="#appendix-B.1.7-1" class="pilcrow">¶</a></p>
 <p id="appendix-B.1.7-2">ToolGateway can reuse the token for further wiki calls (<a href="#token-reuse" class="auto internal xref">Section 7.3</a>).
-For a different target, it starts again at <a href="#example-gateway-ica" class="auto internal xref">Appendix B.1.4</a>. A
-successful continuation creates a sibling of H1 under H0.<a href="#appendix-B.1.7-2" class="pilcrow">¶</a></p>
+Each assertion yields at most one grant (<a href="#validation-replay" class="auto internal xref">Section 4.6.7</a>). For a
+different target, ToolGateway obtains a fresh assertion
+(<a href="#example-gateway-ica" class="auto internal xref">Appendix B.1.4</a>). A successful continuation creates a sibling
+of H1 under H0.<a href="#appendix-B.1.7-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -5386,7 +5389,7 @@ ExpenseService    Expense CAI     IdP       TravelRAS  Travel TTS/API
        |               |           |            |             |
        |-exchange TT--&gt;|           |            |             |
        |&lt;--assertion---|           |            |             |
-       |--assertion, actor, DPoP--&gt;|            |             |
+       |----assertion + DPoP------&gt;|            |             |
        |&lt;--------ID-JAG H1---------|            |             |
        |-------jwt-dpop: ID-JAG + DPoP---------&gt;| bind H1     |
        |&lt;------------------AT2------------------|             |
@@ -5411,8 +5414,9 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 &amp;client_assertion=&lt;ExpenseService client assertion for the Expense CAI&gt;
 </pre><a href="#appendix-B.2.3-4" class="pilcrow">¶</a>
 </div>
-<p id="appendix-B.2.3-5">To verify that ExpenseService received the request, the CAI checks
-the TTS's authenticated routing state. It confirms with ExpenseRAS
+<p id="appendix-B.2.3-5">The Expense CAI validates the Transaction Token and checks the TTS's
+authenticated routing state to verify that ExpenseService received
+the request. It confirms with ExpenseRAS
 that H0 is bound to the authorization for that request and that
 the authorization remains active and eligible (<a href="#separate-cai" class="auto internal xref">Section 4.5.6</a>).<a href="#appendix-B.2.3-5" class="pilcrow">¶</a></p>
 <p id="appendix-B.2.3-6">The Expense CAI signs the assertion and binds it to ExpenseService's

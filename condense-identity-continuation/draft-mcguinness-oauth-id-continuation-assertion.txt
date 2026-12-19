@@ -345,8 +345,9 @@ Table of Contents
       the authorization remains active and eligible for continuation.
 
       The assertion carries the root handle and identifies ToolGateway
-      and its key.  GatewayRAS returns the IdP's issuer identifier
-      separately so ToolGateway need not decode the assertion
+      and its key.  It omits Alice's subject identifier, which the IdP
+      finds through the handle.  GatewayRAS returns the IdP's issuer
+      identifier separately so ToolGateway need not decode the assertion
       (Section 4.5.4).
 
    *  At the IdP, ToolGateway first checks that the returned identifier
@@ -1661,9 +1662,9 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
       4.3 and 5 of [RFC9449]), or signed with a key that does not match
       cnf.
 
-   During recovery, failed client authentication returns invalid_client,
-   and a revoked hop or ancestor, or an ended chain, returns
-   invalid_continuation, as specified above.  In either path,
+   During recovery, the IdP returns invalid_continuation if the chain
+   has ended or if the hop identified by the assertion or any of its
+   ancestors has been revoked (Section 4.6.7.1).  In either path,
    use_dpop_nonce replaces invalid_dpop_proof if the key matches cnf and
    the only defect is a missing or incorrect required nonce (Section 8
    of [RFC9449]).  A malformed cnf fails assertion validation with
@@ -3175,8 +3176,10 @@ B.1.7.  Gateway Implementation Summary
    use the base profile unchanged.
 
    ToolGateway can reuse the token for further wiki calls (Section 7.3).
-   For a different target, it starts again at Appendix B.1.4.  A
-   successful continuation creates a sibling of H1 under H0.
+   Each assertion yields at most one grant (Section 4.6.7).  For a
+   different target, ToolGateway obtains a fresh assertion
+   (Appendix B.1.4).  A successful continuation creates a sibling of H1
+   under H0.
 
 B.2.  Separate CAI and Forwarded Request
 
@@ -3250,7 +3253,7 @@ ExpenseService    Expense CAI     IdP       TravelRAS  Travel TTS/API
        |               |           |            |             |
        |-exchange TT-->|           |            |             |
        |<--assertion---|           |            |             |
-       |--assertion, actor, DPoP-->|            |             |
+       |----assertion + DPoP------>|            |             |
        |<--------ID-JAG H1---------|            |             |
        |-------jwt-dpop: ID-JAG + DPoP--------->| bind H1     |
        |<------------------AT2------------------|             |
@@ -3272,10 +3275,11 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 &client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer
 &client_assertion=<ExpenseService client assertion for the Expense CAI>
 
-   To verify that ExpenseService received the request, the CAI checks
-   the TTS's authenticated routing state.  It confirms with ExpenseRAS
-   that H0 is bound to the authorization for that request and that the
-   authorization remains active and eligible (Section 4.5.6).
+   The Expense CAI validates the Transaction Token and checks the TTS's
+   authenticated routing state to verify that ExpenseService received
+   the request.  It confirms with ExpenseRAS that H0 is bound to the
+   authorization for that request and that the authorization remains
+   active and eligible (Section 4.5.6).
 
    The Expense CAI signs the assertion and binds it to ExpenseService's
    key in cnf.  The Transaction Token's req_wl names ExpenseAPI, which
