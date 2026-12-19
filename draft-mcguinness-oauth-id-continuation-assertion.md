@@ -2056,8 +2056,15 @@ does not establish continuation eligibility.
 
 ## Client Registration and Provisioning {#implementation-provisioning}
 
-{{example-gateway-provisioning}} lists the registrations and trust
-settings for a gateway that exchanges its incoming access token.
+A gateway needs a client registration at the CAI that associates it
+with the resource it operates, and one at the IdP that gives it a
+canonical actor identity ({{client-identity}}). The IdP trusts the CAI
+to attest the accepting RAS's hops, pairs that CAI with the gateway's
+identity authority ({{issuer-trust}}), and permits the gateway to
+continue under tenant policy ({{continuation-authorization}}). The IdP
+also needs the gateway's client identifier at the target RAS
+({{onward-id-jag}}). {{example-gateway-provisioning}} illustrates these
+registrations and trust settings.
 
 ## Access Token Reuse {#token-reuse}
 
