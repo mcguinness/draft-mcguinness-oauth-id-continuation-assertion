@@ -786,7 +786,23 @@ The client MUST NOT include `audience`, `resource`, `scope`,
 requests access at the IdP ({{request}}). The CAI identifies the actor
 from client authentication ({{assertion-client-auth}}).
 
-For an example request and response, see {{example-gateway-ica}}.
+In {{protocol-overview}}, ToolGateway presents AgentApp's access
+token as the subject token. ToolGateway authenticates with its own
+client assertion and signs the DPoP proof with its own key.
+
+~~~
+POST /token HTTP/1.1
+Host: ras.gateway.example
+Content-Type: application/x-www-form-urlencoded
+DPoP: <proof signed by the tool-gateway key>
+
+grant_type=urn:ietf:params:oauth:grant-type:token-exchange
+&requested_token_type=urn:ietf:params:oauth:token-type:identity-continuation
+&subject_token=<access token from AgentApp>
+&subject_token_type=urn:ietf:params:oauth:token-type:access_token
+&client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer
+&client_assertion=<tool-gateway JWT>
+~~~
 
 ### Client Authentication {#assertion-client-auth}
 
@@ -917,6 +933,26 @@ not establish trust.
 
 The response contains no `refresh_token` ({{assertion-issuance}}).
 
+GatewayRAS returns the assertion and the issuer identifier of the
+IdP at which ToolGateway can exchange it.
+
+~~~
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: no-store
+Pragma: no-cache
+
+{
+  "issued_token_type": "urn:ietf:params:oauth:token-type:identity-continuation",
+  "access_token": "<Identity Continuation Assertion, compact JWS>",
+  "token_type": "N_A",
+  "identity_continuation_authorization_server": "https://idp.example/",
+  "expires_in": 120
+}
+~~~
+
+For the decoded assertion, see {{example-gateway-ica}}.
+
 ### Error Response {#assertion-error-response}
 
 On failure, the CAI returns an error response as specified in Section 5.2
@@ -1043,7 +1079,27 @@ The client MUST NOT include `actor_token` or `actor_token_type`. The
 assertion's `act` claim identifies the authenticated client as the actor
 ({{client-identity}}).
 
-For a request with `scope` set to `wiki.read`, see {{example-gateway-continue}}.
+ToolGateway now requests `wiki.read` at the IdP. It presents the
+assertion from GatewayRAS as the `subject_token`, authenticates
+with a separate `client_assertion`, and signs a fresh DPoP proof
+with the same key.
+
+~~~
+POST /token HTTP/1.1
+Host: idp.example
+Content-Type: application/x-www-form-urlencoded
+DPoP: <proof signed by the tool-gateway key>
+
+grant_type=urn:ietf:params:oauth:grant-type:token-exchange
+&requested_token_type=urn:ietf:params:oauth:token-type:id-jag
+&audience=https://ras.wiki.example/
+&resource=https://api.wiki.example/
+&scope=wiki.read
+&subject_token=<identity-continuation-assertion>
+&subject_token_type=urn:ietf:params:oauth:token-type:identity-continuation
+&client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer
+&client_assertion=<tool-gateway client assertion>
+~~~
 
 ### Client Authentication {#client-identity}
 
@@ -1312,6 +1368,23 @@ the previously issued grant unchanged and creates no new hop or handle
 The response includes no separate parameter for the handle or
 the chain's expiry. Deployments can signal expiry through task or
 authorization state, an optional ID-JAG claim, or a management API.
+
+The IdP returns the ID-JAG for WikiRAS in `access_token`.
+ToolGateway redeems this grant at WikiRAS ({{example-gateway-terminal}}).
+
+~~~
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: no-store
+Pragma: no-cache
+
+{
+  "issued_token_type": "urn:ietf:params:oauth:token-type:id-jag",
+  "access_token": "<continuation-capable ID-JAG, compact JWS>",
+  "token_type": "N_A",
+  "expires_in": 300
+}
+~~~
 
 ### Onward ID-JAG Construction {#onward-id-jag}
 
