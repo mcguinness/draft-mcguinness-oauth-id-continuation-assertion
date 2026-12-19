@@ -1666,57 +1666,6 @@ For other failures, the IdP MUST use the following error codes.
   DPoP nonce processing otherwise applies unchanged from Section 8 of
   {{RFC9449}}.
 
-### Client Recovery {#client-recovery}
-
-Recovery from `invalid_continuation` requires a new root exchange that
-current policy authorizes and that resolves to an active anchor
-({{root-establishment}}). A new chain does not reactivate old handles.
-
-A continuing client without its own subject token that resolves to an
-anchor for the user ({{lifecycle-anchors}}) depends on the root client
-to establish the new chain. How the root client learns of the failure
-is deployment-specific.
-
-Other errors apply to the request and do not establish that the chain
-is permanently unusable.
-
-The `invalid_grant` error does not identify which limit the request
-exceeded.
-
-* For a rate limit, the client can retry after the policy-defined window.
-* Other limits require a different request unless policy changes.
-  For example, a request that merges consecutive entries for the same
-  actor can succeed where adding an actor would exceed the depth limit.
-* If the client cannot identify the limit, it can retry with increasing
-  delays for a bounded number of attempts.
-
-After `invalid_grant`, the client can reuse the assertion only until it
-expires. The CAI issues a fresh assertion only if the conditions in
-{{assertion-preconditions}} still hold.
-
-After a lost response, the client MAY retry the same assertion if the
-IdP offers idempotent retry ({{idempotent-retry}}), or obtain a fresh
-assertion.
-
-* To recover the original grant, the client preserves the request
-  fingerprint, authenticates again, and generates a fresh DPoP proof
-  with the same key.
-* A fresh assertion can yield an equivalent grant and a sibling hop
-  without adding authority. Expired acceptance evidence can prevent
-  issuance. Shared fan-out or hop-count limits can prevent the exchange
-  ({{lifecycle-limits}}).
-
-A retry can return `invalid_request` for a fingerprint mismatch, a
-RESERVED or FAILED reservation, lack of retry support, or expiry of
-the retry window or grant ({{validation}}, {{idempotent-retry}}).
-The response does not distinguish these cases.
-
-Resending the original request can still succeed if the first
-presentation was pending or the failed retry differed from the
-original. The client can also obtain a fresh assertion. For a malformed
-request or a prohibited parameter, the client corrects or abandons the
-request.
-
 ### Replay Prevention {#validation-replay}
 
 The IdP MUST issue at most one grant per assertion, even if requests
@@ -1816,6 +1765,57 @@ and the client obtains a fresh assertion.
 Application idempotency is outside the scope of this document.
 {{implementation}} gives implementation guidance. Discovery of retry
 support remains open ({{open-items}}).
+
+### Client Error Handling {#client-recovery}
+
+Recovery from `invalid_continuation` requires a new root exchange that
+current policy authorizes and that resolves to an active anchor
+({{root-establishment}}). A new chain does not reactivate old handles.
+
+A continuing client without its own subject token that resolves to an
+anchor for the user ({{lifecycle-anchors}}) depends on the root client
+to establish the new chain. How the root client learns of the failure
+is deployment-specific.
+
+Other errors apply to the request and do not establish that the chain
+is permanently unusable.
+
+The `invalid_grant` error does not identify which limit the request
+exceeded.
+
+* For a rate limit, the client can retry after the policy-defined window.
+* Other limits require a different request unless policy changes.
+  For example, a request that merges consecutive entries for the same
+  actor can succeed where adding an actor would exceed the depth limit.
+* If the client cannot identify the limit, it can retry with increasing
+  delays for a bounded number of attempts.
+
+After `invalid_grant`, the client can reuse the assertion only until it
+expires. The CAI issues a fresh assertion only if the conditions in
+{{assertion-preconditions}} still hold.
+
+After a lost response, the client MAY retry the same assertion if the
+IdP offers idempotent retry ({{idempotent-retry}}), or obtain a fresh
+assertion.
+
+* To recover the original grant, the client preserves the request
+  fingerprint, authenticates again, and generates a fresh DPoP proof
+  with the same key.
+* A fresh assertion can yield an equivalent grant and a sibling hop
+  without adding authority. Expired acceptance evidence can prevent
+  issuance. Shared fan-out or hop-count limits can prevent the exchange
+  ({{lifecycle-limits}}).
+
+A retry can return `invalid_request` for a fingerprint mismatch, a
+RESERVED or FAILED reservation, lack of retry support, or expiry of
+the retry window or grant ({{validation}}, {{idempotent-retry}}).
+The response does not distinguish these cases.
+
+Resending the original request can still succeed if the first
+presentation was pending or the failed retry differed from the
+original. The client can also obtain a fresh assertion. For a malformed
+request or a prohibited parameter, the client corrects or abandons the
+request.
 
 # Chain Lifetime and Revocation {#lifecycle}
 
