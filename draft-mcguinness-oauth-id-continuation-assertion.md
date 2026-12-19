@@ -1999,8 +1999,8 @@ Each new continuation depends on IdP availability ({{decision-rule}}).
   request fingerprint ({{idempotent-retry}}).
 * The IdP can derive handles with a keyed one-way function if they
   remain unlinkable and satisfy {{chain-id}}.
-* The RAS can commit the binding and token in a single transaction,
-  releasing the token only after the binding succeeds.
+* The RAS can commit the handle binding and token in a single
+  transaction, releasing the token only after the binding succeeds.
 
 ## Deployment Tests {#deployment-tests}
 
