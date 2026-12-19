@@ -1334,6 +1334,18 @@ continuation.<a href="#section-abstract-2" class="pilcrow">¶</a></p>
 <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7.2.1">
                 <p id="section-toc.1-1.7.2.1.1"><a href="#section-7.1" class="auto internal xref">7.1</a>.  <a href="#name-deployment-topologies" class="internal xref">Deployment Topologies</a></p>
 </li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7.2.2">
+                <p id="section-toc.1-1.7.2.2.1"><a href="#section-7.2" class="auto internal xref">7.2</a>.  <a href="#name-client-registration-and-pro" class="internal xref">Client Registration and Provisioning</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7.2.3">
+                <p id="section-toc.1-1.7.2.3.1"><a href="#section-7.3" class="auto internal xref">7.3</a>.  <a href="#name-access-token-reuse" class="internal xref">Access Token Reuse</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7.2.4">
+                <p id="section-toc.1-1.7.2.4.1"><a href="#section-7.4" class="auto internal xref">7.4</a>.  <a href="#name-server-state" class="internal xref">Server State</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7.2.5">
+                <p id="section-toc.1-1.7.2.5.1"><a href="#section-7.5" class="auto internal xref">7.5</a>.  <a href="#name-deployment-tests" class="internal xref">Deployment Tests</a></p>
+</li>
             </ul>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8">
@@ -2449,9 +2461,9 @@ at the CAI's token endpoint (Section 2.3 of <span>[<a href="#RFC6749" class="cit
 <span class="bcp14">MUST</span> prove possession of its own key, using a DPoP proof <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>
 for Token Exchange. The CAI <span class="bcp14">MUST</span> verify the proof and bind the assertion
 to the proven key in the <code>cnf</code> claim.<a href="#section-4.5.2-1" class="pilcrow">¶</a></p>
-<p id="section-4.5.2-2">The CAI verifies the proof for defense in depth. The actor proves
-possession of the same key again to the IdP at the continuation exchange,
-the security boundary for continuation (<a href="#client-identity" class="auto internal xref">Section 4.6.2</a>).<a href="#section-4.5.2-2" class="pilcrow">¶</a></p>
+<p id="section-4.5.2-2">The CAI verifies the proof for defense in depth. The continuing client
+proves possession of the same key again to the IdP at the continuation
+exchange, the security boundary for continuation (<a href="#client-identity" class="auto internal xref">Section 4.6.2</a>).<a href="#section-4.5.2-2" class="pilcrow">¶</a></p>
 <p id="section-4.5.2-3">The CAI <span class="bcp14">MUST</span> issue an assertion only if it has authority to attest to
 the actor's association with the RAS authorization. The actor typically
 belongs to the RAS's trust domain. Actor authentication is
@@ -2730,7 +2742,7 @@ specified in <a href="#assertion-response" class="auto internal xref">Section 4.
 <a href="#section-4.6" class="section-number selfRef">4.6. </a><a href="#name-continuation-exchange" class="section-name selfRef">Continuation Exchange</a>
         </h3>
 <p id="section-4.6-1">Like the root exchange (<a href="#root-establishment" class="auto internal xref">Section 4.1</a>), the continuation
-exchange uses OAuth 2.0 Token Exchange <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>. The actor presents
+exchange uses OAuth 2.0 Token Exchange <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>. The client presents
 the Identity Continuation Assertion as the <code>subject_token</code>,
 authenticates, and proves possession of the key bound to the assertion
 (<a href="#client-identity" class="auto internal xref">Section 4.6.2</a>).<a href="#section-4.6-1" class="pilcrow">¶</a></p>
@@ -2738,7 +2750,7 @@ authenticates, and proves possession of the key bound to the assertion
 <a href="#validation" class="auto internal xref">Section 4.6.3</a> in place of the base profile's check that the IdP
 issued the subject token (Section 4.3.3 of
 <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>).<a href="#section-4.6-2" class="pilcrow">¶</a></p>
-<p id="section-4.6-3">The actor needs a client registration or a resolvable client identity
+<p id="section-4.6-3">The client needs a registration or a resolvable client identity
 at the target RAS (<a href="#onward-id-jag" class="auto internal xref">Section 4.6.5</a>).<a href="#section-4.6-3" class="pilcrow">¶</a></p>
 <div id="request">
 <section id="section-4.6.1">
@@ -2890,14 +2902,14 @@ registration for that tenant or one that applies to every tenant.<a href="#secti
 even if both strings match. Whether a resolved client is enabled for
 the tenant is an authorization decision (<a href="#continuation-authorization" class="auto internal xref">Section 4.6.3.2</a>).
 Recovery omits this decision (<a href="#idempotent-retry" class="auto internal xref">Section 4.6.7.1</a>).<a href="#section-4.6.2-9" class="pilcrow">¶</a></p>
-<p id="section-4.6.2-10">The actor <span class="bcp14">MUST</span> prove possession of the key identified by <code>cnf</code>. For
-<code>jkt</code>, the actor sends a DPoP proof <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>. The IdP <span class="bcp14">MUST</span> bind the
-onward ID-JAG to a key the actor proves in the request. The target RAS
-verifies the binding using <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>.<a href="#section-4.6.2-10" class="pilcrow">¶</a></p>
+<p id="section-4.6.2-10">The continuing client <span class="bcp14">MUST</span> prove possession of the key identified by
+<code>cnf</code>. For <code>jkt</code>, the client sends a DPoP proof <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>. The IdP
+<span class="bcp14">MUST</span> bind the onward ID-JAG to a key the client proves in the request.
+The target RAS verifies the binding using <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>.<a href="#section-4.6.2-10" class="pilcrow">¶</a></p>
 <p id="section-4.6.2-11">This version defines only DPoP confirmation. The request carries one
 DPoP proof, so the assertion and the ID-JAG use the same key. The
 client can authenticate with a separate credential. To rotate the key, the
-actor obtains an assertion bound to the new key.<a href="#section-4.6.2-11" class="pilcrow">¶</a></p>
+client obtains an assertion bound to the new key.<a href="#section-4.6.2-11" class="pilcrow">¶</a></p>
 <p id="section-4.6.2-12">Other confirmation methods could allow different keys. Support for
 mutual-TLS confirmation <span>[<a href="#RFC8705" class="cite xref">RFC8705</a>]</span> remains open (<a href="#open-items" class="auto internal xref">Appendix C</a>).<a href="#section-4.6.2-12" class="pilcrow">¶</a></p>
 </section>
@@ -3196,7 +3208,7 @@ Assertion defines no <code>tenant</code> claim.<a href="#section-4.6.5-2" class=
 (<code>tenant</code> and <code>aud_tenant</code>) for the same organization. The IdP selects
 the target tenant and its identifiers as specified in Sections 6.2 and 6.4 of
 <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>.<a href="#section-4.6.5-3" class="pilcrow">¶</a></p>
-<p id="section-4.6.5-4">The onward ID-JAG carries <code>cnf</code>. To redeem it, the actor uses the
+<p id="section-4.6.5-4">The onward ID-JAG carries <code>cnf</code>. To redeem it, the client uses the
 DPoP-bound JWT grant (<code>urn:ietf:params:oauth:grant-type:jwt-dpop</code>)
 and a DPoP proof of the bound key (<span>[<a href="#I-D.parecki-oauth-jwt-dpop-grant" class="cite xref">I-D.parecki-oauth-jwt-dpop-grant</a>]</span>,
 Section 9.11.1.2.1 of <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>).<a href="#section-4.6.5-4" class="pilcrow">¶</a></p>
@@ -3895,97 +3907,142 @@ rule of <a href="#validation" class="auto internal xref">Section 4.6.3</a>. Reco
 <a href="#section-7" class="section-number selfRef">7. </a><a href="#name-implementation-consideratio" class="section-name selfRef">Implementation Considerations</a>
       </h2>
 <p id="section-7-1">This section is non-normative.<a href="#section-7-1" class="pilcrow">¶</a></p>
-<p id="section-7-2">Continuation is per authorization context, not per call. In
-<a href="#protocol-overview" class="auto internal xref">Section 1.2</a>, the first call to a target takes three exchanges, and
-later calls with the same access token take none.<a href="#section-7-2" class="pilcrow">¶</a></p>
-<p id="section-7-3">The workload can reuse the token while it remains valid and covers the
-requested access for the same user, tenant, actor, key, and source hop.
-Reusing a sibling's token would associate the call with the wrong branch
-for lineage and revocation.<a href="#section-7-3" class="pilcrow">¶</a></p>
-<p id="section-7-4">Once the onward ID-JAG expires, replacing the access token requires
-a fresh assertion and another continuation unless the target RAS
-issued a refresh token (<a href="#lifecycle" class="auto internal xref">Section 5</a>). Each continuation depends on
-IdP availability (<a href="#decision-rule" class="auto internal xref">Appendix A.1</a>) and successful checks at both
-the CAI and the IdP (<a href="#assertion-preconditions" class="auto internal xref">Section 4.5.3</a>, <a href="#validation" class="auto internal xref">Section 4.6.3</a>).<a href="#section-7-4" class="pilcrow">¶</a></p>
-<p id="section-7-5">The following implementation choices affect storage and processing.<a href="#section-7-5" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-7-6.1">
-          <p id="section-7-6.1.1">The IdP retains hop records for the chain's lifetime. It can defer
-building the tree until the first continuation if the handle still
-resolves to the same root and chain authorization. Caching ancestry
-can speed up lineage and revocation checks.<a href="#section-7-6.1.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="section-7-6.2">
-          <p id="section-7-6.2.1">Replay reservations apply even if the IdP defers building the tree
-(<a href="#validation-replay" class="auto internal xref">Section 4.6.7</a>). Recovery also requires the issued grant and
-request fingerprint (<a href="#idempotent-retry" class="auto internal xref">Section 4.6.7.1</a>).<a href="#section-7-6.2.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="section-7-6.3">
-          <p id="section-7-6.3.1">The IdP can derive handles with a keyed one-way function if they
-remain unlinkable and satisfy <a href="#chain-id" class="auto internal xref">Section 4.2</a>.<a href="#section-7-6.3.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="section-7-6.4">
-          <p id="section-7-6.4.1">The RAS can commit the handle binding and access token in one local
-transaction or revoke the token if the binding fails (<a href="#ras-processing" class="auto internal xref">Section 4.3</a>).<a href="#section-7-6.4.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="section-7-6.5">
-          <p id="section-7-6.5.1">For audit, the CAI can log issuance and limit enforcement, the IdP
-can correlate chain events, and each RAS can log its local subject.<a href="#section-7-6.5.1" class="pilcrow">¶</a></p>
-</li>
-      </ul>
-<p id="section-7-7">Consecutive continuations by the same actor add hops without increasing
-actor-lineage depth (<a href="#lifecycle-limits" class="auto internal xref">Section 5.3</a>). Recovering an issued grant
-adds no hop and consumes no budget (<a href="#idempotent-retry" class="auto internal xref">Section 4.6.7.1</a>).<a href="#section-7-7" class="pilcrow">¶</a></p>
-<p id="section-7-8">Before deployment, test the following cases.<a href="#section-7-8" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-7-9.1">
-          <p id="section-7-9.1.1">Concurrent redemption of one ID-JAG.<a href="#section-7-9.1.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="section-7-9.2">
-          <p id="section-7-9.2.1">A crash between issuing an ID-JAG and recording its hop.<a href="#section-7-9.2.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="section-7-9.3">
-          <p id="section-7-9.3.1">A policy change between continuations.<a href="#section-7-9.3.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="section-7-9.4">
-          <p id="section-7-9.4.1">A credential from the wrong tenant.<a href="#section-7-9.4.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="section-7-9.5">
-          <p id="section-7-9.5.1">Local revocation after assertion issuance.<a href="#section-7-9.5.1" class="pilcrow">¶</a></p>
-</li>
-      </ul>
+<p id="section-7-2">In <a href="#protocol-overview" class="auto internal xref">Section 1.2</a>, ToolGateway makes three token requests for
+its first wiki call. While it can reuse the access token, subsequent
+calls require no exchange (<a href="#token-reuse" class="auto internal xref">Section 7.3</a>).<a href="#section-7-2" class="pilcrow">¶</a></p>
 <div id="deployment-topologies">
 <section id="section-7.1">
         <h3 id="name-deployment-topologies">
 <a href="#section-7.1" class="section-number selfRef">7.1. </a><a href="#name-deployment-topologies" class="section-name selfRef">Deployment Topologies</a>
         </h3>
-<p id="section-7.1-1">The accepting RAS can issue assertions itself or rely on a separate
-CAI. Both deployments use the same assertion, issuance checks, and
-number of exchanges.<a href="#section-7.1-1" class="pilcrow">¶</a></p>
+<p id="section-7.1-1">First determine which RAS accepted the ID-JAG and which CAI can attest
+to that acceptance. The RAS's continuation grant profile advertises
+handle binding. It does not identify the CAI (<a href="#metadata-ras" class="auto internal xref">Section 6.2</a>).<a href="#section-7.1-1" class="pilcrow">¶</a></p>
 <span class="break"></span><dl class="dlParallel" id="section-7.1-2">
           <dt id="section-7.1-2.1">Co-located RAS and CAI:</dt>
           <dd style="margin-left: 1.5em" id="section-7.1-2.2">
-            <p id="section-7.1-2.2.1">The RAS looks up its own binding (<a href="#example-gateway" class="auto internal xref">Appendix B.1</a>). This reduces
-configuration and trust relationships when one operator runs the
-domain.<a href="#section-7.1-2.2.1" class="pilcrow">¶</a></p>
+            <p id="section-7.1-2.2.1">The RAS looks up its own binding and issues the assertion. The
+client can use the RAS's token endpoint if it supports assertion
+issuance by Token Exchange (<a href="#example-gateway" class="auto internal xref">Appendix B.1</a>). This arrangement
+reduces configuration when one operator runs the domain.<a href="#section-7.1-2.2.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 <dt id="section-7.1-2.3">Separate CAI:</dt>
           <dd style="margin-left: 1.5em" id="section-7.1-2.4">
-            <p id="section-7.1-2.4.1">The IdP trusts the CAI to attest to the RAS's hops. The CAI obtains
-the handle from a carrier within the domain and needs evidence of
-acceptance and eligibility (<a href="#separate-cai" class="auto internal xref">Section 4.5.6</a>). In <a href="#example" class="auto internal xref">Appendix B.2</a>, a
-Transaction Token carries the handle.<a href="#section-7.1-2.4.1" class="pilcrow">¶</a></p>
-<p id="section-7.1-2.4.2">This arrangement can suit a shared RAS, a gateway that operates only
-as a resource server, or deployments that isolate keys and audit logs.<a href="#section-7.1-2.4.2" class="pilcrow">¶</a></p>
+            <p id="section-7.1-2.4.1">The client uses local configuration to locate the CAI. The CAI needs
+the handle and evidence that the RAS accepted the grant and that
+the authorization remains active and eligible (<a href="#separate-cai" class="auto internal xref">Section 4.5.6</a>).
+This arrangement can suit a shared RAS, a gateway operator that
+runs only the resource server, or a deployment that isolates signing
+keys and audit logs.<a href="#section-7.1-2.4.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 </dl>
-<p id="section-7.1-3">A signed JWT access token <span>[<a href="#RFC9068" class="cite xref">RFC9068</a>]</span> can carry the handle but reflects
+<p id="section-7.1-3">Both deployments use the same assertion, issuance checks, and number
+of client exchanges. A Transaction Token is one option for conveying
+the handle to a separate CAI (<a href="#example" class="auto internal xref">Appendix B.2</a>).<a href="#section-7.1-3" class="pilcrow">¶</a></p>
+<p id="section-7.1-4">A signed JWT access token <span>[<a href="#RFC9068" class="cite xref">RFC9068</a>]</span> can carry the handle but reflects
 state at issuance. A CAI relying on it alone can miss a later withdrawal
 (<a href="#lifecycle-ending" class="auto internal xref">Section 5.2</a>). For an opaque token, the introspection response
 can carry the handle (<a href="#handle-propagation" class="auto internal xref">Section 4.4</a>). Token activity alone
-does not establish continuation eligibility.<a href="#section-7.1-3" class="pilcrow">¶</a></p>
+does not establish continuation eligibility.<a href="#section-7.1-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="implementation-provisioning">
+<section id="section-7.2">
+        <h3 id="name-client-registration-and-pro">
+<a href="#section-7.2" class="section-number selfRef">7.2. </a><a href="#name-client-registration-and-pro" class="section-name selfRef">Client Registration and Provisioning</a>
+        </h3>
+<p id="section-7.2-1">A gateway needs a client registration at the CAI that associates it
+with the resource it operates, and one at the IdP that gives it a
+canonical actor identity (<a href="#client-identity" class="auto internal xref">Section 4.6.2</a>). The IdP trusts the CAI
+to attest the accepting RAS's hops, pairs that CAI with the gateway's
+identity authority (<a href="#issuer-trust" class="auto internal xref">Section 6.3</a>), and permits the gateway to
+continue under tenant policy (<a href="#continuation-authorization" class="auto internal xref">Section 4.6.3.2</a>). The IdP
+also needs the gateway's client identifier at the target RAS
+(<a href="#onward-id-jag" class="auto internal xref">Section 4.6.5</a>). <a href="#example-gateway-provisioning" class="auto internal xref">Appendix B.1.1</a> illustrates these
+registrations and trust settings.<a href="#section-7.2-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="token-reuse">
+<section id="section-7.3">
+        <h3 id="name-access-token-reuse">
+<a href="#section-7.3" class="section-number selfRef">7.3. </a><a href="#name-access-token-reuse" class="section-name selfRef">Access Token Reuse</a>
+        </h3>
+<p id="section-7.3-1">Continuation is per authorization context, not per call. The client
+can reuse an access token while it remains valid and covers
+the requested access for the same user, tenant, actor, key, and source
+hop. A sibling hop can have the same user and target. Reusing its
+token would associate the call with the wrong branch for lineage and
+revocation. A gateway can meet this condition by caching each access
+token under the incoming authorization context from which it obtained
+the token. When it cannot establish that a later request has the same
+context, it obtains a new token.<a href="#section-7.3-1" class="pilcrow">¶</a></p>
+<p id="section-7.3-2">Once the onward ID-JAG expires, replacing the access token requires
+a fresh assertion and another continuation unless the target RAS
+issued a refresh token (<a href="#lifecycle" class="auto internal xref">Section 5</a>). Each new continuation depends
+on IdP availability (<a href="#decision-rule" class="auto internal xref">Appendix A.1</a>) and successful checks at both
+the CAI and the IdP (<a href="#assertion-preconditions" class="auto internal xref">Section 4.5.3</a>, <a href="#validation" class="auto internal xref">Section 4.6.3</a>).<a href="#section-7.3-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="implementation-state">
+<section id="section-7.4">
+        <h3 id="name-server-state">
+<a href="#section-7.4" class="section-number selfRef">7.4. </a><a href="#name-server-state" class="section-name selfRef">Server State</a>
+        </h3>
+<ul class="normal">
+<li class="normal" id="section-7.4-1.1">
+            <p id="section-7.4-1.1.1">The IdP retains hop records for the chain's lifetime. It can defer
+building the tree until the first continuation if the handle still
+resolves to the same root and chain authorization. Caching ancestry
+can speed up lineage and revocation checks.<a href="#section-7.4-1.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-7.4-1.2">
+            <p id="section-7.4-1.2.1">Replay reservations apply even if the IdP defers building the tree
+(<a href="#validation-replay" class="auto internal xref">Section 4.6.7</a>). Recovery also requires the issued grant and
+request fingerprint (<a href="#idempotent-retry" class="auto internal xref">Section 4.6.7.1</a>).<a href="#section-7.4-1.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-7.4-1.3">
+            <p id="section-7.4-1.3.1">The IdP can derive handles with a keyed one-way function if they
+remain unlinkable and satisfy <a href="#chain-id" class="auto internal xref">Section 4.2</a>.<a href="#section-7.4-1.3.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-7.4-1.4">
+            <p id="section-7.4-1.4.1">The RAS can commit the handle binding and access token in one local
+transaction or revoke the token if the binding fails (<a href="#ras-processing" class="auto internal xref">Section 4.3</a>).<a href="#section-7.4-1.4.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-7.4-1.5">
+            <p id="section-7.4-1.5.1">For audit, the CAI can log issuance and limit enforcement, the IdP
+can correlate chain events, and each RAS can log its local subject.<a href="#section-7.4-1.5.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="section-7.4-2">Consecutive continuations by the same actor add hops without increasing
+actor-lineage depth (<a href="#lifecycle-limits" class="auto internal xref">Section 5.3</a>). Recovering an issued grant
+adds no hop and consumes no budget (<a href="#idempotent-retry" class="auto internal xref">Section 4.6.7.1</a>).<a href="#section-7.4-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="deployment-tests">
+<section id="section-7.5">
+        <h3 id="name-deployment-tests">
+<a href="#section-7.5" class="section-number selfRef">7.5. </a><a href="#name-deployment-tests" class="section-name selfRef">Deployment Tests</a>
+        </h3>
+<p id="section-7.5-1">Before deployment, test the following cases.<a href="#section-7.5-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-7.5-2.1">
+            <p id="section-7.5-2.1.1">Concurrent redemption of one ID-JAG.<a href="#section-7.5-2.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-7.5-2.2">
+            <p id="section-7.5-2.2.1">A crash between issuing an ID-JAG and recording its hop.<a href="#section-7.5-2.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-7.5-2.3">
+            <p id="section-7.5-2.3.1">A policy change between continuations.<a href="#section-7.5-2.3.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-7.5-2.4">
+            <p id="section-7.5-2.4.1">A credential from the wrong tenant.<a href="#section-7.5-2.4.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-7.5-2.5">
+            <p id="section-7.5-2.5.1">Local revocation after assertion issuance.<a href="#section-7.5-2.5.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
 </section>
 </div>
 </section>
@@ -5289,7 +5346,7 @@ entry within ToolGateway's <code>act</code> claim.<a href="#appendix-B.1.5-7" cl
 <p id="appendix-B.1.6-1">ToolGateway uses <code>jwt-dpop</code> and proves possession of the same key. WikiRAS
 ignores H1, issues the access token, and records no continuation binding.
 ToolGateway calls WikiAPI and returns the result to AgentApp.<a href="#appendix-B.1.6-1" class="pilcrow">¶</a></p>
-<p id="appendix-B.1.6-2">ToolGateway can reuse the token for further wiki calls (<a href="#implementation" class="auto internal xref">Section 7</a>).
+<p id="appendix-B.1.6-2">ToolGateway can reuse the token for further wiki calls (<a href="#token-reuse" class="auto internal xref">Section 7.3</a>).
 For a different target, it starts again at <a href="#example-gateway-ica" class="auto internal xref">Appendix B.1.4</a>. A
 successful continuation creates a sibling of H1 under H0.<a href="#appendix-B.1.6-2" class="pilcrow">¶</a></p>
 </section>
