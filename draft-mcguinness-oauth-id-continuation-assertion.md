@@ -160,10 +160,10 @@ IdP Authorization Server:
 
 Resource Authorization Server (RAS):
 : Validates an ID-JAG and decides what access to grant at the
-  protected resource. A continuation-aware RAS also binds the ID-JAG's
-  continuation handle ({{chain-id}}) to the resulting authorization
-  ({{ras-processing}}) and makes it available within its domain
-  ({{handle-propagation}}).
+  protected resource. A continuation-aware RAS also binds the opaque
+  continuation handle that the ID-JAG carries ({{chain-id}}) to the
+  resulting authorization ({{ras-processing}}) and makes the handle
+  available within its domain ({{handle-propagation}}).
 
 Resource server:
 : Validates the client's access token and serves the protected
