@@ -1022,14 +1022,15 @@ establishes trust in that CAI for the accepting RAS's hops
 
 ### Other Issuance Methods {#other-issuance}
 
-An alternative method replaces only the Token Exchange request
-parameters, subject token types, response format, and error codes.
-For example, a RAS acting as CAI can use authenticated task state
-without a subject token.
+A deployment can use another issuance method, which replaces only the
+Token Exchange request parameters, subject token types, response format,
+and error codes. For example, a RAS acting as CAI can use authenticated
+task state without a subject token.
 
 All other requirements in {{assertion-issuance}} apply, including
 actor authentication, proof of possession of the `cnf` key, the
-issuance checks, and the ban on renewable credentials. The method
+issuance checks ({{assertion-preconditions}}), and the ban on
+renewable credentials. The method
 supplies the client with the IdP issuer identifier matching the
 assertion's `aud`. The client verifies it as in {{assertion-response}}.
 
