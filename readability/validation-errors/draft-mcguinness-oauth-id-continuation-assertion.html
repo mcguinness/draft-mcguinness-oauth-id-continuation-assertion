@@ -3377,14 +3377,16 @@ and a reserved assertion presented outside recovery.<a href="#section-4.6.6-9.4.
 <p id="section-4.6.6-9.4.2">During recovery, this code applies to a failed request-parameter
 check, an expired grant, a client identity that cannot be resolved
 in the chain's tenant, or a fingerprint mismatch. Other failed
-recovery checks return the error for that check (<a href="#idempotent-retry" class="auto internal xref">Section 4.6.7.1</a>).<a href="#section-4.6.6-9.4.2" class="pilcrow">¶</a></p>
+recovery checks return their own errors, such as <code>invalid_client</code>,
+<code>invalid_dpop_proof</code>, or <code>invalid_continuation</code> (<a href="#idempotent-retry" class="auto internal xref">Section 4.6.7.1</a>).<a href="#section-4.6.6-9.4.2" class="pilcrow">¶</a></p>
 </dd>
             <dd class="break"></dd>
 <dt id="section-4.6.6-9.5">
 <code>invalid_dpop_proof</code>:</dt>
             <dd style="margin-left: 1.5em" id="section-4.6.6-9.6">
-              <p id="section-4.6.6-9.6.1">The DPoP proof is missing, invalid, or for the wrong key (Sections 4.3
-and 5 of <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>). A <code>cnf</code> claim that fails the well-formedness
+              <p id="section-4.6.6-9.6.1">The DPoP proof is missing or invalid
+(Sections 4.3 and 5 of <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>), or its key does not match the
+assertion's <code>cnf</code> claim. A <code>cnf</code> claim that fails the well-formedness
 check in <a href="#assertion-validation" class="auto internal xref">Section 4.6.3.1</a> results in <code>invalid_request</code>.<a href="#section-4.6.6-9.6.1" class="pilcrow">¶</a></p>
 </dd>
             <dd class="break"></dd>

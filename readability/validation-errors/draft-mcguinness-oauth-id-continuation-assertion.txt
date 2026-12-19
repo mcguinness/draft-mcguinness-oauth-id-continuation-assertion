@@ -1734,12 +1734,13 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
       During recovery, this code applies to a failed request-parameter
       check, an expired grant, a client identity that cannot be resolved
       in the chain's tenant, or a fingerprint mismatch.  Other failed
-      recovery checks return the error for that check (Section 4.6.7.1).
+      recovery checks return their own errors, such as invalid_client,
+      invalid_dpop_proof, or invalid_continuation (Section 4.6.7.1).
 
-   invalid_dpop_proof:  The DPoP proof is missing, invalid, or for the
-      wrong key (Sections 4.3 and 5 of [RFC9449]).  A cnf claim that
-      fails the well-formedness check in Section 4.6.3.1 results in
-      invalid_request.
+   invalid_dpop_proof:  The DPoP proof is missing or invalid (Sections
+      4.3 and 5 of [RFC9449]), or its key does not match the assertion's
+      cnf claim.  A cnf claim that fails the well-formedness check in
+      Section 4.6.3.1 results in invalid_request.
 
    use_dpop_nonce:  The DPoP proof is the first failed validation or
       recovery check, its key matches cnf, and its only defect is a
