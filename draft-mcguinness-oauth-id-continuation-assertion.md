@@ -1648,12 +1648,16 @@ For other failures, the IdP MUST use the following error codes.
   Other actors may still have permission.
 
 `invalid_scope`:
-: The scope check fails or the combined grant check assigns this code
-  ({{continuation-authorization}}).
+: The requested scope is malformed, the IdP grants none of the
+  requested scopes, or a request without `scope` or
+  `authorization_details` has no default scope. Some combinations of
+  granted values also produce this code ({{continuation-authorization}}).
 
 `invalid_authorization_details`:
-: The authorization details check fails or the combined grant check
-  assigns this code ({{continuation-authorization}}).
+: An authorization detail is invalid, of an unsupported type, or
+  disallowed, or a request with `authorization_details` and no `scope`
+  is granted none. Some combinations of granted values also produce
+  this code ({{continuation-authorization}}).
 
 ### Replay Prevention {#validation-replay}
 
