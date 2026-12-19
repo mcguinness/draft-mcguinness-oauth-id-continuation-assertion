@@ -801,7 +801,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 &subject_token=<access token from AgentApp>
 &subject_token_type=urn:ietf:params:oauth:token-type:access_token
 &client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer
-&client_assertion=<tool-gateway JWT>
+&client_assertion=<ToolGateway client assertion for GatewayRAS>
 ~~~
 
 ### Client Authentication {#assertion-client-auth}
@@ -1099,7 +1099,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 &subject_token=<identity-continuation-assertion>
 &subject_token_type=urn:ietf:params:oauth:token-type:identity-continuation
 &client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer
-&client_assertion=<tool-gateway client assertion>
+&client_assertion=<ToolGateway client assertion for the IdP>
 ~~~
 
 ### Client Authentication {#client-identity}
@@ -2449,7 +2449,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 &subject_token=<id_token>
 &subject_token_type=urn:ietf:params:oauth:token-type:id_token
 &client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer
-&client_assertion=<agent-app JWT>
+&client_assertion=<AgentApp client assertion for the IdP>
 ~~~
 
 Chain authorization permits read access to services currently classified
@@ -2495,7 +2495,7 @@ Content-Type: application/x-www-form-urlencoded
 grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer
 &assertion=<the ID-JAG above>
 &client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer
-&client_assertion=<agent-app JWT>
+&client_assertion=<AgentApp client assertion for GatewayRAS>
 ~~~
 
 At issuance, GatewayRAS binds H0, the IdP, and the tenant to the
@@ -2553,7 +2553,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 &subject_token=<the access token above>
 &subject_token_type=urn:ietf:params:oauth:token-type:access_token
 &client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer
-&client_assertion=<tool-gateway JWT>
+&client_assertion=<ToolGateway client assertion for GatewayRAS>
 ~~~
 
 The access token is AgentApp's credential. ToolGateway proves possession of
@@ -2633,7 +2633,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 &subject_token=<identity-continuation-assertion>
 &subject_token_type=urn:ietf:params:oauth:token-type:identity-continuation
 &client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer
-&client_assertion=<tool-gateway client assertion>
+&client_assertion=<ToolGateway client assertion for the IdP>
 ~~~
 
 The IdP applies the rules in {{validation}}, including these checks.
