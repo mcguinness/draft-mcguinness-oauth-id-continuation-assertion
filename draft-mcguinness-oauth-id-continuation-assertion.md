@@ -1456,8 +1456,49 @@ at the target RAS and may differ from its client identifier at the IdP.
 If the IdP cannot resolve that target client identity, the request fails
 with `access_denied` ({{continuation-authorization}}).
 
-For an example ID-JAG, see {{example-gateway-continue}}. For an
-example with `aud_tenant`, see {{example-chained}}.
+The following example shows the decoded ID-JAG in the response to
+ToolGateway's request in {{request}}. WikiRAS knows ToolGateway as
+`wiki-gw-27`, so `client_id` differs from the `sub` in the outer
+`act`, which keeps ToolGateway's canonical identity. The nested `act`
+identifies AgentApp, the root client, and `tenant` identifies Alice's
+tenant at the IdP. For an example with `aud_tenant`, see
+{{example-chained}}.
+
+~~~ json
+{
+  "iss": "https://idp.example/",
+  "aud": "https://ras.wiki.example/",
+  "sub": "wiki-pairwise-subject",
+  "tenant": "tenant-123",
+
+  "client_id": "wiki-gw-27",
+  "resource": "https://api.wiki.example/",
+  "scope": "wiki.read",
+
+  "auth_time": 1710000200,
+  "acr": "urn:example:loa:2",
+  "amr": ["pwd", "mfa"],
+
+  "identity_continuation_handle": "Zp3kRt8VbN2wLq6YsD4mXe",
+
+  "act": {
+    "iss": "https://gateway.example/",
+    "sub": "tool-gateway",
+    "act": {
+      "iss": "https://agent.example/",
+      "sub": "agent-app"
+    }
+  },
+
+  "cnf": {
+    "jkt": "0ZcOCORZNYy-DWpqq30jZyJGHTN0d2HglBV3uiguA4I"
+  },
+
+  "iat": 1710000235,
+  "exp": 1710000535,
+  "jti": "idjag-wiki-01"
+}
+~~~
 
 ### Error Response {#error-response}
 
