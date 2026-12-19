@@ -3107,9 +3107,9 @@ continue from this hop.<a href="#section-4.6.3.2-4.1.1" class="pilcrow">¶</a></
               <li class="normal" id="section-4.6.3.2-4.4">
                 <p id="section-4.6.3.2-4.4.1">If <code>resource</code> is present, each value conforms to Section 2 of
 <span>[<a href="#RFC8707" class="cite xref">RFC8707</a>]</span> and the IdP grants at least one requested resource. If
-<code>resource</code> is absent, the IdP does not require it. A request naming a
-resource that the RAS does not govern fails this condition when the
-IdP rejects it under the base profile.<a href="#section-4.6.3.2-4.4.1" class="pilcrow">¶</a></p>
+<code>resource</code> is absent, the IdP does not require it. This condition also
+fails if the IdP rejects the request under the base profile because a
+<code>resource</code> value identifies a resource the RAS does not govern.<a href="#section-4.6.3.2-4.4.1" class="pilcrow">¶</a></p>
 </li>
               <li class="normal" id="section-4.6.3.2-4.5">
                 <p id="section-4.6.3.2-4.5.1">The IdP can resolve the user's subject identifier and the actor's
@@ -3444,14 +3444,17 @@ hop count, or rate (<a href="#lifecycle-limits" class="auto internal xref">Secti
                   <p id="section-4.6.6-11.12.2.1.1">The <code>audience</code> does not identify a RAS the IdP trusts.<a href="#section-4.6.6-11.12.2.1.1" class="pilcrow">¶</a></p>
 </li>
                 <li class="normal" id="section-4.6.6-11.12.2.2">
-                  <p id="section-4.6.6-11.12.2.2.1">A <code>resource</code> value is malformed (Section 2 of <span>[<a href="#RFC8707" class="cite xref">RFC8707</a>]</span>) or
-identifies a resource the RAS does not govern.<a href="#section-4.6.6-11.12.2.2.1" class="pilcrow">¶</a></p>
+                  <p id="section-4.6.6-11.12.2.2.1">A <code>resource</code> value is malformed (Section 2 of <span>[<a href="#RFC8707" class="cite xref">RFC8707</a>]</span>).<a href="#section-4.6.6-11.12.2.2.1" class="pilcrow">¶</a></p>
 </li>
                 <li class="normal" id="section-4.6.6-11.12.2.3">
-                  <p id="section-4.6.6-11.12.2.3.1">The IdP would grant none of the requested resources.<a href="#section-4.6.6-11.12.2.3.1" class="pilcrow">¶</a></p>
+                  <p id="section-4.6.6-11.12.2.3.1">The IdP rejects the request because a <code>resource</code> value identifies a
+resource the RAS does not govern.<a href="#section-4.6.6-11.12.2.3.1" class="pilcrow">¶</a></p>
 </li>
                 <li class="normal" id="section-4.6.6-11.12.2.4">
-                  <p id="section-4.6.6-11.12.2.4.1">The IdP requires <code>resource</code> and the client omitted it.<a href="#section-4.6.6-11.12.2.4.1" class="pilcrow">¶</a></p>
+                  <p id="section-4.6.6-11.12.2.4.1">The IdP would grant none of the requested resources.<a href="#section-4.6.6-11.12.2.4.1" class="pilcrow">¶</a></p>
+</li>
+                <li class="normal" id="section-4.6.6-11.12.2.5">
+                  <p id="section-4.6.6-11.12.2.5.1">The IdP requires <code>resource</code> and the client omitted it.<a href="#section-4.6.6-11.12.2.5.1" class="pilcrow">¶</a></p>
 </li>
               </ul>
 </dd>
