@@ -1082,7 +1082,8 @@ assertion's `act` claim identifies the authenticated client as the actor
 ToolGateway now requests `wiki.read` at the IdP ({{protocol-overview}}).
 It presents the assertion from GatewayRAS as the `subject_token`,
 authenticates with a separate `client_assertion`, and signs a fresh
-DPoP proof with the key bound to the assertion ({{continuation-proof}}).
+DPoP proof with the key bound to the Identity Continuation Assertion
+({{continuation-proof}}).
 
 ~~~
 POST /token HTTP/1.1
