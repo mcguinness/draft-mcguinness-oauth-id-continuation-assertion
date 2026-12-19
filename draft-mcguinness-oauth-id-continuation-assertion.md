@@ -1502,9 +1502,11 @@ tenant at the IdP. For an example with `aud_tenant`, see
 
 ### Error Response {#error-response}
 
-Except for HTTP 503, the IdP follows Section 5.2 of {{RFC6749}} and
-Section 2.2.2 of {{RFC8693}}. An unacceptable subject token results
-in `invalid_request` unless a more specific error applies.
+Except for the HTTP 503 response below, the IdP follows Section 5.2
+of {{RFC6749}} and Section 2.2.2 of {{RFC8693}}. For an invalid or
+unacceptable subject token, {{RFC8693}} specifies `invalid_request`
+and permits other appropriate codes. An unacceptable subject token
+results in `invalid_request` unless a more specific error applies.
 
 If client authentication fails, the IdP MUST return `invalid_client`.
 Otherwise, if reservation, hop, or limit state is temporarily unavailable,
