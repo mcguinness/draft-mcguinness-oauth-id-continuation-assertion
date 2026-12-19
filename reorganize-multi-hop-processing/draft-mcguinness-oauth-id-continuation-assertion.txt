@@ -591,15 +591,17 @@ AgentApp     IdP       GatewayRAS    ToolGateway         WikiRAS
 
 4.  Multi-Hop Cross-Domain Access
 
-   The IdP establishes a chain in a root exchange (Section 4.1).  Each
+   The IdP can establish a chain in a root exchange (Section 4.1).  Each
    ID-JAG in the chain carries a handle that identifies its hop
    (Section 4.2).  A continuation-aware RAS that accepts a root or
    onward ID-JAG binds the handle to the resulting authorization
-   (Section 4.3).  The CAI obtains that handle from RAS state or from a
-   carrier within the RAS's domain (Section 4.4).  To continue from an
-   accepted hop, the client obtains an Identity Continuation Assertion
-   from the CAI (Section 4.5) and exchanges it at the IdP for an ID-JAG
-   addressed to the next RAS (Section 4.6).
+   (Section 4.3).
+
+   The CAI obtains that handle from RAS state or from a carrier within
+   the RAS's domain (Section 4.4).  To continue from an accepted hop,
+   the client obtains an Identity Continuation Assertion from the CAI
+   (Section 4.5) and exchanges it at the IdP for an ID-JAG addressed to
+   the next RAS (Section 4.6).
 
 4.1.  Root Exchange
 
@@ -1917,17 +1919,18 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
 4.6.8.  Client Error Handling
 
-   After invalid_continuation, the client can continue only under a new
-   chain.  Establishing one requires a root exchange that current policy
-   authorizes and that resolves to an active anchor (Section 4.1).  A
-   new chain does not reactivate old handles.
+   An invalid_continuation error indicates that the hop identified by
+   the continuation handle is permanently unusable (Section 4.6.6).  If
+   the chain has ended, continuing requires a new root exchange that
+   current policy authorizes and that resolves to an active anchor
+   (Section 4.1).  A new chain does not reactivate old handles.
 
    A continuing client without its own subject token that resolves to an
    anchor for the user (Section 5.1) depends on the root client to
    establish the new chain.  How the root client learns of the failure
    is deployment-specific.
 
-   Other errors apply to the request and do not establish that the chain
+   Other errors apply to the request and do not establish that the hop
    is permanently unusable.
 
    The invalid_grant error does not identify which limit the request

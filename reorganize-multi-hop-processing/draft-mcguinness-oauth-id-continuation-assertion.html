@@ -2043,15 +2043,16 @@ authorization, and issuance.<a href="#section-3.2-8" class="pilcrow">¶</a></p>
       <h2 id="name-multi-hop-cross-domain-acce">
 <a href="#section-4" class="section-number selfRef">4. </a><a href="#name-multi-hop-cross-domain-acce" class="section-name selfRef">Multi-Hop Cross-Domain Access</a>
       </h2>
-<p id="section-4-1">The IdP establishes a chain in a root exchange (<a href="#root-establishment" class="auto internal xref">Section 4.1</a>).
+<p id="section-4-1">The IdP can establish a chain in a root exchange (<a href="#root-establishment" class="auto internal xref">Section 4.1</a>).
 Each ID-JAG in the chain carries a handle that identifies its hop
 (<a href="#chain-id" class="auto internal xref">Section 4.2</a>). A continuation-aware RAS that accepts a root or onward
 ID-JAG binds the handle to the resulting authorization
-(<a href="#ras-processing" class="auto internal xref">Section 4.3</a>). The CAI obtains that handle from RAS state or from
-a carrier within the RAS's domain (<a href="#handle-propagation" class="auto internal xref">Section 4.4</a>). To continue
-from an accepted hop, the client obtains an Identity Continuation
-Assertion from the CAI (<a href="#assertion-issuance" class="auto internal xref">Section 4.5</a>) and exchanges it at the
-IdP for an ID-JAG addressed to the next RAS (<a href="#token-exchange" class="auto internal xref">Section 4.6</a>).<a href="#section-4-1" class="pilcrow">¶</a></p>
+(<a href="#ras-processing" class="auto internal xref">Section 4.3</a>).<a href="#section-4-1" class="pilcrow">¶</a></p>
+<p id="section-4-2">The CAI obtains that handle from RAS state or from a carrier within the
+RAS's domain (<a href="#handle-propagation" class="auto internal xref">Section 4.4</a>). To continue from an accepted hop,
+the client obtains an Identity Continuation Assertion from the CAI
+(<a href="#assertion-issuance" class="auto internal xref">Section 4.5</a>) and exchanges it at the IdP for an ID-JAG
+addressed to the next RAS (<a href="#token-exchange" class="auto internal xref">Section 4.6</a>).<a href="#section-4-2" class="pilcrow">¶</a></p>
 <div id="root-establishment">
 <section id="section-4.1">
         <h3 id="name-root-exchange">
@@ -3636,16 +3637,17 @@ support remains open (<a href="#open-items" class="auto internal xref">Appendix 
           <h4 id="name-client-error-handling">
 <a href="#section-4.6.8" class="section-number selfRef">4.6.8. </a><a href="#name-client-error-handling" class="section-name selfRef">Client Error Handling</a>
           </h4>
-<p id="section-4.6.8-1">After <code>invalid_continuation</code>, the client can continue only under a new
-chain. Establishing one requires a root exchange that current policy
-authorizes and that resolves to an active anchor (<a href="#root-establishment" class="auto internal xref">Section 4.1</a>).
-A new chain does not reactivate old handles.<a href="#section-4.6.8-1" class="pilcrow">¶</a></p>
+<p id="section-4.6.8-1">An <code>invalid_continuation</code> error indicates that the hop identified by the
+continuation handle is permanently unusable (<a href="#error-response" class="auto internal xref">Section 4.6.6</a>). If the
+chain has ended, continuing requires a new root exchange that current
+policy authorizes and that resolves to an active anchor
+(<a href="#root-establishment" class="auto internal xref">Section 4.1</a>). A new chain does not reactivate old handles.<a href="#section-4.6.8-1" class="pilcrow">¶</a></p>
 <p id="section-4.6.8-2">A continuing client without its own subject token that resolves to an
 anchor for the user (<a href="#lifecycle-anchors" class="auto internal xref">Section 5.1</a>) depends on the root client
 to establish the new chain. How the root client learns of the failure
 is deployment-specific.<a href="#section-4.6.8-2" class="pilcrow">¶</a></p>
-<p id="section-4.6.8-3">Other errors apply to the request and do not establish that the chain
-is permanently unusable.<a href="#section-4.6.8-3" class="pilcrow">¶</a></p>
+<p id="section-4.6.8-3">Other errors apply to the request and do not establish that the hop is
+permanently unusable.<a href="#section-4.6.8-3" class="pilcrow">¶</a></p>
 <p id="section-4.6.8-4">The <code>invalid_grant</code> error does not identify which limit the request
 exceeded.<a href="#section-4.6.8-4" class="pilcrow">¶</a></p>
 <ul class="normal">
