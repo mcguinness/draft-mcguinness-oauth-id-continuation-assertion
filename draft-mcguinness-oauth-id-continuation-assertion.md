@@ -2868,6 +2868,13 @@ passes the handle to its continuing workload in a Transaction Token.
 All three domains trust `https://idp.example/` to map the user's
 pairwise subjects.
 
+The IdP records each actor's canonical identity. The corresponding
+`act` entries carry these pairs ({{client-identity}}).
+
+* (`https://expenses.example/`, `expense-app`)
+* (`https://expenses.example/`, `expense-service`)
+* (`https://travel.example/`, `travel-service`)
+
 ### ExpenseRAS Accepts the Root ID-JAG {#example-first-hop}
 
 ExpenseApp obtains an ID-JAG for ExpenseRAS as in {{example-gateway-root}},
