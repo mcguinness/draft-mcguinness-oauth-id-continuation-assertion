@@ -2233,11 +2233,10 @@ that can redeem the grant at the target RAS.
 
 ## Authorization Boundary {#rationale-boundary}
 
-Scopes have audience-specific meanings. Applying a RAS restriction
-to another target would require rules for combining it with chain
-authorization. A signature would let the IdP verify the origin and
-integrity of restrictions relayed by the workload. This specification
-leaves purpose enforcement to deployment policy.
+Scopes have audience-specific meanings. Cross-target restrictions
+therefore belong in chain authorization and IdP policy
+({{chain-authorization}}, {{security-authorization}}). This
+specification leaves purpose enforcement to deployment policy.
 
 Single use limits each assertion to one issued grant. The assertion's
 lifetime limits how long the actor can present it for a new grant
@@ -2884,7 +2883,10 @@ Possible extensions include client-requested limits or permitted
 actors, intra-domain lineage and audit
 ({{I-D.mcguinness-oauth-actor-receipts}},
 {{I-D.mcguinness-oauth-actor-proofs}}), non-user roots, and
-RAS-derived narrowing ({{rationale-boundary}}).
+RAS-derived narrowing. Such narrowing would require rules for combining
+the RAS's constraints with the chain authorization ({{rationale-boundary}}).
+If the workload conveys the constraints to the IdP, a signature would
+let the IdP verify their origin and integrity.
 
 # Acknowledgments
 {:numbered="false"}
