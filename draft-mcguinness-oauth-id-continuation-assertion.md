@@ -113,9 +113,9 @@ It acts first as an OAuth 2.0 resource server {{RFC6749}} and then
 as an OAuth client {{RFC8693}}.
 
 The authorization servers for both services trust the same identity
-provider (IdP). Under the Identity Assertion JWT Authorization Grant
+provider. Under the Identity Assertion JWT Authorization Grant
 (ID-JAG) profile {{I-D.ietf-oauth-identity-assertion-authz-grant}},
-a client obtains an ID-JAG from the IdP Authorization Server. It
+a client obtains an ID-JAG from the IdP Authorization Server (IdP). It
 redeems the ID-JAG at a Resource Authorization Server (RAS) for an
 access token.
 
