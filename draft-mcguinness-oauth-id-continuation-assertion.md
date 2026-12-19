@@ -2089,8 +2089,8 @@ revocation.
 Once the onward ID-JAG expires, replacing the access token requires
 a fresh assertion and another continuation unless the target RAS
 issued a refresh token ({{lifecycle}}). Each new continuation depends
-on IdP availability and successful checks at both the CAI and the IdP
-({{assertion-preconditions}}, {{validation}}).
+on IdP availability ({{decision-rule}}) and successful checks at both
+the CAI and the IdP ({{assertion-preconditions}}, {{validation}}).
 
 ## Server State {#implementation-state}
 
