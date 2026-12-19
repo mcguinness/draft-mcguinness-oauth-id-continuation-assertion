@@ -730,9 +730,10 @@ select the authorization. Doing so could attach another user's handle
 to the call.
 
 A RAS acting as CAI reads the handle from its own state and may include
-it in an access token ({{example-gateway}}). A separate CAI receives a
-carrier derived from the RAS binding. The carrier is accepted only
-within the RAS's trust domain ({{separate-cai}}).
+it in an access token ({{example-gateway}}). A separate CAI obtains the
+handle from a source authoritative for the RAS within its domain
+({{separate-cai}}). A carrier derived from the RAS binding is one
+option and is accepted only within the RAS's trust domain.
 
 An introspection response {{RFC7662}} MAY include the continuation handle
 bound to the introspected token's authorization in the
