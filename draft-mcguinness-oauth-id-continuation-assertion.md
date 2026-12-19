@@ -1637,10 +1637,6 @@ If the combination of granted values is not permitted,
 
 ### Replay Prevention {#validation-replay}
 
-An assertion can yield only one ID-JAG. If the IdP supports idempotent
-retry, the client can recover that ID-JAG after a lost response
-({{idempotent-retry}}).
-
 The IdP MUST issue at most one grant per assertion, even if requests
 arrive concurrently, by atomically reserving the assertion's (`iss`, `jti`)
 pair after validation succeeds and before issuing the grant. Only the
