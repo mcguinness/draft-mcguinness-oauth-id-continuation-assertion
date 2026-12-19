@@ -250,7 +250,8 @@ processing at the IdP and GatewayRAS.
 
 * At GatewayRAS, AgentApp redeems the ID-JAG using the `jwt-bearer`
   grant. GatewayRAS binds the handle to the resulting authorization
-  ({{ras-processing}}) and issues an access token.
+  ({{ras-processing}}) and issues an access token. In this example,
+  the access token also carries the handle.
 
 AgentApp sends ToolGateway the access token. ToolGateway never
 receives Alice's ID Token. Without a chain, the API call can still
