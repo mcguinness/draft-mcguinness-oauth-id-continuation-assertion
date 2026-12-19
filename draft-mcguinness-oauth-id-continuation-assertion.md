@@ -1632,7 +1632,8 @@ presentations fail the freshness and replay rule of {{validation}},
 and the client obtains a fresh assertion.
 
 Application idempotency is outside the scope of this document.
-Discovery of retry support remains open ({{open-items}}).
+{{implementation}} gives implementation guidance. Discovery of retry
+support remains open ({{open-items}}).
 
 ### Recovery of an Issued Grant {#recovery-checks}
 
