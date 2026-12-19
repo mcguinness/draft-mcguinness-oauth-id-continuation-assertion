@@ -2808,17 +2808,28 @@ possession of its own key. Its Token Exchange request
 * `subject_token` carries the Transaction Token.
 * `subject_token_type` is `urn:ietf:params:oauth:token-type:txn_token`.
 
-The `req_wl` claim identifies ExpenseAPI, which requested the token.
 To verify that ExpenseService received the request, the CAI checks
 the TTS's authenticated routing state. It confirms with ExpenseRAS
 that H0 is bound to the authorization for that request and that
 the authorization remains active and eligible ({{separate-cai}}).
 
-The CAI issues an assertion carrying the handle for H0. Its `iss`
-claim is `https://cai.expenses.example/`, the Expense CAI's issuer
-identifier, rather than ExpenseRAS's. Its `act` claim identifies
-ExpenseService and its `cnf` claim binds the assertion to
-ExpenseService's key.
+The Expense CAI signs the assertion and binds it to ExpenseService's
+key in `cnf`. The Transaction Token's `req_wl` names ExpenseAPI,
+which requested the token. The assertion's `act` names ExpenseService,
+which received the forwarded request.
+
+On the wire (selected assertion claims):
+
+~~~ json
+{
+  "iss": "https://cai.expenses.example/",
+  "identity_continuation_handle": "kW4uJ8pTe2NxA6rQvD1zYs",
+  "act": {
+    "iss": "https://expenses.example/",
+    "sub": "expense-service"
+  }
+}
+~~~
 
 ### ExpenseService Continues to TravelRAS (H1) {#example-chained}
 
