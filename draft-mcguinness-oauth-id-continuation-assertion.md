@@ -3133,9 +3133,10 @@ At the hop-count limit, an otherwise valid request fails with
 
 ### A Newly Requested Target {#example-dynamic}
 
-BriefingAgent requests an ID-JAG for MailRAS. The grant excludes
-that target, so the IdP returns `access_denied` even if tenant
-policy allows mail access. Calendar access remains available.
+Before the chain reaches its hop-count limit, BriefingAgent requests
+an ID-JAG for MailRAS. The grant excludes that target, so the IdP
+returns `access_denied` even if tenant policy allows mail access.
+Calendar access remains available.
 
 If the chain authorization instead leaves productivity targets to
 current policy ({{example-gateway-root}}), adding Mail can permit
