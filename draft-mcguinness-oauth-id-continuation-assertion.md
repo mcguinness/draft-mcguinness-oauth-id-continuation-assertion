@@ -302,6 +302,10 @@ ToolGateway's two Token Exchange requests carry their input token in
 wiki. ToolGateway can reuse it for subsequent calls in the same
 authorization context ({{token-reuse}}).
 
+The root client's obligations are unchanged. A target RAS that does not
+implement continuation, such as WikiRAS, needs only the base profile's
+support for DPoP-bound ID-JAGs ({{onward-id-jag}}).
+
 # Conventions and Definitions {#terms}
 
 {::boilerplate bcp14-tagged}
