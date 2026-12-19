@@ -734,10 +734,11 @@ The CAI attests to three facts ({{assertion-preconditions}}).
   under the RAS's own authorization semantics.
 * The workload is associated with that authorization.
 
-The IdP decides whether to authorize onward access.
+The IdP decides whether the actor may continue, and with what authority,
+under the chain authorization and current policy ({{validation}}).
 
-The following requirements apply to all issuance methods.
-
+The following requirements apply regardless of the method used to issue
+the assertion ({{assertion-token-exchange}}, {{other-issuance}}).
 The CAI MUST set the assertion's `aud` claim to the IdP issuer identifier
 recorded in the hop's RAS binding ({{ras-processing}}). The CAI MUST NOT
 accept an IdP audience supplied by the requester.
