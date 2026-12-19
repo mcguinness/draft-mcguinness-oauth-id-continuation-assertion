@@ -1532,7 +1532,9 @@ error.
   `invalid_continuation` and `invalid_grant`.
 * The authorization checks in {{continuation-authorization}} assign
   `access_denied`, `invalid_target`, `invalid_scope`, and
-  `invalid_authorization_details`.
+  `invalid_authorization_details`. Section 4.3.4.3 of
+  {{I-D.ietf-oauth-identity-assertion-authz-grant}} describes
+  `access_denied` and `invalid_target` for the base profile.
 
 An unknown handle fails the issuer-trust check with `invalid_request`
 because the IdP cannot identify the hop's RAS and tenant. An
@@ -1555,8 +1557,8 @@ outside recovery and the following codes during recovery.
   or the request does not match the fingerprint.
 
 `invalid_dpop_proof`:
-: The DPoP proof is missing, invalid, or signed with a key that
-  does not match `cnf`.
+: The DPoP proof is missing or invalid (Sections 4.3 and 5 of
+  {{RFC9449}}), or signed with a key that does not match `cnf`.
 
 In either path, `use_dpop_nonce` replaces `invalid_dpop_proof` if
 the key matches `cnf` and the only defect is a missing or incorrect
