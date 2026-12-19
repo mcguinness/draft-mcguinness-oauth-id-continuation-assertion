@@ -2128,11 +2128,11 @@ Binding the incoming token to the caller's key prevents this use of a
 stolen token alone.
 
 An unexpired assertion can remain usable at the IdP after the CAI
-would refuse to issue another. Without single use, an actor could
-reuse a consumed assertion for other targets after its RAS
-authorization had lapsed. The reservation limits that exposure to
-one grant. Optional recovery returns the same grant
-({{validation-replay}}).
+would refuse to issue another. Without single use, an actor whose RAS
+authorization had lapsed could reuse a consumed assertion until it
+expires, for any target the chain authorization and current policy
+permit. Single use limits that exposure to one grant. Optional
+recovery returns the same grant ({{validation-replay}}).
 
 ## Authorization Enforcement {#security-authorization}
 
