@@ -3549,18 +3549,22 @@ expires, the client obtains a fresh assertion.<a href="#section-4.6.7.1-9" class
 trust or to actor or target authorization do not prevent recovery. This
 includes changes to the client's enablement for the chain's tenant and to
 its permission to use the grant type.<a href="#section-4.6.7.1-10" class="pilcrow">¶</a></p>
-<p id="section-4.6.7.1-11">Recovery adds no hop and consumes no fan-out, hop-count, or rate
-budget. Deployments can throttle repeated requests.<a href="#section-4.6.7.1-11" class="pilcrow">¶</a></p>
-<p id="section-4.6.7.1-12">While the first presentation is pending (RESERVED), a second
+<p id="section-4.6.7.1-11">Recovery checks the hop identified by the assertion and its ancestors.
+Revoking only the child hop created by the original exchange blocks
+continuation from that child. The client can still recover the
+unexpired ID-JAG under the conditions above (<a href="#lifecycle-ending" class="auto internal xref">Section 5.2</a>).<a href="#section-4.6.7.1-11" class="pilcrow">¶</a></p>
+<p id="section-4.6.7.1-12">Recovery adds no hop and consumes no fan-out, hop-count, or rate
+budget. Deployments can throttle repeated requests.<a href="#section-4.6.7.1-12" class="pilcrow">¶</a></p>
+<p id="section-4.6.7.1-13">While the first presentation is pending (RESERVED), a second
 presentation fails the replay check (<a href="#validation" class="auto internal xref">Section 4.6.3</a>). The client can
-retry once the first presentation completes (<a href="#client-recovery" class="auto internal xref">Section 4.6.8</a>).<a href="#section-4.6.7.1-12" class="pilcrow">¶</a></p>
-<p id="section-4.6.7.1-13">A reservation that has not reached ISSUED before <code>exp</code> plus the
+retry once the first presentation completes (<a href="#client-recovery" class="auto internal xref">Section 4.6.8</a>).<a href="#section-4.6.7.1-13" class="pilcrow">¶</a></p>
+<p id="section-4.6.7.1-14">A reservation that has not reached ISSUED before <code>exp</code> plus the
 permitted clock skew becomes FAILED. This state is final. Subsequent
 presentations fail the freshness and replay rule of <a href="#validation" class="auto internal xref">Section 4.6.3</a>,
-and the client obtains a fresh assertion.<a href="#section-4.6.7.1-13" class="pilcrow">¶</a></p>
-<p id="section-4.6.7.1-14">Application idempotency is outside the scope of this document.
+and the client obtains a fresh assertion.<a href="#section-4.6.7.1-14" class="pilcrow">¶</a></p>
+<p id="section-4.6.7.1-15">Application idempotency is outside the scope of this document.
 <a href="#implementation" class="auto internal xref">Section 7</a> gives implementation guidance. Discovery of retry
-support remains open (<a href="#open-items" class="auto internal xref">Appendix C</a>).<a href="#section-4.6.7.1-14" class="pilcrow">¶</a></p>
+support remains open (<a href="#open-items" class="auto internal xref">Appendix C</a>).<a href="#section-4.6.7.1-15" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -3779,7 +3783,8 @@ cannot revive the chain. Its handles remain permanently unusable
 (<a href="#error-response" class="auto internal xref">Section 4.6.6</a>), so continuation requires a new chain.<a href="#section-5.2-6" class="pilcrow">¶</a></p>
 <p id="section-5.2-7">Ending a chain blocks new continuations and recovery (<a href="#idempotent-retry" class="auto internal xref">Section 4.6.7.1</a>).
 Redemption is a separate operation, so an issued ID-JAG remains redeemable
-until it expires.<a href="#section-5.2-7" class="pilcrow">¶</a></p>
+until it expires. Revoking a hop's subtree blocks continuation from the
+revoked hops but does not invalidate ID-JAGs already issued for them.<a href="#section-5.2-7" class="pilcrow">¶</a></p>
 <p id="section-5.2-8">Withdrawal at a RAS has narrower effects.<a href="#section-5.2-8" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-5.2-9.1">
