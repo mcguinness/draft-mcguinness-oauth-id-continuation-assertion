@@ -3116,7 +3116,8 @@ BriefingAgent's key.
 * Should the IdP advertise support for idempotent retry, its retry
   window, or both?
 * Should the 300-second lifetime recommendations in {{assertion-claims}}
-  be mandatory? Should the IdP advertise its maximum?
+  be mandatory? Should the IdP advertise the maximum assertion
+  lifetime it accepts?
 * Should this specification define a default hop-count limit? How
   can a recurring task continue after reaching that limit
   ({{example-background}})?
