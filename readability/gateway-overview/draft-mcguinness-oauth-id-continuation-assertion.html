@@ -1529,9 +1529,10 @@ at the wiki.<a href="#section-1-3" class="pilcrow">¶</a></p>
 short-lived, sender-constrained JSON Web Token (JWT) <span>[<a href="#RFC7519" class="cite xref">RFC7519</a>]</span>.
 In the example, the gateway exchanges the incoming access token at
 its RAS for this assertion. It then uses OAuth 2.0 Token Exchange
-<span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> to obtain an ID-JAG from the IdP for the wiki's RAS (the
-target). This process is called continuation. The gateway never needs
-the user's identity assertion, and the user need not be present.<a href="#section-1-4" class="pilcrow">¶</a></p>
+<span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> to obtain an ID-JAG from the IdP for the wiki (the target),
+addressed to the wiki's RAS. This process is called continuation. The
+gateway never needs the user's identity assertion, and the user need
+not be present.<a href="#section-1-4" class="pilcrow">¶</a></p>
 <p id="section-1-5">The assertion links the gateway to the authorization for the incoming
 request. It grants no access at the wiki. The IdP decides whether to
 issue the ID-JAG. The wiki's RAS decides what access to grant. The
@@ -1566,9 +1567,9 @@ keeps a record of related grants.<a href="#section-1.1-2.4.1" class="pilcrow">¶
           <dd style="margin-left: 1.5em" id="section-1.1-2.6">
             <p id="section-1.1-2.6.1">Validates an ID-JAG and decides what access to grant at the
 protected resource. A continuation-aware RAS also binds the opaque
-continuation handle that the ID-JAG carries (<a href="#chain-id" class="auto internal xref">Section 4.2</a>) to the
-resulting authorization (<a href="#ras-processing" class="auto internal xref">Section 4.3</a>) and makes the handle
-available within its domain (<a href="#handle-propagation" class="auto internal xref">Section 4.4</a>).<a href="#section-1.1-2.6.1" class="pilcrow">¶</a></p>
+continuation handle that the ID-JAG carries to the resulting
+authorization and makes the handle available within its domain
+(<a href="#ras-processing" class="auto internal xref">Section 4.3</a>).<a href="#section-1.1-2.6.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 <dt id="section-1.1-2.7">Resource server:</dt>
@@ -1651,10 +1652,11 @@ use a separate CAI (<a href="#deployment-topologies" class="auto internal xref">
 the IdP for an ID-JAG addressed to GatewayRAS. This is the root exchange
 (<a href="#root-establishment" class="auto internal xref">Section 4.1</a>). AgentApp sends the same request whether or
 not the IdP allows continuation.<a href="#section-1.2.1-1" class="pilcrow">¶</a></p>
-<p id="section-1.2.1-2">In this example, tenant policy permits continuation and the ID Token
-resolves to Alice's active session. The IdP therefore starts a chain
-of related grants. It records who may continue and what access they
-may obtain. This decision is the chain authorization.<a href="#section-1.2.1-2" class="pilcrow">¶</a></p>
+<p id="section-1.2.1-2">This specification adds two steps to this call, one at the IdP and one
+at GatewayRAS. In this example, tenant policy permits continuation and
+the ID Token resolves to Alice's active session. The IdP therefore
+starts a chain of related grants. It records who may continue and what
+access they may obtain. This decision is the chain authorization.<a href="#section-1.2.1-2" class="pilcrow">¶</a></p>
 <p id="section-1.2.1-3">The IdP records the first ID-JAG as the root hop of the chain.
 It includes an opaque reference to that hop in the ID-JAG. This
 reference is the continuation handle.<a href="#section-1.2.1-3" class="pilcrow">¶</a></p>
@@ -1662,10 +1664,8 @@ reference is the continuation handle.<a href="#section-1.2.1-3" class="pilcrow">
 GatewayRAS binds the handle to the resulting authorization
 (<a href="#ras-processing" class="auto internal xref">Section 4.3</a>) and issues an access token. AgentApp uses that
 token to call ToolGateway. ToolGateway never receives Alice's ID Token.<a href="#section-1.2.1-4" class="pilcrow">¶</a></p>
-<p id="section-1.2.1-5">This specification adds two steps to this call: the IdP starts a
-chain, and GatewayRAS binds the handle. Without a chain, AgentApp can
-still call ToolGateway. ToolGateway cannot use that authorization to
-continue to the wiki.<a href="#section-1.2.1-5" class="pilcrow">¶</a></p>
+<p id="section-1.2.1-5">Without a chain, AgentApp can still call ToolGateway. ToolGateway
+cannot use that authorization to continue to the wiki.<a href="#section-1.2.1-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="overview-continuation">
@@ -1699,19 +1699,20 @@ and current policy permit the requested access.<a href="#section-1.2.2-5" class=
 child of the root hop. The ID-JAG carries a fresh handle and Alice's
 subject identifier for WikiRAS, which can differ from her identifier
 at GatewayRAS.<a href="#section-1.2.2-6" class="pilcrow">¶</a></p>
-<p id="section-1.2.2-7">ToolGateway redeems the ID-JAG at WikiRAS using the base profile's
-DPoP-bound JWT grant (<code>jwt-dpop</code>). WikiRAS need not implement
-continuation. It ignores the handle and issues the access token that
-ToolGateway uses to retrieve the page. A continuation-aware RAS would
-bind the handle to allow further continuation (<a href="#ras-processing" class="auto internal xref">Section 4.3</a>).
-ToolGateway returns the page to AgentApp.<a href="#section-1.2.2-7" class="pilcrow">¶</a></p>
-<p id="section-1.2.2-8">Each token endpoint returns its result in <code>access_token</code>. Only the
-token from WikiRAS authorizes a call to the wiki. ToolGateway can
-reuse it for subsequent calls in the same authorization context
-(<a href="#implementation" class="auto internal xref">Section 7</a>).<a href="#section-1.2.2-8" class="pilcrow">¶</a></p>
-<p id="section-1.2.2-9"><a href="#example-gateway" class="auto internal xref">Appendix B.1</a> shows the messages and server state.
-<a href="#example-gateway-provisioning" class="auto internal xref">Appendix B.1.1</a> describes the client registrations.
-<a href="#example-gateway-ica" class="auto internal xref">Appendix B.1.4</a> shows how ToolGateway obtains the assertion.<a href="#section-1.2.2-9" class="pilcrow">¶</a></p>
+<p id="section-1.2.2-7">ToolGateway redeems the ID-JAG at WikiRAS in the <code>assertion</code> parameter
+of the base profile's DPoP-bound JWT grant (<code>jwt-dpop</code>). WikiRAS need
+not implement continuation. It ignores the handle and issues the access
+token that ToolGateway uses to retrieve the page. A continuation-aware
+RAS would bind the handle to allow further continuation
+(<a href="#ras-processing" class="auto internal xref">Section 4.3</a>). ToolGateway returns the page to AgentApp.<a href="#section-1.2.2-7" class="pilcrow">¶</a></p>
+<p id="section-1.2.2-8">ToolGateway's two Token Exchange requests carry their input token in
+<code>subject_token</code>, and each token endpoint returns its result in
+<code>access_token</code>. Only the token from WikiRAS authorizes a call to the
+wiki. ToolGateway can reuse it for subsequent calls in the same
+authorization context (<a href="#implementation" class="auto internal xref">Section 7</a>).<a href="#section-1.2.2-8" class="pilcrow">¶</a></p>
+<p id="section-1.2.2-9"><a href="#example-gateway" class="auto internal xref">Appendix B.1</a> shows the messages and server state, including the
+client registrations (<a href="#example-gateway-provisioning" class="auto internal xref">Appendix B.1.1</a>) and how
+ToolGateway obtains the assertion (<a href="#example-gateway-ica" class="auto internal xref">Appendix B.1.4</a>).<a href="#section-1.2.2-9" class="pilcrow">¶</a></p>
 <p id="section-1.2.2-10">The root client's obligations are unchanged. A target RAS that does not
 implement continuation, such as WikiRAS, needs only the base profile's
 support for DPoP-bound ID-JAGs (<a href="#onward-id-jag" class="auto internal xref">Section 4.6.5</a>).<a href="#section-1.2.2-10" class="pilcrow">¶</a></p>

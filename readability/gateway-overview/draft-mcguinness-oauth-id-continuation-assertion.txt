@@ -204,10 +204,10 @@ Table of Contents
    short-lived, sender-constrained JSON Web Token (JWT) [RFC7519].  In
    the example, the gateway exchanges the incoming access token at its
    RAS for this assertion.  It then uses OAuth 2.0 Token Exchange
-   [RFC8693] to obtain an ID-JAG from the IdP for the wiki's RAS (the
-   target).  This process is called continuation.  The gateway never
-   needs the user's identity assertion, and the user need not be
-   present.
+   [RFC8693] to obtain an ID-JAG from the IdP for the wiki (the target),
+   addressed to the wiki's RAS.  This process is called continuation.
+   The gateway never needs the user's identity assertion, and the user
+   need not be present.
 
    The assertion links the gateway to the authorization for the incoming
    request.  It grants no access at the wiki.  The IdP decides whether
@@ -235,9 +235,8 @@ Table of Contents
    Resource Authorization Server (RAS):  Validates an ID-JAG and decides
       what access to grant at the protected resource.  A continuation-
       aware RAS also binds the opaque continuation handle that the ID-
-      JAG carries (Section 4.2) to the resulting authorization
-      (Section 4.3) and makes the handle available within its domain
-      (Section 4.4).
+      JAG carries to the resulting authorization and makes the handle
+      available within its domain (Section 4.3).
 
    Resource server:  Validates the client's access token and serves the
       protected resource.
@@ -303,10 +302,12 @@ Table of Contents
    exchange (Section 4.1).  AgentApp sends the same request whether or
    not the IdP allows continuation.
 
-   In this example, tenant policy permits continuation and the ID Token
-   resolves to Alice's active session.  The IdP therefore starts a chain
-   of related grants.  It records who may continue and what access they
-   may obtain.  This decision is the chain authorization.
+   This specification adds two steps to this call, one at the IdP and
+   one at GatewayRAS.  In this example, tenant policy permits
+   continuation and the ID Token resolves to Alice's active session.
+   The IdP therefore starts a chain of related grants.  It records who
+   may continue and what access they may obtain.  This decision is the
+   chain authorization.
 
    The IdP records the first ID-JAG as the root hop of the chain.  It
    includes an opaque reference to that hop in the ID-JAG.  This
@@ -317,10 +318,8 @@ Table of Contents
    (Section 4.3) and issues an access token.  AgentApp uses that token
    to call ToolGateway.  ToolGateway never receives Alice's ID Token.
 
-   This specification adds two steps to this call: the IdP starts a
-   chain, and GatewayRAS binds the handle.  Without a chain, AgentApp
-   can still call ToolGateway.  ToolGateway cannot use that
-   authorization to continue to the wiki.
+   Without a chain, AgentApp can still call ToolGateway.  ToolGateway
+   cannot use that authorization to continue to the wiki.
 
 1.2.2.  ToolGateway Calls the Wiki API
 
@@ -355,21 +354,23 @@ Table of Contents
    subject identifier for WikiRAS, which can differ from her identifier
    at GatewayRAS.
 
-   ToolGateway redeems the ID-JAG at WikiRAS using the base profile's
-   DPoP-bound JWT grant (jwt-dpop).  WikiRAS need not implement
-   continuation.  It ignores the handle and issues the access token that
-   ToolGateway uses to retrieve the page.  A continuation-aware RAS
-   would bind the handle to allow further continuation (Section 4.3).
-   ToolGateway returns the page to AgentApp.
+   ToolGateway redeems the ID-JAG at WikiRAS in the assertion parameter
+   of the base profile's DPoP-bound JWT grant (jwt-dpop).  WikiRAS need
+   not implement continuation.  It ignores the handle and issues the
+   access token that ToolGateway uses to retrieve the page.  A
+   continuation-aware RAS would bind the handle to allow further
+   continuation (Section 4.3).  ToolGateway returns the page to
+   AgentApp.
 
-   Each token endpoint returns its result in access_token.  Only the
-   token from WikiRAS authorizes a call to the wiki.  ToolGateway can
-   reuse it for subsequent calls in the same authorization context
-   (Section 7).
+   ToolGateway's two Token Exchange requests carry their input token in
+   subject_token, and each token endpoint returns its result in
+   access_token.  Only the token from WikiRAS authorizes a call to the
+   wiki.  ToolGateway can reuse it for subsequent calls in the same
+   authorization context (Section 7).
 
-   Appendix B.1 shows the messages and server state.  Appendix B.1.1
-   describes the client registrations.  Appendix B.1.4 shows how
-   ToolGateway obtains the assertion.
+   Appendix B.1 shows the messages and server state, including the
+   client registrations (Appendix B.1.1) and how ToolGateway obtains the
+   assertion (Appendix B.1.4).
 
    The root client's obligations are unchanged.  A target RAS that does
    not implement continuation, such as WikiRAS, needs only the base
