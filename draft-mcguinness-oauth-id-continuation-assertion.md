@@ -1411,8 +1411,11 @@ the chain authorization ({{chain-authorization}}). The base profile
 takes this value from the subject token. The Identity Continuation
 Assertion defines no `tenant` claim.
 
-The target RAS can use a different tenant identifier (`aud_tenant`)
-or subject namespace (`aud_sub`).
+The `sub` claim is the IdP's subject identifier for the target
+audience. The IdP can include `aud_sub` if the target uses a
+different subject namespace. The IdP and the target RAS can use
+different tenant identifiers (`tenant` and `aud_tenant`) for the
+same organization.
 
 The onward ID-JAG carries `cnf`. To redeem it, the client uses the
 DPoP-bound JWT grant (`urn:ietf:params:oauth:grant-type:jwt-dpop`)
