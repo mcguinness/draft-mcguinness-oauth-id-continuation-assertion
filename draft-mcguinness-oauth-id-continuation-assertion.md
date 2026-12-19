@@ -1377,7 +1377,9 @@ the previously issued grant unchanged and creates no new hop or handle
 ({{idempotent-retry}}).
 
 The response includes no separate parameter for the handle or
-the chain's expiry. Deployments can signal expiry through task or
+the chain's expiry. {{ras-processing}} specifies how the RAS binds
+the handle at redemption. The IdP determines chain lifetime
+({{lifecycle}}), and deployments can signal expiry through task or
 authorization state, an optional ID-JAG claim, or a management API.
 
 The following example shows the response to ToolGateway's request
