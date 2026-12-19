@@ -216,8 +216,11 @@ the extensions defined here.
    continuation and Alice's ID Token resolves to her active IdP session
    ({{chain-establishment}}). The IdP includes H0's handle in the
    ID-JAG ({{chain-id}}). The IdP also records the chain authorization,
-   which restricts which workloads may continue and what authority they
-   may obtain ({{chain-authorization}}).
+   including restrictions on which workloads may continue and what
+   authority they may obtain ({{chain-authorization}}).
+
+   If the IdP does not establish a chain, the root exchange can still
+   succeed, but the resulting ID-JAG cannot be continued.
 
 2. As in ID-JAG, AgentApp redeems the ID-JAG at GatewayRAS for an
    access token using the `jwt-bearer` grant. New: GatewayRAS binds
@@ -230,31 +233,35 @@ the extensions defined here.
    GatewayRAS for an Identity Continuation Assertion
    ({{assertion-issuance}}).
 
-   GatewayRAS verifies that ToolGateway operates the resource named
-   in the token and that the authorization from step 2 remains active
-   and, under GatewayRAS's own authorization semantics, eligible for
-   continuation. The assertion carries H0's handle and is bound to
-   ToolGateway's key ({{assertion}}).
+   GatewayRAS verifies that ToolGateway operates the resource identified
+   by the access token. Under its own authorization semantics, GatewayRAS
+   determines that the authorization from step 2 remains active and
+   eligible for continuation.
 
-5. New: ToolGateway presents the assertion to the IdP. The IdP uses
-   the handle to locate H0, confirms that it trusts the assertion's
-   issuer (GatewayRAS) to attest to H0, verifies that ToolGateway
-   controls the same key, and checks the request against the chain
-   authorization and current policy ({{validation}}).
+   The assertion carries H0's handle and is bound to ToolGateway's
+   Demonstrating Proof of Possession (DPoP) key {{RFC9449}}
+   ({{assertion}}).
 
-   The IdP records H1 as a child of H0 and issues an ID-JAG for
-   WikiRAS. It includes H1's handle and Alice's subject identifier for
-   WikiRAS, which can differ from her identifier at GatewayRAS
-   ({{onward-id-jag}}).
+5. New: ToolGateway presents the assertion to the IdP. The IdP uses the
+   handle to locate H0 and confirms that it trusts the assertion's
+   issuer (GatewayRAS) to attest to that hop. It verifies that
+   ToolGateway controls the key bound to the assertion and evaluates
+   the request under the chain authorization and current policy
+   ({{validation}}).
+
+   The IdP records H1 as a child of H0. It issues an ID-JAG for WikiRAS
+   and binds it to the same DPoP key. The ID-JAG includes H1's handle and
+   Alice's subject identifier for WikiRAS, which can differ from her
+   identifier at GatewayRAS ({{onward-id-jag}}).
 
 6. As in ID-JAG, ToolGateway redeems the ID-JAG at WikiRAS and uses
    the resulting access token to call the wiki API. WikiRAS ignores
    H1's handle. New: a continuation-aware RAS would bind the handle as
    in step 2, allowing further continuation ({{ras-processing}}).
 
-ToolGateway authenticates as a client in steps 4 and 5. It uses
-Demonstrating Proof of Possession (DPoP) {{RFC9449}} at all three token
-endpoints, signing a fresh proof for each request with the same key.
+ToolGateway authenticates as a client in steps 4 and 5. It signs a fresh
+DPoP proof with the same key for each of the three token endpoint
+requests in steps 4 through 6.
 
 | Step | Server | Parameter | Value | Result |
 |---|---|---|---|---|
