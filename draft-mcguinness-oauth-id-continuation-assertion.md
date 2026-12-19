@@ -1157,7 +1157,8 @@ registration for that tenant or one that applies to every tenant.
 Without either registration, the request fails as an `act` mismatch
 even if both strings match. Whether a resolved client is enabled for
 the tenant is an authorization decision ({{continuation-authorization}}).
-Recovery omits this decision ({{idempotent-retry}}).
+Optional recovery of a previously issued grant omits this decision
+({{idempotent-retry}}).
 
 #### Proof of Possession {#continuation-proof}
 
@@ -1175,8 +1176,8 @@ Support for mutual-TLS confirmation remains open ({{open-items}}).
 
 ### Request Validation {#validation}
 
-For requests that qualify for recovery, the IdP applies only the
-checks in {{idempotent-retry}}.
+For requests that qualify for recovery of a previously issued grant,
+the IdP applies only the checks in {{idempotent-retry}}.
 
 Otherwise, the IdP MUST reject the request unless all of the following
 conditions hold. A failed check results in `invalid_request` unless
