@@ -193,8 +193,9 @@ Resource server:
   to call another service on the user's behalf.
 
 Continuation Assertion Issuer (CAI):
-: Verifies that the authorization is active and eligible for continuation
-  and that the workload is associated with it. The CAI then issues an
+: Verifies that the authorization is active and, under the RAS's own
+  authorization semantics, eligible for continuation, and that the
+  workload is associated with it. The CAI then issues an
   Identity Continuation Assertion to the workload ({{assertion-issuance}}).
   The RAS and CAI can be separate ({{separate-cai}}).
 
@@ -282,8 +283,9 @@ GatewayRAS (CAI):
   {{RFC8693}}.
 
   GatewayRAS verifies that ToolGateway operates the resource identified
-  by the token and that the authorization remains active and eligible
-  for continuation. It issues an Identity Continuation Assertion that
+  by the token. Under its own authorization semantics, GatewayRAS
+  determines that the authorization remains active and eligible for
+  continuation. It issues an Identity Continuation Assertion that
   carries the root hop's handle and is bound to ToolGateway's DPoP key
   ({{assertion}}, {{assertion-issuance}}).
 
