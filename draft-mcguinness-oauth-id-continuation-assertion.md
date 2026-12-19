@@ -3031,6 +3031,7 @@ root client ExpenseApp.
   "aud": "https://ras.booking.example/",
   "client_id": "travel-service",
   "scope": "stays.book",
+  "identity_continuation_handle": "Ht6mZ2pQe8VrKx4NcWy1Jd",
   "act": {
     "iss": "https://travel.example/",
     "sub": "travel-service",
