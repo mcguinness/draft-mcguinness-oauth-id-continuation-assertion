@@ -702,10 +702,11 @@ Table of Contents
    Every onward ID-JAG carries a handle because the IdP does not know
    whether the target will continue the chain.
 
-   A handle is non-secret but security-sensitive.  An attacker with the
-   actor's credential and control of a trusted CAI could use a leaked
-   handle to identify a hop (Section 8.1, Section 8.5).  Section 4.4.1
-   limits exposure and Section 9 describes correlation risks.
+   A handle is non-secret but security-sensitive.  Together with a CAI
+   trust path and the actor's credential, a handle is a larger
+   compromise than the actor's credential alone (Section 8.1,
+   Section 8.5).  Section 4.4.1 limits exposure and Section 9 describes
+   correlation risks.
 
    The following rules apply.
 
@@ -812,13 +813,15 @@ Table of Contents
    RAS authorization.  The CAI MUST use the handle bound to that
    authorization, whether it reads RAS state directly or uses a carrier.
    The requester can select a credential but cannot supply or override
-   its handle separately.  Selecting by session or subject alone risks
-   attaching the wrong handle to the call.
+   its handle separately.  A session or subject alone is insufficient to
+   select the authorization.  Doing so could attach another user's
+   handle to the call.
 
    A RAS acting as CAI reads the handle from its own state and may
-   include it in an access token (Appendix B.1).  A separate CAI
-   receives a carrier derived from the RAS binding.  The carrier is
-   accepted only within the RAS's trust domain (Section 4.5.6).
+   include it in an access token (Appendix B.1).  A separate CAI obtains
+   the handle from a source authoritative for the RAS within its domain
+   (Section 4.5.6).  A carrier derived from the RAS binding is one
+   option and is accepted only within the RAS's trust domain.
 
    An introspection response [RFC7662] MAY include the continuation
    handle bound to the introspected token's authorization in the
