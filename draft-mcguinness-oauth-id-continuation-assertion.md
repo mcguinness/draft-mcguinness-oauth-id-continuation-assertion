@@ -1037,10 +1037,9 @@ separate CAI that uses introspection therefore obtains the originating IdP,
 tenant, and eligibility from deployment-defined evidence or configuration.
 
 A Transaction Token can carry the handle from the RAS binding
-({{handle-propagation}}). The CAI confirms that handle against one of
-the sources above. The token service, not the RAS, issues the
-Transaction Token, so validating it does not establish RAS acceptance
-or eligibility for continuation.
+({{handle-propagation}}). The CAI verifies the handle against one of
+the sources above. Validating the Transaction Token alone does not
+establish RAS acceptance or continued eligibility.
 
 The IdP accepts a separate CAI's attestation only if tenant configuration
 establishes trust in that CAI for the accepting RAS's hops
