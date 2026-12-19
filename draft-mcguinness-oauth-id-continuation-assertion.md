@@ -299,9 +299,9 @@ ToolGateway's two Token Exchange requests carry their input token in
 wiki. ToolGateway can reuse it for subsequent calls in the same
 authorization context ({{implementation}}).
 
-{{example-gateway}} shows the messages and server state.
-{{example-gateway-provisioning}} describes the client registrations.
-{{example-gateway-ica}} shows how ToolGateway obtains the assertion.
+{{example-gateway}} shows the messages and server state, including the
+client registrations ({{example-gateway-provisioning}}) and how
+ToolGateway obtains the assertion ({{example-gateway-ica}}).
 
 The root client's obligations are unchanged. A target RAS that does not
 implement continuation, such as WikiRAS, needs only the base profile's
