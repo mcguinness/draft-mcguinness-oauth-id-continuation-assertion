@@ -411,7 +411,7 @@ resolve Alice's identity. This example is non-normative.
   },
 
   "cnf": {
-    "jkt": "base64url-tool-gateway-key-thumbprint"
+    "jkt": "0ZcOCORZNYy-DWpqq30jZyJGHTN0d2HglBV3uiguA4I"
   },
 
   "iat": 1710000230,
@@ -1502,7 +1502,7 @@ For an example with `aud_tenant`, see {{example-chained}}.
   },
 
   "cnf": {
-    "jkt": "base64url-tool-gateway-key-thumbprint"
+    "jkt": "0ZcOCORZNYy-DWpqq30jZyJGHTN0d2HglBV3uiguA4I"
   },
 
   "iat": 1710000235,
@@ -2536,6 +2536,9 @@ requires. H0, H1, and so on identify hops. Time runs downward in diagrams.
 
 The examples show decoded JWT payloads without headers or signatures.
 They omit some client authentication details. Key proofs use DPoP.
+The `jkt` values for ToolGateway and ExpenseService use the example
+thumbprints in Section 6.1 of {{RFC9449}} and Section 3.1 of
+{{RFC7638}}, respectively.
 
 ## Gateway Example (Co-located RAS and CAI) {#example-gateway}
 
@@ -2785,7 +2788,7 @@ On the wire (decoded assertion):
   },
 
   "cnf": {
-    "jkt": "base64url-tool-gateway-key-thumbprint"
+    "jkt": "0ZcOCORZNYy-DWpqq30jZyJGHTN0d2HglBV3uiguA4I"
   },
 
   "iat": 1710000230,
@@ -2875,7 +2878,7 @@ On the wire (decoded ID-JAG for WikiRAS):
   },
 
   "cnf": {
-    "jkt": "base64url-tool-gateway-key-thumbprint"
+    "jkt": "0ZcOCORZNYy-DWpqq30jZyJGHTN0d2HglBV3uiguA4I"
   },
 
   "iat": 1710000235,
@@ -3089,7 +3092,7 @@ Intra-domain context (decoded Transaction Token):
   "aud": "https://expenses.example/",
   "sub": "expense-pairwise-subject",
   "txn": "txn-expense-88f2",
-  "scope": "expense-report:complete",
+  "scope": "expense-report:read",
   "req_wl": "expense-api",
 
   "tctx": {
@@ -3150,7 +3153,7 @@ On the wire (decoded assertion):
   },
 
   "cnf": {
-    "jkt": "base64url-expense-service-key-thumbprint"
+    "jkt": "NzbLsXh8uDCcd-6MNwXF4W_7noWXFZAfHkxZsRGC9Xs"
   },
 
   "iat": 1710000020,
@@ -3220,7 +3223,7 @@ On the wire (decoded ID-JAG):
   },
 
   "cnf": {
-    "jkt": "base64url-expense-service-key-thumbprint"
+    "jkt": "NzbLsXh8uDCcd-6MNwXF4W_7noWXFZAfHkxZsRGC9Xs"
   },
 
   "iat": 1710000025,
