@@ -3434,15 +3434,19 @@ Other actors may still have permission.<a href="#section-4.6.6-9.16.1" class="pi
 <dt id="section-4.6.6-9.17">
 <code>invalid_scope</code>:</dt>
             <dd style="margin-left: 1.5em" id="section-4.6.6-9.18">
-              <p id="section-4.6.6-9.18.1">The scope check fails or the combined grant check assigns this code
-(<a href="#continuation-authorization" class="auto internal xref">Section 4.6.3.2</a>).<a href="#section-4.6.6-9.18.1" class="pilcrow">¶</a></p>
+              <p id="section-4.6.6-9.18.1">The requested scope is malformed, the IdP grants none of the
+requested scopes, or a request without <code>scope</code> or
+<code>authorization_details</code> has no default scope. Some combinations of
+granted values also produce this code (<a href="#continuation-authorization" class="auto internal xref">Section 4.6.3.2</a>).<a href="#section-4.6.6-9.18.1" class="pilcrow">¶</a></p>
 </dd>
             <dd class="break"></dd>
 <dt id="section-4.6.6-9.19">
 <code>invalid_authorization_details</code>:</dt>
             <dd style="margin-left: 1.5em" id="section-4.6.6-9.20">
-              <p id="section-4.6.6-9.20.1">The authorization details check fails or the combined grant check
-assigns this code (<a href="#continuation-authorization" class="auto internal xref">Section 4.6.3.2</a>).<a href="#section-4.6.6-9.20.1" class="pilcrow">¶</a></p>
+              <p id="section-4.6.6-9.20.1">An authorization detail is invalid, of an unsupported type, or
+disallowed, or a request with <code>authorization_details</code> and no <code>scope</code>
+is granted none. Some combinations of granted values also produce
+this code (<a href="#continuation-authorization" class="auto internal xref">Section 4.6.3.2</a>).<a href="#section-4.6.6-9.20.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 </dl>

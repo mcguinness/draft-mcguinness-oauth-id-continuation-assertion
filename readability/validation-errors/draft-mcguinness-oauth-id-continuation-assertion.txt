@@ -1765,11 +1765,16 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
       [I-D.ietf-oauth-identity-assertion-authz-grant]).  Other actors
       may still have permission.
 
-   invalid_scope:  The scope check fails or the combined grant check
-      assigns this code (Section 4.6.3.2).
+   invalid_scope:  The requested scope is malformed, the IdP grants none
+      of the requested scopes, or a request without scope or
+      authorization_details has no default scope.  Some combinations of
+      granted values also produce this code (Section 4.6.3.2).
 
-   invalid_authorization_details:  The authorization details check fails
-      or the combined grant check assigns this code (Section 4.6.3.2).
+   invalid_authorization_details:  An authorization detail is invalid,
+      of an unsupported type, or disallowed, or a request with
+      authorization_details and no scope is granted none.  Some
+      combinations of granted values also produce this code
+      (Section 4.6.3.2).
 
 4.6.7.  Replay Prevention
 
