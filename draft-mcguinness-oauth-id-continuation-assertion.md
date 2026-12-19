@@ -3512,7 +3512,9 @@ This non-normative appendix identifies questions for Working Group review.
    Should the IdP advertise that maximum in metadata?
 
    This specification requires a finite hop-count limit
-   ({{lifecycle-limits}}). Should it also specify a default?
+   ({{lifecycle-limits}}). Should it also specify a default? Each
+   scheduled run adds a hop, so a recurring task eventually reaches the
+   limit ({{example-background}}). How should such a task continue?
 
 The project issue tracker also records WG questions on authorization bounds
 (#106), acceptance freshness (#107), actor identity evidence (#108), CAI
