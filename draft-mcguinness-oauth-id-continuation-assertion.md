@@ -286,8 +286,9 @@ Demonstrating Proof of Possession (DPoP) key {{RFC9449}}.
   `tools.invoke`.
 
   The IdP records the new ID-JAG as a child of the root hop.
-  The grant carries a fresh handle, Alice's subject identifier
-  for WikiRAS, and ToolGateway's key binding.
+  The ID-JAG carries a fresh handle, ToolGateway's key binding, and
+  Alice's subject identifier for WikiRAS, which can differ from her
+  identifier at GatewayRAS.
 
 * At WikiRAS, ToolGateway redeems the ID-JAG using the base profile's
   DPoP-bound JWT grant (`jwt-dpop`). WikiRAS ignores the handle and
