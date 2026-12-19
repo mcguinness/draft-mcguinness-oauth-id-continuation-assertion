@@ -249,8 +249,8 @@ processing at the IdP and GatewayRAS.
   first ID-JAG. This reference is the continuation handle.
 
 * At GatewayRAS, AgentApp redeems the ID-JAG using `jwt-bearer`.
-  GatewayRAS binds the handle to the resulting authorization and
-  issues an access token.
+  GatewayRAS binds the handle to the resulting authorization
+  ({{ras-processing}}) and issues an access token.
 
 AgentApp sends ToolGateway the access token. ToolGateway never
 receives Alice's ID Token. Without a chain, the API call can still
@@ -264,19 +264,20 @@ ToolGateway authenticates and signs a fresh proof with its own
 Demonstrating Proof of Possession (DPoP) key {{RFC9449}}.
 
 * At GatewayRAS, ToolGateway exchanges the incoming access token
-  for an Identity Continuation Assertion. GatewayRAS checks that
-  ToolGateway operates the protected resource. Under its own
-  authorization semantics, GatewayRAS determines that the
-  authorization remains active and eligible for continuation.
+  for an Identity Continuation Assertion ({{assertion-issuance}}).
+  GatewayRAS checks that ToolGateway operates the protected resource.
+  Under its own authorization semantics, GatewayRAS determines that
+  the authorization remains active and eligible for continuation.
 
   The assertion carries the root handle and identifies ToolGateway
   and its key. GatewayRAS returns the IdP's issuer identifier
-  separately so ToolGateway need not decode the assertion.
+  separately so ToolGateway need not decode the assertion
+  ({{assertion-response}}).
 
 * At the IdP, ToolGateway first checks that the returned identifier
   matches the `issuer` in the trusted IdP's metadata. It then
   authenticates and exchanges the assertion for an ID-JAG addressed
-  to WikiRAS, requesting `wiki.read`.
+  to WikiRAS, requesting `wiki.read` ({{token-exchange}}).
 
   The IdP verifies the assertion and proof and uses the handle to
   find the root hop. The chain authorization and current policy
