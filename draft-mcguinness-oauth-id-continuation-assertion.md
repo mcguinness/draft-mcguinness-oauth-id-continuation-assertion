@@ -265,7 +265,8 @@ Demonstrating Proof of Possession (DPoP) key {{RFC9449}}.
 
 * At GatewayRAS, ToolGateway exchanges the incoming access token
   for an Identity Continuation Assertion. GatewayRAS checks that
-  ToolGateway operates the protected resource and that the
+  ToolGateway operates the protected resource. Under its own
+  authorization semantics, GatewayRAS determines that the
   authorization remains active and eligible for continuation.
 
   The assertion carries the root handle and identifies ToolGateway
@@ -723,7 +724,8 @@ Continuation Assertion, or a carrier.
 The CAI attests to three facts ({{assertion-preconditions}}).
 
 * The RAS accepted the ID-JAG.
-* The resulting authorization remains active and eligible for continuation.
+* The resulting authorization remains active and eligible for continuation
+  under the RAS's own authorization semantics.
 * The workload is associated with that authorization.
 
 The IdP decides whether to authorize onward access.
