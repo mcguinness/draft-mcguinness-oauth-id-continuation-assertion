@@ -2290,9 +2290,10 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
       comparing it with the caller's key (Section 4.5.2).
 
    At the IdP, the workload authenticates as the actor in act and proves
-   possession of the key in cnf (Section 4.6.3).  A stolen assertion
-   alone satisfies neither check.  Even an attacker with the workload's
-   client credential still needs the key bound to the assertion.
+   possession of the key in cnf (Section 4.6.3).  The IdP binds the
+   onward ID-JAG to that key.  A stolen assertion alone satisfies
+   neither check.  Even an attacker with the workload's client
+   credential still needs the key bound to the assertion.
 
    A RAS that does not implement this specification sets its own token
    binding policy under the base profile (Section 4.6.5).
@@ -2412,8 +2413,8 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    *  The algorithm allowlist prevents downgrade to an unsigned
       assertion or a symmetric algorithm.
 
-   *  Selecting keys only from trusted issuer configuration prevents an
-      attacker from supplying a verification key in the JWT header.
+   *  Selecting verification keys only from trusted issuer configuration
+      prevents an attacker from substituting a key it controls.
 
 9.  Privacy Considerations
 
