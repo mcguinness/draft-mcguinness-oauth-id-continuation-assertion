@@ -2238,8 +2238,14 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
 7.2.  Client Registration and Provisioning
 
-   Appendix B.1.1 lists the registrations and trust settings for a
-   gateway that exchanges its incoming access token.
+   A gateway needs a client registration at the CAI that associates it
+   with the resource it operates, and one at the IdP that gives it a
+   canonical actor identity (Section 4.6.2).  The IdP trusts the CAI to
+   attest the accepting RAS's hops, pairs that CAI with the gateway's
+   identity authority (Section 6.3), and permits the gateway to continue
+   under tenant policy (Section 4.6.3.2).  The IdP also needs the
+   gateway's client identifier at the target RAS (Section 4.6.5).
+   Appendix B.1.1 illustrates these registrations and trust settings.
 
 7.3.  Access Token Reuse
 
@@ -2248,7 +2254,10 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    requested access for the same user, tenant, actor, key, and source
    hop.  A sibling hop can have the same user and target.  Reusing its
    token would associate the call with the wrong branch for lineage and
-   revocation.
+   revocation.  A gateway can meet this condition by caching each access
+   token under the incoming authorization context from which it obtained
+   the token.  When it cannot establish that a later request has the
+   same context, it obtains a new token.
 
    Once the onward ID-JAG expires, replacing the access token requires a
    fresh assertion and another continuation unless the target RAS issued

@@ -4016,8 +4016,15 @@ does not establish continuation eligibility.<a href="#section-7.1-4" class="pilc
         <h3 id="name-client-registration-and-pro">
 <a href="#section-7.2" class="section-number selfRef">7.2. </a><a href="#name-client-registration-and-pro" class="section-name selfRef">Client Registration and Provisioning</a>
         </h3>
-<p id="section-7.2-1"><a href="#example-gateway-provisioning" class="auto internal xref">Appendix B.1.1</a> lists the registrations and trust
-settings for a gateway that exchanges its incoming access token.<a href="#section-7.2-1" class="pilcrow">¶</a></p>
+<p id="section-7.2-1">A gateway needs a client registration at the CAI that associates it
+with the resource it operates, and one at the IdP that gives it a
+canonical actor identity (<a href="#client-identity" class="auto internal xref">Section 4.6.2</a>). The IdP trusts the CAI
+to attest the accepting RAS's hops, pairs that CAI with the gateway's
+identity authority (<a href="#issuer-trust" class="auto internal xref">Section 6.3</a>), and permits the gateway to
+continue under tenant policy (<a href="#continuation-authorization" class="auto internal xref">Section 4.6.3.2</a>). The IdP
+also needs the gateway's client identifier at the target RAS
+(<a href="#onward-id-jag" class="auto internal xref">Section 4.6.5</a>). <a href="#example-gateway-provisioning" class="auto internal xref">Appendix B.1.1</a> illustrates these
+registrations and trust settings.<a href="#section-7.2-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="token-reuse">
@@ -4030,7 +4037,10 @@ can reuse an access token while it remains valid and covers
 the requested access for the same user, tenant, actor, key, and source
 hop. A sibling hop can have the same user and target. Reusing its
 token would associate the call with the wrong branch for lineage and
-revocation.<a href="#section-7.3-1" class="pilcrow">¶</a></p>
+revocation. A gateway can meet this condition by caching each access
+token under the incoming authorization context from which it obtained
+the token. When it cannot establish that a later request has the same
+context, it obtains a new token.<a href="#section-7.3-1" class="pilcrow">¶</a></p>
 <p id="section-7.3-2">Once the onward ID-JAG expires, replacing the access token requires
 a fresh assertion and another continuation unless the target RAS
 issued a refresh token (<a href="#lifecycle" class="auto internal xref">Section 5</a>). Each new continuation depends
