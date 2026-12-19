@@ -258,8 +258,9 @@ the IdP for an ID-JAG addressed to GatewayRAS. This is the root exchange
 In this example, tenant policy permits continuation and Alice's ID Token
 resolves to her active IdP session. The IdP therefore establishes a
 chain and includes the root hop's handle in the ID-JAG
-({{chain-establishment}}). It records which workloads may continue and
-what authority they may obtain ({{chain-authorization}}).
+({{chain-establishment}}). It also records the chain authorization,
+which restricts which workloads may continue and what authority they
+may obtain ({{chain-authorization}}).
 
 AgentApp redeems the ID-JAG at GatewayRAS using the `jwt-bearer` grant.
 GatewayRAS binds the handle to the resulting authorization
