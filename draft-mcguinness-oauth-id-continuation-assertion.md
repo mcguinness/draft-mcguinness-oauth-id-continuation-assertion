@@ -1616,8 +1616,9 @@ For other failures, the IdP MUST use the following error codes.
   `invalid_dpop_proof`, or `invalid_continuation` ({{idempotent-retry}}).
 
 `invalid_dpop_proof`:
-: The DPoP proof is missing, invalid, or for the wrong key (Sections 4.3
-  and 5 of {{RFC9449}}). A `cnf` claim that fails the well-formedness
+: The DPoP proof is missing or invalid
+  (Sections 4.3 and 5 of {{RFC9449}}), or its key does not match the
+  assertion's `cnf` claim. A `cnf` claim that fails the well-formedness
   check in {{assertion-validation}} results in `invalid_request`.
 
 `use_dpop_nonce`:
