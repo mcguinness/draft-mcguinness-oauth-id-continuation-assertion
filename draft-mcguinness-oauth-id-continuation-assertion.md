@@ -1671,7 +1671,12 @@ support remains open ({{open-items}}).
 
 ### Client Error Handling {#client-recovery}
 
-The client corrects or abandons a malformed or prohibited request.
+For a malformed request or a prohibited parameter, the client corrects
+or abandons the request. An authorization error such as
+`access_denied` applies to this actor and request, and another actor
+can still have permission. The following sections describe how the
+client handles `invalid_continuation`, `invalid_grant`, and lost
+responses.
 
 #### Permanent Continuation Failure {#permanent-failure}
 
