@@ -1467,8 +1467,9 @@ applicable error in this order.
    including the assertion checks ({{assertion-validation}}) and
    authorization checks ({{continuation-authorization}}).
 
-An unknown handle fails the issuer-trust check with `invalid_request`.
-An unverified assertion never determines the response.
+An unknown handle fails the issuer-trust check with `invalid_request`
+because the IdP cannot identify the hop's RAS and tenant. An
+unverified assertion never determines the response.
 
 For recovery, the IdP follows the order in {{idempotent-retry}}.
 Both paths withhold chain-state errors until the actor authenticates
