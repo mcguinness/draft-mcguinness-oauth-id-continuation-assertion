@@ -625,11 +625,11 @@ a child hop with a reference to its parent.
 Every onward ID-JAG carries a handle because the IdP does not know
 whether the target will continue the chain.
 
-A handle is non-secret but security-sensitive. An attacker with the
-actor's credential and control of a trusted CAI could use a leaked
-handle to identify a hop ({{security-pop}}, {{security-topology}}).
-{{handle-disclosure}} limits exposure and {{privacy}} describes
-correlation risks.
+A handle is non-secret but security-sensitive: it confers no authority by
+itself, but a handle together with a CAI trust path and the actor's
+credential is a larger compromise than the actor's credential alone
+({{security-pop}}, {{security-topology}}). {{handle-disclosure}} limits
+exposure and {{privacy}} describes correlation risks.
 
 The following rules apply.
 
