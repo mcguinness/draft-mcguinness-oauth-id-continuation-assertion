@@ -2927,8 +2927,10 @@ grant_type=urn:ietf:params:oauth:grant-type:jwt-dpop
 &assertion=<the ID-JAG for WikiRAS>
 ~~~
 
-WikiRAS verifies the proof against the ID-JAG's `cnf` claim and issues
-an access token. It ignores the handle for H1 and records no continuation
+WikiRAS checks that `client_id` identifies the authenticated client
+(Section 4.4.1 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}),
+verifies the proof against the ID-JAG's `cnf` claim, and issues an
+access token. It ignores the handle for H1 and records no continuation
 binding. ToolGateway calls WikiAPI and returns the result to AgentApp.
 
 ToolGateway can reuse the token for further wiki calls ({{token-reuse}}).
