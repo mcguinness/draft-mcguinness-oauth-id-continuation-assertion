@@ -1881,23 +1881,24 @@ continuation eligibility.
 
 ## Client Registration and Provisioning {#implementation-provisioning}
 
-For a gateway, configure the following ({{example-gateway-provisioning}}).
+A gateway deployment includes the following configuration
+({{example-gateway-provisioning}}).
 
-* At the CAI, associate the gateway with the protected resource.
-* At the IdP, configure trust in the CAI for the RAS, its pairing
-  with the gateway's identity authority, and tenant policy permitting
+* The CAI associates the gateway with the protected resource.
+* The IdP trusts the CAI for the RAS, permits the CAI's pairing with
+  the gateway's identity authority, and has tenant policy permitting
   continuation to the target.
-* Register the gateway so the IdP can resolve its actor identity
-  in the chain's tenant and its client identifier at the target RAS.
+* Registrations let the IdP resolve the gateway's actor identity in
+  the chain's tenant and its client identifier at the target RAS.
 
 ## Access Token Reuse {#token-reuse}
 
 A gateway can reuse a valid access token covering the requested
-access for the same user, tenant, actor, key, and source hop. Cache
-it under the incoming authorization context. A sibling hop may have
-the same user and target but different lineage and revocation state.
-If the gateway cannot establish that the context matches, it obtains
-a new token.
+access for the same user, tenant, actor, key, and source hop. It can
+cache the token under the incoming authorization context. A sibling
+hop may have the same user and target but different lineage and
+revocation state. If the gateway cannot establish that the context
+matches, it obtains a new token.
 
 After the ID-JAG expires, replacing the access token requires another
 assertion and continuation unless the target RAS issued a refresh token.
@@ -1917,7 +1918,7 @@ assertion and continuation unless the target RAS issued a refresh token.
 
 ## Deployment Tests {#deployment-tests}
 
-Before deployment, test the following cases.
+Testing before deployment can cover the following cases.
 
 * Concurrent redemption of one ID-JAG.
 * A crash between issuing an ID-JAG and recording its hop.
