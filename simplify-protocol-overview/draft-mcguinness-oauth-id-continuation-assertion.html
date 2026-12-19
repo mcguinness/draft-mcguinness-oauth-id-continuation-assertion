@@ -1060,7 +1060,7 @@ svg {
 </tr></thead>
 <tfoot><tr>
 <td class="left">McGuinness &amp; Parecki</td>
-<td class="center">Expires 21 June 2027</td>
+<td class="center">Expires 22 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1073,12 +1073,12 @@ svg {
 <dd class="internet-draft">draft-mcguinness-oauth-id-continuation-assertion-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-12-18" class="published">18 December 2026</time>
+<time datetime="2026-12-19" class="published">19 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Standards Track</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-06-21">21 June 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-22">22 June 2027</time></dd>
 <dt class="label-authors">Authors:</dt>
 <dd class="authors">
 <div class="author">
@@ -1142,7 +1142,7 @@ continuation.<a href="#section-abstract-2" class="pilcrow">¶</a></p>
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 21 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 22 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1602,8 +1602,11 @@ New: the IdP establishes a chain because tenant policy permits
 continuation and Alice's ID Token resolves to her active IdP session
 (<a href="#chain-establishment" class="auto internal xref">Section 4.1.2</a>). The IdP includes H0's handle in the
 ID-JAG (<a href="#chain-id" class="auto internal xref">Section 4.1.5</a>). The IdP also records the chain authorization,
-which restricts which workloads may continue and what authority they
-may obtain (<a href="#chain-authorization" class="auto internal xref">Section 4.1.4</a>).<a href="#section-1.1-7.1.2" class="pilcrow">¶</a></p>
+including restrictions on which workloads may continue and what
+authority they may obtain (<a href="#chain-authorization" class="auto internal xref">Section 4.1.4</a>).<a href="#section-1.1-7.1.2" class="pilcrow">¶</a></p>
+<p id="section-1.1-7.1.3">
+If the IdP does not establish a chain, the root exchange can still
+succeed, but the resulting ID-JAG cannot be continued.<a href="#section-1.1-7.1.3" class="pilcrow">¶</a></p>
 </li>
           <li id="section-1.1-7.2">
             <p id="section-1.1-7.2.1">As in ID-JAG, AgentApp redeems the ID-JAG at GatewayRAS for an
@@ -1619,23 +1622,27 @@ validates the token. It never receives Alice's ID Token.<a href="#section-1.1-7.
 GatewayRAS for an Identity Continuation Assertion
 (<a href="#assertion-issuance" class="auto internal xref">Section 4.2</a>).<a href="#section-1.1-7.4.1" class="pilcrow">¶</a></p>
 <p id="section-1.1-7.4.2">
-GatewayRAS verifies that ToolGateway operates the resource named
-in the token and that the authorization from step 2 remains active
-and, under GatewayRAS's own authorization semantics, eligible for
-continuation. The assertion carries H0's handle and is bound to
-ToolGateway's key (<a href="#assertion" class="auto internal xref">Section 3</a>).<a href="#section-1.1-7.4.2" class="pilcrow">¶</a></p>
+GatewayRAS verifies that ToolGateway operates the resource identified
+by the access token. Under its own authorization semantics, GatewayRAS
+determines that the authorization from step 2 remains active and
+eligible for continuation.<a href="#section-1.1-7.4.2" class="pilcrow">¶</a></p>
+<p id="section-1.1-7.4.3">
+The assertion carries H0's handle and is bound to ToolGateway's
+Demonstrating Proof of Possession (DPoP) key <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>
+(<a href="#assertion" class="auto internal xref">Section 3</a>).<a href="#section-1.1-7.4.3" class="pilcrow">¶</a></p>
 </li>
           <li id="section-1.1-7.5">
-            <p id="section-1.1-7.5.1">New: ToolGateway presents the assertion to the IdP. The IdP uses
-the handle to locate H0, confirms that it trusts the assertion's
-issuer (GatewayRAS) to attest to H0, verifies that ToolGateway
-controls the same key, and checks the request against the chain
-authorization and current policy (<a href="#validation" class="auto internal xref">Section 4.3.3</a>).<a href="#section-1.1-7.5.1" class="pilcrow">¶</a></p>
+            <p id="section-1.1-7.5.1">New: ToolGateway presents the assertion to the IdP. The IdP uses the
+handle to locate H0 and confirms that it trusts the assertion's
+issuer (GatewayRAS) to attest to that hop. It verifies that
+ToolGateway controls the key bound to the assertion and evaluates
+the request under the chain authorization and current policy
+(<a href="#validation" class="auto internal xref">Section 4.3.3</a>).<a href="#section-1.1-7.5.1" class="pilcrow">¶</a></p>
 <p id="section-1.1-7.5.2">
-The IdP records H1 as a child of H0 and issues an ID-JAG for
-WikiRAS. It includes H1's handle and Alice's subject identifier for
-WikiRAS, which can differ from her identifier at GatewayRAS
-(<a href="#onward-id-jag" class="auto internal xref">Section 4.3.5</a>).<a href="#section-1.1-7.5.2" class="pilcrow">¶</a></p>
+The IdP records H1 as a child of H0. It issues an ID-JAG for WikiRAS
+and binds it to the same DPoP key. The ID-JAG includes H1's handle and
+Alice's subject identifier for WikiRAS, which can differ from her
+identifier at GatewayRAS (<a href="#onward-id-jag" class="auto internal xref">Section 4.3.5</a>).<a href="#section-1.1-7.5.2" class="pilcrow">¶</a></p>
 </li>
           <li id="section-1.1-7.6">
             <p id="section-1.1-7.6.1">As in ID-JAG, ToolGateway redeems the ID-JAG at WikiRAS and uses
@@ -1644,9 +1651,9 @@ H1's handle. New: a continuation-aware RAS would bind the handle as
 in step 2, allowing further continuation (<a href="#ras-processing" class="auto internal xref">Section 4.1.6</a>).<a href="#section-1.1-7.6.1" class="pilcrow">¶</a></p>
 </li>
         </ol>
-<p id="section-1.1-8">ToolGateway authenticates as a client in steps 4 and 5. It uses
-Demonstrating Proof of Possession (DPoP) <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span> at all three token
-endpoints, signing a fresh proof for each request with the same key.<a href="#section-1.1-8" class="pilcrow">¶</a></p>
+<p id="section-1.1-8">ToolGateway authenticates as a client in steps 4 and 5. It signs a fresh
+DPoP proof with the same key for each of the three token endpoint
+requests in steps 4 through 6.<a href="#section-1.1-8" class="pilcrow">¶</a></p>
 <table class="center" id="table-1">
           <caption><a href="#table-1" class="selfRef">Table 1</a></caption>
 <thead>
