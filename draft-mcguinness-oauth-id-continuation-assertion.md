@@ -3109,10 +3109,12 @@ Neither the scheduler nor BriefingAgent supplies H0.
 ### Continuing to CalendarRAS in Each Run {#example-background-continue}
 
 BriefingAgent presents the Transaction Token to the Platform CAI
-as in {{example-ica}}. The CAI authenticates BriefingAgent, verifies
-its proof, and checks that the TTS issued the token to BriefingAgent
-for `task-123`. It confirms with PlatformRAS that H0 is bound to
-the active, eligible task authorization and issues a fresh assertion.
+as in {{example-ica}}. With no incoming user request, the CAI applies
+{{assertion-preconditions}} to durable task state. It authenticates
+BriefingAgent, verifies its proof, and checks that the TTS issued the
+token to BriefingAgent for `task-123`. It confirms with PlatformRAS
+that H0 is bound to the active, eligible task authorization and
+issues a fresh assertion.
 
 BriefingAgent exchanges the assertion at the IdP for an ID-JAG
 with scope `calendar.read` and redeems it at CalendarRAS. It proves
