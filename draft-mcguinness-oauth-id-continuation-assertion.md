@@ -520,7 +520,7 @@ obtains an Identity Continuation Assertion from the CAI
 ({{assertion-issuance}}) and exchanges it at the IdP for an ID-JAG
 addressed to the next RAS ({{token-exchange}}).
 
-## Chain Establishment and Hop Acceptance {#root-establishment}
+## Root Exchange {#root-establishment}
 
 An ID-JAG is continuation-capable if it contains the
 `identity_continuation_handle` claim ({{chain-id}}). A chain begins when the
@@ -622,7 +622,7 @@ The root request's audience and scope describe the root ID-JAG. They do not
 by themselves authorize or limit later targets. RAS-local permissions and CAI
 attestation do not independently authorize onward access.
 
-### Continuation Handles (`identity_continuation_handle`) {#chain-id}
+## Continuation Handles (`identity_continuation_handle`) {#chain-id}
 
 An `identity_continuation_handle` is an opaque, non-bearer reference to
 one hop in the IdP's records. Each continuation creates a child hop with
@@ -661,7 +661,7 @@ The following rules apply.
    resource servers, and CAIs MUST NOT modify the handle. The IdP MUST use
    it only to resolve hop state, subject, and policy, never as authority.
 
-### Continuation-Aware RAS Processing {#ras-processing}
+## Continuation-Aware RAS Processing {#ras-processing}
 
 A continuation-aware RAS implements this extension and advertises the
 continuation grant profile ({{metadata-ras}}). Other RASes process the
@@ -709,7 +709,7 @@ Three rules govern the handle binding.
   only within its trust domain. The handle itself travels in the access
   token or another carrier ({{handle-propagation}}).
 
-#### Hop Acceptance {#hop-activation}
+### Hop Acceptance {#hop-activation}
 
 The IdP and the RAS record distinct facts about each hop. Neither
 record travels on the wire.
@@ -738,7 +738,7 @@ Continuation requires both of the following.
 The IdP decides whether to authorize each request under the chain
 authorization and current policy ({{validation}}).
 
-### Handle Carriers within the Domain {#handle-propagation}
+## Handle Carriers within the Domain {#handle-propagation}
 
 Each call includes a credential or context that identifies exactly one
 RAS-bound authorization. The CAI MUST use the handle bound to that
