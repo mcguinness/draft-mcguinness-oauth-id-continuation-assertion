@@ -2444,8 +2444,11 @@ that can redeem the grant at the target RAS.
 
 Scopes have audience-specific meanings. Cross-target restrictions
 therefore belong in chain authorization and IdP policy
-({{chain-authorization}}, {{security-authorization}}). This
-specification leaves purpose enforcement to deployment policy.
+({{chain-authorization}}, {{security-authorization}}).
+
+Deployment policy determines whether the work serves the user's or
+tenant's purpose. This document defines no purpose claim or agent
+authorization model.
 
 Single use limits each assertion to one issued grant. The assertion's
 lifetime limits how long the actor can present it for a new grant
