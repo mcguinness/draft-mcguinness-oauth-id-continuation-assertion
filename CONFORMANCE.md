@@ -355,11 +355,12 @@ Unless a case says otherwise, assume:
 * Variant: a RAS that acts as its own CAI resolves the named task to its
   own task authorization and reads H0 from it, with no carrier. It has no
   subject token for Token Exchange, so it uses another issuance method
-  (4.5.1). That method replaces the request parameters, subject token
+  (4.5.7). That method replaces the request parameters, subject token
   types, response format, and error codes. Actor authentication, proof of
   possession of the key in `cnf`, the conditions of 4.5.3, the ban on
   renewable credentials, and the issuer check of 4.5.4 still apply.
-* Sections: 4.4, 4.5, 4.5.1, 4.5.3, 4.5.4, 4.6.7, 8.2, B.3.2, B.3.3.
+* Sections: 4.4, 4.5, 4.5.1, 4.5.3, 4.5.4, 4.5.7, 4.6.7, 8.2, B.3.2,
+  B.3.3.
 
 ### 24. Authorization details in the assertion issuance request
 
