@@ -1248,8 +1248,9 @@ For requests that qualify for recovery, the IdP applies only the
 checks in {{idempotent-retry}}.
 
 Otherwise, the IdP MUST reject the request unless all of the following
-conditions hold. {{error-response}} specifies which error to return if
-more than one condition fails.
+conditions hold. A failed check results in `invalid_request` unless
+the check specifies another error. {{error-response}} specifies
+precedence.
 
 1. Request parameters. The request includes each parameter required by
    {{request}}. No parameter defined there occurs more than once, except
@@ -1282,6 +1283,10 @@ more than one condition fails.
    ({{RFC9449}}). The IdP never accepts the assertion as a bearer token
    ({{RFC7800}}).
 
+   A failed proof check results in `invalid_dpop_proof`, including
+   when the proof is valid for a different key. For a nonce failure
+   alone, the error is `use_dpop_nonce` ({{error-response}}).
+
 5. Freshness and replay. Allowing for clock skew, `iat` is not in the
    future, the assertion has not expired, and any `nbf` time has passed
    (Section 4.1.5 of {{RFC7519}}). The `exp` value follows `iat`. The
@@ -1293,11 +1298,18 @@ more than one condition fails.
    reservation retention ({{validation-replay}}). The skew SHOULD NOT
    exceed 60 seconds.
 
-6. Chain state. The hop belongs to an active chain. Neither the hop nor
-   any ancestor is revoked. After consecutive entries for the same actor
-   are merged ({{onward-id-jag}}), the actor lineage is within the depth
-   limit. The continuation is within the fan-out, rate, and hop-count
-   limits ({{lifecycle-limits}}).
+6. Chain state. The following checks apply in order.
+
+   * The chain is active and neither the hop nor any ancestor is
+     revoked. The error is `invalid_continuation` if the chain has
+     expired or ended, the tenant has withdrawn permission to continue
+     the chain, or the hop or an ancestor is revoked
+     ({{lifecycle-ending}}).
+   * After merging consecutive entries for the same actor
+     ({{onward-id-jag}}), the actor lineage is within the depth limit.
+     The continuation is within the fan-out, rate, and hop-count
+     limits ({{lifecycle-limits}}). Exceeding a limit results in
+     `invalid_grant`.
 
    A valid assertion from a CAI trusted for the hop's RAS attests to
    acceptance of the hop. No separate claim conveys acceptance
@@ -1347,31 +1359,40 @@ and current policy. Subject to both, the IdP can grant a subset of
 the requested resources and scopes, select defaults, and modify,
 filter, or omit authorization details.
 
-The following conditions apply in the order listed.
+The following conditions apply in order. Each specifies the error
+for failure.
 
-* The client is enabled for the chain's tenant and the actor may
-  continue from this hop.
-* The `audience` identifies a RAS the IdP trusts.
-* The requested audience is permitted.
-* If `resource` is present, each value conforms to Section 2 of
-  {{RFC8707}} and the IdP grants at least one requested resource. If
-  `resource` is absent, the IdP does not require it. This condition also
-  fails if the IdP rejects the request under the base profile because a
-  `resource` value identifies a resource the RAS does not govern.
-* The IdP can resolve the user's subject identifier and the actor's
-  client identifier at the target RAS ({{onward-id-jag}}).
-* If `scope` is present, it conforms to Section 3.3 of {{RFC6749}} and
-  the IdP grants at least one requested scope. If the request omits
-  both `scope` and `authorization_details`, a policy default scope exists
-  (Section 3.3 of {{RFC6749}}).
-* Each authorization detail conforms to its type definition and the
-  IdP implements the semantics of that type (Sections 5 and 8 of
-  {{RFC9396}}). This condition fails if the IdP refuses the request
-  because of a disallowed detail (Section 6 of {{RFC9396}}). For a
-  request with `authorization_details` and no `scope`, the IdP grants at
-  least one detail derived from the request.
-* Both the chain authorization and current policy permit each combination
-  of granted resources, scopes, and authorization details.
+* Actor (`access_denied`). The client is enabled for the chain's
+  tenant and the actor may continue from this hop.
+* Target trust (`invalid_target`). The `audience` identifies a RAS
+  the IdP trusts.
+* Target authorization (`access_denied`). The requested audience
+  is permitted.
+* Resource (`invalid_target`). If `resource` is present, each value
+  conforms to Section 2 of {{RFC8707}} and the IdP grants at least
+  one requested resource. If `resource` is absent, the IdP does
+  not require it.
+  This check also fails if the IdP rejects the request under the base
+  profile because the RAS does not govern a requested resource.
+* Target identities (`access_denied`). The IdP can resolve the user's
+  subject identifier and the actor's client identifier at the target
+  RAS ({{onward-id-jag}}).
+* Scope (`invalid_scope`). If `scope` is present, it conforms to
+  Section 3.3 of {{RFC6749}} and the IdP grants at least one requested
+  scope. If the request omits both `scope` and `authorization_details`,
+  a policy default scope exists (Section 3.3 of {{RFC6749}}).
+* Authorization details (`invalid_authorization_details`). Each detail
+  conforms to its type definition and the IdP implements the semantics
+  of that type (Sections 5 and 8 of {{RFC9396}}). This check fails if
+  the IdP refuses the request because of a disallowed detail (Section 6
+  of {{RFC9396}}). For a request with `authorization_details` and no
+  `scope`, the IdP grants at least one detail derived from the request.
+* Combined grant. Both the chain authorization and current policy
+  permit each combination of granted resources, scopes, and
+  authorization details. On failure, the error is
+  `invalid_authorization_details` if the request includes
+  `authorization_details` and omits `scope`. Otherwise, the error is
+  `invalid_scope`.
 
 The minimum grants for scopes and authorization details are specific to
 this document. Allowing a request with `authorization_details` to omit
@@ -1572,106 +1593,65 @@ RAS and tenant. An unverified assertion never determines the response.
 
 For recovery, the order in {{idempotent-retry}} applies.
 
-The IdP MUST return `invalid_continuation` ({{iana}}) if the first
-check to fail establishes that the handle identifies an issued hop
-that is permanently unusable. The chain-state rule of {{validation}}
-detects this failure in the following cases ({{lifecycle-ending}}).
-
-* The chain has expired or ended.
-* The hop or an ancestor has been revoked.
-* The tenant has withdrawn permission to continue the chain.
-
-The IdP MUST NOT return `invalid_continuation` in any other case.
+The IdP MUST return `invalid_continuation` if the first failed check
+establishes that the handle identifies an issued hop that is
+permanently unusable ({{iana}}). The IdP MUST NOT return
+`invalid_continuation` in any other case.
 
 For other failures, the IdP MUST use the following error codes.
+{{validation}} assigns codes to individual checks outside recovery.
 
 `invalid_client`:
 : Client authentication failed (Section 5.2 of {{RFC6749}}).
 
 `invalid_request`:
-: The request fails the request-parameter rule of {{validation}}, for
-  example by including `actor_token` or `actor_token_type`, or the
-  token is malformed, inconsistent, or otherwise unacceptable.
+: The request or assertion is malformed, inconsistent, or otherwise
+  unacceptable. This includes an unknown handle, an `act` mismatch,
+  and a reserved assertion presented outside recovery.
 
-  Outside recovery, this includes the following failures.
-
-  * The assertion fails the well-formedness or issuer-trust rule.
-    An unknown handle fails issuer trust.
-  * The `act` claim does not match the authenticated client's canonical
-    actor identity. This includes a client with no applicable
-    registration in the chain's tenant ({{client-identity}}).
-  * The assertion has expired, is not yet valid, exceeds the maximum
-    lifetime, or is already reserved.
-
-  During recovery, `invalid_request` also applies if the grant has expired,
-  the requester's canonical actor identity cannot be resolved in the chain's
-  tenant, or the request does not match the reservation's fingerprint
-  ({{idempotent-retry}}). Other failed recovery checks return their own
-  errors, such as `invalid_client`, `invalid_dpop_proof`, or
-  `invalid_continuation`.
+  During recovery, this code applies to a failed request-parameter
+  check, an expired grant, a client identity that cannot be resolved
+  in the chain's tenant, or a fingerprint mismatch. Other failed
+  recovery checks return the error for that check ({{idempotent-retry}}).
 
 `invalid_dpop_proof`:
-: The DPoP proof is missing or invalid (Sections 4.3 and 5 of {{RFC9449}}).
-  This document also assigns this code to a valid proof whose key does
-  not match the assertion's `cnf` claim. A `cnf` claim that fails
-  {{assertion-validation}} results in `invalid_request`. For a nonce
-  failure alone, see `use_dpop_nonce` below.
+: The DPoP proof is missing, invalid, or for the wrong key (Sections 4.3
+  and 5 of {{RFC9449}}). A `cnf` claim that fails the well-formedness
+  check in {{assertion-validation}} results in `invalid_request`.
+
+`use_dpop_nonce`:
+: The DPoP proof is the first failed validation or recovery check,
+  its key matches `cnf`, and its only defect is a missing required
+  nonce or a nonce mismatch. This code replaces `invalid_dpop_proof`.
+  Nonce processing otherwise follows Section 8 of {{RFC9449}}.
 
 `unauthorized_client`:
-: The authenticated client is not permitted to use the Token Exchange
-  grant type (Section 5.2 of {{RFC6749}}). Any restriction on whether the
-  actor may continue, from one hop or from every hop, is evaluated under
+: The authenticated client cannot use the Token Exchange grant type
+  (Section 5.2 of {{RFC6749}}). Restrictions on whether the actor may
+  continue from one or all hops fall under
   {{continuation-authorization}}.
 
 `invalid_grant`:
-: The continuation would exceed a limit on actor-lineage depth, fan-out,
-  hop count, or rate ({{lifecycle-limits}}).
+: The continuation would exceed a limit ({{lifecycle-limits}}).
 
 `invalid_target`:
-: One of the following conditions holds
+: The target RAS is untrusted or the resource check fails
   (Sections 4.3.3 and 4.3.4.3 of
   {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 
-  * The `audience` does not identify a RAS the IdP trusts.
-  * A `resource` value is malformed (Section 2 of {{RFC8707}}).
-  * The IdP rejects the request because a `resource` value identifies a
-    resource the RAS does not govern.
-  * The IdP would grant none of the requested resources.
-  * The IdP requires `resource` and the client omitted it.
-
 `access_denied`:
-: The chain authorization or current policy denies this actor permission
-  to continue from the hop or denies the requested `audience` (Section
-  4.3.4.3 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}). Other
-  actors may still have permission. This document also uses this code
-  if the IdP cannot resolve the user's subject identifier or the actor's
-  client identifier at the target.
+: Authorization fails for this actor or audience, or the IdP cannot
+  resolve a required target identity ({{continuation-authorization}},
+  Section 4.3.4.3 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
+  Other actors may still have permission.
 
 `invalid_scope`:
-: The requested scope is malformed (Section 3.3 of {{RFC6749}}), or the IdP
-  would grant none of the requested scopes under the chain authorization and
-  current policy. This code also applies if the client omitted both `scope`
-  and `authorization_details` and no policy default exists (Section 3.3 of
-  {{RFC6749}}). It also applies if the granted values are not permitted in
-  combination, unless the request carries `authorization_details` but no
-  `scope`.
+: The scope check fails or the combined grant check assigns this code
+  ({{continuation-authorization}}).
 
 `invalid_authorization_details`:
-: A detail does not conform to its type definition, the IdP does not
-  implement the type's semantics (Sections 5 and 8 of {{RFC9396}}), or
-  the IdP refuses a detail disallowed under the chain authorization
-  and current policy (Section 6 of {{RFC9396}}).
-
-  This code also applies if the client supplied `authorization_details`
-  without `scope` and either the IdP would grant no detail derived from the
-  request or the granted values are not permitted in combination.
-
-`use_dpop_nonce`:
-: The DPoP proof is the first failed validation or recovery check, its key
-  matches `cnf`, and its only defect is a missing required nonce or a nonce
-  mismatch. The IdP returns this error in place of `invalid_dpop_proof`.
-  DPoP nonce processing otherwise applies unchanged from Section 8 of
-  {{RFC9449}}.
+: The authorization details check fails or the combined grant check
+  assigns this code ({{continuation-authorization}}).
 
 ### Replay Prevention {#validation-replay}
 
