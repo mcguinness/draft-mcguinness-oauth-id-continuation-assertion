@@ -2935,7 +2935,7 @@ ExpenseService    Expense CAI     IdP       TravelRAS  Travel TTS/API
        |               |           |            |             |
        |-exchange TT-->|           |            |             |
        |<--assertion---|           |            |             |
-       |--assertion, actor, DPoP-->|            |             |
+       |----assertion + DPoP------>|            |             |
        |<--------ID-JAG H1---------|            |             |
        |-------jwt-dpop: ID-JAG + DPoP--------->| bind H1     |
        |<------------------AT2------------------|             |
