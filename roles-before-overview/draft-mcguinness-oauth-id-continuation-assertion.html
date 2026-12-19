@@ -1627,34 +1627,36 @@ WikiRAS issues access tokens for the wiki API. Both authorization
 servers trust Alice's IdP for single sign-on and subject resolution.<a href="#section-1.2-2" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="section-1.2-3">
 <pre>
-  AgentApp      IdP    GatewayRAS          ToolGateway         WikiRAS
-(root client)             (RAS)         (resource server)   (target RAS)
-      | ID Token |          |                   |                 |
-      |---------&gt;|          |                   |                 |
-      |  ID-JAG  |          |                   |                 |
-      |&lt;---------|          |                   |                 |
-      |        ID-JAG       |                   |                 |
-      |--------------------&gt;|                   |                 |
-      |     Access token    |                   |                 |
-      |&lt;--------------------|                   |                 |
+  AgentApp        IdP    GatewayRAS        ToolGateway         WikiRAS
+(root client)               (RAS)       (resource server)   (target RAS)
+      |  ID Token  |          |                 |                 |
+      |-----------&gt;|          |                 |                 |
+      | ID-JAG for |          |                 |                 |
+      | GatewayRAS |          |                 |                 |
+      |&lt;-----------|          |                 |                 |
+      |         ID-JAG        |                 |                 |
+      |----------------------&gt;|                 |                 |
+      |      Access token     |                 |                 |
+      |&lt;----------------------|                 |                 |
       |      API request with access token      |                 |
       |----------------------------------------&gt;|                 |
-      |          |          |                   |                 |
-      |          |  GatewayRAS (CAI)       ToolGateway            |
-      |          |          |          (continuing client)        |
-      |          |          |                   |                 |
-      |          |          |    Access token   |                 |
-      |          |          |&lt;------------------|                 |
-      |          |          |     Assertion     |                 |
-      |          |          |------------------&gt;|                 |
-      |          |          Assertion           |                 |
-      |          |&lt;-----------------------------|                 |
-      |          |      ID-JAG for WikiRAS      |                 |
-      |          |-----------------------------&gt;|                 |
-      |          |          |                   |      ID-JAG     |
-      |          |          |                   |----------------&gt;|
-      |          |          |                   |  Access token   |
-      |          |          |                   |&lt;----------------|
+      |            |          |                 |                 |
+      |            |  GatewayRAS (CAI)     ToolGateway            |
+      |            |          |        (continuing client)        |
+      |            |          |                 |                 |
+      |            |          |   Access token  |                 |
+      |            |          |&lt;----------------|                 |
+      |            |          |   Continuation  |                 |
+      |            |          |    Assertion    |                 |
+      |            |          |----------------&gt;|                 |
+      |            |   Continuation Assertion   |                 |
+      |            |&lt;---------------------------|                 |
+      |            |     ID-JAG for WikiRAS     |                 |
+      |            |---------------------------&gt;|                 |
+      |            |          |                 |      ID-JAG     |
+      |            |          |                 |----------------&gt;|
+      |            |          |                 |   Access token  |
+      |            |          |                 |&lt;----------------|
 </pre><a href="#section-1.2-3" class="pilcrow">¶</a>
 </div>
 <div id="overview-root">
