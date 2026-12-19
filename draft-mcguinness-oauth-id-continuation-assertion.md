@@ -551,15 +551,15 @@ apply across all chains rooted in it ({{lifecycle-limits}}).
 
 ### Root Actor {#root-actor}
 
-The root actor is the authenticated client, identified as specified in
-{{client-identity}}. Requiring a confidential client helps prevent the IdP
-from delegating access to any valid client of the RAS (Section 5.1 of
+The authenticated client is the root actor ({{actor-identification}}).
+Requiring a confidential client helps prevent the IdP from delegating
+access to any valid client of the RAS (Section 5.1 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}). This consideration also
 applies when the root exchange establishes a chain.
 
 The base profile governs the root client's obligations. This document adds
 no proof-of-possession requirement to the root exchange but requires sender
-constraint for actors that continue ({{client-identity}}).
+constraint for actors that continue ({{continuation-proof}}).
 
 ### Chain Authorization {#chain-authorization}
 
@@ -830,7 +830,7 @@ to the proven key in the `cnf` claim.
 
 The CAI checks the proof for defense in depth. The client proves
 possession of the same key again at the IdP, the security boundary
-for continuation ({{client-identity}}).
+for continuation ({{continuation-proof}}).
 
 The CAI MUST issue an assertion only if it has authority to attest to
 the actor's association with the RAS authorization. The actor typically
@@ -1129,6 +1129,12 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
 ### Client Authentication {#client-identity}
 
+In a continuation exchange, the IdP authenticates the client,
+determines its canonical actor identity, and verifies possession
+of the key bound to the assertion.
+
+#### Actor Identification {#actor-identification}
+
 The current actor MUST authenticate as an OAuth client with a credential
 that resolves to its canonical actor identity, the (`iss`, `sub`) pair
 the IdP holds for that client.
@@ -1138,30 +1144,25 @@ its configuration of the client's credential issuer, independently of
 the client authentication method. The IdP MUST NOT accept a
 self-asserted mapping.
 
-Unless the registration specifies another canonical actor identity,
-`iss` is the IdP's issuer identifier and `sub` is the `client_id`.
-For example, this default applies to a client registered without a
-workload identity that authenticates with a client secret or mutual TLS.
+Unless the registration specifies another identity, `iss` is the
+IdP's issuer identifier and `sub` is the `client_id`. For example,
+this default applies to a client registered without a workload
+identity that authenticates with a client secret or mutual TLS.
 
-The `iss` member identifies the actor's identity authority. That
-authority determines issuer pairing independently of the credential
-parameter ({{validation}}, {{security-trust-model}}). For {{RFC7523}}
-client authentication, the IdP MUST authorize the client assertion's
-issuer for the authenticated client. The IdP's configured mapping still
-determines the actor identity ({{rationale-client-id}}).
+The IdP uses the canonical `iss` to identify the actor's identity
+authority for issuer pairing ({{validation}}, {{security-trust-model}}).
+For {{RFC7523}} client authentication, the IdP MUST authorize the
+client assertion's issuer for the authenticated client. The configured
+mapping still determines the actor identity ({{rationale-client-id}}).
 
-The same mapping applies to both exchanges.
-
-* In a root exchange, client authentication identifies the root actor.
-  This document adds no proof-of-possession requirement
-  ({{root-establishment}}).
-* In a continuation exchange ({{request}}), the IdP MUST match the
-  canonical actor identity to the assertion's `act` claim. It never
-  compares `act` directly with an OAuth client identifier.
+The same mapping identifies the root actor ({{root-actor}}). In a
+continuation exchange, the IdP MUST match the canonical actor identity
+to the assertion's `act` claim. It never compares `act` directly with
+an OAuth client identifier.
 
 ~~~
 authenticated OAuth client
-        |  authoritative mapping (IdP registration)
+        |  IdP registration or credential issuer configuration
         v
 canonical actor identity (iss, sub)
         ^
@@ -1171,6 +1172,9 @@ canonical actor identity (iss, sub)
 
 The IdP MUST compare the actor's `iss` and `sub` as case-sensitive
 strings without transformation or canonicalization ({{RFC7519}}).
+
+#### Tenant-Specific Registration {#tenant-registration}
+
 The IdP MUST resolve the identity within the chain's tenant using a
 registration for that tenant or one that applies to every tenant.
 
@@ -1179,18 +1183,17 @@ even if both strings match. Whether a resolved client is enabled for
 the tenant is an authorization decision ({{continuation-authorization}}).
 Recovery omits this decision ({{idempotent-retry}}).
 
+#### Proof of Possession {#continuation-proof}
+
 The continuing client MUST prove possession of the key identified by
 `cnf`. For `jkt`, the client sends a DPoP proof {{RFC9449}}. The IdP
 MUST bind the onward ID-JAG to a key the client proves in the request.
 The target RAS verifies the binding using {{RFC9449}}.
 
-This version defines only DPoP confirmation. The request carries one
-DPoP proof, so the assertion and the ID-JAG use the same key. The
-client can authenticate with a separate credential. To rotate the key, the
-client obtains an assertion bound to the new key.
-
-Other confirmation methods could allow different keys. Support for
-mutual-TLS confirmation {{RFC8705}} remains open ({{open-items}}).
+This specification defines only DPoP confirmation. The request carries
+one DPoP proof, so the assertion and the ID-JAG use the same key.
+The client can authenticate with a separate credential. To rotate
+the key, the client obtains an assertion bound to the new key.
 
 ### Request Validation {#validation}
 
@@ -1674,7 +1677,7 @@ For recovery, the IdP MUST verify the following conditions in order.
 2. The issued grant has not expired.
 3. The request satisfies the request-parameter rule of {{validation}}.
 4. The requester's canonical actor identity resolves within the chain's
-   tenant ({{client-identity}}).
+   tenant ({{tenant-registration}}).
 5. The request matches the fingerprint, including that identity.
 6. The DPoP proof demonstrates possession of the `cnf` key.
 7. Neither the presented hop nor any ancestor is revoked. The chain
@@ -2006,7 +2009,7 @@ For a gateway that exchanges an incoming access token for an assertion,
 * The CAI uses client registration or local configuration to associate
   the authenticated gateway with its resource ({{assertion-preconditions}}).
 * The IdP resolves the gateway's canonical actor identity from a
-  registration that applies to the chain's tenant ({{client-identity}}).
+  registration that applies to the chain's tenant ({{tenant-registration}}).
 * The IdP trusts the CAI for the accepting RAS's hops and permits its
   pairing with the gateway's identity authority for that tenant
   ({{issuer-trust}}).
@@ -3457,12 +3460,12 @@ This non-normative appendix identifies questions for Working Group review.
    the IdP would bind the continuation credential to an intended actor,
    actor class, trust domain, or key.
 
-2. **Sender constraint.** The base profile defines mutual-TLS confirmation
-   for the ID-JAG
+2. **Sender constraint.** The base profile defines mutual-TLS
+   confirmation {{RFC8705}} for the ID-JAG
    (Section 9.11.2 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
    Should continuation support this method? Should the assertion and
    ID-JAG permit different proven keys? How should participants advertise
-   supported methods ({{client-identity}})?
+   supported methods ({{continuation-proof}})?
 
 3. **Client establishment control.** Should root clients be able to
    require or suppress chain establishment ({{root-establishment}})?
