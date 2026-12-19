@@ -288,14 +288,19 @@ Demonstrating Proof of Possession (DPoP) key {{RFC9449}}.
   for WikiRAS, and ToolGateway's key binding.
 
 * At WikiRAS, ToolGateway redeems the ID-JAG using `jwt-dpop`.
-  WikiRAS needs only the base profile's DPoP-bound grant support.
-  It ignores the handle and issues an access token for the wiki.
+  WikiRAS ignores the handle and issues an access token for the
+  wiki. A continuation-aware RAS would bind the handle to allow
+  further continuation ({{ras-processing}}).
 
 The two Token Exchange requests use `subject_token`. The redemption
 request uses `assertion`. All three responses carry the result in
 `access_token`. Only the last token authorizes the wiki API call.
 ToolGateway uses it to retrieve the page and can reuse it in the
 same authorization context ({{token-reuse}}).
+
+The root client's obligations are unchanged. A target RAS that does not
+implement continuation, such as WikiRAS, needs only the base profile's
+support for DPoP-bound ID-JAGs ({{onward-id-jag}}).
 
 # Conventions and Definitions {#terms}
 
