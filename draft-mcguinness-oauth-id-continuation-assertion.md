@@ -2978,8 +2978,9 @@ BriefingAgent's key.
   window, or both?
 * Should the 300-second lifetime recommendations in {{assertion-claims}}
   be mandatory? Should the IdP advertise its maximum?
-* Should there be a default hop-count limit? How can a recurring
-  task continue after reaching it ({{example-background}})?
+* Should this specification define a default hop-count limit? How
+  can a recurring task continue after reaching that limit
+  ({{example-background}})?
 
 The project issue tracker covers authorization bounds (#106),
 acceptance freshness (#107), actor identity evidence (#108), CAI
