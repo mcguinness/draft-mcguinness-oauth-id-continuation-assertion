@@ -614,8 +614,8 @@ whether the target will continue the chain.
 A handle is non-secret but security-sensitive. A compromised CAI
 trusted for the hop could use the handle to falsely attest that the
 RAS accepted the ID-JAG ({{security-topology}}). The attacker would
-still need to authenticate as the actor and prove possession of the
-key identified in the assertion ({{security-pop}}).
+still need to authenticate as the actor named in the assertion
+({{client-identity}}).
 
 {{handle-disclosure}} limits exposure of handles. {{privacy}}
 describes the correlation risks.
