@@ -1135,10 +1135,9 @@ Pragma: no-cache
    evidence or configuration.
 
    A Transaction Token can carry the handle from the RAS binding
-   (Section 4.4).  The CAI confirms that handle against one of the
-   sources above.  The token service, not the RAS, issues the
-   Transaction Token, so validating it does not establish RAS acceptance
-   or eligibility for continuation.
+   (Section 4.4).  The CAI verifies the handle against one of the
+   sources above.  Validating the Transaction Token alone does not
+   establish RAS acceptance or continued eligibility.
 
    The IdP accepts a separate CAI's attestation only if tenant
    configuration establishes trust in that CAI for the accepting RAS's
@@ -3428,11 +3427,12 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 &client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer
 &client_assertion=<expense-service JWT>
 
-   Expense CAI verifies the token and checks ExpenseService's routing
-   assignment.  Before issuing the assertion, it confirms with
-   ExpenseRAS that H0 is bound to an authorization that remains active
-   and eligible for continuation (Section 4.5.3, Section 4.5.6).  The
-   IdP trusts this CAI for ExpenseRAS in this tenant (Section 6.3).
+   Expense CAI verifies the Transaction Token and ExpenseService's
+   routing assignment.  Before issuing the assertion, it confirms with
+   ExpenseRAS that H0 is bound to the authorization for this request and
+   that the authorization remains active and eligible for continuation
+   (Section 4.5.3, Section 4.5.6).  The IdP trusts this CAI for
+   ExpenseRAS in this tenant (Section 6.3).
 
    On the wire (decoded assertion):
 
