@@ -2960,8 +2960,9 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 &client_assertion=<ExpenseService client assertion for the Expense CAI>
 ~~~
 
-To verify that ExpenseService received the request, the CAI checks
-the TTS's authenticated routing state. It confirms with ExpenseRAS
+The Expense CAI validates the Transaction Token and checks the TTS's
+authenticated routing state to verify that ExpenseService received
+the request. It confirms with ExpenseRAS
 that H0 is bound to the authorization for that request and that
 the authorization remains active and eligible ({{separate-cai}}).
 
