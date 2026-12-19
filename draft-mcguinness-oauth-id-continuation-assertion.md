@@ -1527,12 +1527,11 @@ with `access_denied` ({{continuation-authorization}}).
 ### Example ID-JAG for WikiRAS {#onward-example}
 
 In the ID-JAG returned in {{success-response}}, `client_id` is
-`wiki-gw-27`, ToolGateway's client identifier at WikiRAS. The
-`sub` in the outer `act` remains `tool-gateway`. The nested `act`
-identifies AgentApp, the root client.
-
-The `tenant` claim identifies Alice's tenant at the IdP. For an
-example with `aud_tenant`, see {{example-chained}}.
+`wiki-gw-27`, ToolGateway's client identifier at WikiRAS. It differs
+from the `sub` in the outer `act`, which keeps ToolGateway's canonical
+identity, `tool-gateway`. The nested `act` identifies AgentApp, the
+root client, and the `tenant` claim identifies Alice's tenant at the
+IdP. For an example with `aud_tenant`, see {{example-chained}}.
 
 ~~~ json
 {
