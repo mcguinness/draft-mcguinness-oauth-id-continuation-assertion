@@ -214,9 +214,10 @@ Table of Contents
    short-lived, sender-constrained JSON Web Token (JWT) [RFC7519].  The
    gateway exchanges the incoming access token at its RAS for this
    assertion.  It then uses OAuth 2.0 Token Exchange [RFC8693] to obtain
-   an ID-JAG from the IdP for the wiki's RAS.  This process is called
-   continuation.  The gateway never needs the user's identity assertion,
-   and the user need not be present.
+   an ID-JAG from the IdP for the wiki (the target), addressed to the
+   wiki's RAS.  This process is called continuation.  The gateway never
+   needs the user's identity assertion, and the user need not be
+   present.
 
    The assertion links the gateway to the authorization for the incoming
    request.  It grants no access at the wiki.  The IdP decides whether
@@ -250,8 +251,9 @@ Table of Contents
       protected resource.
 
    Continuation Assertion Issuer (CAI):  Signs an assertion linking a
-      workload to an active authorization that the RAS considers
-      eligible for continuation.  The RAS can act as the CAI.
+      workload to an active authorization that is eligible for
+      continuation under the RAS's own authorization semantics.  The RAS
+      can act as the CAI.
 
    Continuing client:  The workload that exchanges the assertion at the
       IdP for an ID-JAG and redeems it at the RAS for the next service.
@@ -312,10 +314,11 @@ Table of Contents
    exchange (Section 4.1).  AgentApp sends the same request whether or
    not the IdP allows continuation.
 
-   In this example, tenant policy permits continuation and the ID Token
-   resolves to Alice's active session.  The IdP starts a chain and
-   records who may continue and what access they may obtain.  This
-   decision is the chain authorization.
+   This specification adds two steps to this call, one at the IdP and
+   one at GatewayRAS.  In this example, tenant policy permits
+   continuation and the ID Token resolves to Alice's active session.
+   The IdP starts a chain and records who may continue and what access
+   they may obtain.  This decision is the chain authorization.
 
    The IdP records the first ID-JAG as the root hop and includes an
    opaque reference to that hop in the ID-JAG.  This reference is the
@@ -339,8 +342,8 @@ Table of Contents
    ToolGateway authenticates to GatewayRAS and exchanges the incoming
    access token for an Identity Continuation Assertion (Section 4.5).
    GatewayRAS checks that ToolGateway operates the resource named by the
-   token and that the authorization remains active and eligible for
-   continuation.
+   token.  Under its own authorization semantics, GatewayRAS determines
+   that the authorization remains active and eligible for continuation.
 
    The assertion carries the handle and identifies ToolGateway and its
    key.  It omits Alice's subject identifier.  ToolGateway can use the
@@ -375,6 +378,10 @@ Table of Contents
    access_token.  Only the token from WikiRAS authorizes a call to the
    wiki.  ToolGateway can reuse it for subsequent calls in the same
    authorization context (Section 7.3).
+
+   The root client's obligations are unchanged.  A target RAS that does
+   not implement continuation, such as WikiRAS, needs only the base
+   profile's support for DPoP-bound ID-JAGs (Section 4.6.5).
 
 2.  Conventions and Definitions
 
@@ -567,14 +574,18 @@ Table of Contents
 
 4.  Multi-Hop Cross-Domain Access
 
-   The IdP can establish a chain in a root exchange.  Each ID-JAG in the
-   chain carries an opaque handle identifying its hop.  A continuation-
-   aware RAS binds the handle to the authorization it establishes when
-   it accepts the ID-JAG.
+   The IdP can establish a chain in a root exchange (Section 4.1).  Each
+   ID-JAG in the chain carries an opaque handle identifying its hop
+   (Section 4.2).  A continuation-aware RAS binds the handle to the
+   authorization it establishes when it accepts the ID-JAG
+   (Section 4.3).
 
-   To continue, a workload obtains an Identity Continuation Assertion
-   from a trusted CAI and exchanges it at the IdP for an ID-JAG
-   addressed to the next RAS.  Each onward ID-JAG creates a child hop.
+   The CAI obtains the handle within the RAS's domain (Section 4.4).  To
+   continue, a workload obtains an Identity Continuation Assertion from
+   a trusted CAI (Section 4.5) and exchanges it at the IdP for an ID-JAG
+   addressed to the next RAS.  The IdP uses the handle in the assertion
+   to locate the hop and decides whether to issue the ID-JAG
+   (Section 4.6).  Each onward ID-JAG creates a child hop.
 
 4.1.  Root Exchange
 
@@ -592,8 +603,8 @@ Table of Contents
 
    The base profile governs the exchange and the resulting ID-JAG except
    as specified here.  Processing an actor_token in the root exchange is
-   outside the scope of both profiles (Section 4.3.3 of
-   [I-D.ietf-oauth-identity-assertion-authz-grant]).
+   outside the scope of this document and the base profile
+   (Section 4.3.3 of [I-D.ietf-oauth-identity-assertion-authz-grant]).
 
 4.1.2.  Chain Establishment
 
@@ -780,7 +791,8 @@ Table of Contents
    authorization, whether it reads RAS state directly or uses a carrier.
    The requester can select a credential but cannot supply or override
    its handle separately.  A session or subject alone is insufficient to
-   select the authorization and could lead to use of the wrong handle.
+   select the authorization.  Doing so could attach another user's
+   handle to the call.
 
    A RAS acting as CAI reads its own binding and may include the handle
    in an access token (Appendix B.1).  A separate CAI obtains the handle
@@ -1105,10 +1117,10 @@ Pragma: no-cache
    configuration.  The active member reports only token activity
    (Section 2.2 of [RFC7662]).
 
-   If the response omits eligibility, the CAI can consult the RAS's
-   authorization state to confirm both the handle and eligibility for
-   that same authorization.  Trust in the RAS alone does not establish
-   eligibility.
+   If the introspection response does not convey eligibility, the CAI
+   can consult the RAS's authorization state to confirm both the handle
+   and eligibility for that same authorization.  An active token alone
+   does not establish eligibility.
 
    A Transaction Token can carry the handle from the RAS binding
    (Section 4.4).  The CAI verifies the handle against one of the
@@ -1218,9 +1230,9 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
 4.6.2.  Client Authentication
 
-   In a continuation exchange, the IdP authenticates the client,
-   determines its canonical actor identity, and verifies possession of
-   the key bound to the assertion.
+   In both exchanges, the IdP authenticates the client and determines
+   its canonical actor identity.  In a continuation exchange, it also
+   verifies possession of the key bound to the assertion.
 
 4.6.2.1.  Actor Identification
 
@@ -1281,6 +1293,8 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    carries one DPoP proof, so the assertion and the ID-JAG use the same
    key.  The client can authenticate with a separate credential.  To
    rotate the key, the client obtains an assertion bound to the new key.
+
+   Support for mutual-TLS confirmation remains open (Appendix C).
 
 4.6.3.  Request Validation
 
@@ -1812,12 +1826,6 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    issuer trust or to actor or target authorization do not prevent
    recovery.  This includes changes to the client's enablement for the
    chain's tenant and to its permission to use the grant type.
-
-   Recovery checks the hop identified by the assertion and its
-   ancestors.  Revoking only the child hop created by the original
-   exchange blocks continuation from that child.  The client can still
-   recover the unexpired ID-JAG under the conditions above
-   (Section 5.2).
 
    Recovery adds no hop and consumes no fan-out, hop-count, or rate
    budget.  Deployments can throttle repeated requests.
@@ -3818,7 +3826,9 @@ Appendix C.  Open Items for Working Group Discussion
        lifetime.  Should the IdP advertise that maximum in metadata?
 
        This specification requires a finite hop-count limit
-       (Section 5.3).  Should it also specify a default?
+       (Section 5.3).  Should it also specify a default?  Each scheduled
+       run adds a hop, so a recurring task eventually reaches the limit
+       (Appendix B.3).  How should such a task continue?
 
    The project issue tracker also records WG questions on authorization
    bounds (#106), acceptance freshness (#107), actor identity evidence
