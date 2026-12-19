@@ -715,10 +715,11 @@ select the authorization. Doing so could attach another user's handle
 to the call.
 
 A RAS acting as CAI reads the handle from its own state and may include
-it in an access token ({{example-gateway}}). A separate CAI obtains the
-handle from a source authoritative for the RAS within its domain
-({{separate-cai}}). A carrier derived from the RAS binding is one
-option and is accepted only within the RAS's trust domain.
+it in an access token ({{example-gateway}}). A separate CAI reads the
+handle from a source authoritative for the RAS, or receives it in a
+carrier derived from the RAS binding and confirms it against such a
+source ({{separate-cai}}). A carrier is accepted only within the RAS's
+trust domain.
 
 An introspection response {{RFC7662}} MAY include the continuation handle
 bound to the introspected token's authorization in the
@@ -1035,9 +1036,11 @@ response reports only token activity (Section 2.2 of {{RFC7662}}). A
 separate CAI that uses introspection therefore obtains the originating IdP,
 tenant, and eligibility from deployment-defined evidence or configuration.
 
-A Transaction Token carries the handle ({{handle-propagation}}).
-Validating that token alone does not establish RAS acceptance or
-eligibility for continuation.
+A Transaction Token can carry the handle from the RAS binding
+({{handle-propagation}}). The CAI confirms that handle against one of
+the sources above. The token service, not the RAS, issues the
+Transaction Token, so validating it does not establish RAS acceptance
+or eligibility for continuation.
 
 The IdP accepts a separate CAI's attestation only if tenant configuration
 establishes trust in that CAI for the accepting RAS's hops
