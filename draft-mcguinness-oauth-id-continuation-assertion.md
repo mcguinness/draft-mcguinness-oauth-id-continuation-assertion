@@ -3138,6 +3138,17 @@ an ID-JAG for MailRAS. The grant excludes that target, so the IdP
 returns `access_denied` even if tenant policy allows mail access.
 Calendar access remains available.
 
+~~~
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+Cache-Control: no-store
+Pragma: no-cache
+
+{
+  "error": "access_denied"
+}
+~~~
+
 If the chain authorization instead leaves productivity targets to
 current policy ({{example-gateway-root}}), adding Mail can permit
 `mail.read`. If the request also includes an excluded `mail.send`
