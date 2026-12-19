@@ -514,11 +514,15 @@ authorization, and issuance.
 
 # Multi-Hop Cross-Domain Access {#access}
 
-The IdP establishes the chain and the first RAS accepts the root ID-JAG
-({{root-establishment}}). To continue from an accepted hop, the client
-obtains an Identity Continuation Assertion from the CAI
-({{assertion-issuance}}) and exchanges it at the IdP for an ID-JAG
-addressed to the next RAS ({{token-exchange}}).
+The IdP establishes a chain in a root exchange ({{root-establishment}}).
+Each ID-JAG in the chain carries a handle that identifies its hop
+({{chain-id}}). A continuation-aware RAS that accepts a root or onward
+ID-JAG binds the handle to the resulting authorization
+({{ras-processing}}). The CAI obtains that handle from RAS state or from
+a carrier within the RAS's domain ({{handle-propagation}}). To continue
+from an accepted hop, the client obtains an Identity Continuation
+Assertion from the CAI ({{assertion-issuance}}) and exchanges it at the
+IdP for an ID-JAG addressed to the next RAS ({{token-exchange}}).
 
 ## Root Exchange {#root-establishment}
 
@@ -526,8 +530,7 @@ An ID-JAG is continuation-capable if it contains the
 `identity_continuation_handle` claim ({{chain-id}}). A chain begins when the
 IdP issues such an ID-JAG in a root exchange. The root subject token
 identifies an active IdP session or, optionally, a refresh token's grant
-({{lifecycle-anchors}}). The RAS processing in {{ras-processing}} applies to
-both root and onward ID-JAGs.
+({{lifecycle-anchors}}).
 
 ### Root Exchange Request {#root-request}
 
