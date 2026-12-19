@@ -2528,6 +2528,10 @@ therefore belong in chain authorization and IdP policy
 Deployment policy determines whether the work serves the user's or tenant's
 purpose. This document defines no purpose claim or agent authorization model.
 
+Single use limits each assertion to one issued grant. The assertion's
+lifetime limits how long the actor can present it for a new grant
+({{validation-replay}}).
+
 # Examples {#examples}
 
 These examples are non-normative. Their authorization outcomes illustrate
