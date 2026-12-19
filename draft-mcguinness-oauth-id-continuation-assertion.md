@@ -1346,9 +1346,9 @@ The following conditions apply in the order listed.
 * The requested audience is permitted.
 * If `resource` is present, each value conforms to Section 2 of
   {{RFC8707}} and the IdP grants at least one requested resource. If
-  `resource` is absent, the IdP does not require it. A request naming a
-  resource that the RAS does not govern fails this condition when the
-  IdP rejects it under the base profile.
+  `resource` is absent, the IdP does not require it. This condition also
+  fails if the IdP rejects the request under the base profile because a
+  `resource` value identifies a resource the RAS does not govern.
 * The IdP can resolve the user's subject identifier and the actor's
   client identifier at the target RAS ({{onward-id-jag}}).
 * If `scope` is present, it conforms to Section 3.3 of {{RFC6749}} and
@@ -1624,8 +1624,9 @@ For other failures, the IdP MUST use the following error codes.
   {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 
   * The `audience` does not identify a RAS the IdP trusts.
-  * A `resource` value is malformed (Section 2 of {{RFC8707}}) or
-    identifies a resource the RAS does not govern.
+  * A `resource` value is malformed (Section 2 of {{RFC8707}}).
+  * The IdP rejects the request because a `resource` value identifies a
+    resource the RAS does not govern.
   * The IdP would grant none of the requested resources.
   * The IdP requires `resource` and the client omitted it.
 
