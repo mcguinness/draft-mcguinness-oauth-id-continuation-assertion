@@ -1688,7 +1688,8 @@ reactivate old handles.
 
 A continuing client without its own subject token that resolves to
 an anchor for the user ({{lifecycle-anchors}}) depends on the root
-client to establish the new chain. Coordination is deployment-specific.
+client to establish the new chain. How the root client learns of the
+failure is deployment-specific.
 
 #### Continuation Limits {#client-limits}
 
@@ -1700,8 +1701,9 @@ a limit ({{lifecycle-limits}}). It does not identify the limit.
   policy changes.
 * At the hop-count limit, the client needs another eligible chain
   unless policy changes. Shared limits still apply.
-* At the actor-lineage depth limit, a request from the same actor
-  can still succeed because consecutive entries for that actor merge.
+* At the actor-lineage depth limit, a request that merges consecutive
+  entries for the same actor can succeed where adding an actor would
+  exceed the limit.
 * If the client cannot identify the limit, it can retry with
   increasing delays for a bounded number of attempts.
 
