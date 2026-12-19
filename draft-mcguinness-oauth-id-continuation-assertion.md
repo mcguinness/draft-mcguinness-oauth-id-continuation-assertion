@@ -1024,10 +1024,10 @@ this information from deployment-specific evidence or configuration.
 The `active` member reports only token activity (Section 2.2 of
 {{RFC7662}}).
 
-If the response omits eligibility, the CAI can consult the RAS's
-authorization state to confirm both the handle and eligibility for
-that same authorization. Trust in the RAS alone does not establish
-eligibility.
+If the introspection response does not convey eligibility, the CAI
+can consult the RAS's authorization state to confirm both the handle
+and eligibility for that same authorization. An active token alone
+does not establish eligibility.
 
 A Transaction Token can carry the handle from the RAS binding
 ({{handle-propagation}}). The CAI verifies the handle against one of
