@@ -1706,11 +1706,6 @@ trust or to actor or target authorization do not prevent recovery. This
 includes changes to the client's enablement for the chain's tenant and to
 its permission to use the grant type.
 
-Recovery checks the hop identified by the assertion and its ancestors.
-Revoking only the child hop created by the original exchange blocks
-continuation from that child. The client can still recover the
-unexpired ID-JAG under the conditions above ({{lifecycle-ending}}).
-
 Recovery adds no hop and consumes no fan-out, hop-count, or rate
 budget. Deployments can throttle repeated requests.
 
