@@ -1352,8 +1352,9 @@ Pragma: no-cache
 
 Except for the HTTP 503 response below, the IdP follows Section 5.2
 of {{RFC6749}} and Section 2.2.2 of {{RFC8693}}. For an invalid or
-unacceptable subject token, the error is `invalid_request` unless
-a more specific error applies.
+unacceptable subject token, {{RFC8693}} specifies `invalid_request`
+and permits other appropriate codes. For such a token, the error is
+`invalid_request` unless a more specific error applies.
 
 If client authentication fails, the IdP MUST return `invalid_client`.
 Otherwise, if reservation, hop, or limit state is temporarily unavailable,
