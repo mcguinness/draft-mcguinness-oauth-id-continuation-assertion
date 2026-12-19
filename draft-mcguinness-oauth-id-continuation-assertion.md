@@ -2926,7 +2926,8 @@ the active, eligible task authorization and issues a fresh assertion.
 
 BriefingAgent exchanges the assertion at the IdP for an ID-JAG
 with scope `calendar.read` and redeems it at CalendarRAS. It proves
-possession of the same DPoP key at all three endpoints.
+possession of the same DPoP key at the Platform CAI, the IdP, and
+CalendarRAS.
 
 Each successful continuation creates a child of H0. BriefingAgent's
 canonical actor identity is (`https://platform.example/`,
