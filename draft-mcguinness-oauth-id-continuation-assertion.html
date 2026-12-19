@@ -4241,9 +4241,12 @@ CAI relies on the RAS for authoritative evidence.<a href="#section-8.5-2.1.1" cl
             <p id="section-8.5-2.2.1">A compromised separate CAI can attest to a hop the RAS refused.<a href="#section-8.5-2.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-8.5-3">In either case, the IdP still checks the actor's identity and key.
-Chain authorization and current policy bound the effects of compromise
-in either topology.<a href="#section-8.5-3" class="pilcrow">¶</a></p>
+<p id="section-8.5-3">In either case, the IdP authenticates the requesting client and
+verifies that its identity matches the actor named in the assertion
+(<a href="#actor-identification" class="auto internal xref">Section 4.6.2.1</a>). A compromised CAI can bind the assertion
+to a key it controls. Proof of possession of that key provides no
+independent protection against CAI compromise. Chain authorization
+and current policy bound the effects of compromise in either topology.<a href="#section-8.5-3" class="pilcrow">¶</a></p>
 <p id="section-8.5-4"><a href="#lifecycle-ending" class="auto internal xref">Section 5.2</a> covers delays in observing RAS withdrawal.<a href="#section-8.5-4" class="pilcrow">¶</a></p>
 </section>
 </div>

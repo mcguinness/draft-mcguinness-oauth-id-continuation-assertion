@@ -2377,9 +2377,12 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
    *  A compromised separate CAI can attest to a hop the RAS refused.
 
-   In either case, the IdP still checks the actor's identity and key.
-   Chain authorization and current policy bound the effects of
-   compromise in either topology.
+   In either case, the IdP authenticates the requesting client and
+   verifies that its identity matches the actor named in the assertion
+   (Section 4.6.2.1).  A compromised CAI can bind the assertion to a key
+   it controls.  Proof of possession of that key provides no independent
+   protection against CAI compromise.  Chain authorization and current
+   policy bound the effects of compromise in either topology.
 
    Section 5.2 covers delays in observing RAS withdrawal.
 
