@@ -1040,7 +1040,8 @@ assertion's `aud`. The client verifies it as in {{assertion-response}}.
 After obtaining an Identity Continuation Assertion from the CAI
 ({{assertion-issuance}}), the continuing client exchanges it
 at the IdP for an ID-JAG. The client specifies the target RAS and
-the access it seeks in this exchange. It needs a registration or a
+the access it seeks in this exchange, not in the assertion request
+({{assertion-token-exchange}}). It needs a registration or a
 resolvable client identity at the target RAS ({{onward-actor}}).
 
 ### Continuation Request {#request}
