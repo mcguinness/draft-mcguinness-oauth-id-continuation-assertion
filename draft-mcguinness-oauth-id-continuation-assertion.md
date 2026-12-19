@@ -1483,9 +1483,10 @@ If the IdP cannot resolve that target client identity, the request fails
 with `access_denied` ({{error-response}}).
 
 The following example shows the decoded ID-JAG the IdP issues to
-ToolGateway in response to the request in {{request}}. The outer
-`act` identifies ToolGateway and the nested `act` identifies AgentApp.
-The `tenant` claim identifies Alice's tenant at the IdP.
+ToolGateway in response to the request in {{request}}. WikiRAS knows
+ToolGateway as `wiki-gw-27` (`client_id`). The outer `act` identifies
+ToolGateway by its canonical identity. The nested `act` identifies
+AgentApp. The `tenant` claim identifies Alice's tenant at the IdP.
 For an example with `aud_tenant`, see {{example-chained}}.
 
 ~~~ json
@@ -1495,7 +1496,7 @@ For an example with `aud_tenant`, see {{example-chained}}.
   "sub": "wiki-pairwise-subject",
   "tenant": "tenant-123",
 
-  "client_id": "tool-gateway",
+  "client_id": "wiki-gw-27",
   "resource": "https://api.wiki.example/",
   "scope": "wiki.read",
 
@@ -2593,7 +2594,7 @@ continuation grant profile.
   `https://gateway.example/` for `tenant-123`.
 * Permit ToolGateway to continue with read access to productivity tools.
 * Advertise `identity_continuation_supported` ({{metadata-idp}}).
-* Record ToolGateway's client identifier at WikiRAS.
+* Record `wiki-gw-27` as ToolGateway's client identifier at WikiRAS.
 
 **GatewayRAS** ({{metadata-ras}}, {{assertion-preconditions}}):
 
@@ -2604,8 +2605,9 @@ continuation grant profile.
 
 **ToolGateway:** provision a DPoP key and a gateway-domain client credential.
 
-**WikiRAS:** trust the IdP, register ToolGateway, and support the DPoP-bound
-JWT grant ({{onward-id-jag}}).
+**WikiRAS:** trust the IdP, register ToolGateway as `wiki-gw-27`, and
+support the DPoP-bound JWT grant ({{onward-id-jag}}). In this example,
+WikiRAS issues ToolGateway a client secret for HTTP Basic authentication.
 
 ToolGateway uses a separate client assertion for GatewayRAS
 ({{example-gateway-ica}}). The following assertion addresses the IdP.
@@ -2843,8 +2845,10 @@ The IdP applies the rules in {{validation}}, including these checks.
 * Authorization. Chain authorization and current policy permit
   `wiki.read`. The root scope `tools.invoke` grants no wiki access.
 
-The IdP resolves Alice's wiki subject and creates H1, nesting AgentApp's
-entry within ToolGateway's `act` claim.
+The IdP resolves Alice's subject and ToolGateway's client identifier
+at WikiRAS. In the ID-JAG for H1, `client_id` is `wiki-gw-27`. The
+`sub` in the outer `act` remains `tool-gateway`. The nested `act`
+identifies AgentApp.
 
 On the wire (decoded ID-JAG for WikiRAS):
 
@@ -2855,7 +2859,7 @@ On the wire (decoded ID-JAG for WikiRAS):
   "sub": "wiki-pairwise-subject",
   "tenant": "tenant-123",
 
-  "client_id": "tool-gateway",
+  "client_id": "wiki-gw-27",
   "resource": "https://api.wiki.example/",
   "scope": "wiki.read",
 
@@ -2889,9 +2893,24 @@ If the chain authorization excludes the target, the IdP returns
 
 ### ToolGateway Redeems the ID-JAG at WikiRAS {#example-gateway-terminal}
 
-ToolGateway uses `jwt-dpop` and proves possession of the same key. WikiRAS
-ignores H1, issues the access token, and records no continuation binding.
-ToolGateway calls WikiAPI and returns the result to AgentApp.
+ToolGateway presents the ID-JAG in the `assertion` parameter of the
+`jwt-dpop` grant. It authenticates as `wiki-gw-27` and signs a fresh
+DPoP proof with the same key it used at GatewayRAS and the IdP.
+
+~~~
+POST /token HTTP/1.1
+Host: ras.wiki.example
+Authorization: Basic <encoded credentials for wiki-gw-27>
+Content-Type: application/x-www-form-urlencoded
+DPoP: <fresh proof signed by the tool-gateway key>
+
+grant_type=urn:ietf:params:oauth:grant-type:jwt-dpop
+&assertion=<the ID-JAG for WikiRAS>
+~~~
+
+WikiRAS verifies the proof against the ID-JAG's `cnf` claim and issues
+an access token. It ignores the handle for H1 and records no continuation
+binding. ToolGateway calls WikiAPI and returns the result to AgentApp.
 
 ToolGateway can reuse the token for further wiki calls ({{token-reuse}}).
 For a different target, it starts again at {{example-gateway-ica}}. A
