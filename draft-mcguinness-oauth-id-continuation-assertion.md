@@ -234,10 +234,11 @@ the IdP for an ID-JAG addressed to GatewayRAS. This is the root exchange
 ({{root-establishment}}). AgentApp sends the same request whether or
 not the IdP allows continuation.
 
-In this example, tenant policy permits continuation and the ID Token
-resolves to Alice's active session. The IdP therefore starts a chain
-of related grants. It records who may continue and what access they
-may obtain. This decision is the chain authorization.
+This specification adds two steps to this call, one at the IdP and one
+at GatewayRAS. In this example, tenant policy permits continuation and
+the ID Token resolves to Alice's active session. The IdP therefore
+starts a chain of related grants. It records who may continue and what
+access they may obtain. This decision is the chain authorization.
 
 The IdP records the first ID-JAG as the root hop of the chain.
 It includes an opaque reference to that hop in the ID-JAG. This
@@ -248,10 +249,8 @@ GatewayRAS binds the handle to the resulting authorization
 ({{ras-processing}}) and issues an access token. AgentApp uses that
 token to call ToolGateway. ToolGateway never receives Alice's ID Token.
 
-This specification adds two steps to this call: the IdP starts a
-chain, and GatewayRAS binds the handle. Without a chain, AgentApp can
-still call ToolGateway. ToolGateway cannot use that authorization to
-continue to the wiki.
+Without a chain, AgentApp can still call ToolGateway. ToolGateway
+cannot use that authorization to continue to the wiki.
 
 ### ToolGateway Calls the Wiki API {#overview-continuation}
 
