@@ -1744,6 +1744,7 @@ another error. {{error-response}} specifies precedence.
    in `invalid_client`.
 2. The issued grant has not expired.
 3. The request satisfies the request-parameter check in {{validation}}.
+   Failure results in `invalid_request`.
 4. The requester's canonical actor identity resolves within the chain's
    tenant ({{tenant-registration}}).
 5. The request matches the fingerprint, including that identity.
