@@ -1290,8 +1290,11 @@ The IdP MUST construct the onward ID-JAG's `act` as follows.
    outermost inherited pair ({{client-identity}}), the IdP retains
    the inherited `act` unchanged.
 3. Otherwise, the IdP creates an object with the current actor's
-   canonical `iss` and `sub`. If there is an inherited `act`, the IdP
-   nests it unchanged in that object's `act` member.
+   canonical `iss` and `sub`. The object can carry other members
+   that the IdP's policy defines. It includes other members of the
+   assertion's `act` only if another specification profiles their
+   use. If there is an inherited `act`, the IdP nests it unchanged
+   in that object's `act` member.
 
 Unchanged means that all member values, including nested actors and
 extension members, are preserved as JSON values. A RAS MUST NOT infer

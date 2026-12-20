@@ -501,8 +501,8 @@ Unless a case says otherwise, assume:
 ### 31. A different actor continues from one branch
 
 * State: H1 and H2 are children of H0. The ID-JAG for H1 identifies
-  ExpenseService in `act` and includes the extension member
-  `"team": "travel"` in that object. H2 names another actor.
+  ExpenseService in `act`. The IdP's policy added the extension
+  member `"team": "travel"` to that object. H2 names another actor.
 * Request: TravelService presents an assertion for H1. Its `act`
   identifies TravelService alone.
 * Response: success. The ID-JAG's outermost actor is TravelService.
