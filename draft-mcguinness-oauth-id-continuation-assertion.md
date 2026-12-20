@@ -1782,6 +1782,19 @@ caller's proof gives the workload no control over the caller's key.
 The workload's proof alone cannot establish its association with
 the authorization ({{issuance-checks}}).
 
+Together, the following steps link each onward grant to the ID-JAG
+the RAS accepted.
+If that ID-JAG is DPoP-bound, its redeemer proves the bound key to
+the RAS, which binds the handle to the resulting authorization and
+the access token to that key ({{ras-processing}}). For a direct
+request with a sender-constrained access token, the workload verifies
+the caller's proof as a resource server ({{handle-propagation}}). It
+then authenticates to the CAI and proves its own key, which the CAI
+places in `cnf`. For a forwarded request or a scheduled run, the
+workload does not see the caller's proof. Authenticated state that
+designates the actor takes the place of that verification (check 4
+in {{issuance-checks}}).
+
 A stolen assertion alone satisfies neither client authentication nor
 proof of possession. Even an attacker with the workload's client
 credential still needs the key bound to the assertion ({{validation}}).
