@@ -28,8 +28,7 @@ Unless a case says otherwise, assume:
   `audience`, the requested `resource`, and the granted scope or
   authorization details, alone and in combination, and the continuation is
   within every limit.
-* Every IdP instance can access the shared reservation, hop, and limit
-  state.
+* The IdP can access reservation, hop, and limit state for the request.
 * For assertion issuance cases, the IdP trusts the CAI for the RAS, the
   actor authenticates to the CAI and proves possession of its key, and the
   RAS authorization is active and eligible for continuation.
@@ -299,6 +298,12 @@ Unless a case says otherwise, assume:
   * ISSUED, at an IdP without idempotent retry: the request is validated
     and fails the replay condition with `invalid_request`.
 * Resulting state: at most one grant and one child hop.
+* Variant: the first instance fails after issuing the grant but before
+  returning it. The second instance processes the matching request
+  while the assertion and grant are unexpired. An IdP offering
+  idempotent retry returns the original grant within its retry window.
+  Without idempotent retry, the IdP returns `invalid_request`. Neither
+  outcome creates another hop.
 * Sections: 4.6.3 (rule 5), 4.6.5, 4.9, 4.9.1, 4.9.2.
 
 ### 20. Concurrent continuations against the last hop
@@ -312,12 +317,17 @@ Unless a case says otherwise, assume:
 * Resulting state: at most one additional hop. A request rejected by the
   hop-count limit leaves no reservation and consumes no continuation
   budget, so its assertion can be presented again until it expires.
+* Variant: the requests continue different chains rooted in the same
+  chain authorization. Each chain has room for another hop, but their
+  shared hop-count limit allows only one more. At most one request
+  succeeds across both chains. The same refusal and reservation rules
+  apply.
 * Sections: 4.6.3 (rule 6), 4.6.5, 4.9, 4.10, 5.3.
 
 ### 21. Shared state unavailable
 
-* State: reservation, hop, or limit state is temporarily unavailable to the
-  IdP instance that receives the request.
+* State: reservation, hop, or limit state is temporarily unavailable
+  to the IdP.
 * Request: a first presentation, or the first request again for an ISSUED
   reservation.
 * Response: HTTP 503 (Service Unavailable). The response may include a
@@ -331,8 +341,8 @@ Unless a case says otherwise, assume:
 
 ### 22. Client authentication fails and shared state is unavailable
 
-* State: reservation, hop, or limit state is temporarily unavailable to the
-  IdP instance that receives the request.
+* State: reservation, hop, or limit state is temporarily unavailable
+  to the IdP.
 * Request: a first presentation with invalid client authentication.
 * Response: `invalid_client`. A client authentication failure precedes the
   503 response.
