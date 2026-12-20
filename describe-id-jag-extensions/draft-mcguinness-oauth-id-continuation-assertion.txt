@@ -14,18 +14,20 @@ Expires: 23 June 2027                                               Okta
 
 Abstract
 
-   This specification defines the Identity Continuation Assertion, a
-   short-lived, sender-constrained JSON Web Token (JWT).  A service uses
-   this assertion in OAuth 2.0 Token Exchange to request an Identity
-   Assertion JWT Authorization Grant (ID-JAG) for another service on a
-   user's behalf.  The service need not hold the user's identity
-   assertion, and the user need not be present.
+   This specification defines a continuation profile of the Identity
+   Assertion JWT Authorization Grant (ID-JAG) that supports multi-hop
+   cross-domain access.  A service that receives a request on a user's
+   behalf can obtain its own ID-JAG to call another service.  The
+   service need not hold the user's identity assertion, and the user
+   need not be present.
 
-   The assertion links the service to an authorization established by
+   The continuation profile defines the Identity Continuation Assertion,
+   a short-lived, sender-constrained JSON Web Token (JWT).  The
+   assertion links the service to an authorization established by
    redeeming an earlier ID-JAG.  A trusted issuer attests that the
-   authorization is active and eligible for continuation.  The identity
-   provider decides whether to issue the next ID-JAG.  This process can
-   repeat across services that support continuation.
+   authorization is active and eligible for continuation.  The service
+   presents the assertion in OAuth 2.0 Token Exchange.  The identity
+   provider decides whether to issue the next ID-JAG.
 
 About This Document
 
@@ -89,7 +91,7 @@ Table of Contents
    3.  The Identity Continuation Assertion
      3.1.  Token Type and Media Type
      3.2.  Claims
-   4.  Extensions to ID-JAG Processing
+   4.  Multi-Hop Cross-Domain Access
      4.1.  Root Exchange
        4.1.1.  Root Exchange Request
        4.1.2.  Chain Establishment
@@ -197,11 +199,11 @@ Table of Contents
    an OAuth client [RFC8693].
 
    The authorization servers for both services trust the same identity
-   provider.  Under the Identity Assertion JWT Authorization Grant (ID-
-   JAG) profile [I-D.ietf-oauth-identity-assertion-authz-grant], a
-   client obtains an ID-JAG from the IdP Authorization Server (IdP).  It
-   redeems the ID-JAG at a Resource Authorization Server (RAS) for an
-   access token.
+   provider.  The Identity Assertion JWT Authorization Grant (ID-JAG)
+   profile [I-D.ietf-oauth-identity-assertion-authz-grant] is the base
+   profile for this specification.  A client obtains an ID-JAG from the
+   IdP Authorization Server (IdP) and redeems it at a Resource
+   Authorization Server (RAS) for an access token.
 
    To obtain the ID-JAG, the client ordinarily presents an identity
    assertion issued to it or, where supported, a refresh token bound to
@@ -209,18 +211,22 @@ Table of Contents
    subject identifiers, the gateway may also lack the user's identifier
    at the wiki.
 
-   In this example, the application redeemed an ID-JAG at the gateway's
+   The continuation profile defined by this specification extends the
+   base profile to support multi-hop cross-domain access.  It lets the
+   gateway request its own ID-JAG for the wiki (the target) without
+   changing how the application obtains or redeems its ID-JAG.
+
+   In this example, the application redeemed its ID-JAG at the gateway's
    RAS.  The RAS issued the incoming access token and recorded that the
    authorization is eligible for continuation.
 
-   This specification defines the Identity Continuation Assertion, a
-   short-lived, sender-constrained JSON Web Token (JWT) [RFC7519].  The
-   gateway exchanges the incoming access token at its RAS for this
-   assertion.  It then uses OAuth 2.0 Token Exchange [RFC8693] to obtain
-   an ID-JAG from the IdP for the wiki (the target), addressed to the
-   wiki's RAS.  This process is called continuation.  The gateway never
-   needs the user's identity assertion, and the user need not be
-   present.
+   The gateway exchanges that token at its RAS for an Identity
+   Continuation Assertion (Section 3), a short-lived, sender-constrained
+   JSON Web Token (JWT) [RFC7519].  The gateway then uses OAuth 2.0
+   Token Exchange [RFC8693] at the IdP, presenting the assertion as the
+   subject token and requesting an ID-JAG addressed to the wiki's RAS.
+   This process is called continuation.  The gateway never needs the
+   user's identity assertion, and the user need not be present.
 
    The assertion links the gateway to the authorization for the incoming
    request.  It grants no access at the wiki.  The IdP decides whether
@@ -562,13 +568,14 @@ Table of Contents
    Other top-level claims MAY appear but MUST be ignored for validation,
    authorization, and issuance.
 
-4.  Extensions to ID-JAG Processing
+4.  Multi-Hop Cross-Domain Access
 
-   This specification extends the ID-JAG exchange and redemption
-   procedures in Sections 4.3 and 4.4 of
-   [I-D.ietf-oauth-identity-assertion-authz-grant] (the base profile).
-   The base profile governs ID-JAG issuance and redemption except where
-   this specification defines different processing.
+   At each hop, a client obtains an ID-JAG from the IdP and redeems it
+   at the target RAS.  The continuation profile links the hops so the
+   IdP can evaluate each request against the chain authorization and
+   current policy.  The exchange and redemption procedures in Sections
+   4.3 and 4.4 of [I-D.ietf-oauth-identity-assertion-authz-grant] apply
+   at each hop except where this profile specifies otherwise.
 
    *  At the root exchange, the IdP can establish a chain and include a
       handle for the root hop in the ID-JAG (Section 4.1, Section 4.2).
@@ -718,10 +725,10 @@ Table of Contents
 
 4.3.  Continuation-Aware RAS Processing
 
-   A continuation-aware RAS implements this extension and advertises the
-   continuation grant profile (Section 6.2).  Other RASes process the
-   ID-JAG under the base profile and ignore the handle.  A workload
-   cannot continue from an ID-JAG accepted by such a RAS.
+   A continuation-aware RAS advertises the continuation grant profile
+   (Section 6.2).  Other RASes process the ID-JAG under the base profile
+   and ignore the handle.  A workload cannot continue from an ID-JAG
+   accepted by such a RAS.
 
    When accepting a continuation-capable ID-JAG, a continuation-aware
    RAS MUST do all of the following.
@@ -2080,10 +2087,10 @@ Table of Contents
    authorization state MUST list urn:ietf:params:oauth:grant-profile:id-
    jag-continuation in its authorization_grant_profiles_supported
    metadata parameter [I-D.ietf-oauth-identity-assertion-authz-grant].
-   This profile indicates that the RAS recognizes continuation-capable
-   ID-JAGs and binds their handles (Section 4.3).  The base profile
-   alone indicates ordinary grant processing without handle binding.
-   Advertising the continuation profile does not identify the CAI
+   Listing it indicates that the RAS recognizes continuation-capable ID-
+   JAGs and binds their handles (Section 4.3).  The base profile alone
+   indicates ordinary grant processing without handle binding.
+   Advertising the continuation grant profile does not identify the CAI
    (Section 4.5.1).
 
    A RAS advertising urn:ietf:params:oauth:grant-profile:id-jag-

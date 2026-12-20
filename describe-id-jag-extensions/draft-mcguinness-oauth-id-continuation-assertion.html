@@ -8,17 +8,19 @@
 <meta content="Karl McGuinness" name="author">
 <meta content="Aaron Parecki" name="author">
 <meta content="
-       This specification defines the Identity Continuation Assertion, a
-short-lived, sender-constrained JSON Web Token (JWT). A service uses
-this assertion in OAuth 2.0 Token Exchange to request an Identity
-Assertion JWT Authorization Grant (ID-JAG) for another service on a
-user's behalf. The service need not hold the user's identity assertion,
-and the user need not be present. 
-       The assertion links the service to an authorization established by
-redeeming an earlier ID-JAG. A trusted issuer attests that the
-authorization is active and eligible for continuation. The identity
-provider decides whether to issue the next ID-JAG. This process can
-repeat across services that support continuation. 
+       This specification defines a continuation profile of the Identity
+Assertion JWT Authorization Grant (ID-JAG) that supports multi-hop
+cross-domain access. A service that receives a request on a user's
+behalf can obtain its own ID-JAG to call another service. The service
+need not hold the user's identity assertion, and the user need not be
+present. 
+       The continuation profile defines the Identity Continuation Assertion,
+a short-lived, sender-constrained JSON Web Token (JWT). The assertion
+links the service to an authorization established by redeeming an
+earlier ID-JAG. A trusted issuer attests that the authorization is
+active and eligible for continuation. The service presents the
+assertion in OAuth 2.0 Token Exchange. The identity provider decides
+whether to issue the next ID-JAG. 
     " name="description">
 <meta content="xml2rfc 3.35.0" name="generator">
 <meta content="oauth" name="keyword">
@@ -1095,17 +1097,19 @@ svg {
 <h1 id="title">Identity Continuation Assertion for OAuth 2.0 Token Exchange</h1>
 <section id="section-abstract">
       <h2 id="abstract"><a href="#abstract" class="selfRef">Abstract</a></h2>
-<p id="section-abstract-1">This specification defines the Identity Continuation Assertion, a
-short-lived, sender-constrained JSON Web Token (JWT). A service uses
-this assertion in OAuth 2.0 Token Exchange to request an Identity
-Assertion JWT Authorization Grant (ID-JAG) for another service on a
-user's behalf. The service need not hold the user's identity assertion,
-and the user need not be present.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
-<p id="section-abstract-2">The assertion links the service to an authorization established by
-redeeming an earlier ID-JAG. A trusted issuer attests that the
-authorization is active and eligible for continuation. The identity
-provider decides whether to issue the next ID-JAG. This process can
-repeat across services that support continuation.<a href="#section-abstract-2" class="pilcrow">¶</a></p>
+<p id="section-abstract-1">This specification defines a continuation profile of the Identity
+Assertion JWT Authorization Grant (ID-JAG) that supports multi-hop
+cross-domain access. A service that receives a request on a user's
+behalf can obtain its own ID-JAG to call another service. The service
+need not hold the user's identity assertion, and the user need not be
+present.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
+<p id="section-abstract-2">The continuation profile defines the Identity Continuation Assertion,
+a short-lived, sender-constrained JSON Web Token (JWT). The assertion
+links the service to an authorization established by redeeming an
+earlier ID-JAG. A trusted issuer attests that the authorization is
+active and eligible for continuation. The service presents the
+assertion in OAuth 2.0 Token Exchange. The identity provider decides
+whether to issue the next ID-JAG.<a href="#section-abstract-2" class="pilcrow">¶</a></p>
 </section>
 <section class="note rfcEditorRemove" id="section-note.1">
       <h2 id="name-about-this-document">
@@ -1205,7 +1209,7 @@ repeat across services that support continuation.<a href="#section-abstract-2" c
             </ul>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4">
-            <p id="section-toc.1-1.4.1"><a href="#section-4" class="auto internal xref">4</a>.  <a href="#name-extensions-to-id-jag-proces" class="internal xref">Extensions to ID-JAG Processing</a></p>
+            <p id="section-toc.1-1.4.1"><a href="#section-4" class="auto internal xref">4</a>.  <a href="#name-multi-hop-cross-domain-acce" class="internal xref">Multi-Hop Cross-Domain Access</a></p>
 <ul class="compact toc ulBare ulEmpty">
 <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.1">
                 <p id="section-toc.1-1.4.2.1.1"><a href="#section-4.1" class="auto internal xref">4.1</a>.  <a href="#name-root-exchange" class="internal xref">Root Exchange</a></p>
@@ -1555,35 +1559,39 @@ gateway. The gateway needs its own access token to call the wiki.
 It acts first as an OAuth 2.0 resource server <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span> and then
 as an OAuth client <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>.<a href="#section-1-1" class="pilcrow">¶</a></p>
 <p id="section-1-2">The authorization servers for both services trust the same identity
-provider. Under the Identity Assertion JWT Authorization Grant
-(ID-JAG) profile <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>,
-a client obtains an ID-JAG from the IdP Authorization Server (IdP). It
-redeems the ID-JAG at a Resource Authorization Server (RAS) for an
-access token.<a href="#section-1-2" class="pilcrow">¶</a></p>
+provider. The Identity Assertion JWT Authorization Grant (ID-JAG)
+profile <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span> is the base
+profile for this specification. A client obtains an ID-JAG from the
+IdP Authorization Server (IdP) and redeems it at a Resource
+Authorization Server (RAS) for an access token.<a href="#section-1-2" class="pilcrow">¶</a></p>
 <p id="section-1-3">To obtain the ID-JAG, the client ordinarily presents an identity
 assertion issued to it or, where supported, a refresh token bound to
 it. The gateway typically has neither credential. With pairwise
 subject identifiers, the gateway may also lack the user's identifier
 at the wiki.<a href="#section-1-3" class="pilcrow">¶</a></p>
-<p id="section-1-4">In this example, the application redeemed an ID-JAG at the gateway's
+<p id="section-1-4">The continuation profile defined by this specification extends the
+base profile to support multi-hop cross-domain access. It lets the
+gateway request its own ID-JAG for the wiki (the target) without
+changing how the application obtains or redeems its ID-JAG.<a href="#section-1-4" class="pilcrow">¶</a></p>
+<p id="section-1-5">In this example, the application redeemed its ID-JAG at the gateway's
 RAS. The RAS issued the incoming access token and recorded that the
-authorization is eligible for continuation.<a href="#section-1-4" class="pilcrow">¶</a></p>
-<p id="section-1-5">This specification defines the Identity Continuation Assertion, a
-short-lived, sender-constrained JSON Web Token (JWT) <span>[<a href="#RFC7519" class="cite xref">RFC7519</a>]</span>.
-The gateway exchanges the incoming access token at its RAS for this
-assertion. It then uses OAuth 2.0 Token Exchange <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> to
-obtain an ID-JAG from the IdP for the wiki (the target), addressed to
-the wiki's RAS. This process is called continuation. The gateway never
-needs the user's identity assertion, and the user need not be present.<a href="#section-1-5" class="pilcrow">¶</a></p>
-<p id="section-1-6">The assertion links the gateway to the authorization for the incoming
+authorization is eligible for continuation.<a href="#section-1-5" class="pilcrow">¶</a></p>
+<p id="section-1-6">The gateway exchanges that token at its RAS for an Identity
+Continuation Assertion (<a href="#assertion" class="auto internal xref">Section 3</a>), a short-lived, sender-constrained
+JSON Web Token (JWT) <span>[<a href="#RFC7519" class="cite xref">RFC7519</a>]</span>. The gateway then uses OAuth 2.0 Token
+Exchange <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> at the IdP, presenting the assertion as the
+subject token and requesting an ID-JAG addressed to the wiki's RAS.
+This process is called continuation. The gateway never needs the
+user's identity assertion, and the user need not be present.<a href="#section-1-6" class="pilcrow">¶</a></p>
+<p id="section-1-7">The assertion links the gateway to the authorization for the incoming
 request. It grants no access at the wiki. The IdP decides whether to
 issue the ID-JAG. The wiki's RAS decides what access to grant. The
 scope of the incoming access token alone neither authorizes nor limits
-access at the wiki.<a href="#section-1-6" class="pilcrow">¶</a></p>
-<p id="section-1-7">This specification complements OAuth Identity Chaining
+access at the wiki.<a href="#section-1-7" class="pilcrow">¶</a></p>
+<p id="section-1-8">This specification complements OAuth Identity Chaining
 <span>[<a href="#I-D.ietf-oauth-identity-chaining" class="cite xref">I-D.ietf-oauth-identity-chaining</a>]</span> and defines no new access token
 format. <a href="#decision-rule" class="auto internal xref">Appendix A.1</a> discusses narrowing a credential within a
-trust domain.<a href="#section-1-7" class="pilcrow">¶</a></p>
+trust domain.<a href="#section-1-8" class="pilcrow">¶</a></p>
 <div id="protocol-roles">
 <section id="section-1.1">
         <h3 id="name-protocol-roles">
@@ -2039,14 +2047,15 @@ authorization, and issuance.<a href="#section-3.2-7" class="pilcrow">¶</a></p>
 </div>
 <div id="access">
 <section id="section-4">
-      <h2 id="name-extensions-to-id-jag-proces">
-<a href="#section-4" class="section-number selfRef">4. </a><a href="#name-extensions-to-id-jag-proces" class="section-name selfRef">Extensions to ID-JAG Processing</a>
+      <h2 id="name-multi-hop-cross-domain-acce">
+<a href="#section-4" class="section-number selfRef">4. </a><a href="#name-multi-hop-cross-domain-acce" class="section-name selfRef">Multi-Hop Cross-Domain Access</a>
       </h2>
-<p id="section-4-1">This specification extends the ID-JAG exchange and redemption
-procedures in Sections 4.3 and 4.4 of
-<span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span> (the base profile).
-The base profile governs ID-JAG issuance and redemption except where
-this specification defines different processing.<a href="#section-4-1" class="pilcrow">¶</a></p>
+<p id="section-4-1">At each hop, a client obtains an ID-JAG from the IdP and redeems it
+at the target RAS. The continuation profile links the hops so the IdP
+can evaluate each request against the chain authorization and current
+policy. The exchange and redemption procedures in Sections 4.3 and
+4.4 of <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span> apply at
+each hop except where this profile specifies otherwise.<a href="#section-4-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-4-2.1">
           <p id="section-4-2.1.1">At the root exchange, the IdP can establish a chain and include a
@@ -2230,10 +2239,10 @@ never as authority.<a href="#section-4.2-5.4.1" class="pilcrow">¶</a></p>
         <h3 id="name-continuation-aware-ras-proc">
 <a href="#section-4.3" class="section-number selfRef">4.3. </a><a href="#name-continuation-aware-ras-proc" class="section-name selfRef">Continuation-Aware RAS Processing</a>
         </h3>
-<p id="section-4.3-1">A continuation-aware RAS implements this extension and advertises the
-continuation grant profile (<a href="#metadata-ras" class="auto internal xref">Section 6.2</a>). Other RASes process the
-ID-JAG under the base profile and ignore the handle. A workload cannot
-continue from an ID-JAG accepted by such a RAS.<a href="#section-4.3-1" class="pilcrow">¶</a></p>
+<p id="section-4.3-1">A continuation-aware RAS advertises the continuation grant profile
+(<a href="#metadata-ras" class="auto internal xref">Section 6.2</a>). Other RASes process the ID-JAG under the
+base profile and ignore the handle. A workload cannot continue from
+an ID-JAG accepted by such a RAS.<a href="#section-4.3-1" class="pilcrow">¶</a></p>
 <p id="section-4.3-2">When accepting a continuation-capable ID-JAG, a continuation-aware RAS
 <span class="bcp14">MUST</span> do all of the following.<a href="#section-4.3-2" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="section-4.3-3">
@@ -3944,11 +3953,11 @@ ID-JAG token type <code>urn:ietf:params:oauth:token-type:id-jag</code> in
 authorization state <span class="bcp14">MUST</span> list
 <code>urn:ietf:params:oauth:grant-profile:id-jag-continuation</code> in its
 <code>authorization_grant_profiles_supported</code> metadata parameter
-<span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>. This profile indicates
+<span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>. Listing it indicates
 that the RAS recognizes continuation-capable ID-JAGs and binds their
 handles (<a href="#ras-processing" class="auto internal xref">Section 4.3</a>). The base profile alone indicates ordinary
 grant processing without handle binding. Advertising the continuation
-profile does not identify the CAI (<a href="#assertion-token-exchange" class="auto internal xref">Section 4.5.1</a>).<a href="#section-6.2-1" class="pilcrow">¶</a></p>
+grant profile does not identify the CAI (<a href="#assertion-token-exchange" class="auto internal xref">Section 4.5.1</a>).<a href="#section-6.2-1" class="pilcrow">¶</a></p>
 <p id="section-6.2-2">A RAS advertising <code>urn:ietf:params:oauth:grant-profile:id-jag-continuation</code>
           <span class="bcp14">MUST</span> also advertise the base <code>urn:ietf:params:oauth:grant-profile:id-jag</code>
 profile and the <code>urn:ietf:params:oauth:grant-type:jwt-bearer</code> grant type
