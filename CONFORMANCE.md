@@ -481,3 +481,56 @@ Unless a case says otherwise, assume:
 * Contrast: if the CAI has authority for the actor but the token
   carries a different handle, the response is `invalid_request`.
 * Sections: 4.4.1.1, 4.4.1.2, 4.4.6.
+
+## Delegation and Hop Count
+
+### 30. Root ID-JAG without act
+
+* State: AgentApp obtained the root ID-JAG for H0. It has no `act`.
+* Request: ToolGateway presents an assertion for H0 to obtain an
+  ID-JAG for WikiRAS.
+* Response: success. The ID-JAG identifies ToolGateway in `act`
+  with no nested actor. Its `client_id` is ToolGateway's identifier
+  at WikiRAS.
+* Resulting state: the assertion is reserved and H1 is a child of
+  H0. AgentApp remains the recorded root client.
+* Contrast: if the root ID-JAG carried an `act` identifying
+  AgentApp, ToolGateway's `act` would nest that object unchanged.
+* Sections: 4.1.3, 4.6.3, 4.6.4, 4.7, 5.1.
+
+### 31. A different actor continues from one branch
+
+* State: H1 and H2 are children of H0. The ID-JAG for H1 identifies
+  ExpenseService in `act`. The IdP's policy added the extension
+  member `"team": "travel"` to that object. H2 names another actor.
+* Request: TravelService presents an assertion for H1. Its `act`
+  identifies TravelService alone.
+* Response: success. The ID-JAG's outermost actor is TravelService.
+  Its nested `act` is the entire H1 actor object, including `team`.
+  The actor from H2 is absent.
+* Resulting state: the assertion is reserved and one child of H1
+  is recorded. H2 is unchanged.
+* Contrast: if policy forbids disclosing `team` to the target RAS or
+  the requesting client, the response is `access_denied`. No grant
+  with a shortened actor object is issued. No reservation or child
+  hop is created.
+* Contrast: if the IdP temporarily cannot read H1's grant state,
+  the response is HTTP 503. There is no reservation or new hop.
+* Sections: 4.5.3.2, 4.5.5, 4.6.3, 4.7, B.2.3.
+
+### 32. Same actor at the last available hop
+
+* State: H1's ID-JAG identifies ToolGateway in the outermost `act`
+  and includes a nested actor. One hop remains under the hop-count
+  limit. The IdP offers idempotent retry.
+* Request: ToolGateway continues from H1 using the same canonical
+  actor pair.
+* Response: success. The entire `act` value from H1 is unchanged.
+* Resulting state: the assertion is reserved and one new child of
+  H1 consumes the last hop.
+* Recovery: repeating the request within the retry window with fresh
+  authentication and proof returns the same unexpired grant. The
+  IdP records no further hop.
+* Contrast: a fresh assertion for H1 fails with `invalid_grant`
+  even if the actor is unchanged. It remains unreserved.
+* Sections: 4.5.3 (check 6), 4.6.3, 5.4, 7, 7.2.
