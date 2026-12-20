@@ -2908,6 +2908,10 @@ both carry `"scope": "mail.read"` ({{success-response}}).
 * Should the IdP be able to remove members from an inherited actor
   object for a particular recipient, instead of denying the grant
   ({{privacy}})?
+* Should a continuing client be able to tell a denial that applies to
+  the actor for the entire hop from a denial for the requested
+  target? Could the `actor_unauthorized` error of
+  {{I-D.ietf-oauth-actor-profile}} express that distinction?
 
 The project issue tracker covers authorization bounds (#106),
 acceptance freshness (#107), actor identity evidence (#108), CAI
