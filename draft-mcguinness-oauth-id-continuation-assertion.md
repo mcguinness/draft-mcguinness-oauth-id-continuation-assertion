@@ -1215,9 +1215,10 @@ applicable error in this order.
 The following rules apply to both paths.
 
 * When the IdP reaches the proof check, a missing or invalid DPoP
-  proof, including one signed with a key that does not match `cnf`,
-  results in `invalid_dpop_proof`
-  (Sections 4.3 and 5 of {{RFC9449}}). If the key matches `cnf` and
+  proof results in `invalid_dpop_proof` (Sections 4.3 and 5 of
+  {{RFC9449}}). This profile adds a comparison of the proof's key with
+  the assertion's `cnf` to that check, so a proof signed with another
+  key also results in `invalid_dpop_proof`. If the key matches `cnf` and
   the only defect is a missing or incorrect required nonce, the error
   is `use_dpop_nonce` (Section 8 of {{RFC9449}}).
 * The IdP withholds chain-state errors until the actor authenticates
@@ -1443,6 +1444,7 @@ the following actions.
 | `access_denied` | Stop this attempt. Another actor may have permission. |
 | `invalid_grant` | Check continuation limits ({{client-limits}}). |
 | `invalid_continuation` | Stop using this hop ({{permanent-failure}}). |
+| `invalid_dpop_proof` | Correct the proof and sign it with the key bound to the assertion. If that key is unavailable, obtain a fresh assertion. |
 | `use_dpop_nonce` | Sign a fresh proof with the supplied nonce ({{RFC9449}}). |
 | HTTP 503 | Retry after the indicated delay, if any. |
 
