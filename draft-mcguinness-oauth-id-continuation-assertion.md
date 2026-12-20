@@ -558,9 +558,9 @@ The IdP records issuance. The RAS records acceptance. Continuation
 requires acceptance and a handle binding. A valid assertion from a
 CAI trusted for the hop's RAS attests to acceptance. The IdP needs
 no separate acceptance claim or state synchronization with the RAS.
-Unless a CAI is compromised ({{security-topology}}), no trusted CAI
-attests to a hop whose ID-JAG the RAS rejected, so continuation from
-that hop fails closed.
+If the RAS never accepted the ID-JAG, an uncompromised RAS and CAI
+cannot supply the evidence that continuation requires
+({{security-topology}}), so continuation from that hop fails closed.
 
 * The RAS MUST bind the handle and issue the access token together.
   Neither operation can succeed without the other.
