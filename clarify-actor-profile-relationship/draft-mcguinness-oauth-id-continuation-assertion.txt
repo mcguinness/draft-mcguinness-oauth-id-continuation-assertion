@@ -1307,10 +1307,10 @@ Table of Contents
 
    The IdP uses the canonical iss to identify the actor's identity
    authority for issuer pairing (Section 4.5.3, Section 8.4).  For
-   [RFC7523] client authentication at the root or on continuation, the
-   IdP MUST authorize the client assertion's issuer for the
-   authenticated client.  The configured mapping still determines the
-   actor identity (Appendix A.6.4).
+   [RFC7523] client authentication on continuation, the IdP MUST
+   authorize the client assertion's issuer for the authenticated client.
+   The configured mapping still determines the actor identity
+   (Appendix A.6.4).
 
    On continuation, the IdP MUST match the mapped pair to (act.iss,
    act.sub).  The IdP MUST compare both values as case-sensitive strings
