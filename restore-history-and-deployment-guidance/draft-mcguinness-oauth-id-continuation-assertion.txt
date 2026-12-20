@@ -2046,9 +2046,10 @@ Table of Contents
    returns the original grant without rechecking disclosure policy
    (Section 7.2).
 
-   Later grants carry each actor object unchanged.  An IdP can avoid
-   later denials by adding to a new actor object only members that every
-   likely recipient may see.
+   Descendant grants preserve inherited actor objects unchanged.  When
+   creating an actor object, the IdP can minimize disclosure by
+   including only members suitable for every later recipient on that
+   branch.  This avoids a later denial under disclosure policy.
 
 10.  IANA Considerations
 
@@ -2413,28 +2414,28 @@ A.1.  Deployment Topologies
    The RAS can act as CAI, or a separate CAI can attest to the RAS's
    hops.  Both arrangements use the same client exchanges.
 
-   +=================+=====================+===========================+
-   | Property        | Co-located CAI      | Separate CAI              |
-   +=================+=====================+===========================+
-   | Assertion       | The accepting       | A CAI the tenant          |
-   | issuer          | RAS                 | authorizes for the RAS's  |
-   |                 |                     | hops                      |
-   +-----------------+---------------------+---------------------------+
-   | Authorization   | RAS state           | RAS state, introspection, |
-   | evidence        |                     | or a self-contained RAS   |
-   |                 |                     | token (Section 4.4.2.1)   |
-   +-----------------+---------------------+---------------------------+
-   | How the gateway | RAS token           | Local configuration       |
-   | locates the CAI | endpoint, if        |                           |
-   |                 | it supports         |                           |
-   |                 | Token Exchange      |                           |
-   +-----------------+---------------------+---------------------------+
-   | Typical use     | One operator        | A shared RAS or isolated  |
-   |                 | runs the            | signing keys              |
-   |                 | domain              |                           |
-   +-----------------+---------------------+---------------------------+
-   | Example         | Appendix B.1        | Appendix B.2              |
-   +-----------------+---------------------+---------------------------+
+   +===============+===================+===============================+
+   | Property      | Co-located CAI    | Separate CAI                  |
+   +===============+===================+===============================+
+   | Assertion     | The accepting RAS | A CAI the tenant              |
+   | issuer        |                   | authorizes for the RAS's      |
+   |               |                   | hops                          |
+   +---------------+-------------------+-------------------------------+
+   | Authorization | RAS state         | RAS state, introspection,     |
+   | evidence      |                   | or a short-lived, self-       |
+   |               |                   | contained RAS token           |
+   |               |                   | (Section 4.4.2.1)             |
+   +---------------+-------------------+-------------------------------+
+   | How the       | RAS token         | Local configuration           |
+   | gateway       | endpoint, if it   |                               |
+   | locates the   | issues assertions |                               |
+   | CAI           | by Token Exchange |                               |
+   +---------------+-------------------+-------------------------------+
+   | Typical use   | One operator runs | A shared RAS or isolated      |
+   |               | the domain        | signing keys                  |
+   +---------------+-------------------+-------------------------------+
+   | Example       | Appendix B.1      | Appendix B.2                  |
+   +---------------+-------------------+-------------------------------+
 
                                   Table 9
 

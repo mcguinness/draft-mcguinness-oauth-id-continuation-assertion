@@ -3948,9 +3948,10 @@ extension members in the onward ID-JAG. The IdP denies a new grant
 if policy forbids disclosure (<a href="#continuation-authorization" class="auto internal xref">Section 4.5.3.2</a>).
 Successful recovery returns the original grant without rechecking
 disclosure policy (<a href="#recovery-checks" class="auto internal xref">Section 7.2</a>).<a href="#section-9-3" class="pilcrow">¶</a></p>
-<p id="section-9-4">Later grants carry each actor object unchanged. An IdP can avoid
-later denials by adding to a new actor object only members that
-every likely recipient may see.<a href="#section-9-4" class="pilcrow">¶</a></p>
+<p id="section-9-4">Descendant grants preserve inherited actor objects unchanged. When
+creating an actor object, the IdP can minimize disclosure by including
+only members suitable for every later recipient on that branch. This
+avoids a later denial under disclosure policy.<a href="#section-9-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="iana">
@@ -4484,11 +4485,11 @@ hops. Both arrangements use the same client exchanges.<a href="#appendix-A.1-1" 
             <tr>
               <td class="text-left" rowspan="1" colspan="1">Authorization evidence</td>
               <td class="text-left" rowspan="1" colspan="1">RAS state</td>
-              <td class="text-left" rowspan="1" colspan="1">RAS state, introspection, or a self-contained RAS token (<a href="#separate-cai" class="auto internal xref">Section 4.4.2.1</a>)</td>
+              <td class="text-left" rowspan="1" colspan="1">RAS state, introspection, or a short-lived, self-contained RAS token (<a href="#separate-cai" class="auto internal xref">Section 4.4.2.1</a>)</td>
             </tr>
             <tr>
               <td class="text-left" rowspan="1" colspan="1">How the gateway locates the CAI</td>
-              <td class="text-left" rowspan="1" colspan="1">RAS token endpoint, if it supports Token Exchange</td>
+              <td class="text-left" rowspan="1" colspan="1">RAS token endpoint, if it issues assertions by Token Exchange</td>
               <td class="text-left" rowspan="1" colspan="1">Local configuration</td>
             </tr>
             <tr>
