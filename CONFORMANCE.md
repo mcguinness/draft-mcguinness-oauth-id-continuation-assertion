@@ -89,7 +89,7 @@ Unless a case says otherwise, assume:
   | Neither (policy default scope) | `invalid_scope` |
 
 * Resulting state: no reservation and no hop.
-* Sections: 4.6.3 (rule 7), 4.6.3.2 (last condition), 4.6.5, 4.9.
+* Sections: 4.6.3 (rule 7), 4.6.3.2, 4.6.5, 4.9.
 
 ### 5. No requested resource granted
 
@@ -100,8 +100,8 @@ Unless a case says otherwise, assume:
 * Variant: the request carries two `resource` values and a `scope`, and
   the RAS governs only the first resource. The IdP grants that resource
   and omits the other instead of rejecting the request, then grants none
-  of the requested scopes. The resource condition holds, so the response
-  is `invalid_scope`.
+  of the requested scopes. The IdP does not reject the request because
+  of `resource`, so the response is `invalid_scope`.
 * Resulting state: no reservation and no hop. The assertion can be
   presented again until it expires.
 * Sections: 4.6.3 (rule 7), 4.6.3.2, 4.6.5, 4.9.
@@ -439,3 +439,27 @@ Unless a case says otherwise, assume:
 * Contrast: the response is the same if the DPoP proof is also invalid,
   because issuer trust (rule 3) precedes the DPoP check (rule 4).
 * Sections: 4.6.3 (rules 2, 3 and 4), 4.6.3.1, 4.6.5, 6.3.
+
+## Authorization Error Choice
+
+### 28. Resource and scope both rejected
+
+* State: the chain authorization and current policy permit none of the
+  requested resources and none of the requested scopes.
+* Request: continuation exchange with one `resource` value and
+  `scope=mail.read`.
+* Response: `invalid_target` or `invalid_scope`. The IdP can return the
+  error for either failure.
+* Resulting state: no reservation and no hop. The assertion can be
+  presented again until it expires.
+* Contrast: if the tenant has also disabled the actor, the response is
+  `access_denied`. The actor check precedes the other authorization
+  checks.
+* Contrast: if the `audience` does not identify a RAS the IdP trusts,
+  the response is `invalid_target`, although no resource or scope can
+  then be granted. The target checks precede grant processing.
+* Contrast: if the `audience` identifies a trusted RAS but the requested
+  audience is not permitted, and a `resource` value is malformed, the
+  response is `access_denied`. Target authorization precedes grant
+  processing.
+* Sections: 4.6.3 (rule 7), 4.6.3.2, 4.6.5, 4.9.
