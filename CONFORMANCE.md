@@ -533,4 +533,4 @@ Unless a case says otherwise, assume:
   IdP records no further hop.
 * Contrast: a fresh assertion for H1 fails with `invalid_grant`
   even if the actor is unchanged. It remains unreserved.
-* Sections: 4.5.3 (check 6), 4.6.3, 5.4, 7.2.
+* Sections: 4.5.3 (check 6), 4.6.3, 5.4, 7, 7.2.
