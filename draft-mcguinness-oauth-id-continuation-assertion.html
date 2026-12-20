@@ -1288,19 +1288,19 @@ services that support continuation.<a href="#section-abstract-2" class="pilcrow"
                 </ul>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.6">
-                <p id="section-toc.1-1.4.2.6.1"><a href="#section-4.6" class="auto internal xref">4.6</a>.  <a href="#name-onward-id-jag-construction" class="internal xref">Onward ID-JAG Construction</a></p>
+                <p id="section-toc.1-1.4.2.6.1"><a href="#section-4.6" class="auto internal xref">4.6</a>.  <a href="#name-onward-id-jag-construction-" class="internal xref">Onward ID-JAG Construction and Redemption</a></p>
 <ul class="compact toc ulBare ulEmpty">
 <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.6.2.1">
                     <p id="section-toc.1-1.4.2.6.2.1.1"><a href="#section-4.6.1" class="auto internal xref">4.6.1</a>.  <a href="#name-subject-tenant-and-authenti" class="internal xref">Subject, Tenant, and Authentication Context</a></p>
 </li>
                   <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.6.2.2">
-                    <p id="section-toc.1-1.4.2.6.2.2.1"><a href="#section-4.6.2" class="auto internal xref">4.6.2</a>.  <a href="#name-redeeming-the-onward-id-jag" class="internal xref">Redeeming the Onward ID-JAG</a></p>
+                    <p id="section-toc.1-1.4.2.6.2.2.1"><a href="#section-4.6.2" class="auto internal xref">4.6.2</a>.  <a href="#name-actor-and-client-identifier" class="internal xref">Actor and Client Identifier</a></p>
 </li>
                   <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.6.2.3">
-                    <p id="section-toc.1-1.4.2.6.2.3.1"><a href="#section-4.6.3" class="auto internal xref">4.6.3</a>.  <a href="#name-actor-and-client-identifier" class="internal xref">Actor and Client Identifier</a></p>
+                    <p id="section-toc.1-1.4.2.6.2.3.1"><a href="#section-4.6.3" class="auto internal xref">4.6.3</a>.  <a href="#name-example-id-jag-for-wikiras" class="internal xref">Example ID-JAG for WikiRAS</a></p>
 </li>
                   <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.6.2.4">
-                    <p id="section-toc.1-1.4.2.6.2.4.1"><a href="#section-4.6.4" class="auto internal xref">4.6.4</a>.  <a href="#name-example-id-jag-for-wikiras" class="internal xref">Example ID-JAG for WikiRAS</a></p>
+                    <p id="section-toc.1-1.4.2.6.2.4.1"><a href="#section-4.6.4" class="auto internal xref">4.6.4</a>.  <a href="#name-redeeming-the-onward-id-jag" class="internal xref">Redeeming the Onward ID-JAG</a></p>
 </li>
                 </ul>
 </li>
@@ -1656,7 +1656,7 @@ Alice from the handle. Chain authorization and current policy permit
 </li>
             <li id="section-1.2.2-2.3">
               <p id="section-1.2.2-2.3.1">At WikiRAS, ToolGateway presents the ID-JAG in <code>assertion</code> using
-the base profile's DPoP-bound JWT grant (<a href="#onward-redemption" class="auto internal xref">Section 4.6.2</a>).
+the base profile's DPoP-bound JWT grant (<a href="#onward-redemption" class="auto internal xref">Section 4.6.4</a>).
 WikiRAS ignores the new handle. Only the resulting access token
 authorizes the wiki API call.<a href="#section-1.2.2-2.3.1" class="pilcrow">¶</a></p>
 </li>
@@ -1723,7 +1723,7 @@ and what authority they may obtain (<a href="#chain-authorization" class="auto i
 the root has an immutable parent. Its ancestry is the path to the
 root. A hop is terminal if no workload continues from it.
 The OAuth Actor Profile for Delegation <span>[<a href="#I-D.ietf-oauth-actor-profile" class="cite xref">I-D.ietf-oauth-actor-profile</a>]</span>
-uses "hop" for one <code>act</code> object (<a href="#onward-actor" class="auto internal xref">Section 4.6.3</a>).<a href="#section-2-6.10.1" class="pilcrow">¶</a></p>
+uses "hop" for one <code>act</code> object (<a href="#onward-actor" class="auto internal xref">Section 4.6.2</a>).<a href="#section-2-6.10.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 <dt id="section-2-6.11">Pairwise subject:</dt>
@@ -1907,7 +1907,8 @@ collision. It <span class="bcp14">SHOULD</span> contain at least 128 bits of ent
 <p id="section-3.2-4">The assertion <span class="bcp14">MUST NOT</span> contain any of the following.<a href="#section-3.2-4" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-3.2-5.1">
-            <p id="section-3.2-5.1.1">A top-level <code>sub</code>, <code>auth_time</code>, <code>acr</code>, <code>amr</code>, or <code>sid</code> claim.<a href="#section-3.2-5.1.1" class="pilcrow">¶</a></p>
+            <p id="section-3.2-5.1.1">A top-level <code>sub</code>, <code>auth_time</code>, <code>acr</code>, <code>amr</code>, <code>sid</code>, or <code>SessionIndex</code>
+claim.<a href="#section-3.2-5.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-3.2-5.2">
             <p id="section-3.2-5.2.1">The Token Exchange parameters <code>audience</code>, <code>resource</code>, <code>scope</code>,
@@ -1970,7 +1971,8 @@ profiles. See <a href="#example-gateway-root" class="auto internal xref">Appendi
           <h4 id="name-chain-establishment">
 <a href="#section-4.1.2" class="section-number selfRef">4.1.2. </a><a href="#name-chain-establishment" class="section-name selfRef">Chain Establishment</a>
           </h4>
-<p id="section-4.1.2-1">The IdP <span class="bcp14">MUST</span> establish a chain when both conditions hold.<a href="#section-4.1.2-1" class="pilcrow">¶</a></p>
+<p id="section-4.1.2-1">For a new root ID-JAG, the IdP <span class="bcp14">MUST</span> establish a chain when all of
+the following conditions hold.<a href="#section-4.1.2-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-4.1.2-2.1">
               <p id="section-4.1.2-2.1.1">Tenant policy permits continuation for the root exchange.<a href="#section-4.1.2-2.1.1" class="pilcrow">¶</a></p>
@@ -1979,23 +1981,26 @@ profiles. See <a href="#example-gateway-root" class="auto internal xref">Appendi
               <p id="section-4.1.2-2.2.1">The root subject token resolves to a lifecycle anchor
 (<a href="#lifecycle-anchors" class="auto internal xref">Section 5.2</a>).<a href="#section-4.1.2-2.2.1" class="pilcrow">¶</a></p>
 </li>
+            <li class="normal" id="section-4.1.2-2.3">
+              <p id="section-4.1.2-2.3.1">Adding the root hop would not exceed any shared hop-count limit
+on the chain authorization (<a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>).<a href="#section-4.1.2-2.3.1" class="pilcrow">¶</a></p>
+</li>
           </ul>
 <p id="section-4.1.2-3">When establishing a chain, the IdP records the chain authorization
 (<a href="#chain-authorization" class="auto internal xref">Section 5.1</a>) and <span class="bcp14">MUST</span> include the root handle in the
 ID-JAG (<a href="#chain-id" class="auto internal xref">Section 4.2</a>).<a href="#section-4.1.2-3" class="pilcrow">¶</a></p>
-<p id="section-4.1.2-4">If tenant policy does not permit continuation, the IdP <span class="bcp14">MUST NOT</span>
-establish a chain or include a handle. Without an anchor, the IdP
-issues any otherwise authorized ID-JAG under the base profile without
-a handle.<a href="#section-4.1.2-4" class="pilcrow">¶</a></p>
+<p id="section-4.1.2-4">If any condition fails, the IdP <span class="bcp14">MUST NOT</span> establish a chain or
+include a handle. It issues any otherwise authorized ID-JAG under
+the base profile.<a href="#section-4.1.2-4" class="pilcrow">¶</a></p>
 <p id="section-4.1.2-5">Tenant policy can restrict continuation to particular clients, grants,
 or targets. IdP metadata (<a href="#metadata-idp" class="auto internal xref">Section 6.1</a>) indicates capability only.<a href="#section-4.1.2-5" class="pilcrow">¶</a></p>
 <p id="section-4.1.2-6">For each root or child hop, the IdP <span class="bcp14">MUST</span> record the RAS audience
 from the ID-JAG's <code>aud</code> claim. At each exchange, the IdP uses current
 tenant configuration to determine trusted issuers for that RAS
 (<a href="#issuer-trust" class="auto internal xref">Section 6.3</a>).<a href="#section-4.1.2-6" class="pilcrow">¶</a></p>
-<p id="section-4.1.2-7">If the client retries a root exchange after losing the response, the IdP
-<span class="bcp14">MAY</span> create a second chain. Any shared limits on the chain authorization
-apply across all chains rooted in it (<a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>).<a href="#section-4.1.2-7" class="pilcrow">¶</a></p>
+<p id="section-4.1.2-7">If the client retries a root exchange after losing the response, the
+IdP <span class="bcp14">MAY</span> create a second chain subject to the same conditions. Returning
+the original ID-JAG, where supported, adds no hop.<a href="#section-4.1.2-7" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="root-actor">
@@ -2006,7 +2011,7 @@ apply across all chains rooted in it (<a href="#lifecycle-limits" class="auto in
 <p id="section-4.1.3-1">The IdP records the authenticated root client (<a href="#chain-authorization" class="auto internal xref">Section 5.1</a>).
 Authentication alone does not make that client a prior actor. Only
 the root ID-JAG's <code>act</code> claim supplies delegation from the root exchange
-(<a href="#onward-actor" class="auto internal xref">Section 4.6.3</a>). The root client can later become an actor by
+(<a href="#onward-actor" class="auto internal xref">Section 4.6.2</a>). The root client can later become an actor by
 continuing the chain (<a href="#example-background" class="auto internal xref">Appendix B.3</a>).<a href="#section-4.1.3-1" class="pilcrow">¶</a></p>
 <p id="section-4.1.3-2">The base profile's client authentication considerations apply
 (Section 5.1 of <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>).
@@ -2083,7 +2088,7 @@ that key and issue it with <code>token_type</code> set to <code>DPoP</code> (Sec
 </li>
         </ol>
 <p id="section-4.3-4">The DPoP-bound JWT grant applies to every onward ID-JAG and to
-DPoP-bound root ID-JAGs (<a href="#onward-redemption" class="auto internal xref">Section 4.6.2</a>). For certificate-bound
+DPoP-bound root ID-JAGs (<a href="#onward-redemption" class="auto internal xref">Section 4.6.4</a>). For certificate-bound
 root ID-JAGs, see Section 9.11.2 of
 <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>. Without <code>cnf</code> on
 a root ID-JAG, local policy determines access token binding.<a href="#section-4.3-4" class="pilcrow">¶</a></p>
@@ -2255,11 +2260,11 @@ session alone cannot identify the authorization.<a href="#section-4.4.2-1" class
 verifies the caller's proof of possession. A forwarded request can
 use a Transaction Token <span>[<a href="#I-D.ietf-oauth-transaction-tokens" class="cite xref">I-D.ietf-oauth-transaction-tokens</a>]</span>.
 Carriers are accepted only within the RAS's trust domain.<a href="#section-4.4.2-3" class="pilcrow">¶</a></p>
-<p id="section-4.4.2-4">For each scheduled run, the CAI <span class="bcp14">MUST</span> derive continuation from active,
-durable RAS task authorization. The scheduler holds only a task
-identifier. The authenticated actor names its assigned task. Each run
-requires a fresh determination of the handle and an assertion from a
-trusted CAI (<a href="#security-authorization" class="auto internal xref">Section 8.2</a>).<a href="#section-4.4.2-4" class="pilcrow">¶</a></p>
+<p id="section-4.4.2-4">For each scheduled run, the authenticated actor names its assigned
+task. The CAI <span class="bcp14">MUST</span> resolve the handle afresh from the active, durable
+RAS authorization for that task. A handle supplied by the scheduler
+cannot establish this binding (<a href="#security-authorization" class="auto internal xref">Section 8.2</a>). Each run
+requires a fresh assertion.<a href="#section-4.4.2-4" class="pilcrow">¶</a></p>
 <p id="section-4.4.2-5">A RAS acting as CAI reads its own binding. It can include the handle
 in an access token. An introspection response <span>[<a href="#RFC7662" class="cite xref">RFC7662</a>]</span> <span class="bcp14">MAY</span> include
 the bound handle in <code>identity_continuation_handle</code>. The RAS <span class="bcp14">MUST NOT</span>
@@ -2555,7 +2560,7 @@ the assertion's <code>aud</code>. The client verifies it as in <a href="#asserti
 <p id="section-4.5-1">The continuing client exchanges the CAI's assertion for an ID-JAG.
 It specifies the target RAS and requested access only in this
 exchange and needs a resolvable client identity at the target RAS
-(<a href="#onward-actor" class="auto internal xref">Section 4.6.3</a>).<a href="#section-4.5-1" class="pilcrow">¶</a></p>
+(<a href="#onward-actor" class="auto internal xref">Section 4.6.2</a>).<a href="#section-4.5-1" class="pilcrow">¶</a></p>
 <div id="request">
 <section id="section-4.5.1">
           <h4 id="name-continuation-request-to-the">
@@ -2627,7 +2632,7 @@ The client sends one DPoP proof <span>[<a href="#RFC9449" class="cite xref">RFC9
 onward ID-JAG to the DPoP key identified by the assertion's
 <code>cnf.jkt</code>. This document defines only DPoP confirmation.
 To rotate the key, the client obtains an assertion bound to the new
-key. The target RAS verifies the binding (<a href="#onward-redemption" class="auto internal xref">Section 4.6.2</a>).<a href="#section-4.5.2-2" class="pilcrow">¶</a></p>
+key. The target RAS verifies the binding (<a href="#onward-redemption" class="auto internal xref">Section 4.6.4</a>).<a href="#section-4.5.2-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="validation">
@@ -2783,13 +2788,17 @@ if it cannot establish that authorization.<a href="#section-4.5.3.2-1" class="pi
 may continue from this hop. Failure results in <code>access_denied</code>.<a href="#section-4.5.3.2-3.1.1" class="pilcrow">¶</a></p>
 </li>
               <li id="section-4.5.3.2-3.2">
-                <p id="section-4.5.3.2-3.2.1">Target trust. The <code>audience</code> identifies a RAS the IdP trusts.
-Failure results in <code>invalid_target</code>.<a href="#section-4.5.3.2-3.2.1" class="pilcrow">¶</a></p>
+                <p id="section-4.5.3.2-3.2.1">Target trust and grant support. The <code>audience</code> identifies a RAS
+the IdP trusts. The IdP establishes that the RAS supports the
+DPoP-bound JWT grant (<a href="#onward-redemption" class="auto internal xref">Section 4.6.4</a>) through its
+<code>grant_types_supported</code> metadata or prior configuration
+(Section 7.1 of <span>[<a href="#I-D.parecki-oauth-jwt-dpop-grant" class="cite xref">I-D.parecki-oauth-jwt-dpop-grant</a>]</span>).
+Failure of either check results in <code>invalid_target</code>.<a href="#section-4.5.3.2-3.2.1" class="pilcrow">¶</a></p>
 </li>
               <li id="section-4.5.3.2-3.3">
                 <p id="section-4.5.3.2-3.3.1">Target authorization. The requested audience is permitted, and
 policy permits disclosure of the proposed ID-JAG's entire <code>act</code>
-claim to both the client and the target RAS (<a href="#onward-actor" class="auto internal xref">Section 4.6.3</a>).
+claim to both the client and the target RAS (<a href="#onward-actor" class="auto internal xref">Section 4.6.2</a>).
 Failure results in <code>access_denied</code>.<a href="#section-4.5.3.2-3.3.1" class="pilcrow">¶</a></p>
 </li>
             </ol>
@@ -2892,7 +2901,7 @@ unchanged and creates no new hop or handle (<a href="#recovery-checks" class="au
 expiry. Deployments can signal expiry through task or authorization
 state, an optional ID-JAG claim or a management API.<a href="#section-4.5.4-5" class="pilcrow">¶</a></p>
 <p id="section-4.5.4-6">For the response to ToolGateway, see <a href="#example-gateway-continue" class="auto internal xref">Appendix B.1.4</a>.
-For the decoded ID-JAG and its redemption, see <a href="#onward-example" class="auto internal xref">Section 4.6.4</a>
+For the decoded ID-JAG and its redemption, see <a href="#onward-example" class="auto internal xref">Section 4.6.3</a>
 and <a href="#example-gateway-terminal" class="auto internal xref">Appendix B.1.5</a>.<a href="#section-4.5.4-6" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -2931,8 +2940,9 @@ return. An unverified assertion never determines the response.<a href="#section-
 <p id="section-4.5.5-6">The following rules apply to both paths.<a href="#section-4.5.5-6" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-4.5.5-7.1">
-              <p id="section-4.5.5-7.1.1">A missing or invalid DPoP proof, including one signed with a key
-that does not match <code>cnf</code>, results in <code>invalid_dpop_proof</code>
+              <p id="section-4.5.5-7.1.1">When the IdP reaches the proof check, a missing or invalid DPoP
+proof, including one signed with a key that does not match <code>cnf</code>,
+results in <code>invalid_dpop_proof</code>
 (Sections 4.3 and 5 of <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>). If the key matches <code>cnf</code> and
 the only defect is a missing or incorrect required nonce, the error
 is <code>use_dpop_nonce</code> (Section 8 of <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>).<a href="#section-4.5.5-7.1.1" class="pilcrow">¶</a></p>
@@ -3003,8 +3013,8 @@ Recovery of a previously issued grant omits this decision
 </div>
 <div id="onward-id-jag">
 <section id="section-4.6">
-        <h3 id="name-onward-id-jag-construction">
-<a href="#section-4.6" class="section-number selfRef">4.6. </a><a href="#name-onward-id-jag-construction" class="section-name selfRef">Onward ID-JAG Construction</a>
+        <h3 id="name-onward-id-jag-construction-">
+<a href="#section-4.6" class="section-number selfRef">4.6. </a><a href="#name-onward-id-jag-construction-" class="section-name selfRef">Onward ID-JAG Construction and Redemption</a>
         </h3>
 <p id="section-4.6-1">The IdP constructs the onward ID-JAG under Section 3.1 of
 <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>. Sections 5.2, 6.2,
@@ -3042,7 +3052,7 @@ claims when present.<a href="#section-4.6-1" class="pilcrow">¶</a></p>
               <td class="text-left" rowspan="1" colspan="1">
                 <code>act</code>
 </td>
-              <td class="text-left" rowspan="1" colspan="1">Current actor and any inherited <code>act</code> (<a href="#onward-actor" class="auto internal xref">Section 4.6.3</a>)</td>
+              <td class="text-left" rowspan="1" colspan="1">Current actor and any inherited <code>act</code> (<a href="#onward-actor" class="auto internal xref">Section 4.6.2</a>)</td>
             </tr>
             <tr>
               <td class="text-left" rowspan="1" colspan="1">
@@ -3075,59 +3085,33 @@ context, for example by raising <code>acr</code> or adding <code>amr</code> beyo
 root authentication.<a href="#section-4.6.1-2" class="pilcrow">¶</a></p>
 </section>
 </div>
-<div id="onward-redemption">
-<section id="section-4.6.2">
-          <h4 id="name-redeeming-the-onward-id-jag">
-<a href="#section-4.6.2" class="section-number selfRef">4.6.2. </a><a href="#name-redeeming-the-onward-id-jag" class="section-name selfRef">Redeeming the Onward ID-JAG</a>
-          </h4>
-<p id="section-4.6.2-1">The onward ID-JAG carries <code>cnf</code>. Section 9.11.1.1 of
-<span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span> recommends that the
-client check the binding against its DPoP key. If the client detects
-that <code>cnf.jkt</code> is missing or does not match that key, it <span class="bcp14">MUST NOT</span>
-present the grant to the target RAS.<a href="#section-4.6.2-1" class="pilcrow">¶</a></p>
-<p id="section-4.6.2-2">To redeem the ID-JAG, the client uses the DPoP-bound JWT grant
-(<code>urn:ietf:params:oauth:grant-type:jwt-dpop</code>) and a fresh proof of
-the bound key (<span>[<a href="#I-D.parecki-oauth-jwt-dpop-grant" class="cite xref">I-D.parecki-oauth-jwt-dpop-grant</a>]</span>, Section 9.11.1.2.1
-of <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>).<a href="#section-4.6.2-2" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-4.6.2-3.1">
-              <p id="section-4.6.2-3.1.1">A RAS that does not implement continuation can accept this grant
-and may issue a bearer access token under the base profile.<a href="#section-4.6.2-3.1.1" class="pilcrow">¶</a></p>
-</li>
-            <li class="normal" id="section-4.6.2-3.2">
-              <p id="section-4.6.2-3.2.1">A continuation-aware RAS follows the binding requirements in
-<a href="#ras-processing" class="auto internal xref">Section 4.3</a> even if no further continuation occurs.<a href="#section-4.6.2-3.2.1" class="pilcrow">¶</a></p>
-</li>
-          </ul>
-</section>
-</div>
 <div id="onward-actor">
-<section id="section-4.6.3">
+<section id="section-4.6.2">
           <h4 id="name-actor-and-client-identifier">
-<a href="#section-4.6.3" class="section-number selfRef">4.6.3. </a><a href="#name-actor-and-client-identifier" class="section-name selfRef">Actor and Client Identifier</a>
+<a href="#section-4.6.2" class="section-number selfRef">4.6.2. </a><a href="#name-actor-and-client-identifier" class="section-name selfRef">Actor and Client Identifier</a>
           </h4>
-<p id="section-4.6.3-1">The outermost <code>act</code> identifies the authenticated current actor
+<p id="section-4.6.2-1">The outermost <code>act</code> identifies the authenticated current actor
 (Section 4.1 of <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>). The assertion supplies no prior actors.
 The IdP <span class="bcp14">MUST</span> apply the following rules and table to construct the
-onward ID-JAG's <code>act</code>.<a href="#section-4.6.3-1" class="pilcrow">¶</a></p>
-<ol start="1" type="1" class="normal type-1" id="section-4.6.3-2">
-<li id="section-4.6.3-2.1">
-              <p id="section-4.6.3-2.1.1">Inherit the <code>act</code> claim of the ID-JAG the IdP issued for the hop
+onward ID-JAG's <code>act</code>.<a href="#section-4.6.2-1" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="normal type-1" id="section-4.6.2-2">
+<li id="section-4.6.2-2.1">
+              <p id="section-4.6.2-2.1.1">Inherit the <code>act</code> claim of the ID-JAG the IdP issued for the hop
 identified by the handle. If that ID-JAG has no <code>act</code>, there is
-no inherited actor.<a href="#section-4.6.3-2.1.1" class="pilcrow">¶</a></p>
+no inherited actor.<a href="#section-4.6.2-2.1.1" class="pilcrow">¶</a></p>
 </li>
-            <li id="section-4.6.3-2.2">
-              <p id="section-4.6.3-2.2.1">If there is an inherited actor, use "Same actor" only if the
+            <li id="section-4.6.2-2.2">
+              <p id="section-4.6.2-2.2.1">If there is an inherited actor, use "Same actor" only if the
 outermost inherited object contains both <code>iss</code> and <code>sub</code> and they
 exactly match the current actor's canonical (<code>iss</code>, <code>sub</code>) pair
 (<a href="#client-identity" class="auto internal xref">Section 4.5.6</a>). Otherwise use "Different actor", even if
-<code>sub</code> matches and <code>iss</code> is absent.<a href="#section-4.6.3-2.2.1" class="pilcrow">¶</a></p>
+<code>sub</code> matches and <code>iss</code> is absent.<a href="#section-4.6.2-2.2.1" class="pilcrow">¶</a></p>
 </li>
-            <li id="section-4.6.3-2.3">
-              <p id="section-4.6.3-2.3.1">In each new object, include the current actor's canonical <code>iss</code>
+            <li id="section-4.6.2-2.3">
+              <p id="section-4.6.2-2.3.1">In each new object, include the current actor's canonical <code>iss</code>
 and <code>sub</code>. The object can carry other members defined by IdP policy.
 Include other members from the assertion's <code>act</code> only if another
-specification profiles their use.<a href="#section-4.6.3-2.3.1" class="pilcrow">¶</a></p>
+specification profiles their use.<a href="#section-4.6.2-2.3.1" class="pilcrow">¶</a></p>
 </li>
           </ol>
 <table class="center" id="table-4">
@@ -3153,33 +3137,35 @@ specification profiles their use.<a href="#section-4.6.3-2.3.1" class="pilcrow">
               </tr>
             </tbody>
           </table>
-<p id="section-4.6.3-4">An unchanged object preserves all member values as JSON values,
+<p id="section-4.6.2-4">An unchanged object preserves all member values as JSON values,
 including nested actors and extension members. A missing nested
 <code>act</code> does not mean the chain has no earlier hop
-(<a href="#security-actor-chain" class="auto internal xref">Section 8.6</a>).<a href="#section-4.6.3-4" class="pilcrow">¶</a></p>
-<p id="section-4.6.3-5">Each new grant consumes a hop even when <code>act</code> is unchanged
-(<a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>). Depth limits in the OAuth Actor Profile for
-Delegation <span>[<a href="#I-D.ietf-oauth-actor-profile" class="cite xref">I-D.ietf-oauth-actor-profile</a>]</span> apply independently when
-that profile is used.<a href="#section-4.6.3-5" class="pilcrow">¶</a></p>
-<p id="section-4.6.3-6">The onward ID-JAG's <code>client_id</code> identifies the current actor's OAuth
+(<a href="#security-actor-chain" class="auto internal xref">Section 8.6</a>).<a href="#section-4.6.2-4" class="pilcrow">¶</a></p>
+<p id="section-4.6.2-5">Each new grant consumes a hop even when <code>act</code> is unchanged
+(<a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>). These construction rules alone do not require
+the exchanges to conform to the OAuth Actor Profile for Delegation.
+Where that profile applies, its limits on visible <code>act</code> objects
+apply independently of the hop count
+(Sections 3.1 and 3.6.1 of <span>[<a href="#I-D.ietf-oauth-actor-profile" class="cite xref">I-D.ietf-oauth-actor-profile</a>]</span>).<a href="#section-4.6.2-5" class="pilcrow">¶</a></p>
+<p id="section-4.6.2-6">The onward ID-JAG's <code>client_id</code> identifies the current actor's OAuth
 client at the target RAS. It can differ from the client identifier
 at the IdP. Failure to resolve it results in <code>access_denied</code>
-(<a href="#continuation-authorization" class="auto internal xref">Section 4.5.3.2</a>).<a href="#section-4.6.3-6" class="pilcrow">¶</a></p>
+(<a href="#continuation-authorization" class="auto internal xref">Section 4.5.3.2</a>).<a href="#section-4.6.2-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="onward-example">
-<section id="section-4.6.4">
+<section id="section-4.6.3">
           <h4 id="name-example-id-jag-for-wikiras">
-<a href="#section-4.6.4" class="section-number selfRef">4.6.4. </a><a href="#name-example-id-jag-for-wikiras" class="section-name selfRef">Example ID-JAG for WikiRAS</a>
+<a href="#section-4.6.3" class="section-number selfRef">4.6.3. </a><a href="#name-example-id-jag-for-wikiras" class="section-name selfRef">Example ID-JAG for WikiRAS</a>
           </h4>
-<p id="section-4.6.4-1">In the ID-JAG returned in <a href="#example-gateway-continue" class="auto internal xref">Appendix B.1.4</a>, <code>client_id</code> is
+<p id="section-4.6.3-1">In the ID-JAG returned in <a href="#example-gateway-continue" class="auto internal xref">Appendix B.1.4</a>, <code>client_id</code> is
 <code>wiki-gw-27</code>, ToolGateway's client identifier at WikiRAS. It differs
 from the <code>sub</code> in the outer <code>act</code>, which keeps ToolGateway's canonical
 identity, <code>tool-gateway</code>. AgentApp's root ID-JAG has no <code>act</code>, so
 there is no nested <code>act</code>. The <code>tenant</code> claim identifies Alice's
 tenant at the IdP. WikiRAS uses <code>acme-wiki</code> for the same tenant
-(<code>aud_tenant</code>).<a href="#section-4.6.4-1" class="pilcrow">¶</a></p>
-<div class="lang-json sourcecode" id="section-4.6.4-2">
+(<code>aud_tenant</code>).<a href="#section-4.6.3-1" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="section-4.6.3-2">
 <pre>
 {
   "iss": "https://idp.example/",
@@ -3211,8 +3197,34 @@ tenant at the IdP. WikiRAS uses <code>acme-wiki</code> for the same tenant
   "exp": 1710000535,
   "jti": "idjag-wiki-01"
 }
-</pre><a href="#section-4.6.4-2" class="pilcrow">¶</a>
+</pre><a href="#section-4.6.3-2" class="pilcrow">¶</a>
 </div>
+</section>
+</div>
+<div id="onward-redemption">
+<section id="section-4.6.4">
+          <h4 id="name-redeeming-the-onward-id-jag">
+<a href="#section-4.6.4" class="section-number selfRef">4.6.4. </a><a href="#name-redeeming-the-onward-id-jag" class="section-name selfRef">Redeeming the Onward ID-JAG</a>
+          </h4>
+<p id="section-4.6.4-1">The onward ID-JAG carries <code>cnf</code>. Section 9.11.1.1 of
+<span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span> recommends that the
+client check the binding against its DPoP key. If the client detects
+that <code>cnf.jkt</code> is missing or does not match that key, it <span class="bcp14">MUST NOT</span>
+present the grant to the target RAS.<a href="#section-4.6.4-1" class="pilcrow">¶</a></p>
+<p id="section-4.6.4-2">To redeem the ID-JAG, the client uses the DPoP-bound JWT grant
+(<code>urn:ietf:params:oauth:grant-type:jwt-dpop</code>) and a fresh proof of
+the bound key (<span>[<a href="#I-D.parecki-oauth-jwt-dpop-grant" class="cite xref">I-D.parecki-oauth-jwt-dpop-grant</a>]</span>, Section 9.11.1.2.1
+of <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>).<a href="#section-4.6.4-2" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-4.6.4-3.1">
+              <p id="section-4.6.4-3.1.1">A RAS that does not implement continuation can accept this grant
+and may issue a bearer access token under the base profile.<a href="#section-4.6.4-3.1.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="section-4.6.4-3.2">
+              <p id="section-4.6.4-3.2.1">A continuation-aware RAS follows the binding requirements in
+<a href="#ras-processing" class="auto internal xref">Section 4.3</a> even if no further continuation occurs.<a href="#section-4.6.4-3.2.1" class="pilcrow">¶</a></p>
+</li>
+          </ul>
 </section>
 </div>
 </section>
@@ -3315,7 +3327,10 @@ of attempts.<a href="#section-4.8.2-1" class="pilcrow">¶</a></p>
 <p id="section-4.8.2-2">For a rate limit, the client can wait for the policy window to end.
 Unless policy changes, a fan-out limit requires another eligible
 hop and a hop-count limit requires another eligible chain. Shared
-limits still apply.<a href="#section-4.8.2-2" class="pilcrow">¶</a></p>
+limits still apply. A root exchange under an exhausted shared limit
+yields an ID-JAG without a handle (<a href="#chain-establishment" class="auto internal xref">Section 4.1.2</a>), so a
+later request to the CAI fails with <code>invalid_request</code>
+(<a href="#assertion-error-response" class="auto internal xref">Section 4.4.6</a>).<a href="#section-4.8.2-2" class="pilcrow">¶</a></p>
 <p id="section-4.8.2-3">After <code>invalid_grant</code>, the client can reuse the assertion only until
 expiry. A new assertion requires all applicable issuance checks
 (<a href="#assertion-issuance" class="auto internal xref">Section 4.4</a>).<a href="#section-4.8.2-3" class="pilcrow">¶</a></p>
@@ -3398,7 +3413,12 @@ expiry (<a href="#decision-rule" class="auto internal xref">Appendix A.6.1</a>).
 <a href="#section-5.1" class="section-number selfRef">5.1. </a><a href="#name-chain-authorization" class="section-name selfRef">Chain Authorization</a>
         </h3>
 <p id="section-5.1-1">The IdP <span class="bcp14">MUST</span> associate each chain with the chain authorization under
-which it was established. The IdP records the following information.<a href="#section-5.1-1" class="pilcrow">¶</a></p>
+which it was established. A root exchange that presents the same
+subject token as an earlier root exchange that established a chain,
+such as a retry after a lost response, establishes its chain under
+that chain authorization. Any other root exchange that establishes
+a chain creates a new chain authorization. The IdP records the
+following information.<a href="#section-5.1-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-5.1-2.1">
             <p id="section-5.1-2.1.1">The authenticated user and tenant.<a href="#section-5.1-2.1.1" class="pilcrow">¶</a></p>
@@ -3535,7 +3555,7 @@ management for this purpose.<a href="#section-5.3-5" class="pilcrow">¶</a></p>
             </tr>
             <tr>
               <td class="text-left" rowspan="1" colspan="1">Hop count</td>
-              <td class="text-left" rowspan="1" colspan="1">All hops across all branches</td>
+              <td class="text-left" rowspan="1" colspan="1">The root and all its descendants</td>
               <td class="text-left" rowspan="1" colspan="1">One chain</td>
             </tr>
             <tr>
@@ -3546,7 +3566,7 @@ management for this purpose.<a href="#section-5.3-5" class="pilcrow">¶</a></p>
           </tbody>
         </table>
 <p id="section-5.4-3">The rate limit counts only successful issuances. Each new grant
-counts as a hop even when <code>act</code> stays unchanged (<a href="#onward-actor" class="auto internal xref">Section 4.6.3</a>).<a href="#section-5.4-3" class="pilcrow">¶</a></p>
+counts as a hop even when <code>act</code> stays unchanged (<a href="#onward-actor" class="auto internal xref">Section 4.6.2</a>).<a href="#section-5.4-3" class="pilcrow">¶</a></p>
 <p id="section-5.4-4">Tenant policy can set a shared hop-count or rate limit across all chains
 rooted in the same chain authorization. A retried root exchange
 (<a href="#root-establishment" class="auto internal xref">Section 4.1</a>) <span class="bcp14">MUST NOT</span> evade that limit. Revoking the chain
@@ -3557,10 +3577,10 @@ workload continuing as itself from extending a chain indefinitely.
 Fan-out and rate limits are optional tenant controls. Whether this
 document should specify a default remains open (<a href="#open-items" class="auto internal xref">Appendix C</a>).<a href="#section-5.4-5" class="pilcrow">¶</a></p>
 <p id="section-5.4-6">The IdP <span class="bcp14">MUST</span> enforce all applicable limits, including shared limits,
-so even concurrent continuations cannot exceed them. The IdP enforces
-the limits and reserves the assertion (<a href="#validation-replay" class="auto internal xref">Section 4.7</a>) as a
-single outcome. A request rejected because it would exceed a limit
-leaves no reservation.<a href="#section-5.4-6" class="pilcrow">¶</a></p>
+so even concurrent exchanges cannot exceed them. For a continuation,
+the IdP enforces the limits and reserves the assertion
+(<a href="#validation-replay" class="auto internal xref">Section 4.7</a>) as a single outcome. A request rejected
+because it would exceed a limit leaves no reservation.<a href="#section-5.4-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -3615,7 +3635,7 @@ profile and the <code>urn:ietf:params:oauth:grant-type:jwt-bearer</code> grant t
 on which ID-JAG depends
 (<span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>). It <span class="bcp14">MUST</span> also
 advertise <code>urn:ietf:params:oauth:grant-type:jwt-dpop</code> because every
-onward ID-JAG it redeems carries the <code>cnf</code> claim (<a href="#onward-redemption" class="auto internal xref">Section 4.6.2</a>).<a href="#section-6.2-2" class="pilcrow">¶</a></p>
+onward ID-JAG it redeems carries the <code>cnf</code> claim (<a href="#onward-redemption" class="auto internal xref">Section 4.6.4</a>).<a href="#section-6.2-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="issuer-trust">
@@ -3902,7 +3922,7 @@ and current policy bound the effects of compromise in either topology.<a href="#
 fabricate a delegation. The IdP matches the assertion's sole actor
 to the authenticated client (<a href="#validation" class="auto internal xref">Section 4.5.3</a>). The assertion cannot
 carry a nested <code>act</code> (<a href="#assertion-claims" class="auto internal xref">Section 3.2</a>), so only the IdP's state
-for the referenced hop supplies prior actors (<a href="#onward-actor" class="auto internal xref">Section 4.6.3</a>).<a href="#section-8.6-1" class="pilcrow">¶</a></p>
+for the referenced hop supplies prior actors (<a href="#onward-actor" class="auto internal xref">Section 4.6.2</a>).<a href="#section-8.6-1" class="pilcrow">¶</a></p>
 <p id="section-8.6-2">Nested actors are informational (Section 4.1 of <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>).
 The <code>act</code> claim can omit a root client and does not record every
 hop or offline participant. The IdP's hop records are authoritative
@@ -4562,7 +4582,7 @@ authorization and replay reservations remain in force.<a href="#appendix-A.4-1.1
 </li>
           <li class="normal" id="appendix-A.4-1.2">
             <p id="appendix-A.4-1.2.1">Storing each hop's issued <code>act</code> value, if any, lets the IdP carry
-delegation forward without traversing the tree (<a href="#onward-actor" class="auto internal xref">Section 4.6.3</a>).
+delegation forward without traversing the tree (<a href="#onward-actor" class="auto internal xref">Section 4.6.2</a>).
 Revocation still depends on ancestry.<a href="#appendix-A.4-1.2.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="appendix-A.4-1.3">
@@ -4657,7 +4677,7 @@ The IdP can map different registrations to the same actor
 (<a href="#client-identity" class="auto internal xref">Section 4.5.6</a>). In the assertion, <code>act</code> identifies the workload.
 In the ID-JAG, <code>act</code> expresses delegation and <code>client_id</code> identifies
 the client that can redeem the grant at the target RAS
-(<a href="#onward-actor" class="auto internal xref">Section 4.6.3</a>).<a href="#appendix-A.6.4-1" class="pilcrow">¶</a></p>
+(<a href="#onward-actor" class="auto internal xref">Section 4.6.2</a>).<a href="#appendix-A.6.4-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="rationale-boundary">
@@ -4925,8 +4945,10 @@ Pragma: no-cache
 }
 </pre><a href="#appendix-B.1.3-4" class="pilcrow">¶</a>
 </div>
-<p id="appendix-B.1.3-5">ToolGateway checks <code>issued_token_type</code> in both exchanges (<a href="#access" class="auto internal xref">Section 4</a>).
-It stops if it receives an unexpected token type.<a href="#appendix-B.1.3-5" class="pilcrow">¶</a></p>
+<p id="appendix-B.1.3-5">In this exchange and the next, <code>token_type</code> is <code>N_A</code>. Neither
+<code>access_token</code> value authorizes an API call. ToolGateway checks
+<code>issued_token_type</code> in each response (<a href="#access" class="auto internal xref">Section 4</a>) and stops if the
+type is missing or differs from the one it requested.<a href="#appendix-B.1.3-5" class="pilcrow">¶</a></p>
 <p id="appendix-B.1.3-6">ToolGateway checks that <code>identity_continuation_authorization_server</code>
 identifies an IdP it trusts for continuation from GatewayRAS.
 It retrieves the IdP's metadata and checks that <code>issuer</code> exactly
@@ -4968,7 +4990,7 @@ grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Atoken-exchange
 <p id="appendix-B.1.4-3">The IdP verifies the assertion, ToolGateway's identity and key, and
 the authorization for <code>wiki.read</code> (<a href="#validation" class="auto internal xref">Section 4.5.3</a>). The incoming
 <code>tools.invoke</code> scope alone grants no wiki access. The IdP creates
-a child hop (H1) and returns the ID-JAG shown in <a href="#onward-example" class="auto internal xref">Section 4.6.4</a>.<a href="#appendix-B.1.4-3" class="pilcrow">¶</a></p>
+a child hop (H1) and returns the ID-JAG shown in <a href="#onward-example" class="auto internal xref">Section 4.6.3</a>.<a href="#appendix-B.1.4-3" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="appendix-B.1.4-4">
 <pre>
 HTTP/1.1 200 OK
@@ -4992,7 +5014,7 @@ Pragma: no-cache
 <a href="#appendix-B.1.5" class="section-number selfRef">B.1.5. </a><a href="#name-toolgateway-redeems-the-id-" class="section-name selfRef">ToolGateway Redeems the ID-JAG at WikiRAS</a>
           </h4>
 <p id="appendix-B.1.5-1">ToolGateway checks that the ID-JAG's <code>cnf</code> claim contains the <code>jkt</code>
-thumbprint of its DPoP key (<a href="#onward-redemption" class="auto internal xref">Section 4.6.2</a>). If the check
+thumbprint of its DPoP key (<a href="#onward-redemption" class="auto internal xref">Section 4.6.4</a>). If the check
 fails, it stops before contacting WikiRAS. Otherwise, it sends the
 <code>access_token</code> value from the IdP unchanged in <code>assertion</code> and uses
 the DPoP-bound JWT grant at WikiRAS. The separate <code>client_assertion</code>
@@ -5161,12 +5183,14 @@ subject_token=&lt;expense-transaction-token&gt;
 </pre><a href="#appendix-B.2.2-2" class="pilcrow">¶</a>
 </div>
 <p id="appendix-B.2.2-3">The CAI verifies the Transaction Token and checks the assignment in
-the TTS routing state. The <code>req_wl</code> claim identifies ExpenseAPI,
-which requested the token. It does not establish the assignment to
-ExpenseService. The CAI rechecks eligibility and activity with
-ExpenseRAS before issuing the assertion. The assertion identifies
-the Expense CAI in <code>iss</code> (<code>https://cai.expenses.example/</code>) and
-ExpenseService in <code>act</code>.<a href="#appendix-B.2.2-3" class="pilcrow">¶</a></p>
+the TTS routing state. The assignment links ExpenseService to the
+specific ExpenseRAS authorization for AT1. The <code>req_wl</code> claim
+identifies ExpenseAPI, which requested the token. It does not
+establish the assignment to ExpenseService.<a href="#appendix-B.2.2-3" class="pilcrow">¶</a></p>
+<p id="appendix-B.2.2-4">The CAI confirms with ExpenseRAS that this authorization is active,
+eligible for continuation, and bound to H0 (<a href="#separate-cai" class="auto internal xref">Section 4.4.2.1</a>).
+It issues an assertion identifying the Expense CAI in <code>iss</code>
+(<code>https://cai.expenses.example/</code>) and ExpenseService in <code>act</code>.<a href="#appendix-B.2.2-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="example-third-hop">
@@ -5198,7 +5222,7 @@ request and creates a child of H1.<a href="#appendix-B.2.3-3" class="pilcrow">¶
 <p id="appendix-B.2.3-4">The root ID-JAG (H0) has no <code>act</code>, so the ID-JAG for TravelRAS (H1)
 identifies only ExpenseService in <code>act</code>. The ID-JAG for BookingRAS
 identifies TravelService as the current actor and nests the <code>act</code>
-from H1 unchanged (<a href="#onward-actor" class="auto internal xref">Section 4.6.3</a>).<a href="#appendix-B.2.3-4" class="pilcrow">¶</a></p>
+from H1 unchanged (<a href="#onward-actor" class="auto internal xref">Section 4.6.2</a>).<a href="#appendix-B.2.3-4" class="pilcrow">¶</a></p>
 <div class="lang-json sourcecode" id="appendix-B.2.3-5">
 <pre>
 {
@@ -5213,6 +5237,11 @@ from H1 unchanged (<a href="#onward-actor" class="auto internal xref">Section 4.
 }
 </pre><a href="#appendix-B.2.3-5" class="pilcrow">¶</a>
 </div>
+<p id="appendix-B.2.3-6">In this example, BookingRAS accepts grants with nested actors.
+A BookingRAS that applies the OAuth Actor Profile for Delegation
+and refuses pre-chained assertions would reject this ID-JAG at
+redemption with <code>invalid_grant</code>, even if it supports <code>jwt-dpop</code>
+(Section 4.2 of <span>[<a href="#I-D.ietf-oauth-actor-profile" class="cite xref">I-D.ietf-oauth-actor-profile</a>]</span>).<a href="#appendix-B.2.3-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -5251,7 +5280,7 @@ scope <code>calendar.read</code> and redeems it at CalendarRAS. Each successful
 continuation creates a child of H0. Each grant identifies BriefingAgent
 (<code>https://platform.example/</code>, <code>briefing-agent</code>) as the current actor.
 These grants are siblings. None inherits <code>act</code> from a previous day's
-grant (<a href="#onward-actor" class="auto internal xref">Section 4.6.3</a>).<a href="#appendix-B.3-5" class="pilcrow">¶</a></p>
+grant (<a href="#onward-actor" class="auto internal xref">Section 4.6.2</a>).<a href="#appendix-B.3-5" class="pilcrow">¶</a></p>
 <p id="appendix-B.3-6">At the hop-count limit, an otherwise valid request fails with
 <code>invalid_grant</code>. Waiting for the next run does not reset the limit
 (<a href="#client-limits" class="auto internal xref">Section 4.8.2</a>).<a href="#appendix-B.3-6" class="pilcrow">¶</a></p>
@@ -5295,23 +5324,27 @@ both carry <code>"scope": "mail.read"</code> (<a href="#success-response" class=
 <p id="appendix-C-1">[[ To be removed before publication as an RFC ]]<a href="#appendix-C-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="appendix-C-2.1">
-          <p id="appendix-C-2.1.1">Only a party in the RAS's domain can currently attest RAS
-acceptance and the actor's association with the resulting
-authorization (<a href="#rationale-grant-type" class="auto internal xref">Appendix A.6.2</a>). Could a target-resolved
-or recipient-bound design replace the CAI assertion and supply
-both forms of evidence? In a recipient-bound design, the IdP would
+          <p id="appendix-C-2.1.1">Who can attest to RAS acceptance and the actor's association with
+the resulting authorization (<a href="#rationale-grant-type" class="auto internal xref">Appendix A.6.2</a>)?
+Could a target-resolved or recipient-bound design replace the
+CAI assertion and supply both forms of evidence? In a
+recipient-bound design, the IdP would
 bind the continuation credential to an intended actor, actor
 class, trust domain, or key.<a href="#appendix-C-2.1.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-2.2">
-          <p id="appendix-C-2.2.1">Should continuation support mutual TLS <span>[<a href="#RFC8705" class="cite xref">RFC8705</a>]</span> or distinct
-keys for the assertion and the ID-JAG? How would participants
-advertise supported methods?<a href="#appendix-C-2.2.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-2.2.1">Should the root client be able to require or suppress chain
+establishment? Leaving this to tenant policy lets existing
+clients participate unchanged. In <a href="#overview-continuation" class="auto internal xref">Section 1.2.2</a>,
+the chain authorization and current policy permit <code>wiki.read</code>
+even though the incoming token grants only <code>tools.invoke</code>, so
+narrowing its own request does not let the root client limit
+onward access.<a href="#appendix-C-2.2.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-2.3">
-          <p id="appendix-C-2.3.1">Should the root client be able to require or suppress chain
-establishment? Leaving this to tenant policy lets existing
-clients participate unchanged.<a href="#appendix-C-2.3.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-2.3.1">Should continuation support mutual TLS <span>[<a href="#RFC8705" class="cite xref">RFC8705</a>]</span> or distinct
+keys for the assertion and the ID-JAG? How would participants
+advertise supported methods?<a href="#appendix-C-2.3.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-2.4">
           <p id="appendix-C-2.4.1">Can self-verifying handles support subtree revocation within the

@@ -115,11 +115,11 @@ Table of Contents
        4.5.4.  Successful Response from the IdP
        4.5.5.  Error Response from the IdP
        4.5.6.  Actor Identity at the IdP
-     4.6.  Onward ID-JAG Construction
+     4.6.  Onward ID-JAG Construction and Redemption
        4.6.1.  Subject, Tenant, and Authentication Context
-       4.6.2.  Redeeming the Onward ID-JAG
-       4.6.3.  Actor and Client Identifier
-       4.6.4.  Example ID-JAG for WikiRAS
+       4.6.2.  Actor and Client Identifier
+       4.6.3.  Example ID-JAG for WikiRAS
+       4.6.4.  Redeeming the Onward ID-JAG
      4.7.  Replay Prevention
      4.8.  Client Error Handling
        4.8.1.  Permanent Continuation Failure
@@ -293,7 +293,7 @@ Table of Contents
        only tools.invoke.
 
    3.  At WikiRAS, ToolGateway presents the ID-JAG in assertion using
-       the base profile's DPoP-bound JWT grant (Section 4.6.2).  WikiRAS
+       the base profile's DPoP-bound JWT grant (Section 4.6.4).  WikiRAS
        ignores the new handle.  Only the resulting access token
        authorizes the wiki API call.
 
@@ -345,7 +345,7 @@ Table of Contents
       to the root.  A hop is terminal if no workload continues from it.
       The OAuth Actor Profile for Delegation
       [I-D.ietf-oauth-actor-profile] uses "hop" for one act object
-      (Section 4.6.3).
+      (Section 4.6.2).
 
    Pairwise subject:  A subject identifier specific to a RAS or group of
       RASes.
@@ -461,7 +461,7 @@ Table of Contents
 
    The assertion MUST NOT contain any of the following.
 
-   *  A top-level sub, auth_time, acr, amr, or sid claim.
+   *  A top-level sub, auth_time, acr, amr, sid, or SessionIndex claim.
 
    *  The Token Exchange parameters audience, resource, scope,
       authorization_details, or requested_token_type.  These belong in
@@ -511,21 +511,24 @@ Table of Contents
 
 4.1.2.  Chain Establishment
 
-   The IdP MUST establish a chain when both conditions hold.
+   For a new root ID-JAG, the IdP MUST establish a chain when all of the
+   following conditions hold.
 
    *  Tenant policy permits continuation for the root exchange.
 
    *  The root subject token resolves to a lifecycle anchor
       (Section 5.2).
 
+   *  Adding the root hop would not exceed any shared hop-count limit on
+      the chain authorization (Section 5.4).
+
    When establishing a chain, the IdP records the chain authorization
    (Section 5.1) and MUST include the root handle in the ID-JAG
    (Section 4.2).
 
-   If tenant policy does not permit continuation, the IdP MUST NOT
-   establish a chain or include a handle.  Without an anchor, the IdP
-   issues any otherwise authorized ID-JAG under the base profile without
-   a handle.
+   If any condition fails, the IdP MUST NOT establish a chain or include
+   a handle.  It issues any otherwise authorized ID-JAG under the base
+   profile.
 
    Tenant policy can restrict continuation to particular clients,
    grants, or targets.  IdP metadata (Section 6.1) indicates capability
@@ -537,15 +540,15 @@ Table of Contents
    (Section 6.3).
 
    If the client retries a root exchange after losing the response, the
-   IdP MAY create a second chain.  Any shared limits on the chain
-   authorization apply across all chains rooted in it (Section 5.4).
+   IdP MAY create a second chain subject to the same conditions.
+   Returning the original ID-JAG, where supported, adds no hop.
 
 4.1.3.  Root Client
 
    The IdP records the authenticated root client (Section 5.1).
    Authentication alone does not make that client a prior actor.  Only
    the root ID-JAG's act claim supplies delegation from the root
-   exchange (Section 4.6.3).  The root client can later become an actor
+   exchange (Section 4.6.2).  The root client can later become an actor
    by continuing the chain (Appendix B.3).
 
    The base profile's client authentication considerations apply
@@ -605,7 +608,7 @@ Table of Contents
        [RFC9449]), never as a bearer token.
 
    The DPoP-bound JWT grant applies to every onward ID-JAG and to DPoP-
-   bound root ID-JAGs (Section 4.6.2).  For certificate-bound root ID-
+   bound root ID-JAGs (Section 4.6.4).  For certificate-bound root ID-
    JAGs, see Section 9.11.2 of
    [I-D.ietf-oauth-identity-assertion-authz-grant].  Without cnf on a
    root ID-JAG, local policy determines access token binding.
@@ -740,11 +743,11 @@ Table of Contents
    use a Transaction Token [I-D.ietf-oauth-transaction-tokens].
    Carriers are accepted only within the RAS's trust domain.
 
-   For each scheduled run, the CAI MUST derive continuation from active,
-   durable RAS task authorization.  The scheduler holds only a task
-   identifier.  The authenticated actor names its assigned task.  Each
-   run requires a fresh determination of the handle and an assertion
-   from a trusted CAI (Section 8.2).
+   For each scheduled run, the authenticated actor names its assigned
+   task.  The CAI MUST resolve the handle afresh from the active,
+   durable RAS authorization for that task.  A handle supplied by the
+   scheduler cannot establish this binding (Section 8.2).  Each run
+   requires a fresh assertion.
 
    A RAS acting as CAI reads its own binding.  It can include the handle
    in an access token.  An introspection response [RFC7662] MAY include
@@ -970,7 +973,7 @@ Table of Contents
    The continuing client exchanges the CAI's assertion for an ID-JAG.
    It specifies the target RAS and requested access only in this
    exchange and needs a resolvable client identity at the target RAS
-   (Section 4.6.3).
+   (Section 4.6.2).
 
 4.5.1.  Continuation Request to the IdP
 
@@ -1028,7 +1031,7 @@ Table of Contents
    MUST bind the onward ID-JAG to the DPoP key identified by the
    assertion's cnf.jkt.  This document defines only DPoP confirmation.
    To rotate the key, the client obtains an assertion bound to the new
-   key.  The target RAS verifies the binding (Section 4.6.2).
+   key.  The target RAS verifies the binding (Section 4.6.4).
 
 4.5.3.  Request Validation
 
@@ -1147,12 +1150,16 @@ Table of Contents
        actor may continue from this hop.  Failure results in
        access_denied.
 
-   2.  Target trust.  The audience identifies a RAS the IdP trusts.
-       Failure results in invalid_target.
+   2.  Target trust and grant support.  The audience identifies a RAS
+       the IdP trusts.  The IdP establishes that the RAS supports the
+       DPoP-bound JWT grant (Section 4.6.4) through its
+       grant_types_supported metadata or prior configuration
+       (Section 7.1 of [I-D.parecki-oauth-jwt-dpop-grant]).  Failure of
+       either check results in invalid_target.
 
    3.  Target authorization.  The requested audience is permitted, and
        policy permits disclosure of the proposed ID-JAG's entire act
-       claim to both the client and the target RAS (Section 4.6.3).
+       claim to both the client and the target RAS (Section 4.6.2).
        Failure results in access_denied.
 
    Checking the actor first keeps an unauthorized actor from learning
@@ -1237,7 +1244,7 @@ Table of Contents
    state, an optional ID-JAG claim or a management API.
 
    For the response to ToolGateway, see Appendix B.1.4.  For the decoded
-   ID-JAG and its redemption, see Section 4.6.4 and Appendix B.1.5.
+   ID-JAG and its redemption, see Section 4.6.3 and Appendix B.1.5.
 
 4.5.5.  Error Response from the IdP
 
@@ -1268,11 +1275,12 @@ Table of Contents
 
    The following rules apply to both paths.
 
-   *  A missing or invalid DPoP proof, including one signed with a key
-      that does not match cnf, results in invalid_dpop_proof (Sections
-      4.3 and 5 of [RFC9449]).  If the key matches cnf and the only
-      defect is a missing or incorrect required nonce, the error is
-      use_dpop_nonce (Section 8 of [RFC9449]).
+   *  When the IdP reaches the proof check, a missing or invalid DPoP
+      proof, including one signed with a key that does not match cnf,
+      results in invalid_dpop_proof (Sections 4.3 and 5 of [RFC9449]).
+      If the key matches cnf and the only defect is a missing or
+      incorrect required nonce, the error is use_dpop_nonce (Section 8
+      of [RFC9449]).
 
    *  The IdP withholds chain-state errors until the actor authenticates
       and proves possession of the key.  The IdP MUST return
@@ -1325,7 +1333,7 @@ Table of Contents
    the tenant is an authorization decision (Section 4.5.3.2).  Recovery
    of a previously issued grant omits this decision (Section 7.2).
 
-4.6.  Onward ID-JAG Construction
+4.6.  Onward ID-JAG Construction and Redemption
 
    The IdP constructs the onward ID-JAG under Section 3.1 of
    [I-D.ietf-oauth-identity-assertion-authz-grant].  Sections 5.2, 6.2,
@@ -1346,7 +1354,7 @@ Table of Contents
     |                              | context                          |
     +------------------------------+----------------------------------+
     | act                          | Current actor and any inherited  |
-    |                              | act (Section 4.6.3)              |
+    |                              | act (Section 4.6.2)              |
     +------------------------------+----------------------------------+
     | cnf                          | jkt containing the thumbprint of |
     |                              | the continuing client's DPoP key |
@@ -1369,26 +1377,7 @@ Table of Contents
    authentication context, for example by raising acr or adding amr
    beyond the user's root authentication.
 
-4.6.2.  Redeeming the Onward ID-JAG
-
-   The onward ID-JAG carries cnf.  Section 9.11.1.1 of
-   [I-D.ietf-oauth-identity-assertion-authz-grant] recommends that the
-   client check the binding against its DPoP key.  If the client detects
-   that cnf.jkt is missing or does not match that key, it MUST NOT
-   present the grant to the target RAS.
-
-   To redeem the ID-JAG, the client uses the DPoP-bound JWT grant
-   (urn:ietf:params:oauth:grant-type:jwt-dpop) and a fresh proof of the
-   bound key ([I-D.parecki-oauth-jwt-dpop-grant], Section 9.11.1.2.1 of
-   [I-D.ietf-oauth-identity-assertion-authz-grant]).
-
-   *  A RAS that does not implement continuation can accept this grant
-      and may issue a bearer access token under the base profile.
-
-   *  A continuation-aware RAS follows the binding requirements in
-      Section 4.3 even if no further continuation occurs.
-
-4.6.3.  Actor and Client Identifier
+4.6.2.  Actor and Client Identifier
 
    The outermost act identifies the authenticated current actor
    (Section 4.1 of [RFC8693]).  The assertion supplies no prior actors.
@@ -1428,16 +1417,18 @@ Table of Contents
    does not mean the chain has no earlier hop (Section 8.6).
 
    Each new grant consumes a hop even when act is unchanged
-   (Section 5.4).  Depth limits in the OAuth Actor Profile for
-   Delegation [I-D.ietf-oauth-actor-profile] apply independently when
-   that profile is used.
+   (Section 5.4).  These construction rules alone do not require the
+   exchanges to conform to the OAuth Actor Profile for Delegation.
+   Where that profile applies, its limits on visible act objects apply
+   independently of the hop count (Sections 3.1 and 3.6.1 of
+   [I-D.ietf-oauth-actor-profile]).
 
    The onward ID-JAG's client_id identifies the current actor's OAuth
    client at the target RAS.  It can differ from the client identifier
    at the IdP.  Failure to resolve it results in access_denied
    (Section 4.5.3.2).
 
-4.6.4.  Example ID-JAG for WikiRAS
+4.6.3.  Example ID-JAG for WikiRAS
 
    In the ID-JAG returned in Appendix B.1.4, client_id is wiki-gw-27,
    ToolGateway's client identifier at WikiRAS.  It differs from the sub
@@ -1476,6 +1467,25 @@ Table of Contents
      "exp": 1710000535,
      "jti": "idjag-wiki-01"
    }
+
+4.6.4.  Redeeming the Onward ID-JAG
+
+   The onward ID-JAG carries cnf.  Section 9.11.1.1 of
+   [I-D.ietf-oauth-identity-assertion-authz-grant] recommends that the
+   client check the binding against its DPoP key.  If the client detects
+   that cnf.jkt is missing or does not match that key, it MUST NOT
+   present the grant to the target RAS.
+
+   To redeem the ID-JAG, the client uses the DPoP-bound JWT grant
+   (urn:ietf:params:oauth:grant-type:jwt-dpop) and a fresh proof of the
+   bound key ([I-D.parecki-oauth-jwt-dpop-grant], Section 9.11.1.2.1 of
+   [I-D.ietf-oauth-identity-assertion-authz-grant]).
+
+   *  A RAS that does not implement continuation can accept this grant
+      and may issue a bearer access token under the base profile.
+
+   *  A continuation-aware RAS follows the binding requirements in
+      Section 4.3 even if no further continuation occurs.
 
 4.7.  Replay Prevention
 
@@ -1546,7 +1556,9 @@ Table of Contents
    For a rate limit, the client can wait for the policy window to end.
    Unless policy changes, a fan-out limit requires another eligible hop
    and a hop-count limit requires another eligible chain.  Shared limits
-   still apply.
+   still apply.  A root exchange under an exhausted shared limit yields
+   an ID-JAG without a handle (Section 4.1.2), so a later request to the
+   CAI fails with invalid_request (Section 4.4.6).
 
    After invalid_grant, the client can reuse the assertion only until
    expiry.  A new assertion requires all applicable issuance checks
@@ -1600,7 +1612,12 @@ Table of Contents
 5.1.  Chain Authorization
 
    The IdP MUST associate each chain with the chain authorization under
-   which it was established.  The IdP records the following information.
+   which it was established.  A root exchange that presents the same
+   subject token as an earlier root exchange that established a chain,
+   such as a retry after a lost response, establishes its chain under
+   that chain authorization.  Any other root exchange that establishes a
+   chain creates a new chain authorization.  The IdP records the
+   following information.
 
    *  The authenticated user and tenant.
 
@@ -1696,21 +1713,21 @@ Table of Contents
 
    Each limit applies to a hop or a chain.
 
-       +===========+=================================+============+
-       | Limit     | Count                           | Applies to |
-       +===========+=================================+============+
-       | Fan-out   | Child hops of the presented hop | One hop    |
-       +-----------+---------------------------------+------------+
-       | Hop count | All hops across all branches    | One chain  |
-       +-----------+---------------------------------+------------+
-       | Rate      | New continuations issued in a   | One chain  |
-       |           | policy-defined window           |            |
-       +-----------+---------------------------------+------------+
+       +===========+==================================+============+
+       | Limit     | Count                            | Applies to |
+       +===========+==================================+============+
+       | Fan-out   | Child hops of the presented hop  | One hop    |
+       +-----------+----------------------------------+------------+
+       | Hop count | The root and all its descendants | One chain  |
+       +-----------+----------------------------------+------------+
+       | Rate      | New continuations issued in a    | One chain  |
+       |           | policy-defined window            |            |
+       +-----------+----------------------------------+------------+
 
-                                 Table 8
+                                  Table 8
 
    The rate limit counts only successful issuances.  Each new grant
-   counts as a hop even when act stays unchanged (Section 4.6.3).
+   counts as a hop even when act stays unchanged (Section 4.6.2).
 
    Tenant policy can set a shared hop-count or rate limit across all
    chains rooted in the same chain authorization.  A retried root
@@ -1724,10 +1741,10 @@ Table of Contents
    document should specify a default remains open (Appendix C).
 
    The IdP MUST enforce all applicable limits, including shared limits,
-   so even concurrent continuations cannot exceed them.  The IdP
-   enforces the limits and reserves the assertion (Section 4.7) as a
-   single outcome.  A request rejected because it would exceed a limit
-   leaves no reservation.
+   so even concurrent exchanges cannot exceed them.  For a continuation,
+   the IdP enforces the limits and reserves the assertion (Section 4.7)
+   as a single outcome.  A request rejected because it would exceed a
+   limit leaves no reservation.
 
 6.  Authorization Server Metadata and Trust Configuration
 
@@ -1766,7 +1783,7 @@ Table of Contents
    urn:ietf:params:oauth:grant-type:jwt-bearer grant type on which ID-
    JAG depends ([I-D.ietf-oauth-identity-assertion-authz-grant]).  It
    MUST also advertise urn:ietf:params:oauth:grant-type:jwt-dpop because
-   every onward ID-JAG it redeems carries the cnf claim (Section 4.6.2).
+   every onward ID-JAG it redeems carries the cnf claim (Section 4.6.4).
 
 6.3.  Issuer Trust Configuration
 
@@ -2011,7 +2028,7 @@ Table of Contents
    fabricate a delegation.  The IdP matches the assertion's sole actor
    to the authenticated client (Section 4.5.3).  The assertion cannot
    carry a nested act (Section 3.2), so only the IdP's state for the
-   referenced hop supplies prior actors (Section 4.6.3).
+   referenced hop supplies prior actors (Section 4.6.2).
 
    Nested actors are informational (Section 4.1 of [RFC8693]).  The act
    claim can omit a root client and does not record every hop or offline
@@ -2481,7 +2498,7 @@ A.4.  Server State
       chain authorization and replay reservations remain in force.
 
    *  Storing each hop's issued act value, if any, lets the IdP carry
-      delegation forward without traversing the tree (Section 4.6.3).
+      delegation forward without traversing the tree (Section 4.6.2).
       Revocation still depends on ancestry.
 
    *  The IdP can derive unlinkable handles with a keyed one-way
@@ -2542,7 +2559,7 @@ A.6.4.  Actor Identity and Target Client Identity
    The IdP can map different registrations to the same actor
    (Section 4.5.6).  In the assertion, act identifies the workload.  In
    the ID-JAG, act expresses delegation and client_id identifies the
-   client that can redeem the grant at the target RAS (Section 4.6.3).
+   client that can redeem the grant at the target RAS (Section 4.6.2).
 
 A.6.5.  Authorization Boundary
 
@@ -2749,8 +2766,10 @@ B.1.3.  ToolGateway Requests an Assertion from GatewayRAS
      "expires_in": 120
    }
 
-   ToolGateway checks issued_token_type in both exchanges (Section 4).
-   It stops if it receives an unexpected token type.
+   In this exchange and the next, token_type is N_A.  Neither
+   access_token value authorizes an API call.  ToolGateway checks
+   issued_token_type in each response (Section 4) and stops if the type
+   is missing or differs from the one it requested.
 
    ToolGateway checks that identity_continuation_authorization_server
    identifies an IdP it trusts for continuation from GatewayRAS.  It
@@ -2787,7 +2806,7 @@ B.1.4.  ToolGateway Requests an ID-JAG from the IdP
    The IdP verifies the assertion, ToolGateway's identity and key, and
    the authorization for wiki.read (Section 4.5.3).  The incoming
    tools.invoke scope alone grants no wiki access.  The IdP creates a
-   child hop (H1) and returns the ID-JAG shown in Section 4.6.4.
+   child hop (H1) and returns the ID-JAG shown in Section 4.6.3.
 
    HTTP/1.1 200 OK
    Content-Type: application/json
@@ -2804,7 +2823,7 @@ B.1.4.  ToolGateway Requests an ID-JAG from the IdP
 B.1.5.  ToolGateway Redeems the ID-JAG at WikiRAS
 
    ToolGateway checks that the ID-JAG's cnf claim contains the jkt
-   thumbprint of its DPoP key (Section 4.6.2).  If the check fails, it
+   thumbprint of its DPoP key (Section 4.6.4).  If the check fails, it
    stops before contacting WikiRAS.  Otherwise, it sends the
    access_token value from the IdP unchanged in assertion and uses the
    DPoP-bound JWT grant at WikiRAS.  The separate client_assertion
@@ -2939,12 +2958,15 @@ B.2.2.  ExpenseService Exchanges the Transaction Token
      urn%3Aietf%3Aparams%3Aoauth%3Atoken-type%3Atxn_token
 
    The CAI verifies the Transaction Token and checks the assignment in
-   the TTS routing state.  The req_wl claim identifies ExpenseAPI, which
-   requested the token.  It does not establish the assignment to
-   ExpenseService.  The CAI rechecks eligibility and activity with
-   ExpenseRAS before issuing the assertion.  The assertion identifies
-   the Expense CAI in iss (https://cai.expenses.example/) and
-   ExpenseService in act.
+   the TTS routing state.  The assignment links ExpenseService to the
+   specific ExpenseRAS authorization for AT1.  The req_wl claim
+   identifies ExpenseAPI, which requested the token.  It does not
+   establish the assignment to ExpenseService.
+
+   The CAI confirms with ExpenseRAS that this authorization is active,
+   eligible for continuation, and bound to H0 (Section 4.4.2.1).  It
+   issues an assertion identifying the Expense CAI in iss
+   (https://cai.expenses.example/) and ExpenseService in act.
 
 B.2.3.  ExpenseService and TravelService Continue
 
@@ -2971,7 +2993,7 @@ B.2.3.  ExpenseService and TravelService Continue
    The root ID-JAG (H0) has no act, so the ID-JAG for TravelRAS (H1)
    identifies only ExpenseService in act.  The ID-JAG for BookingRAS
    identifies TravelService as the current actor and nests the act from
-   H1 unchanged (Section 4.6.3).
+   H1 unchanged (Section 4.6.2).
 
    {
      "act": {
@@ -2983,6 +3005,12 @@ B.2.3.  ExpenseService and TravelService Continue
        }
      }
    }
+
+   In this example, BookingRAS accepts grants with nested actors.  A
+   BookingRAS that applies the OAuth Actor Profile for Delegation and
+   refuses pre-chained assertions would reject this ID-JAG at redemption
+   with invalid_grant, even if it supports jwt-dpop (Section 4.2 of
+   [I-D.ietf-oauth-actor-profile]).
 
 B.3.  Scheduled Continuation
 
@@ -3015,7 +3043,7 @@ B.3.  Scheduled Continuation
    continuation creates a child of H0.  Each grant identifies
    BriefingAgent (https://platform.example/, briefing-agent) as the
    current actor.  These grants are siblings.  None inherits act from a
-   previous day's grant (Section 4.6.3).
+   previous day's grant (Section 4.6.2).
 
    At the hop-count limit, an otherwise valid request fails with
    invalid_grant.  Waiting for the next run does not reset the limit
@@ -3048,21 +3076,23 @@ Appendix C.  Open Items for Working Group Discussion
 
    [[ To be removed before publication as an RFC ]]
 
-   *  Only a party in the RAS's domain can currently attest RAS
-      acceptance and the actor's association with the resulting
-      authorization (Appendix A.6.2).  Could a target-resolved or
-      recipient-bound design replace the CAI assertion and supply both
-      forms of evidence?  In a recipient-bound design, the IdP would
-      bind the continuation credential to an intended actor, actor
-      class, trust domain, or key.
+   *  Who can attest to RAS acceptance and the actor's association with
+      the resulting authorization (Appendix A.6.2)?  Could a target-
+      resolved or recipient-bound design replace the CAI assertion and
+      supply both forms of evidence?  In a recipient-bound design, the
+      IdP would bind the continuation credential to an intended actor,
+      actor class, trust domain, or key.
+
+   *  Should the root client be able to require or suppress chain
+      establishment?  Leaving this to tenant policy lets existing
+      clients participate unchanged.  In Section 1.2.2, the chain
+      authorization and current policy permit wiki.read even though the
+      incoming token grants only tools.invoke, so narrowing its own
+      request does not let the root client limit onward access.
 
    *  Should continuation support mutual TLS [RFC8705] or distinct keys
       for the assertion and the ID-JAG?  How would participants
       advertise supported methods?
-
-   *  Should the root client be able to require or suppress chain
-      establishment?  Leaving this to tenant policy lets existing
-      clients participate unchanged.
 
    *  Can self-verifying handles support subtree revocation within the
       recommended size?  What are the privacy and operational costs?
