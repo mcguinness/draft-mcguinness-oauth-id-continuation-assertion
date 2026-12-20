@@ -365,23 +365,31 @@ Unless a case says otherwise, assume:
 
 ### 21. Shared state unavailable
 
-* State: reservation, hop, or limit state is temporarily unavailable
-  to the IdP.
-* Request: a first presentation, or the first request again for an ISSUED
+* State: some IdP state is temporarily unavailable, as each row shows.
+  The client authenticates successfully.
+* Request: an otherwise valid first presentation, or, at an IdP that
+  offers idempotent retry, an otherwise valid recovery of an ISSUED
   reservation.
-* Response: HTTP 503 (Service Unavailable). The response may include a
-  `Retry-After` header field.
-* Resulting state: no reservation is created or modified, and no hop is
-  recorded.
-* Contrast: at an IdP without idempotent retry, a request that fails a
-  check needing no shared state, such as a malformed request, gets that
-  check's error. An IdP that offers idempotent retry needs reservation
-  state to decide whether a request qualifies for recovery, so it
-  returns 503 once client authentication succeeds.
+* Response:
+
+  | Unavailable state | First presentation | Recovery |
+  |---|---|---|
+  | Reservation | HTTP 503 | HTTP 503 |
+  | Hop or ancestor state | HTTP 503 | HTTP 503 |
+  | Limit state only | HTTP 503 | the original grant |
+  | Any, request malformed | request-parameter error | the same error |
+
+  A 503 response may include a `Retry-After` header field. Recovery
+  does not check limits, so it does not need limit state.
+* Resulting state: a 503 or request-parameter error creates or
+  modifies no reservation and records no hop. A recovery returns the
+  grant unchanged and consumes no budget.
 * Variant: a root exchange that would establish a chain while hop or
-  limit state is unavailable also gets 503. The IdP does not issue an
-  ID-JAG without a handle instead.
-* Sections: 4.1.2, 4.5.3, 4.5.5, 4.7, 7, 7.2.
+  limit state is unavailable gets 503. The IdP does not issue an
+  ID-JAG without a handle instead. A root exchange that tenant policy
+  does not permit to continue, or whose subject token resolves to no
+  lifecycle anchor, gets an ordinary ID-JAG without that state.
+* Sections: 4.1.2, 4.5.3, 4.5.5, 4.7, 5.4, 7, 7.2.
 
 ### 22. Client authentication fails and shared state is unavailable
 
