@@ -450,8 +450,10 @@ apply across all chains rooted in it ({{lifecycle-limits}}).
 
 ### Root Client {#root-actor}
 
-The IdP MUST NOT infer delegation to the root client from client
-authentication alone ({{onward-actor}}).
+The root client appears as a prior actor in a later grant's `act`
+only if the root ID-JAG carries an `act` claim that identifies it
+({{onward-actor}}). Client authentication at the root exchange does
+not by itself make the root client an actor.
 
 The base profile's client authentication considerations apply
 (Section 5.1 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
@@ -1246,7 +1248,7 @@ claims when present.
 | `resource`, `scope`, `authorization_details` | Granted access |
 | `tenant` | User's tenant in the chain authorization |
 | `auth_time`, `acr`, `amr` | Recorded root authentication context |
-| `act` | Current actor and any inherited delegation ({{onward-actor}}) |
+| `act` | Current actor and any inherited `act` ({{onward-actor}}) |
 | `cnf` | `jkt` containing the thumbprint of the continuing client's DPoP key |
 | `identity_continuation_handle` | Fresh handle for the child hop |
 
@@ -1281,11 +1283,9 @@ The outermost `act` identifies the authenticated current actor
 (Section 4.1 of {{RFC8693}}). The assertion supplies no prior actors.
 The IdP MUST construct the onward ID-JAG's `act` as follows.
 
-1. The IdP inherits the `act` it issued for the hop identified by
-   the handle. For a root grant without `act`, the IdP represents
-   any delegation it recorded for that grant ({{chain-authorization}})
-   as an inherited `act` under Section 4.1 of {{RFC8693}}. If the IdP
-   established no delegation, there is no inherited `act`.
+1. The inherited `act` is the `act` claim of the ID-JAG the IdP
+   issued for the hop identified by the handle. If that ID-JAG has
+   no `act`, there is no inherited `act`.
 2. If the current actor's (`iss`, `sub`) pair exactly matches the
    outermost inherited pair ({{client-identity}}), the IdP retains
    the inherited `act` unchanged.
@@ -1307,10 +1307,10 @@ with `access_denied` ({{continuation-authorization}}).
 In the ID-JAG returned in {{success-response}}, `client_id` is
 `wiki-gw-27`, ToolGateway's client identifier at WikiRAS. It differs
 from the `sub` in the outer `act`, which keeps ToolGateway's canonical
-identity, `tool-gateway`. The IdP established no delegation to
-AgentApp at the root, so there is no nested `act`. The `tenant`
-claim identifies Alice's tenant at the IdP. WikiRAS uses `acme-wiki`
-for the same tenant (`aud_tenant`).
+identity, `tool-gateway`. AgentApp's root ID-JAG has no `act`, so
+there is no nested `act`. The `tenant` claim identifies Alice's
+tenant at the IdP. WikiRAS uses `acme-wiki` for the same tenant
+(`aud_tenant`).
 
 ~~~ json
 {
@@ -1451,8 +1451,7 @@ The IdP MUST associate each chain with the chain authorization under
 which it was established. The IdP records the following information.
 
 * The authenticated user and tenant.
-* The authenticated root client and any delegation established for
-  the root grant ({{root-actor}}).
+* The authenticated root client ({{root-actor}}).
 * The authentication context (`auth_time`, `acr`, `amr`).
 * The lifecycle anchor.
 * Restrictions on which actors may continue and what authority they
@@ -2577,8 +2576,8 @@ assertion from the Travel CAI using its own credential and key.
 It requests `stays.book` at BookingRAS. The IdP authorizes the
 request and creates a child of H1.
 
-The IdP established no delegation at H0. The ID-JAG for TravelRAS
-identified ExpenseService in `act` at H1. The ID-JAG for BookingRAS
+The root ID-JAG (H0) has no `act`, so the ID-JAG for TravelRAS (H1)
+identifies only ExpenseService in `act`. The ID-JAG for BookingRAS
 identifies TravelService as the current actor and nests the `act`
 from H1 unchanged ({{onward-actor}}).
 

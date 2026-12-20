@@ -484,10 +484,9 @@ Unless a case says otherwise, assume:
 
 ## Delegation and Hop Count
 
-### 30. Root client without delegation
+### 30. Root ID-JAG without act
 
-* State: AgentApp obtained the root ID-JAG for H0. It has no `act`
-  and the IdP recorded no delegation for the root grant.
+* State: AgentApp obtained the root ID-JAG for H0. It has no `act`.
 * Request: ToolGateway presents an assertion for H0 to obtain an
   ID-JAG for WikiRAS.
 * Response: success. The ID-JAG identifies ToolGateway in `act`
@@ -495,9 +494,8 @@ Unless a case says otherwise, assume:
   at WikiRAS.
 * Resulting state: the assertion is reserved and H1 is a child of
   H0. AgentApp remains the recorded root client.
-* Contrast: if the IdP recorded a delegation to AgentApp for the
-  root grant even though the ID-JAG omitted `act`, ToolGateway's
-  `act` contains AgentApp's actor object as its nested `act`.
+* Contrast: if the root ID-JAG carried an `act` identifying
+  AgentApp, ToolGateway's `act` would nest that object unchanged.
 * Sections: 4.1.3, 4.6.3, 4.6.4, 4.7, 5.1.
 
 ### 31. A different actor continues from one branch
