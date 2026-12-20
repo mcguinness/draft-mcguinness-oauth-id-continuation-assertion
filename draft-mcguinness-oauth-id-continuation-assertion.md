@@ -487,8 +487,8 @@ the root ID-JAG's `act` claim supplies delegation from the root exchange
 obtains `act`, but an extension can. For example, the OAuth Actor
 Profile for Delegation defines `actor_token` processing that places
 `act` in an ID-JAG (Sections 5.2 and 6.3 of
-{{I-D.ietf-oauth-actor-profile}}). The root client becomes an actor
-only if it later continues the chain itself ({{token-exchange}}).
+{{I-D.ietf-oauth-actor-profile}}). The root client can later become
+an actor by continuing the chain itself ({{token-exchange}}).
 
 The base profile's client authentication considerations apply
 (Section 9.1 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
