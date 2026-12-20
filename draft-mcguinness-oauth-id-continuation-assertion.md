@@ -73,6 +73,7 @@ informative:
   RFC9068:
   RFC9700:
   I-D.fletcher-transaction-token-chaining-profile:
+  I-D.ietf-oauth-actor-profile:
   I-D.ietf-oauth-identity-chaining:
   I-D.ietf-wimse-arch:
   I-D.li-oauth-delegated-authorization:
@@ -224,6 +225,13 @@ the IdP Authorization Server and Resource Authorization Server (RAS)
 roles. Section 3 of that specification defines the Identity Assertion
 JWT Authorization Grant (ID-JAG).
 
+The OAuth Actor Profile for Delegation {{I-D.ietf-oauth-actor-profile}}
+describes how `act` represents delegation and uses "hop" for one `act`
+object. In this document, a hop is an ID-JAG the IdP issues in a
+chain. When the same actor continues twice in succession, the IdP
+records two hops but leaves `act` unchanged on the second grant
+({{onward-actor}}).
+
 HTTP examples are non-normative. All requests use HTTPS. Line
 breaks and indentation in form-encoded bodies are for display only.
 Values in angle brackets are placeholders for complete values.
@@ -250,7 +258,7 @@ Current actor:
 
 Hop:
 : The IdP's record of an ID-JAG issued in a chain. Each hop except
-  the root has an immutable parent. Its lineage is the path to the
+  the root has an immutable parent. Its ancestry is the path to the
   root. A hop is terminal if no workload continues from it.
 
 Pairwise subject:
@@ -328,8 +336,11 @@ thumbprint from Section 6.1 of {{RFC9449}}.
 : REQUIRED. The handle of the hop being continued ({{chain-id}}).
 
 `act`:
-: REQUIRED. A single-level `act` claim per {{RFC8693}} identifying the
-  current actor making the Token Exchange request.
+: REQUIRED. A single actor object (Section 4.1 of {{RFC8693}}).
+  It identifies the workload that will present the assertion to the
+  IdP. The CAI attests to its association with the accepted
+  authorization ({{issuance-checks}}). The assertion grants no
+  downstream authority ({{continuation-authorization}}).
 
   * The `iss` and `sub` members are REQUIRED non-empty strings. These two
     members alone form the canonical actor identity ({{client-identity}}).
@@ -438,9 +449,13 @@ If the client retries a root exchange after losing the response, the IdP
 MAY create a second chain. Any shared limits on the chain authorization
 apply across all chains rooted in it ({{lifecycle-limits}}).
 
-### Root Actor {#root-actor}
+### Root Client {#root-actor}
 
-The authenticated client is the root actor ({{actor-identification}}).
+The root client appears as a prior actor in a later grant's `act`
+only if the root ID-JAG carries an `act` claim that identifies it
+({{onward-actor}}). Client authentication at the root exchange does
+not by itself make the root client an actor.
+
 The base profile's client authentication considerations apply
 (Section 5.1 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 This profile adds no proof-of-possession requirement to the root
@@ -988,9 +1003,9 @@ order within the authorization check. A failed check results in
      expired or ended, the tenant has withdrawn permission to continue
      the chain, or the hop or an ancestor is revoked
      ({{lifecycle-ending}}).
-   * The continuation is within the actor-lineage depth, fan-out,
-     rate, and hop-count limits ({{lifecycle-limits}}). Failure
-     results in `invalid_grant`.
+   * The continuation is within the hop-count limit and any fan-out
+     and rate limits ({{lifecycle-limits}}). Failure results in
+     `invalid_grant`.
 
 7. Authorization. The actor may continue from this hop and the entire
    grant is authorized ({{continuation-authorization}}).
@@ -1034,8 +1049,10 @@ The IdP first applies the following checks, in order.
 2. Target trust. The `audience` identifies a RAS the IdP trusts.
    Failure results in `invalid_target`.
 
-3. Target authorization. The requested audience is permitted. Failure
-   results in `access_denied`.
+3. Target authorization. The requested audience is permitted, and
+   policy permits disclosure of the entire `act` claim
+   ({{onward-actor}}) to the client and target RAS. Failure results
+   in `access_denied`.
 
 Checking the actor first keeps an unauthorized actor from learning
 which targets the IdP trusts or permits, and checking the target next
@@ -1173,8 +1190,8 @@ For client error handling, see {{client-recovery}}.
 
 ### Actor Identity at the IdP {#client-identity}
 
-In both the root exchange and the continuation exchange, the IdP
-authenticates the client and determines its canonical actor identity.
+In a continuation exchange, the IdP authenticates the client and
+determines its canonical actor identity.
 
 #### Mapping the Client to an Actor {#actor-identification}
 
@@ -1194,27 +1211,15 @@ identity that authenticates with a client secret or mutual TLS.
 
 The IdP uses the canonical `iss` to identify the actor's identity
 authority for issuer pairing ({{validation}}, {{security-trust-model}}).
-For {{RFC7523}} client authentication, the IdP MUST authorize the
-client assertion's issuer for the authenticated client. The configured
-mapping still determines the actor identity ({{rationale-client-id}}).
+For {{RFC7523}} client authentication on continuation, the IdP MUST
+authorize the client assertion's issuer for the authenticated client.
+The configured mapping still determines the actor identity
+({{rationale-client-id}}).
 
-The same mapping identifies the root actor ({{root-actor}}). In a
-continuation exchange, the IdP MUST match the canonical actor identity
-to the assertion's `act` claim. It never compares `act` directly with
-an OAuth client identifier.
-
-~~~
-authenticated OAuth client
-        |  IdP registration or credential issuer configuration
-        v
-canonical actor identity (iss, sub)
-        ^
-        |  equal
-       act
-~~~
-
-The IdP MUST compare the actor's `iss` and `sub` as case-sensitive
-strings without transformation or canonicalization ({{RFC7519}}).
+On continuation, the IdP MUST match the mapped pair to
+(`act.iss`, `act.sub`). The IdP MUST compare both values as
+case-sensitive strings without transformation or canonicalization
+({{RFC7519}}). It never compares `act` directly with a client identifier.
 
 #### Tenant-Specific Registration {#tenant-registration}
 
@@ -1244,7 +1249,7 @@ claims when present.
 | `resource`, `scope`, `authorization_details` | Granted access |
 | `tenant` | User's tenant in the chain authorization |
 | `auth_time`, `acr`, `amr` | Recorded root authentication context |
-| `act` | Actor lineage, headed by the current actor ({{onward-actor}}) |
+| `act` | Current actor and any inherited `act` ({{onward-actor}}) |
 | `cnf` | `jkt` containing the thumbprint of the continuing client's DPoP key |
 | `identity_continuation_handle` | Fresh handle for the child hop |
 
@@ -1273,26 +1278,35 @@ Section 9.11.1.2.1 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 * A continuation-aware RAS follows the binding requirements in
   {{ras-processing}} even if no further continuation occurs.
 
-### Actor Lineage and Client Identifier {#onward-actor}
+### Actor and Client Identifier {#onward-actor}
 
-The following rules govern the `act` claim.
+The outermost `act` identifies the authenticated current actor
+(Section 4.1 of {{RFC8693}}). The assertion supplies no prior actors.
+The IdP MUST construct the onward ID-JAG's `act` as follows.
 
-* The IdP MUST derive the lineage from the presented hop's ancestry
-  to the root, excluding sibling branches. Each parent reference is
-  immutable. Storage and traversal methods are implementation-specific.
-* The IdP places the authenticated current actor at the head of that
-  lineage. The authenticated root client remains its origin even if
-  the root ID-JAG omits `act` ({{root-actor}}). The IdP never copies
-  lineage from the assertion.
-* Consecutive entries with the same canonical `iss` and `sub`
-  ({{client-identity}}) merge into one entry. The hop records remain.
-* Policy MAY limit the depth disclosed to the target. This does not
-  change the actor-lineage depth limit the IdP enforces
-  (the chain-state check in {{validation}}).
+1. The inherited `act` is the `act` claim of the ID-JAG the IdP
+   issued for the hop identified by the handle. If that ID-JAG has
+   no `act`, there is no inherited `act`.
+2. If the current actor's (`iss`, `sub`) pair exactly matches the
+   outermost inherited pair ({{client-identity}}), the IdP retains
+   the inherited `act` unchanged.
+3. Otherwise, the IdP creates an object with the current actor's
+   canonical `iss` and `sub`. The object can carry other members
+   that the IdP's policy defines. It includes other members of the
+   assertion's `act` only if another specification profiles their
+   use. If there is an inherited `act`, the IdP nests it unchanged
+   in that object's `act` member.
 
-Because policy can limit disclosure, a RAS MUST NOT infer from the
-absence of a nested `act` that no earlier actor exists. Only the IdP's
-hop records provide the authoritative history.
+Unchanged means that all member values, including nested actors and
+extension members, are preserved as JSON values. A missing nested
+`act` does not mean the chain has no earlier hop
+({{security-actor-chain}}).
+
+The number of actor objects in `act` can differ from the number of
+hops in the chain. Implementations applying the OAuth Actor Profile
+for Delegation {{I-D.ietf-oauth-actor-profile}} apply its depth
+limits independently of the continuation limits in
+{{lifecycle-limits}}.
 
 The onward ID-JAG's `client_id` identifies the current actor's OAuth client
 at the target RAS and may differ from its client identifier at the IdP.
@@ -1304,9 +1318,10 @@ with `access_denied` ({{continuation-authorization}}).
 In the ID-JAG returned in {{success-response}}, `client_id` is
 `wiki-gw-27`, ToolGateway's client identifier at WikiRAS. It differs
 from the `sub` in the outer `act`, which keeps ToolGateway's canonical
-identity, `tool-gateway`. The nested `act` identifies AgentApp, the
-root client, and the `tenant` claim identifies Alice's tenant at the
-IdP. WikiRAS uses `acme-wiki` for the same tenant (`aud_tenant`).
+identity, `tool-gateway`. AgentApp's root ID-JAG has no `act`, so
+there is no nested `act`. The `tenant` claim identifies Alice's
+tenant at the IdP. WikiRAS uses `acme-wiki` for the same tenant
+(`aud_tenant`).
 
 ~~~ json
 {
@@ -1328,11 +1343,7 @@ IdP. WikiRAS uses `acme-wiki` for the same tenant (`aud_tenant`).
 
   "act": {
     "iss": "https://gateway.example/",
-    "sub": "tool-gateway",
-    "act": {
-      "iss": "https://agent.example/",
-      "sub": "agent-app"
-    }
+    "sub": "tool-gateway"
   },
 
   "cnf": {
@@ -1400,9 +1411,6 @@ a limit ({{lifecycle-limits}}). It does not identify the limit.
   policy changes.
 * At the hop-count limit, the client needs another eligible chain
   unless policy changes. Shared limits still apply.
-* At the actor-lineage depth limit, a request that merges consecutive
-  entries for the same actor can succeed where adding an actor would
-  exceed the limit.
 * If the client cannot identify the limit, it can retry with
   increasing delays for a bounded number of attempts.
 
@@ -1454,7 +1462,7 @@ The IdP MUST associate each chain with the chain authorization under
 which it was established. The IdP records the following information.
 
 * The authenticated user and tenant.
-* The root actor.
+* The authenticated root client ({{root-actor}}).
 * The authentication context (`auth_time`, `acr`, `amr`).
 * The lifecycle anchor.
 * Restrictions on which actors may continue and what authority they
@@ -1523,18 +1531,16 @@ management for this purpose.
 
 ## Limits {#lifecycle-limits}
 
-Each limit applies to a hop, a chain, or a branch.
+Each limit applies to a hop or a chain.
 
 | Limit | Count | Applies to |
 |---|---|---|
 | Fan-out | Child hops of the presented hop | One hop |
 | Hop count | All hops across all branches | One chain |
 | Rate | New continuations issued in a policy-defined window | One chain |
-| Actor-lineage depth | Actor entries after merging | One branch |
 
-The rate limit counts only successful issuances. The IdP measures
-actor-lineage depth after merging consecutive entries for the same
-actor and before limiting disclosure to the target ({{onward-actor}}).
+The rate limit counts only successful issuances. Each new grant
+counts as a hop even when `act` stays unchanged ({{onward-actor}}).
 
 Tenant policy can set a shared hop-count or rate limit across all chains
 rooted in the same chain authorization. A retried root exchange
@@ -1806,15 +1812,16 @@ and current policy bound the effects of compromise in either topology.
 
 ## Actor Chain Integrity {#security-actor-chain}
 
-An actor could try to hide itself, impersonate a prior actor, or fabricate
-a delegation. The IdP prevents this by matching the assertion's sole actor
-to the authenticated client and deriving lineage from its own hop records
-({{validation}}, {{onward-actor}}).
+An actor could try to hide itself, impersonate a prior actor, or
+fabricate a delegation. The IdP matches the assertion's sole actor
+to the authenticated client ({{validation}}). The assertion cannot
+carry a nested `act` ({{assertion-claims}}), so only the IdP's state
+for the referenced hop supplies prior actors ({{onward-actor}}).
 
-The IdP may limit the actor lineage it discloses in `act`. The claim
-also excludes offline segments the IdP does not observe. It cannot
-support a rule such as "deny if an actor ever participated." The IdP's
-hop records are authoritative.
+Nested actors are informational (Section 4.1 of {{RFC8693}}).
+The `act` claim can omit a root client and does not record every
+hop or offline participant. The IdP's hop records are authoritative
+for ancestry and revocation.
 
 ## Token Substitution and Signature Validation {#security-alg}
 
@@ -1839,8 +1846,9 @@ link their observations, and the IdP sees the entire chain. Even with
 different handles, similar timing and matching actors in the `act`
 claim can reveal a shared transaction.
 
-The onward ID-JAG's `act` claim directly identifies prior actors to
-the accepting RAS. Policy can limit how many it sees ({{onward-actor}}).
+The client and target RAS can see inherited actor identifiers and
+extension members in the onward ID-JAG. If policy prevents disclosure,
+the IdP denies the request ({{continuation-authorization}}).
 
 # IANA Considerations {#iana}
 
@@ -2075,7 +2083,7 @@ A gateway can cache a valid access token under the incoming
 authorization context that produced it. Reuse requires the same
 user, tenant, actor, key and source hop, and a token covering the
 requested access. Matching user and target alone could select a
-sibling hop with different lineage and revocation dependencies.
+sibling hop with different delegation and revocation dependencies.
 If the gateway cannot establish a match, it obtains a new token.
 
 After ID-JAG expiry, replacing the access token requires a new
@@ -2138,7 +2146,10 @@ Client authentication alone does not establish actor identity
 (Section 9.10 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 The IdP maps the client to a canonical identity ({{client-identity}})
 so the same actor can use different registrations. The assertion's
-`act` identifies that actor. The onward ID-JAG's `client_id` identifies
+`act` identifies that actor. It uses the structure of Section 4.1 of
+{{RFC8693}} but does not express that delegation has occurred; the
+onward ID-JAG's `act` does ({{onward-actor}}). The onward ID-JAG's
+`client_id` identifies
 the client that can redeem it at the target RAS ({{onward-actor}}).
 
 ### Authorization Boundary {#rationale-boundary}
@@ -2580,9 +2591,10 @@ assertion from the Travel CAI using its own credential and key.
 It requests `stays.book` at BookingRAS. The IdP authorizes the
 request and creates a child of H1.
 
-The ID-JAG for BookingRAS contains the following actor history.
-TravelService is the current actor. The nested entries identify the
-prior actors (Section 4.1 of {{RFC8693}}).
+The root ID-JAG (H0) has no `act`, so the ID-JAG for TravelRAS (H1)
+identifies only ExpenseService in `act`. The ID-JAG for BookingRAS
+identifies TravelService as the current actor and nests the `act`
+from H1 unchanged ({{onward-actor}}).
 
 ~~~ json
 {
@@ -2591,11 +2603,7 @@ prior actors (Section 4.1 of {{RFC8693}}).
     "sub": "travel-service",
     "act": {
       "iss": "https://expenses.example/",
-      "sub": "expense-service",
-      "act": {
-        "iss": "https://expenses.example/",
-        "sub": "expense-app"
-      }
+      "sub": "expense-service"
     }
   }
 }
@@ -2631,10 +2639,10 @@ issues a fresh assertion.
 
 BriefingAgent exchanges the assertion at the IdP for an ID-JAG with
 scope `calendar.read` and redeems it at CalendarRAS. Each successful
-continuation creates a child of H0. BriefingAgent's canonical actor
-identity (`https://platform.example/`, `briefing-agent`) appears
-only once in `act` because it is both the root and current actor
-({{onward-actor}}).
+continuation creates a child of H0. Each grant identifies BriefingAgent
+(`https://platform.example/`, `briefing-agent`) as the current actor.
+These grants are siblings. None inherits `act` from a previous day's
+grant ({{onward-actor}}).
 
 At the hop-count limit, an otherwise valid request fails with
 `invalid_grant`. Waiting for the next run does not reset the limit
@@ -2727,7 +2735,9 @@ JWT Authorization Grant specifications, on whose work this document builds.
   CAI trust configuration, and optional recovery after a lost response.
   Removed RAS nomination of CAIs and the same-domain restriction.
 * Replaced `actor_token` with actor identification from client
-  authentication. Distinguished actor lineage from hop ancestry.
+  authentication. Preserved established delegation across hops
+  without treating every root client as an actor. Removed the
+  separate actor-lineage depth limit.
 * Removed the root proof requirement. Specified DPoP-bound redemption
   of onward ID-JAGs and access-token binding at continuation-aware
   RASes.
