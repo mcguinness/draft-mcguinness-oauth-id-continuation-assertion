@@ -448,9 +448,10 @@ exchange ({{continuation-proof}}).
 
 ## Continuation Handles (`identity_continuation_handle`) {#chain-id}
 
-A handle identifies one hop. Every onward ID-JAG carries one, even
-if the target never continues. Handles are non-secret but sensitive
-to disclosure ({{handle-disclosure}}, {{security-topology}}, {{privacy}}).
+A handle identifies one hop. Every onward ID-JAG carries one because
+the IdP does not know whether the target will continue the chain.
+Handles are non-secret but sensitive to disclosure
+({{handle-disclosure}}, {{security-topology}}, {{privacy}}).
 
 1. When establishing a chain ({{root-establishment}}) or continuing it
    ({{token-exchange}}), the IdP MUST include a fresh
@@ -532,8 +533,10 @@ For Token Exchange ({{assertion-token-exchange}}) and all other
 issuance methods ({{other-issuance}}), the CAI MUST set `aud` to
 the IdP issuer identifier in the RAS binding ({{ras-processing}}).
 It MUST NOT accept a requester-supplied IdP audience.
+
 It MUST NOT issue a renewable credential, such as a refresh token,
-with the assertion.
+with the assertion. Renewal could let the workload obtain another
+assertion without the CAI rechecking the RAS authorization.
 
 #### Client Authentication and Proof of Possession {#assertion-client-auth}
 
@@ -583,7 +586,8 @@ The CAI SHOULD perform a live recheck if the tenant requires withdrawal
 of a hop's authorization to stop issuance before the RAS token expires.
 When relying on a self-contained token, the CAI stops issuing
 assertions at token expiry. The assertion's `exp` SHOULD NOT exceed the
-token's expiry ({{lifecycle-ending}}).
+token's expiry ({{lifecycle-ending}}). Otherwise, the workload could
+start a new continuation after the supporting evidence expires.
 
 A domain can further restrict issuance by workload, target or purpose.
 Hints and propagated context cannot expand the IdP's authority
@@ -1703,12 +1707,12 @@ correlation and disclosure.
 
 ## Sender Constraint and Proof of Possession {#security-pop}
 
-The workload uses its own key at the CAI and IdP. The CAI does not
-compare that key with the caller's key ({{assertion-client-auth}}).
-Verifying the caller's proof gives the workload no control over the
-caller's key.
-The workload's proof alone cannot establish its association with the
-authorization ({{issuance-checks}}).
+The workload proves possession of its own key at the CAI and IdP.
+The CAI binds the assertion to that key ({{assertion-client-auth}}).
+It does not compare the key with the caller's key. Verifying the
+caller's proof gives the workload no control over the caller's key.
+The workload's proof alone cannot establish its association with
+the authorization ({{issuance-checks}}).
 
 A stolen assertion alone satisfies neither client authentication nor
 proof of possession. Even an attacker with the workload's client
