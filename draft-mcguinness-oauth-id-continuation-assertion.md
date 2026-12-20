@@ -1489,14 +1489,15 @@ It MUST reject continuation on a revoked, expired or ended chain.
 |:------|:-------|
 | Session ends | Chains anchored to that session end. |
 | Grant expires or is revoked | Chains anchored to that grant end. |
-| Tenant withdraws permission | The chain ends when the IdP observes it. |
+| Tenant withdraws permission to continue the chain | The chain ends when the IdP observes it. |
 | IdP revokes a chain | All hops in that chain become unusable. |
 | IdP revokes a subtree | The hop and its descendants cannot continue. |
 | RAS withdraws authorization | The CAI stops issuance on observing it. |
 
 Only grant-anchored chains can outlive logout ({{example-background}}),
-even if the session produced the grant. The IdP observes tenant
-withdrawal through a policy event or at the next continuation.
+even if the session produced the grant. Through a policy event or at
+the next continuation, the IdP observes that the tenant has withdrawn
+permission to continue the chain.
 Restoring permission cannot revive an ended chain. Ending a chain
 blocks both continuation and recovery ({{recovery-checks}}).
 
