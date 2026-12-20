@@ -440,7 +440,7 @@ Unless a case says otherwise, assume:
   because issuer trust (rule 3) precedes the DPoP check (rule 4).
 * Sections: 4.6.3 (rules 2, 3 and 4), 4.6.3.1, 4.6.5, 6.3.
 
-## Several Authorization Failures
+## Authorization Error Choice
 
 ### 28. Resource and scope both rejected
 
@@ -455,4 +455,7 @@ Unless a case says otherwise, assume:
 * Contrast: if the tenant has also disabled the actor, the response is
   `access_denied`. The actor check precedes the other authorization
   checks.
+* Contrast: if the `audience` does not identify a RAS the IdP trusts,
+  the response is `invalid_target`, although no resource or scope can
+  then be granted. The target checks precede the grant checks.
 * Sections: 4.6.3 (rule 7), 4.6.3.2, 4.6.5, 4.9.
