@@ -1298,8 +1298,9 @@ The IdP MUST construct the onward ID-JAG's `act` as follows.
    in that object's `act` member.
 
 Unchanged means that all member values, including nested actors and
-extension members, are preserved as JSON values. A RAS MUST NOT infer
-from the absence of a nested `act` that no earlier actor or hop exists.
+extension members, are preserved as JSON values. A missing nested
+`act` does not mean the chain has no earlier hop
+({{security-actor-chain}}).
 
 The onward ID-JAG's `client_id` identifies the current actor's OAuth client
 at the target RAS and may differ from its client identifier at the IdP.
