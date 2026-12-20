@@ -719,8 +719,9 @@ Access token:
   the authenticated client operates, as determined by the CAI's
   registration or configuration of that client.
 
-The client acts as a resource server (Section 2.3 of {{RFC8693}}).
-  For a separate CAI, see {{separate-cai}}.
+  The client acts as a resource server (Section 2.3 of {{RFC8693}}).
+  A RAS acting as CAI resolves its own token. For a separate CAI, see
+  {{separate-cai}}.
 
 Transaction Token:
 : The token is valid for the CAI's trust domain under Section 12.2 of
