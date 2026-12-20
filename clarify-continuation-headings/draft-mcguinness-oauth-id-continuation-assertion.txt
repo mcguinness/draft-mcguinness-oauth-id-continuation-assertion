@@ -104,8 +104,6 @@ Table of Contents
        4.5.1.  Assertion Issuance Request
        4.5.2.  Client Authentication and Proof of Possession
        4.5.3.  Request Validation
-         4.5.3.1.  Subject Token Validation
-         4.5.3.2.  Common Issuance Checks
        4.5.4.  Successful Response
        4.5.5.  Error Response
        4.5.6.  Evidence Sources for a Separate CAI
@@ -114,8 +112,6 @@ Table of Contents
        4.6.1.  Continuation Request
        4.6.2.  Client Authentication and Proof of Possession
        4.6.3.  Request Validation
-         4.6.3.1.  Assertion Format and Signature
-         4.6.3.2.  Authorization of the Continuation
        4.6.4.  Successful Response
        4.6.5.  Error Response
      4.7.  Actor Identity at the IdP
