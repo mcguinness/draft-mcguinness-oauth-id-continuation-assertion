@@ -307,10 +307,11 @@ Table of Contents
    Identity Assertion JWT Authorization Grant (ID-JAG).
 
    The OAuth Actor Profile for Delegation [I-D.ietf-oauth-actor-profile]
-   describes how act represents delegation.  Here the IdP also records
-   each ID-JAG it issues in a chain.  When the same actor continues
-   twice in succession, the IdP records two hops and leaves act
-   unchanged on the second grant (Section 4.6.3).
+   describes how act represents delegation and uses "hop" for one act
+   object.  In this document, a hop is an ID-JAG the IdP issues in a
+   chain.  When the same actor continues twice in succession, the IdP
+   records two hops but leaves act unchanged on the second grant
+   (Section 4.6.3).
 
    HTTP examples are non-normative.  All requests use HTTPS.  Line
    breaks and indentation in form-encoded bodies are for display only.
@@ -335,7 +336,7 @@ Table of Contents
       assertion.
 
    Hop:  The IdP's record of an ID-JAG issued in a chain.  Each hop
-      except the root has an immutable parent.  Its lineage is the path
+      except the root has an immutable parent.  Its ancestry is the path
       to the root.  A hop is terminal if no workload continues from it.
 
    Pairwise subject:  A subject identifier specific to a RAS or group of
@@ -526,8 +527,10 @@ Table of Contents
 
 4.1.3.  Root Client
 
-   The IdP MUST NOT infer delegation to the root client from client
-   authentication alone (Section 4.6.3).
+   The root client appears as a prior actor in a later grant's act only
+   if the root ID-JAG carries an act claim that identifies it
+   (Section 4.6.3).  Client authentication at the root exchange does not
+   by itself make the root client an actor.
 
    The base profile's client authentication considerations apply
    (Section 5.1 of [I-D.ietf-oauth-identity-assertion-authz-grant]).
@@ -1145,10 +1148,9 @@ Table of Contents
    2.  Target trust.  The audience identifies a RAS the IdP trusts.
        Failure results in invalid_target.
 
-   3.  Target authorization.  The requested audience is permitted, the
-       IdP can construct act (Section 4.6.3), and policy permits
-       disclosure of the entire claim to the client and target RAS.
-       Failure results in access_denied.
+   3.  Target authorization.  The requested audience is permitted, and
+       policy permits disclosure of the entire act claim (Section 4.6.3)
+       to the client and target RAS.  Failure results in access_denied.
 
    Checking the actor first keeps an unauthorized actor from learning
    which targets the IdP trusts or permits, and checking the target next
@@ -1358,7 +1360,7 @@ Table of Contents
     |                              | context                          |
     +------------------------------+----------------------------------+
     | act                          | Current actor and any inherited  |
-    |                              | delegation (Section 4.6.3)       |
+    |                              | act (Section 4.6.3)              |
     +------------------------------+----------------------------------+
     | cnf                          | jkt containing the thumbprint of |
     |                              | the continuing client's DPoP key |
@@ -1401,24 +1403,24 @@ Table of Contents
    (Section 4.1 of [RFC8693]).  The assertion supplies no prior actors.
    The IdP MUST construct the onward ID-JAG's act as follows.
 
-   1.  The IdP inherits the act it issued for the hop identified by the
-       handle.  For a root grant without act, the IdP represents any
-       delegation it recorded for that grant (Section 5.1) as an
-       inherited act under Section 4.1 of [RFC8693].  If the IdP
-       established no delegation, there is no inherited act.
+   1.  The inherited act is the act claim of the ID-JAG the IdP issued
+       for the hop identified by the handle.  If that ID-JAG has no act,
+       there is no inherited act.
 
    2.  If the current actor's (iss, sub) pair exactly matches the
        outermost inherited pair (Section 4.5.6), the IdP retains the
        inherited act unchanged.
 
    3.  Otherwise, the IdP creates an object with the current actor's
-       canonical iss and sub.  If there is an inherited act, the IdP
-       nests it unchanged in that object's act member.
+       canonical iss and sub.  The object can carry other members that
+       the IdP's policy defines.  It includes other members of the
+       assertion's act only if another specification profiles their use.
+       If there is an inherited act, the IdP nests it unchanged in that
+       object's act member.
 
    Unchanged means that all member values, including nested actors and
-   extension members, are preserved as JSON values.  A RAS MUST NOT
-   infer from the absence of a nested act that no earlier actor or hop
-   exists.
+   extension members, are preserved as JSON values.  A missing nested
+   act does not mean the chain has no earlier hop (Section 8.6).
 
    The onward ID-JAG's client_id identifies the current actor's OAuth
    client at the target RAS and may differ from its client identifier at
@@ -1430,10 +1432,9 @@ Table of Contents
    In the ID-JAG returned in Section 4.5.4, client_id is wiki-gw-27,
    ToolGateway's client identifier at WikiRAS.  It differs from the sub
    in the outer act, which keeps ToolGateway's canonical identity, tool-
-   gateway.  The IdP established no delegation to AgentApp at the root,
-   so there is no nested act.  The tenant claim identifies Alice's
-   tenant at the IdP.  WikiRAS uses acme-wiki for the same tenant
-   (aud_tenant).
+   gateway.  AgentApp's root ID-JAG has no act, so there is no nested
+   act.  The tenant claim identifies Alice's tenant at the IdP.  WikiRAS
+   uses acme-wiki for the same tenant (aud_tenant).
 
    {
      "iss": "https://idp.example/",
@@ -1599,8 +1600,7 @@ Table of Contents
 
    *  The authenticated user and tenant.
 
-   *  The authenticated root client and any delegation established for
-      the root grant (Section 4.1.3).
+   *  The authenticated root client (Section 4.1.3).
 
    *  The authentication context (auth_time, acr, amr).
 
@@ -1706,7 +1706,9 @@ Table of Contents
                                  Table 6
 
    The rate limit counts only successful issuances.  Each new grant
-   counts as a hop even when act stays unchanged (Section 4.6.3).
+   counts as a hop even when act stays unchanged (Section 4.6.3).  Each
+   continuation adds at most one actor object to act, so the hop-count
+   limit also bounds its nesting beyond the root ID-JAG's act.
 
    Tenant policy can set a shared hop-count or rate limit across all
    chains rooted in the same chain authorization.  A retried root
@@ -1997,10 +1999,11 @@ Table of Contents
 
 8.6.  Actor Chain Integrity
 
-   The IdP matches the assertion's sole actor to the authenticated
-   client (Section 4.5.3).  Only the IdP's state for the referenced hop
-   supplies prior actors (Section 4.6.3).  A CAI cannot insert an actor
-   from a sibling branch through the assertion.
+   An actor could try to hide itself, impersonate a prior actor, or
+   fabricate a delegation.  The IdP matches the assertion's sole actor
+   to the authenticated client (Section 4.5.3).  The assertion cannot
+   carry a nested act (Section 3.2), so only the IdP's state for the
+   referenced hop supplies prior actors (Section 4.6.3).
 
    Nested actors are informational (Section 4.1 of [RFC8693]).  The act
    claim can omit a root client and does not record every hop or offline
@@ -2492,8 +2495,11 @@ A.6.4.  Actor Identity and Target Client Identity
    (Section 9.10 of [I-D.ietf-oauth-identity-assertion-authz-grant]).
    The IdP maps the client to a canonical identity (Section 4.5.6) so
    the same actor can use different registrations.  The assertion's act
-   identifies that actor.  The onward ID-JAG's client_id identifies the
-   client that can redeem it at the target RAS (Section 4.6.3).
+   identifies that actor.  It uses the structure of Section 4.1 of
+   [RFC8693] but does not express that delegation has occurred; the
+   onward ID-JAG's act does (Section 4.6.3).  The onward ID-JAG's
+   client_id identifies the client that can redeem it at the target RAS
+   (Section 4.6.3).
 
 A.6.5.  Authorization Boundary
 
@@ -2917,8 +2923,8 @@ B.2.3.  ExpenseService and TravelService Continue
    requests stays.book at BookingRAS.  The IdP authorizes the request
    and creates a child of H1.
 
-   The IdP established no delegation at H0.  The ID-JAG for TravelRAS
-   identified ExpenseService in act at H1.  The ID-JAG for BookingRAS
+   The root ID-JAG (H0) has no act, so the ID-JAG for TravelRAS (H1)
+   identifies only ExpenseService in act.  The ID-JAG for BookingRAS
    identifies TravelService as the current actor and nests the act from
    H1 unchanged (Section 4.6.3).
 

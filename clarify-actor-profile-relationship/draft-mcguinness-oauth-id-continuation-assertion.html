@@ -1673,10 +1673,11 @@ the IdP Authorization Server and Resource Authorization Server (RAS)
 roles. Section 3 of that specification defines the Identity Assertion
 JWT Authorization Grant (ID-JAG).<a href="#section-2-3" class="pilcrow">¶</a></p>
 <p id="section-2-4">The OAuth Actor Profile for Delegation <span>[<a href="#I-D.ietf-oauth-actor-profile" class="cite xref">I-D.ietf-oauth-actor-profile</a>]</span>
-describes how <code>act</code> represents delegation. Here the IdP also records
-each ID-JAG it issues in a chain. When the same actor continues
-twice in succession, the IdP records two hops and leaves <code>act</code>
-unchanged on the second grant (<a href="#onward-actor" class="auto internal xref">Section 4.6.3</a>).<a href="#section-2-4" class="pilcrow">¶</a></p>
+describes how <code>act</code> represents delegation and uses "hop" for one <code>act</code>
+object. In this document, a hop is an ID-JAG the IdP issues in a
+chain. When the same actor continues twice in succession, the IdP
+records two hops but leaves <code>act</code> unchanged on the second grant
+(<a href="#onward-actor" class="auto internal xref">Section 4.6.3</a>).<a href="#section-2-4" class="pilcrow">¶</a></p>
 <p id="section-2-5">HTTP examples are non-normative. All requests use HTTPS. Line
 breaks and indentation in form-encoded bodies are for display only.
 Values in angle brackets are placeholders for complete values.
@@ -1711,7 +1712,7 @@ and what authority they may obtain (<a href="#chain-authorization" class="auto i
 <dt id="section-2-7.9">Hop:</dt>
         <dd style="margin-left: 1.5em" id="section-2-7.10">
           <p id="section-2-7.10.1">The IdP's record of an ID-JAG issued in a chain. Each hop except
-the root has an immutable parent. Its lineage is the path to the
+the root has an immutable parent. Its ancestry is the path to the
 root. A hop is terminal if no workload continues from it.<a href="#section-2-7.10.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
@@ -1986,8 +1987,10 @@ apply across all chains rooted in it (<a href="#lifecycle-limits" class="auto in
           <h4 id="name-root-client">
 <a href="#section-4.1.3" class="section-number selfRef">4.1.3. </a><a href="#name-root-client" class="section-name selfRef">Root Client</a>
           </h4>
-<p id="section-4.1.3-1">The IdP <span class="bcp14">MUST NOT</span> infer delegation to the root client from client
-authentication alone (<a href="#onward-actor" class="auto internal xref">Section 4.6.3</a>).<a href="#section-4.1.3-1" class="pilcrow">¶</a></p>
+<p id="section-4.1.3-1">The root client appears as a prior actor in a later grant's <code>act</code>
+only if the root ID-JAG carries an <code>act</code> claim that identifies it
+(<a href="#onward-actor" class="auto internal xref">Section 4.6.3</a>). Client authentication at the root exchange does
+not by itself make the root client an actor.<a href="#section-4.1.3-1" class="pilcrow">¶</a></p>
 <p id="section-4.1.3-2">The base profile's client authentication considerations apply
 (Section 5.1 of <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>).
 This profile adds no proof-of-possession requirement to the root
@@ -2786,10 +2789,10 @@ may continue from this hop. Failure results in <code>access_denied</code>.<a hre
 Failure results in <code>invalid_target</code>.<a href="#section-4.5.3.2-3.2.1" class="pilcrow">¶</a></p>
 </li>
               <li id="section-4.5.3.2-3.3">
-                <p id="section-4.5.3.2-3.3.1">Target authorization. The requested audience is permitted, the
-IdP can construct <code>act</code> (<a href="#onward-actor" class="auto internal xref">Section 4.6.3</a>), and policy permits
-disclosure of the entire claim to the client and target RAS.
-Failure results in <code>access_denied</code>.<a href="#section-4.5.3.2-3.3.1" class="pilcrow">¶</a></p>
+                <p id="section-4.5.3.2-3.3.1">Target authorization. The requested audience is permitted, and
+policy permits disclosure of the entire <code>act</code> claim
+(<a href="#onward-actor" class="auto internal xref">Section 4.6.3</a>) to the client and target RAS. Failure results
+in <code>access_denied</code>.<a href="#section-4.5.3.2-3.3.1" class="pilcrow">¶</a></p>
 </li>
             </ol>
 <p id="section-4.5.3.2-4">Checking the actor first keeps an unauthorized actor from learning
@@ -3057,7 +3060,7 @@ claims when present.<a href="#section-4.6-1" class="pilcrow">¶</a></p>
               <td class="text-left" rowspan="1" colspan="1">
                 <code>act</code>
 </td>
-              <td class="text-left" rowspan="1" colspan="1">Current actor and any inherited delegation (<a href="#onward-actor" class="auto internal xref">Section 4.6.3</a>)</td>
+              <td class="text-left" rowspan="1" colspan="1">Current actor and any inherited <code>act</code> (<a href="#onward-actor" class="auto internal xref">Section 4.6.3</a>)</td>
             </tr>
             <tr>
               <td class="text-left" rowspan="1" colspan="1">
@@ -3121,11 +3124,9 @@ and may issue a bearer access token under the base profile.<a href="#section-4.6
 The IdP <span class="bcp14">MUST</span> construct the onward ID-JAG's <code>act</code> as follows.<a href="#section-4.6.3-1" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="section-4.6.3-2">
 <li id="section-4.6.3-2.1">
-              <p id="section-4.6.3-2.1.1">The IdP inherits the <code>act</code> it issued for the hop identified by
-the handle. For a root grant without <code>act</code>, the IdP represents
-any delegation it recorded for that grant (<a href="#chain-authorization" class="auto internal xref">Section 5.1</a>)
-as an inherited <code>act</code> under Section 4.1 of <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>. If the IdP
-established no delegation, there is no inherited <code>act</code>.<a href="#section-4.6.3-2.1.1" class="pilcrow">¶</a></p>
+              <p id="section-4.6.3-2.1.1">The inherited <code>act</code> is the <code>act</code> claim of the ID-JAG the IdP
+issued for the hop identified by the handle. If that ID-JAG has
+no <code>act</code>, there is no inherited <code>act</code>.<a href="#section-4.6.3-2.1.1" class="pilcrow">¶</a></p>
 </li>
             <li id="section-4.6.3-2.2">
               <p id="section-4.6.3-2.2.1">If the current actor's (<code>iss</code>, <code>sub</code>) pair exactly matches the
@@ -3134,13 +3135,17 @@ the inherited <code>act</code> unchanged.<a href="#section-4.6.3-2.2.1" class="p
 </li>
             <li id="section-4.6.3-2.3">
               <p id="section-4.6.3-2.3.1">Otherwise, the IdP creates an object with the current actor's
-canonical <code>iss</code> and <code>sub</code>. If there is an inherited <code>act</code>, the IdP
-nests it unchanged in that object's <code>act</code> member.<a href="#section-4.6.3-2.3.1" class="pilcrow">¶</a></p>
+canonical <code>iss</code> and <code>sub</code>. The object can carry other members
+that the IdP's policy defines. It includes other members of the
+assertion's <code>act</code> only if another specification profiles their
+use. If there is an inherited <code>act</code>, the IdP nests it unchanged
+in that object's <code>act</code> member.<a href="#section-4.6.3-2.3.1" class="pilcrow">¶</a></p>
 </li>
           </ol>
 <p id="section-4.6.3-3">Unchanged means that all member values, including nested actors and
-extension members, are preserved as JSON values. A RAS <span class="bcp14">MUST NOT</span> infer
-from the absence of a nested <code>act</code> that no earlier actor or hop exists.<a href="#section-4.6.3-3" class="pilcrow">¶</a></p>
+extension members, are preserved as JSON values. A missing nested
+<code>act</code> does not mean the chain has no earlier hop
+(<a href="#security-actor-chain" class="auto internal xref">Section 8.6</a>).<a href="#section-4.6.3-3" class="pilcrow">¶</a></p>
 <p id="section-4.6.3-4">The onward ID-JAG's <code>client_id</code> identifies the current actor's OAuth client
 at the target RAS and may differ from its client identifier at the IdP.
 If the IdP cannot resolve that target client identity, the request fails
@@ -3155,10 +3160,10 @@ with <code>access_denied</code> (<a href="#continuation-authorization" class="au
 <p id="section-4.6.4-1">In the ID-JAG returned in <a href="#success-response" class="auto internal xref">Section 4.5.4</a>, <code>client_id</code> is
 <code>wiki-gw-27</code>, ToolGateway's client identifier at WikiRAS. It differs
 from the <code>sub</code> in the outer <code>act</code>, which keeps ToolGateway's canonical
-identity, <code>tool-gateway</code>. The IdP established no delegation to
-AgentApp at the root, so there is no nested <code>act</code>. The <code>tenant</code>
-claim identifies Alice's tenant at the IdP. WikiRAS uses <code>acme-wiki</code>
-for the same tenant (<code>aud_tenant</code>).<a href="#section-4.6.4-1" class="pilcrow">¶</a></p>
+identity, <code>tool-gateway</code>. AgentApp's root ID-JAG has no <code>act</code>, so
+there is no nested <code>act</code>. The <code>tenant</code> claim identifies Alice's
+tenant at the IdP. WikiRAS uses <code>acme-wiki</code> for the same tenant
+(<code>aud_tenant</code>).<a href="#section-4.6.4-1" class="pilcrow">¶</a></p>
 <div class="lang-json sourcecode" id="section-4.6.4-2">
 <pre>
 {
@@ -3396,8 +3401,7 @@ which it was established. The IdP records the following information.<a href="#se
             <p id="section-5.1-2.1.1">The authenticated user and tenant.<a href="#section-5.1-2.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-5.1-2.2">
-            <p id="section-5.1-2.2.1">The authenticated root client and any delegation established for
-the root grant (<a href="#root-actor" class="auto internal xref">Section 4.1.3</a>).<a href="#section-5.1-2.2.1" class="pilcrow">¶</a></p>
+            <p id="section-5.1-2.2.1">The authenticated root client (<a href="#root-actor" class="auto internal xref">Section 4.1.3</a>).<a href="#section-5.1-2.2.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-5.1-2.3">
             <p id="section-5.1-2.3.1">The authentication context (<code>auth_time</code>, <code>acr</code>, <code>amr</code>).<a href="#section-5.1-2.3.1" class="pilcrow">¶</a></p>
@@ -3539,7 +3543,10 @@ management for this purpose.<a href="#section-5.3-5" class="pilcrow">¶</a></p>
           </tbody>
         </table>
 <p id="section-5.4-3">The rate limit counts only successful issuances. Each new grant
-counts as a hop even when <code>act</code> stays unchanged (<a href="#onward-actor" class="auto internal xref">Section 4.6.3</a>).<a href="#section-5.4-3" class="pilcrow">¶</a></p>
+counts as a hop even when <code>act</code> stays unchanged (<a href="#onward-actor" class="auto internal xref">Section 4.6.3</a>).
+Each continuation adds at most one actor object to <code>act</code>, so the
+hop-count limit also bounds its nesting beyond the root ID-JAG's
+<code>act</code>.<a href="#section-5.4-3" class="pilcrow">¶</a></p>
 <p id="section-5.4-4">Tenant policy can set a shared hop-count or rate limit across all chains
 rooted in the same chain authorization. A retried root exchange
 (<a href="#root-establishment" class="auto internal xref">Section 4.1</a>) <span class="bcp14">MUST NOT</span> evade that limit. Revoking the chain
@@ -3885,10 +3892,11 @@ and current policy bound the effects of compromise in either topology.<a href="#
         <h3 id="name-actor-chain-integrity">
 <a href="#section-8.6" class="section-number selfRef">8.6. </a><a href="#name-actor-chain-integrity" class="section-name selfRef">Actor Chain Integrity</a>
         </h3>
-<p id="section-8.6-1">The IdP matches the assertion's sole actor to the authenticated
-client (<a href="#validation" class="auto internal xref">Section 4.5.3</a>). Only the IdP's state for the referenced
-hop supplies prior actors (<a href="#onward-actor" class="auto internal xref">Section 4.6.3</a>). A CAI cannot insert
-an actor from a sibling branch through the assertion.<a href="#section-8.6-1" class="pilcrow">¶</a></p>
+<p id="section-8.6-1">An actor could try to hide itself, impersonate a prior actor, or
+fabricate a delegation. The IdP matches the assertion's sole actor
+to the authenticated client (<a href="#validation" class="auto internal xref">Section 4.5.3</a>). The assertion cannot
+carry a nested <code>act</code> (<a href="#assertion-claims" class="auto internal xref">Section 3.2</a>), so only the IdP's state
+for the referenced hop supplies prior actors (<a href="#onward-actor" class="auto internal xref">Section 4.6.3</a>).<a href="#section-8.6-1" class="pilcrow">¶</a></p>
 <p id="section-8.6-2">Nested actors are informational (Section 4.1 of <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>).
 The <code>act</code> claim can omit a root client and does not record every
 hop or offline participant. The IdP's hop records are authoritative
@@ -4586,7 +4594,10 @@ siblings. Repeated use of a handle is observable (<a href="#privacy" class="auto
 (Section 9.10 of <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>).
 The IdP maps the client to a canonical identity (<a href="#client-identity" class="auto internal xref">Section 4.5.6</a>)
 so the same actor can use different registrations. The assertion's
-<code>act</code> identifies that actor. The onward ID-JAG's <code>client_id</code> identifies
+<code>act</code> identifies that actor. It uses the structure of Section 4.1 of
+<span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> but does not express that delegation has occurred; the
+onward ID-JAG's <code>act</code> does (<a href="#onward-actor" class="auto internal xref">Section 4.6.3</a>). The onward ID-JAG's
+<code>client_id</code> identifies
 the client that can redeem it at the target RAS (<a href="#onward-actor" class="auto internal xref">Section 4.6.3</a>).<a href="#appendix-A.6.4-1" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -5122,8 +5133,8 @@ TravelService in a new Transaction Token. TravelService obtains an
 assertion from the Travel CAI using its own credential and key.
 It requests <code>stays.book</code> at BookingRAS. The IdP authorizes the
 request and creates a child of H1.<a href="#appendix-B.2.3-3" class="pilcrow">¶</a></p>
-<p id="appendix-B.2.3-4">The IdP established no delegation at H0. The ID-JAG for TravelRAS
-identified ExpenseService in <code>act</code> at H1. The ID-JAG for BookingRAS
+<p id="appendix-B.2.3-4">The root ID-JAG (H0) has no <code>act</code>, so the ID-JAG for TravelRAS (H1)
+identifies only ExpenseService in <code>act</code>. The ID-JAG for BookingRAS
 identifies TravelService as the current actor and nests the <code>act</code>
 from H1 unchanged (<a href="#onward-actor" class="auto internal xref">Section 4.6.3</a>).<a href="#appendix-B.2.3-4" class="pilcrow">¶</a></p>
 <div class="lang-json sourcecode" id="appendix-B.2.3-5">
