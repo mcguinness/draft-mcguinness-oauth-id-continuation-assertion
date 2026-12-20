@@ -137,8 +137,8 @@ RAS. The RAS issued the incoming access token and recorded that the
 authorization is eligible for continuation.
 
 The gateway exchanges that token at its RAS for an Identity
-Continuation Assertion, a short-lived, sender-constrained JSON Web
-Token (JWT) {{RFC7519}}. The gateway then uses OAuth 2.0 Token
+Continuation Assertion ({{assertion}}), a short-lived, sender-constrained
+JSON Web Token (JWT) {{RFC7519}}. The gateway then uses OAuth 2.0 Token
 Exchange {{RFC8693}} at the IdP, presenting the assertion as the
 subject token and requesting an ID-JAG addressed to the wiki's RAS.
 This process is called continuation. The gateway never needs the
