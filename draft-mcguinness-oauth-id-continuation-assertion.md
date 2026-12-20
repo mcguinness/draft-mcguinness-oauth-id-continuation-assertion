@@ -2055,13 +2055,20 @@ This appendix is non-normative.
 
 ## Deployment Topologies {#deployment-topologies}
 
-When the RAS acts as CAI and supports assertion issuance by Token
-Exchange, the gateway uses the RAS token endpoint ({{example-gateway}}).
+The RAS can act as CAI, or a separate CAI can attest to the RAS's
+hops. Both arrangements use the same client exchanges.
+
+| Property | Co-located CAI | Separate CAI |
+|:---------|:---------------|:-------------|
+| Assertion issuer | The accepting RAS | A CAI the tenant authorizes for the RAS's hops |
+| Authorization evidence | RAS state | RAS state, introspection, or a self-contained RAS token ({{separate-cai}}) |
+| How the gateway locates the CAI | RAS token endpoint, if it supports Token Exchange | Local configuration |
+| Typical use | One operator runs the domain | A shared RAS or isolated signing keys |
+| Example | {{example-gateway}} | {{example}} |
+
 Advertising handle binding alone neither identifies the CAI nor
-indicates support for that exchange ({{metadata-ras}}). The gateway
-uses local configuration to locate a separate CAI ({{example}}),
-which can isolate signing keys or serve a shared RAS. Both arrangements
-use the same client exchanges.
+indicates support for assertion issuance by Token Exchange
+({{metadata-ras}}).
 
 Choose the evidence source ({{separate-cai}}) according to how soon
 withdrawal needs to take effect. A JWT access token {{RFC9068}} can
