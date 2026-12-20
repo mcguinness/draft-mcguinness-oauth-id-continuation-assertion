@@ -477,8 +477,8 @@ the root ID-JAG's `act` claim supplies delegation from the root exchange
 obtains `act`, but an extension can. For example, the OAuth Actor
 Profile for Delegation defines `actor_token` processing that places
 `act` in an ID-JAG (Sections 5.2 and 6.3 of
-{{I-D.ietf-oauth-actor-profile}}). The root client can later become
-an actor by continuing the chain ({{example-background}}).
+{{I-D.ietf-oauth-actor-profile}}). The root client becomes an actor
+only if it later continues the chain itself ({{token-exchange}}).
 
 The base profile's client authentication considerations apply
 (Section 9.1 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
@@ -2709,11 +2709,25 @@ redemption with `invalid_grant`, even if it supports `jwt-dpop`
 
 ## Scheduled Continuation {#example-background}
 
-Alice authorizes BriefingAgent to summarize her calendar each morning.
-At setup, BriefingAgent exchanges a refresh token for a root ID-JAG.
-The IdP anchors the chain to the underlying grant, which outlives
-Alice's session ({{lifecycle-anchors}}). PlatformRAS binds H0 to
-the task authorization at redemption.
+Alice uses AssistantApp to set up a summary of her calendar each
+morning. AssistantApp holds a refresh token from Alice's grant. At
+setup, it exchanges the refresh token for a root ID-JAG addressed to
+PlatformRAS. The IdP anchors the chain to the grant, which outlives
+Alice's session ({{lifecycle-anchors}}). AssistantApp redeems the
+ID-JAG and uses the resulting access token to create the task.
+PlatformRAS binds H0 to the durable task authorization and assigns
+the task to BriefingAgent, a platform workload.
+
+BriefingAgent holds no refresh token or other credential from Alice's
+grant, so it cannot make a root exchange of its own. Each run
+continues the chain from H0 instead.
+
+Two records govern each run. Alice's grant anchors the chain, so
+revoking the grant ends the chain whatever the task state says
+({{lifecycle-ending}}). PlatformRAS's task authorization is local
+state with its own status and expiry. Disabling the task stops the
+CAI from issuing assertions, even while the chain remains active
+({{issuance-checks}}).
 
 The scheduler holds only the task identifier (`task-123`) and sends
 it in an authenticated trigger. BriefingAgent authenticates to the
@@ -2744,7 +2758,8 @@ grant ({{onward-actor}}).
 
 At the hop-count limit, an otherwise valid request fails with
 `invalid_grant`. Waiting for the next run does not reset the limit
-({{client-limits}}).
+({{client-limits}}). Further runs need a new chain, which only a new
+root exchange, such as one by AssistantApp, can establish.
 
 ### A Target Outside the Grant {#example-dynamic}
 

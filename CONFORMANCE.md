@@ -535,12 +535,12 @@ Unless a case says otherwise, assume:
   its `act`, the missing `iss` prevents a match. ToolGateway's new
   actor object nests that original object unchanged. This case
   assumes no additional profile requires `iss` on the root actor.
-* Variant: BriefingAgent obtains a root ID-JAG without `act` and
-  then continues from that root as in B.3. The child ID-JAG names
-  BriefingAgent as the current actor. If another actor continues
-  from that child, its ID-JAG nests BriefingAgent's actor object
-  unchanged.
-* Sections: 4.1.3, 4.6.2, 4.6.3, 4.7, 5.1, B.3.
+* Variant: the root client also runs as a workload in the accepting
+  RAS's domain. It obtains a root ID-JAG without `act` and later
+  continues from that root itself. The child ID-JAG names the root
+  client as the current actor. If another actor continues from that
+  child, its ID-JAG nests the root client's actor object unchanged.
+* Sections: 4.1.3, 4.6.2, 4.6.3, 4.7, 5.1.
 
 ### 31. A different actor continues from one branch
 
