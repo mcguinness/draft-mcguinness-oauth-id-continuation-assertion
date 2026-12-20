@@ -458,4 +458,8 @@ Unless a case says otherwise, assume:
 * Contrast: if the `audience` does not identify a RAS the IdP trusts,
   the response is `invalid_target`, although no resource or scope can
   then be granted. The target checks precede the grant checks.
+* Contrast: if the `audience` identifies a trusted RAS but the requested
+  audience is not permitted, and a `resource` value is malformed, the
+  response is `access_denied`. Target authorization precedes the grant
+  checks.
 * Sections: 4.6.3 (rule 7), 4.6.3.2, 4.6.5, 4.9.
