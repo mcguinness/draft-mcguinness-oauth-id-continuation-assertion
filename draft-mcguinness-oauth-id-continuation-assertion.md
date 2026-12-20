@@ -72,9 +72,9 @@ informative:
   RFC8705:
   RFC9068:
   RFC9700:
+  RFC10092:
   I-D.fletcher-transaction-token-chaining-profile:
   I-D.ietf-oauth-actor-profile:
-  I-D.ietf-oauth-identity-chaining:
   I-D.ietf-wimse-arch:
   I-D.li-oauth-delegated-authorization:
   I-D.mcguinness-oauth-actor-receipts:
@@ -121,18 +121,21 @@ it at a Resource Authorization Server (RAS) for an access token.
 
 The gateway typically has neither the user's identity assertion nor
 a refresh token. It may also lack the user's identifier at the wiki.
-The continuation profile lets it request an ID-JAG for the wiki
-using an Identity Continuation Assertion ({{assertion}}), a JSON Web
-Token (JWT) {{RFC7519}}, as the subject token in OAuth 2.0 Token
-Exchange {{RFC8693}}.
-The assertion links the gateway to the authorization
-established when the application redeemed its ID-JAG. The IdP decides
-whether to issue the next ID-JAG. The wiki's RAS decides what access
-to grant.
 
-This specification complements OAuth Identity Chaining
-{{I-D.ietf-oauth-identity-chaining}} and defines no new access token
-format. For offline attenuation, see {{decision-rule}}.
+The application's ID-JAG identifies the client that can redeem it.
+The access token authorizes a call to the gateway. Neither tells the
+IdP that the RAS accepted that ID-JAG and that the gateway is
+associated with the resulting authorization.
+
+The Identity Continuation Assertion ({{assertion}}) supplies that
+evidence to the IdP trusted by both domains. The gateway presents
+this JSON Web Token (JWT) {{RFC7519}} as the subject token in OAuth
+2.0 Token Exchange {{RFC8693}}. The IdP decides whether to issue an
+ID-JAG for the wiki. The wiki's RAS decides what access to grant.
+
+This specification complements OAuth Identity and Authorization
+Chaining Across Domains {{RFC10092}} and defines no new access
+token format. For offline attenuation, see {{decision-rule}}.
 
 ## Relationship to ID-JAG {#protocol-roles}
 
@@ -714,26 +717,8 @@ The client MUST NOT include `audience`, `resource`, `scope`,
 requests access at the IdP ({{request}}). The CAI identifies the actor
 from client authentication ({{assertion-client-auth}}).
 
-ToolGateway presents AgentApp's access token as the subject token.
-It authenticates with its own client assertion and signs the DPoP
-proof with its own key. For a Transaction Token, see {{example-ica}}.
-
-~~~
-POST /token HTTP/1.1
-Host: ras.gateway.example
-Content-Type: application/x-www-form-urlencoded
-DPoP: <gateway-proof-for-gatewayras>
-
-grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Atoken-exchange
-&requested_token_type=
-  urn%3Aietf%3Aparams%3Aoauth%3Atoken-type%3Aidentity-continuation
-&subject_token=<gateway-access-token>
-&subject_token_type=
-  urn%3Aietf%3Aparams%3Aoauth%3Atoken-type%3Aaccess_token
-&client_assertion_type=
-  urn%3Aietf%3Aparams%3Aoauth%3Aclient-assertion-type%3Ajwt-bearer
-&client_assertion=<gateway-client-jwt-for-gatewayras>
-~~~
+See {{example-gateway-ica}} (access token) and {{example-ica}}
+(Transaction Token) for example requests.
 
 ### Subject Token Validation {#subject-token-validation}
 
@@ -792,27 +777,8 @@ MUST verify that the metadata's `issuer` exactly matches
 `identity_continuation_authorization_server`. If the IdP publishes no
 metadata, the client uses configuration bound to that identifier.
 
-GatewayRAS returns the assertion and the IdP issuer identifier.
-
-~~~
-HTTP/1.1 200 OK
-Content-Type: application/json
-Cache-Control: no-store
-Pragma: no-cache
-
-{
-  "access_token": "<continuation-assertion>",
-  "issued_token_type":
-    "urn:ietf:params:oauth:token-type:identity-continuation",
-  "token_type": "N_A",
-  "identity_continuation_authorization_server":
-    "https://idp.example/",
-  "expires_in": 120
-}
-~~~
-
-For the decoded assertion, see {{assertion-claims}}. ToolGateway
-uses the issuer identifier as shown in {{example-gateway-ica}}.
+For the decoded assertion, see {{assertion-claims}}. For the response
+and ToolGateway's issuer checks, see {{example-gateway-ica}}.
 
 ### Error Response from the CAI {#assertion-error-response}
 
@@ -895,29 +861,7 @@ The client MUST NOT include `actor_token` or `actor_token_type`. The
 assertion's `act` claim identifies the authenticated client as the actor
 ({{client-identity}}).
 
-ToolGateway requests `wiki.read` at the IdP. It presents the assertion
-from GatewayRAS as the `subject_token`, authenticates with a separate
-`client_assertion`, and signs a fresh proof with the same DPoP key.
-
-~~~
-POST /token HTTP/1.1
-Host: idp.example
-Content-Type: application/x-www-form-urlencoded
-DPoP: <gateway-proof-for-idp>
-
-grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Atoken-exchange
-&requested_token_type=
-  urn%3Aietf%3Aparams%3Aoauth%3Atoken-type%3Aid-jag
-&subject_token=<continuation-assertion>
-&subject_token_type=
-  urn%3Aietf%3Aparams%3Aoauth%3Atoken-type%3Aidentity-continuation
-&audience=https%3A%2F%2Fras.wiki.example%2F
-&resource=https%3A%2F%2Fapi.wiki.example%2F
-&scope=wiki.read
-&client_assertion_type=
-  urn%3Aietf%3Aparams%3Aoauth%3Aclient-assertion-type%3Ajwt-bearer
-&client_assertion=<gateway-client-jwt-for-idp>
-~~~
+For ToolGateway's request for `wiki.read`, see {{example-gateway-continue}}.
 
 ### Authentication and Proof of Possession at the IdP {#continuation-proof}
 
@@ -1074,8 +1018,8 @@ grant or the granted values are not permitted in combination.
 
 | Request | Minimum grant | Error |
 |:--------|:--------------|:------|
-| `scope` present | One requested scope | `invalid_scope` |
-| Details only | One detail derived from the request | `invalid_authorization_details` |
+| `scope` present | At least one requested scope | `invalid_scope` |
+| Details only | At least one detail derived from the request | `invalid_authorization_details` |
 | Neither | A policy default scope (Section 3.3 of {{RFC6749}}) | `invalid_scope` |
 
 If grant processing fails for more than one reason, the IdP MAY return
@@ -1120,25 +1064,9 @@ The response has no separate parameter for the handle or chain
 expiry. Deployments can signal expiry through task or authorization
 state, an optional ID-JAG claim or a management API.
 
-The IdP returns an ID-JAG for WikiRAS in response to ToolGateway's
-request ({{request}}).
-
-~~~
-HTTP/1.1 200 OK
-Content-Type: application/json
-Cache-Control: no-store
-Pragma: no-cache
-
-{
-  "access_token": "<wiki-id-jag>",
-  "issued_token_type": "urn:ietf:params:oauth:token-type:id-jag",
-  "token_type": "N_A",
-  "expires_in": 300
-}
-~~~
-
-For the decoded ID-JAG, see {{onward-example}}. ToolGateway redeems
-it at WikiRAS as shown in {{example-gateway-terminal}}.
+For the response to ToolGateway, see {{example-gateway-continue}}.
+For the decoded ID-JAG and its redemption, see {{onward-example}}
+and {{example-gateway-terminal}}.
 
 ### Error Response from the IdP {#error-response}
 
@@ -1287,8 +1215,9 @@ onward ID-JAG's `act`.
    no inherited actor.
 2. If there is an inherited actor, compare the current actor's canonical
    (`iss`, `sub`) pair with the outermost inherited pair
-   ({{client-identity}}). Use "Same actor" for an exact match and
-   "Different actor" otherwise.
+   ({{client-identity}}). Use "Same actor" only if both members are
+   present and match exactly. Otherwise use "Different actor", even
+   if `sub` matches and `iss` is absent.
 3. In each new object, include the current actor's canonical `iss`
    and `sub`. The object can carry other members defined by IdP policy.
    Include other members from the assertion's `act` only if another
@@ -1317,7 +1246,7 @@ at the IdP. Failure to resolve it results in `access_denied`
 
 ### Example ID-JAG for WikiRAS {#onward-example}
 
-In the ID-JAG returned in {{success-response}}, `client_id` is
+In the ID-JAG returned in {{example-gateway-continue}}, `client_id` is
 `wiki-gw-27`, ToolGateway's client identifier at WikiRAS. It differs
 from the `sub` in the outer `act`, which keeps ToolGateway's canonical
 identity, `tool-gateway`. AgentApp's root ID-JAG has no `act`, so
@@ -1576,7 +1505,7 @@ the following authorization server metadata parameter {{RFC8414}}.
   only the continuation capability. An IdP that sets it also lists the
   ID-JAG token type `urn:ietf:params:oauth:token-type:id-jag` in
   `identity_chaining_requested_token_types_supported`
-  ({{I-D.ietf-oauth-identity-chaining}}).
+  (Section 3 of {{RFC10092}}).
 
 ## Resource Authorization Server Metadata {#metadata-ras}
 
@@ -2133,12 +2062,10 @@ the IdP when crossing domains. For other trust arrangements, see
 
 ### CAI Attestation and ID-JAG Redemption {#rationale-grant-type}
 
-The incoming ID-JAG addresses the RAS and identifies the client
-that can redeem it. The access token authorizes a call to the
-workload. Neither tells the IdP that the RAS accepted the grant or
-that the workload is associated with the authorization.
-The CAI supplies that evidence. The target RAS can use its existing
-ID-JAG redemption interface.
+The IdP evaluates the CAI's evidence when deciding whether to issue
+the onward ID-JAG.
+The target RAS can use its existing ID-JAG redemption interface
+without processing the assertion or establishing trust in the CAI.
 
 Asymmetric signing avoids sharing secrets between the CAI and IdP.
 TLS protects transport. The workload can read the assertion.

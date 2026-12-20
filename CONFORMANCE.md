@@ -71,6 +71,9 @@ Unless a case says otherwise, assume:
 * Resulting state: the assertion is reserved; one child hop is recorded.
 * Contrast: an IdP that refuses the detail instead returns
   `invalid_authorization_details`.
+* Contrast: if the requested detail has an unknown type, the IdP
+  returns `invalid_authorization_details` even though `mail.read`
+  is permitted. It issues no grant and records no reservation or hop.
 * Sections: 4.5.3 (check 7), 4.5.3.2, 4.5.4, 4.5.5, 4.7.
 
 ### 4. Values permitted alone, not in combination
@@ -496,6 +499,10 @@ Unless a case says otherwise, assume:
   H0. AgentApp remains the recorded root client.
 * Contrast: if the root ID-JAG carried an `act` identifying
   AgentApp, ToolGateway's `act` would nest that object unchanged.
+* Contrast: if the root ID-JAG carried `{"sub":"tool-gateway"}` as
+  its `act`, the missing `iss` prevents a match. ToolGateway's new
+  actor object nests that original object unchanged. This case
+  assumes no additional profile requires `iss` on the root actor.
 * Variant: BriefingAgent obtains a root ID-JAG without `act` and
   then continues from that root as in B.3. The child ID-JAG names
   BriefingAgent as the current actor. If another actor continues
