@@ -2968,10 +2968,11 @@ JWT Authorization Grant specifications, on whose work this document builds.
   the OAuth Actor Profile for Delegation as one source of a root
   `act` claim.
 * Let the IdP decide which root exchanges share a chain authorization
-  when their recorded root facts match. Added optional shared
-  hop-count and rate limits that neither a retried root exchange nor
-  a rotated refresh token can evade. A root exchange under an
-  exhausted shared hop-count limit yields an ID-JAG without a handle.
+  when their recorded root facts and restrictions match. Added
+  optional shared hop-count and rate limits that neither a retried
+  root exchange nor a rotated refresh token can evade. A root exchange
+  under an exhausted shared hop-count limit yields an ID-JAG without a
+  handle.
 * Required the IdP to establish that the target RAS supports the
   DPoP-bound JWT grant before issuing an onward ID-JAG and, for a
   multi-tenant IdP, to set `tenant` from the chain authorization.
@@ -2981,9 +2982,10 @@ JWT Authorization Grant specifications, on whose work this document builds.
   unavailable reservation, hop, or limit state, including at a root
   exchange that would establish a chain. Fixed the order within a
   check only where errors differ, and moved `resource` and `scope`
-  syntax into the request-parameter check. Moved optional idempotent
-  retry to its own section, replaced per-instance reservation
-  visibility with outcome requirements, and let another registration
+  syntax into the request-parameter check, which precedes the decision
+  on recovery. Moved optional idempotent retry to its own section,
+  replaced per-instance reservation visibility with outcome
+  requirements, and let another registration
   of the same canonical actor recover an issued grant. Registrations
   that share a canonical actor are one recipient for recovery.
 * Required the client to trust the IdP independently of the CAI
