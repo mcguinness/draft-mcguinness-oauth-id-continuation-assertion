@@ -1722,8 +1722,8 @@ Table of Contents
    SHOULD NOT exceed 60 seconds.
 
    The IdP MUST retain the reservation through exp plus the permitted
-   clock skew.  An IdP that cannot determine whether the assertion is
-   reserved rejects the request (Section 4.6.5).
+   clock skew.  If reservation state is temporarily unavailable to the
+   IdP, the IdP rejects the request (Section 4.6.5).
 
    Including iss in the reserved pair lets different issuers in one
    tenant use the same jti.  An IdP without idempotent retry need retain
@@ -2205,6 +2205,14 @@ Table of Contents
    *  Replay reservations apply even if the IdP defers building the tree
       (Section 4.9).  Recovery also requires the issued grant and
       request fingerprint (Section 4.9.1).
+
+   *  Single use applies across all IdP instances.  The IdP can
+      partition reservation and limit state by chain, or by chain
+      authorization when limits are shared (Section 5.3), and forward
+      each request to the instance responsible for that state.
+      Reservations survive failover, so a request that reaches another
+      instance after a failure cannot obtain a second grant
+      (Section 4.9).
 
    *  The IdP can derive handles with a keyed one-way function if they
       remain unlinkable and satisfy Section 4.2.
