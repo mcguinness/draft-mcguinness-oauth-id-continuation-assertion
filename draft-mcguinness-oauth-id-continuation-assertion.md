@@ -838,8 +838,7 @@ deployment-specific.
 
 ### Request Validation {#assertion-preconditions}
 
-The subject token checks apply to Token Exchange. The common issuance
-checks apply to every issuance method.
+The subject token checks apply to Token Exchange.
 
 #### Subject Token Validation {#subject-token-validation}
 
