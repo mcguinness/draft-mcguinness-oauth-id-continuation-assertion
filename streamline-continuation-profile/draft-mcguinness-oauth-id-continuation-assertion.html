@@ -1958,9 +1958,10 @@ profiles. See <a href="#example-gateway-root" class="auto internal xref">Appendi
 <p id="section-4.1.2-3">When establishing a chain, the IdP records the chain authorization
 (<a href="#chain-authorization" class="auto internal xref">Section 5.1</a>) and <span class="bcp14">MUST</span> include the root handle in the
 ID-JAG (<a href="#chain-id" class="auto internal xref">Section 4.2</a>).<a href="#section-4.1.2-3" class="pilcrow">¶</a></p>
-<p id="section-4.1.2-4">If tenant policy denies continuation, the IdP <span class="bcp14">MUST NOT</span> establish a
-chain or include a handle. Without an anchor, the IdP issues any
-otherwise authorized ID-JAG under the base profile without a handle.<a href="#section-4.1.2-4" class="pilcrow">¶</a></p>
+<p id="section-4.1.2-4">If tenant policy does not permit continuation, the IdP <span class="bcp14">MUST NOT</span>
+establish a chain or include a handle. Without an anchor, the IdP
+issues any otherwise authorized ID-JAG under the base profile without
+a handle.<a href="#section-4.1.2-4" class="pilcrow">¶</a></p>
 <p id="section-4.1.2-5">Tenant policy can restrict continuation to particular clients, grants,
 or targets. IdP metadata (<a href="#metadata-idp" class="auto internal xref">Section 6.1</a>) indicates capability only.<a href="#section-4.1.2-5" class="pilcrow">¶</a></p>
 <p id="section-4.1.2-6">For each root or child hop, the IdP <span class="bcp14">MUST</span> record the RAS audience
@@ -2167,13 +2168,14 @@ context or was designated to perform the task it authorizes.<a href="#section-4.
 the binding records eligibility for continuation. The CAI checks
 RAS authorization state. If the RAS defines the authorization by
 a self-contained, short-lived token it issued, the CAI can instead
-verify that token (<a href="#handle-propagation" class="auto internal xref">Section 4.4.2</a>).<a href="#section-4.4.1.2-2.5.1" class="pilcrow">¶</a></p>
+verify that token (<a href="#separate-cai" class="auto internal xref">Section 4.4.2.1</a>).<a href="#section-4.4.1.2-2.5.1" class="pilcrow">¶</a></p>
 </li>
             </ol>
 <p id="section-4.4.1.2-3">The CAI <span class="bcp14">SHOULD</span> perform a live recheck if the tenant requires withdrawal
-to stop issuance before token expiry. When relying on a self-contained
-token, the CAI stops issuing assertions at token expiry. The assertion's
-<code>exp</code> <span class="bcp14">SHOULD NOT</span> exceed the token's expiry (<a href="#lifecycle-ending" class="auto internal xref">Section 5.3</a>).<a href="#section-4.4.1.2-3" class="pilcrow">¶</a></p>
+of a hop's authorization to stop issuance before the RAS token expires.
+When relying on a self-contained token, the CAI stops issuing
+assertions at token expiry. The assertion's <code>exp</code> <span class="bcp14">SHOULD NOT</span> exceed the
+token's expiry (<a href="#lifecycle-ending" class="auto internal xref">Section 5.3</a>).<a href="#section-4.4.1.2-3" class="pilcrow">¶</a></p>
 <p id="section-4.4.1.2-4">A domain can further restrict issuance by workload, target or purpose.
 Hints and propagated context cannot expand the IdP's authority
 (<a href="#continuation-authorization" class="auto internal xref">Section 4.5.3.2</a>).<a href="#section-4.4.1.2-4" class="pilcrow">¶</a></p>
@@ -2187,9 +2189,10 @@ Hints and propagated context cannot expand the IdP's authority
 <a href="#section-4.4.2" class="section-number selfRef">4.4.2. </a><a href="#name-authorization-evidence" class="section-name selfRef">Authorization Evidence</a>
           </h4>
 <p id="section-4.4.2-1">Each request identifies exactly one RAS authorization. The CAI <span class="bcp14">MUST</span>
-use its bound handle. The requester can select an intact context but
-cannot supply or override its handle separately. A subject or session
-alone cannot identify the authorization.<a href="#section-4.4.2-1" class="pilcrow">¶</a></p>
+use the handle bound to that authorization, whether it reads RAS state
+directly or uses a carrier. The requester can select an intact context
+but cannot supply or override its handle separately. A subject or
+session alone cannot identify the authorization.<a href="#section-4.4.2-1" class="pilcrow">¶</a></p>
 <table class="center" id="table-1">
             <caption><a href="#table-1" class="selfRef">Table 1</a></caption>
 <thead>
@@ -2358,25 +2361,24 @@ satisfies the conditions for its type.<a href="#section-4.4.4-1" class="pilcrow"
 hops. The token is unexpired and valid for a protected resource that
 the authenticated client operates, as determined by the CAI's
 registration or configuration of that client.<a href="#section-4.4.4-2.2.1" class="pilcrow">¶</a></p>
+<p id="section-4.4.4-2.2.2">The client acts as a resource server (Section 2.3 of <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>).
+A RAS acting as CAI resolves its own token. For a separate CAI, see
+<a href="#separate-cai" class="auto internal xref">Section 4.4.2.1</a>.<a href="#section-4.4.4-2.2.2" class="pilcrow">¶</a></p>
 </dd>
-          <dd class="break"></dd>
-</dl>
-<p id="section-4.4.4-3">The client acts as a resource server (Section 2.3 of <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>).
-  For a separate CAI, see <a href="#separate-cai" class="auto internal xref">Section 4.4.2.1</a>.<a href="#section-4.4.4-3" class="pilcrow">¶</a></p>
-<span class="break"></span><dl class="dlParallel" id="section-4.4.4-4">
-            <dt id="section-4.4.4-4.1">Transaction Token:</dt>
-            <dd style="margin-left: 1.5em" id="section-4.4.4-4.2">
-              <p id="section-4.4.4-4.2.1">The token is valid for the CAI's trust domain under Section 12.2 of
+            <dd class="break"></dd>
+<dt id="section-4.4.4-2.3">Transaction Token:</dt>
+            <dd style="margin-left: 1.5em" id="section-4.4.4-2.4">
+              <p id="section-4.4.4-2.4.1">The token is valid for the CAI's trust domain under Section 12.2 of
 <span>[<a href="#I-D.ietf-oauth-transaction-tokens" class="cite xref">I-D.ietf-oauth-transaction-tokens</a>]</span> and has the <code>typ</code> value specified
 in Section 9.1 of that specification. It was issued by the domain's
 Transaction Token Service and carries the hop's handle as chain context
-(<a href="#handle-propagation" class="auto internal xref">Section 4.4.2</a>, <a href="#separate-cai" class="auto internal xref">Section 4.4.2.1</a>).<a href="#section-4.4.4-4.2.1" class="pilcrow">¶</a></p>
+(<a href="#handle-propagation" class="auto internal xref">Section 4.4.2</a>, <a href="#separate-cai" class="auto internal xref">Section 4.4.2.1</a>).<a href="#section-4.4.4-2.4.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 </dl>
-<p id="section-4.4.4-5">Other token types, including ID-JAGs and Identity Continuation
+<p id="section-4.4.4-3">Other token types, including ID-JAGs and Identity Continuation
 Assertions, fail this check (<a href="#assertion-error-response" class="auto internal xref">Section 4.4.6</a>). The CAI does
-not copy the token's subject into the assertion.<a href="#section-4.4.4-5" class="pilcrow">¶</a></p>
+not copy the token's subject into the assertion.<a href="#section-4.4.4-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="assertion-response">
@@ -2642,8 +2644,9 @@ may repeat among those listed. The three type parameters
 (<code>grant_type</code>, <code>requested_token_type</code> and <code>subject_token_type</code>)
 have the specified values. Neither <code>actor_token</code> nor
 <code>actor_token_type</code> is present. If present, <code>authorization_details</code>
-is a JSON array of objects. Check 7 evaluates <code>audience</code>,
-<code>resource</code>, <code>scope</code> and individual authorization details.<a href="#section-4.5.3-4.1.1" class="pilcrow">¶</a></p>
+is a JSON array of objects. The authorization check evaluates
+<code>audience</code>, <code>resource</code>, <code>scope</code> and individual authorization
+details.<a href="#section-4.5.3-4.1.1" class="pilcrow">¶</a></p>
 </li>
             <li id="section-4.5.3-4.2">
               <p id="section-4.5.3-4.2.1">Assertion format and signature. The assertion meets the
@@ -2652,12 +2655,12 @@ requirements in <a href="#assertion-validation" class="auto internal xref">Secti
             <li id="section-4.5.3-4.3">
               <p id="section-4.5.3-4.3.1">Issuer trust. The handle identifies a hop the IdP issued. An
 unknown handle fails because the IdP cannot identify the RAS
-and tenant. For the hop's recorded tenant and audience, all of
-the following hold.<a href="#section-4.5.3-4.3.1" class="pilcrow">¶</a></p>
+and tenant. For the hop's recorded tenant and ID-JAG audience
+(<code>aud</code>), all of the following hold.<a href="#section-4.5.3-4.3.1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-4.5.3-4.3.2.1">
-                  <p id="section-4.5.3-4.3.2.1.1">The issuer (<code>iss</code>) is the RAS or a CAI the tenant authorizes
-for that RAS's hops.<a href="#section-4.5.3-4.3.2.1.1" class="pilcrow">¶</a></p>
+                  <p id="section-4.5.3-4.3.2.1.1">The issuer (<code>iss</code>) is the RAS named in that audience or a CAI
+the tenant authorizes for that RAS's hops (<a href="#hop-activation" class="auto internal xref">Section 4.3.1</a>).<a href="#section-4.5.3-4.3.2.1.1" class="pilcrow">¶</a></p>
 </li>
                 <li class="normal" id="section-4.5.3-4.3.2.2">
                   <p id="section-4.5.3-4.3.2.2.1">The IdP trusts the issuer and signing key for that tenant and
@@ -3206,14 +3209,16 @@ arrive concurrently, by atomically reserving the assertion's (<code>iss</code>, 
 pair after validation succeeds and before issuing the grant. Only the
 first request can acquire the reservation. Failed validation neither
 creates a reservation nor modifies an existing one.<a href="#section-4.7-1" class="pilcrow">¶</a></p>
-<p id="section-4.7-2">The IdP applies the same clock skew to <code>iat</code>, <code>exp</code>, and <code>nbf</code> during
+<p id="section-4.7-2">Single use establishes neither RAS acceptance nor the freshness of the
+CAI's evidence (<a href="#issuance-checks" class="auto internal xref">Section 4.4.1.2</a>).<a href="#section-4.7-2" class="pilcrow">¶</a></p>
+<p id="section-4.7-3">The IdP applies the same clock skew to <code>iat</code>, <code>exp</code>, and <code>nbf</code> during
 validation (<a href="#validation" class="auto internal xref">Section 4.5.3</a>) and to reservation retention. The skew
-<span class="bcp14">SHOULD NOT</span> exceed 60 seconds.<a href="#section-4.7-2" class="pilcrow">¶</a></p>
-<p id="section-4.7-3">The IdP <span class="bcp14">MUST</span> retain the reservation through <code>exp</code> plus the permitted
+<span class="bcp14">SHOULD NOT</span> exceed 60 seconds.<a href="#section-4.7-3" class="pilcrow">¶</a></p>
+<p id="section-4.7-4">The IdP <span class="bcp14">MUST</span> retain the reservation through <code>exp</code> plus the permitted
 clock skew. If reservation state is temporarily unavailable to the
-IdP, the IdP rejects the request (<a href="#error-response" class="auto internal xref">Section 4.5.5</a>).<a href="#section-4.7-3" class="pilcrow">¶</a></p>
-<p id="section-4.7-4">For replay prevention, an IdP without idempotent retry need retain
-only the reserved pairs. For recovery, see <a href="#idempotent-retry" class="auto internal xref">Section 7</a>.<a href="#section-4.7-4" class="pilcrow">¶</a></p>
+IdP, the IdP rejects the request (<a href="#error-response" class="auto internal xref">Section 4.5.5</a>).<a href="#section-4.7-4" class="pilcrow">¶</a></p>
+<p id="section-4.7-5">For replay prevention, an IdP without idempotent retry need retain
+only the reserved pairs. For recovery, see <a href="#idempotent-retry" class="auto internal xref">Section 7</a>.<a href="#section-4.7-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="client-recovery">
@@ -3236,7 +3241,7 @@ the following actions.<a href="#section-4.8-1" class="pilcrow">¶</a></p>
               <td class="text-left" rowspan="1" colspan="1">
                 <code>invalid_request</code>
 </td>
-              <td class="text-left" rowspan="1" colspan="1">Correct the request. See <a href="#lost-response" class="auto internal xref">Section 4.8.3</a> for retries.</td>
+              <td class="text-left" rowspan="1" colspan="1">Correct a malformed request; otherwise obtain a fresh assertion or stop. See <a href="#lost-response" class="auto internal xref">Section 4.8.3</a> for retries.</td>
             </tr>
             <tr>
               <td class="text-left" rowspan="1" colspan="1">
@@ -3473,7 +3478,7 @@ It <span class="bcp14">MUST</span> reject continuation on a revoked, expired or 
               <td class="text-left" rowspan="1" colspan="1">Chains anchored to that grant end.</td>
             </tr>
             <tr>
-              <td class="text-left" rowspan="1" colspan="1">Tenant withdraws permission</td>
+              <td class="text-left" rowspan="1" colspan="1">Tenant withdraws permission to continue the chain</td>
               <td class="text-left" rowspan="1" colspan="1">The chain ends when the IdP observes it.</td>
             </tr>
             <tr>
@@ -3491,8 +3496,9 @@ It <span class="bcp14">MUST</span> reject continuation on a revoked, expired or 
           </tbody>
         </table>
 <p id="section-5.3-3">Only grant-anchored chains can outlive logout (<a href="#example-background" class="auto internal xref">Appendix B.3</a>),
-even if the session produced the grant. The IdP observes tenant
-withdrawal through a policy event or at the next continuation.
+even if the session produced the grant. Through a policy event or at
+the next continuation, the IdP observes that the tenant has withdrawn
+permission to continue the chain.
 Restoring permission cannot revive an ended chain. Ending a chain
 blocks both continuation and recovery (<a href="#recovery-checks" class="auto internal xref">Section 7.2</a>).<a href="#section-5.3-3" class="pilcrow">¶</a></p>
 <p id="section-5.3-4">RAS withdrawal can take effect later if the CAI relies on
@@ -3774,7 +3780,7 @@ correlation and disclosure.<a href="#section-8-1" class="pilcrow">¶</a></p>
 <a href="#section-8.1" class="section-number selfRef">8.1. </a><a href="#name-sender-constraint-and-proof" class="section-name selfRef">Sender Constraint and Proof of Possession</a>
         </h3>
 <p id="section-8.1-1">The workload uses its own key at the CAI and IdP. The CAI does not
-compare that key with the caller's key (<a href="#continuation-proof" class="auto internal xref">Section 4.5.2</a>).
+compare that key with the caller's key (<a href="#assertion-client-auth" class="auto internal xref">Section 4.4.1.1</a>).
 Verifying the caller's proof gives the workload no control over the
 caller's key.
 The workload's proof alone cannot establish its association with the
@@ -3798,7 +3804,7 @@ actor whose RAS authorization had lapsed could reuse a consumed
 assertion until it expires, for any target the chain authorization
 and current policy permit. Single use bounds that exposure to one
 grant. Optional recovery returns the same grant
-(<a href="#validation-replay" class="auto internal xref">Section 4.7</a>).<a href="#section-8.1-5" class="pilcrow">¶</a></p>
+(<a href="#recovery-checks" class="auto internal xref">Section 7.2</a>).<a href="#section-8.1-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="security-authorization">
@@ -4545,10 +4551,12 @@ events, and each RAS can log its local subject.<a href="#appendix-A.4-1.4.1" cla
 <a href="#appendix-A.6.1" class="section-number selfRef">A.6.1. </a><a href="#name-idp-mediated-continuation" class="section-name selfRef">IdP-Mediated Continuation</a>
           </h4>
 <p id="appendix-A.6.1-1">A workload can narrow a credential offline when the next service
-accepts its issuer and subject (<span>[<a href="#I-D.li-oauth-delegated-authorization" class="cite xref">I-D.li-oauth-delegated-authorization</a>]</span>).
-Crossing domains can require a new subject identifier and a fresh
-policy decision. Continuation depends on an available IdP trusted by
-both domains. For other trust arrangements, see
+accepts its issuer and subject. This is offline attenuation
+(<span>[<a href="#I-D.li-oauth-delegated-authorization" class="cite xref">I-D.li-oauth-delegated-authorization</a>]</span>). Crossing domains can
+require a new subject identifier and a fresh policy decision.
+Continuation depends on an available IdP trusted by both domains.
+Deployments can use offline attenuation within a domain and return to
+the IdP when crossing domains. For other trust arrangements, see
 <span>[<a href="#I-D.fletcher-transaction-token-chaining-profile" class="cite xref">I-D.fletcher-transaction-token-chaining-profile</a>]</span>.<a href="#appendix-A.6.1-1" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -4599,6 +4607,9 @@ restrictions through chain authorization and current policy
 (<a href="#chain-authorization" class="auto internal xref">Section 5.1</a>). Deployment policy determines whether an
 action serves the user's or tenant's purpose. This document defines
 no purpose claim or agent authorization model.<a href="#appendix-A.6.5-1" class="pilcrow">¶</a></p>
+<p id="appendix-A.6.5-2">Single use limits each assertion to one issued grant. The assertion's
+lifetime limits how long the actor can present it for a new grant
+(<a href="#validation-replay" class="auto internal xref">Section 4.7</a>).<a href="#appendix-A.6.5-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>

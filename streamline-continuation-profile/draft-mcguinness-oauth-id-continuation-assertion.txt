@@ -497,9 +497,10 @@ Table of Contents
    (Section 5.1) and MUST include the root handle in the ID-JAG
    (Section 4.2).
 
-   If tenant policy denies continuation, the IdP MUST NOT establish a
-   chain or include a handle.  Without an anchor, the IdP issues any
-   otherwise authorized ID-JAG under the base profile without a handle.
+   If tenant policy does not permit continuation, the IdP MUST NOT
+   establish a chain or include a handle.  Without an anchor, the IdP
+   issues any otherwise authorized ID-JAG under the base profile without
+   a handle.
 
    Tenant policy can restrict continuation to particular clients,
    grants, or targets.  IdP metadata (Section 6.1) indicates capability
@@ -661,13 +662,13 @@ Table of Contents
        the binding records eligibility for continuation.  The CAI checks
        RAS authorization state.  If the RAS defines the authorization by
        a self-contained, short-lived token it issued, the CAI can
-       instead verify that token (Section 4.4.2).
+       instead verify that token (Section 4.4.2.1).
 
    The CAI SHOULD perform a live recheck if the tenant requires
-   withdrawal to stop issuance before token expiry.  When relying on a
-   self-contained token, the CAI stops issuing assertions at token
-   expiry.  The assertion's exp SHOULD NOT exceed the token's expiry
-   (Section 5.3).
+   withdrawal of a hop's authorization to stop issuance before the RAS
+   token expires.  When relying on a self-contained token, the CAI stops
+   issuing assertions at token expiry.  The assertion's exp SHOULD NOT
+   exceed the token's expiry (Section 5.3).
 
    A domain can further restrict issuance by workload, target or
    purpose.  Hints and propagated context cannot expand the IdP's
@@ -676,9 +677,10 @@ Table of Contents
 4.4.2.  Authorization Evidence
 
    Each request identifies exactly one RAS authorization.  The CAI MUST
-   use its bound handle.  The requester can select an intact context but
-   cannot supply or override its handle separately.  A subject or
-   session alone cannot identify the authorization.
+   use the handle bound to that authorization, whether it reads RAS
+   state directly or uses a carrier.  The requester can select an intact
+   context but cannot supply or override its handle separately.  A
+   subject or session alone cannot identify the authorization.
 
            +===========+======================================+
            | Request   | Source of the authorization context  |
@@ -809,8 +811,9 @@ Table of Contents
       resource that the authenticated client operates, as determined by
       the CAI's registration or configuration of that client.
 
-   The client acts as a resource server (Section 2.3 of [RFC8693]).  For
-   a separate CAI, see Section 4.4.2.1.
+      The client acts as a resource server (Section 2.3 of [RFC8693]).
+      A RAS acting as CAI resolves its own token.  For a separate CAI,
+      see Section 4.4.2.1.
 
    Transaction Token:  The token is valid for the CAI's trust domain
       under Section 12.2 of [I-D.ietf-oauth-transaction-tokens] and has
@@ -1030,20 +1033,20 @@ Table of Contents
        parameters (grant_type, requested_token_type and
        subject_token_type) have the specified values.  Neither
        actor_token nor actor_token_type is present.  If present,
-       authorization_details is a JSON array of objects.  Check 7
-       evaluates audience, resource, scope and individual authorization
-       details.
+       authorization_details is a JSON array of objects.  The
+       authorization check evaluates audience, resource, scope and
+       individual authorization details.
 
    2.  Assertion format and signature.  The assertion meets the
        requirements in Section 4.5.3.1.
 
    3.  Issuer trust.  The handle identifies a hop the IdP issued.  An
        unknown handle fails because the IdP cannot identify the RAS and
-       tenant.  For the hop's recorded tenant and audience, all of the
-       following hold.
+       tenant.  For the hop's recorded tenant and ID-JAG audience (aud),
+       all of the following hold.
 
-       *  The issuer (iss) is the RAS or a CAI the tenant authorizes for
-          that RAS's hops.
+       *  The issuer (iss) is the RAS named in that audience or a CAI
+          the tenant authorizes for that RAS's hops (Section 4.3.1).
 
        *  The IdP trusts the issuer and signing key for that tenant and
           RAS (Section 6.3).
@@ -1467,6 +1470,9 @@ Table of Contents
    validation neither creates a reservation nor modifies an existing
    one.
 
+   Single use establishes neither RAS acceptance nor the freshness of
+   the CAI's evidence (Section 4.4.1.2).
+
    The IdP applies the same clock skew to iat, exp, and nbf during
    validation (Section 4.5.3) and to reservation retention.  The skew
    SHOULD NOT exceed 60 seconds.
@@ -1483,27 +1489,27 @@ Table of Contents
    For common IdP errors (Section 4.5.5), the client can take the
    following actions.
 
-          +======================+=============================+
-          | Response             | Client action               |
-          +======================+=============================+
-          | invalid_request      | Correct the request.  See   |
-          |                      | Section 4.8.3 for retries.  |
-          +----------------------+-----------------------------+
-          | access_denied        | Stop this attempt.  Another |
-          |                      | actor may have permission.  |
-          +----------------------+-----------------------------+
-          | invalid_grant        | Check continuation limits   |
-          |                      | (Section 4.8.2).            |
-          +----------------------+-----------------------------+
-          | invalid_continuation | Stop using this hop         |
-          |                      | (Section 4.8.1).            |
-          +----------------------+-----------------------------+
-          | use_dpop_nonce       | Sign a fresh proof with the |
-          |                      | supplied nonce ([RFC9449]). |
-          +----------------------+-----------------------------+
-          | HTTP 503             | Retry after the indicated   |
-          |                      | delay, if any.              |
-          +----------------------+-----------------------------+
+     +======================+=======================================+
+     | Response             | Client action                         |
+     +======================+=======================================+
+     | invalid_request      | Correct a malformed request;          |
+     |                      | otherwise obtain a fresh assertion or |
+     |                      | stop.  See Section 4.8.3 for retries. |
+     +----------------------+---------------------------------------+
+     | access_denied        | Stop this attempt.  Another actor may |
+     |                      | have permission.                      |
+     +----------------------+---------------------------------------+
+     | invalid_grant        | Check continuation limits             |
+     |                      | (Section 4.8.2).                      |
+     +----------------------+---------------------------------------+
+     | invalid_continuation | Stop using this hop (Section 4.8.1).  |
+     +----------------------+---------------------------------------+
+     | use_dpop_nonce       | Sign a fresh proof with the supplied  |
+     |                      | nonce ([RFC9449]).                    |
+     +----------------------+---------------------------------------+
+     | HTTP 503             | Retry after the indicated delay, if   |
+     |                      | any.                                  |
+     +----------------------+---------------------------------------+
 
                                  Table 3
 
@@ -1639,34 +1645,36 @@ Table of Contents
    revocation of an entire chain and MAY revoke a hop's subtree.  It
    MUST reject continuation on a revoked, expired or ended chain.
 
-        +==================+======================================+
-        | Event            | Effect                               |
-        +==================+======================================+
-        | Session ends     | Chains anchored to that session end. |
-        +------------------+--------------------------------------+
-        | Grant expires or | Chains anchored to that grant end.   |
-        | is revoked       |                                      |
-        +------------------+--------------------------------------+
-        | Tenant withdraws | The chain ends when the IdP observes |
-        | permission       | it.                                  |
-        +------------------+--------------------------------------+
-        | IdP revokes a    | All hops in that chain become        |
-        | chain            | unusable.                            |
-        +------------------+--------------------------------------+
-        | IdP revokes a    | The hop and its descendants cannot   |
-        | subtree          | continue.                            |
-        +------------------+--------------------------------------+
-        | RAS withdraws    | The CAI stops issuance on observing  |
-        | authorization    | it.                                  |
-        +------------------+--------------------------------------+
+       +=============================+=============================+
+       | Event                       | Effect                      |
+       +=============================+=============================+
+       | Session ends                | Chains anchored to that     |
+       |                             | session end.                |
+       +-----------------------------+-----------------------------+
+       | Grant expires or is revoked | Chains anchored to that     |
+       |                             | grant end.                  |
+       +-----------------------------+-----------------------------+
+       | Tenant withdraws permission | The chain ends when the IdP |
+       | to continue the chain       | observes it.                |
+       +-----------------------------+-----------------------------+
+       | IdP revokes a chain         | All hops in that chain      |
+       |                             | become unusable.            |
+       +-----------------------------+-----------------------------+
+       | IdP revokes a subtree       | The hop and its descendants |
+       |                             | cannot continue.            |
+       +-----------------------------+-----------------------------+
+       | RAS withdraws authorization | The CAI stops issuance on   |
+       |                             | observing it.               |
+       +-----------------------------+-----------------------------+
 
                                   Table 5
 
    Only grant-anchored chains can outlive logout (Appendix B.3), even if
-   the session produced the grant.  The IdP observes tenant withdrawal
-   through a policy event or at the next continuation.  Restoring
-   permission cannot revive an ended chain.  Ending a chain blocks both
-   continuation and recovery (Section 7.2).
+   the session produced the grant.  Through a policy event or at the
+   next continuation, the IdP observes that the tenant has withdrawn
+   permission to continue the chain.  Restoring permission cannot revive
+   an ended chain.  Ending a chain blocks both continuation and recovery
+   (Section 7.2).
 
    RAS withdrawal can take effect later if the CAI relies on self-
    contained evidence (Section 4.4.1.2).  Existing assertions remain
@@ -1888,7 +1896,7 @@ Table of Contents
 8.1.  Sender Constraint and Proof of Possession
 
    The workload uses its own key at the CAI and IdP.  The CAI does not
-   compare that key with the caller's key (Section 4.5.2).  Verifying
+   compare that key with the caller's key (Section 4.4.1.1).  Verifying
    the caller's proof gives the workload no control over the caller's
    key.  The workload's proof alone cannot establish its association
    with the authorization (Section 4.4.1.2).
@@ -1915,7 +1923,7 @@ Table of Contents
    actor whose RAS authorization had lapsed could reuse a consumed
    assertion until it expires, for any target the chain authorization
    and current policy permit.  Single use bounds that exposure to one
-   grant.  Optional recovery returns the same grant (Section 4.7).
+   grant.  Optional recovery returns the same grant (Section 7.2).
 
 8.2.  Authorization Enforcement
 
@@ -2446,11 +2454,12 @@ A.6.  Design Considerations
 A.6.1.  IdP-Mediated Continuation
 
    A workload can narrow a credential offline when the next service
-   accepts its issuer and subject
+   accepts its issuer and subject.  This is offline attenuation
    ([I-D.li-oauth-delegated-authorization]).  Crossing domains can
    require a new subject identifier and a fresh policy decision.
    Continuation depends on an available IdP trusted by both domains.
-   For other trust arrangements, see
+   Deployments can use offline attenuation within a domain and return to
+   the IdP when crossing domains.  For other trust arrangements, see
    [I-D.fletcher-transaction-token-chaining-profile].
 
 A.6.2.  CAI Attestation and ID-JAG Redemption
@@ -2486,6 +2495,10 @@ A.6.5.  Authorization Boundary
    (Section 5.1).  Deployment policy determines whether an action serves
    the user's or tenant's purpose.  This document defines no purpose
    claim or agent authorization model.
+
+   Single use limits each assertion to one issued grant.  The
+   assertion's lifetime limits how long the actor can present it for a
+   new grant (Section 4.7).
 
 Appendix B.  Examples
 
