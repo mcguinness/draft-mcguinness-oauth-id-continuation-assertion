@@ -20,7 +20,7 @@ Unless a case says otherwise, assume:
   identity resolves within the chain's tenant and matches `act`, and its
   DPoP proof is valid for the `cnf` key.
 * An invalid DPoP proof has a defect other than its nonce, so
-  `use_dpop_nonce` does not apply (4.6.6).
+  `use_dpop_nonce` does not apply (4.6.5).
 * The client may use this grant type. The `audience` identifies a RAS the
   IdP trusts, and the IdP can resolve the user's subject identifier and the
   actor's client identifier there.
@@ -48,7 +48,7 @@ Unless a case says otherwise, assume:
 * Response: success. The response and the ID-JAG carry the granted
   `scope`, `mail.read`.
 * Resulting state: the assertion is reserved; one child hop is recorded.
-* Sections: 4.6.3 (rule 7), 4.6.3.2, 4.6.4, 4.6.7, B.3.4.
+* Sections: 4.6.3 (rule 7), 4.6.3.2, 4.6.4, 4.9, B.3.4.
 
 ### 2. Details-only request, no detail granted
 
@@ -58,7 +58,7 @@ Unless a case says otherwise, assume:
 * Response: `invalid_authorization_details`.
 * Resulting state: no reservation and no hop. The assertion can be
   presented again until it expires.
-* Sections: 4.6.3 (rule 7), 4.6.3.2, 4.6.6, 4.6.7.
+* Sections: 4.6.3 (rule 7), 4.6.3.2, 4.6.5, 4.9.
 
 ### 3. Mixed request, every detail omitted
 
@@ -72,7 +72,7 @@ Unless a case says otherwise, assume:
 * Resulting state: the assertion is reserved; one child hop is recorded.
 * Contrast: an IdP that refuses the detail instead returns
   `invalid_authorization_details`.
-* Sections: 4.6.3 (rule 7), 4.6.3.2, 4.6.4, 4.6.6, 4.6.7.
+* Sections: 4.6.3 (rule 7), 4.6.3.2, 4.6.4, 4.6.5, 4.9.
 
 ### 4. Values permitted alone, not in combination
 
@@ -90,7 +90,7 @@ Unless a case says otherwise, assume:
   | Neither (policy default scope) | `invalid_scope` |
 
 * Resulting state: no reservation and no hop.
-* Sections: 4.6.3 (rule 7), 4.6.3.2 (last condition), 4.6.6, 4.6.7.
+* Sections: 4.6.3 (rule 7), 4.6.3.2 (last condition), 4.6.5, 4.9.
 
 ### 5. No requested resource granted
 
@@ -105,7 +105,7 @@ Unless a case says otherwise, assume:
   is `invalid_scope`.
 * Resulting state: no reservation and no hop. The assertion can be
   presented again until it expires.
-* Sections: 4.6.3 (rule 7), 4.6.3.2, 4.6.6, 4.6.7.
+* Sections: 4.6.3 (rule 7), 4.6.3.2, 4.6.5, 4.9.
 
 ## Tenant and Trust Changes
 
@@ -121,7 +121,7 @@ Unless a case says otherwise, assume:
   tenant is removed, the client still authenticates, and may still use this
   grant type, through a registration in another tenant only. Without that
   permission, a fresh assertion returns `unauthorized_client`, which
-  precedes rule 4 (4.6.6); recovery does not check it (4.6.7.1).
+  precedes rule 4 (4.6.5); recovery does not check it (4.9.2).
 
   | Request | Client disabled, registration kept | Registration in the chain's tenant removed |
   |---|---|---|
@@ -129,7 +129,7 @@ Unless a case says otherwise, assume:
   | Recovery of the issued grant | the original grant, unchanged | `invalid_request` (actor identity) |
   | Fresh assertion, chain also revoked | `invalid_continuation` (rule 6 precedes rule 7) | `invalid_request` (rule 4 precedes rule 6) |
 
-* Sections: 4.6.2, 4.6.3 (rules 4, 6 and 7), 4.6.3.2, 4.6.6, 4.6.7.1.
+* Sections: 4.6.3 (rules 4, 6 and 7), 4.6.3.2, 4.6.5, 4.7.2, 4.9.2.
 
 ### 7. Tenant withdraws permission to continue the chain
 
@@ -148,7 +148,7 @@ Unless a case says otherwise, assume:
   the revocation check covers H0 and its ancestors. H1 remains revoked.
   An otherwise valid first presentation of an assertion identifying
   H1 returns `invalid_continuation`.
-* Sections: 4.6.3 (rule 6), 4.6.6, 4.6.8, 4.6.7.1, 5, 5.2.
+* Sections: 4.6.3 (rule 6), 4.6.5, 4.9.1, 4.9.2, 4.10, 5, 5.2.
 
 ### 8. Tenant withdraws trust in the CAI after issuance
 
@@ -159,7 +159,7 @@ Unless a case says otherwise, assume:
 * Resulting state: unchanged; no hop and no budget consumed.
 * Contrast: a first presentation of another assertion from that CAI fails
   the signature-key or issuer-trust check with `invalid_request`.
-* Sections: 4.6.3 (rules 2 and 3), 4.6.3.1, 4.6.6, 4.6.7.1, 6.3.
+* Sections: 4.6.3 (rules 2 and 3), 4.6.3.1, 4.6.5, 4.9.1, 4.9.2, 6.3.
 
 ## Recovery and Lifetimes
 
@@ -172,7 +172,7 @@ Unless a case says otherwise, assume:
 * Response: the original grant, unchanged. If the response includes
   `expires_in`, it gives the grant's remaining lifetime.
 * Resulting state: unchanged; no hop and no budget consumed.
-* Sections: 4.6.3 (rule 5), 4.6.6, 4.6.7.1.
+* Sections: 4.6.3 (rule 5), 4.6.5, 4.9.1, 4.9.2.
 
 ### 10. Grant expired, retry window live
 
@@ -181,7 +181,7 @@ Unless a case says otherwise, assume:
 * Request: the first request again.
 * Response: `invalid_request`.
 * Resulting state: unchanged. The client obtains a fresh assertion.
-* Sections: 4.6.6, 4.6.8, 4.6.7.1.
+* Sections: 4.6.5, 4.9.1, 4.9.2, 4.10.
 
 ### 11. Retry after `invalid_grant`
 
@@ -194,7 +194,7 @@ Unless a case says otherwise, assume:
   time.
 * Resulting state: on success, the assertion is reserved and one child hop
   is recorded.
-* Sections: 4.6.3 (rules 5 and 6), 4.6.6, 4.6.8, 4.6.7, 5.3.
+* Sections: 4.6.3 (rules 5 and 6), 4.6.5, 4.9, 4.10, 5.3.
 
 ### 12. Request changed during recovery
 
@@ -203,7 +203,7 @@ Unless a case says otherwise, assume:
 * Response: `invalid_request`.
 * Resulting state: the reservation and the issued grant are unchanged. The
   first request again, unchanged, then returns the original grant.
-* Sections: 4.6.6, 4.6.8, 4.6.7, 4.6.7.1.
+* Sections: 4.6.5, 4.9, 4.9.1, 4.9.2, 4.10.
 
 ## Simultaneous Failures
 
@@ -216,7 +216,7 @@ Unless a case says otherwise, assume:
 * Contrast: with valid client authentication and an invalid DPoP proof,
   the request is outside the retry window, so the IdP validates it and
   returns `invalid_dpop_proof`.
-* Sections: 4.6.3, 4.6.6, 4.6.7, 4.6.7.1.
+* Sections: 4.6.3, 4.6.5, 4.9, 4.9.1, 4.9.2.
 
 ### 14. DPoP proof is invalid and the chain is revoked
 
@@ -225,7 +225,7 @@ Unless a case says otherwise, assume:
   reservation, with an invalid DPoP proof.
 * Response: `invalid_dpop_proof` in both cases.
 * Resulting state: no reservation is created or modified.
-* Sections: 4.6.3 (rules 4 and 6), 4.6.6, 4.6.7, 4.6.7.1.
+* Sections: 4.6.3 (rules 4 and 6), 4.6.5, 4.9, 4.9.1, 4.9.2.
 
 ### 15. Unsupported authorization detail and invalid DPoP proof
 
@@ -239,7 +239,7 @@ Unless a case says otherwise, assume:
 * Resulting state: no reservation and no hop.
 * Contrast: with a valid DPoP proof, the IdP returns
   `invalid_authorization_details`.
-* Sections: 4.6.3 (rules 1, 4, and 7), 4.6.3.2, 4.6.6, 4.6.7.
+* Sections: 4.6.3 (rules 1, 4, and 7), 4.6.3.2, 4.6.5, 4.9.
 
 ### 16. Malformed resource and a revoked ancestor
 
@@ -249,7 +249,7 @@ Unless a case says otherwise, assume:
 * Response: `invalid_continuation`. The chain-state rule precedes the
   authorization rule, which evaluates `resource` values.
 * Resulting state: no reservation and no hop.
-* Sections: 4.6.3 (rules 6 and 7), 4.6.3.2, 4.6.6, 4.6.7.
+* Sections: 4.6.3 (rules 6 and 7), 4.6.3.2, 4.6.5, 4.9.
 
 ## Replay
 
@@ -261,7 +261,7 @@ Unless a case says otherwise, assume:
 * Response: `invalid_request`. The request is validated and fails the
   replay condition.
 * Resulting state: the reservation is unchanged, and no hop is recorded.
-* Sections: 4.6.3 (rule 5), 4.6.6, 4.6.7.
+* Sections: 4.6.3 (rule 5), 4.6.5, 4.9.
 
 ### 18. Replay with an invalid DPoP proof at an IdP without retry
 
@@ -277,7 +277,7 @@ Unless a case says otherwise, assume:
   request matches the ISSUED reservation's `subject_token` hash, so the IdP
   processes it as recovery, and recovery checks the fingerprint before the
   DPoP proof.
-* Sections: 4.6.3 (rules 4 and 5), 4.6.6, 4.6.7, 4.6.7.1.
+* Sections: 4.6.3 (rules 4 and 5), 4.6.5, 4.9, 4.9.1, 4.9.2.
 
 ## Concurrency and Availability
 
@@ -299,7 +299,7 @@ Unless a case says otherwise, assume:
   * ISSUED, at an IdP without idempotent retry: the request is validated
     and fails the replay condition with `invalid_request`.
 * Resulting state: at most one grant and one child hop.
-* Sections: 4.6.3 (rule 5), 4.6.6, 4.6.7, 4.6.7.1.
+* Sections: 4.6.3 (rule 5), 4.6.5, 4.9, 4.9.1, 4.9.2.
 
 ### 20. Concurrent continuations against the last hop
 
@@ -312,7 +312,7 @@ Unless a case says otherwise, assume:
 * Resulting state: at most one additional hop. A request rejected by the
   hop-count limit leaves no reservation and consumes no continuation
   budget, so its assertion can be presented again until it expires.
-* Sections: 4.6.3 (rule 6), 4.6.6, 4.6.8, 4.6.7, 5.3.
+* Sections: 4.6.3 (rule 6), 4.6.5, 4.9, 4.10, 5.3.
 
 ### 21. Shared state unavailable
 
@@ -327,7 +327,7 @@ Unless a case says otherwise, assume:
 * Contrast: a request that would also fail a validation condition, such as
   a malformed request, still gets 503; only a client authentication
   failure precedes it.
-* Sections: 4.6.6, 4.6.7, 4.6.7.1.
+* Sections: 4.6.5, 4.9, 4.9.1, 4.9.2.
 
 ### 22. Client authentication fails and shared state is unavailable
 
@@ -338,7 +338,7 @@ Unless a case says otherwise, assume:
   503 response.
 * Resulting state: no reservation is created or modified, and no hop is
   recorded.
-* Sections: 4.6.6.
+* Sections: 4.6.5.
 
 ## Assertion Issuance
 
@@ -371,7 +371,7 @@ Unless a case says otherwise, assume:
 * Variant: the Transaction Token is valid, but its handle differs from
   the handle bound to the task authorization. The CAI returns
   `invalid_request` and issues no assertion.
-* Sections: 4.4, 4.5, 4.5.1, 4.5.3, 4.5.4, 4.5.5, 4.5.6, 4.5.7, 4.6.7,
+* Sections: 4.4, 4.5, 4.5.1, 4.5.3, 4.5.4, 4.5.5, 4.5.6, 4.5.7, 4.9,
   8.2, B.3.2, B.3.3.
 
 ### 24. Authorization details in the assertion issuance request
@@ -411,7 +411,7 @@ Unless a case says otherwise, assume:
   `kid`, `jku`, or `osc` instead of `x5t#S256`, or contains no `jkt`, and
   also if the DPoP proof is invalid, because well-formedness (rule 2)
   precedes the DPoP check (rule 4).
-* Sections: 3.2, 4.6.3 (rules 2 and 4), 4.6.3.1, 4.6.6.
+* Sections: 3.2, 4.6.3 (rules 2 and 4), 4.6.3.1, 4.6.5.
 
 ## Signing Keys
 
@@ -428,4 +428,4 @@ Unless a case says otherwise, assume:
 * Resulting state: no reservation, and no hop is recorded.
 * Contrast: the response is the same if the DPoP proof is also invalid,
   because issuer trust (rule 3) precedes the DPoP check (rule 4).
-* Sections: 4.6.3 (rules 2, 3 and 4), 4.6.3.1, 4.6.6, 6.3.
+* Sections: 4.6.3 (rules 2, 3 and 4), 4.6.3.1, 4.6.5, 6.3.
