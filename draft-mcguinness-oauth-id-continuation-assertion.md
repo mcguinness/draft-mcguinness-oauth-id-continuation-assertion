@@ -699,7 +699,7 @@ bound to the introspected token's authorization in the
 unless `active` is `true`.
 
 The CAI checks acceptance freshness for each carrier
-({{authorization-binding}}). The source of the authorization context
+({{issuance-checks}}). The source of the authorization context
 depends on the call.
 
 Direct request:
@@ -753,8 +753,8 @@ or another issuance method ({{other-issuance}}). The following
 requirements apply to all methods.
 
 * The client authenticates and proves possession of its key
-  ({{assertion-client-auth}}). The CAI checks authorization binding
-  and eligibility ({{authorization-binding}}).
+  ({{assertion-client-auth}}). The CAI performs the common issuance
+  checks ({{issuance-checks}}).
 * The CAI MUST set the assertion's `aud` claim to the IdP issuer
   identifier recorded in the hop's RAS binding ({{ras-processing}}).
   The CAI MUST NOT accept an IdP audience supplied by the requester.
@@ -837,8 +837,8 @@ deployment-specific.
 
 ### Request Validation {#assertion-preconditions}
 
-The subject token checks apply to Token Exchange. The authorization
-binding and eligibility checks apply to every issuance method.
+The subject token checks apply to Token Exchange. The common issuance
+checks apply to every issuance method.
 
 #### Subject Token Validation {#subject-token-validation}
 
@@ -868,7 +868,7 @@ Assertions, fail this check ({{assertion-error-response}}). The subject
 token identifies the RAS authorization context. The CAI does not copy its
 subject into the assertion.
 
-#### Authorization Binding and Eligibility {#authorization-binding}
+#### Common Issuance Checks {#issuance-checks}
 
 For both token types and all other issuance methods, the CAI MUST
 authenticate the actor and establish all of the following before issuing
@@ -992,7 +992,7 @@ as specified in Section 5.2 of {{RFC6749}} and Section 2.2.2 of
 
   This error also applies if the authorization has no bound handle,
   the token carries a different handle, or the binding does not record
-  eligibility for continuation ({{authorization-binding}}).
+  eligibility for continuation ({{issuance-checks}}).
 
 `unauthorized_client`:
 : The client is not permitted to use this grant type.
@@ -1044,7 +1044,7 @@ An alternative method replaces only the Token Exchange request
 parameters, subject token types, response format, and error codes.
 All other requirements in {{assertion-issuance}} apply, including
 actor authentication, proof of possession of the `cnf` key, the
-checks in {{authorization-binding}}, and the ban on renewable credentials.
+checks in {{issuance-checks}}, and the ban on renewable credentials.
 
 The method supplies the client with the IdP issuer identifier matching
 the assertion's `aud`. The client verifies it as in {{assertion-response}}.
@@ -1301,7 +1301,7 @@ details. A request with `authorization_details` can omit `scope` even
 when no default exists. This lets an API use a single form of
 authorization requirement, as Section 3.1 of {{RFC9396}} recommends.
 
-Target or purpose hints reaching the CAI ({{authorization-binding}})
+Target or purpose hints reaching the CAI ({{issuance-checks}})
 MUST NOT control the IdP's target decision. Propagated context MUST NOT
 expand the authority permitted by the chain authorization and current
 policy.
@@ -1604,7 +1604,7 @@ retain only the reserved pairs.
 
 Presenting a reserved assertion outside recovery fails the replay
 check ({{validation}}). Single use establishes neither RAS acceptance
-nor the freshness of the CAI's evidence ({{authorization-binding}}).
+nor the freshness of the CAI's evidence ({{issuance-checks}}).
 
 ### Idempotent Retry {#idempotent-retry}
 
@@ -1846,7 +1846,7 @@ Withdrawal at a RAS has narrower effects.
 
 * The CAI stops issuing assertions when it observes withdrawal.
   Self-contained acceptance evidence may remain usable until it expires
-  ({{authorization-binding}}).
+  ({{issuance-checks}}).
 * Outside recovery, the IdP checks existing assertions against current
   chain state, trust, and authorization ({{validation}}). Recovery
   applies only the checks in {{recovery-checks}}.
@@ -2092,7 +2092,7 @@ The IdP evaluates the authorization for this chain even if the user
 or actor has broader access under another ({{chain-authorization}}).
 Neither RAS acceptance nor CAI attestation authorizes onward access.
 The CAI checks any offline attenuation segment
-({{authorization-binding}}).
+({{issuance-checks}}).
 
 Broad permissions increase the damage a compromised workload can cause.
 
@@ -2107,7 +2107,7 @@ A substituted handle could continue the wrong user's chain. The CAI
 issues assertions only for actors it has authority to associate with
 the RAS authorization ({{assertion-client-auth}}). It checks the handle
 against that authorization for the workload's request
-({{authorization-binding}}). For a scheduled run, taking a
+({{issuance-checks}}). For a scheduled run, taking a
 handle from the scheduler would bypass the check against active task
 state ({{handle-propagation}}).
 
@@ -3142,7 +3142,7 @@ Neither the scheduler nor BriefingAgent supplies H0.
 
 BriefingAgent presents the Transaction Token to the Platform CAI
 as in {{example-ica}}. With no incoming user request, the CAI applies
-{{authorization-binding}} to durable task state. It authenticates
+{{issuance-checks}} to durable task state. It authenticates
 BriefingAgent, verifies its proof, and checks that the TTS issued the
 token to BriefingAgent for `task-123`. It confirms with PlatformRAS
 that H0 is bound to the active, eligible task authorization and
