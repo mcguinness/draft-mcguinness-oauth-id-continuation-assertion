@@ -1876,6 +1876,14 @@ the IdP as that actor. The IdP determines which authority can name
 each actor from client registrations or trusted credential issuer
 configuration ({{client-identity}}).
 
+An IdP that maps several client registrations to one canonical actor
+treats them as one recipient for recovery when they prove possession
+of the same confirmation key ({{request-fingerprint}}). Recovery then
+returns the original grant, including inherited actor members, to any
+of those registrations. A deployment that needs separate disclosure
+boundaries for two registrations assigns them distinct canonical
+actor identities.
+
 ## Pairing CAIs with Actor Identity Authorities {#security-trust-model}
 
 A tenant might trust a CAI for one domain and an actor identity
@@ -1948,7 +1956,8 @@ The client and target RAS can see inherited actor identifiers and
 extension members in the onward ID-JAG. The IdP denies a new grant
 if policy forbids disclosure ({{continuation-authorization}}).
 Successful recovery returns the original grant without rechecking
-disclosure policy ({{recovery-checks}}).
+disclosure policy, including to another registration of the same
+actor ({{recovery-checks}}, {{security-actor-issuers}}).
 
 Descendant grants preserve inherited actor objects unchanged. When
 creating an actor object, the IdP can minimize disclosure by including

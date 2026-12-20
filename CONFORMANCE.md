@@ -562,7 +562,9 @@ Unless a case says otherwise, assume:
   issuance, an otherwise valid recovery returns the same grant,
   including `team`. The IdP records no new hop. A fresh assertion
   for the same request results in `access_denied` and remains
-  unreserved.
+  unreserved. The result is the same when another registration that
+  maps to TravelService recovers the grant with the same key, even
+  if policy forbids disclosing `team` to that registration (case 12).
 * Contrast: if the IdP temporarily cannot read H1's grant state,
   the response is HTTP 503. There is no reservation or new hop.
 * Redemption variant: the target RAS supports `jwt-dpop` and applies
