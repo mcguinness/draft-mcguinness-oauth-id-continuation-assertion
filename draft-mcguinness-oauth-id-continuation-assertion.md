@@ -1684,7 +1684,8 @@ including on existing chains. Recovery follows {{recovery-checks}}.
 An IdP MAY offer idempotent retry by binding the reservation
 ({{validation-replay}}) to a fingerprint of the first authorized
 request. It records reservation state as RESERVED, ISSUED or FAILED,
-independently of hop acceptance.
+independently of hop acceptance. These names describe the states an
+IdP distinguishes, not a required representation.
 
 Within the retry window, the IdP processes a request as recovery
 if the SHA-256 hash of `subject_token` matches that in an ISSUED
