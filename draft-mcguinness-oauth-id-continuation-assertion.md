@@ -2739,7 +2739,9 @@ both carry `"scope": "mail.read"` ({{success-response}}).
   establishment? Leaving this to tenant policy lets existing
   clients participate unchanged. In {{overview-continuation}},
   the chain authorization and current policy permit `wiki.read`
-  even though the incoming token grants only `tools.invoke`.
+  even though the incoming token grants only `tools.invoke`, so
+  narrowing its own request does not let the root client limit
+  onward access.
 * Should continuation support mutual TLS {{RFC8705}} or distinct
   keys for the assertion and the ID-JAG? How would participants
   advertise supported methods?
