@@ -951,11 +951,11 @@ order within the authorization check. A failed check results in
 
 3. Issuer trust. The handle identifies a hop the IdP issued. An
    unknown handle fails because the IdP cannot identify the RAS
-   and tenant. For the hop's recorded tenant and audience, all of
-   the following hold.
+   and tenant. For the hop's recorded tenant and ID-JAG audience
+   (`aud`), all of the following hold.
 
-   * The issuer (`iss`) is the RAS or a CAI the tenant authorizes
-     for that RAS's hops.
+   * The issuer (`iss`) is the RAS named in that audience or a CAI
+     the tenant authorizes for that RAS's hops ({{hop-activation}}).
    * The IdP trusts the issuer and signing key for that tenant and
      RAS ({{issuer-trust}}).
    * The IdP permits the issuer's pairing with the actor's identity
