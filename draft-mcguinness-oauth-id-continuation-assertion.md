@@ -1177,12 +1177,13 @@ precedence.
    ({{RFC9449}}). A failed proof check results in `invalid_dpop_proof`
    or, for a nonce failure alone, `use_dpop_nonce` ({{error-response}}).
 
-5. Freshness and replay. Allowing for clock skew, `iat` is not in the
-   future, the assertion has not expired, and any `nbf` time has passed
-   (Section 4.1.5 of {{RFC7519}}). The `exp` value follows `iat`. The
-   assertion's lifetime does not exceed the IdP's maximum
-   ({{assertion-claims}}). The IdP has no reservation for the
-   assertion's (`iss`, `jti`) pair ({{validation-replay}}).
+5. Freshness and replay. Allowing for the clock skew in
+   {{validation-replay}}, `iat` is not in the future, the assertion has
+   not expired, and any `nbf` time has passed (Section 4.1.5 of
+   {{RFC7519}}). The `exp` value follows `iat`. The assertion's lifetime
+   does not exceed the IdP's maximum ({{assertion-claims}}). The IdP has
+   no reservation for the assertion's (`iss`, `jti`) pair
+   ({{validation-replay}}).
 
 6. Chain state. The following conditions apply in order.
 
