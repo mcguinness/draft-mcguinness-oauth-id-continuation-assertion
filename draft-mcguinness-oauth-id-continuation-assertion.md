@@ -448,10 +448,11 @@ apply across all chains rooted in it ({{lifecycle-limits}}).
 
 ### Root Client {#root-actor}
 
-The root client appears as a prior actor in a later grant's `act`
-only if the root ID-JAG carries an `act` claim that identifies it
-({{onward-actor}}). Client authentication at the root exchange does
-not by itself make the root client an actor.
+The IdP records the authenticated root client ({{chain-authorization}}).
+Authentication alone does not make that client a prior actor. Only
+the root ID-JAG's `act` claim supplies delegation from the root exchange
+({{onward-actor}}). The root client can later become an actor by
+continuing the chain ({{example-background}}).
 
 The base profile's client authentication considerations apply
 (Section 5.1 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
@@ -1035,9 +1036,9 @@ The IdP first applies the following checks, in order.
    Failure results in `invalid_target`.
 
 3. Target authorization. The requested audience is permitted, and
-   policy permits disclosure of the entire `act` claim
-   ({{onward-actor}}) to the client and target RAS. Failure results
-   in `access_denied`.
+   policy permits disclosure of the proposed ID-JAG's entire `act`
+   claim to both the client and the target RAS ({{onward-actor}}).
+   Failure results in `access_denied`.
 
 Checking the actor first keeps an unauthorized actor from learning
 which targets the IdP trusts or permits, and checking the target next
@@ -1827,8 +1828,9 @@ different handles, similar timing and matching actors in the `act`
 claim can reveal a shared transaction.
 
 The client and target RAS can see inherited actor identifiers and
-extension members in the onward ID-JAG. If policy prevents disclosure,
-the IdP denies the request ({{continuation-authorization}}).
+extension members. The IdP denies a new grant if policy forbids
+disclosure ({{continuation-authorization}}). Successful recovery returns
+the original grant without rechecking disclosure policy ({{recovery-checks}}).
 
 # IANA Considerations {#iana}
 
