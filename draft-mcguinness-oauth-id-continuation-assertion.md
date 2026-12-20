@@ -227,13 +227,6 @@ the IdP Authorization Server and Resource Authorization Server (RAS)
 roles. Section 3 of that specification defines the Identity Assertion
 JWT Authorization Grant (ID-JAG).
 
-The OAuth Actor Profile for Delegation {{I-D.ietf-oauth-actor-profile}}
-describes how `act` represents delegation and uses "hop" for one `act`
-object. In this document, a hop is an ID-JAG the IdP issues in a
-chain. When the same actor continues twice in succession, the IdP
-records two hops but leaves `act` unchanged on the second grant
-({{onward-actor}}).
-
 HTTP examples are non-normative. All requests use HTTPS. Line
 breaks and indentation in form-encoded bodies are for display only.
 Values in angle brackets are placeholders for complete values.
@@ -262,6 +255,8 @@ Hop:
 : The IdP's record of an ID-JAG issued in a chain. Each hop except
   the root has an immutable parent. Its ancestry is the path to the
   root. A hop is terminal if no workload continues from it.
+  The OAuth Actor Profile for Delegation {{I-D.ietf-oauth-actor-profile}}
+  uses "hop" for one `act` object ({{onward-actor}}).
 
 Pairwise subject:
 : A subject identifier specific to a RAS or group of RASes.
@@ -1227,16 +1222,12 @@ Recovery of a previously issued grant omits this decision
 The IdP constructs the onward ID-JAG under Section 3.1 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}. Sections 5.2, 6.2,
 and 6.4 of that profile govern subject resolution and target tenant
-selection. The following table summarizes the sources of selected
+selection. The table shows how continuation determines the following
 claims when present.
 
 | Claim | Source of the value |
 |:------|:--------------------|
-| `iss`, `aud` | IdP and target RAS identifiers, respectively |
-| `sub` | IdP's subject identifier for the target audience |
-| `aud_sub`, `aud_tenant` | Subject and tenant identifiers at the target RAS |
-| `client_id` | Actor's client identifier at the target RAS |
-| `resource`, `scope`, `authorization_details` | Granted access |
+| `client_id` | Current actor's client identifier at the target RAS |
 | `tenant` | User's tenant in the chain authorization |
 | `auth_time`, `acr`, `amr` | Recorded root authentication context |
 | `act` | Current actor and any inherited `act` ({{onward-actor}}) |
@@ -1273,38 +1264,36 @@ of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 
 ### Actor and Client Identifier {#onward-actor}
 
-The outermost `act` identifies the authenticated current actor
-(Section 4.1 of {{RFC8693}}). The assertion supplies no prior actors.
-The IdP MUST construct the onward ID-JAG's `act` as follows.
+The assertion identifies only the current actor. The IdP inherits
+`act`, if present, from the ID-JAG it issued for the hop identified
+by the handle. The actors match if the current actor's canonical
+(`iss`, `sub`) pair exactly matches the outermost inherited pair
+({{client-identity}}).
 
-1. The inherited `act` is the `act` claim of the ID-JAG the IdP
-   issued for the hop identified by the handle. If that ID-JAG has
-   no `act`, there is no inherited `act`.
-2. If the current actor's (`iss`, `sub`) pair exactly matches the
-   outermost inherited pair ({{client-identity}}), the IdP retains
-   the inherited `act` unchanged.
-3. Otherwise, the IdP creates an object with the current actor's
-   canonical `iss` and `sub`. The object can carry other members
-   that the IdP's policy defines. It includes other members of the
-   assertion's `act` only if another specification profiles their
-   use. If there is an inherited `act`, the IdP nests it unchanged
-   in that object's `act` member.
+The IdP MUST construct the onward ID-JAG's `act` as follows
+(Section 4.1 of {{RFC8693}}).
 
-Unchanged means that all member values, including nested actors and
-extension members, are preserved as JSON values. A missing nested
-`act` does not mean the chain has no earlier hop
-({{security-actor-chain}}).
+| Inherited actor | Result |
+|:----------------|:-------|
+| None | Create an object for the current actor. |
+| Same actor | Retain the entire inherited object unchanged. |
+| Different actor | Nest the inherited object unchanged in the `act` member of a new object for the current actor. |
 
-The number of actor objects in `act` can differ from the number of
-hops in the chain. Implementations applying the OAuth Actor Profile
-for Delegation {{I-D.ietf-oauth-actor-profile}} apply its depth
-limits independently of the continuation limits in
-{{lifecycle-limits}}.
+A new object contains the current actor's canonical `iss` and `sub`
+and can include members defined by IdP policy. It includes other
+members from the assertion's `act` only when another specification
+profiles their use. An unchanged object preserves all member values
+as JSON values, including nested actors and extension members.
 
-The onward ID-JAG's `client_id` identifies the current actor's OAuth client
-at the target RAS and may differ from its client identifier at the IdP.
-If the IdP cannot resolve that target client identity, the request fails
-with `access_denied` ({{continuation-authorization}}).
+Each new grant consumes a hop even when `act` is unchanged
+({{lifecycle-limits}}). Depth limits in the OAuth Actor Profile for
+Delegation {{I-D.ietf-oauth-actor-profile}} apply independently when
+that profile is used.
+
+The onward ID-JAG's `client_id` identifies the current actor's OAuth
+client at the target RAS. It can differ from the client identifier
+at the IdP. Failure to resolve it results in `access_denied`
+({{continuation-authorization}}).
 
 ### Example ID-JAG for WikiRAS {#onward-example}
 
@@ -1395,17 +1384,15 @@ that exchange. Old handles remain unusable.
 
 ### Continuation Limits {#client-limits}
 
-The `invalid_grant` error indicates that the request would exceed
-a limit ({{lifecycle-limits}}). It does not identify the limit.
+The `invalid_grant` error does not identify which limit the request
+would exceed ({{lifecycle-limits}}). If the client cannot identify
+the limit, it can retry with increasing delays for a bounded number
+of attempts.
 
-* For a rate limit, the client can retry after the policy-defined
-  window.
-* At the fan-out limit, the client needs another eligible hop unless
-  policy changes.
-* At the hop-count limit, the client needs another eligible chain
-  unless policy changes. Shared limits still apply.
-* If the client cannot identify the limit, it can retry with
-  increasing delays for a bounded number of attempts.
+For a rate limit, the client can wait for the policy window to end.
+Unless policy changes, a fan-out limit requires another eligible
+hop and a hop-count limit requires another eligible chain. Shared
+limits still apply.
 
 After `invalid_grant`, the client can reuse the assertion only until
 expiry. A new assertion requires all applicable issuance checks
@@ -2085,9 +2072,10 @@ continuation unless the target RAS issued a refresh token.
 
 ## Server State {#implementation-state}
 
-* The IdP retains hop records for the life of the chain. It can defer
-  building the tree if handles resolve to the same root and chain
-  authorization and replay reservations remain in force.
+* The IdP retains hop records for the life of the chain. It can
+  store each hop's parent reference and issued `act` value, if any,
+  to carry delegation forward without traversing the tree
+  ({{onward-actor}}). Revocation still depends on ancestry.
 * The IdP can derive unlinkable handles with a keyed one-way function
   subject to {{chain-id}}.
 * The RAS can commit the binding and access token in one transaction.
@@ -2138,13 +2126,11 @@ siblings. Repeated use of a handle is observable ({{privacy}}).
 
 Client authentication alone does not establish actor identity
 (Section 9.10 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
-The IdP maps the client to a canonical identity ({{client-identity}})
-so the same actor can use different registrations. The assertion's
-`act` identifies that actor. It uses the structure of Section 4.1 of
-{{RFC8693}} but does not express that delegation has occurred; the
-onward ID-JAG's `act` does ({{onward-actor}}). The onward ID-JAG's
-`client_id` identifies
-the client that can redeem it at the target RAS ({{onward-actor}}).
+The IdP can map different registrations to the same actor
+({{client-identity}}). In the assertion, `act` identifies the workload.
+In the ID-JAG, `act` expresses delegation and `client_id` identifies
+the client that can redeem the grant at the target RAS
+({{onward-actor}}).
 
 ### Authorization Boundary {#rationale-boundary}
 
