@@ -544,3 +544,73 @@ Unless a case says otherwise, assume:
 * Contrast: a fresh assertion for H1 fails with `invalid_grant`
   even if the actor is unchanged. It remains unreserved.
 * Sections: 4.5.3 (check 6), 4.6.3, 5.4, 7, 7.2.
+
+## Repeated Redemption
+
+### 33. Distinct authorizations for one hop
+
+* State: the RAS permits a second redemption of the same ID-JAG
+  after the first access token expires. Both redemptions identify
+  H0. The first authorization supports an active, eligible task.
+  The second authorization is active but ineligible for continuation.
+* Request: the workload requests an assertion at the CAI using the
+  second access token. It is valid for the resource the workload
+  operates.
+* Response: `invalid_request`. The task's eligibility cannot satisfy
+  the check for the second authorization.
+* Resulting state: no assertion is issued. The existing task can
+  still continue as in case 23. Neither redemption creates a new hop.
+* Contrast: if only the second authorization is eligible, the CAI
+  issues an assertion for that authorization and refuses a Token
+  Exchange for the ineligible task with `invalid_request`.
+* Sections: 4.3, 4.3.1, 4.4.1.2, 4.4.2, 4.4.6.
+
+## Gateway Response Processing
+
+### 34. IdP trust and metadata
+
+* Request: ToolGateway exchanges an incoming access token at GatewayRAS.
+* Response: GatewayRAS returns an assertion and the issuer identifier
+  of an IdP that ToolGateway does not trust for this context.
+* Resulting state: ToolGateway sends neither the assertion nor client
+  credentials to that IdP, even if its metadata names the same issuer.
+* Contrast: if the IdP is trusted but the metadata's `issuer` differs
+  from the returned identifier, ToolGateway stops. If a trusted IdP
+  publishes no metadata, ToolGateway uses the endpoint configured
+  for that issuer.
+* Sections: 4.4.5, 4.4.7, B.1.3.
+
+### 35. Unexpected token type
+
+* Request: ToolGateway requests a continuation assertion at GatewayRAS
+  or an ID-JAG at the IdP.
+* Response: a successful response has `token_type` set to `N_A` but
+  `issued_token_type` is missing or identifies a different token type.
+* Resulting state: ToolGateway does not forward the returned value
+  to the next endpoint. The gateway's check does not undo issuance.
+* Sections: 4, 4.4.5, 4.5.4, B.1.3, B.1.4.
+
+### 36. Missing or mismatched ID-JAG binding
+
+* Request: ToolGateway presents an assertion bound to its DPoP key
+  and proves possession of that key at the IdP.
+* Response: the IdP returns an ID-JAG without `cnf.jkt` or with
+  the thumbprint of a different key.
+* Resulting state: ToolGateway detects the error when it checks the
+  binding. It stops without sending a redemption request to WikiRAS.
+* Sections: 4.5.2, 4.6.2, B.1.5.
+
+### 37. Bearer access token after bound redemption
+
+* State: WikiRAS supports the DPoP-bound JWT grant but does not
+  implement continuation.
+* Request: ToolGateway redeems a correctly bound ID-JAG with a fresh
+  DPoP proof for the bound key.
+* Response: WikiRAS issues a bearer access token as permitted by the
+  base profile.
+* Resulting state: the access token can authorize a wiki call under
+  local policy. WikiRAS ignores the handle.
+* Contrast: a continuation-aware RAS accepting the same grant must
+  bind the access token to the same key and return `token_type` of
+  `DPoP`, even if the authorization is ineligible for continuation.
+* Sections: 4.3, 4.6.2, B.1.5.

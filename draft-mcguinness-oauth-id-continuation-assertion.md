@@ -402,6 +402,12 @@ binding to issue an assertion ({{assertion-issuance}}). The IdP
 uses the handle in the assertion to evaluate the next request under
 the chain authorization and current policy ({{token-exchange}}).
 
+The Token Exchanges at the CAI ({{assertion-token-exchange}}) and
+IdP ({{request}}) both return `N_A` in `token_type`. Before using
+the returned `access_token` value, the continuing client MUST verify
+that `issued_token_type` matches the `requested_token_type` it sent
+(Section 2.2.1 of {{RFC8693}}).
+
 ## Root Exchange {#root-establishment}
 
 An ID-JAG is continuation-capable if it contains the
@@ -522,10 +528,11 @@ no separate acceptance claim or state synchronization with the RAS.
 
 * The RAS MUST bind the handle and issue the access token together.
   Neither operation can succeed without the other.
-* All successful redemptions of the same continuation-capable ID-JAG
-  MUST resolve to the same hop binding, including retries. The
-  validated issuer, handle and `tenant` claim, if present, identify
-  the grant.
+* The RAS MUST bind all successful redemptions of the same
+  continuation-capable ID-JAG, including retries, to the same hop.
+  The validated issuer, handle and `tenant` claim, if present, identify
+  the grant. If the RAS establishes distinct authorizations for that
+  hop, it determines eligibility separately for each ({{ras-processing}}).
 * The RAS exposes the binding only within its trust domain. The handle
   can travel in an access token or other carrier ({{handle-propagation}}).
 
@@ -589,11 +596,13 @@ establish all of the following before issuing the assertion.
    for this request ({{hop-activation}}). The actor received that
    context or was designated to perform the task it authorizes.
 
-5. Acceptance and eligibility. The authorization remains active and
-   the binding records eligibility for continuation. The CAI checks
-   RAS authorization state. If the RAS defines the authorization by
-   a self-contained, short-lived token it issued, the CAI can instead
-   verify that token ({{separate-cai}}).
+5. Acceptance and eligibility. The authorization for this request
+   remains active and its binding records eligibility for continuation.
+   Eligibility of another authorization bound to the same hop does
+   not satisfy this check. The CAI checks RAS authorization state.
+   If the RAS defines the authorization by a self-contained,
+   short-lived token it issued, the CAI can instead verify that
+   token ({{separate-cai}}).
 
 The CAI SHOULD perform a live recheck if the tenant requires withdrawal
 of a hop's authorization to stop issuance before the RAS token expires.
@@ -770,6 +779,11 @@ This document adds one response parameter.
   `aud` claim. The client uses this parameter to identify the IdP
   without decoding the assertion.
 
+Before sending the assertion or client credentials to the IdP, the
+client MUST establish trust in that IdP for this authorization
+context independently of the CAI response. The client can use local
+configuration or federation policy.
+
 If the IdP publishes metadata, the client retrieves it using the
 returned issuer identifier and the `oauth-authorization-server`
 well-known URI suffix (Section 3 of {{RFC8414}}). Before sending
@@ -777,10 +791,6 @@ the assertion or its credentials to `token_endpoint`, the client
 MUST verify that the metadata's `issuer` exactly matches
 `identity_continuation_authorization_server`. If the IdP publishes no
 metadata, the client uses configuration bound to that identifier.
-
-The client SHOULD present the assertion only to an IdP it is configured
-to trust. The response parameter identifies the destination but does
-not establish trust.
 
 GatewayRAS returns the assertion and the IdP issuer identifier.
 
@@ -917,11 +927,9 @@ credential separate from the key bound to the assertion.
 
 The continuing client MUST prove possession of the key identified by
 `cnf`. The IdP never accepts the assertion as a bearer token ({{RFC7800}}).
-The IdP MUST bind the onward ID-JAG to a key the client proves in the
-request.
-
-This document defines only DPoP confirmation. The client sends one
-DPoP proof {{RFC9449}}, so the assertion and ID-JAG use the same key.
+The client sends one DPoP proof {{RFC9449}}. The IdP MUST bind the
+onward ID-JAG to the same DPoP key identified by the assertion's
+`cnf.jkt`. This document defines only DPoP confirmation.
 To rotate the key, the client obtains an assertion bound to the new
 key. The target RAS verifies the binding ({{onward-redemption}}).
 
@@ -1253,8 +1261,11 @@ root authentication.
 
 The onward ID-JAG carries `cnf`. Section 9.11.1.1 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}} recommends that the
-client check the binding against its DPoP key. To redeem the ID-JAG,
-the client uses the DPoP-bound JWT grant
+client check the binding against its DPoP key. If the client detects
+that `cnf.jkt` is missing or does not match that key, it MUST NOT
+present the grant to the target RAS.
+
+To redeem the ID-JAG, the client uses the DPoP-bound JWT grant
 (`urn:ietf:params:oauth:grant-type:jwt-dpop`) and a fresh proof of
 the bound key ({{I-D.parecki-oauth-jwt-dpop-grant}}, Section 9.11.1.2.1
 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
@@ -2355,10 +2366,8 @@ Pragma: no-cache
 }
 ~~~
 
-The `N_A` token type indicates that the result cannot be used as an
-access token (Section 2.2.1 of {{RFC8693}}). This also applies to
-the ID-JAG in the next response. In both exchanges ToolGateway checks
-that `issued_token_type` matches the type it requested.
+ToolGateway checks `issued_token_type` in both exchanges ({{access}}).
+It stops if it receives an unexpected token type.
 
 ToolGateway checks that `identity_continuation_authorization_server`
 identifies a configured, trusted IdP. It retrieves the IdP's metadata
@@ -2415,7 +2424,8 @@ Pragma: no-cache
 ### ToolGateway Redeems the ID-JAG at WikiRAS {#example-gateway-terminal}
 
 ToolGateway checks that the ID-JAG's `cnf` claim contains the `jkt`
-thumbprint of its DPoP key ({{onward-redemption}}). It sends the
+thumbprint of its DPoP key ({{onward-redemption}}). If the check
+fails, it stops before contacting WikiRAS. Otherwise, it sends the
 `access_token` value from the IdP unchanged in `assertion` and uses
 the DPoP-bound JWT grant at WikiRAS. The separate `client_assertion`
 authenticates ToolGateway to WikiRAS.
