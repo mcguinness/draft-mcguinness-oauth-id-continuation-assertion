@@ -258,7 +258,7 @@ Current actor:
 
 Hop:
 : The IdP's record of an ID-JAG issued in a chain. Each hop except
-  the root has an immutable parent. Its lineage is the path to the
+  the root has an immutable parent. Its ancestry is the path to the
   root. A hop is terminal if no workload continues from it.
 
 Pairwise subject:
