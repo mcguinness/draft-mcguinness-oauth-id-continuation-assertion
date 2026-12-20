@@ -3146,10 +3146,15 @@ in that object's <code>act</code> member.<a href="#section-4.6.3-2.3.1" class="p
 extension members, are preserved as JSON values. A missing nested
 <code>act</code> does not mean the chain has no earlier hop
 (<a href="#security-actor-chain" class="auto internal xref">Section 8.6</a>).<a href="#section-4.6.3-3" class="pilcrow">¶</a></p>
-<p id="section-4.6.3-4">The onward ID-JAG's <code>client_id</code> identifies the current actor's OAuth client
+<p id="section-4.6.3-4">The number of actor objects in <code>act</code> can differ from the number of
+hops in the chain. Implementations applying the OAuth Actor Profile
+for Delegation <span>[<a href="#I-D.ietf-oauth-actor-profile" class="cite xref">I-D.ietf-oauth-actor-profile</a>]</span> apply its depth
+limits independently of the continuation limits in
+<a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>.<a href="#section-4.6.3-4" class="pilcrow">¶</a></p>
+<p id="section-4.6.3-5">The onward ID-JAG's <code>client_id</code> identifies the current actor's OAuth client
 at the target RAS and may differ from its client identifier at the IdP.
 If the IdP cannot resolve that target client identity, the request fails
-with <code>access_denied</code> (<a href="#continuation-authorization" class="auto internal xref">Section 4.5.3.2</a>).<a href="#section-4.6.3-4" class="pilcrow">¶</a></p>
+with <code>access_denied</code> (<a href="#continuation-authorization" class="auto internal xref">Section 4.5.3.2</a>).<a href="#section-4.6.3-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="onward-example">
@@ -3543,10 +3548,7 @@ management for this purpose.<a href="#section-5.3-5" class="pilcrow">¶</a></p>
           </tbody>
         </table>
 <p id="section-5.4-3">The rate limit counts only successful issuances. Each new grant
-counts as a hop even when <code>act</code> stays unchanged (<a href="#onward-actor" class="auto internal xref">Section 4.6.3</a>).
-Each continuation adds at most one actor object to <code>act</code>, so the
-hop-count limit also bounds its nesting beyond the root ID-JAG's
-<code>act</code>.<a href="#section-5.4-3" class="pilcrow">¶</a></p>
+counts as a hop even when <code>act</code> stays unchanged (<a href="#onward-actor" class="auto internal xref">Section 4.6.3</a>).<a href="#section-5.4-3" class="pilcrow">¶</a></p>
 <p id="section-5.4-4">Tenant policy can set a shared hop-count or rate limit across all chains
 rooted in the same chain authorization. A retried root exchange
 (<a href="#root-establishment" class="auto internal xref">Section 4.1</a>) <span class="bcp14">MUST NOT</span> evade that limit. Revoking the chain
