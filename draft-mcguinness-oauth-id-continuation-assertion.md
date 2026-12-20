@@ -2142,6 +2142,10 @@ restrictions through chain authorization and current policy
 action serves the user's or tenant's purpose. This document defines
 no purpose claim or agent authorization model.
 
+Single use limits each assertion to one issued grant. The assertion's
+lifetime limits how long the actor can present it for a new grant
+({{validation-replay}}).
+
 # Examples {#examples}
 
 These examples are non-normative. The gateway example follows one
