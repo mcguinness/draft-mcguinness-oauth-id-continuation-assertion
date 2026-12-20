@@ -196,20 +196,22 @@ handle, but ToolGateway cannot continue from it.
 
 ### ToolGateway Calls the Wiki API {#overview-continuation}
 
-ToolGateway validates the incoming call and exchanges the access
-token at GatewayRAS for an assertion bound to ToolGateway's own
-Demonstrating Proof of Possession (DPoP) key {{RFC9449}}.
+ToolGateway validates AgentApp's call as a resource server. It then
+acts as a client using Demonstrating Proof of Possession (DPoP)
+{{RFC9449}}. ToolGateway signs a fresh proof with its own key for
+each of the three token requests.
 
-ToolGateway verifies the IdP issuer identifier ({{assertion-response}})
-and exchanges the assertion at the IdP for an ID-JAG addressed to
-WikiRAS. The IdP resolves Alice from the handle. Chain authorization
-and current policy permit `wiki.read` even though the incoming token
-grants only `tools.invoke`.
-
-ToolGateway redeems the ID-JAG at WikiRAS using the base profile's
-DPoP-bound JWT grant ({{onward-redemption}}). WikiRAS ignores the
-new handle. Only the resulting access token authorizes the wiki API
-call.
+1. At GatewayRAS, ToolGateway exchanges the incoming access token for
+   an assertion bound to its own key ({{assertion-token-exchange}}).
+   It verifies the returned IdP issuer identifier ({{assertion-response}}).
+2. At the IdP, ToolGateway presents the assertion as `subject_token`
+   to obtain an ID-JAG for WikiRAS ({{request}}). The IdP resolves
+   Alice from the handle. Chain authorization and current policy permit
+   `wiki.read` even though the incoming token grants only `tools.invoke`.
+3. At WikiRAS, ToolGateway presents the ID-JAG in `assertion` using
+   the base profile's DPoP-bound JWT grant ({{onward-redemption}}).
+   WikiRAS ignores the new handle. Only the resulting access token
+   authorizes the wiki API call.
 
 # Conventions and Definitions {#terms}
 
@@ -487,7 +489,7 @@ Handles are non-secret but sensitive to disclosure
    The IdP MUST use it only to resolve hop state, subject, and policy,
    never as authority.
 
-## ID-JAG Redemption {#ras-processing}
+## Handle Binding at ID-JAG Redemption {#ras-processing}
 
 A continuation-aware RAS advertises the continuation grant profile
 ({{metadata-ras}}). Other RASes process the ID-JAG under the
@@ -553,7 +555,7 @@ It MUST NOT issue a renewable credential, such as a refresh token,
 with the assertion. Renewal could let the workload obtain another
 assertion without the CAI rechecking the RAS authorization.
 
-#### Client Authentication and Proof of Possession {#assertion-client-auth}
+#### Authentication and Proof of Possession at the CAI {#assertion-client-auth}
 
 The client MUST authenticate to the CAI. For Token Exchange, it does
 so at the CAI's token endpoint (Section 2.3 of {{RFC6749}}). The
@@ -670,7 +672,7 @@ Deployments keep handles out of logs and traces. They exclude handles
 from all responses except those that deliver an ID-JAG, an Identity
 Continuation Assertion, or a carrier.
 
-### Assertion Issuance Request {#assertion-token-exchange}
+### Assertion Request to the CAI {#assertion-token-exchange}
 
 A CAI that is an OAuth authorization server MAY issue assertions at its
 token endpoint using OAuth 2.0 Token Exchange {{RFC8693}}. A RAS acting
@@ -755,7 +757,7 @@ Other token types, including ID-JAGs and Identity Continuation
 Assertions, fail this check ({{assertion-error-response}}). The CAI does
 not copy the token's subject into the assertion.
 
-### Successful Response {#assertion-response}
+### Successful Response from the CAI {#assertion-response}
 
 A successful Token Exchange response (Section 2.2.1 of {{RFC8693}})
 includes the following parameters.
@@ -814,7 +816,7 @@ Pragma: no-cache
 For the decoded assertion, see {{assertion-claims}}. ToolGateway
 uses the issuer identifier as shown in {{example-gateway-ica}}.
 
-### Error Response {#assertion-error-response}
+### Error Response from the CAI {#assertion-error-response}
 
 If the Token Exchange request fails, the CAI returns an error response
 as specified in Section 5.2 of {{RFC6749}} and Section 2.2.2 of
@@ -872,7 +874,7 @@ It specifies the target RAS and requested access only in this
 exchange and needs a resolvable client identity at the target RAS
 ({{onward-actor}}).
 
-### Continuation Request {#request}
+### Continuation Request to the IdP {#request}
 
 The client sends the Token Exchange request defined in Section 4.3
 of {{I-D.ietf-oauth-identity-assertion-authz-grant}} to the IdP's
@@ -919,7 +921,7 @@ grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Atoken-exchange
 &client_assertion=<gateway-client-jwt-for-idp>
 ~~~
 
-### Client Authentication and Proof of Possession {#continuation-proof}
+### Authentication and Proof of Possession at the IdP {#continuation-proof}
 
 The IdP authenticates the client and determines its canonical actor
 identity ({{client-identity}}). The client can authenticate with a
@@ -1095,7 +1097,7 @@ MUST NOT control the IdP's target decision. Propagated context MUST NOT
 expand the authority permitted by the chain authorization and current
 policy.
 
-### Successful Response {#success-response}
+### Successful Response from the IdP {#success-response}
 
 The IdP returns the onward ID-JAG ({{onward-id-jag}}) in the
 `access_token` parameter of the response defined in Section 4.3.4
@@ -1145,7 +1147,7 @@ Pragma: no-cache
 For the decoded ID-JAG, see {{onward-example}}. ToolGateway redeems
 it at WikiRAS as shown in {{example-gateway-terminal}}.
 
-### Error Response {#error-response}
+### Error Response from the IdP {#error-response}
 
 Except for HTTP 503, errors follow Section 5.2 of {{RFC6749}} and
 Section 2.2.2 of {{RFC8693}}. An invalid or unacceptable subject
@@ -1266,7 +1268,7 @@ unchanged. Continuation MUST NOT extend or strengthen the authentication
 context, for example by raising `acr` or adding `amr` beyond the user's
 root authentication.
 
-### Key Binding and Redemption {#onward-redemption}
+### Redeeming the Onward ID-JAG {#onward-redemption}
 
 The onward ID-JAG carries `cnf`. To redeem it, the client uses the
 DPoP-bound JWT grant (`urn:ietf:params:oauth:grant-type:jwt-dpop`)
@@ -2061,11 +2063,12 @@ This appendix is non-normative.
 
 ## Deployment Topologies {#deployment-topologies}
 
-If the RAS acts as CAI, the gateway can use the RAS token endpoint
-({{example-gateway}}). A separate CAI can isolate signing keys or
-serve a shared RAS ({{example}}). The gateway uses local configuration
-to locate it. Both arrangements use the same client exchanges.
-
+When the RAS acts as CAI and supports assertion issuance by Token
+Exchange, the gateway uses the RAS token endpoint ({{example-gateway}}).
+Advertising handle binding alone neither identifies the CAI nor
+indicates support for that exchange ({{metadata-ras}}). The gateway
+uses local configuration to locate a separate CAI ({{example}}),
+which can isolate signing keys or serve a shared RAS.
 Choose the evidence source ({{separate-cai}}) according to how soon
 withdrawal needs to take effect. A JWT access token {{RFC9068}} can
 reflect stale state. Introspection can establish token activity
