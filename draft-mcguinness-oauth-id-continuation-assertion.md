@@ -592,9 +592,10 @@ Hints and propagated context cannot expand the IdP's authority
 ### Authorization Evidence {#handle-propagation}
 
 Each request identifies exactly one RAS authorization. The CAI MUST
-use its bound handle. The requester can select an intact context but
-cannot supply or override its handle separately. A subject or session
-alone cannot identify the authorization.
+use the handle bound to that authorization, whether it reads RAS state
+directly or uses a carrier. The requester can select an intact context
+but cannot supply or override its handle separately. A subject or
+session alone cannot identify the authorization.
 
 | Request | Source of the authorization context |
 |:--------|:------------------------------------|
