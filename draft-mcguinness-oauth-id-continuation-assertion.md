@@ -226,10 +226,11 @@ roles. Section 3 of that specification defines the Identity Assertion
 JWT Authorization Grant (ID-JAG).
 
 The OAuth Actor Profile for Delegation {{I-D.ietf-oauth-actor-profile}}
-describes how `act` represents delegation. Here the IdP also records
-each ID-JAG it issues in a chain. When the same actor continues
-twice in succession, the IdP records two hops and leaves `act`
-unchanged on the second grant ({{onward-actor}}).
+describes how `act` represents delegation and uses "hop" for one `act`
+object. In this document, a hop is an ID-JAG the IdP issues in a
+chain. When the same actor continues twice in succession, the IdP
+records two hops but leaves `act` unchanged on the second grant
+({{onward-actor}}).
 
 HTTP examples are non-normative. All requests use HTTPS. Line
 breaks and indentation in form-encoded bodies are for display only.
