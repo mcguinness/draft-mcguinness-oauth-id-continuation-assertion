@@ -496,7 +496,12 @@ Unless a case says otherwise, assume:
   H0. AgentApp remains the recorded root client.
 * Contrast: if the root ID-JAG carried an `act` identifying
   AgentApp, ToolGateway's `act` would nest that object unchanged.
-* Sections: 4.1.3, 4.6.3, 4.6.4, 4.7, 5.1.
+* Variant: BriefingAgent obtains a root ID-JAG without `act` and
+  then continues from that root as in B.3. The child ID-JAG names
+  BriefingAgent as the current actor. If another actor continues
+  from that child, its ID-JAG nests BriefingAgent's actor object
+  unchanged.
+* Sections: 4.1.3, 4.6.3, 4.6.4, 4.7, 5.1, B.3.
 
 ### 31. A different actor continues from one branch
 
@@ -514,9 +519,14 @@ Unless a case says otherwise, assume:
   the requesting client, the response is `access_denied`. No grant
   with a shortened actor object is issued. No reservation or child
   hop is created.
+* Recovery: if policy first forbids disclosure of `team` after
+  issuance, an otherwise valid recovery returns the same grant,
+  including `team`. The IdP records no new hop. A fresh assertion
+  for the same request results in `access_denied` and remains
+  unreserved.
 * Contrast: if the IdP temporarily cannot read H1's grant state,
   the response is HTTP 503. There is no reservation or new hop.
-* Sections: 4.5.3.2, 4.5.5, 4.6.3, 4.7, B.2.3.
+* Sections: 4.5.3.2, 4.5.5, 4.6.3, 4.7, 7.2, 9, B.2.3.
 
 ### 32. Same actor at the last available hop
 
