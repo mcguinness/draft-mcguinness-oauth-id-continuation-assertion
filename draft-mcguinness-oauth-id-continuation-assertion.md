@@ -473,8 +473,12 @@ the original ID-JAG, where supported, adds no hop.
 The IdP records the authenticated root client ({{chain-authorization}}).
 Authentication alone does not make that client a prior actor. Only
 the root ID-JAG's `act` claim supplies delegation from the root exchange
-({{onward-actor}}). The root client can later become an actor by
-continuing the chain ({{example-background}}).
+({{onward-actor}}). This document does not define how a root ID-JAG
+obtains `act`, but an extension can. For example, the OAuth Actor
+Profile for Delegation defines `actor_token` processing that places
+`act` in an ID-JAG (Sections 5.2 and 6.3 of
+{{I-D.ietf-oauth-actor-profile}}). The root client can later become
+an actor by continuing the chain ({{example-background}}).
 
 The base profile's client authentication considerations apply
 (Section 5.1 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
