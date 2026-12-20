@@ -464,7 +464,10 @@ which condition failed.
 
 If hop or limit state needed to establish a chain is temporarily
 unavailable, the IdP rejects the root exchange with HTTP 503 instead
-of issuing an ID-JAG without a handle ({{error-response}}).
+of issuing an ID-JAG without a handle ({{error-response}}). A root
+exchange that tenant policy does not permit to continue, or whose
+subject token resolves to no lifecycle anchor, needs no chain state.
+The IdP processes it under the base profile.
 
 Tenant policy can restrict continuation to particular clients, grants,
 or targets. IdP metadata ({{metadata-idp}}) indicates capability only.
