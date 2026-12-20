@@ -912,9 +912,10 @@ assertions when the token expires. The assertion's `exp` SHOULD NOT
 exceed the token's expiry. This prevents a new continuation from
 starting after the supporting evidence expires ({{lifecycle-ending}}).
 
-A domain can limit issuance to specific workloads. Target or purpose
-hints can further restrict issuance. Neither these hints nor propagated
-context can expand the authority the IdP may grant ({{validation}}).
+A domain can add issuance conditions, such as limiting which workloads
+can obtain assertions. Target or purpose hints can further restrict
+issuance. Neither these hints nor propagated context can expand the
+authority the IdP may grant ({{validation}}).
 
 ### Successful Response {#assertion-response}
 
