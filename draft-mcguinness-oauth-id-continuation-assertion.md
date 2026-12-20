@@ -1204,8 +1204,8 @@ order within the authorization check. A failed check results in
    {{assertion-claims}} and matches the authenticated client's
    canonical actor identity in the chain's tenant ({{client-identity}}).
    A valid DPoP proof demonstrates possession of the `cnf` key
-   ({{RFC9449}}). A failed proof check results in `invalid_dpop_proof`
-   or, for a nonce failure alone, `use_dpop_nonce` ({{error-response}}).
+   ({{RFC9449}}). A failed proof check results in the error that
+   {{error-response}} specifies for DPoP proofs.
 
 5. Freshness and replay. Allowing for the clock skew in
    {{validation-replay}}, `iat` is not in the future, the assertion has
@@ -1682,8 +1682,8 @@ another error. {{error-response}} specifies precedence.
    tenant ({{tenant-registration}}).
 5. The request matches the fingerprint, including that identity.
 6. The DPoP proof demonstrates possession of the `cnf` key. A failed
-   proof check results in `invalid_dpop_proof` or `use_dpop_nonce`
-   ({{error-response}}).
+   proof check results in the error that {{error-response}} specifies
+   for DPoP proofs.
 7. Neither the hop identified by the assertion nor any ancestor is
    revoked. The chain has not ended, including through anchor expiry
    or withdrawal of permission to continue ({{lifecycle-ending}}).
