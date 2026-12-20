@@ -2102,10 +2102,12 @@ Testing before deployment can cover the following cases.
 ### IdP-Mediated Continuation {#decision-rule}
 
 A workload can narrow a credential offline when the next service
-accepts its issuer and subject ({{I-D.li-oauth-delegated-authorization}}).
-Crossing domains can require a new subject identifier and a fresh
-policy decision. Continuation depends on an available IdP trusted by
-both domains. For other trust arrangements, see
+accepts its issuer and subject. This is offline attenuation
+({{I-D.li-oauth-delegated-authorization}}). Crossing domains can
+require a new subject identifier and a fresh policy decision.
+Continuation depends on an available IdP trusted by both domains.
+Deployments can use offline attenuation within a domain and return to
+the IdP when crossing domains. For other trust arrangements, see
 {{I-D.fletcher-transaction-token-chaining-profile}}.
 
 ### CAI Attestation and ID-JAG Redemption {#rationale-grant-type}
