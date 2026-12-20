@@ -187,7 +187,7 @@ IdP. For configuration, HTTP messages, and error handling, see
 
 ### AgentApp Calls ToolGateway {#overview-root}
 
-The IdP starts a chain when it issues AgentApp's ID-JAG. It records
+Here the IdP starts a chain when it issues AgentApp's ID-JAG. It records
 the root hop and includes an opaque reference to that hop in the
 ID-JAG. GatewayRAS binds this continuation handle to the authorization
 and issues an access token. The call can also succeed without a
@@ -574,9 +574,9 @@ establish all of the following before issuing the assertion.
 
 5. Acceptance and eligibility. The authorization remains active and
    the binding records eligibility for continuation. The CAI checks
-   RAS authorization state or verifies a self-contained, short-lived
-   token issued by the RAS if the RAS defines the authorization by
-   that token ({{handle-propagation}}).
+   RAS authorization state. If the RAS defines the authorization by
+   a self-contained, short-lived token it issued, the CAI can instead
+   verify that token ({{handle-propagation}}).
 
 The CAI SHOULD perform a live recheck if the tenant requires withdrawal
 to stop issuance before token expiry. When relying on a self-contained
@@ -648,7 +648,7 @@ Deployments keep handles out of logs and traces. They exclude handles
 from all responses except those that deliver an ID-JAG, an Identity
 Continuation Assertion, or a carrier.
 
-### Token Exchange Request {#assertion-token-exchange}
+### Assertion Issuance Request {#assertion-token-exchange}
 
 A CAI that is an OAuth authorization server MAY issue assertions at its
 token endpoint using OAuth 2.0 Token Exchange {{RFC8693}}. A RAS acting
@@ -754,7 +754,7 @@ This specification adds one response parameter.
   ID-JAG. The CAI MUST set its value to the assertion's `aud` claim. The client
   uses this parameter to identify the IdP without decoding the assertion.
 
-The client uses the issuer identifier to locate the IdP's token endpoint.
+The client locates the IdP's token endpoint as follows.
 
 * If the IdP publishes metadata {{RFC8414}}, the client obtains
   `token_endpoint` by retrieving that metadata using the
@@ -844,10 +844,10 @@ the assertion's `aud`. The client verifies it as in {{assertion-response}}.
 
 ## Continuation Exchange at the IdP {#token-exchange}
 
-The continuing client requests an ID-JAG using the CAI's assertion
-as the subject token. Only this exchange specifies the target RAS
-and requested access. The client needs a resolvable identity at
-that RAS ({{onward-actor}}).
+The continuing client exchanges the CAI's assertion for an ID-JAG.
+It specifies the target RAS and requested access only in this
+exchange and needs a resolvable client identity at the target RAS
+({{onward-actor}}).
 
 ### Continuation Request {#request}
 
@@ -856,8 +856,7 @@ of {{I-D.ietf-oauth-identity-assertion-authz-grant}} to the IdP's
 token endpoint. The `grant_type` (Section 2.1 of {{RFC8693}}),
 `requested_token_type`, `audience`, `resource`, `scope`, and
 `authorization_details` parameters follow the base profile.
-The following definitions replace the base profile's subject token
-parameters.
+This profile changes the values of the two subject token parameters.
 
 `subject_token`:
 : REQUIRED. An Identity Continuation Assertion ({{assertion}}).
@@ -1358,12 +1357,12 @@ only the reserved pairs. For recovery, see {{idempotent-retry}}.
 
 ## Client Error Handling {#client-recovery}
 
-The following guidance applies to the continuation exchange at the
-IdP ({{error-response}}).
+For common IdP errors ({{error-response}}), the client can take
+the following actions.
 
 | Response | Client action |
 |:---------|:--------------|
-| `invalid_request` | Correct or abandon. For retries, see {{lost-response}}. |
+| `invalid_request` | Correct the request. See {{lost-response}} for retries. |
 | `access_denied` | Stop this attempt. Another actor may have permission. |
 | `invalid_grant` | Check continuation limits ({{client-limits}}). |
 | `invalid_continuation` | Stop using this hop ({{permanent-failure}}). |
@@ -2059,34 +2058,26 @@ identifier at the target RAS. See {{example-gateway-provisioning}}.
 
 ## Access Token Reuse {#token-reuse}
 
-Continuation is per authorization context, not per call. A client
-can reuse a valid access token covering the requested access for the
-same user, tenant, actor, key, and referenced hop. A sibling hop can
-have the same user and target. Reusing its token would associate the
-call with the wrong branch for lineage and revocation. A gateway can
-meet this condition by caching each access token under the incoming
-authorization context from which it obtained the token. When it
-cannot establish that a later request has the same context, it
-obtains a new token.
+A gateway can cache a valid access token under the incoming
+authorization context that produced it. Reuse requires the same
+user, tenant, actor, key and source hop, and a token covering the
+requested access. Matching user and target alone could select a
+sibling hop with different lineage and revocation dependencies.
+If the gateway cannot establish a match, it obtains a new token.
 
-After the ID-JAG expires, replacing the access token requires another
-assertion and continuation unless the target RAS issued a refresh token.
-Each new continuation depends on IdP availability ({{decision-rule}}).
+After ID-JAG expiry, replacing the access token requires a new
+continuation unless the target RAS issued a refresh token.
 
 ## Server State {#implementation-state}
 
-* The IdP retains hop records for the chain's lifetime. It can defer
-  building the tree until the first continuation if the handle still
-  resolves to the same root and chain authorization.
-* Replay reservations apply even if the IdP defers building the tree
-  ({{validation-replay}}). Recovery also requires the issued grant and
-  request fingerprint ({{idempotent-retry}}).
-* The IdP can derive handles with a keyed one-way function if they
-  remain unlinkable and satisfy {{chain-id}}.
-* The RAS can commit the handle binding and token in a single
-  transaction, releasing the token only after the binding succeeds.
-* For audit, the CAI can log issuance and limit enforcement, the IdP
-  can correlate chain events, and each RAS can log its local subject.
+* The IdP retains hop records for the life of the chain. It can defer
+  building the tree if handles resolve to the same root and chain
+  authorization and replay reservations remain in force.
+* The IdP can derive unlinkable handles with a keyed one-way function
+  subject to {{chain-id}}.
+* The RAS can commit the binding and access token in one transaction.
+* For audit, the CAI can log issuance, the IdP can correlate chain
+  events, and each RAS can log its local subject.
 
 ## Deployment Tests {#deployment-tests}
 
@@ -2128,27 +2119,12 @@ siblings. Repeated use of a handle is observable ({{privacy}}).
 
 ### Actor Identity and Target Client Identity {#rationale-client-id}
 
-In {{RFC8693}}, the `act` claim normally records a delegation by
-naming the party acting for the token's subject. In an Identity
-Continuation Assertion, it identifies the authenticated actor
-associated with the accepted authorization context. The IdP
-evaluates that actor's continuation request ({{assertion-claims}},
-{{validation}}).
-
 Client authentication alone does not establish actor identity
 (Section 9.10 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
-The IdP identifies the root actor from the authenticated client's
-registration or credential issuer configuration, independently of
-the authentication method ({{client-identity}}).
-
-At continuation, the IdP uses the same mapping to compare the
-authenticated client with the actor the CAI names in `act`. The
-assertion grants no downstream authority.
-
-A workload can have different client identifiers at different RASes.
-The canonical identity in `act` preserves its lineage across
-registrations. The onward ID-JAG's `client_id` identifies the client
-that can redeem the grant at the target RAS.
+The IdP maps the client to a canonical identity ({{client-identity}})
+so the same actor can use different registrations. The assertion's
+`act` identifies that actor. The onward ID-JAG's `client_id` identifies
+the client that can redeem it at the target RAS ({{onward-actor}}).
 
 ### Authorization Boundary {#rationale-boundary}
 

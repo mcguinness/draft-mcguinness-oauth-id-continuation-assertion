@@ -202,7 +202,7 @@ Unless a case says otherwise, assume:
 * Response: `invalid_request`.
 * Resulting state: the reservation and the issued grant are unchanged. The
   first request again, unchanged, then returns the original grant.
-* Sections: 4.5.5, 4.7, 4.8, 7, 7.2.
+* Sections: 4.5.5, 4.7, 4.8, 7, 7.1, 7.2.
 
 ## Simultaneous Failures
 
@@ -276,7 +276,7 @@ Unless a case says otherwise, assume:
   request matches the ISSUED reservation's `subject_token` hash, so the IdP
   processes it as recovery, and recovery checks the fingerprint before the
   DPoP proof.
-* Sections: 4.5.3 (checks 4 and 5), 4.5.5, 4.7, 7, 7.2.
+* Sections: 4.5.3 (checks 4 and 5), 4.5.5, 4.7, 7, 7.1, 7.2.
 
 ## Concurrency and Availability
 
@@ -304,7 +304,7 @@ Unless a case says otherwise, assume:
   idempotent retry returns the original grant within its retry window.
   Without idempotent retry, the IdP returns `invalid_request`. Neither
   outcome creates another hop.
-* Sections: 4.5.3 (check 5), 4.5.5, 4.7, 7, 7.2.
+* Sections: 4.5.3 (check 5), 4.5.5, 4.7, 7, 7.1, 7.2.
 
 ### 20. Concurrent continuations against the last hop
 
@@ -381,8 +381,8 @@ Unless a case says otherwise, assume:
 * Variant: the Transaction Token is valid, but its handle differs from
   the handle bound to the task authorization. The CAI returns
   `invalid_request` and issues no assertion.
-* Sections: 4.4, 4.4.1.1, 4.4.1.2, 4.4.2, 4.4.2.1, 4.4.3, 4.4.4, 4.4.5,
-  4.4.6, 4.4.7, 4.7, 8.2, B.3.
+* Sections: 4.4, 4.4.1, 4.4.1.1, 4.4.1.2, 4.4.2, 4.4.2.1, 4.4.3, 4.4.4,
+  4.4.5, 4.4.6, 4.4.7, 4.7, 8.2, B.3.
 
 ### 24. Authorization details in the assertion issuance request
 
