@@ -481,7 +481,7 @@ Profile for Delegation defines `actor_token` processing that places
 an actor by continuing the chain ({{example-background}}).
 
 The base profile's client authentication considerations apply
-(Section 5.1 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
+(Section 9.1 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 This profile adds no proof-of-possession requirement to the root
 exchange ({{continuation-proof}}).
 
@@ -490,7 +490,7 @@ exchange ({{continuation-proof}}).
 A handle identifies one hop. Every onward ID-JAG carries one because
 the IdP does not know whether the target will continue the chain.
 Handles are non-secret but sensitive to disclosure
-({{handle-disclosure}}, {{security-topology}}, {{privacy}}).
+({{handle-disclosure}}, {{security-authorization}}, {{privacy}}).
 
 1. When establishing a chain ({{root-establishment}}) or continuing it
    ({{token-exchange}}), the IdP MUST include a fresh
