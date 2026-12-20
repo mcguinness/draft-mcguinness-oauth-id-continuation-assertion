@@ -2887,8 +2887,9 @@ both carry `"scope": "mail.read"` ({{success-response}}).
   advertise supported methods?
 * Can self-verifying handles support subtree revocation within the
   recommended size? What are the privacy and operational costs?
-* Should the IdP advertise support for idempotent retry, its retry
-  window, or both?
+* Should idempotent retry ({{idempotent-retry}}) remain an optional
+  part of this profile or be defined in a separate specification?
+  How would clients discover support and the retry window?
 * Should the 300-second lifetime recommendations in {{assertion-claims}}
   be mandatory? Should the IdP advertise the maximum assertion
   lifetime it accepts?
