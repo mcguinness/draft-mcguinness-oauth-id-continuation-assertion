@@ -1461,7 +1461,12 @@ expiry ({{decision-rule}}). None of these extends the chain.
 ## Chain Authorization {#chain-authorization}
 
 The IdP MUST associate each chain with the chain authorization under
-which it was established. The IdP records the following information.
+which it was established. A root exchange that presents the same
+subject token as an earlier root exchange that established a chain,
+such as a retry after a lost response, establishes its chain under
+that chain authorization. Any other root exchange that establishes
+a chain creates a new chain authorization. The IdP records the
+following information.
 
 * The authenticated user and tenant.
 * The authenticated root client ({{root-actor}}).
