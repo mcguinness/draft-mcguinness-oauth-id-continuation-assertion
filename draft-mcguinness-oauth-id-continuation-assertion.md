@@ -452,6 +452,10 @@ the base profile. The absence of a handle is the only indication
 that no chain was established. The response does not identify
 which condition failed.
 
+If hop or limit state needed to establish a chain is temporarily
+unavailable, the IdP rejects the root exchange with HTTP 503 instead
+of issuing an ID-JAG without a handle ({{error-response}}).
+
 Tenant policy can restrict continuation to particular clients, grants,
 or targets. IdP metadata ({{metadata-idp}}) indicates capability only.
 
@@ -1159,10 +1163,17 @@ token results in `invalid_request` unless a more specific error
 applies.
 
 If client authentication fails, the IdP MUST return `invalid_client`.
-Otherwise, if reservation, hop, or limit state is temporarily
-unavailable to the IdP, the IdP MUST reject the request with HTTP
-status code 503 (Service Unavailable) and MAY include a `Retry-After`
-header field (Section 15.6.4 of {{RFC9110}}).
+Otherwise, if processing reaches a step that needs reservation, hop,
+or limit state and that state is temporarily unavailable to the IdP,
+the IdP MUST reject the request with HTTP status code 503 (Service
+Unavailable) and MAY include a `Retry-After` header field
+(Section 15.6.4 of {{RFC9110}}). The same applies to a root exchange
+that would establish a chain ({{chain-establishment}}). A request that
+fails an earlier check needing no such state, such as the
+request-parameter check in {{validation}}, gets that check's error.
+An IdP that offers idempotent retry needs reservation state to
+determine whether a request qualifies for recovery
+({{idempotent-retry}}).
 
 If neither applies and the request qualifies for recovery,
 the IdP MUST use the error code for the first failed check in

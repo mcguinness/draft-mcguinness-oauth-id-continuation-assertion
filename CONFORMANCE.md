@@ -354,10 +354,15 @@ Unless a case says otherwise, assume:
   `Retry-After` header field.
 * Resulting state: no reservation is created or modified, and no hop is
   recorded.
-* Contrast: a request that would also fail a validation condition, such as
-  a malformed request, still gets 503; only a client authentication
-  failure precedes it.
-* Sections: 4.5.5, 4.7, 7, 7.2.
+* Contrast: at an IdP without idempotent retry, a request that fails a
+  check needing no shared state, such as a malformed request, gets that
+  check's error. An IdP that offers idempotent retry needs reservation
+  state to decide whether a request qualifies for recovery, so it
+  returns 503 once client authentication succeeds.
+* Variant: a root exchange that would establish a chain while hop or
+  limit state is unavailable also gets 503. The IdP does not issue an
+  ID-JAG without a handle instead.
+* Sections: 4.1.2, 4.5.3, 4.5.5, 4.7, 7, 7.2.
 
 ### 22. Client authentication fails and shared state is unavailable
 
