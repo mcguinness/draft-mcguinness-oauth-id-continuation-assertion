@@ -2576,6 +2576,18 @@ authority. Each assertion yields at most one grant ({{validation-replay}}).
   renewed client authentication, and a fresh proof from the same key
   ({{lost-response}}).
 
+A later request can receive a partial grant. Suppose AgentApp asks
+ToolGateway to update the travel policy, and ToolGateway requests
+`wiki.read wiki.write` with a fresh assertion. If current policy
+permits only `wiki.read`, the IdP can grant that scope alone. The
+response and the ID-JAG then carry `"scope": "wiki.read"`
+({{success-response}}). ToolGateway checks the granted scope before
+redeeming the ID-JAG. It can read the page but cannot update it, so
+it reports the missing permission to AgentApp instead of repeating
+the request. If ToolGateway had requested authorization details, the
+response would list only the granted details, or `[]` if the IdP
+granted none.
+
 ## A Separate CAI and a Transaction Token {#example}
 
 In a second deployment, ExpenseApp calls ExpenseAPI. ExpenseAPI
