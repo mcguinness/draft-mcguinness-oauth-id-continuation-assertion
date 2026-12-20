@@ -255,10 +255,13 @@ Unless a case says otherwise, assume:
 * State: an ancestor of the presented hop is revoked.
 * Request: a first presentation whose `resource` value is not an absolute
   URI.
-* Response: `invalid_continuation`. The chain-state check precedes the
-  authorization check, which evaluates `resource` values.
+* Response: `invalid_target`. The request-parameter check, which checks
+  the syntax of `resource` values, precedes the chain-state check.
 * Resulting state: no reservation and no hop.
-* Sections: 4.5.3 (checks 6 and 7), 4.5.3.2, 4.5.5, 4.7.
+* Contrast: if the `resource` value is well-formed but not permitted,
+  the response is `invalid_continuation`. The chain-state check precedes
+  the authorization check.
+* Sections: 4.5.3 (checks 1, 6 and 7), 4.5.3.2, 4.5.5, 4.7.
 
 ## Replay
 
@@ -485,10 +488,13 @@ Unless a case says otherwise, assume:
   the response is `invalid_target`, although no resource or scope can
   then be granted. The target checks precede grant processing.
 * Contrast: if the `audience` identifies a trusted RAS but the requested
-  audience is not permitted, and a `resource` value is malformed, the
-  response is `access_denied`. Target authorization precedes grant
-  processing.
-* Sections: 4.5.3 (check 7), 4.5.3.2, 4.5.5, 4.7.
+  audience is not permitted, the response is `access_denied`, although
+  no resource or scope can then be granted. Target authorization
+  precedes grant processing.
+* Contrast: if a `resource` value is malformed, the response is
+  `invalid_target` even if the tenant has disabled the actor. The
+  request-parameter check precedes the authorization check.
+* Sections: 4.5.3 (checks 1 and 7), 4.5.3.2, 4.5.5, 4.7.
 
 ## Assertion Issuance Errors
 

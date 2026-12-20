@@ -972,9 +972,10 @@ recovery ({{idempotent-retry}}), the IdP applies only the checks in
 {{recovery-checks}}.
 
 Otherwise, the IdP MUST reject the request unless all of the following
-checks pass. The checks apply in the order listed, both among and
-within the numbered items, including the checks in
-{{assertion-validation}}. {{continuation-authorization}} specifies the
+checks pass. The numbered checks apply in the order listed. Within a
+numbered check, conditions that result in different errors apply in
+the order listed, and conditions that result in the same error can
+apply in any order. {{continuation-authorization}} specifies the
 order within the authorization check. A failed check results in
 `invalid_request` unless another error is specified for that failure.
 {{error-response}} specifies precedence.
@@ -985,7 +986,10 @@ order within the authorization check. A failed check results in
    (`grant_type`, `requested_token_type` and `subject_token_type`)
    have the specified values. Neither `actor_token` nor
    `actor_token_type` is present. If present, `authorization_details`
-   is a JSON array of objects. The authorization check evaluates
+   is a JSON array of objects. A `resource` value that does not
+   conform to Section 2 of {{RFC8707}} results in `invalid_target`.
+   A `scope` value that does not conform to Section 3.3 of {{RFC6749}}
+   results in `invalid_scope`. The authorization check evaluates
    `audience`, `resource`, `scope` and individual authorization
    details.
 
@@ -1088,16 +1092,10 @@ keeps an unusable target from producing grant errors.
 After these checks pass, the IdP processes the requested grant as
 specified in Section 4.3.3 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}, applying the chain
-authorization for the referenced hop and current policy, with the
-following additional requirements.
-
-* A `resource` value that does not conform to Section 2 of {{RFC8707}}
-  results in `invalid_target`, and a `scope` value that does not
-  conform to Section 3.3 of {{RFC6749}} results in `invalid_scope`.
-
-* If the IdP cannot resolve the user's subject identifier or the
-  actor's client identifier at the target RAS ({{onward-id-jag}}),
-  the error is `access_denied`.
+authorization for the referenced hop and current policy. If the IdP
+cannot resolve the user's subject identifier or the actor's client
+identifier at the target RAS ({{onward-id-jag}}), the error is
+`access_denied`.
 
 The first row applies even when both `scope` and `authorization_details`
 are present. The error applies if the IdP cannot meet the minimum
