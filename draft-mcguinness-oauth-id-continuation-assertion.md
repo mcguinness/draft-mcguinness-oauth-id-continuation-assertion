@@ -1162,8 +1162,10 @@ order within the authorization check. A failed check results in
 `invalid_request` unless another error is specified for that failure.
 {{error-response}} specifies precedence.
 
-1. Request parameters. The request includes each parameter required
-   by {{request}} and respects the limits on repeated parameters.
+1. Request parameters. The request includes each parameter that
+   {{request}} requires, including those it takes from the base
+   profile. No parameter it lists occurs more than once, except for
+   `resource`.
    The `grant_type` and `requested_token_type` values match the base
    ID-JAG request. The `subject_token_type` value matches {{request}}.
    If present, `authorization_details` is a JSON array of objects.
