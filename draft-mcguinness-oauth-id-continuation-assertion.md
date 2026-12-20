@@ -1364,7 +1364,7 @@ the following actions.
 
 | Response | Client action |
 |:---------|:--------------|
-| `invalid_request` | Correct the request. See {{lost-response}} for retries. |
+| `invalid_request` | Correct a malformed request; otherwise obtain a fresh assertion or stop. See {{lost-response}} for retries. |
 | `access_denied` | Stop this attempt. Another actor may have permission. |
 | `invalid_grant` | Check continuation limits ({{client-limits}}). |
 | `invalid_continuation` | Stop using this hop ({{permanent-failure}}). |
