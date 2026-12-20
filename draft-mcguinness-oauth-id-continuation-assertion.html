@@ -1923,7 +1923,7 @@ thumbprint from Section 6.1 of <span>[<a href="#RFC9449" class="cite xref">RFC94
           <dd style="margin-left: 1.5em" id="section-3.2-3.2">
             <p id="section-3.2-3.2.1"><span class="bcp14">REQUIRED</span>. The CAI that issued the assertion. The IdP verifies the
 signature (<a href="#assertion-validation" class="auto internal xref">Section 4.6.3.1</a>) and applies the issuer-trust
-rule of <a href="#validation" class="auto internal xref">Section 4.6.3</a>.<a href="#section-3.2-3.2.1" class="pilcrow">¶</a></p>
+check in <a href="#validation" class="auto internal xref">Section 4.6.3</a>.<a href="#section-3.2-3.2.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 <dt id="section-3.2-3.3">
@@ -2765,7 +2765,7 @@ Token alone does not establish RAS acceptance or continued eligibility.<a href="
 </dl>
 <p id="section-4.5.6-6">The IdP accepts a separate CAI's attestation only if tenant configuration
 establishes trust in that CAI for the accepting RAS's hops
-(<a href="#issuer-trust" class="auto internal xref">Section 6.3</a>, the issuer-trust rule of <a href="#validation" class="auto internal xref">Section 4.6.3</a>).<a href="#section-4.5.6-6" class="pilcrow">¶</a></p>
+(<a href="#issuer-trust" class="auto internal xref">Section 6.3</a>, the issuer-trust check in <a href="#validation" class="auto internal xref">Section 4.6.3</a>).<a href="#section-4.5.6-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="other-issuance">
@@ -2915,7 +2915,7 @@ To rotate the key, the client obtains an assertion bound to the new key.<a href=
           <h4 id="name-request-validation-2">
 <a href="#section-4.6.3" class="section-number selfRef">4.6.3. </a><a href="#name-request-validation-2" class="section-name selfRef">Request Validation</a>
           </h4>
-<p id="section-4.6.3-1">Because the CAI issued the assertion, the rules in this section
+<p id="section-4.6.3-1">Because the CAI issued the assertion, the checks in this section
 replace the base profile's check that the IdP issued the subject
 token (Section 4.3.3 of
 <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>).<a href="#section-4.6.3-1" class="pilcrow">¶</a></p>
@@ -2923,9 +2923,11 @@ token (Section 4.3.3 of
 recovery of a previously issued grant (<a href="#idempotent-retry" class="auto internal xref">Section 4.9.1</a>), the IdP
 applies only the checks in <a href="#recovery-checks" class="auto internal xref">Section 4.9.2</a>.<a href="#section-4.6.3-2" class="pilcrow">¶</a></p>
 <p id="section-4.6.3-3">Otherwise, the IdP <span class="bcp14">MUST</span> reject the request unless all of the following
-conditions hold. A failed check results in <code>invalid_request</code> unless
-the check specifies another error. <a href="#error-response" class="auto internal xref">Section 4.6.5</a> specifies
-precedence.<a href="#section-4.6.3-3" class="pilcrow">¶</a></p>
+checks pass. The checks apply in the order listed, both among and
+within the numbered items, including the checks in
+<a href="#assertion-validation" class="auto internal xref">Section 4.6.3.1</a> and <a href="#continuation-authorization" class="auto internal xref">Section 4.6.3.2</a>. A failed
+check results in <code>invalid_request</code> unless another error is specified
+for that failure. <a href="#error-response" class="auto internal xref">Section 4.6.5</a> specifies precedence.<a href="#section-4.6.3-3" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="section-4.6.3-4">
 <li id="section-4.6.3-4.1">
               <p id="section-4.6.3-4.1.1">Request parameters. The request includes each parameter required
@@ -2933,19 +2935,19 @@ by <a href="#request" class="auto internal xref">Section 4.6.1</a>. No parameter
 except for <code>resource</code>. The <code>grant_type</code>, <code>requested_token_type</code>, and
 <code>subject_token_type</code> values match those in <a href="#request" class="auto internal xref">Section 4.6.1</a>.
 If present, <code>authorization_details</code> is a JSON array of objects.
-The request includes neither <code>actor_token</code> nor <code>actor_token_type</code>.<a href="#section-4.6.3-4.1.1" class="pilcrow">¶</a></p>
-<p id="section-4.6.3-4.1.2">
-The IdP evaluates the values of <code>audience</code>, <code>resource</code>, and <code>scope</code>
-and each authorization detail under the authorization rule.<a href="#section-4.6.3-4.1.2" class="pilcrow">¶</a></p>
+The request includes neither <code>actor_token</code> nor <code>actor_token_type</code>.
+The authorization check evaluates the values of <code>audience</code>,
+<code>resource</code>, and <code>scope</code> and each authorization detail.<a href="#section-4.6.3-4.1.1" class="pilcrow">¶</a></p>
 </li>
             <li id="section-4.6.3-4.2">
-              <p id="section-4.6.3-4.2.1">Assertion well-formedness. The assertion meets the format and
-signature requirements in <a href="#assertion-validation" class="auto internal xref">Section 4.6.3.1</a>.<a href="#section-4.6.3-4.2.1" class="pilcrow">¶</a></p>
+              <p id="section-4.6.3-4.2.1">Assertion format and signature. The assertion meets the
+requirements in <a href="#assertion-validation" class="auto internal xref">Section 4.6.3.1</a>.<a href="#section-4.6.3-4.2.1" class="pilcrow">¶</a></p>
 </li>
             <li id="section-4.6.3-4.3">
-              <p id="section-4.6.3-4.3.1">Issuer trust. The handle identifies a hop the IdP issued. The
-IdP checks the issuer against the tenant and ID-JAG audience
-(<code>aud</code>) in the hop record.<a href="#section-4.6.3-4.3.1" class="pilcrow">¶</a></p>
+              <p id="section-4.6.3-4.3.1">Issuer trust. The handle identifies a hop the IdP issued. An
+unknown handle fails this check because the IdP cannot identify the
+hop's RAS and tenant. For the tenant and ID-JAG audience (<code>aud</code>) in
+the hop record, all of the following hold.<a href="#section-4.6.3-4.3.1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-4.6.3-4.3.2.1">
                   <p id="section-4.6.3-4.3.2.1.1">The assertion's <code>iss</code> identifies the RAS named in that audience
@@ -2980,7 +2982,7 @@ no reservation for the assertion's (<code>iss</code>, <code>jti</code>) pair
 (<a href="#validation-replay" class="auto internal xref">Section 4.9</a>).<a href="#section-4.6.3-4.5.1" class="pilcrow">¶</a></p>
 </li>
             <li id="section-4.6.3-4.6">
-              <p id="section-4.6.3-4.6.1">Chain state. The following conditions apply in order.<a href="#section-4.6.3-4.6.1" class="pilcrow">¶</a></p>
+              <p id="section-4.6.3-4.6.1">Chain state. Both of the following hold.<a href="#section-4.6.3-4.6.1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-4.6.3-4.6.2.1">
                   <p id="section-4.6.3-4.6.2.1.1">The chain is active and neither the hop nor any ancestor is
@@ -2991,8 +2993,8 @@ the chain, or the hop or an ancestor is revoked
 </li>
                 <li class="normal" id="section-4.6.3-4.6.2.2">
                   <p id="section-4.6.3-4.6.2.2.1">The continuation is within the actor-lineage depth, fan-out,
-rate, and hop-count limits (<a href="#lifecycle-limits" class="auto internal xref">Section 5.3</a>). Exceeding
-a limit results in <code>invalid_grant</code>.<a href="#section-4.6.3-4.6.2.2.1" class="pilcrow">¶</a></p>
+rate, and hop-count limits (<a href="#lifecycle-limits" class="auto internal xref">Section 5.3</a>). Failure
+results in <code>invalid_grant</code>.<a href="#section-4.6.3-4.6.2.2.1" class="pilcrow">¶</a></p>
 </li>
               </ul>
 </li>
@@ -3006,7 +3008,7 @@ grant is authorized (<a href="#continuation-authorization" class="auto internal 
             <h5 id="name-assertion-format-and-signat">
 <a href="#section-4.6.3.1" class="section-number selfRef">4.6.3.1. </a><a href="#name-assertion-format-and-signat" class="section-name selfRef">Assertion Format and Signature</a>
             </h5>
-<p id="section-4.6.3.1-1">For the assertion well-formedness check, the IdP verifies that the
+<p id="section-4.6.3.1-1">For the assertion format and signature check, the IdP verifies that the
 <code>subject_token</code> satisfies all of the following conditions.<a href="#section-4.6.3.1-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-4.6.3.1-2.1">
@@ -3029,7 +3031,8 @@ identifier.<a href="#section-4.6.3.1-2.3.1" class="pilcrow">¶</a></p>
               <li class="normal" id="section-4.6.3.1-2.5">
                 <p id="section-4.6.3.1-2.5.1">Both <code>act</code> and <code>cnf</code> are JSON objects. Neither contains a member
 prohibited for that claim by <a href="#assertion-claims" class="auto internal xref">Section 3.2</a>. The <code>jkt</code> member
-of <code>cnf</code> is present and is a base64url-encoded SHA-256 thumbprint.<a href="#section-4.6.3.1-2.5.1" class="pilcrow">¶</a></p>
+of <code>cnf</code> is present and is a base64url-encoded SHA-256 thumbprint.
+A malformed <code>cnf</code> fails this check.<a href="#section-4.6.3.1-2.5.1" class="pilcrow">¶</a></p>
 </li>
               <li class="normal" id="section-4.6.3.1-2.6">
                 <p id="section-4.6.3.1-2.6.1">The <code>alg</code> value is on the IdP's allowlist and specifies neither
@@ -3049,7 +3052,7 @@ embedded <code>jwk</code> header parameter.<a href="#section-4.6.3.1-2.7.1" clas
             <h5 id="name-authorization-of-the-contin">
 <a href="#section-4.6.3.2" class="section-number selfRef">4.6.3.2. </a><a href="#name-authorization-of-the-contin" class="section-name selfRef">Authorization of the Continuation</a>
             </h5>
-<p id="section-4.6.3.2-1">Under the authorization rule of <a href="#validation" class="auto internal xref">Section 4.6.3</a>, the IdP <span class="bcp14">MUST</span> issue an
+<p id="section-4.6.3.2-1">For the authorization check, the IdP <span class="bcp14">MUST</span> issue an
 ID-JAG only if both the chain authorization (<a href="#chain-authorization" class="auto internal xref">Section 4.1.4</a>)
 and current policy permit the actor to continue from the hop and permit
 the entire grant, including defaults. The IdP <span class="bcp14">MUST</span> reject the request
@@ -3059,87 +3062,68 @@ current policy when processing <code>audience</code>, <code>resource</code>, <co
 <code>authorization_details</code> under Section 4.3.3 of
 <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>. Subject to both, it
 can grant a subset of the requested resources and scopes, select
-defaults, and modify, filter, or omit authorization details.<a href="#section-4.6.3.2-2" class="pilcrow">¶</a></p>
-<p id="section-4.6.3.2-3">The following checks apply in order. Each specifies an error code.<a href="#section-4.6.3.2-3" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-4.6.3.2-4.1">
-                <p id="section-4.6.3.2-4.1.1">Actor (<code>access_denied</code>). The client is enabled for the chain's
-tenant and the actor may continue from this hop.<a href="#section-4.6.3.2-4.1.1" class="pilcrow">¶</a></p>
+defaults, and modify, filter, or omit authorization details.
+Section 4.3.4.3 of <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>
+describes <code>access_denied</code> and <code>invalid_target</code> for the base profile.<a href="#section-4.6.3.2-2" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="normal type-1" id="section-4.6.3.2-3">
+<li id="section-4.6.3.2-3.1">
+                <p id="section-4.6.3.2-3.1.1">Actor. The client is enabled for the chain's tenant and the actor
+may continue from this hop. Failure results in <code>access_denied</code>.<a href="#section-4.6.3.2-3.1.1" class="pilcrow">¶</a></p>
 </li>
-              <li class="normal" id="section-4.6.3.2-4.2">
-                <p id="section-4.6.3.2-4.2.1">Target trust (<code>invalid_target</code>). The <code>audience</code> identifies a RAS
-the IdP trusts.<a href="#section-4.6.3.2-4.2.1" class="pilcrow">¶</a></p>
+              <li id="section-4.6.3.2-3.2">
+                <p id="section-4.6.3.2-3.2.1">Target trust. The <code>audience</code> identifies a RAS the IdP trusts.
+Failure results in <code>invalid_target</code>.<a href="#section-4.6.3.2-3.2.1" class="pilcrow">¶</a></p>
 </li>
-              <li class="normal" id="section-4.6.3.2-4.3">
-                <p id="section-4.6.3.2-4.3.1">Target authorization (<code>access_denied</code>). The requested audience
-is permitted.<a href="#section-4.6.3.2-4.3.1" class="pilcrow">¶</a></p>
+              <li id="section-4.6.3.2-3.3">
+                <p id="section-4.6.3.2-3.3.1">Target authorization. The requested audience is permitted. Failure
+results in <code>access_denied</code>.<a href="#section-4.6.3.2-3.3.1" class="pilcrow">¶</a></p>
 </li>
-              <li class="normal" id="section-4.6.3.2-4.4">
-                <p id="section-4.6.3.2-4.4.1">Resource (<code>invalid_target</code>). If <code>resource</code> is present, each value
-conforms to Section 2 of <span>[<a href="#RFC8707" class="cite xref">RFC8707</a>]</span> and the IdP grants at least
-one requested resource. If absent, the IdP does not require it.<a href="#section-4.6.3.2-4.4.1" class="pilcrow">¶</a></p>
-<p id="section-4.6.3.2-4.4.2">
-This check also fails if the IdP rejects the request under the base
-profile because the RAS does not govern a requested resource.<a href="#section-4.6.3.2-4.4.2" class="pilcrow">¶</a></p>
+              <li id="section-4.6.3.2-3.4">
+                <p id="section-4.6.3.2-3.4.1">Resource. If <code>resource</code> is present, each value conforms to Section 2
+of <span>[<a href="#RFC8707" class="cite xref">RFC8707</a>]</span> and the IdP grants at least one requested resource.
+If absent, the IdP does not require it. This check also fails if the
+IdP rejects the request under the base profile because the RAS does
+not govern a requested resource. Failure results in
+<code>invalid_target</code>.<a href="#section-4.6.3.2-3.4.1" class="pilcrow">¶</a></p>
 </li>
-              <li class="normal" id="section-4.6.3.2-4.5">
-                <p id="section-4.6.3.2-4.5.1">Target identities (<code>access_denied</code>). The IdP can resolve the user's
-subject identifier and the actor's client identifier at the target
-RAS (<a href="#onward-id-jag" class="auto internal xref">Section 4.8</a>).<a href="#section-4.6.3.2-4.5.1" class="pilcrow">¶</a></p>
+              <li id="section-4.6.3.2-3.5">
+                <p id="section-4.6.3.2-3.5.1">Target identities. The IdP can resolve the user's subject
+identifier and the actor's client identifier at the target RAS
+(<a href="#onward-id-jag" class="auto internal xref">Section 4.8</a>). Failure results in <code>access_denied</code>.<a href="#section-4.6.3.2-3.5.1" class="pilcrow">¶</a></p>
 </li>
-              <li class="normal" id="section-4.6.3.2-4.6">
-                <p id="section-4.6.3.2-4.6.1">Scope (<code>invalid_scope</code>).<a href="#section-4.6.3.2-4.6.1" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-4.6.3.2-4.6.2.1">
-                    <p id="section-4.6.3.2-4.6.2.1.1">If <code>scope</code> is present, it conforms to Section 3.3 of <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>
-and the IdP grants at least one requested scope.<a href="#section-4.6.3.2-4.6.2.1.1" class="pilcrow">¶</a></p>
+              <li id="section-4.6.3.2-3.6">
+                <p id="section-4.6.3.2-3.6.1">Scope. If <code>scope</code> is present, it conforms to Section 3.3 of
+<span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span> and the IdP grants at least one requested scope. If
+both <code>scope</code> and <code>authorization_details</code> are absent, a policy
+default scope exists (Section 3.3 of <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>). Failure results
+in <code>invalid_scope</code>.<a href="#section-4.6.3.2-3.6.1" class="pilcrow">¶</a></p>
 </li>
-                  <li class="normal" id="section-4.6.3.2-4.6.2.2">
-                    <p id="section-4.6.3.2-4.6.2.2.1">If both <code>scope</code> and <code>authorization_details</code> are absent, a policy
-default scope exists (Section 3.3 of <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>).<a href="#section-4.6.3.2-4.6.2.2.1" class="pilcrow">¶</a></p>
+              <li id="section-4.6.3.2-3.7">
+                <p id="section-4.6.3.2-3.7.1">Authorization details. Each detail conforms to its type definition
+and the IdP implements the semantics of that type (Sections 5 and 8
+of <span>[<a href="#RFC9396" class="cite xref">RFC9396</a>]</span>). The check fails if the IdP refuses the request
+because of a disallowed detail (Section 6 of <span>[<a href="#RFC9396" class="cite xref">RFC9396</a>]</span>). If the
+request includes <code>authorization_details</code> and omits <code>scope</code>, the IdP
+grants at least one detail derived from the request. Failure results
+in <code>invalid_authorization_details</code>.<a href="#section-4.6.3.2-3.7.1" class="pilcrow">¶</a></p>
 </li>
-                </ul>
-</li>
-              <li class="normal" id="section-4.6.3.2-4.7">
-                <p id="section-4.6.3.2-4.7.1">Authorization details (<code>invalid_authorization_details</code>).<a href="#section-4.6.3.2-4.7.1" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-4.6.3.2-4.7.2.1">
-                    <p id="section-4.6.3.2-4.7.2.1.1">Each detail conforms to its type definition and the IdP implements
-the semantics of that type (Sections 5 and 8 of <span>[<a href="#RFC9396" class="cite xref">RFC9396</a>]</span>).<a href="#section-4.6.3.2-4.7.2.1.1" class="pilcrow">¶</a></p>
-</li>
-                  <li class="normal" id="section-4.6.3.2-4.7.2.2">
-                    <p id="section-4.6.3.2-4.7.2.2.1">If the IdP refuses the request because of a disallowed detail,
-this check fails (Section 6 of <span>[<a href="#RFC9396" class="cite xref">RFC9396</a>]</span>).<a href="#section-4.6.3.2-4.7.2.2.1" class="pilcrow">¶</a></p>
-</li>
-                  <li class="normal" id="section-4.6.3.2-4.7.2.3">
-                    <p id="section-4.6.3.2-4.7.2.3.1">If the request includes <code>authorization_details</code> and omits <code>scope</code>,
-the IdP grants at least one detail derived from the request.<a href="#section-4.6.3.2-4.7.2.3.1" class="pilcrow">¶</a></p>
-</li>
-                </ul>
-</li>
-              <li class="normal" id="section-4.6.3.2-4.8">
-                <p id="section-4.6.3.2-4.8.1">Combined grant. Both the chain authorization and current policy
+              <li id="section-4.6.3.2-3.8">
+                <p id="section-4.6.3.2-3.8.1">Combined grant. Both the chain authorization and current policy
 permit each combination of granted resources, scopes, and
-authorization details. On failure, the error depends on the request.<a href="#section-4.6.3.2-4.8.1" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-4.6.3.2-4.8.2.1">
-                    <p id="section-4.6.3.2-4.8.2.1.1"><code>invalid_authorization_details</code> if the request includes
-<code>authorization_details</code> and omits <code>scope</code>.<a href="#section-4.6.3.2-4.8.2.1.1" class="pilcrow">¶</a></p>
+authorization details. Failure results in
+<code>invalid_authorization_details</code> if the request includes
+<code>authorization_details</code> and omits <code>scope</code>, and in <code>invalid_scope</code>
+otherwise.<a href="#section-4.6.3.2-3.8.1" class="pilcrow">¶</a></p>
 </li>
-                  <li class="normal" id="section-4.6.3.2-4.8.2.2">
-                    <p id="section-4.6.3.2-4.8.2.2.1"><code>invalid_scope</code> otherwise.<a href="#section-4.6.3.2-4.8.2.2.1" class="pilcrow">¶</a></p>
-</li>
-                </ul>
-</li>
-            </ul>
-<p id="section-4.6.3.2-5">This document defines the minimum grants for scopes and authorization
+            </ol>
+<p id="section-4.6.3.2-4">This document defines the minimum grants for scopes and authorization
 details. A request with <code>authorization_details</code> can omit <code>scope</code> even
 when no default exists. This lets an API use a single form of
-authorization requirement, as Section 3.1 of <span>[<a href="#RFC9396" class="cite xref">RFC9396</a>]</span> recommends.<a href="#section-4.6.3.2-5" class="pilcrow">¶</a></p>
-<p id="section-4.6.3.2-6">Target or purpose hints reaching the CAI (<a href="#issuance-checks" class="auto internal xref">Section 4.5.3.2</a>)
+authorization requirement, as Section 3.1 of <span>[<a href="#RFC9396" class="cite xref">RFC9396</a>]</span> recommends.<a href="#section-4.6.3.2-4" class="pilcrow">¶</a></p>
+<p id="section-4.6.3.2-5">Target or purpose hints reaching the CAI (<a href="#issuance-checks" class="auto internal xref">Section 4.5.3.2</a>)
 <span class="bcp14">MUST NOT</span> control the IdP's target decision. Propagated context <span class="bcp14">MUST NOT</span>
 expand the authority permitted by the chain authorization and current
-policy.<a href="#section-4.6.3.2-6" class="pilcrow">¶</a></p>
+policy.<a href="#section-4.6.3.2-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -3231,49 +3215,28 @@ type, the error is <code>unauthorized_client</code>. Whether the actor may
 continue from this hop is a separate authorization check.<a href="#section-4.6.5-5.1.1" class="pilcrow">¶</a></p>
 </li>
             <li id="section-4.6.5-5.2">
-              <p id="section-4.6.5-5.2.1">Otherwise, the first failed condition in <a href="#validation" class="auto internal xref">Section 4.6.3</a> determines
-the error. The listed order applies both among and within rules,
-including the assertion checks (<a href="#assertion-validation" class="auto internal xref">Section 4.6.3.1</a>) and
-authorization checks (<a href="#continuation-authorization" class="auto internal xref">Section 4.6.3.2</a>).<a href="#section-4.6.5-5.2.1" class="pilcrow">¶</a></p>
+              <p id="section-4.6.5-5.2.1">Otherwise, the first failed check in <a href="#validation" class="auto internal xref">Section 4.6.3</a> determines the
+error. An unverified assertion never determines the response.<a href="#section-4.6.5-5.2.1" class="pilcrow">¶</a></p>
 </li>
           </ol>
-<p id="section-4.6.5-6">The validation rules assign the following errors.<a href="#section-4.6.5-6" class="pilcrow">¶</a></p>
+<p id="section-4.6.5-6">The following rules apply to both paths.<a href="#section-4.6.5-6" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-4.6.5-7.1">
-              <p id="section-4.6.5-7.1.1">The default is <code>invalid_request</code>. A malformed <code>cnf</code> fails the
-assertion format check. An unknown handle fails the issuer-trust
-check because the IdP cannot identify the hop's RAS and tenant.
-An unverified assertion never determines the response.<a href="#section-4.6.5-7.1.1" class="pilcrow">¶</a></p>
-</li>
-            <li class="normal" id="section-4.6.5-7.2">
-              <p id="section-4.6.5-7.2.1">The chain-state check assigns <code>invalid_continuation</code> and
-<code>invalid_grant</code>.<a href="#section-4.6.5-7.2.1" class="pilcrow">¶</a></p>
-</li>
-            <li class="normal" id="section-4.6.5-7.3">
-              <p id="section-4.6.5-7.3.1">The authorization checks assign <code>access_denied</code>, <code>invalid_target</code>,
-<code>invalid_scope</code>, and <code>invalid_authorization_details</code>. Section 4.3.4.3
-of <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span> describes
-<code>access_denied</code> and <code>invalid_target</code> for the base profile.<a href="#section-4.6.5-7.3.1" class="pilcrow">¶</a></p>
-</li>
-          </ul>
-<p id="section-4.6.5-8">The following rules apply to both paths.<a href="#section-4.6.5-8" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-4.6.5-9.1">
-              <p id="section-4.6.5-9.1.1">A missing or invalid DPoP proof, including one signed with a key
+              <p id="section-4.6.5-7.1.1">A missing or invalid DPoP proof, including one signed with a key
 that does not match <code>cnf</code>, results in <code>invalid_dpop_proof</code>
 (Sections 4.3 and 5 of <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>). If the key matches <code>cnf</code> and
 the only defect is a missing or incorrect required nonce, the error
-is <code>use_dpop_nonce</code> (Section 8 of <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>).<a href="#section-4.6.5-9.1.1" class="pilcrow">¶</a></p>
+is <code>use_dpop_nonce</code> (Section 8 of <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>).<a href="#section-4.6.5-7.1.1" class="pilcrow">¶</a></p>
 </li>
-            <li class="normal" id="section-4.6.5-9.2">
-              <p id="section-4.6.5-9.2.1">The IdP withholds chain-state errors until the actor authenticates
+            <li class="normal" id="section-4.6.5-7.2">
+              <p id="section-4.6.5-7.2.1">The IdP withholds chain-state errors until the actor authenticates
 and proves possession of the key. The IdP <span class="bcp14">MUST</span> return
 <code>invalid_continuation</code> if the first failed check establishes that
 the handle identifies an issued hop that is permanently unusable.
-The IdP <span class="bcp14">MUST NOT</span> return it otherwise.<a href="#section-4.6.5-9.2.1" class="pilcrow">¶</a></p>
+The IdP <span class="bcp14">MUST NOT</span> return it otherwise.<a href="#section-4.6.5-7.2.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
-<p id="section-4.6.5-10">For client error handling, see <a href="#client-recovery" class="auto internal xref">Section 4.10</a>.<a href="#section-4.6.5-10" class="pilcrow">¶</a></p>
+<p id="section-4.6.5-8">For client error handling, see <a href="#client-recovery" class="auto internal xref">Section 4.10</a>.<a href="#section-4.6.5-8" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -3416,7 +3379,7 @@ lineage from the assertion.<a href="#section-4.8.3-2.2.1" class="pilcrow">¶</a>
             <li class="normal" id="section-4.8.3-2.4">
               <p id="section-4.8.3-2.4.1">Policy <span class="bcp14">MAY</span> limit the depth disclosed to the target. This does not
 change the actor-lineage depth limit the IdP enforces
-(the chain-state rule of <a href="#validation" class="auto internal xref">Section 4.6.3</a>).<a href="#section-4.8.3-2.4.1" class="pilcrow">¶</a></p>
+(the chain-state check in <a href="#validation" class="auto internal xref">Section 4.6.3</a>).<a href="#section-4.8.3-2.4.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
 <p id="section-4.8.3-3">Because policy can limit disclosure, a RAS <span class="bcp14">MUST NOT</span> infer from the
@@ -3555,7 +3518,7 @@ presentation fails the replay check (<a href="#validation" class="auto internal 
 retry once the first presentation completes (<a href="#client-recovery" class="auto internal xref">Section 4.10</a>).<a href="#section-4.9.1-6" class="pilcrow">¶</a></p>
 <p id="section-4.9.1-7">A reservation that has not reached ISSUED before <code>exp</code> plus the
 permitted clock skew becomes FAILED. This state is final. Subsequent
-presentations fail the freshness and replay rule of <a href="#validation" class="auto internal xref">Section 4.6.3</a>,
+presentations fail the freshness and replay check in <a href="#validation" class="auto internal xref">Section 4.6.3</a>,
 and the client obtains a fresh assertion.<a href="#section-4.9.1-7" class="pilcrow">¶</a></p>
 <p id="section-4.9.1-8">Application idempotency is outside the scope of this document.
 <a href="#implementation" class="auto internal xref">Section 7</a> gives implementation guidance. Discovery of retry
@@ -3582,7 +3545,7 @@ in <code>invalid_client</code>.<a href="#section-4.9.2-3.1.1" class="pilcrow">¶
               <p id="section-4.9.2-3.2.1">The issued grant has not expired.<a href="#section-4.9.2-3.2.1" class="pilcrow">¶</a></p>
 </li>
             <li id="section-4.9.2-3.3">
-              <p id="section-4.9.2-3.3.1">The request satisfies the request-parameter rule of <a href="#validation" class="auto internal xref">Section 4.6.3</a>.<a href="#section-4.9.2-3.3.1" class="pilcrow">¶</a></p>
+              <p id="section-4.9.2-3.3.1">The request satisfies the request-parameter check in <a href="#validation" class="auto internal xref">Section 4.6.3</a>.<a href="#section-4.9.2-3.3.1" class="pilcrow">¶</a></p>
 </li>
             <li id="section-4.9.2-3.4">
               <p id="section-4.9.2-3.4.1">The requester's canonical actor identity resolves within the chain's
@@ -3992,7 +3955,7 @@ effect, a key removed from the JWK Set can no longer validate assertions.<a href
 <p id="section-6.3-3">The IdP uses current issuer and key configuration even for existing
 chains. After removing a CAI or revoking its keys, the IdP rejects
 new continuations based on that CAI's assertions under the issuer-trust
-rule of <a href="#validation" class="auto internal xref">Section 4.6.3</a>. Recovery follows <a href="#recovery-checks" class="auto internal xref">Section 4.9.2</a>.<a href="#section-6.3-3" class="pilcrow">¶</a></p>
+check in <a href="#validation" class="auto internal xref">Section 4.6.3</a>. Recovery follows <a href="#recovery-checks" class="auto internal xref">Section 4.9.2</a>.<a href="#section-6.3-3" class="pilcrow">¶</a></p>
 <p id="section-6.3-4">Deployments grant and withdraw CAI trust through IdP configuration.<a href="#section-6.3-4" class="pilcrow">¶</a></p>
 </section>
 </div>
