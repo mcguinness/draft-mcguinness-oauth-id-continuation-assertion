@@ -5,8 +5,8 @@
 Web Authorization Protocol                                 K. McGuinness
 Internet-Draft                                               Independent
 Intended status: Standards Track                              A. Parecki
-Expires: 22 June 2027                                               Okta
-                                                        19 December 2026
+Expires: 23 June 2027                                               Okta
+                                                        20 December 2026
 
 
       Identity Continuation Assertion for OAuth 2.0 Token Exchange
@@ -62,7 +62,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 22 June 2027.
+   This Internet-Draft will expire on 23 June 2027.
 
 Copyright Notice
 
@@ -1142,8 +1142,9 @@ Pragma: no-cache
    After obtaining an Identity Continuation Assertion from the CAI
    (Section 4.5), the continuing client exchanges it at the IdP for an
    ID-JAG.  The client specifies the target RAS and the access it seeks
-   in this exchange.  It needs a registration or a resolvable client
-   identity at the target RAS (Section 4.8.3).
+   in this exchange, not in the assertion request (Section 4.5.1).  It
+   needs a registration or a resolvable client identity at the target
+   RAS (Section 4.8.3).
 
 4.6.1.  Continuation Request
 
@@ -1224,9 +1225,10 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
 4.6.3.  Request Validation
 
-   Because the CAI issued the assertion, these rules replace the base
-   profile's check that the IdP issued the subject token (Section 4.3.3
-   of [I-D.ietf-oauth-identity-assertion-authz-grant]).
+   Because the CAI issued the assertion, the rules in this section
+   replace the base profile's check that the IdP issued the subject
+   token (Section 4.3.3 of
+   [I-D.ietf-oauth-identity-assertion-authz-grant]).
 
    If the IdP supports idempotent retry and the request qualifies for
    recovery of a previously issued grant (Section 4.9.1), the IdP
@@ -1462,8 +1464,9 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
    Except for the HTTP 503 response below, the IdP follows Section 5.2
    of [RFC6749] and Section 2.2.2 of [RFC8693].  For an invalid or
-   unacceptable subject token, the error is invalid_request unless a
-   more specific error applies.
+   unacceptable subject token, [RFC8693] specifies invalid_request and
+   permits other appropriate codes.  For such a token, the error is
+   invalid_request unless a more specific error applies.
 
    If client authentication fails, the IdP MUST return invalid_client.
    Otherwise, if reservation, hop, or limit state is temporarily
@@ -1471,9 +1474,8 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    503 (Service Unavailable) and MAY include a Retry-After header field
    (Section 15.6.4 of [RFC9110]).
 
-   If neither error applies and the request qualifies for recovery, the
-   IdP MUST use the error code for the first failed check in
-   Section 4.9.2.
+   If neither applies and the request qualifies for recovery, the IdP
+   MUST use the error code for the first failed check in Section 4.9.2.
 
    For other failures outside recovery, the IdP MUST return the first
    applicable error in this order.
@@ -1643,11 +1645,10 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 4.8.4.  Example ID-JAG for WikiRAS
 
    In the ID-JAG returned in Section 4.6.4, client_id is wiki-gw-27,
-   ToolGateway's client identifier at WikiRAS.  The sub in the outer act
-   remains tool-gateway.  The nested act identifies AgentApp, the root
-   client.
-
-   The tenant claim identifies Alice's tenant at the IdP.  For an
+   ToolGateway's client identifier at WikiRAS.  It differs from the sub
+   in the outer act, which keeps ToolGateway's canonical identity, tool-
+   gateway.  The nested act identifies AgentApp, the root client, and
+   the tenant claim identifies Alice's tenant at the IdP.  For an
    example with aud_tenant, see Appendix B.2.4.
 
    {
@@ -1755,7 +1756,8 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    Section 4.6.3, and the client obtains a fresh assertion.
 
    Application idempotency is outside the scope of this document.
-   Discovery of retry support remains open (Appendix C).
+   Section 7 gives implementation guidance.  Discovery of retry support
+   remains open (Appendix C).
 
 4.9.2.  Recovery of an Issued Grant
 
@@ -1812,7 +1814,9 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    For a malformed request or a prohibited parameter, the client
    corrects or abandons the request.  An authorization error such as
    access_denied applies to this actor and request, and another actor
-   can still have permission.  See Section 4.6.5 for error codes.
+   can still have permission.  The following sections describe how the
+   client handles invalid_continuation, invalid_grant, and lost
+   responses.  Section 4.6.5 specifies the error codes.
 
 4.10.1.  Permanent Continuation Failure
 
