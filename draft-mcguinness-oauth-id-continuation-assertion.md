@@ -1220,8 +1220,8 @@ precedence.
      the chain, or the hop or an ancestor is revoked
      ({{lifecycle-ending}}).
    * The continuation is within the actor-lineage depth, fan-out,
-     rate, and hop-count limits ({{lifecycle-limits}}). Exceeding
-     a limit results in `invalid_grant`.
+     rate, and hop-count limits ({{lifecycle-limits}}). Failure
+     results in `invalid_grant`.
 
 7. Authorization. The actor may continue from this hop and the entire
    grant is authorized ({{continuation-authorization}}).
@@ -1265,51 +1265,46 @@ current policy when processing `audience`, `resource`, `scope`, and
 can grant a subset of the requested resources and scopes, select
 defaults, and modify, filter, or omit authorization details.
 
-The following checks apply in order. Each specifies an error code.
+1. Actor. The client is enabled for the chain's tenant and the actor
+   may continue from this hop. Failure results in `access_denied`.
 
-* Actor (`access_denied`). The client is enabled for the chain's
-  tenant and the actor may continue from this hop.
+2. Target trust. The `audience` identifies a RAS the IdP trusts.
+   Failure results in `invalid_target`.
 
-* Target trust (`invalid_target`). The `audience` identifies a RAS
-  the IdP trusts.
+3. Target authorization. The requested audience is permitted. Failure
+   results in `access_denied`.
 
-* Target authorization (`access_denied`). The requested audience
-  is permitted.
+4. Resource. If `resource` is present, each value conforms to Section 2
+   of {{RFC8707}} and the IdP grants at least one requested resource.
+   If absent, the IdP does not require it. This check also fails if the
+   IdP rejects the request under the base profile because the RAS does
+   not govern a requested resource. Failure results in
+   `invalid_target`.
 
-* Resource (`invalid_target`). If `resource` is present, each value
-  conforms to Section 2 of {{RFC8707}} and the IdP grants at least
-  one requested resource. If absent, the IdP does not require it.
+5. Target identities. The IdP can resolve the user's subject
+   identifier and the actor's client identifier at the target RAS
+   ({{onward-id-jag}}). Failure results in `access_denied`.
 
-  This check also fails if the IdP rejects the request under the base
-  profile because the RAS does not govern a requested resource.
+6. Scope. If `scope` is present, it conforms to Section 3.3 of
+   {{RFC6749}} and the IdP grants at least one requested scope. If
+   both `scope` and `authorization_details` are absent, a policy
+   default scope exists (Section 3.3 of {{RFC6749}}). Failure results
+   in `invalid_scope`.
 
-* Target identities (`access_denied`). The IdP can resolve the user's
-  subject identifier and the actor's client identifier at the target
-  RAS ({{onward-id-jag}}).
+7. Authorization details. Each detail conforms to its type definition
+   and the IdP implements the semantics of that type (Sections 5 and 8
+   of {{RFC9396}}). The check fails if the IdP refuses the request
+   because of a disallowed detail (Section 6 of {{RFC9396}}). If the
+   request includes `authorization_details` and omits `scope`, the IdP
+   grants at least one detail derived from the request. Failure results
+   in `invalid_authorization_details`.
 
-* Scope (`invalid_scope`).
-
-  * If `scope` is present, it conforms to Section 3.3 of {{RFC6749}}
-    and the IdP grants at least one requested scope.
-  * If both `scope` and `authorization_details` are absent, a policy
-    default scope exists (Section 3.3 of {{RFC6749}}).
-
-* Authorization details (`invalid_authorization_details`).
-
-  * Each detail conforms to its type definition and the IdP implements
-    the semantics of that type (Sections 5 and 8 of {{RFC9396}}).
-  * If the IdP refuses the request because of a disallowed detail,
-    this check fails (Section 6 of {{RFC9396}}).
-  * If the request includes `authorization_details` and omits `scope`,
-    the IdP grants at least one detail derived from the request.
-
-* Combined grant. Both the chain authorization and current policy
-  permit each combination of granted resources, scopes, and
-  authorization details. On failure, the error depends on the request.
-
-  * `invalid_authorization_details` if the request includes
-    `authorization_details` and omits `scope`.
-  * `invalid_scope` otherwise.
+8. Combined grant. Both the chain authorization and current policy
+   permit each combination of granted resources, scopes, and
+   authorization details. Failure results in
+   `invalid_authorization_details` if the request includes
+   `authorization_details` and omits `scope`, and in `invalid_scope`
+   otherwise.
 
 This document defines the minimum grants for scopes and authorization
 details. A request with `authorization_details` can omit `scope` even
