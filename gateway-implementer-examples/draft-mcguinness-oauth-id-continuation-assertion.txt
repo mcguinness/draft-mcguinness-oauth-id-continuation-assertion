@@ -175,12 +175,12 @@ Table of Contents
        B.1.2.  GatewayRAS Binds H0 and Issues an Access Token
        B.1.3.  ToolGateway Requests an Assertion from GatewayRAS
        B.1.4.  ToolGateway Requests an ID-JAG from the IdP
-       B.1.5.  ToolGateway Redeems the ID-JAG and Calls the Wiki API
+       B.1.5.  ToolGateway Redeems the ID-JAG at WikiRAS
        B.1.6.  Reuse and Error Handling
      B.2.  A Separate CAI and a Transaction Token
        B.2.1.  ExpenseAPI Forwards the Request
        B.2.2.  ExpenseService Exchanges the Transaction Token
-       B.2.3.  TravelService Continues to BookingRAS
+       B.2.3.  ExpenseService and TravelService Continue
      B.3.  Scheduled Continuation
        B.3.1.  A Target Outside the Grant
    Appendix C.  Open Items for Working Group Discussion
@@ -2917,7 +2917,9 @@ B.1.2.  GatewayRAS Binds H0 and Issues an Access Token
 
    GatewayRAS binds H0 to the authorization when it issues the access
    token.  The following example shows local state at GatewayRAS.  The
-   cnf value identifies AgentApp's DPoP key.
+   cnf value records the access token's binding to AgentApp's DPoP key.
+   ToolGateway proves possession of a different key when it requests an
+   assertion (Section 8.1).
 
    {
      "identity_continuation_handle": "Qm7zXu2VtL9pKe4RaW1nHc",
@@ -3067,12 +3069,7 @@ B.1.4.  ToolGateway Requests an ID-JAG from the IdP
      "expires_in": 300
    }
 
-   If ToolGateway had requested wiki.read wiki.write and the IdP had
-   granted only wiki.read, the response would also include "scope":
-   "wiki.read" (Section 4.6.4).  ToolGateway could read the policy but
-   could not use that grant to update it.
-
-B.1.5.  ToolGateway Redeems the ID-JAG and Calls the Wiki API
+B.1.5.  ToolGateway Redeems the ID-JAG at WikiRAS
 
    ToolGateway now sends the access_token value from the IdP in
    assertion.  It uses the DPoP-bound JWT grant at WikiRAS
@@ -3214,22 +3211,21 @@ B.2.2.  ExpenseService Exchanges the Transaction Token
    the Expense CAI in iss (https://cai.expenses.example/) and
    ExpenseService in act.
 
-B.2.3.  TravelService Continues to BookingRAS
+B.2.3.  ExpenseService and TravelService Continue
 
    ExpenseService exchanges the assertion at the IdP for an ID-JAG with
    scope trips.read and redeems it at TravelRAS.  TravelRAS binds the
    child hop (H1) and issues a DPoP-bound access token (AT2).
 
- ExpenseService    Expense CAI     IdP       TravelRAS  Travel TTS/API
-        |               |           |            |             |
-        |-exchange TT-->|           |            |             |
-        |<--assertion---|           |            |             |
-        |----assertion + DPoP------>|            |             |
-        |<--------ID-JAG H1---------|            |             |
-        |-------jwt-dpop: ID-JAG + DPoP--------->| bind H1     |
-        |<------------------AT2------------------|             |
-        |-------------call TravelAPI: AT2 + DPoP-------------->|
-        |               |           |            | TT with H1 to service
+   ExpenseService    Expense CAI     IdP       TravelRAS     TravelAPI
+          |               |           |            |             |
+          |-exchange TT-->|           |            |             |
+          |<--assertion---|           |            |             |
+          |----assertion + DPoP------>|            |             |
+          |<--------ID-JAG H1---------|            |             |
+          |-------jwt-dpop: ID-JAG + DPoP--------->| bind H1     |
+          |<------------------AT2------------------|             |
+          |-------------call TravelAPI: AT2 + DPoP-------------->|
 
    The Travel TTS carries H1's handle, Uc9fB3mHs5LdK7gEnX2wRj, to
    TravelService in a new Transaction Token.  TravelService obtains an

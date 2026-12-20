@@ -1497,7 +1497,7 @@ repeat across services that support continuation.<a href="#section-abstract-2" c
                     <p id="section-toc.1-1.13.2.1.2.4.1"><a href="#appendix-B.1.4" class="auto internal xref">B.1.4</a>.  <a href="#name-toolgateway-requests-an-id-" class="internal xref">ToolGateway Requests an ID-JAG from the IdP</a></p>
 </li>
                   <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.1.2.5">
-                    <p id="section-toc.1-1.13.2.1.2.5.1"><a href="#appendix-B.1.5" class="auto internal xref">B.1.5</a>.  <a href="#name-toolgateway-redeems-the-id-" class="internal xref">ToolGateway Redeems the ID-JAG and Calls the Wiki API</a></p>
+                    <p id="section-toc.1-1.13.2.1.2.5.1"><a href="#appendix-B.1.5" class="auto internal xref">B.1.5</a>.  <a href="#name-toolgateway-redeems-the-id-" class="internal xref">ToolGateway Redeems the ID-JAG at WikiRAS</a></p>
 </li>
                   <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.1.2.6">
                     <p id="section-toc.1-1.13.2.1.2.6.1"><a href="#appendix-B.1.6" class="auto internal xref">B.1.6</a>.  <a href="#name-reuse-and-error-handling" class="internal xref">Reuse and Error Handling</a></p>
@@ -1514,7 +1514,7 @@ repeat across services that support continuation.<a href="#section-abstract-2" c
                     <p id="section-toc.1-1.13.2.2.2.2.1"><a href="#appendix-B.2.2" class="auto internal xref">B.2.2</a>.  <a href="#name-expenseservice-exchanges-th" class="internal xref">ExpenseService Exchanges the Transaction Token</a></p>
 </li>
                   <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.2.2.3">
-                    <p id="section-toc.1-1.13.2.2.2.3.1"><a href="#appendix-B.2.3" class="auto internal xref">B.2.3</a>.  <a href="#name-travelservice-continues-to-" class="internal xref">TravelService Continues to BookingRAS</a></p>
+                    <p id="section-toc.1-1.13.2.2.2.3.1"><a href="#appendix-B.2.3" class="auto internal xref">B.2.3</a>.  <a href="#name-expenseservice-and-travelse" class="internal xref">ExpenseService and TravelService Continue</a></p>
 </li>
                 </ul>
 </li>
@@ -5070,7 +5070,9 @@ and GatewayRAS binds the token to that key. AgentApp needs no
 support for continuation.<a href="#appendix-B.1.2-4" class="pilcrow">¶</a></p>
 <p id="appendix-B.1.2-5">GatewayRAS binds H0 to the authorization when it issues the access
 token. The following example shows local state at GatewayRAS.
-The <code>cnf</code> value identifies AgentApp's DPoP key.<a href="#appendix-B.1.2-5" class="pilcrow">¶</a></p>
+The <code>cnf</code> value records the access token's binding to AgentApp's
+DPoP key. ToolGateway proves possession of a different key when it
+requests an assertion (<a href="#security-pop" class="auto internal xref">Section 8.1</a>).<a href="#appendix-B.1.2-5" class="pilcrow">¶</a></p>
 <div class="lang-json sourcecode" id="appendix-B.1.2-6">
 <pre>
 {
@@ -5239,16 +5241,12 @@ Pragma: no-cache
 }
 </pre><a href="#appendix-B.1.4-4" class="pilcrow">¶</a>
 </div>
-<p id="appendix-B.1.4-5">If ToolGateway had requested <code>wiki.read wiki.write</code> and the IdP had
-granted only <code>wiki.read</code>, the response would also include
-<code>"scope": "wiki.read"</code> (<a href="#success-response" class="auto internal xref">Section 4.6.4</a>). ToolGateway could
-read the policy but could not use that grant to update it.<a href="#appendix-B.1.4-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="example-gateway-terminal">
 <section id="appendix-B.1.5">
           <h4 id="name-toolgateway-redeems-the-id-">
-<a href="#appendix-B.1.5" class="section-number selfRef">B.1.5. </a><a href="#name-toolgateway-redeems-the-id-" class="section-name selfRef">ToolGateway Redeems the ID-JAG and Calls the Wiki API</a>
+<a href="#appendix-B.1.5" class="section-number selfRef">B.1.5. </a><a href="#name-toolgateway-redeems-the-id-" class="section-name selfRef">ToolGateway Redeems the ID-JAG at WikiRAS</a>
           </h4>
 <p id="appendix-B.1.5-1">ToolGateway now sends the <code>access_token</code> value from the IdP in
 <code>assertion</code>. It uses the DPoP-bound JWT grant at WikiRAS
@@ -5427,15 +5425,15 @@ ExpenseService in <code>act</code>.<a href="#appendix-B.2.2-3" class="pilcrow">�
 </div>
 <div id="example-third-hop">
 <section id="appendix-B.2.3">
-          <h4 id="name-travelservice-continues-to-">
-<a href="#appendix-B.2.3" class="section-number selfRef">B.2.3. </a><a href="#name-travelservice-continues-to-" class="section-name selfRef">TravelService Continues to BookingRAS</a>
+          <h4 id="name-expenseservice-and-travelse">
+<a href="#appendix-B.2.3" class="section-number selfRef">B.2.3. </a><a href="#name-expenseservice-and-travelse" class="section-name selfRef">ExpenseService and TravelService Continue</a>
           </h4>
 <p id="appendix-B.2.3-1">ExpenseService exchanges the assertion at the IdP for an ID-JAG
 with scope <code>trips.read</code> and redeems it at TravelRAS. TravelRAS
 binds the child hop (H1) and issues a DPoP-bound access token (AT2).<a href="#appendix-B.2.3-1" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="appendix-B.2.3-2">
 <pre>
-ExpenseService    Expense CAI     IdP       TravelRAS  Travel TTS/API
+ExpenseService    Expense CAI     IdP       TravelRAS     TravelAPI
        |               |           |            |             |
        |-exchange TT--&gt;|           |            |             |
        |&lt;--assertion---|           |            |             |
@@ -5444,7 +5442,6 @@ ExpenseService    Expense CAI     IdP       TravelRAS  Travel TTS/API
        |-------jwt-dpop: ID-JAG + DPoP---------&gt;| bind H1     |
        |&lt;------------------AT2------------------|             |
        |-------------call TravelAPI: AT2 + DPoP--------------&gt;|
-       |               |           |            | TT with H1 to service
 </pre><a href="#appendix-B.2.3-2" class="pilcrow">¶</a>
 </div>
 <p id="appendix-B.2.3-3">The Travel TTS carries H1's handle, <code>Uc9fB3mHs5LdK7gEnX2wRj</code>, to
