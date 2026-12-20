@@ -743,8 +743,7 @@ Table of Contents
 
    For every onward ID-JAG and each root ID-JAG bound to a DPoP key, the
    RAS verifies the proof using the DPoP-bound JWT grant
-   (Section 4.8.2).  A continuation-aware RAS also binds the access
-   token to that key as specified in item 3.
+   (Section 4.8.2).
 
    For a certificate-bound root ID-JAG (x5t#S256), Section 9.11.2 of
    [I-D.ietf-oauth-identity-assertion-authz-grant] applies.  If the root
@@ -1254,14 +1253,15 @@ Table of Contents
    unless another error is specified for that failure.  Section 4.6.5
    specifies precedence.
 
-   1.  Request parameters.  The request includes each parameter required
-       by Section 4.6.1 and respects the limits on repeated parameters.
-       The grant_type and requested_token_type values match the base ID-
-       JAG request.  The subject_token_type value matches Section 4.6.1.
-       If present, authorization_details is a JSON array of objects.
-       The request includes neither actor_token nor actor_token_type.
-       The authorization check evaluates the values of audience,
-       resource, and scope and each authorization detail.
+   1.  Request parameters.  The request includes each parameter that
+       Section 4.6.1 requires, including those it takes from the base
+       profile.  No parameter it lists occurs more than once, except for
+       resource.  The grant_type and requested_token_type values match
+       the base ID-JAG request.  The subject_token_type value matches
+       Section 4.6.1.  If present, authorization_details is a JSON array
+       of objects.  The request includes neither actor_token nor
+       actor_token_type.  The authorization check evaluates the values
+       of audience, resource, and scope and each authorization detail.
 
    2.  Assertion format and signature.  The assertion meets the
        requirements in Section 4.6.3.1.
@@ -1417,8 +1417,9 @@ Table of Contents
    grant.  Either would bypass the hop's revocation dependencies.
 
    If the client requested authorization details and the IdP grants
-   none, the response includes authorization_details with the value [].
-   In this case the ID-JAG can omit the claim.
+   none, this document requires the response to include
+   authorization_details with the value [].  In this case the ID-JAG can
+   omit the claim.
 
    Before issuing a new grant, the IdP reserves the assertion
    (Section 4.9).  On success, the IdP MUST record a child hop
