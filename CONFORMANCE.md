@@ -366,13 +366,13 @@ Unless a case says otherwise, assume:
   subject token for Token Exchange, so it uses another issuance method
   (4.5.7). That method replaces the request parameters, subject token
   types, response format, and error codes. Actor authentication, proof of
-  possession of the key in `cnf`, the conditions of 4.5.3, the ban on
+  possession of the key in `cnf`, the conditions of 4.5.3.2, the ban on
   renewable credentials, and the issuer check of 4.5.4 still apply.
 * Variant: the Transaction Token is valid, but its handle differs from
   the handle bound to the task authorization. The CAI returns
   `invalid_request` and issues no assertion.
-* Sections: 4.4, 4.5, 4.5.1, 4.5.3, 4.5.4, 4.5.5, 4.5.6, 4.5.7, 4.9,
-  8.2, B.3.2, B.3.3.
+* Sections: 4.4, 4.5, 4.5.1, 4.5.2, 4.5.3.1, 4.5.3.2, 4.5.4, 4.5.5, 4.5.6,
+  4.5.7, 4.9, 8.2, B.3.2, B.3.3.
 
 ### 24. Authorization details in the assertion issuance request
 
