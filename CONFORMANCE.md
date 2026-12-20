@@ -172,7 +172,7 @@ Unless a case says otherwise, assume:
 * Response: the original grant, unchanged. If the response includes
   `expires_in`, it gives the grant's remaining lifetime.
 * Resulting state: unchanged; no hop and no budget consumed.
-* Sections: 4.6.3 (rule 5), 4.6.5, 4.9.1, 4.9.2.
+* Sections: 4.6.3 (rule 5), 4.6.5, 4.9, 4.9.1, 4.9.2.
 
 ### 10. Grant expired, retry window live
 
