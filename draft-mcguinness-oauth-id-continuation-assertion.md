@@ -1170,9 +1170,10 @@ applies only the checks in {{recovery-checks}}.
 Otherwise, the IdP MUST reject the request unless all of the following
 checks pass. The checks apply in the order listed, both among and
 within the numbered items, including the checks in
-{{assertion-validation}} and {{continuation-authorization}}. A failed
-check results in `invalid_request` unless another error is specified
-for that failure. {{error-response}} specifies precedence.
+{{assertion-validation}}. {{continuation-authorization}} specifies the
+order within the authorization check. A failed check results in
+`invalid_request` unless another error is specified for that failure.
+{{error-response}} specifies precedence.
 
 1. Request parameters. The request includes each parameter required
    by {{request}}. No parameter defined there occurs more than once,
@@ -1270,46 +1271,56 @@ defaults, and modify, filter, or omit authorization details.
 Section 4.3.4.3 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}
 describes `access_denied` and `invalid_target` for the base profile.
 
-1. Actor. The client is enabled for the chain's tenant and the actor
-   may continue from this hop. Failure results in `access_denied`.
+Before the other authorization checks, the IdP verifies that the
+client is enabled for the chain's tenant and that the actor may
+continue from this hop. Failure results in `access_denied`. Because
+this check comes first, an actor that may not continue from the hop
+cannot use other errors to learn which targets the IdP trusts or
+permits.
 
-2. Target trust. The `audience` identifies a RAS the IdP trusts.
-   Failure results in `invalid_target`.
+The IdP also applies the following checks.
 
-3. Target authorization. The requested audience is permitted. Failure
-   results in `access_denied`.
+* Target trust. The `audience` identifies a RAS the IdP trusts.
+  Failure results in `invalid_target`.
 
-4. Resource. If `resource` is present, each value conforms to Section 2
-   of {{RFC8707}} and the IdP grants at least one requested resource.
-   If absent, the IdP does not require it. This check also fails if the
-   IdP rejects the request under the base profile because the RAS does
-   not govern a requested resource. Failure results in
-   `invalid_target`.
+* Target authorization. The requested audience is permitted. Failure
+  results in `access_denied`.
 
-5. Target identities. The IdP can resolve the user's subject
-   identifier and the actor's client identifier at the target RAS
-   ({{onward-id-jag}}). Failure results in `access_denied`.
+* Resource. If `resource` is present, each value conforms to Section 2
+  of {{RFC8707}} and the IdP grants at least one requested resource.
+  If absent, the IdP does not require it. This check also fails if the
+  IdP rejects the request under the base profile because the RAS does
+  not govern a requested resource. Failure results in
+  `invalid_target`.
 
-6. Scope. If `scope` is present, it conforms to Section 3.3 of
-   {{RFC6749}} and the IdP grants at least one requested scope. If
-   both `scope` and `authorization_details` are absent, a policy
-   default scope exists (Section 3.3 of {{RFC6749}}). Failure results
-   in `invalid_scope`.
+* Target identities. The IdP can resolve the user's subject
+  identifier and the actor's client identifier at the target RAS
+  ({{onward-id-jag}}). Failure results in `access_denied`.
 
-7. Authorization details. Each detail conforms to its type definition
-   and the IdP implements the semantics of that type (Sections 5 and 8
-   of {{RFC9396}}). The check fails if the IdP refuses the request
-   because of a disallowed detail (Section 6 of {{RFC9396}}). If the
-   request includes `authorization_details` and omits `scope`, the IdP
-   grants at least one detail derived from the request. Failure results
-   in `invalid_authorization_details`.
+* Scope. If `scope` is present, it conforms to Section 3.3 of
+  {{RFC6749}} and the IdP grants at least one requested scope. If
+  both `scope` and `authorization_details` are absent, a policy
+  default scope exists (Section 3.3 of {{RFC6749}}). Failure results
+  in `invalid_scope`.
 
-8. Combined grant. Both the chain authorization and current policy
-   permit each combination of granted resources, scopes, and
-   authorization details. Failure results in
-   `invalid_authorization_details` if the request includes
-   `authorization_details` and omits `scope`, and in `invalid_scope`
-   otherwise.
+* Authorization details. Each detail conforms to its type definition
+  and the IdP implements the semantics of that type (Sections 5 and 8
+  of {{RFC9396}}). The check fails if the IdP refuses the request
+  because of a disallowed detail (Section 6 of {{RFC9396}}). If the
+  request includes `authorization_details` and omits `scope`, the IdP
+  grants at least one detail derived from the request. Failure results
+  in `invalid_authorization_details`.
+
+* Combined grant. Both the chain authorization and current policy
+  permit each combination of granted resources, scopes, and
+  authorization details. Failure results in
+  `invalid_authorization_details` if the request includes
+  `authorization_details` and omits `scope`, and in `invalid_scope`
+  otherwise.
+
+If the actor check passes and the request has more than one other
+failure described in this section, the IdP MAY return the error for
+any of them.
 
 This document defines the minimum grants for scopes and authorization
 details. A request with `authorization_details` can omit `scope` even
@@ -1403,7 +1414,9 @@ applicable error in this order.
    type, the error is `unauthorized_client`. Whether the actor may
    continue from this hop is a separate authorization check.
 2. Otherwise, the first failed check in {{validation}} determines the
-   error. An unverified assertion never determines the response.
+   error. If the authorization check fails for more than one reason,
+   {{continuation-authorization}} specifies which errors the IdP can
+   return. An unverified assertion never determines the response.
 
 The following rules apply to both paths.
 
