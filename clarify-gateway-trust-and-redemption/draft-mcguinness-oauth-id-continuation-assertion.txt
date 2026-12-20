@@ -485,10 +485,11 @@ Table of Contents
    and current policy (Section 4.5).
 
    The Token Exchanges at the CAI (Section 4.4.3) and IdP
-   (Section 4.5.1) both return N_A in token_type.  Before using the
-   returned access_token value, the continuing client MUST verify that
-   issued_token_type matches the requested_token_type it sent
-   (Section 2.2.1 of [RFC8693]).
+   (Section 4.5.1) both return N_A in token_type.  The issued_token_type
+   parameter (Section 2.2.1 of [RFC8693]) identifies the type of token
+   returned.  Before using the access_token value, the continuing client
+   MUST verify that issued_token_type matches the requested_token_type
+   it sent.
 
 4.1.  Root Exchange
 
@@ -699,8 +700,8 @@ Table of Contents
        verify that token (Section 4.4.2.1).
 
    The CAI SHOULD perform a live recheck if the tenant requires
-   withdrawal of a hop's authorization to stop issuance before the RAS
-   token expires.  When relying on a self-contained token, the CAI stops
+   withdrawal of an authorization to stop issuance before the RAS token
+   expires.  When relying on a self-contained token, the CAI stops
    issuing assertions at token expiry.  The assertion's exp SHOULD NOT
    exceed the token's expiry (Section 5.3).  Otherwise, the workload
    could start a new continuation after the supporting evidence expires.
@@ -877,9 +878,9 @@ Table of Contents
       set its value to the assertion's aud claim.  The client uses this
       parameter to identify the IdP without decoding the assertion.
 
-   Before sending the assertion or client credentials to the IdP, the
-   client MUST establish trust in that IdP for this authorization
-   context independently of the CAI response.  The client can use local
+   Before sending the assertion or its credentials to the IdP, the
+   client MUST verify, independently of the CAI response, that it trusts
+   that IdP for continuation from this RAS.  The client can use local
    configuration or federation policy.
 
    If the IdP publishes metadata, the client retrieves it using the
@@ -1021,7 +1022,7 @@ Table of Contents
    The continuing client MUST prove possession of the key identified by
    cnf.  The IdP never accepts the assertion as a bearer token
    ([RFC7800]).  The client sends one DPoP proof [RFC9449].  The IdP
-   MUST bind the onward ID-JAG to the same DPoP key identified by the
+   MUST bind the onward ID-JAG to the DPoP key identified by the
    assertion's cnf.jkt.  This document defines only DPoP confirmation.
    To rotate the key, the client obtains an assertion bound to the new
    key.  The target RAS verifies the binding (Section 4.6.2).
@@ -1395,11 +1396,11 @@ Table of Contents
        identified by the handle.  If that ID-JAG has no act, there is no
        inherited actor.
 
-   2.  If there is an inherited actor, compare the current actor's
-       canonical (iss, sub) pair with the outermost inherited pair
-       (Section 4.5.6).  Use "Same actor" only if both members are
-       present and match exactly.  Otherwise use "Different actor", even
-       if sub matches and iss is absent.
+   2.  If there is an inherited actor, use "Same actor" only if the
+       outermost inherited object contains both iss and sub and they
+       exactly match the current actor's canonical (iss, sub) pair
+       (Section 4.5.6).  Otherwise use "Different actor", even if sub
+       matches and iss is absent.
 
    3.  In each new object, include the current actor's canonical iss and
        sub.  The object can carry other members defined by IdP policy.
@@ -2421,12 +2422,15 @@ A.2.  Client Registration and Provisioning
 
 A.3.  Access Token Reuse
 
-   A gateway can cache a valid access token under the incoming
-   authorization context that produced it.  Reuse requires the same
-   user, tenant, actor, key and source hop, and a token covering the
-   requested access.  Matching user and target alone could select a
-   sibling hop with different delegation and revocation dependencies.
-   If the gateway cannot establish a match, it obtains a new token.
+   A gateway can cache a target access token under the incoming RAS
+   authorization that led to its issuance.  Reuse requires the same
+   incoming authorization, user, tenant, actor, key, and source hop.
+   The gateway also checks that the token is valid and covers the
+   request.  Distinct authorizations for the same hop can differ in
+   continuation eligibility (Section 4.3.1).  Matching user and target
+   alone could select a sibling hop with different delegation and
+   revocation dependencies.  If the gateway cannot establish a match, it
+   requests a new token.
 
    After ID-JAG expiry, replacing the access token requires a new
    continuation unless the target RAS issued a refresh token.
@@ -2556,12 +2560,12 @@ B.1.1.  Gateway Configuration
       ToolGateway obtains the token endpoint from GatewayRAS metadata
       (Section 6.2).
 
-   *  ToolGateway trusts the IdP https://idp.example/. For tenant-123,
-      the IdP trusts GatewayRAS to attest to its hops and permits its
-      pairing with ToolGateway's identity authority,
-      https://gateway.example/ (Section 6.3).  The IdP maps ToolGateway
-      to the actor (https://gateway.example/, tool-gateway) and to
-      client wiki-gw-27 at WikiRAS.
+   *  ToolGateway trusts the IdP https://idp.example/ for continuation
+      from GatewayRAS.  For tenant-123, the IdP trusts GatewayRAS to
+      attest to its hops and permits its pairing with ToolGateway's
+      identity authority, https://gateway.example/ (Section 6.3).  The
+      IdP maps ToolGateway to the actor (https://gateway.example/, tool-
+      gateway) and to client wiki-gw-27 at WikiRAS.
 
    *  ToolGateway maps the travel policy lookup to the audience
       https://ras.wiki.example/, resource https://api.wiki.example/, and
@@ -2710,10 +2714,11 @@ B.1.3.  ToolGateway Requests an Assertion from GatewayRAS
    It stops if it receives an unexpected token type.
 
    ToolGateway checks that identity_continuation_authorization_server
-   identifies a configured, trusted IdP.  It retrieves the IdP's
-   metadata and checks that issuer exactly matches that identifier
-   before using token_endpoint (Section 4.4.5).  If either check fails,
-   ToolGateway stops without sending the assertion or its credentials.
+   identifies an IdP it trusts for continuation from GatewayRAS.  It
+   retrieves the IdP's metadata and checks that issuer exactly matches
+   that identifier before using token_endpoint (Section 4.4.5).  If
+   either check fails, ToolGateway stops without sending the assertion
+   or its credentials.
 
 B.1.4.  ToolGateway Requests an ID-JAG from the IdP
 
@@ -2807,16 +2812,17 @@ B.1.5.  ToolGateway Redeems the ID-JAG at WikiRAS
 
 B.1.6.  Reuse and Error Handling
 
-   For another wiki lookup, ToolGateway can reuse a valid token covering
-   the request for the same user, tenant, actor, key, and source hop
-   (Appendix A.3).  For example, it can restrict reuse to calls with the
-   same incoming access token and target.  Matching Alice's subject
-   alone could select a token from another hop.
+   For another wiki lookup, ToolGateway checks that the incoming
+   authorization, user, tenant, actor, key, and source hop all match and
+   that the cached wiki token is valid and covers the request
+   (Appendix A.3).  To match the incoming authorization, ToolGateway can
+   restrict reuse to calls with the same incoming access token.
 
    ToolGateway still validates the incoming request and signs a fresh
-   proof for the wiki API.  For a new target outside the token's
-   authority, it starts again at Appendix B.1.3.  Each assertion yields
-   at most one grant (Section 4.7).
+   proof for each wiki API call.  It starts again at Appendix B.1.3 if a
+   second redemption of the same ID-JAG gives AgentApp a different
+   authorization for H0 or if the new target is outside the token's
+   authority.  Each assertion yields at most one grant (Section 4.7).
 
    *  If GatewayRAS returns invalid_request, ToolGateway stops this
       attempt.  The access token might authorize the gateway call but

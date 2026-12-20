@@ -1937,10 +1937,11 @@ binding to issue an assertion (<a href="#assertion-issuance" class="auto interna
 uses the handle in the assertion to evaluate the next request under
 the chain authorization and current policy (<a href="#token-exchange" class="auto internal xref">Section 4.5</a>).<a href="#section-4-2" class="pilcrow">¶</a></p>
 <p id="section-4-3">The Token Exchanges at the CAI (<a href="#assertion-token-exchange" class="auto internal xref">Section 4.4.3</a>) and
-IdP (<a href="#request" class="auto internal xref">Section 4.5.1</a>) both return <code>N_A</code> in <code>token_type</code>. Before using
-the returned <code>access_token</code> value, the continuing client <span class="bcp14">MUST</span> verify
-that <code>issued_token_type</code> matches the <code>requested_token_type</code> it sent
-(Section 2.2.1 of <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>).<a href="#section-4-3" class="pilcrow">¶</a></p>
+IdP (<a href="#request" class="auto internal xref">Section 4.5.1</a>) both return <code>N_A</code> in <code>token_type</code>. The
+<code>issued_token_type</code> parameter (Section 2.2.1 of <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>)
+identifies the type of token returned. Before using the
+<code>access_token</code> value, the continuing client <span class="bcp14">MUST</span> verify that
+<code>issued_token_type</code> matches the <code>requested_token_type</code> it sent.<a href="#section-4-3" class="pilcrow">¶</a></p>
 <div id="root-establishment">
 <section id="section-4.1">
         <h3 id="name-root-exchange">
@@ -2203,7 +2204,7 @@ token (<a href="#separate-cai" class="auto internal xref">Section 4.4.2.1</a>).<
 </li>
             </ol>
 <p id="section-4.4.1.2-3">The CAI <span class="bcp14">SHOULD</span> perform a live recheck if the tenant requires withdrawal
-of a hop's authorization to stop issuance before the RAS token expires.
+of an authorization to stop issuance before the RAS token expires.
 When relying on a self-contained token, the CAI stops issuing
 assertions at token expiry. The assertion's <code>exp</code> <span class="bcp14">SHOULD NOT</span> exceed the
 token's expiry (<a href="#lifecycle-ending" class="auto internal xref">Section 5.3</a>). Otherwise, the workload could
@@ -2436,10 +2437,10 @@ without decoding the assertion.<a href="#section-4.4.5-3.2.1" class="pilcrow">¶
 </dd>
           <dd class="break"></dd>
 </dl>
-<p id="section-4.4.5-4">Before sending the assertion or client credentials to the IdP, the
-client <span class="bcp14">MUST</span> establish trust in that IdP for this authorization
-context independently of the CAI response. The client can use local
-configuration or federation policy.<a href="#section-4.4.5-4" class="pilcrow">¶</a></p>
+<p id="section-4.4.5-4">Before sending the assertion or its credentials to the IdP, the
+client <span class="bcp14">MUST</span> verify, independently of the CAI response, that it
+trusts that IdP for continuation from this RAS. The client can use
+local configuration or federation policy.<a href="#section-4.4.5-4" class="pilcrow">¶</a></p>
 <p id="section-4.4.5-5">If the IdP publishes metadata, the client retrieves it using the
 returned issuer identifier and the <code>oauth-authorization-server</code>
 well-known URI suffix (Section 3 of <span>[<a href="#RFC8414" class="cite xref">RFC8414</a>]</span>). Before sending
@@ -2621,7 +2622,7 @@ credential separate from the key bound to the assertion.<a href="#section-4.5.2-
 <p id="section-4.5.2-2">The continuing client <span class="bcp14">MUST</span> prove possession of the key identified by
 <code>cnf</code>. The IdP never accepts the assertion as a bearer token (<span>[<a href="#RFC7800" class="cite xref">RFC7800</a>]</span>).
 The client sends one DPoP proof <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>. The IdP <span class="bcp14">MUST</span> bind the
-onward ID-JAG to the same DPoP key identified by the assertion's
+onward ID-JAG to the DPoP key identified by the assertion's
 <code>cnf.jkt</code>. This document defines only DPoP confirmation.
 To rotate the key, the client obtains an assertion bound to the new
 key. The target RAS verifies the binding (<a href="#onward-redemption" class="auto internal xref">Section 4.6.2</a>).<a href="#section-4.5.2-2" class="pilcrow">¶</a></p>
@@ -3114,11 +3115,11 @@ identified by the handle. If that ID-JAG has no <code>act</code>, there is
 no inherited actor.<a href="#section-4.6.3-2.1.1" class="pilcrow">¶</a></p>
 </li>
             <li id="section-4.6.3-2.2">
-              <p id="section-4.6.3-2.2.1">If there is an inherited actor, compare the current actor's canonical
-(<code>iss</code>, <code>sub</code>) pair with the outermost inherited pair
-(<a href="#client-identity" class="auto internal xref">Section 4.5.6</a>). Use "Same actor" only if both members are
-present and match exactly. Otherwise use "Different actor", even
-if <code>sub</code> matches and <code>iss</code> is absent.<a href="#section-4.6.3-2.2.1" class="pilcrow">¶</a></p>
+              <p id="section-4.6.3-2.2.1">If there is an inherited actor, use "Same actor" only if the
+outermost inherited object contains both <code>iss</code> and <code>sub</code> and they
+exactly match the current actor's canonical (<code>iss</code>, <code>sub</code>) pair
+(<a href="#client-identity" class="auto internal xref">Section 4.5.6</a>). Otherwise use "Different actor", even if
+<code>sub</code> matches and <code>iss</code> is absent.<a href="#section-4.6.3-2.2.1" class="pilcrow">¶</a></p>
 </li>
             <li id="section-4.6.3-2.3">
               <p id="section-4.6.3-2.3.1">In each new object, include the current actor's canonical <code>iss</code>
@@ -4483,12 +4484,15 @@ identifier at the target RAS. See <a href="#example-gateway-provisioning" class=
         <h3 id="name-access-token-reuse">
 <a href="#appendix-A.3" class="section-number selfRef">A.3. </a><a href="#name-access-token-reuse" class="section-name selfRef">Access Token Reuse</a>
         </h3>
-<p id="appendix-A.3-1">A gateway can cache a valid access token under the incoming
-authorization context that produced it. Reuse requires the same
-user, tenant, actor, key and source hop, and a token covering the
-requested access. Matching user and target alone could select a
-sibling hop with different delegation and revocation dependencies.
-If the gateway cannot establish a match, it obtains a new token.<a href="#appendix-A.3-1" class="pilcrow">¶</a></p>
+<p id="appendix-A.3-1">A gateway can cache a target access token under the incoming RAS
+authorization that led to its issuance. Reuse requires the same
+incoming authorization, user, tenant, actor, key, and source hop.
+The gateway also checks that the token is valid and covers the request.
+Distinct authorizations for the same hop can differ in continuation
+eligibility (<a href="#hop-activation" class="auto internal xref">Section 4.3.1</a>). Matching user and target alone could
+select a sibling hop with different delegation and revocation
+dependencies. If the gateway cannot establish a match, it requests
+a new token.<a href="#appendix-A.3-1" class="pilcrow">¶</a></p>
 <p id="appendix-A.3-2">After ID-JAG expiry, replacing the access token requires a new
 continuation unless the target RAS issued a refresh token.<a href="#appendix-A.3-2" class="pilcrow">¶</a></p>
 </section>
@@ -4699,8 +4703,9 @@ ToolGateway obtains the token endpoint from GatewayRAS metadata
 (<a href="#metadata-ras" class="auto internal xref">Section 6.2</a>).<a href="#appendix-B.1.1-2.1.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="appendix-B.1.1-2.2">
-              <p id="appendix-B.1.1-2.2.1">ToolGateway trusts the IdP <code>https://idp.example/</code>. For <code>tenant-123</code>,
-the IdP trusts GatewayRAS to attest to its hops and permits its
+              <p id="appendix-B.1.1-2.2.1">ToolGateway trusts the IdP <code>https://idp.example/</code> for continuation
+from GatewayRAS. For <code>tenant-123</code>, the IdP trusts GatewayRAS to
+attest to its hops and permits its
 pairing with ToolGateway's identity authority,
 <code>https://gateway.example/</code> (<a href="#issuer-trust" class="auto internal xref">Section 6.3</a>). The IdP maps
 ToolGateway to the actor (<code>https://gateway.example/</code>,
@@ -4871,8 +4876,9 @@ Pragma: no-cache
 <p id="appendix-B.1.3-5">ToolGateway checks <code>issued_token_type</code> in both exchanges (<a href="#access" class="auto internal xref">Section 4</a>).
 It stops if it receives an unexpected token type.<a href="#appendix-B.1.3-5" class="pilcrow">¶</a></p>
 <p id="appendix-B.1.3-6">ToolGateway checks that <code>identity_continuation_authorization_server</code>
-identifies a configured, trusted IdP. It retrieves the IdP's metadata
-and checks that <code>issuer</code> exactly matches that identifier before using
+identifies an IdP it trusts for continuation from GatewayRAS.
+It retrieves the IdP's metadata and checks that <code>issuer</code> exactly
+matches that identifier before using
 <code>token_endpoint</code> (<a href="#assertion-response" class="auto internal xref">Section 4.4.5</a>). If either check fails,
 ToolGateway stops without sending the assertion or its credentials.<a href="#appendix-B.1.3-6" class="pilcrow">¶</a></p>
 </section>
@@ -4991,15 +4997,16 @@ DPoP: &lt;gateway-proof-for-wiki-api&gt;
           <h4 id="name-reuse-and-error-handling">
 <a href="#appendix-B.1.6" class="section-number selfRef">B.1.6. </a><a href="#name-reuse-and-error-handling" class="section-name selfRef">Reuse and Error Handling</a>
           </h4>
-<p id="appendix-B.1.6-1">For another wiki lookup, ToolGateway can reuse a valid token covering
-the request for the same user, tenant, actor, key, and source hop
-(<a href="#token-reuse" class="auto internal xref">Appendix A.3</a>). For example, it can restrict reuse to calls
-with the same incoming access token and target. Matching Alice's
-subject alone could select a token from another hop.<a href="#appendix-B.1.6-1" class="pilcrow">¶</a></p>
+<p id="appendix-B.1.6-1">For another wiki lookup, ToolGateway checks that the incoming
+authorization, user, tenant, actor, key, and source hop all match
+and that the cached wiki token is valid and covers the request
+(<a href="#token-reuse" class="auto internal xref">Appendix A.3</a>). To match the incoming authorization, ToolGateway
+can restrict reuse to calls with the same incoming access token.<a href="#appendix-B.1.6-1" class="pilcrow">¶</a></p>
 <p id="appendix-B.1.6-2">ToolGateway still validates the incoming request and signs a fresh
-proof for the wiki API. For a new target outside the token's authority,
-it starts again at <a href="#example-gateway-ica" class="auto internal xref">Appendix B.1.3</a>. Each assertion yields
-at most one grant (<a href="#validation-replay" class="auto internal xref">Section 4.7</a>).<a href="#appendix-B.1.6-2" class="pilcrow">¶</a></p>
+proof for each wiki API call. It starts again at <a href="#example-gateway-ica" class="auto internal xref">Appendix B.1.3</a>
+if a second redemption of the same ID-JAG gives AgentApp a different
+authorization for H0 or if the new target is outside the token's
+authority. Each assertion yields at most one grant (<a href="#validation-replay" class="auto internal xref">Section 4.7</a>).<a href="#appendix-B.1.6-2" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="appendix-B.1.6-3.1">
               <p id="appendix-B.1.6-3.1.1">If GatewayRAS returns <code>invalid_request</code>, ToolGateway stops this
