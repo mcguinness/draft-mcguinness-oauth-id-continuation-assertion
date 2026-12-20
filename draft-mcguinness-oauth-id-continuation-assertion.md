@@ -932,6 +932,8 @@ includes the following parameters.
   is not an OAuth access token.
 * `expires_in` reflects the assertion's lifetime.
 
+The response contains no `refresh_token` ({{assertion-issuance}}).
+
 This specification adds one response parameter.
 
 `identity_continuation_authorization_server`:
@@ -956,7 +958,6 @@ to trust. The response parameter identifies the destination but does
 not establish trust.
 
 GatewayRAS returns the assertion and the IdP issuer identifier.
-The response contains no `refresh_token` ({{assertion-issuance}}).
 
 ~~~
 HTTP/1.1 200 OK
