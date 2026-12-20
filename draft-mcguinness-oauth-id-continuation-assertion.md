@@ -216,6 +216,9 @@ each of the three token requests.
    WikiRAS ignores the new handle. Only the resulting access token
    authorizes the wiki API call.
 
+ToolGateway can reuse that access token for later calls under the
+same incoming authorization while it remains valid ({{token-reuse}}).
+
 # Conventions and Definitions {#terms}
 
 {::boilerplate bcp14-tagged}
@@ -1704,7 +1707,9 @@ correlation and disclosure.
 
 The workload proves possession of its own key at the CAI and IdP.
 The CAI binds the assertion to that key ({{assertion-client-auth}}).
-It does not compare the key with the caller's key. Verifying the
+The access token is the caller's credential and the assertion is the
+workload's, so the CAI does not compare the caller's key with the
+workload's key. Verifying the
 caller's proof gives the workload no control over the caller's key.
 The workload's proof alone cannot establish its association with
 the authorization ({{issuance-checks}}).
@@ -1810,7 +1815,8 @@ for the referenced hop supplies prior actors ({{onward-actor}}).
 Nested actors are informational (Section 4.1 of {{RFC8693}}).
 The `act` claim can omit a root client and does not record every
 hop or offline participant. The IdP's hop records are authoritative
-for ancestry and revocation.
+for ancestry and revocation. A rule such as "deny if a given actor
+ever participated" therefore cannot be enforced from `act` alone.
 
 ## Token Substitution and Signature Validation {#security-alg}
 
@@ -1840,6 +1846,11 @@ extension members in the onward ID-JAG. The IdP denies a new grant
 if policy forbids disclosure ({{continuation-authorization}}).
 Successful recovery returns the original grant without rechecking
 disclosure policy ({{recovery-checks}}).
+
+Descendant grants preserve inherited actor objects unchanged. When
+creating an actor object, the IdP can minimize disclosure by including
+only members suitable for every later recipient on that branch. This
+avoids a later denial under disclosure policy.
 
 # IANA Considerations {#iana}
 
@@ -2052,13 +2063,20 @@ This appendix is non-normative.
 
 ## Deployment Topologies {#deployment-topologies}
 
-When the RAS acts as CAI and supports assertion issuance by Token
-Exchange, the gateway uses the RAS token endpoint ({{example-gateway}}).
+The RAS can act as CAI, or a separate CAI can attest to the RAS's
+hops. Both arrangements use the same client exchanges.
+
+| Property | Co-located CAI | Separate CAI |
+|:---------|:---------------|:-------------|
+| Assertion issuer | The accepting RAS | A CAI the tenant authorizes for the RAS's hops |
+| Authorization evidence | RAS state | RAS state, introspection, or a short-lived, self-contained RAS token ({{separate-cai}}) |
+| How the gateway locates the CAI | RAS token endpoint, if it issues assertions by Token Exchange | Local configuration |
+| Typical use | One operator runs the domain | A shared RAS or isolated signing keys |
+| Example | {{example-gateway}} | {{example}} |
+
 Advertising handle binding alone neither identifies the CAI nor
-indicates support for that exchange ({{metadata-ras}}). The gateway
-uses local configuration to locate a separate CAI ({{example}}),
-which can isolate signing keys or serve a shared RAS. Both arrangements
-use the same client exchanges.
+indicates support for assertion issuance by Token Exchange
+({{metadata-ras}}).
 
 Choose the evidence source ({{separate-cai}}) according to how soon
 withdrawal needs to take effect. A JWT access token {{RFC9068}} can
@@ -2699,6 +2717,9 @@ both carry `"scope": "mail.read"` ({{success-response}}).
 * Should this specification define a default hop-count limit? How
   can a recurring task continue after reaching that limit
   ({{example-background}})?
+* Should the IdP be able to remove members from an inherited actor
+  object for a particular recipient, instead of denying the grant
+  ({{privacy}})?
 
 The project issue tracker covers authorization bounds (#106),
 acceptance freshness (#107), actor identity evidence (#108), CAI
@@ -2726,32 +2747,92 @@ JWT Authorization Grant specifications, on whose work this document builds.
 
 \[\[ To be removed before publication as an RFC ]]
 
+-03
+
+* Aligned with ID-JAG -06. The continuation request inherits the
+  base profile's parameters and grant processing. Allowed partial
+  grants, defined minimum grants, and used `access_denied` for
+  authorization failures.
+* Preserved established delegation across hops without treating
+  every root client as an actor. Removed the separate actor-lineage
+  depth limit and the option to limit disclosed actor depth.
+* Revised error precedence, adding HTTP 503 when reservation, hop,
+  or limit state is unavailable. Moved optional idempotent retry to
+  its own section and replaced per-instance reservation visibility
+  with outcome requirements.
+* Required the client to trust the IdP independently of the CAI
+  response and to verify the issued token type. A client that
+  detects a missing or mismatched key binding in the onward ID-JAG
+  does not redeem it. The CAI checks eligibility separately for each
+  authorization bound to one hop.
+* Reorganized the document around one gateway example. Moved
+  implementation guidance to Appendix A with the design rationale,
+  condensed the security considerations, and cited RFC 10092.
+
 -02
 
-* Replaced the fixed root envelope with chain authorization and
-  current policy. Separated CAI attestation from IdP authorization.
-* Defined assertion issuance by Token Exchange, issuer verification,
-  CAI trust configuration, and optional recovery after a lost response.
-  Removed RAS nomination of CAIs and the same-domain restriction.
-* Replaced `actor_token` with actor identification from client
-  authentication. Preserved established delegation across hops
-  without treating every root client as an actor. Removed the
-  separate actor-lineage depth limit.
-* Removed the root proof requirement. Specified DPoP-bound redemption
-  of onward ID-JAGs and access-token binding at continuation-aware
-  RASes.
-* Revised lifetimes, limits, withdrawal, replay, and error precedence.
-  Added the handle to the introspection response registry.
+* Replaced the fixed root envelope of -01 with chain authorization based on
+  recorded root facts and current tenant policy. Clarified that the CAI
+  attests acceptance, eligibility, and actor association; the IdP authorizes
+  onward access.
+* Removed `actor_token` processing; client authentication determines the
+  canonical actor identity. Distinguished disclosed actor lineage from the
+  IdP's hop lineage.
+* Defined assertion issuance using Token Exchange at the CAI, with an access
+  token or Transaction Token and DPoP. Added the
+  `identity_continuation_authorization_server` response parameter and client
+  validation against the IdP's metadata issuer.
+* Simplified hop state to IdP issuance and RAS acceptance, with continuation
+  eligibility attested by the CAI using live or self-contained evidence.
+* Removed the root exchange's proof-of-possession requirement. Specified
+  DPoP-bound redemption of onward ID-JAGs and access-token binding at
+  continuation-aware RASes.
+* Clarified chain lifetime, withdrawal, and limits; made grant-anchor support
+  optional and specified base-profile behavior when no anchor can be resolved.
+* Defined optional recovery of an issued grant after a lost response while
+  preserving single-use assertions. Clarified error codes and their precedence.
+* Relaxed assertion lifetime, `jti` entropy, and handle-length requirements;
+  permitted `nbf`; recommended capping assertion expiry at self-contained
+  evidence expiry; and registered the handle as an introspection response
+  member.
+* Removed RAS nomination of CAIs through `identity_continuation_issuers`,
+  clarified IdP configuration of CAI trust, and lifted the -01 restriction of
+  CAI issuance to the RAS's trust domain, which is now typical rather than
+  required.
+* Reorganized the protocol description and security considerations; revised
+  the introduction, examples, design rationale, and open items.
 * Added Aaron Parecki as an author.
 
 -01
 
-* Renamed the issuer and exchanges and aligned Token Exchange with
-  the ID-JAG profile. Bound the IdP and tenant to the accepted hop.
-* Restricted CAI issuance to the RAS trust domain and distinguished
-  RAS nomination from IdP trust. Clarified revocation, lifetimes,
-  actor lineage, and permanent errors.
+* Renamed Chain Authority to Continuation Assertion Issuer and the
+  direct/chained exchanges to root/continuation exchanges, and aligned with the
+  base ID-JAG profile: terminology (IdP Authorization Server), Token Exchange
+  request/response formatting, and `resource` cardinality (zero or more, per
+  RFC 8707).
+* Restructured for clarity and scope: grouped request validation into seven
+  rules; split the response into success, onward ID-JAG construction, and
+  errors; added a non-normative Implementation Considerations section; and
+  demoted the intra-domain carrier and other deployment guidance out of
+  normative text.
+* Bound the originating IdP and tenant to the accepted hop, so the CAI derives
+  the assertion audience from that binding rather than requester input;
+  restricted CAI issuance to the RAS trust domain.
+* Made the RAS `identity_continuation_issuers` advertisement a nomination only
+  (the IdP establishes issuer trust and keys independently, resolving an
+  authorization-server CAI's keys from its `jwks_uri`) and added a Metadata
+  Disclosure security consideration.
+* Tightened the security model: relocated the replay-fingerprint and
+  authentication-context requirements into the protocol sections with their
+  rationale in Security; narrowed `invalid_continuation` to permanently
+  unusable handles; distinguished the ID-JAG, assertion, and access-token
+  lifetimes; clarified that a depth-limited `act` is not proof of complete
+  lineage; and made chain revocation testable.
+* Rewrote the Introduction; corrected the examples and cross-references,
+  expanded the root-chain envelope and design rationale, softened the
+  handle-correlation claim, trimmed the open items, and marked the draft an
+  individual submission.
 
 -00
 
-* Initial revision.
+* Initial revision
