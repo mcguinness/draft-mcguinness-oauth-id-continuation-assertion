@@ -188,9 +188,10 @@ Context Protocol (MCP) gateway, to retrieve a travel policy from the
 wiki on Alice's behalf. GatewayRAS protects ToolGateway and acts as
 the CAI. WikiRAS protects the wiki API. Both trust Alice's IdP.
 
-AgentApp and WikiRAS use the base ID-JAG profile. ToolGateway makes
-two new requests before redeeming the ID-JAG at WikiRAS. It obtains
-an assertion from GatewayRAS and exchanges it at the IdP.
+AgentApp and WikiRAS use the base ID-JAG profile. ToolGateway first
+obtains an Identity Continuation Assertion from GatewayRAS. It uses
+that assertion as the subject token in its ID-JAG exchange at the
+IdP, then redeems the ID-JAG at WikiRAS.
 
 The IdP trusts GatewayRAS to issue assertions for authorizations
 that GatewayRAS established ({{issuer-trust}}). Other deployments can
@@ -483,21 +484,27 @@ profile of {{RFC7523}} does not apply to the assertion.
 Other top-level claims MAY appear but MUST be ignored for validation,
 authorization, and issuance.
 
-# Multi-Hop Cross-Domain Access {#access}
+# Extensions to ID-JAG Processing {#access}
 
-The IdP can establish a chain in a root exchange ({{root-establishment}}).
-Each ID-JAG in the chain carries an opaque handle identifying its hop
-({{chain-id}}). A continuation-aware RAS binds the handle to the
-authorization it establishes when it accepts the ID-JAG
-({{ras-processing}}).
+This specification extends the ID-JAG exchange and redemption
+procedures in Sections 4.3 and 4.4 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}} (the base profile).
+The base profile governs ID-JAG issuance and redemption except where
+this specification defines different processing.
 
-The CAI obtains the handle within the RAS's domain
-({{handle-propagation}}). To continue, a workload obtains an Identity
-Continuation Assertion from a trusted CAI ({{assertion-issuance}}) and
-exchanges it at the IdP for an ID-JAG addressed to the next RAS. The
-IdP uses the handle in the assertion to locate the hop and decides
-whether to issue the ID-JAG ({{token-exchange}}). Each onward ID-JAG
-creates a child hop.
+* At the root exchange, the IdP can establish a chain and include a
+  handle for the root hop in the ID-JAG ({{root-establishment}},
+  {{chain-id}}). The root client's request is unchanged.
+* At redemption, a continuation-aware RAS binds the handle to the
+  resulting authorization ({{ras-processing}}).
+* To continue, a workload obtains an Identity Continuation Assertion
+  from a CAI. The CAI obtains the handle within the RAS's domain
+  ({{handle-propagation}}) and includes it in the assertion
+  ({{assertion-issuance}}).
+* In the next ID-JAG exchange, the workload presents the assertion
+  as the subject token ({{token-exchange}}). The IdP uses the handle
+  to locate the previous hop. If it issues a new ID-JAG, it creates
+  a child hop with a fresh handle ({{onward-id-jag}}).
 
 ## Root Exchange {#root-establishment}
 
@@ -514,9 +521,8 @@ refresh token, or Security Assertion Markup Language (SAML) assertion.
 
 For the root ID-JAG issued to AgentApp, see {{example-gateway-root}}.
 
-The base profile governs the exchange and the resulting ID-JAG except
-as specified here. Processing an `actor_token` in the root exchange is
-outside the scope of this document and the base profile (Section 4.3.3 of
+Processing an `actor_token` in the root exchange is outside the scope
+of this document and the base profile (Section 4.3.3 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 
 ### Chain Establishment {#chain-establishment}
@@ -632,7 +638,11 @@ continue from an ID-JAG accepted by such a RAS.
 When accepting a continuation-capable ID-JAG, a continuation-aware RAS
 MUST do all of the following.
 
-1. Accept the ID-JAG under {{I-D.ietf-oauth-identity-assertion-authz-grant}}.
+1. Process the access token request under Section 4.4 of
+   {{I-D.ietf-oauth-identity-assertion-authz-grant}}, including its
+   client authentication and local authorization checks. For a
+   multi-tenant IdP, validate `tenant` as specified in Sections 4.4.1
+   and 6.1 of that profile.
 2. Bind the `identity_continuation_handle` claim, the ID-JAG's issuer,
    its `tenant` claim if present, and any confirmed key to the resulting
    authorization state. Record whether the RAS's own policy makes that
@@ -641,20 +651,15 @@ MUST do all of the following.
    that key and issue it with `token_type` set to `DPoP` (Section 5 of
    {{RFC9449}}), never as a bearer token.
 
-Base profile validation includes client authentication and local
-authorization policy. For a multi-tenant IdP, the RAS also validates
-the `tenant` claim (Sections 4.4.1 and 6.1 of
-{{I-D.ietf-oauth-identity-assertion-authz-grant}}).
+For every onward ID-JAG and each root ID-JAG bound to a DPoP key,
+the RAS verifies the proof using the DPoP-bound JWT grant
+({{onward-redemption}}). A continuation-aware RAS also binds the
+access token to that key as specified in item 3.
 
-Sender constraint depends on the ID-JAG's `cnf` claim.
-
-* Every onward ID-JAG carries `jkt` in `cnf`. A root ID-JAG may also
-  carry it. In either case, the RAS verifies the sender constraint
-  using the DPoP-bound JWT grant ({{onward-redemption}}).
-* For a root ID-JAG bound to a certificate (`x5t#S256`), the RAS follows
-  Section 9.11.2 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}.
-* If a root ID-JAG lacks `cnf` ({{root-establishment}}), the RAS applies
-  its own policy to decide whether to sender-constrain the access token.
+For a certificate-bound root ID-JAG (`x5t#S256`), Section 9.11.2 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}} applies. If the
+root ID-JAG lacks `cnf`, the RAS decides whether to sender-constrain
+the access token under its own policy.
 
 Three rules govern the handle binding.
 
@@ -1065,25 +1070,21 @@ the assertion's `aud`. The client verifies it as in {{assertion-response}}.
 
 ## Continuation Exchange at the IdP {#token-exchange}
 
-After obtaining an Identity Continuation Assertion from the CAI
-({{assertion-issuance}}), the continuing client exchanges it
-at the IdP for an ID-JAG. The client specifies the target RAS and
-the access it seeks in this exchange, not in the assertion request
-({{assertion-token-exchange}}). It needs a registration or a
-resolvable client identity at the target RAS ({{onward-actor}}).
+The continuing client requests an ID-JAG from the IdP using the
+Identity Continuation Assertion it obtained from the CAI
+({{assertion-issuance}}). The client specifies the target RAS and
+the access it seeks only in this exchange. It needs a registration
+or a resolvable client identity at the target RAS ({{onward-actor}}).
 
 ### Continuation Request {#request}
 
-As in the root exchange ({{root-establishment}}), the client sends
-a Token Exchange request to the IdP's token endpoint (Section 2.1 of
-{{RFC8693}}). Only `resource` may occur more than once among the
-following parameters.
-
-`grant_type`:
-: REQUIRED. The value `urn:ietf:params:oauth:grant-type:token-exchange`.
-
-`requested_token_type`:
-: REQUIRED. The value `urn:ietf:params:oauth:token-type:id-jag`.
+The client sends the Token Exchange request defined in Section 4.3
+of {{I-D.ietf-oauth-identity-assertion-authz-grant}} to the IdP's
+token endpoint. The `grant_type` (Section 2.1 of {{RFC8693}}),
+`requested_token_type`, `audience`, `resource`, `scope`, and
+`authorization_details` parameters follow the base profile.
+The following definitions replace the base profile's subject token
+parameters.
 
 `subject_token`:
 : REQUIRED. An Identity Continuation Assertion ({{assertion}}).
@@ -1092,23 +1093,8 @@ following parameters.
 : REQUIRED. The value
   `urn:ietf:params:oauth:token-type:identity-continuation`.
 
-`audience`:
-: REQUIRED. The identifier of the target RAS, as defined in Section 4.3
-  of {{I-D.ietf-oauth-identity-assertion-authz-grant}}.
-
-`resource`:
-: RECOMMENDED. A resource indicator as defined in {{RFC8707}} and Section
-  4.3 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}. The client
-  may include this parameter more than once. The IdP treats the values
-  as an order-independent set.
-
-`scope`:
-: OPTIONAL. The requested scope of access, as defined in Section 3.3 of
-  {{RFC6749}}.
-
-`authorization_details`:
-: OPTIONAL. A JSON array of authorization details as defined in
-  {{RFC9396}}.
+Of the parameters above, only `resource` may occur more than once.
+The IdP treats its values as an order-independent set.
 
 The client MUST NOT include `actor_token` or `actor_token_type`. The
 assertion's `act` claim identifies the authenticated client as the actor
@@ -1158,9 +1144,10 @@ Support for mutual-TLS confirmation remains open ({{open-items}}).
 
 ### Request Validation {#validation}
 
-Because the CAI issued the assertion, the checks in this section
-replace the base profile's check that the IdP issued the subject
-token (Section 4.3.3 of
+The CAI issues the Identity Continuation Assertion. For a new grant,
+the IdP validates that assertion and verifies the CAI's authority to
+attest to the referenced hop. These checks replace the base profile's
+subject token validation (Section 4.3.3 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 
 If the IdP supports idempotent retry and the request qualifies for
@@ -1176,9 +1163,9 @@ order within the authorization check. A failed check results in
 {{error-response}} specifies precedence.
 
 1. Request parameters. The request includes each parameter required
-   by {{request}}. No parameter defined there occurs more than once,
-   except for `resource`. The `grant_type`, `requested_token_type`, and
-   `subject_token_type` values match those in {{request}}.
+   by {{request}} and respects the limits on repeated parameters.
+   The `grant_type` and `requested_token_type` values match the base
+   ID-JAG request. The `subject_token_type` value matches {{request}}.
    If present, `authorization_details` is a JSON array of objects.
    The request includes neither `actor_token` nor `actor_token_type`.
    The authorization check evaluates the values of `audience`,
@@ -1316,27 +1303,21 @@ policy.
 
 ### Successful Response {#success-response}
 
-The response follows Section 4.3.4 of
-{{I-D.ietf-oauth-identity-assertion-authz-grant}}. The IdP returns
-the ID-JAG ({{onward-id-jag}}) in `access_token` and sets `token_type`
-to `N_A` (not applicable) as specified in Section 2.2.1 of {{RFC8693}}.
+The IdP returns the onward ID-JAG ({{onward-id-jag}}) in the
+`access_token` parameter of the response defined in Section 4.3.4
+of {{I-D.ietf-oauth-identity-assertion-authz-grant}}. The base
+profile governs reporting of the granted scope and authorization
+details. If the client omitted `scope` and the IdP applied a default,
+the response includes that scope.
 
 The IdP MUST NOT include a `refresh_token`. A renewable credential
 could let the workload obtain further grants without fresh CAI
 attestation or start a new chain anchored to the refresh token's grant.
 Either would bypass the hop's revocation dependencies.
 
-The base profile specifies when the IdP reports the access granted.
-
-* The response includes `scope` if the granted scope differs from the
-  request, including when the IdP applies a default to an omitted `scope`.
-* The response includes the granted `authorization_details` if the IdP
-  modified, filtered, or omitted any requested detail.
-
-If the request includes `authorization_details` and the IdP grants no
-authorization detail, this document requires the response to include
-`authorization_details` with the value `[]`. In this case the ID-JAG
-can omit the claim.
+If the client requested authorization details and the IdP grants
+none, the response includes `authorization_details` with the value
+`[]`. In this case the ID-JAG can omit the claim.
 
 Before issuing a new grant, the IdP reserves the assertion
 ({{validation-replay}}). On success, the IdP MUST record a child hop
@@ -1473,10 +1454,24 @@ Recovery of a previously issued grant omits this decision
 
 ## Onward ID-JAG Construction {#onward-id-jag}
 
-The base profile governs the onward ID-JAG, including subject
-resolution and target tenant selection (Sections 3.1, 5.2, 6.2, and
-6.4 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}). The
-following requirements apply to continuation.
+The IdP constructs the onward ID-JAG under Section 3.1 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}}. Sections 5.2, 6.2,
+and 6.4 of that profile govern subject resolution and target tenant
+selection. The following table summarizes the sources of selected
+claims when present.
+
+| Claim | Source of the value |
+|:------|:--------------------|
+| `iss`, `aud` | IdP and target RAS identifiers, respectively |
+| `sub` | IdP's subject identifier for the target audience |
+| `aud_sub`, `aud_tenant` | Subject and tenant identifiers at the target RAS |
+| `client_id` | Actor's client identifier at the target RAS |
+| `resource`, `scope`, `authorization_details` | Granted access |
+| `tenant` | User's tenant in the chain authorization |
+| `auth_time`, `acr`, `amr` | Recorded root authentication context |
+| `act` | Current actor and the presented hop's ancestry |
+| `cnf` | Thumbprint of the continuing client's DPoP key |
+| `identity_continuation_handle` | Fresh handle for the child hop |
 
 ### Subject, Tenant, and Authentication Context {#onward-subject}
 
@@ -1485,16 +1480,11 @@ the chain authorization ({{chain-authorization}}). The base profile
 takes this value from the subject token. The Identity Continuation
 Assertion defines no `tenant` claim.
 
-The `sub` claim is the IdP's subject identifier for the target
-audience. The IdP can include `aud_sub` if the target uses a
-different subject namespace. The IdP and the target RAS can use
-different tenant identifiers (`tenant` and `aud_tenant`) for the
-same organization.
-
-Where the recorded root authentication context contains `auth_time`, `acr`, or
-`amr`, the IdP MUST include them in the onward ID-JAG unchanged. Continuation
-MUST NOT extend or strengthen the authentication context, for example by
-raising `acr` or adding `amr` beyond the user's root authentication.
+Where the recorded root authentication context contains `auth_time`,
+`acr`, or `amr`, the IdP MUST include them in the onward ID-JAG
+unchanged. Continuation MUST NOT extend or strengthen the authentication
+context, for example by raising `acr` or adding `amr` beyond the user's
+root authentication.
 
 ### Key Binding and Redemption {#onward-redemption}
 
