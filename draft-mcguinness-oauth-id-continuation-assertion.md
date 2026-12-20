@@ -421,9 +421,10 @@ When establishing a chain, the IdP records the chain authorization
 ({{chain-authorization}}) and MUST include the root handle in the
 ID-JAG ({{chain-id}}).
 
-If tenant policy denies continuation, the IdP MUST NOT establish a
-chain or include a handle. Without an anchor, the IdP issues any
-otherwise authorized ID-JAG under the base profile without a handle.
+If tenant policy does not permit continuation, the IdP MUST NOT
+establish a chain or include a handle. Without an anchor, the IdP
+issues any otherwise authorized ID-JAG under the base profile without
+a handle.
 
 Tenant policy can restrict continuation to particular clients, grants,
 or targets. IdP metadata ({{metadata-idp}}) indicates capability only.
