@@ -2709,12 +2709,11 @@ eligibility for continuation (<a href="#issuance-checks" class="auto internal xr
 <dt id="section-4.5.5-2.5">
 <code>access_denied</code>:</dt>
             <dd style="margin-left: 1.5em" id="section-4.5.5-2.6">
-              <p id="section-4.5.5-2.6.1">The CAI lacks authority to attest to the actor's association with
-the RAS authorization (<a href="#assertion-client-auth" class="auto internal xref">Section 4.5.2</a>), the actor neither
-received the authorization context nor was designated to perform its
-task, or the request fails an issuance condition the domain adds
-(<a href="#issuance-checks" class="auto internal xref">Section 4.5.3.2</a>). A new subject token does not resolve this
-error.<a href="#section-4.5.5-2.6.1" class="pilcrow">¶</a></p>
+              <p id="section-4.5.5-2.6.1">The subject token is valid, but the CAI lacks authority to attest
+to the actor's association with the RAS authorization
+(<a href="#assertion-client-auth" class="auto internal xref">Section 4.5.2</a>), or the actor is not authorized to
+obtain an assertion for that authorization (<a href="#issuance-checks" class="auto internal xref">Section 4.5.3.2</a>).
+Reissuing the subject token does not resolve this error.<a href="#section-4.5.5-2.6.1" class="pilcrow">¶</a></p>
 </dd>
             <dd class="break"></dd>
 <dt id="section-4.5.5-2.7">

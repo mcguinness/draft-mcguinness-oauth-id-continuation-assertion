@@ -1101,12 +1101,11 @@ Table of Contents
       token carries a different handle, or the binding does not record
       eligibility for continuation (Section 4.5.3.2).
 
-   access_denied:  The CAI lacks authority to attest to the actor's
-      association with the RAS authorization (Section 4.5.2), the actor
-      neither received the authorization context nor was designated to
-      perform its task, or the request fails an issuance condition the
-      domain adds (Section 4.5.3.2).  A new subject token does not
-      resolve this error.
+   access_denied:  The subject token is valid, but the CAI lacks
+      authority to attest to the actor's association with the RAS
+      authorization (Section 4.5.2), or the actor is not authorized to
+      obtain an assertion for that authorization (Section 4.5.3.2).
+      Reissuing the subject token does not resolve this error.
 
    unauthorized_client:  The client is not permitted to use this grant
       type.
