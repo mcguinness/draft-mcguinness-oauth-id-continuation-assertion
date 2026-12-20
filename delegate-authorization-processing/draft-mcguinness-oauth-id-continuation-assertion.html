@@ -3058,67 +3058,55 @@ ID-JAG only if both the chain authorization (<a href="#chain-authorization" clas
 and current policy permit the actor to continue from the hop and permit
 the entire grant, including defaults. The IdP <span class="bcp14">MUST</span> reject the request
 if it cannot establish that authorization.<a href="#section-4.6.3.2-1" class="pilcrow">¶</a></p>
-<p id="section-4.6.3.2-2">The IdP processes <code>audience</code>, <code>resource</code>, <code>scope</code>, and
-<code>authorization_details</code> as specified in Section 4.3.3 of
-<span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>, applying the chain
-authorization for the referenced hop and current policy. Subject to
-both, it can grant a subset of the requested resources and scopes,
-select defaults, and modify, filter, or omit authorization details.<a href="#section-4.6.3.2-2" class="pilcrow">¶</a></p>
-<p id="section-4.6.3.2-3">The IdP first applies the following checks, in order.<a href="#section-4.6.3.2-3" class="pilcrow">¶</a></p>
-<ol start="1" type="1" class="normal type-1" id="section-4.6.3.2-4">
-<li id="section-4.6.3.2-4.1">
-                <p id="section-4.6.3.2-4.1.1">Actor. The client is enabled for the chain's tenant and the actor
-may continue from this hop. Failure results in <code>access_denied</code>.<a href="#section-4.6.3.2-4.1.1" class="pilcrow">¶</a></p>
+<p id="section-4.6.3.2-2">The IdP first applies the following checks, in order.<a href="#section-4.6.3.2-2" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="normal type-1" id="section-4.6.3.2-3">
+<li id="section-4.6.3.2-3.1">
+                <p id="section-4.6.3.2-3.1.1">Actor. The client is enabled for the chain's tenant and the actor
+may continue from this hop. Failure results in <code>access_denied</code>.<a href="#section-4.6.3.2-3.1.1" class="pilcrow">¶</a></p>
 </li>
-              <li id="section-4.6.3.2-4.2">
-                <p id="section-4.6.3.2-4.2.1">Target trust. The <code>audience</code> identifies a RAS the IdP trusts.
-Failure results in <code>invalid_target</code>.<a href="#section-4.6.3.2-4.2.1" class="pilcrow">¶</a></p>
+              <li id="section-4.6.3.2-3.2">
+                <p id="section-4.6.3.2-3.2.1">Target trust. The <code>audience</code> identifies a RAS the IdP trusts.
+Failure results in <code>invalid_target</code>.<a href="#section-4.6.3.2-3.2.1" class="pilcrow">¶</a></p>
 </li>
-              <li id="section-4.6.3.2-4.3">
-                <p id="section-4.6.3.2-4.3.1">Target authorization. The requested audience is permitted. Failure
-results in <code>access_denied</code>.<a href="#section-4.6.3.2-4.3.1" class="pilcrow">¶</a></p>
+              <li id="section-4.6.3.2-3.3">
+                <p id="section-4.6.3.2-3.3.1">Target authorization. The requested audience is permitted. Failure
+results in <code>access_denied</code>.<a href="#section-4.6.3.2-3.3.1" class="pilcrow">¶</a></p>
 </li>
             </ol>
-<p id="section-4.6.3.2-5">The actor check comes first so that an actor that may not continue
-from the hop cannot use other errors to learn which targets the IdP
-trusts or permits. The target checks come next because a target the
-IdP does not trust or permit also prevents any grant.<a href="#section-4.6.3.2-5" class="pilcrow">¶</a></p>
-<p id="section-4.6.3.2-6">If these three checks pass, the IdP applies the following grant
-checks. If more than one grant check fails, including those specified
-in Section 4.3.3 of <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>,
-the IdP <span class="bcp14">MAY</span> return any one of the corresponding errors.<a href="#section-4.6.3.2-6" class="pilcrow">¶</a></p>
+<p id="section-4.6.3.2-4">Checking the actor first keeps an unauthorized actor from learning
+which targets the IdP trusts or permits, and checking the target next
+keeps an unusable target from producing grant errors.<a href="#section-4.6.3.2-4" class="pilcrow">¶</a></p>
+<p id="section-4.6.3.2-5">After these checks pass, the IdP processes the requested grant as
+specified in Section 4.3.3 of
+<span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>, applying the chain
+authorization for the referenced hop and current policy, with the
+following additional requirements.<a href="#section-4.6.3.2-5" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-4.6.3.2-7.1">
-                <p id="section-4.6.3.2-7.1.1">Resource. Each <code>resource</code> value conforms to Section 2 of
-<span>[<a href="#RFC8707" class="cite xref">RFC8707</a>]</span>. Failure results in <code>invalid_target</code>.<a href="#section-4.6.3.2-7.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-4.6.3.2-6.1">
+                <p id="section-4.6.3.2-6.1.1">A <code>resource</code> value that does not conform to Section 2 of <span>[<a href="#RFC8707" class="cite xref">RFC8707</a>]</span>
+results in <code>invalid_target</code>, and a <code>scope</code> value that does not
+conform to Section 3.3 of <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span> results in <code>invalid_scope</code>.<a href="#section-4.6.3.2-6.1.1" class="pilcrow">¶</a></p>
 </li>
-              <li class="normal" id="section-4.6.3.2-7.2">
-                <p id="section-4.6.3.2-7.2.1">Target identities. The IdP can resolve the user's subject
-identifier and the actor's client identifier at the target RAS
-(<a href="#onward-id-jag" class="auto internal xref">Section 4.8</a>). Failure results in <code>access_denied</code>.<a href="#section-4.6.3.2-7.2.1" class="pilcrow">¶</a></p>
+              <li class="normal" id="section-4.6.3.2-6.2">
+                <p id="section-4.6.3.2-6.2.1">If the IdP cannot resolve the user's subject identifier or the
+actor's client identifier at the target RAS (<a href="#onward-id-jag" class="auto internal xref">Section 4.8</a>),
+the error is <code>access_denied</code>.<a href="#section-4.6.3.2-6.2.1" class="pilcrow">¶</a></p>
 </li>
-              <li class="normal" id="section-4.6.3.2-7.3">
-                <p id="section-4.6.3.2-7.3.1">Scope. If <code>scope</code> is present, it conforms to Section 3.3 of
-<span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span> and the IdP grants at least one requested scope. If
-both <code>scope</code> and <code>authorization_details</code> are absent, a policy
-default scope exists (Section 3.3 of <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>). Failure results
-in <code>invalid_scope</code>.<a href="#section-4.6.3.2-7.3.1" class="pilcrow">¶</a></p>
+              <li class="normal" id="section-4.6.3.2-6.3">
+                <p id="section-4.6.3.2-6.3.1">If <code>scope</code> is present, the IdP grants at least one requested
+scope. Otherwise, if <code>authorization_details</code> is present, the IdP
+grants at least one detail derived from the request. If neither is
+present, a policy default scope exists (Section 3.3 of <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>).<a href="#section-4.6.3.2-6.3.1" class="pilcrow">¶</a></p>
 </li>
-              <li class="normal" id="section-4.6.3.2-7.4">
-                <p id="section-4.6.3.2-7.4.1">Authorization details. If the request includes
-<code>authorization_details</code> and omits <code>scope</code>, the IdP grants at least
-one detail derived from the request. Failure results in
-<code>invalid_authorization_details</code>.<a href="#section-4.6.3.2-7.4.1" class="pilcrow">¶</a></p>
-</li>
-              <li class="normal" id="section-4.6.3.2-7.5">
-                <p id="section-4.6.3.2-7.5.1">Combined grant. Both the chain authorization and current policy
-permit each combination of granted resources, scopes, and
-authorization details. Failure results in
-<code>invalid_authorization_details</code> if the request includes
-<code>authorization_details</code> and omits <code>scope</code>, and in <code>invalid_scope</code>
-otherwise.<a href="#section-4.6.3.2-7.5.1" class="pilcrow">¶</a></p>
+              <li class="normal" id="section-4.6.3.2-6.4">
+                <p id="section-4.6.3.2-6.4.1">If the minimum grant is not met or the granted values are not
+permitted in combination, the error is
+<code>invalid_authorization_details</code> when <code>authorization_details</code> is
+present and <code>scope</code> is absent, and <code>invalid_scope</code> otherwise.<a href="#section-4.6.3.2-6.4.1" class="pilcrow">¶</a></p>
 </li>
             </ul>
+<p id="section-4.6.3.2-7">If grant processing fails for more than one reason, the IdP <span class="bcp14">MAY</span> return
+any one of the corresponding errors.<a href="#section-4.6.3.2-7" class="pilcrow">¶</a></p>
 <p id="section-4.6.3.2-8">This document defines the minimum grants for scopes and authorization
 details. A request with <code>authorization_details</code> can omit <code>scope</code> even
 when no default exists. This lets an API use a single form of

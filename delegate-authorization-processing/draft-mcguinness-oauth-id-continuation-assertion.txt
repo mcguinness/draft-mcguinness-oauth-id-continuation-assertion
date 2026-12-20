@@ -1360,13 +1360,6 @@ Table of Contents
    grant, including defaults.  The IdP MUST reject the request if it
    cannot establish that authorization.
 
-   The IdP processes audience, resource, scope, and
-   authorization_details as specified in Section 4.3.3 of
-   [I-D.ietf-oauth-identity-assertion-authz-grant], applying the chain
-   authorization for the referenced hop and current policy.  Subject to
-   both, it can grant a subset of the requested resources and scopes,
-   select defaults, and modify, filter, or omit authorization details.
-
    The IdP first applies the following checks, in order.
 
    1.  Actor.  The client is enabled for the chain's tenant and the
@@ -1379,41 +1372,36 @@ Table of Contents
    3.  Target authorization.  The requested audience is permitted.
        Failure results in access_denied.
 
-   The actor check comes first so that an actor that may not continue
-   from the hop cannot use other errors to learn which targets the IdP
-   trusts or permits.  The target checks come next because a target the
-   IdP does not trust or permit also prevents any grant.
+   Checking the actor first keeps an unauthorized actor from learning
+   which targets the IdP trusts or permits, and checking the target next
+   keeps an unusable target from producing grant errors.
 
-   If these three checks pass, the IdP applies the following grant
-   checks.  If more than one grant check fails, including those
+   After these checks pass, the IdP processes the requested grant as
    specified in Section 4.3.3 of
-   [I-D.ietf-oauth-identity-assertion-authz-grant], the IdP MAY return
-   any one of the corresponding errors.
+   [I-D.ietf-oauth-identity-assertion-authz-grant], applying the chain
+   authorization for the referenced hop and current policy, with the
+   following additional requirements.
 
-   *  Resource.  Each resource value conforms to Section 2 of [RFC8707].
-      Failure results in invalid_target.
+   *  A resource value that does not conform to Section 2 of [RFC8707]
+      results in invalid_target, and a scope value that does not conform
+      to Section 3.3 of [RFC6749] results in invalid_scope.
 
-   *  Target identities.  The IdP can resolve the user's subject
-      identifier and the actor's client identifier at the target RAS
-      (Section 4.8).  Failure results in access_denied.
+   *  If the IdP cannot resolve the user's subject identifier or the
+      actor's client identifier at the target RAS (Section 4.8), the
+      error is access_denied.
 
-   *  Scope.  If scope is present, it conforms to Section 3.3 of
-      [RFC6749] and the IdP grants at least one requested scope.  If
-      both scope and authorization_details are absent, a policy default
-      scope exists (Section 3.3 of [RFC6749]).  Failure results in
-      invalid_scope.
+   *  If scope is present, the IdP grants at least one requested scope.
+      Otherwise, if authorization_details is present, the IdP grants at
+      least one detail derived from the request.  If neither is present,
+      a policy default scope exists (Section 3.3 of [RFC6749]).
 
-   *  Authorization details.  If the request includes
-      authorization_details and omits scope, the IdP grants at least one
-      detail derived from the request.  Failure results in
-      invalid_authorization_details.
+   *  If the minimum grant is not met or the granted values are not
+      permitted in combination, the error is
+      invalid_authorization_details when authorization_details is
+      present and scope is absent, and invalid_scope otherwise.
 
-   *  Combined grant.  Both the chain authorization and current policy
-      permit each combination of granted resources, scopes, and
-      authorization details.  Failure results in
-      invalid_authorization_details if the request includes
-      authorization_details and omits scope, and in invalid_scope
-      otherwise.
+   If grant processing fails for more than one reason, the IdP MAY
+   return any one of the corresponding errors.
 
    This document defines the minimum grants for scopes and authorization
    details.  A request with authorization_details can omit scope even
