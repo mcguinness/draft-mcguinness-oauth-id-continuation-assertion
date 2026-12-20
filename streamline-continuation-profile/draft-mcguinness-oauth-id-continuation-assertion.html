@@ -1992,9 +1992,10 @@ exchange (<a href="#continuation-proof" class="auto internal xref">Section 4.5.2
         <h3 id="name-continuation-handles-identi">
 <a href="#section-4.2" class="section-number selfRef">4.2. </a><a href="#name-continuation-handles-identi" class="section-name selfRef">Continuation Handles (<code>identity_continuation_handle</code>)</a>
         </h3>
-<p id="section-4.2-1">A handle identifies one hop. Every onward ID-JAG carries one, even
-if the target never continues. Handles are non-secret but sensitive
-to disclosure (<a href="#handle-disclosure" class="auto internal xref">Section 4.4.2.2</a>, <a href="#security-topology" class="auto internal xref">Section 8.5</a>, <a href="#privacy" class="auto internal xref">Section 9</a>).<a href="#section-4.2-1" class="pilcrow">¶</a></p>
+<p id="section-4.2-1">A handle identifies one hop. Every onward ID-JAG carries one because
+the IdP does not know whether the target will continue the chain.
+Handles are non-secret but sensitive to disclosure
+(<a href="#handle-disclosure" class="auto internal xref">Section 4.4.2.2</a>, <a href="#security-topology" class="auto internal xref">Section 8.5</a>, <a href="#privacy" class="auto internal xref">Section 9</a>).<a href="#section-4.2-1" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="section-4.2-2">
 <li id="section-4.2-2.1">
             <p id="section-4.2-2.1.1">When establishing a chain (<a href="#root-establishment" class="auto internal xref">Section 4.1</a>) or continuing it
@@ -2113,9 +2114,10 @@ under the RAS's own authorization semantics.<a href="#section-4.4-2.2.1" class="
 <p id="section-4.4.1-1">For Token Exchange (<a href="#assertion-token-exchange" class="auto internal xref">Section 4.4.3</a>) and all other
 issuance methods (<a href="#other-issuance" class="auto internal xref">Section 4.4.7</a>), the CAI <span class="bcp14">MUST</span> set <code>aud</code> to
 the IdP issuer identifier in the RAS binding (<a href="#ras-processing" class="auto internal xref">Section 4.3</a>).
-It <span class="bcp14">MUST NOT</span> accept a requester-supplied IdP audience.
-It <span class="bcp14">MUST NOT</span> issue a renewable credential, such as a refresh token,
-with the assertion.<a href="#section-4.4.1-1" class="pilcrow">¶</a></p>
+It <span class="bcp14">MUST NOT</span> accept a requester-supplied IdP audience.<a href="#section-4.4.1-1" class="pilcrow">¶</a></p>
+<p id="section-4.4.1-2">It <span class="bcp14">MUST NOT</span> issue a renewable credential, such as a refresh token,
+with the assertion. Renewal could let the workload obtain another
+assertion without the CAI rechecking the RAS authorization.<a href="#section-4.4.1-2" class="pilcrow">¶</a></p>
 <div id="assertion-client-auth">
 <section id="section-4.4.1.1">
             <h5 id="name-client-authentication-and-p">
@@ -2175,7 +2177,8 @@ verify that token (<a href="#separate-cai" class="auto internal xref">Section 4.
 of a hop's authorization to stop issuance before the RAS token expires.
 When relying on a self-contained token, the CAI stops issuing
 assertions at token expiry. The assertion's <code>exp</code> <span class="bcp14">SHOULD NOT</span> exceed the
-token's expiry (<a href="#lifecycle-ending" class="auto internal xref">Section 5.3</a>).<a href="#section-4.4.1.2-3" class="pilcrow">¶</a></p>
+token's expiry (<a href="#lifecycle-ending" class="auto internal xref">Section 5.3</a>). Otherwise, the workload could
+start a new continuation after the supporting evidence expires.<a href="#section-4.4.1.2-3" class="pilcrow">¶</a></p>
 <p id="section-4.4.1.2-4">A domain can further restrict issuance by workload, target or purpose.
 Hints and propagated context cannot expand the IdP's authority
 (<a href="#continuation-authorization" class="auto internal xref">Section 4.5.3.2</a>).<a href="#section-4.4.1.2-4" class="pilcrow">¶</a></p>
@@ -3779,12 +3782,12 @@ correlation and disclosure.<a href="#section-8-1" class="pilcrow">¶</a></p>
         <h3 id="name-sender-constraint-and-proof">
 <a href="#section-8.1" class="section-number selfRef">8.1. </a><a href="#name-sender-constraint-and-proof" class="section-name selfRef">Sender Constraint and Proof of Possession</a>
         </h3>
-<p id="section-8.1-1">The workload uses its own key at the CAI and IdP. The CAI does not
-compare that key with the caller's key (<a href="#assertion-client-auth" class="auto internal xref">Section 4.4.1.1</a>).
-Verifying the caller's proof gives the workload no control over the
-caller's key.
-The workload's proof alone cannot establish its association with the
-authorization (<a href="#issuance-checks" class="auto internal xref">Section 4.4.1.2</a>).<a href="#section-8.1-1" class="pilcrow">¶</a></p>
+<p id="section-8.1-1">The workload proves possession of its own key at the CAI and IdP.
+The CAI binds the assertion to that key (<a href="#assertion-client-auth" class="auto internal xref">Section 4.4.1.1</a>).
+It does not compare the key with the caller's key. Verifying the
+caller's proof gives the workload no control over the caller's key.
+The workload's proof alone cannot establish its association with
+the authorization (<a href="#issuance-checks" class="auto internal xref">Section 4.4.1.2</a>).<a href="#section-8.1-1" class="pilcrow">¶</a></p>
 <p id="section-8.1-2">A stolen assertion alone satisfies neither client authentication nor
 proof of possession. Even an attacker with the workload's client
 credential still needs the key bound to the assertion (<a href="#validation" class="auto internal xref">Section 4.5.3</a>).<a href="#section-8.1-2" class="pilcrow">¶</a></p>
