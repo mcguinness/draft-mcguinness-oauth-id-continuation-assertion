@@ -570,7 +570,13 @@ Unless a case says otherwise, assume:
 * Contrast: if only the second authorization is eligible, the CAI
   issues an assertion for that authorization and refuses a Token
   Exchange for the ineligible task with `invalid_request`.
-* Sections: 4.3, 4.3.1, 4.4.1.2, 4.4.2, 4.4.6.
+* Cache variant: ToolGateway has a valid wiki token obtained under
+  the first authorization. It covers the new lookup. The user, tenant,
+  actor, key, and source hop all match. The incoming call uses the
+  ineligible second authorization, so ToolGateway skips the cached token.
+  It requests a new assertion and receives `invalid_request` from
+  GatewayRAS. It makes no wiki call.
+* Sections: 4.3, 4.3.1, 4.4.1.2, 4.4.2, 4.4.6, A.3, B.1.6.
 
 ## Gateway Response Processing
 
@@ -578,7 +584,8 @@ Unless a case says otherwise, assume:
 
 * Request: ToolGateway exchanges an incoming access token at GatewayRAS.
 * Response: GatewayRAS returns an assertion and the issuer identifier
-  of an IdP that ToolGateway does not trust for this context.
+  of an IdP that ToolGateway trusts for another RAS but not for
+  continuation from GatewayRAS.
 * Resulting state: ToolGateway sends neither the assertion nor client
   credentials to that IdP, even if its metadata names the same issuer.
 * Contrast: if the IdP is trusted but the metadata's `issuer` differs

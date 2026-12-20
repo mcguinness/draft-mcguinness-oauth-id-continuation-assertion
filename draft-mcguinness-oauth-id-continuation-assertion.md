@@ -406,10 +406,11 @@ uses the handle in the assertion to evaluate the next request under
 the chain authorization and current policy ({{token-exchange}}).
 
 The Token Exchanges at the CAI ({{assertion-token-exchange}}) and
-IdP ({{request}}) both return `N_A` in `token_type`. Before using
-the returned `access_token` value, the continuing client MUST verify
-that `issued_token_type` matches the `requested_token_type` it sent
-(Section 2.2.1 of {{RFC8693}}).
+IdP ({{request}}) both return `N_A` in `token_type`. The
+`issued_token_type` parameter (Section 2.2.1 of {{RFC8693}})
+identifies the type of token returned. Before using the
+`access_token` value, the continuing client MUST verify that
+`issued_token_type` matches the `requested_token_type` it sent.
 
 ## Root Exchange {#root-establishment}
 
@@ -608,7 +609,7 @@ establish all of the following before issuing the assertion.
    token ({{separate-cai}}).
 
 The CAI SHOULD perform a live recheck if the tenant requires withdrawal
-of a hop's authorization to stop issuance before the RAS token expires.
+of an authorization to stop issuance before the RAS token expires.
 When relying on a self-contained token, the CAI stops issuing
 assertions at token expiry. The assertion's `exp` SHOULD NOT exceed the
 token's expiry ({{lifecycle-ending}}). Otherwise, the workload could
@@ -782,10 +783,10 @@ This document adds one response parameter.
   `aud` claim. The client uses this parameter to identify the IdP
   without decoding the assertion.
 
-Before sending the assertion or client credentials to the IdP, the
-client MUST establish trust in that IdP for this authorization
-context independently of the CAI response. The client can use local
-configuration or federation policy.
+Before sending the assertion or its credentials to the IdP, the
+client MUST verify, independently of the CAI response, that it
+trusts that IdP for continuation from this RAS. The client can use
+local configuration or federation policy.
 
 If the IdP publishes metadata, the client retrieves it using the
 returned issuer identifier and the `oauth-authorization-server`
@@ -931,7 +932,7 @@ credential separate from the key bound to the assertion.
 The continuing client MUST prove possession of the key identified by
 `cnf`. The IdP never accepts the assertion as a bearer token ({{RFC7800}}).
 The client sends one DPoP proof {{RFC9449}}. The IdP MUST bind the
-onward ID-JAG to the same DPoP key identified by the assertion's
+onward ID-JAG to the DPoP key identified by the assertion's
 `cnf.jkt`. This document defines only DPoP confirmation.
 To rotate the key, the client obtains an assertion bound to the new
 key. The target RAS verifies the binding ({{onward-redemption}}).
@@ -1272,11 +1273,11 @@ onward ID-JAG's `act`.
 1. Inherit the `act` claim of the ID-JAG the IdP issued for the hop
    identified by the handle. If that ID-JAG has no `act`, there is
    no inherited actor.
-2. If there is an inherited actor, compare the current actor's canonical
-   (`iss`, `sub`) pair with the outermost inherited pair
-   ({{client-identity}}). Use "Same actor" only if both members are
-   present and match exactly. Otherwise use "Different actor", even
-   if `sub` matches and `iss` is absent.
+2. If there is an inherited actor, use "Same actor" only if the
+   outermost inherited object contains both `iss` and `sub` and they
+   exactly match the current actor's canonical (`iss`, `sub`) pair
+   ({{client-identity}}). Otherwise use "Different actor", even if
+   `sub` matches and `iss` is absent.
 3. In each new object, include the current actor's canonical `iss`
    and `sub`. The object can carry other members defined by IdP policy.
    Include other members from the assertion's `act` only if another
@@ -2072,12 +2073,15 @@ identifier at the target RAS. See {{example-gateway-provisioning}}.
 
 ## Access Token Reuse {#token-reuse}
 
-A gateway can cache a valid access token under the incoming
-authorization context that produced it. Reuse requires the same
-user, tenant, actor, key and source hop, and a token covering the
-requested access. Matching user and target alone could select a
-sibling hop with different delegation and revocation dependencies.
-If the gateway cannot establish a match, it obtains a new token.
+A gateway can cache a target access token under the incoming RAS
+authorization that led to its issuance. Reuse requires the same
+incoming authorization, user, tenant, actor, key, and source hop.
+The gateway also checks that the token is valid and covers the request.
+Distinct authorizations for the same hop can differ in continuation
+eligibility ({{hop-activation}}). Matching user and target alone could
+select a sibling hop with different delegation and revocation
+dependencies. If the gateway cannot establish a match, it requests
+a new token.
 
 After ID-JAG expiry, replacing the access token requires a new
 continuation unless the target RAS issued a refresh token.
@@ -2192,8 +2196,9 @@ using the method and URI of that request ({{RFC9449}}).
   GatewayRAS registers ToolGateway as the operator of that resource.
   ToolGateway obtains the token endpoint from GatewayRAS metadata
   ({{metadata-ras}}).
-* ToolGateway trusts the IdP `https://idp.example/`. For `tenant-123`,
-  the IdP trusts GatewayRAS to attest to its hops and permits its
+* ToolGateway trusts the IdP `https://idp.example/` for continuation
+  from GatewayRAS. For `tenant-123`, the IdP trusts GatewayRAS to
+  attest to its hops and permits its
   pairing with ToolGateway's identity authority,
   `https://gateway.example/` ({{issuer-trust}}). The IdP maps
   ToolGateway to the actor (`https://gateway.example/`,
@@ -2356,8 +2361,9 @@ ToolGateway checks `issued_token_type` in both exchanges ({{access}}).
 It stops if it receives an unexpected token type.
 
 ToolGateway checks that `identity_continuation_authorization_server`
-identifies a configured, trusted IdP. It retrieves the IdP's metadata
-and checks that `issuer` exactly matches that identifier before using
+identifies an IdP it trusts for continuation from GatewayRAS.
+It retrieves the IdP's metadata and checks that `issuer` exactly
+matches that identifier before using
 `token_endpoint` ({{assertion-response}}). If either check fails,
 ToolGateway stops without sending the assertion or its credentials.
 
@@ -2463,16 +2469,17 @@ ToolGateway returns the travel policy to AgentApp.
 
 ### Reuse and Error Handling {#example-gateway-checklist}
 
-For another wiki lookup, ToolGateway can reuse a valid token covering
-the request for the same user, tenant, actor, key, and source hop
-({{token-reuse}}). For example, it can restrict reuse to calls
-with the same incoming access token and target. Matching Alice's
-subject alone could select a token from another hop.
+For another wiki lookup, ToolGateway checks that the incoming
+authorization, user, tenant, actor, key, and source hop all match
+and that the cached wiki token is valid and covers the request
+({{token-reuse}}). To match the incoming authorization, ToolGateway
+can restrict reuse to calls with the same incoming access token.
 
 ToolGateway still validates the incoming request and signs a fresh
-proof for the wiki API. For a new target outside the token's authority,
-it starts again at {{example-gateway-ica}}. Each assertion yields
-at most one grant ({{validation-replay}}).
+proof for each wiki API call. It starts again at {{example-gateway-ica}}
+if a second redemption of the same ID-JAG gives AgentApp a different
+authorization for H0 or if the new target is outside the token's
+authority. Each assertion yields at most one grant ({{validation-replay}}).
 
 * If GatewayRAS returns `invalid_request`, ToolGateway stops this
   attempt. The access token might authorize the gateway call but
