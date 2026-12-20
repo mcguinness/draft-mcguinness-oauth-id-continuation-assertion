@@ -1414,7 +1414,10 @@ of attempts.
 For a rate limit, the client can wait for the policy window to end.
 Unless policy changes, a fan-out limit requires another eligible
 hop and a hop-count limit requires another eligible chain. Shared
-limits still apply.
+limits still apply. A root exchange under an exhausted shared limit
+yields an ID-JAG without a handle ({{chain-establishment}}), so a
+later request to the CAI fails with `invalid_request`
+({{assertion-error-response}}).
 
 After `invalid_grant`, the client can reuse the assertion only until
 expiry. A new assertion requires all applicable issuance checks
