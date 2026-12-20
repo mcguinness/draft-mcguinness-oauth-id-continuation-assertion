@@ -1556,7 +1556,9 @@ Table of Contents
    For a rate limit, the client can wait for the policy window to end.
    Unless policy changes, a fan-out limit requires another eligible hop
    and a hop-count limit requires another eligible chain.  Shared limits
-   still apply.
+   still apply.  A root exchange under an exhausted shared limit yields
+   an ID-JAG without a handle (Section 4.1.2), so a later request to the
+   CAI fails with invalid_request (Section 4.4.6).
 
    After invalid_grant, the client can reuse the assertion only until
    expiry.  A new assertion requires all applicable issuance checks
@@ -1610,7 +1612,12 @@ Table of Contents
 5.1.  Chain Authorization
 
    The IdP MUST associate each chain with the chain authorization under
-   which it was established.  The IdP records the following information.
+   which it was established.  A root exchange that presents the same
+   subject token as an earlier root exchange that established a chain,
+   such as a retry after a lost response, establishes its chain under
+   that chain authorization.  Any other root exchange that establishes a
+   chain creates a new chain authorization.  The IdP records the
+   following information.
 
    *  The authenticated user and tenant.
 
@@ -3080,7 +3087,8 @@ Appendix C.  Open Items for Working Group Discussion
       establishment?  Leaving this to tenant policy lets existing
       clients participate unchanged.  In Section 1.2.2, the chain
       authorization and current policy permit wiki.read even though the
-      incoming token grants only tools.invoke.
+      incoming token grants only tools.invoke, so narrowing its own
+      request does not let the root client limit onward access.
 
    *  Should continuation support mutual TLS [RFC8705] or distinct keys
       for the assertion and the ID-JAG?  How would participants

@@ -3327,7 +3327,10 @@ of attempts.<a href="#section-4.8.2-1" class="pilcrow">¶</a></p>
 <p id="section-4.8.2-2">For a rate limit, the client can wait for the policy window to end.
 Unless policy changes, a fan-out limit requires another eligible
 hop and a hop-count limit requires another eligible chain. Shared
-limits still apply.<a href="#section-4.8.2-2" class="pilcrow">¶</a></p>
+limits still apply. A root exchange under an exhausted shared limit
+yields an ID-JAG without a handle (<a href="#chain-establishment" class="auto internal xref">Section 4.1.2</a>), so a
+later request to the CAI fails with <code>invalid_request</code>
+(<a href="#assertion-error-response" class="auto internal xref">Section 4.4.6</a>).<a href="#section-4.8.2-2" class="pilcrow">¶</a></p>
 <p id="section-4.8.2-3">After <code>invalid_grant</code>, the client can reuse the assertion only until
 expiry. A new assertion requires all applicable issuance checks
 (<a href="#assertion-issuance" class="auto internal xref">Section 4.4</a>).<a href="#section-4.8.2-3" class="pilcrow">¶</a></p>
@@ -3410,7 +3413,12 @@ expiry (<a href="#decision-rule" class="auto internal xref">Appendix A.6.1</a>).
 <a href="#section-5.1" class="section-number selfRef">5.1. </a><a href="#name-chain-authorization" class="section-name selfRef">Chain Authorization</a>
         </h3>
 <p id="section-5.1-1">The IdP <span class="bcp14">MUST</span> associate each chain with the chain authorization under
-which it was established. The IdP records the following information.<a href="#section-5.1-1" class="pilcrow">¶</a></p>
+which it was established. A root exchange that presents the same
+subject token as an earlier root exchange that established a chain,
+such as a retry after a lost response, establishes its chain under
+that chain authorization. Any other root exchange that establishes
+a chain creates a new chain authorization. The IdP records the
+following information.<a href="#section-5.1-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-5.1-2.1">
             <p id="section-5.1-2.1.1">The authenticated user and tenant.<a href="#section-5.1-2.1.1" class="pilcrow">¶</a></p>
@@ -5329,7 +5337,9 @@ class, trust domain, or key.<a href="#appendix-C-2.1.1" class="pilcrow">¶</a></
 establishment? Leaving this to tenant policy lets existing
 clients participate unchanged. In <a href="#overview-continuation" class="auto internal xref">Section 1.2.2</a>,
 the chain authorization and current policy permit <code>wiki.read</code>
-even though the incoming token grants only <code>tools.invoke</code>.<a href="#appendix-C-2.2.1" class="pilcrow">¶</a></p>
+even though the incoming token grants only <code>tools.invoke</code>, so
+narrowing its own request does not let the root client limit
+onward access.<a href="#appendix-C-2.2.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-2.3">
           <p id="appendix-C-2.3.1">Should continuation support mutual TLS <span>[<a href="#RFC8705" class="cite xref">RFC8705</a>]</span> or distinct
