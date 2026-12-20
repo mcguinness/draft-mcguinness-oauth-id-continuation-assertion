@@ -1482,7 +1482,7 @@ claims when present.
 | `tenant` | User's tenant in the chain authorization |
 | `auth_time`, `acr`, `amr` | Recorded root authentication context |
 | `act` | Actor lineage, headed by the current actor ({{onward-actor}}) |
-| `cnf` | Thumbprint of the continuing client's DPoP key |
+| `cnf` | `jkt` containing the thumbprint of the continuing client's DPoP key |
 | `identity_continuation_handle` | Fresh handle for the child hop |
 
 ### Subject, Tenant, and Authentication Context {#onward-subject}
