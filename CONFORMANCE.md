@@ -520,7 +520,7 @@ Unless a case says otherwise, assume:
   BriefingAgent as the current actor. If another actor continues
   from that child, its ID-JAG nests BriefingAgent's actor object
   unchanged.
-* Sections: 4.1.3, 4.6.3, 4.6.4, 4.7, 5.1, B.3.
+* Sections: 4.1.3, 4.6.2, 4.6.3, 4.7, 5.1, B.3.
 
 ### 31. A different actor continues from one branch
 
@@ -545,7 +545,11 @@ Unless a case says otherwise, assume:
   unreserved.
 * Contrast: if the IdP temporarily cannot read H1's grant state,
   the response is HTTP 503. There is no reservation or new hop.
-* Sections: 4.5.3.2, 4.5.5, 4.6.3, 4.7, 7.2, 9, B.2.3.
+* Redemption variant: the target RAS supports `jwt-dpop` and applies
+  the OAuth Actor Profile for Delegation but refuses pre-chained
+  assertions. It rejects the nested ID-JAG with `invalid_grant`.
+  The child hop remains issued. The RAS issues no access token.
+* Sections: 4.5.3.2, 4.5.5, 4.6.2, 4.6.4, 4.7, 7.2, 9, B.2.3.
 
 ### 32. Same actor at the last available hop
 
@@ -562,7 +566,7 @@ Unless a case says otherwise, assume:
   IdP records no further hop.
 * Contrast: a fresh assertion for H1 fails with `invalid_grant`
   even if the actor is unchanged. It remains unreserved.
-* Sections: 4.5.3 (check 6), 4.6.3, 5.4, 7, 7.2.
+* Sections: 4.5.3 (check 6), 4.6.2, 5.4, 7, 7.2.
 
 ## Repeated Redemption
 
@@ -588,7 +592,12 @@ Unless a case says otherwise, assume:
   ineligible second authorization, so ToolGateway skips the cached token.
   It requests a new assertion and receives `invalid_request` from
   GatewayRAS. It makes no wiki call.
-* Sections: 4.3, 4.3.1, 4.4.1.2, 4.4.2, 4.4.6, A.3, B.1.6.
+* Forwarded request: a separate CAI receives a valid Transaction
+  Token carrying H0. The assignment identifies the second, ineligible
+  authorization. The CAI returns `invalid_request` even though the
+  first authorization is eligible and bound to the same handle.
+* Sections: 4.3, 4.3.1, 4.4.1.2, 4.4.2, 4.4.2.1, 4.4.6, A.3, B.1.6,
+  B.2.2.
 
 ## Gateway Response Processing
 
@@ -624,7 +633,7 @@ Unless a case says otherwise, assume:
   the thumbprint of a different key.
 * Resulting state: ToolGateway detects the error when it checks the
   binding. It stops without sending a redemption request to WikiRAS.
-* Sections: 4.5.2, 4.6.2, B.1.5.
+* Sections: 4.5.2, 4.6.4, B.1.5.
 
 ### 37. Target grant support and access token binding
 
@@ -644,7 +653,7 @@ Unless a case says otherwise, assume:
   `jwt-bearer`, the continuation exchange fails with `invalid_target`
   at the IdP. No assertion is reserved and no child hop is created.
   The same applies if the IdP has no information about grant support.
-* Sections: 4.3, 4.5.3.2, 4.6.2, 4.7, 6.2, B.1.5.
+* Sections: 4.3, 4.5.3.2, 4.6.4, 4.7, 6.2, B.1.5.
 
 ## Session Identifiers
 

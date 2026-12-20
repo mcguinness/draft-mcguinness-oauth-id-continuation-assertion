@@ -1168,8 +1168,9 @@ applicable error in this order.
 
 The following rules apply to both paths.
 
-* A missing or invalid DPoP proof, including one signed with a key
-  that does not match `cnf`, results in `invalid_dpop_proof`
+* When the IdP reaches the proof check, a missing or invalid DPoP
+  proof, including one signed with a key that does not match `cnf`,
+  results in `invalid_dpop_proof`
   (Sections 4.3 and 5 of {{RFC9449}}). If the key matches `cnf` and
   the only defect is a missing or incorrect required nonce, the error
   is `use_dpop_nonce` (Section 8 of {{RFC9449}}).
@@ -1225,7 +1226,7 @@ the tenant is an authorization decision ({{continuation-authorization}}).
 Recovery of a previously issued grant omits this decision
 ({{recovery-checks}}).
 
-## Onward ID-JAG Construction {#onward-id-jag}
+## Onward ID-JAG Construction and Redemption {#onward-id-jag}
 
 The IdP constructs the onward ID-JAG under Section 3.1 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}. Sections 5.2, 6.2,
@@ -1254,24 +1255,6 @@ Where the recorded root authentication context contains `auth_time`,
 unchanged. Continuation MUST NOT extend or strengthen the authentication
 context, for example by raising `acr` or adding `amr` beyond the user's
 root authentication.
-
-### Redeeming the Onward ID-JAG {#onward-redemption}
-
-The onward ID-JAG carries `cnf`. Section 9.11.1.1 of
-{{I-D.ietf-oauth-identity-assertion-authz-grant}} recommends that the
-client check the binding against its DPoP key. If the client detects
-that `cnf.jkt` is missing or does not match that key, it MUST NOT
-present the grant to the target RAS.
-
-To redeem the ID-JAG, the client uses the DPoP-bound JWT grant
-(`urn:ietf:params:oauth:grant-type:jwt-dpop`) and a fresh proof of
-the bound key ({{I-D.parecki-oauth-jwt-dpop-grant}}, Section 9.11.1.2.1
-of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
-
-* A RAS that does not implement continuation can accept this grant
-  and may issue a bearer access token under the base profile.
-* A continuation-aware RAS follows the binding requirements in
-  {{ras-processing}} even if no further continuation occurs.
 
 ### Actor and Client Identifier {#onward-actor}
 
@@ -1305,9 +1288,11 @@ including nested actors and extension members. A missing nested
 ({{security-actor-chain}}).
 
 Each new grant consumes a hop even when `act` is unchanged
-({{lifecycle-limits}}). Depth limits in the OAuth Actor Profile for
-Delegation {{I-D.ietf-oauth-actor-profile}} apply independently when
-that profile is used.
+({{lifecycle-limits}}). These construction rules alone do not require
+the exchanges to conform to the OAuth Actor Profile for Delegation.
+Where that profile applies, its limits on visible `act` objects
+apply independently of the hop count
+(Sections 3.1 and 3.6.1 of {{I-D.ietf-oauth-actor-profile}}).
 
 The onward ID-JAG's `client_id` identifies the current actor's OAuth
 client at the target RAS. It can differ from the client identifier
@@ -1356,6 +1341,24 @@ tenant at the IdP. WikiRAS uses `acme-wiki` for the same tenant
   "jti": "idjag-wiki-01"
 }
 ~~~
+
+### Redeeming the Onward ID-JAG {#onward-redemption}
+
+The onward ID-JAG carries `cnf`. Section 9.11.1.1 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}} recommends that the
+client check the binding against its DPoP key. If the client detects
+that `cnf.jkt` is missing or does not match that key, it MUST NOT
+present the grant to the target RAS.
+
+To redeem the ID-JAG, the client uses the DPoP-bound JWT grant
+(`urn:ietf:params:oauth:grant-type:jwt-dpop`) and a fresh proof of
+the bound key ({{I-D.parecki-oauth-jwt-dpop-grant}}, Section 9.11.1.2.1
+of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
+
+* A RAS that does not implement continuation can accept this grant
+  and may issue a bearer access token under the base profile.
+* A continuation-aware RAS follows the binding requirements in
+  {{ras-processing}} even if no further continuation occurs.
 
 ## Replay Prevention {#validation-replay}
 
@@ -2387,8 +2390,10 @@ Pragma: no-cache
 }
 ~~~
 
-ToolGateway checks `issued_token_type` in both exchanges ({{access}}).
-It stops if it receives an unexpected token type.
+In this exchange and the next, `token_type` is `N_A`. Neither
+`access_token` value authorizes an API call. ToolGateway checks
+`issued_token_type` in each response ({{access}}) and stops if the
+type is missing or differs from the one it requested.
 
 ToolGateway checks that `identity_continuation_authorization_server`
 identifies an IdP it trusts for continuation from GatewayRAS.
@@ -2589,12 +2594,15 @@ subject_token=<expense-transaction-token>
 ~~~
 
 The CAI verifies the Transaction Token and checks the assignment in
-the TTS routing state. The `req_wl` claim identifies ExpenseAPI,
-which requested the token. It does not establish the assignment to
-ExpenseService. The CAI rechecks eligibility and activity with
-ExpenseRAS before issuing the assertion. The assertion identifies
-the Expense CAI in `iss` (`https://cai.expenses.example/`) and
-ExpenseService in `act`.
+the TTS routing state. The assignment links ExpenseService to the
+specific ExpenseRAS authorization for AT1. The `req_wl` claim
+identifies ExpenseAPI, which requested the token. It does not
+establish the assignment to ExpenseService.
+
+The CAI confirms with ExpenseRAS that this authorization is active,
+eligible for continuation, and bound to H0 ({{separate-cai}}).
+It issues an assertion identifying the Expense CAI in `iss`
+(`https://cai.expenses.example/`) and ExpenseService in `act`.
 
 ### ExpenseService and TravelService Continue {#example-third-hop}
 
@@ -2637,6 +2645,12 @@ from H1 unchanged ({{onward-actor}}).
   }
 }
 ~~~
+
+In this example, BookingRAS accepts grants with nested actors.
+A BookingRAS that applies the OAuth Actor Profile for Delegation
+and refuses pre-chained assertions would reject this ID-JAG at
+redemption with `invalid_grant`, even if it supports `jwt-dpop`
+(Section 4.2 of {{I-D.ietf-oauth-actor-profile}}).
 
 ## Scheduled Continuation {#example-background}
 
@@ -2706,19 +2720,21 @@ both carry `"scope": "mail.read"` ({{success-response}}).
 
 \[\[ To be removed before publication as an RFC ]]
 
-* Only a party in the RAS's domain can currently attest RAS
-  acceptance and the actor's association with the resulting
-  authorization ({{rationale-grant-type}}). Could a target-resolved
-  or recipient-bound design replace the CAI assertion and supply
-  both forms of evidence? In a recipient-bound design, the IdP would
+* Who can attest to RAS acceptance and the actor's association with
+  the resulting authorization ({{rationale-grant-type}})?
+  Could a target-resolved or recipient-bound design replace the
+  CAI assertion and supply both forms of evidence? In a
+  recipient-bound design, the IdP would
   bind the continuation credential to an intended actor, actor
   class, trust domain, or key.
+* Should the root client be able to require or suppress chain
+  establishment? Leaving this to tenant policy lets existing
+  clients participate unchanged. In {{overview-continuation}},
+  the chain authorization and current policy permit `wiki.read`
+  even though the incoming token grants only `tools.invoke`.
 * Should continuation support mutual TLS {{RFC8705}} or distinct
   keys for the assertion and the ID-JAG? How would participants
   advertise supported methods?
-* Should the root client be able to require or suppress chain
-  establishment? Leaving this to tenant policy lets existing
-  clients participate unchanged.
 * Can self-verifying handles support subtree revocation within the
   recommended size? What are the privacy and operational costs?
 * Should the IdP advertise support for idempotent retry, its retry
