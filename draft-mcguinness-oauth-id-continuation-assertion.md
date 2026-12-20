@@ -2916,6 +2916,10 @@ both carry `"scope": "mail.read"` ({{success-response}}).
 * Should idempotent retry ({{idempotent-retry}}) remain an optional
   part of this profile or be defined in a separate specification?
   How would clients discover support and the retry window?
+* Should the IdP conceal whether an assertion has an issued
+  reservation from a client that lacks permission to use Token
+  Exchange? Can it do so while preserving recovery after withdrawal
+  of that permission ({{recovery-checks}})?
 * Should the 300-second lifetime recommendations in {{assertion-claims}}
   be mandatory? Should the IdP advertise the maximum assertion
   lifetime it accepts?
