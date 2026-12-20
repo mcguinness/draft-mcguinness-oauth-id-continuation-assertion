@@ -2933,19 +2933,42 @@ JWT Authorization Grant specifications, on whose work this document builds.
   authorization failures.
 * Preserved established delegation across hops without treating
   every root client as an actor. Removed the separate actor-lineage
-  depth limit and the option to limit disclosed actor depth.
-* Revised error precedence, adding HTTP 503 when reservation, hop,
-  or limit state is unavailable. Moved optional idempotent retry to
-  its own section and replaced per-instance reservation visibility
-  with outcome requirements.
+  depth limit and the option to limit disclosed actor depth. Named
+  the OAuth Actor Profile for Delegation as one source of a root
+  `act` claim.
+* Let the IdP decide which root exchanges share a chain authorization
+  when their recorded root facts match. Added optional shared
+  hop-count and rate limits that neither a retried root exchange nor
+  a rotated refresh token can evade. A root exchange under an
+  exhausted shared hop-count limit yields an ID-JAG without a handle.
+* Required the IdP to establish that the target RAS supports the
+  DPoP-bound JWT grant before issuing an onward ID-JAG and, for a
+  multi-tenant IdP, to set `tenant` from the chain authorization.
+  Required `jkt` in the assertion's `cnf`, prohibited the other listed
+  confirmation members, and required the IdP to ignore unknown ones.
+* Revised error precedence. HTTP 503 applies when processing needs
+  unavailable reservation, hop, or limit state, including at a root
+  exchange that would establish a chain. Fixed the order within a
+  check only where errors differ, and moved `resource` and `scope`
+  syntax into the request-parameter check. Moved optional idempotent
+  retry to its own section, replaced per-instance reservation
+  visibility with outcome requirements, and let another registration
+  of the same canonical actor recover an issued grant.
 * Required the client to trust the IdP independently of the CAI
   response and to verify the issued token type. A client that
   detects a missing or mismatched key binding in the onward ID-JAG
   does not redeem it. The CAI checks eligibility separately for each
-  authorization bound to one hop.
+  authorization bound to one hop, requires authenticated designation
+  of the actor for forwarded and scheduled requests, and maps each
+  issuance check to one error.
 * Reorganized the document around one gateway example. Moved
   implementation guidance to Appendix A with the design rationale,
   condensed the security considerations, and cited RFC 10092.
+  Restored the summary of which parties implement this
+  specification, the reasons against exchanging either token
+  directly at the IdP, how proofs link a hop to the next, and the
+  list of adversaries. Added examples of a partial grant and of a
+  scheduled task run by a workload other than the root client.
 
 -02
 
