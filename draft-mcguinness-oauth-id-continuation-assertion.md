@@ -102,7 +102,8 @@ links the service to an authorization established by redeeming an
 earlier ID-JAG. A trusted issuer attests that the authorization is
 active and eligible for continuation. The service presents the
 assertion in OAuth 2.0 Token Exchange. The identity provider decides
-whether to issue the next ID-JAG.
+whether to issue the next ID-JAG. This process can repeat across
+services that support continuation.
 
 --- middle
 
