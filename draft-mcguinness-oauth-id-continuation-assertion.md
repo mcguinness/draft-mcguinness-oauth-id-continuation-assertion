@@ -1010,6 +1010,14 @@ as specified in Section 5.2 of {{RFC6749}} and Section 2.2.2 of
   carries a different handle, or the binding does not record
   eligibility for continuation ({{issuance-checks}}).
 
+`access_denied`:
+: The CAI lacks authority to attest to the actor's association with
+  the RAS authorization ({{assertion-client-auth}}), the actor neither
+  received the authorization context nor was designated to perform its
+  task, or the request fails an issuance condition the domain adds
+  ({{issuance-checks}}). A new subject token does not resolve this
+  error.
+
 `unauthorized_client`:
 : The client is not permitted to use this grant type.
 
