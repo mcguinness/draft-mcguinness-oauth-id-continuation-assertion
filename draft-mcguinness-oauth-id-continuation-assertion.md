@@ -1180,17 +1180,16 @@ error. {{error-response}} specifies precedence.
    `subject_token_type` values match those in {{request}}.
    If present, `authorization_details` is a JSON array of objects.
    The request includes neither `actor_token` nor `actor_token_type`.
-
-   The IdP evaluates the values of `audience`, `resource`, and `scope`
-   and each authorization detail under the authorization rule.
+   The authorization check evaluates the values of `audience`,
+   `resource`, and `scope` and each authorization detail.
 
 2. Assertion well-formedness. The assertion meets the format and
    signature requirements in {{assertion-validation}}.
 
 3. Issuer trust. The handle identifies a hop the IdP issued. An
    unknown handle fails this check because the IdP cannot identify the
-   hop's RAS and tenant. The IdP checks the issuer against the tenant
-   and ID-JAG audience (`aud`) in the hop record.
+   hop's RAS and tenant. For the tenant and ID-JAG audience (`aud`) in
+   the hop record, all of the following hold.
 
    * The assertion's `iss` identifies the RAS named in that audience
      or an issuer the tenant authorizes to attest to that RAS's hops
