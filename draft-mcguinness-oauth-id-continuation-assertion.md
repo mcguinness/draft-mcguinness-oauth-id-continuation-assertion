@@ -2138,7 +2138,10 @@ Client authentication alone does not establish actor identity
 (Section 9.10 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 The IdP maps the client to a canonical identity ({{client-identity}})
 so the same actor can use different registrations. The assertion's
-`act` identifies that actor. The onward ID-JAG's `client_id` identifies
+`act` identifies that actor. It uses the structure of Section 4.1 of
+{{RFC8693}} but does not express that delegation has occurred; the
+onward ID-JAG's `act` does ({{onward-actor}}). The onward ID-JAG's
+`client_id` identifies
 the client that can redeem it at the target RAS ({{onward-actor}}).
 
 ### Authorization Boundary {#rationale-boundary}
