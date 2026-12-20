@@ -1535,6 +1535,9 @@ Each limit applies to a hop or a chain.
 
 The rate limit counts only successful issuances. Each new grant
 counts as a hop even when `act` stays unchanged ({{onward-actor}}).
+Each continuation adds at most one actor object to `act`, so the
+hop-count limit also bounds its nesting beyond the root ID-JAG's
+`act`.
 
 Tenant policy can set a shared hop-count or rate limit across all chains
 rooted in the same chain authorization. A retried root exchange
