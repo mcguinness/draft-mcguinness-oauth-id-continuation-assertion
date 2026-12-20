@@ -2967,7 +2967,8 @@ JWT Authorization Grant specifications, on whose work this document builds.
   syntax into the request-parameter check. Moved optional idempotent
   retry to its own section, replaced per-instance reservation
   visibility with outcome requirements, and let another registration
-  of the same canonical actor recover an issued grant.
+  of the same canonical actor recover an issued grant. Registrations
+  that share a canonical actor are one recipient for recovery.
 * Required the client to trust the IdP independently of the CAI
   response and to verify the issued token type. A client that
   detects a missing or mismatched key binding in the onward ID-JAG
