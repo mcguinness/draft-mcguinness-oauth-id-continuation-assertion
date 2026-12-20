@@ -855,9 +855,9 @@ Table of Contents
    The client can use Token Exchange (Section 4.5.1) or another issuance
    method (Section 4.5.7).  Every method requires the common issuance
    checks (Section 4.5.3.2) as well as client authentication, proof of
-   possession, and the CAI's authority to attest to the actor
-   (Section 4.5.2).  The following requirements also apply to all
-   methods.
+   possession, and the CAI's authority to attest to the actor's
+   association with the RAS authorization (Section 4.5.2).  The
+   following requirements also apply to all methods.
 
    *  The CAI MUST set the assertion's aud claim to the IdP issuer
       identifier recorded in the hop's RAS binding (Section 4.3).  The
