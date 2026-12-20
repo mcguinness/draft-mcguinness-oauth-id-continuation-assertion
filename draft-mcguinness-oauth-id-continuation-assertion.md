@@ -677,7 +677,7 @@ A RAS acting as CAI attests its own acceptance. A separate CAI relies
 on evidence authoritative for the RAS ({{separate-cai}}).
 {{security-topology}} discusses CAI compromise.
 
-## Obtaining the Handle at the CAI {#handle-propagation}
+## Conveying the Handle to the CAI {#handle-propagation}
 
 Each call includes a credential or context identifying exactly one
 RAS authorization. The CAI MUST use the handle bound to that
