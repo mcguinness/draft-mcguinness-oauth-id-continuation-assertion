@@ -2590,7 +2590,9 @@ support for continuation.
 
 GatewayRAS binds H0 to the authorization when it issues the access
 token. The following example shows local state at GatewayRAS.
-The `cnf` value identifies AgentApp's DPoP key.
+The `cnf` value records the access token's binding to AgentApp's
+DPoP key. ToolGateway proves possession of a different key when it
+requests an assertion ({{security-pop}}).
 
 ~~~ json
 {
@@ -2753,12 +2755,7 @@ Pragma: no-cache
 }
 ~~~
 
-If ToolGateway had requested `wiki.read wiki.write` and the IdP had
-granted only `wiki.read`, the response would also include
-`"scope": "wiki.read"` ({{success-response}}). ToolGateway could
-read the policy but could not use that grant to update it.
-
-### ToolGateway Redeems the ID-JAG and Calls the Wiki API {#example-gateway-terminal}
+### ToolGateway Redeems the ID-JAG at WikiRAS {#example-gateway-terminal}
 
 ToolGateway now sends the `access_token` value from the IdP in
 `assertion`. It uses the DPoP-bound JWT grant at WikiRAS
@@ -2908,14 +2905,14 @@ ExpenseRAS before issuing the assertion. The assertion identifies
 the Expense CAI in `iss` (`https://cai.expenses.example/`) and
 ExpenseService in `act`.
 
-### TravelService Continues to BookingRAS {#example-third-hop}
+### ExpenseService and TravelService Continue {#example-third-hop}
 
 ExpenseService exchanges the assertion at the IdP for an ID-JAG
 with scope `trips.read` and redeems it at TravelRAS. TravelRAS
 binds the child hop (H1) and issues a DPoP-bound access token (AT2).
 
 ~~~
-ExpenseService    Expense CAI     IdP       TravelRAS  Travel TTS/API
+ExpenseService    Expense CAI     IdP       TravelRAS     TravelAPI
        |               |           |            |             |
        |-exchange TT-->|           |            |             |
        |<--assertion---|           |            |             |
@@ -2924,7 +2921,6 @@ ExpenseService    Expense CAI     IdP       TravelRAS  Travel TTS/API
        |-------jwt-dpop: ID-JAG + DPoP--------->| bind H1     |
        |<------------------AT2------------------|             |
        |-------------call TravelAPI: AT2 + DPoP-------------->|
-       |               |           |            | TT with H1 to service
 ~~~
 
 The Travel TTS carries H1's handle, `Uc9fB3mHs5LdK7gEnX2wRj`, to
