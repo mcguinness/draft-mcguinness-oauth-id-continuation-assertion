@@ -3283,6 +3283,11 @@ Appendix C.  Open Items for Working Group Discussion
       this profile or be defined in a separate specification?  How would
       clients discover support and the retry window?
 
+   *  Should the IdP conceal whether an assertion has an issued
+      reservation from a client that lacks permission to use Token
+      Exchange?  Can it do so while preserving recovery after withdrawal
+      of that permission (Section 7.2)?
+
    *  Should the 300-second lifetime recommendations in Section 3.2 be
       mandatory?  Should the IdP advertise the maximum assertion
       lifetime it accepts?
