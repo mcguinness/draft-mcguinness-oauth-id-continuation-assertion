@@ -889,10 +889,11 @@ the assertion.
    carrier that conveyed it ({{decision-rule}}).
 
 4. Authorization binding. The CAI has verified that the handle is
-   bound to the RAS authorization for this request ({{hop-activation}}).
-   The actor received that context or was designated to perform the
-   task it authorizes. The actor can select among intact contexts but
-   cannot substitute a handle within one ({{handle-propagation}}).
+   bound to the RAS authorization context for this request
+   ({{hop-activation}}). The actor received that context or was
+   designated to perform the task it authorizes ({{handle-propagation}}).
+   The actor can select among intact contexts but cannot substitute a
+   handle within one.
 
 5. Acceptance and eligibility. The authorization remains active and
    the binding records eligibility for continuation. Regardless of the
