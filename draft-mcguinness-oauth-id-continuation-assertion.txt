@@ -98,17 +98,17 @@ Table of Contents
      4.2.  Continuation Handles (identity_continuation_handle)
      4.3.  Continuation-Aware RAS Processing
        4.3.1.  Hop Acceptance
-     4.4.  Handle Carriers within the Domain
+     4.4.  Conveying the Handle to the CAI
        4.4.1.  Handle Disclosure
-     4.5.  Identity Continuation Assertion Issuance
+     4.5.  Assertion Issuance at the CAI
        4.5.1.  Assertion Issuance Request
        4.5.2.  Client Authentication and Proof of Possession
        4.5.3.  Request Validation
        4.5.4.  Successful Response
        4.5.5.  Error Response
-       4.5.6.  Separate CAI
+       4.5.6.  Evidence Sources for a Separate CAI
        4.5.7.  Other Issuance Methods
-     4.6.  Continuation Exchange
+     4.6.  Continuation Exchange at the IdP
        4.6.1.  Continuation Request
        4.6.2.  Client Authentication and Proof of Possession
        4.6.3.  Request Validation
@@ -130,7 +130,7 @@ Table of Contents
        4.10.2.  Continuation Limits
        4.10.3.  Lost Responses and Retries
    5.  Chain Lifetime and Revocation
-     5.1.  Anchors
+     5.1.  Lifecycle Anchors
      5.2.  Ending a Chain
      5.3.  Limits
    6.  Authorization Server Metadata and Trust Configuration
@@ -147,10 +147,10 @@ Table of Contents
      8.1.  Sender Constraint and Proof of Possession
      8.2.  Authorization Enforcement
      8.3.  Trust in Actor Identity Authorities
-     8.4.  Conjunctive Trust and Issuer Pairing
-     8.5.  Topology and Trust
+     8.4.  Pairing CAIs with Actor Identity Authorities
+     8.5.  Compromise of a RAS or CAI
      8.6.  Actor Chain Integrity
-     8.7.  Token, Type, and Algorithm Confusion
+     8.7.  Token Substitution and Signature Validation
    9.  Privacy Considerations
    10. IANA Considerations
      10.1.  OAuth Extensions Error Registration
@@ -780,7 +780,7 @@ Table of Contents
    relies on evidence authoritative for the RAS (Section 4.5.6).
    Section 8.5 discusses CAI compromise.
 
-4.4.  Handle Carriers within the Domain
+4.4.  Conveying the Handle to the CAI
 
    Each call includes a credential or context identifying exactly one
    RAS authorization.  The CAI MUST use the handle bound to that
@@ -837,7 +837,7 @@ Table of Contents
    handles from all responses except those that deliver an ID-JAG, an
    Identity Continuation Assertion, or a carrier.
 
-4.5.  Identity Continuation Assertion Issuance
+4.5.  Assertion Issuance at the CAI
 
    The CAI attests to three facts about its own domain.
 
@@ -1105,7 +1105,7 @@ Pragma: no-cache
    DPoP nonce processing and the use_dpop_nonce error apply unchanged
    from [RFC9449].
 
-4.5.6.  Separate CAI
+4.5.6.  Evidence Sources for a Separate CAI
 
    A separate CAI MUST obtain the handle and evidence of RAS acceptance
    and continued eligibility from one of the following sources
@@ -1155,7 +1155,7 @@ Pragma: no-cache
    matching the assertion's aud.  The client verifies it as in
    Section 4.5.4.
 
-4.6.  Continuation Exchange
+4.6.  Continuation Exchange at the IdP
 
    After obtaining an Identity Continuation Assertion from the CAI
    (Section 4.5), the continuing client exchanges it at the IdP for an
@@ -1943,7 +1943,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    access further, though the base profile recommends against issuing
    one.
 
-5.1.  Anchors
+5.1.  Lifecycle Anchors
 
    The IdP resolves the root subject token to a lifecycle anchor
    (Section 4.1).
@@ -2307,7 +2307,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    each actor from client registrations or trusted credential issuer
    configuration (Section 4.7).
 
-8.4.  Conjunctive Trust and Issuer Pairing
+8.4.  Pairing CAIs with Actor Identity Authorities
 
    A tenant might trust a CAI for one domain and an actor identity
    authority for another.  Trusting both independently could allow the
@@ -2319,7 +2319,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    actor, verifying possession of the key, or authorizing the request
    (Section 4.6.3).
 
-8.5.  Topology and Trust
+8.5.  Compromise of a RAS or CAI
 
    Even when the RAS acts as CAI, its issuer identifier alone
    establishes no trust in its keys or issuer pairings.  A separate CAI
@@ -2352,7 +2352,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
    support a rule such as "deny if an actor ever participated."  The
    IdP's hop records are authoritative.
 
-8.7.  Token, Type, and Algorithm Confusion
+8.7.  Token Substitution and Signature Validation
 
    The checks in Section 4.6.3.1 address three attacks.
 
