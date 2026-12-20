@@ -749,12 +749,12 @@ whether the workload may continue and what access it may obtain
 ({{validation}}).
 
 The client can use Token Exchange ({{assertion-token-exchange}})
-or another issuance method ({{other-issuance}}). The following
-requirements apply to all methods.
+or another issuance method ({{other-issuance}}). Every method requires
+the common issuance checks ({{issuance-checks}}) as well as client
+authentication, proof of possession, and the CAI's authority to attest
+to the actor ({{assertion-client-auth}}). The following requirements
+also apply to all methods.
 
-* The client authenticates and proves possession of its key
-  ({{assertion-client-auth}}). The CAI performs the common issuance
-  checks ({{issuance-checks}}).
 * The CAI MUST set the assertion's `aud` claim to the IdP issuer
   identifier recorded in the hop's RAS binding ({{ras-processing}}).
   The CAI MUST NOT accept an IdP audience supplied by the requester.
@@ -1043,8 +1043,7 @@ acting as CAI can use authenticated task state without a subject token.
 An alternative method replaces only the Token Exchange request
 parameters, subject token types, response format, and error codes.
 All other requirements in {{assertion-issuance}} apply, including
-actor authentication, proof of possession of the `cnf` key, the
-checks in {{issuance-checks}}, and the ban on renewable credentials.
+those its introduction lists for all methods.
 
 The method supplies the client with the IdP issuer identifier matching
 the assertion's `aud`. The client verifies it as in {{assertion-response}}.
