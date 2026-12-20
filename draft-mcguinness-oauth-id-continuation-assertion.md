@@ -216,6 +216,9 @@ each of the three token requests.
    WikiRAS ignores the new handle. Only the resulting access token
    authorizes the wiki API call.
 
+ToolGateway can reuse that access token for later calls under the
+same incoming authorization while it remains valid ({{token-reuse}}).
+
 # Conventions and Definitions {#terms}
 
 {::boilerplate bcp14-tagged}
