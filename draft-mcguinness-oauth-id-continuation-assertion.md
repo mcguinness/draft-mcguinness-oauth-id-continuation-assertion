@@ -1707,7 +1707,9 @@ correlation and disclosure.
 
 The workload proves possession of its own key at the CAI and IdP.
 The CAI binds the assertion to that key ({{assertion-client-auth}}).
-It does not compare the key with the caller's key. Verifying the
+The access token is the caller's credential and the assertion is the
+workload's, so the CAI does not compare the caller's key with the
+workload's key. Verifying the
 caller's proof gives the workload no control over the caller's key.
 The workload's proof alone cannot establish its association with
 the authorization ({{issuance-checks}}).
@@ -1813,7 +1815,8 @@ for the referenced hop supplies prior actors ({{onward-actor}}).
 Nested actors are informational (Section 4.1 of {{RFC8693}}).
 The `act` claim can omit a root client and does not record every
 hop or offline participant. The IdP's hop records are authoritative
-for ancestry and revocation.
+for ancestry and revocation. A rule such as "deny if a given actor
+ever participated" therefore cannot be enforced from `act` alone.
 
 ## Token Substitution and Signature Validation {#security-alg}
 
