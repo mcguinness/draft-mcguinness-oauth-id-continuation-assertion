@@ -1387,10 +1387,10 @@ and permits other appropriate codes. For such a token, the error is
 `invalid_request` unless a more specific error applies.
 
 If client authentication fails, the IdP MUST return `invalid_client`.
-Otherwise, if reservation, hop, or limit state is temporarily unavailable,
-the IdP MUST reject the request with HTTP status code 503 (Service
-Unavailable) and MAY include a `Retry-After` header field (Section 15.6.4
-of {{RFC9110}}).
+Otherwise, if reservation, hop, or limit state is temporarily
+unavailable to the IdP, the IdP MUST reject the request with HTTP
+status code 503 (Service Unavailable) and MAY include a `Retry-After`
+header field (Section 15.6.4 of {{RFC9110}}).
 
 If neither applies and the request qualifies for recovery,
 the IdP MUST use the error code for the first failed check in
@@ -1613,9 +1613,8 @@ validation ({{validation}}) and to reservation retention. The skew
 SHOULD NOT exceed 60 seconds.
 
 The IdP MUST retain the reservation through `exp` plus the permitted
-clock skew. The reservation MUST be visible to every IdP instance
-that accepts assertions from the issuer. An instance that cannot
-access it rejects the request ({{error-response}}).
+clock skew. If reservation state is temporarily unavailable to the
+IdP, the IdP rejects the request ({{error-response}}).
 
 Including `iss` in the reserved pair lets different issuers in one
 tenant use the same `jti`. An IdP without idempotent retry need
