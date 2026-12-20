@@ -2068,8 +2068,8 @@ hops. Both arrangements use the same client exchanges.
 | Property | Co-located CAI | Separate CAI |
 |:---------|:---------------|:-------------|
 | Assertion issuer | The accepting RAS | A CAI the tenant authorizes for the RAS's hops |
-| Authorization evidence | RAS state | RAS state, introspection, or a self-contained RAS token ({{separate-cai}}) |
-| How the gateway locates the CAI | RAS token endpoint, if it supports Token Exchange | Local configuration |
+| Authorization evidence | RAS state | RAS state, introspection, or a short-lived, self-contained RAS token ({{separate-cai}}) |
+| How the gateway locates the CAI | RAS token endpoint, if it issues assertions by Token Exchange | Local configuration |
 | Typical use | One operator runs the domain | A shared RAS or isolated signing keys |
 | Example | {{example-gateway}} | {{example}} |
 
