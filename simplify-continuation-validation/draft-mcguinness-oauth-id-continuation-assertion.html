@@ -2893,8 +2893,9 @@ To rotate the key, the client obtains an assertion bound to the new key.<a href=
           <h4 id="name-request-validation-2">
 <a href="#section-4.6.3" class="section-number selfRef">4.6.3. </a><a href="#name-request-validation-2" class="section-name selfRef">Request Validation</a>
           </h4>
-<p id="section-4.6.3-1">Because the CAI issued the assertion, these rules replace the base
-profile's check that the IdP issued the subject token (Section 4.3.3 of
+<p id="section-4.6.3-1">Because the CAI issued the assertion, the rules in this section
+replace the base profile's check that the IdP issued the subject
+token (Section 4.3.3 of
 <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>).<a href="#section-4.6.3-1" class="pilcrow">¶</a></p>
 <p id="section-4.6.3-2">If the IdP supports idempotent retry and the request qualifies for
 recovery of a previously issued grant (<a href="#idempotent-retry" class="auto internal xref">Section 4.9.1</a>), the IdP
@@ -2925,8 +2926,9 @@ IdP checks the issuer against the tenant and ID-JAG audience
 (<code>aud</code>) in the hop record.<a href="#section-4.6.3-4.3.1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-4.6.3-4.3.2.1">
-                  <p id="section-4.6.3-4.3.2.1.1">The assertion's <code>iss</code> identifies the accepting RAS or an
-issuer the tenant authorizes to attest to that RAS's hops.<a href="#section-4.6.3-4.3.2.1.1" class="pilcrow">¶</a></p>
+                  <p id="section-4.6.3-4.3.2.1.1">The assertion's <code>iss</code> identifies the RAS named in that audience
+or an issuer the tenant authorizes to attest to that RAS's hops
+(<a href="#hop-activation" class="auto internal xref">Section 4.3.1</a>).<a href="#section-4.6.3-4.3.2.1.1" class="pilcrow">¶</a></p>
 </li>
                 <li class="normal" id="section-4.6.3-4.3.2.2">
                   <p id="section-4.6.3-4.3.2.2.1">The IdP trusts the issuer and signing key for that tenant and
@@ -2947,12 +2949,13 @@ A valid DPoP proof demonstrates possession of the <code>cnf</code> key
 or, for a nonce failure alone, <code>use_dpop_nonce</code> (<a href="#error-response" class="auto internal xref">Section 4.6.5</a>).<a href="#section-4.6.3-4.4.1" class="pilcrow">¶</a></p>
 </li>
             <li id="section-4.6.3-4.5">
-              <p id="section-4.6.3-4.5.1">Freshness and replay. Allowing for clock skew, <code>iat</code> is not in the
-future, the assertion has not expired, and any <code>nbf</code> time has passed
-(Section 4.1.5 of <span>[<a href="#RFC7519" class="cite xref">RFC7519</a>]</span>). The <code>exp</code> value follows <code>iat</code>. The
-assertion's lifetime does not exceed the IdP's maximum
-(<a href="#assertion-claims" class="auto internal xref">Section 3.2</a>). The IdP has no reservation for the
-assertion's (<code>iss</code>, <code>jti</code>) pair (<a href="#validation-replay" class="auto internal xref">Section 4.9</a>).<a href="#section-4.6.3-4.5.1" class="pilcrow">¶</a></p>
+              <p id="section-4.6.3-4.5.1">Freshness and replay. Allowing for the clock skew in
+<a href="#validation-replay" class="auto internal xref">Section 4.9</a>, <code>iat</code> is not in the future, the assertion has
+not expired, and any <code>nbf</code> time has passed (Section 4.1.5 of
+<span>[<a href="#RFC7519" class="cite xref">RFC7519</a>]</span>). The <code>exp</code> value follows <code>iat</code>. The assertion's lifetime
+does not exceed the IdP's maximum (<a href="#assertion-claims" class="auto internal xref">Section 3.2</a>). The IdP has
+no reservation for the assertion's (<code>iss</code>, <code>jti</code>) pair
+(<a href="#validation-replay" class="auto internal xref">Section 4.9</a>).<a href="#section-4.6.3-4.5.1" class="pilcrow">¶</a></p>
 </li>
             <li id="section-4.6.3-4.6">
               <p id="section-4.6.3-4.6.1">Chain state. The following conditions apply in order.<a href="#section-4.6.3-4.6.1" class="pilcrow">¶</a></p>
