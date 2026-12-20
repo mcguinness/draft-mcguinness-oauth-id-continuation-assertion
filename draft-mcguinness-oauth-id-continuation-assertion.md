@@ -1285,9 +1285,10 @@ from the hop cannot use other errors to learn which targets the IdP
 trusts or permits. The target checks come next because a target the
 IdP does not trust or permit also prevents any grant.
 
-The IdP then applies the following checks. If the request has more
-than one failure among these checks and the processing above, the IdP
-MAY return the error for any of them.
+If these three checks pass, the IdP applies the following grant
+checks. If more than one grant check fails, including those specified
+in Section 4.3.3 of {{I-D.ietf-oauth-identity-assertion-authz-grant}},
+the IdP MAY return any one of the corresponding errors.
 
 * Resource. Each `resource` value conforms to Section 2 of
   {{RFC8707}}. Failure results in `invalid_target`.
