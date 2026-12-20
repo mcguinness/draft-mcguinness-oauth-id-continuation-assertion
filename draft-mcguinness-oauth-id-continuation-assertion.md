@@ -1318,8 +1318,9 @@ attestation or start a new chain anchored to the refresh token's grant.
 Either would bypass the hop's revocation dependencies.
 
 If the client requested authorization details and the IdP grants
-none, the response includes `authorization_details` with the value
-`[]`. In this case the ID-JAG can omit the claim.
+none, this document requires the response to include
+`authorization_details` with the value `[]`. In this case the ID-JAG
+can omit the claim.
 
 Before issuing a new grant, the IdP reserves the assertion
 ({{validation-replay}}). On success, the IdP MUST record a child hop
