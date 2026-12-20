@@ -73,6 +73,7 @@ informative:
   RFC9068:
   RFC9700:
   I-D.fletcher-transaction-token-chaining-profile:
+  I-D.ietf-oauth-actor-profile:
   I-D.ietf-oauth-identity-chaining:
   I-D.ietf-wimse-arch:
   I-D.li-oauth-delegated-authorization:
@@ -224,6 +225,13 @@ the IdP Authorization Server and Resource Authorization Server (RAS)
 roles. Section 3 of that specification defines the Identity Assertion
 JWT Authorization Grant (ID-JAG).
 
+The OAuth Actor Profile for Delegation {{I-D.ietf-oauth-actor-profile}}
+describes how `act` represents a delegation chain. This specification
+does not require support for that profile. In this document a chain
+records ID-JAG issuance at the IdP. Two successive continuations by
+the same actor add two hops to the chain. A single `act` object
+represents both continuations ({{onward-actor}}).
+
 HTTP examples are non-normative. All requests use HTTPS. Line
 breaks and indentation in form-encoded bodies are for display only.
 Values in angle brackets are placeholders for complete values.
@@ -328,8 +336,11 @@ thumbprint from Section 6.1 of {{RFC9449}}.
 : REQUIRED. The handle of the hop being continued ({{chain-id}}).
 
 `act`:
-: REQUIRED. A single-level `act` claim per {{RFC8693}} identifying the
-  current actor making the Token Exchange request.
+: REQUIRED. A single actor object (Section 4.1 of {{RFC8693}}).
+  It identifies the workload that will present the assertion to the
+  IdP. The CAI attests to its association with the accepted
+  authorization ({{issuance-checks}}). The assertion grants no
+  downstream authority ({{continuation-authorization}}).
 
   * The `iss` and `sub` members are REQUIRED non-empty strings. These two
     members alone form the canonical actor identity ({{client-identity}}).
@@ -1199,22 +1210,10 @@ client assertion's issuer for the authenticated client. The configured
 mapping still determines the actor identity ({{rationale-client-id}}).
 
 The same mapping identifies the root actor ({{root-actor}}). In a
-continuation exchange, the IdP MUST match the canonical actor identity
-to the assertion's `act` claim. It never compares `act` directly with
-an OAuth client identifier.
-
-~~~
-authenticated OAuth client
-        |  IdP registration or credential issuer configuration
-        v
-canonical actor identity (iss, sub)
-        ^
-        |  equal
-       act
-~~~
-
-The IdP MUST compare the actor's `iss` and `sub` as case-sensitive
+continuation exchange, the IdP MUST match the mapped pair to
+(`act.iss`, `act.sub`). The IdP MUST compare both values as case-sensitive
 strings without transformation or canonicalization ({{RFC7519}}).
+The IdP never compares `act` directly with an OAuth client identifier.
 
 #### Tenant-Specific Registration {#tenant-registration}
 
@@ -1275,7 +1274,9 @@ Section 9.11.1.2.1 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 
 ### Actor Lineage and Client Identifier {#onward-actor}
 
-The following rules govern the `act` claim.
+The assertion identifies one workload. The onward ID-JAG identifies
+the user in `sub`, the workload acting for that user in the outermost
+`act`, and any disclosed prior actors in nested `act` objects.
 
 * The IdP MUST derive the lineage from the presented hop's ancestry
   to the root, excluding sibling branches. Each parent reference is
