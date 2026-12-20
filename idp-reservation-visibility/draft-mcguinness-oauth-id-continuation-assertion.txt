@@ -2206,14 +2206,6 @@ Table of Contents
       (Section 4.9).  Recovery also requires the issued grant and
       request fingerprint (Section 4.9.1).
 
-   *  Single use applies to the IdP as a whole, even when multiple
-      servers behind its token endpoint process requests.  The IdP can
-      partition reservation and limit state by chain, or by chain
-      authorization when limits are shared (Section 5.3), and forward
-      each request to the server holding that state.  Reservations
-      survive the failure of any one server, so a retry that reaches
-      another server cannot obtain a second grant (Section 4.9).
-
    *  The IdP can derive handles with a keyed one-way function if they
       remain unlinkable and satisfy Section 4.2.
 
