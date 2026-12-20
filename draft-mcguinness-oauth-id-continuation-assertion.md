@@ -1844,6 +1844,10 @@ if policy forbids disclosure ({{continuation-authorization}}).
 Successful recovery returns the original grant without rechecking
 disclosure policy ({{recovery-checks}}).
 
+Later grants carry each actor object unchanged. An IdP can avoid
+later denials by adding to a new actor object only members that
+every likely recipient may see.
+
 # IANA Considerations {#iana}
 
 {{I-D.ietf-oauth-identity-assertion-authz-grant}} registers the token
@@ -2709,6 +2713,9 @@ both carry `"scope": "mail.read"` ({{success-response}}).
 * Should this specification define a default hop-count limit? How
   can a recurring task continue after reaching that limit
   ({{example-background}})?
+* Should the IdP be able to remove members from an inherited actor
+  object for a particular recipient, instead of denying the grant
+  ({{privacy}})?
 
 The project issue tracker covers authorization bounds (#106),
 acceptance freshness (#107), actor identity evidence (#108), CAI
