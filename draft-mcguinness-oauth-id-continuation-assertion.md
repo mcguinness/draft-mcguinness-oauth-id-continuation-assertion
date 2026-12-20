@@ -677,7 +677,7 @@ A RAS acting as CAI attests its own acceptance. A separate CAI relies
 on evidence authoritative for the RAS ({{separate-cai}}).
 {{security-topology}} discusses CAI compromise.
 
-## Handle Carriers within the Domain {#handle-propagation}
+## Conveying the Handle to the CAI {#handle-propagation}
 
 Each call includes a credential or context identifying exactly one
 RAS authorization. The CAI MUST use the handle bound to that
@@ -735,7 +735,7 @@ Deployments keep handles out of logs and traces. They exclude handles
 from all responses except those that deliver an ID-JAG, an Identity
 Continuation Assertion, or a carrier.
 
-## Identity Continuation Assertion Issuance {#assertion-issuance}
+## Assertion Issuance at the CAI {#assertion-issuance}
 
 The CAI attests to three facts about its own domain.
 
@@ -1006,7 +1006,7 @@ as specified in Section 5.2 of {{RFC6749}} and Section 2.2.2 of
 DPoP nonce processing and the `use_dpop_nonce` error apply unchanged from
 {{RFC9449}}.
 
-### Separate CAI {#separate-cai}
+### Evidence Sources for a Separate CAI {#separate-cai}
 
 A separate CAI MUST obtain the handle and evidence of RAS acceptance
 and continued eligibility from one of the following sources authoritative
@@ -1052,7 +1052,7 @@ those its introduction lists for all methods.
 The method supplies the client with the IdP issuer identifier matching
 the assertion's `aud`. The client verifies it as in {{assertion-response}}.
 
-## Continuation Exchange {#token-exchange}
+## Continuation Exchange at the IdP {#token-exchange}
 
 After obtaining an Identity Continuation Assertion from the CAI
 ({{assertion-issuance}}), the continuing client exchanges it
@@ -1794,7 +1794,7 @@ lifetime. The RAS sets that lifetime independently of this document.
 An access token cannot extend the chain. A refresh token can extend
 access further, though the base profile recommends against issuing one.
 
-## Anchors {#lifecycle-anchors}
+## Lifecycle Anchors {#lifecycle-anchors}
 
 The IdP resolves the root subject token to a lifecycle anchor
 ({{root-establishment}}).
@@ -2127,7 +2127,7 @@ the IdP as that actor. The IdP determines which authority can name
 each actor from client registrations or trusted credential issuer
 configuration ({{client-identity}}).
 
-## Conjunctive Trust and Issuer Pairing {#security-trust-model}
+## Pairing CAIs with Actor Identity Authorities {#security-trust-model}
 
 A tenant might trust a CAI for one domain and an actor identity
 authority for another. Trusting both independently could allow the
@@ -2139,7 +2139,7 @@ Even an authorized pairing cannot substitute for authenticating the
 actor, verifying possession of the key, or authorizing the request
 ({{validation}}).
 
-## Topology and Trust {#security-topology}
+## Compromise of a RAS or CAI {#security-topology}
 
 Even when the RAS acts as CAI, its issuer identifier alone establishes
 no trust in its keys or issuer pairings. A separate CAI can isolate
@@ -2170,7 +2170,7 @@ also excludes offline segments the IdP does not observe. It cannot
 support a rule such as "deny if an actor ever participated." The IdP's
 hop records are authoritative.
 
-## Token, Type, and Algorithm Confusion {#security-alg}
+## Token Substitution and Signature Validation {#security-alg}
 
 The checks in {{assertion-validation}} address three attacks.
 
