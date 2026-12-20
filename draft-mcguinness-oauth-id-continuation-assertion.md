@@ -417,7 +417,7 @@ thumbprint from Section 6.1 of {{RFC9449}}.
 `iss`:
 : REQUIRED. The CAI that issued the assertion. The IdP verifies the
   signature ({{assertion-validation}}) and applies the issuer-trust
-  rule of {{validation}}.
+  check in {{validation}}.
 
 `aud`:
 : REQUIRED. A single string that exactly matches the IdP issuer
@@ -1048,7 +1048,7 @@ Transaction Token:
 
 The IdP accepts a separate CAI's attestation only if tenant configuration
 establishes trust in that CAI for the accepting RAS's hops
-({{issuer-trust}}, the issuer-trust rule of {{validation}}).
+({{issuer-trust}}, the issuer-trust check in {{validation}}).
 
 ### Other Issuance Methods {#other-issuance}
 
@@ -1158,7 +1158,7 @@ Support for mutual-TLS confirmation remains open ({{open-items}}).
 
 ### Request Validation {#validation}
 
-Because the CAI issued the assertion, the rules in this section
+Because the CAI issued the assertion, the checks in this section
 replace the base profile's check that the IdP issued the subject
 token (Section 4.3.3 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
@@ -1168,9 +1168,11 @@ recovery of a previously issued grant ({{idempotent-retry}}), the IdP
 applies only the checks in {{recovery-checks}}.
 
 Otherwise, the IdP MUST reject the request unless all of the following
-conditions hold. A failed check results in `invalid_request` unless
-the check specifies another error. {{error-response}} specifies
-precedence.
+checks pass. The checks apply in the order listed, both among and
+within the numbered items, including the checks in
+{{assertion-validation}} and {{continuation-authorization}}. A failed
+check results in `invalid_request` unless another error is specified
+for that failure. {{error-response}} specifies precedence.
 
 1. Request parameters. The request includes each parameter required
    by {{request}}. No parameter defined there occurs more than once,
@@ -1178,16 +1180,16 @@ precedence.
    `subject_token_type` values match those in {{request}}.
    If present, `authorization_details` is a JSON array of objects.
    The request includes neither `actor_token` nor `actor_token_type`.
+   The authorization check evaluates the values of `audience`,
+   `resource`, and `scope` and each authorization detail.
 
-   The IdP evaluates the values of `audience`, `resource`, and `scope`
-   and each authorization detail under the authorization rule.
+2. Assertion format and signature. The assertion meets the
+   requirements in {{assertion-validation}}.
 
-2. Assertion well-formedness. The assertion meets the format and
-   signature requirements in {{assertion-validation}}.
-
-3. Issuer trust. The handle identifies a hop the IdP issued. The
-   IdP checks the issuer against the tenant and ID-JAG audience
-   (`aud`) in the hop record.
+3. Issuer trust. The handle identifies a hop the IdP issued. An
+   unknown handle fails this check because the IdP cannot identify the
+   hop's RAS and tenant. For the tenant and ID-JAG audience (`aud`) in
+   the hop record, all of the following hold.
 
    * The assertion's `iss` identifies the RAS named in that audience
      or an issuer the tenant authorizes to attest to that RAS's hops
@@ -1212,7 +1214,7 @@ precedence.
    no reservation for the assertion's (`iss`, `jti`) pair
    ({{validation-replay}}).
 
-6. Chain state. The following conditions apply in order.
+6. Chain state. Both of the following hold.
 
    * The chain is active and neither the hop nor any ancestor is
      revoked. The error is `invalid_continuation` if the chain has
@@ -1220,15 +1222,15 @@ precedence.
      the chain, or the hop or an ancestor is revoked
      ({{lifecycle-ending}}).
    * The continuation is within the actor-lineage depth, fan-out,
-     rate, and hop-count limits ({{lifecycle-limits}}). Exceeding
-     a limit results in `invalid_grant`.
+     rate, and hop-count limits ({{lifecycle-limits}}). Failure
+     results in `invalid_grant`.
 
 7. Authorization. The actor may continue from this hop and the entire
    grant is authorized ({{continuation-authorization}}).
 
 #### Assertion Format and Signature {#assertion-validation}
 
-For the assertion well-formedness check, the IdP verifies that the
+For the assertion format and signature check, the IdP verifies that the
 `subject_token` satisfies all of the following conditions.
 
 * It is a signed JWT in JWS Compact Serialization. The `typ` header
@@ -1243,6 +1245,7 @@ For the assertion well-formedness check, the IdP verifies that the
 * Both `act` and `cnf` are JSON objects. Neither contains a member
   prohibited for that claim by {{assertion-claims}}. The `jkt` member
   of `cnf` is present and is a base64url-encoded SHA-256 thumbprint.
+  A malformed `cnf` fails this check.
 * The `alg` value is on the IdP's allowlist and specifies neither
   `none` nor a symmetric algorithm ({{security-alg}}, {{RFC8725}}).
 * The signature verifies with a key from the issuer's trusted
@@ -1252,7 +1255,7 @@ For the assertion well-formedness check, the IdP verifies that the
 
 #### Authorization of the Continuation {#continuation-authorization}
 
-Under the authorization rule of {{validation}}, the IdP MUST issue an
+For the authorization check, the IdP MUST issue an
 ID-JAG only if both the chain authorization ({{chain-authorization}})
 and current policy permit the actor to continue from the hop and permit
 the entire grant, including defaults. The IdP MUST reject the request
@@ -1264,52 +1267,49 @@ current policy when processing `audience`, `resource`, `scope`, and
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}. Subject to both, it
 can grant a subset of the requested resources and scopes, select
 defaults, and modify, filter, or omit authorization details.
+Section 4.3.4.3 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}
+describes `access_denied` and `invalid_target` for the base profile.
 
-The following checks apply in order. Each specifies an error code.
+1. Actor. The client is enabled for the chain's tenant and the actor
+   may continue from this hop. Failure results in `access_denied`.
 
-* Actor (`access_denied`). The client is enabled for the chain's
-  tenant and the actor may continue from this hop.
+2. Target trust. The `audience` identifies a RAS the IdP trusts.
+   Failure results in `invalid_target`.
 
-* Target trust (`invalid_target`). The `audience` identifies a RAS
-  the IdP trusts.
+3. Target authorization. The requested audience is permitted. Failure
+   results in `access_denied`.
 
-* Target authorization (`access_denied`). The requested audience
-  is permitted.
+4. Resource. If `resource` is present, each value conforms to Section 2
+   of {{RFC8707}} and the IdP grants at least one requested resource.
+   If absent, the IdP does not require it. This check also fails if the
+   IdP rejects the request under the base profile because the RAS does
+   not govern a requested resource. Failure results in
+   `invalid_target`.
 
-* Resource (`invalid_target`). If `resource` is present, each value
-  conforms to Section 2 of {{RFC8707}} and the IdP grants at least
-  one requested resource. If absent, the IdP does not require it.
+5. Target identities. The IdP can resolve the user's subject
+   identifier and the actor's client identifier at the target RAS
+   ({{onward-id-jag}}). Failure results in `access_denied`.
 
-  This check also fails if the IdP rejects the request under the base
-  profile because the RAS does not govern a requested resource.
+6. Scope. If `scope` is present, it conforms to Section 3.3 of
+   {{RFC6749}} and the IdP grants at least one requested scope. If
+   both `scope` and `authorization_details` are absent, a policy
+   default scope exists (Section 3.3 of {{RFC6749}}). Failure results
+   in `invalid_scope`.
 
-* Target identities (`access_denied`). The IdP can resolve the user's
-  subject identifier and the actor's client identifier at the target
-  RAS ({{onward-id-jag}}).
+7. Authorization details. Each detail conforms to its type definition
+   and the IdP implements the semantics of that type (Sections 5 and 8
+   of {{RFC9396}}). The check fails if the IdP refuses the request
+   because of a disallowed detail (Section 6 of {{RFC9396}}). If the
+   request includes `authorization_details` and omits `scope`, the IdP
+   grants at least one detail derived from the request. Failure results
+   in `invalid_authorization_details`.
 
-* Scope (`invalid_scope`).
-
-  * If `scope` is present, it conforms to Section 3.3 of {{RFC6749}}
-    and the IdP grants at least one requested scope.
-  * If both `scope` and `authorization_details` are absent, a policy
-    default scope exists (Section 3.3 of {{RFC6749}}).
-
-* Authorization details (`invalid_authorization_details`).
-
-  * Each detail conforms to its type definition and the IdP implements
-    the semantics of that type (Sections 5 and 8 of {{RFC9396}}).
-  * If the IdP refuses the request because of a disallowed detail,
-    this check fails (Section 6 of {{RFC9396}}).
-  * If the request includes `authorization_details` and omits `scope`,
-    the IdP grants at least one detail derived from the request.
-
-* Combined grant. Both the chain authorization and current policy
-  permit each combination of granted resources, scopes, and
-  authorization details. On failure, the error depends on the request.
-
-  * `invalid_authorization_details` if the request includes
-    `authorization_details` and omits `scope`.
-  * `invalid_scope` otherwise.
+8. Combined grant. Both the chain authorization and current policy
+   permit each combination of granted resources, scopes, and
+   authorization details. Failure results in
+   `invalid_authorization_details` if the request includes
+   `authorization_details` and omits `scope`, and in `invalid_scope`
+   otherwise.
 
 This document defines the minimum grants for scopes and authorization
 details. A request with `authorization_details` can omit `scope` even
@@ -1402,23 +1402,8 @@ applicable error in this order.
 1. If the client lacks permission to use the Token Exchange grant
    type, the error is `unauthorized_client`. Whether the actor may
    continue from this hop is a separate authorization check.
-2. Otherwise, the first failed condition in {{validation}} determines
-   the error. The listed order applies both among and within rules,
-   including the assertion checks ({{assertion-validation}}) and
-   authorization checks ({{continuation-authorization}}).
-
-The validation rules assign the following errors.
-
-* The default is `invalid_request`. A malformed `cnf` fails the
-  assertion format check. An unknown handle fails the issuer-trust
-  check because the IdP cannot identify the hop's RAS and tenant.
-  An unverified assertion never determines the response.
-* The chain-state check assigns `invalid_continuation` and
-  `invalid_grant`.
-* The authorization checks assign `access_denied`, `invalid_target`,
-  `invalid_scope`, and `invalid_authorization_details`. Section 4.3.4.3
-  of {{I-D.ietf-oauth-identity-assertion-authz-grant}} describes
-  `access_denied` and `invalid_target` for the base profile.
+2. Otherwise, the first failed check in {{validation}} determines the
+   error. An unverified assertion never determines the response.
 
 The following rules apply to both paths.
 
@@ -1543,7 +1528,7 @@ The following rules govern the `act` claim.
   ({{client-identity}}) merge into one entry. The hop records remain.
 * Policy MAY limit the depth disclosed to the target. This does not
   change the actor-lineage depth limit the IdP enforces
-  (the chain-state rule of {{validation}}).
+  (the chain-state check in {{validation}}).
 
 Because policy can limit disclosure, a RAS MUST NOT infer from the
 absence of a nested `act` that no earlier actor exists. Only the IdP's
@@ -1663,7 +1648,7 @@ retry once the first presentation completes ({{client-recovery}}).
 
 A reservation that has not reached ISSUED before `exp` plus the
 permitted clock skew becomes FAILED. This state is final. Subsequent
-presentations fail the freshness and replay rule of {{validation}},
+presentations fail the freshness and replay check in {{validation}},
 and the client obtains a fresh assertion.
 
 Application idempotency is outside the scope of this document.
@@ -1683,7 +1668,7 @@ another error. {{error-response}} specifies precedence.
 1. The requesting client authenticates successfully. Failure results
    in `invalid_client`.
 2. The issued grant has not expired.
-3. The request satisfies the request-parameter rule of {{validation}}.
+3. The request satisfies the request-parameter check in {{validation}}.
 4. The requester's canonical actor identity resolves within the chain's
    tenant ({{tenant-registration}}).
 5. The request matches the fingerprint, including that identity.
@@ -1967,7 +1952,7 @@ effect, a key removed from the JWK Set can no longer validate assertions.
 The IdP uses current issuer and key configuration even for existing
 chains. After removing a CAI or revoking its keys, the IdP rejects
 new continuations based on that CAI's assertions under the issuer-trust
-rule of {{validation}}. Recovery follows {{recovery-checks}}.
+check in {{validation}}. Recovery follows {{recovery-checks}}.
 
 Deployments grant and withdraw CAI trust through IdP configuration.
 
