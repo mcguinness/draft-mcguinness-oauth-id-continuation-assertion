@@ -1168,9 +1168,11 @@ recovery of a previously issued grant ({{idempotent-retry}}), the IdP
 applies only the checks in {{recovery-checks}}.
 
 Otherwise, the IdP MUST reject the request unless all of the following
-conditions hold. A failed check results in `invalid_request` unless
-the check specifies another error. {{error-response}} specifies
-precedence.
+checks pass. The checks apply in the order listed, both among and
+within the numbered items, including the checks in
+{{assertion-validation}} and {{continuation-authorization}}. A failed
+check results in `invalid_request` unless the check names another
+error. {{error-response}} specifies precedence.
 
 1. Request parameters. The request includes each parameter required
    by {{request}}. No parameter defined there occurs more than once,
@@ -1213,7 +1215,7 @@ precedence.
    no reservation for the assertion's (`iss`, `jti`) pair
    ({{validation-replay}}).
 
-6. Chain state. The following conditions apply in order.
+6. Chain state. Both of the following hold.
 
    * The chain is active and neither the hop nor any ancestor is
      revoked. The error is `invalid_continuation` if the chain has
@@ -1401,11 +1403,8 @@ applicable error in this order.
 1. If the client lacks permission to use the Token Exchange grant
    type, the error is `unauthorized_client`. Whether the actor may
    continue from this hop is a separate authorization check.
-2. Otherwise, the first failed condition in {{validation}} determines
-   the error. The listed order applies both among and within rules,
-   including the assertion checks ({{assertion-validation}}) and
-   authorization checks ({{continuation-authorization}}). An unverified
-   assertion never determines the response.
+2. Otherwise, the first failed check in {{validation}} determines the
+   error. An unverified assertion never determines the response.
 
 The following rules apply to both paths.
 
