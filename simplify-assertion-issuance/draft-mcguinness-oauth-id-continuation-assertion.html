@@ -2334,7 +2334,7 @@ bound to the introspected token's authorization in the
 <code>identity_continuation_handle</code> member. The RAS <span class="bcp14">MUST NOT</span> include this member
 unless <code>active</code> is <code>true</code>.<a href="#section-4.4-3" class="pilcrow">¶</a></p>
 <p id="section-4.4-4">The CAI checks acceptance freshness for each carrier
-(<a href="#authorization-binding" class="auto internal xref">Section 4.5.3.2</a>). The source of the authorization context
+(<a href="#issuance-checks" class="auto internal xref">Section 4.5.3.2</a>). The source of the authorization context
 depends on the call.<a href="#section-4.4-4" class="pilcrow">¶</a></p>
 <span class="break"></span><dl class="dlParallel" id="section-4.4-5">
           <dt id="section-4.4-5.1">Direct request:</dt>
@@ -2403,24 +2403,22 @@ under the RAS's own authorization semantics.<a href="#section-4.5-2.2.1" class="
 whether the workload may continue and what access it may obtain
 (<a href="#validation" class="auto internal xref">Section 4.6.3</a>).<a href="#section-4.5-3" class="pilcrow">¶</a></p>
 <p id="section-4.5-4">The client can use Token Exchange (<a href="#assertion-token-exchange" class="auto internal xref">Section 4.5.1</a>)
-or another issuance method (<a href="#other-issuance" class="auto internal xref">Section 4.5.7</a>). The following
-requirements apply to all methods.<a href="#section-4.5-4" class="pilcrow">¶</a></p>
+or another issuance method (<a href="#other-issuance" class="auto internal xref">Section 4.5.7</a>). Every method requires
+the common issuance checks (<a href="#issuance-checks" class="auto internal xref">Section 4.5.3.2</a>) as well as client
+authentication, proof of possession, and the CAI's authority to attest
+to the actor (<a href="#assertion-client-auth" class="auto internal xref">Section 4.5.2</a>). The following requirements
+also apply to all methods.<a href="#section-4.5-4" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-4.5-5.1">
-            <p id="section-4.5-5.1.1">The client authenticates and proves possession of its key
-(<a href="#assertion-client-auth" class="auto internal xref">Section 4.5.2</a>). The CAI checks authorization binding
-and eligibility (<a href="#authorization-binding" class="auto internal xref">Section 4.5.3.2</a>).<a href="#section-4.5-5.1.1" class="pilcrow">¶</a></p>
+            <p id="section-4.5-5.1.1">The CAI <span class="bcp14">MUST</span> set the assertion's <code>aud</code> claim to the IdP issuer
+identifier recorded in the hop's RAS binding (<a href="#ras-processing" class="auto internal xref">Section 4.3</a>).
+The CAI <span class="bcp14">MUST NOT</span> accept an IdP audience supplied by the requester.<a href="#section-4.5-5.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-4.5-5.2">
-            <p id="section-4.5-5.2.1">The CAI <span class="bcp14">MUST</span> set the assertion's <code>aud</code> claim to the IdP issuer
-identifier recorded in the hop's RAS binding (<a href="#ras-processing" class="auto internal xref">Section 4.3</a>).
-The CAI <span class="bcp14">MUST NOT</span> accept an IdP audience supplied by the requester.<a href="#section-4.5-5.2.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="section-4.5-5.3">
-            <p id="section-4.5-5.3.1">The CAI <span class="bcp14">MUST NOT</span> issue a renewable credential, such as a refresh
+            <p id="section-4.5-5.2.1">The CAI <span class="bcp14">MUST NOT</span> issue a renewable credential, such as a refresh
 token, with an assertion. Such a credential would let the client
 obtain further assertions without presenting a token or passing the
-acceptance check.<a href="#section-4.5-5.3.1" class="pilcrow">¶</a></p>
+acceptance check.<a href="#section-4.5-5.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 <div id="assertion-token-exchange">
@@ -2517,8 +2515,8 @@ deployment-specific.<a href="#section-4.5.2-3" class="pilcrow">¶</a></p>
           <h4 id="name-request-validation">
 <a href="#section-4.5.3" class="section-number selfRef">4.5.3. </a><a href="#name-request-validation" class="section-name selfRef">Request Validation</a>
           </h4>
-<p id="section-4.5.3-1">The subject token checks apply to Token Exchange. The authorization
-binding and eligibility checks apply to every issuance method.<a href="#section-4.5.3-1" class="pilcrow">¶</a></p>
+<p id="section-4.5.3-1">The subject token checks apply to Token Exchange. The common issuance
+checks apply to every issuance method.<a href="#section-4.5.3-1" class="pilcrow">¶</a></p>
 <div id="subject-token-validation">
 <section id="section-4.5.3.1">
             <h5 id="name-subject-token-validation">
@@ -2555,10 +2553,10 @@ token identifies the RAS authorization context. The CAI does not copy its
 subject into the assertion.<a href="#section-4.5.3.1-3" class="pilcrow">¶</a></p>
 </section>
 </div>
-<div id="authorization-binding">
+<div id="issuance-checks">
 <section id="section-4.5.3.2">
-            <h5 id="name-authorization-binding-and-e">
-<a href="#section-4.5.3.2" class="section-number selfRef">4.5.3.2. </a><a href="#name-authorization-binding-and-e" class="section-name selfRef">Authorization Binding and Eligibility</a>
+            <h5 id="name-common-issuance-checks">
+<a href="#section-4.5.3.2" class="section-number selfRef">4.5.3.2. </a><a href="#name-common-issuance-checks" class="section-name selfRef">Common Issuance Checks</a>
             </h5>
 <p id="section-4.5.3.2-1">For both token types and all other issuance methods, the CAI <span class="bcp14">MUST</span>
 authenticate the actor and establish all of the following before issuing
@@ -2583,10 +2581,11 @@ carrier that conveyed it (<a href="#decision-rule" class="auto internal xref">Ap
 </li>
               <li id="section-4.5.3.2-2.4">
                 <p id="section-4.5.3.2-2.4.1">Authorization binding. The CAI has verified that the handle is
-bound to the RAS authorization for this request (<a href="#hop-activation" class="auto internal xref">Section 4.3.1</a>).
-The actor received that context or was designated to perform the
-task it authorizes. The actor can select among intact contexts but
-cannot substitute a handle within one (<a href="#handle-propagation" class="auto internal xref">Section 4.4</a>).<a href="#section-4.5.3.2-2.4.1" class="pilcrow">¶</a></p>
+bound to the RAS authorization context for this request
+(<a href="#hop-activation" class="auto internal xref">Section 4.3.1</a>). The actor received that context or was
+designated to perform the task it authorizes (<a href="#handle-propagation" class="auto internal xref">Section 4.4</a>).
+The actor can select among intact contexts but cannot substitute a
+handle within one.<a href="#section-4.5.3.2-2.4.1" class="pilcrow">¶</a></p>
 </li>
               <li id="section-4.5.3.2-2.5">
                 <p id="section-4.5.3.2-2.5.1">Acceptance and eligibility. The authorization remains active and
@@ -2603,12 +2602,14 @@ verifies that token's validity.<a href="#section-4.5.3.2-2.5.2" class="pilcrow">
 of a hop's authorization to stop new assertions before the RAS token
 expires.<a href="#section-4.5.3.2-3" class="pilcrow">¶</a></p>
 <p id="section-4.5.3.2-4">When the CAI relies on a self-contained token, it stops issuing
-assertions when the token expires. The assertion's <code>exp</code> <span class="bcp14">SHOULD NOT</span>
-exceed the token's expiry. This prevents a new continuation from
-starting after the supporting evidence expires (<a href="#lifecycle-ending" class="auto internal xref">Section 5.2</a>).<a href="#section-4.5.3.2-4" class="pilcrow">¶</a></p>
-<p id="section-4.5.3.2-5">A domain can limit issuance to specific workloads. Target or purpose
-hints can further restrict issuance. Neither these hints nor propagated
-context can expand the authority the IdP may grant (<a href="#validation" class="auto internal xref">Section 4.6.3</a>).<a href="#section-4.5.3.2-5" class="pilcrow">¶</a></p>
+assertions when the token expires, as for any OAuth access token. The
+assertion's <code>exp</code> <span class="bcp14">SHOULD NOT</span> exceed the token's expiry. This prevents
+a new continuation from starting after the supporting evidence expires
+(<a href="#lifecycle-ending" class="auto internal xref">Section 5.2</a>).<a href="#section-4.5.3.2-4" class="pilcrow">¶</a></p>
+<p id="section-4.5.3.2-5">A domain can add issuance conditions, such as limiting which workloads
+can obtain assertions. Target or purpose hints can further restrict
+issuance. Neither these hints nor propagated context can expand the
+authority the IdP may grant (<a href="#validation" class="auto internal xref">Section 4.6.3</a>).<a href="#section-4.5.3.2-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -2713,7 +2714,7 @@ for the resource the client operates, or a mismatch with
 <code>subject_token_type</code> (<a href="#subject-token-validation" class="auto internal xref">Section 4.5.3.1</a>).<a href="#section-4.5.5-2.4.1" class="pilcrow">¶</a></p>
 <p id="section-4.5.5-2.4.2">This error also applies if the authorization has no bound handle,
 the token carries a different handle, or the binding does not record
-eligibility for continuation (<a href="#authorization-binding" class="auto internal xref">Section 4.5.3.2</a>).<a href="#section-4.5.5-2.4.2" class="pilcrow">¶</a></p>
+eligibility for continuation (<a href="#issuance-checks" class="auto internal xref">Section 4.5.3.2</a>).<a href="#section-4.5.5-2.4.2" class="pilcrow">¶</a></p>
 </dd>
             <dd class="break"></dd>
 <dt id="section-4.5.5-2.5">
@@ -2763,7 +2764,8 @@ tenant, or continuation eligibility.<a href="#section-4.5.6-4" class="pilcrow">�
 or configuration. The <code>active</code> member reports only token activity
 (Section 2.2 of <span>[<a href="#RFC7662" class="cite xref">RFC7662</a>]</span>). If the response omits eligibility,
 the CAI can consult the RAS's authorization state to confirm both
-the handle and eligibility for the same authorization.<a href="#section-4.5.6-5.2.1" class="pilcrow">¶</a></p>
+the handle and eligibility for the same authorization. An active
+token alone does not establish eligibility.<a href="#section-4.5.6-5.2.1" class="pilcrow">¶</a></p>
 </dd>
             <dd class="break"></dd>
 <dt id="section-4.5.6-5.3">Transaction Token:</dt>
@@ -2789,8 +2791,7 @@ acting as CAI can use authenticated task state without a subject token.<a href="
 <p id="section-4.5.7-2">An alternative method replaces only the Token Exchange request
 parameters, subject token types, response format, and error codes.
 All other requirements in <a href="#assertion-issuance" class="auto internal xref">Section 4.5</a> apply, including
-actor authentication, proof of possession of the <code>cnf</code> key, the
-checks in <a href="#authorization-binding" class="auto internal xref">Section 4.5.3.2</a>, and the ban on renewable credentials.<a href="#section-4.5.7-2" class="pilcrow">¶</a></p>
+those its introduction lists for all methods.<a href="#section-4.5.7-2" class="pilcrow">¶</a></p>
 <p id="section-4.5.7-3">The method supplies the client with the IdP issuer identifier matching
 the assertion's <code>aud</code>. The client verifies it as in <a href="#assertion-response" class="auto internal xref">Section 4.5.4</a>.<a href="#section-4.5.7-3" class="pilcrow">¶</a></p>
 </section>
@@ -3147,7 +3148,7 @@ authorization details. On failure, the error depends on the request.<a href="#se
 details. A request with <code>authorization_details</code> can omit <code>scope</code> even
 when no default exists. This lets an API use a single form of
 authorization requirement, as Section 3.1 of <span>[<a href="#RFC9396" class="cite xref">RFC9396</a>]</span> recommends.<a href="#section-4.6.3.2-5" class="pilcrow">¶</a></p>
-<p id="section-4.6.3.2-6">Target or purpose hints reaching the CAI (<a href="#authorization-binding" class="auto internal xref">Section 4.5.3.2</a>)
+<p id="section-4.6.3.2-6">Target or purpose hints reaching the CAI (<a href="#issuance-checks" class="auto internal xref">Section 4.5.3.2</a>)
 <span class="bcp14">MUST NOT</span> control the IdP's target decision. Propagated context <span class="bcp14">MUST NOT</span>
 expand the authority permitted by the chain authorization and current
 policy.<a href="#section-4.6.3.2-6" class="pilcrow">¶</a></p>
@@ -3511,7 +3512,7 @@ tenant use the same <code>jti</code>. An IdP without idempotent retry need
 retain only the reserved pairs.<a href="#section-4.9-4" class="pilcrow">¶</a></p>
 <p id="section-4.9-5">Presenting a reserved assertion outside recovery fails the replay
 check (<a href="#validation" class="auto internal xref">Section 4.6.3</a>). Single use establishes neither RAS acceptance
-nor the freshness of the CAI's evidence (<a href="#authorization-binding" class="auto internal xref">Section 4.5.3.2</a>).<a href="#section-4.9-5" class="pilcrow">¶</a></p>
+nor the freshness of the CAI's evidence (<a href="#issuance-checks" class="auto internal xref">Section 4.5.3.2</a>).<a href="#section-4.9-5" class="pilcrow">¶</a></p>
 <div id="idempotent-retry">
 <section id="section-4.9.1">
           <h4 id="name-idempotent-retry">
@@ -3850,7 +3851,7 @@ revoked hops but does not invalidate ID-JAGs already issued for them.<a href="#s
 <li class="normal" id="section-5.2-9.1">
             <p id="section-5.2-9.1.1">The CAI stops issuing assertions when it observes withdrawal.
 Self-contained acceptance evidence may remain usable until it expires
-(<a href="#authorization-binding" class="auto internal xref">Section 4.5.3.2</a>).<a href="#section-5.2-9.1.1" class="pilcrow">¶</a></p>
+(<a href="#issuance-checks" class="auto internal xref">Section 4.5.3.2</a>).<a href="#section-5.2-9.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-5.2-9.2">
             <p id="section-5.2-9.2.1">Outside recovery, the IdP checks existing assertions against current
@@ -4207,7 +4208,7 @@ grant. Optional recovery returns the same grant
 or actor has broader access under another (<a href="#chain-authorization" class="auto internal xref">Section 4.1.4</a>).
 Neither RAS acceptance nor CAI attestation authorizes onward access.
 The CAI checks any offline attenuation segment
-(<a href="#authorization-binding" class="auto internal xref">Section 4.5.3.2</a>).<a href="#section-8.2-1" class="pilcrow">¶</a></p>
+(<a href="#issuance-checks" class="auto internal xref">Section 4.5.3.2</a>).<a href="#section-8.2-1" class="pilcrow">¶</a></p>
 <p id="section-8.2-2">Broad permissions increase the damage a compromised workload can cause.<a href="#section-8.2-2" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-8.2-3.1">
@@ -4224,7 +4225,7 @@ access for every active chain under that authorization.<a href="#section-8.2-3.2
 issues assertions only for actors it has authority to associate with
 the RAS authorization (<a href="#assertion-client-auth" class="auto internal xref">Section 4.5.2</a>). It checks the handle
 against that authorization for the workload's request
-(<a href="#authorization-binding" class="auto internal xref">Section 4.5.3.2</a>). For a scheduled run, taking a
+(<a href="#issuance-checks" class="auto internal xref">Section 4.5.3.2</a>). For a scheduled run, taking a
 handle from the scheduler would bypass the check against active task
 state (<a href="#handle-propagation" class="auto internal xref">Section 4.4</a>).<a href="#section-8.2-5" class="pilcrow">¶</a></p>
 <p id="section-8.2-6">Copying root authentication context unchanged prevents an actor from raising
@@ -5723,7 +5724,7 @@ Scheduler        BriefingAgent        Platform TTS
           </h4>
 <p id="appendix-B.3.3-1">BriefingAgent presents the Transaction Token to the Platform CAI
 as in <a href="#example-ica" class="auto internal xref">Appendix B.2.3</a>. With no incoming user request, the CAI applies
-<a href="#authorization-binding" class="auto internal xref">Section 4.5.3.2</a> to durable task state. It authenticates
+<a href="#issuance-checks" class="auto internal xref">Section 4.5.3.2</a> to durable task state. It authenticates
 BriefingAgent, verifies its proof, and checks that the TTS issued the
 token to BriefingAgent for <code>task-123</code>. It confirms with PlatformRAS
 that H0 is bound to the active, eligible task authorization and
