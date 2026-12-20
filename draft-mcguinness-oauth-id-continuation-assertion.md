@@ -1163,8 +1163,9 @@ precedence.
    IdP checks the issuer against the tenant and ID-JAG audience
    (`aud`) in the hop record.
 
-   * The assertion's `iss` identifies the accepting RAS or an
-     issuer the tenant authorizes to attest to that RAS's hops.
+   * The assertion's `iss` identifies the RAS named in that audience
+     or an issuer the tenant authorizes to attest to that RAS's hops
+     ({{hop-activation}}).
    * The IdP trusts the issuer and signing key for that tenant and
      RAS ({{issuer-trust}}).
    * The IdP permits the issuer's pairing with the actor's identity
