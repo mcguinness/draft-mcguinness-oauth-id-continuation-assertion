@@ -1185,9 +1185,10 @@ precedence.
 2. Assertion well-formedness. The assertion meets the format and
    signature requirements in {{assertion-validation}}.
 
-3. Issuer trust. The handle identifies a hop the IdP issued. The
-   IdP checks the issuer against the tenant and ID-JAG audience
-   (`aud`) in the hop record.
+3. Issuer trust. The handle identifies a hop the IdP issued. An
+   unknown handle fails this check because the IdP cannot identify the
+   hop's RAS and tenant. The IdP checks the issuer against the tenant
+   and ID-JAG audience (`aud`) in the hop record.
 
    * The assertion's `iss` identifies the RAS named in that audience
      or an issuer the tenant authorizes to attest to that RAS's hops
@@ -1243,6 +1244,7 @@ For the assertion well-formedness check, the IdP verifies that the
 * Both `act` and `cnf` are JSON objects. Neither contains a member
   prohibited for that claim by {{assertion-claims}}. The `jkt` member
   of `cnf` is present and is a base64url-encoded SHA-256 thumbprint.
+  A malformed `cnf` fails this check.
 * The `alg` value is on the IdP's allowlist and specifies neither
   `none` nor a symmetric algorithm ({{security-alg}}, {{RFC8725}}).
 * The signature verifies with a key from the issuer's trusted
@@ -1264,6 +1266,8 @@ current policy when processing `audience`, `resource`, `scope`, and
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}. Subject to both, it
 can grant a subset of the requested resources and scopes, select
 defaults, and modify, filter, or omit authorization details.
+Section 4.3.4.3 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}
+describes `access_denied` and `invalid_target` for the base profile.
 
 1. Actor. The client is enabled for the chain's tenant and the actor
    may continue from this hop. Failure results in `access_denied`.
@@ -1400,20 +1404,8 @@ applicable error in this order.
 2. Otherwise, the first failed condition in {{validation}} determines
    the error. The listed order applies both among and within rules,
    including the assertion checks ({{assertion-validation}}) and
-   authorization checks ({{continuation-authorization}}).
-
-The validation rules assign the following errors.
-
-* The default is `invalid_request`. A malformed `cnf` fails the
-  assertion format check. An unknown handle fails the issuer-trust
-  check because the IdP cannot identify the hop's RAS and tenant.
-  An unverified assertion never determines the response.
-* The chain-state check assigns `invalid_continuation` and
-  `invalid_grant`.
-* The authorization checks assign `access_denied`, `invalid_target`,
-  `invalid_scope`, and `invalid_authorization_details`. Section 4.3.4.3
-  of {{I-D.ietf-oauth-identity-assertion-authz-grant}} describes
-  `access_denied` and `invalid_target` for the base profile.
+   authorization checks ({{continuation-authorization}}). An unverified
+   assertion never determines the response.
 
 The following rules apply to both paths.
 
