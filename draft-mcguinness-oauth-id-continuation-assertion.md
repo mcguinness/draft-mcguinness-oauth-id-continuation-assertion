@@ -148,6 +148,16 @@ A Continuation Assertion Issuer (CAI) attests that the workload is
 associated with an active RAS authorization eligible for continuation.
 The RAS can act as the CAI ({{deployment-topologies}}).
 
+The IdP, the CAI, the continuing workload, and each RAS from which
+workloads continue implement this specification. The root client
+uses the base profile unchanged. A RAS from which no workload
+continues needs only the base profile's support for redeeming a
+DPoP-bound ID-JAG ({{onward-redemption}}). The IdP enables
+continuation from a root exchange only if tenant policy permits it
+and the root subject token resolves to an active session or, where
+supported, a grant. Otherwise, it issues an ordinary ID-JAG
+({{chain-establishment}}).
+
 ## Protocol Overview {#protocol-overview}
 
 In this example, AgentApp asks ToolGateway, a Model Context Protocol
@@ -2587,6 +2597,24 @@ it reports the missing permission to AgentApp instead of repeating
 the request. If ToolGateway had requested authorization details, the
 response would list only the granted details, or `[]` if the IdP
 granted none.
+
+### What the Gateway Domain Implements {#example-gateway-implements}
+
+Compared with an ordinary ID-JAG deployment, the gateway domain adds
+the following.
+
+* GatewayRAS binds the handle when it redeems a continuation-capable
+  ID-JAG, records whether the authorization is eligible for
+  continuation, and advertises the continuation grant profile
+  ({{ras-processing}}, {{metadata-ras}}). It places the handle in the
+  access token and, as the CAI, issues assertions at its token
+  endpoint ({{assertion-issuance}}).
+* ToolGateway exchanges the incoming access token for an assertion,
+  presents the assertion once to the IdP with its own credentials and
+  DPoP proof, and redeems the onward ID-JAG with the DPoP-bound JWT
+  grant ({{token-exchange}}, {{onward-redemption}}).
+
+AgentApp and WikiRAS use the base profile unchanged.
 
 ## A Separate CAI and a Transaction Token {#example}
 
