@@ -987,9 +987,11 @@ subject token validation in Section 4.3.3 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}. The IdP verifies
 the issuing CAI's authority for the hop.
 
-If the IdP offers idempotent retry and the request qualifies for
-recovery ({{idempotent-retry}}), the IdP applies only the checks in
-{{recovery-checks}}.
+The IdP applies the request-parameter check (check 1) before it
+determines whether a request qualifies for recovery, with the same
+errors on both paths. If the IdP offers idempotent retry and the
+request qualifies for recovery ({{idempotent-retry}}), the IdP then
+applies only the checks in {{recovery-checks}}.
 
 Otherwise, the IdP MUST reject the request unless all of the following
 checks pass. The numbered checks apply in the order listed. Within a
@@ -1187,11 +1189,11 @@ the IdP MUST reject the request with HTTP status code 503 (Service
 Unavailable) and MAY include a `Retry-After` header field
 (Section 15.6.4 of {{RFC9110}}). The same applies to a root exchange
 that would establish a chain ({{chain-establishment}}). A request that
-fails an earlier check needing no such state, such as the
-request-parameter check in {{validation}}, gets that check's error.
-An IdP that offers idempotent retry needs reservation state to
-determine whether a request qualifies for recovery
-({{idempotent-retry}}).
+fails an earlier check needing no such state gets that check's error.
+The request-parameter check in {{validation}} needs no such state and
+precedes the decision on recovery. An IdP that offers idempotent retry
+needs reservation state to determine whether a well-formed request
+qualifies for recovery ({{idempotent-retry}}).
 
 If neither applies and the request qualifies for recovery,
 the IdP MUST use the error code for the first failed check in
@@ -1200,10 +1202,12 @@ the IdP MUST use the error code for the first failed check in
 For other failures outside recovery, the IdP MUST return the first
 applicable error in this order.
 
-1. If the client lacks permission to use the Token Exchange grant
-   type, the error is `unauthorized_client`. Whether the actor may
-   continue from this hop is a separate authorization check.
-2. Otherwise, the first failed check in {{validation}} determines the
+1. If the request fails the request-parameter check in
+   {{validation}}, that check determines the error.
+2. Otherwise, if the client lacks permission to use the Token Exchange
+   grant type, the error is `unauthorized_client`. Whether the actor
+   may continue from this hop is a separate authorization check.
+3. Otherwise, the first failed check in {{validation}} determines the
    error. If the authorization check fails for more than one reason,
    {{continuation-authorization}} specifies which errors the IdP can
    return. An unverified assertion never determines the response.
@@ -1749,9 +1753,9 @@ another error. {{error-response}} specifies precedence.
 
 1. The requesting client authenticates successfully. Failure results
    in `invalid_client`.
-2. The issued grant has not expired.
-3. The request satisfies the request-parameter check in {{validation}}.
-   Failure results in `invalid_request`.
+2. The request satisfies the request-parameter check in {{validation}}.
+   Failure results in the error that check specifies.
+3. The issued grant has not expired.
 4. The requester's canonical actor identity resolves within the chain's
    tenant ({{tenant-registration}}).
 5. The request matches the fingerprint, including that identity.

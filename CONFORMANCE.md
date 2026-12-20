@@ -261,7 +261,13 @@ Unless a case says otherwise, assume:
 * Contrast: if the `resource` value is well-formed but not permitted,
   the response is `invalid_continuation`. The chain-state check precedes
   the authorization check.
-* Sections: 4.5.3 (checks 1, 6 and 7), 4.5.3.2, 4.5.5, 4.7.
+* Contrast: at an IdP that offers idempotent retry, the assertion has
+  an ISSUED reservation within its retry window, and the request
+  carries the same malformed `resource` and an invalid DPoP proof. The
+  response is still `invalid_target`. The request-parameter check
+  precedes the decision on recovery, so the response does not reveal
+  the reservation.
+* Sections: 4.5.3 (checks 1, 6 and 7), 4.5.3.2, 4.5.5, 4.7, 7.2.
 
 ## Replay
 
