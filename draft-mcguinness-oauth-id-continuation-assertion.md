@@ -717,8 +717,26 @@ The client MUST NOT include `audience`, `resource`, `scope`,
 requests access at the IdP ({{request}}). The CAI identifies the actor
 from client authentication ({{assertion-client-auth}}).
 
-See {{example-gateway-ica}} (access token) and {{example-ica}}
-(Transaction Token) for example requests.
+ToolGateway presents AgentApp's access token as the subject token.
+It authenticates with its own client assertion and signs the DPoP
+proof with its own key. For a Transaction Token, see {{example-ica}}.
+
+~~~
+POST /token HTTP/1.1
+Host: ras.gateway.example
+Content-Type: application/x-www-form-urlencoded
+DPoP: <gateway-proof-for-gatewayras>
+
+grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Atoken-exchange
+&requested_token_type=
+  urn%3Aietf%3Aparams%3Aoauth%3Atoken-type%3Aidentity-continuation
+&subject_token=<gateway-access-token>
+&subject_token_type=
+  urn%3Aietf%3Aparams%3Aoauth%3Atoken-type%3Aaccess_token
+&client_assertion_type=
+  urn%3Aietf%3Aparams%3Aoauth%3Aclient-assertion-type%3Ajwt-bearer
+&client_assertion=<gateway-client-jwt-for-gatewayras>
+~~~
 
 ### Subject Token Validation {#subject-token-validation}
 
@@ -777,8 +795,27 @@ MUST verify that the metadata's `issuer` exactly matches
 `identity_continuation_authorization_server`. If the IdP publishes no
 metadata, the client uses configuration bound to that identifier.
 
-For the decoded assertion, see {{assertion-claims}}. For the response
-and ToolGateway's issuer checks, see {{example-gateway-ica}}.
+GatewayRAS returns the assertion and the IdP issuer identifier.
+
+~~~
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: no-store
+Pragma: no-cache
+
+{
+  "access_token": "<continuation-assertion>",
+  "issued_token_type":
+    "urn:ietf:params:oauth:token-type:identity-continuation",
+  "token_type": "N_A",
+  "identity_continuation_authorization_server":
+    "https://idp.example/",
+  "expires_in": 120
+}
+~~~
+
+For the decoded assertion, see {{assertion-claims}}. ToolGateway
+uses the issuer identifier as shown in {{example-gateway-ica}}.
 
 ### Error Response from the CAI {#assertion-error-response}
 
@@ -861,7 +898,29 @@ The client MUST NOT include `actor_token` or `actor_token_type`. The
 assertion's `act` claim identifies the authenticated client as the actor
 ({{client-identity}}).
 
-For ToolGateway's request for `wiki.read`, see {{example-gateway-continue}}.
+ToolGateway requests `wiki.read` at the IdP. It presents the assertion
+from GatewayRAS as the `subject_token`, authenticates with a separate
+`client_assertion`, and signs a fresh proof with the same DPoP key.
+
+~~~
+POST /token HTTP/1.1
+Host: idp.example
+Content-Type: application/x-www-form-urlencoded
+DPoP: <gateway-proof-for-idp>
+
+grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Atoken-exchange
+&requested_token_type=
+  urn%3Aietf%3Aparams%3Aoauth%3Atoken-type%3Aid-jag
+&subject_token=<continuation-assertion>
+&subject_token_type=
+  urn%3Aietf%3Aparams%3Aoauth%3Atoken-type%3Aidentity-continuation
+&audience=https%3A%2F%2Fras.wiki.example%2F
+&resource=https%3A%2F%2Fapi.wiki.example%2F
+&scope=wiki.read
+&client_assertion_type=
+  urn%3Aietf%3Aparams%3Aoauth%3Aclient-assertion-type%3Ajwt-bearer
+&client_assertion=<gateway-client-jwt-for-idp>
+~~~
 
 ### Authentication and Proof of Possession at the IdP {#continuation-proof}
 
