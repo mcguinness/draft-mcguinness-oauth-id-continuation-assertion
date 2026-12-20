@@ -417,7 +417,7 @@ thumbprint from Section 6.1 of {{RFC9449}}.
 `iss`:
 : REQUIRED. The CAI that issued the assertion. The IdP verifies the
   signature ({{assertion-validation}}) and applies the issuer-trust
-  rule of {{validation}}.
+  check in {{validation}}.
 
 `aud`:
 : REQUIRED. A single string that exactly matches the IdP issuer
@@ -1048,7 +1048,7 @@ Transaction Token:
 
 The IdP accepts a separate CAI's attestation only if tenant configuration
 establishes trust in that CAI for the accepting RAS's hops
-({{issuer-trust}}, the issuer-trust rule of {{validation}}).
+({{issuer-trust}}, the issuer-trust check in {{validation}}).
 
 ### Other Issuance Methods {#other-issuance}
 
@@ -1158,7 +1158,7 @@ Support for mutual-TLS confirmation remains open ({{open-items}}).
 
 ### Request Validation {#validation}
 
-Because the CAI issued the assertion, the rules in this section
+Because the CAI issued the assertion, the checks in this section
 replace the base profile's check that the IdP issued the subject
 token (Section 4.3.3 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
@@ -1183,8 +1183,8 @@ error. {{error-response}} specifies precedence.
    The authorization check evaluates the values of `audience`,
    `resource`, and `scope` and each authorization detail.
 
-2. Assertion well-formedness. The assertion meets the format and
-   signature requirements in {{assertion-validation}}.
+2. Assertion format and signature. The assertion meets the
+   requirements in {{assertion-validation}}.
 
 3. Issuer trust. The handle identifies a hop the IdP issued. An
    unknown handle fails this check because the IdP cannot identify the
@@ -1230,7 +1230,7 @@ error. {{error-response}} specifies precedence.
 
 #### Assertion Format and Signature {#assertion-validation}
 
-For the assertion well-formedness check, the IdP verifies that the
+For the assertion format and signature check, the IdP verifies that the
 `subject_token` satisfies all of the following conditions.
 
 * It is a signed JWT in JWS Compact Serialization. The `typ` header
@@ -1255,7 +1255,7 @@ For the assertion well-formedness check, the IdP verifies that the
 
 #### Authorization of the Continuation {#continuation-authorization}
 
-Under the authorization rule of {{validation}}, the IdP MUST issue an
+For the authorization check, the IdP MUST issue an
 ID-JAG only if both the chain authorization ({{chain-authorization}})
 and current policy permit the actor to continue from the hop and permit
 the entire grant, including defaults. The IdP MUST reject the request
@@ -1528,7 +1528,7 @@ The following rules govern the `act` claim.
   ({{client-identity}}) merge into one entry. The hop records remain.
 * Policy MAY limit the depth disclosed to the target. This does not
   change the actor-lineage depth limit the IdP enforces
-  (the chain-state rule of {{validation}}).
+  (the chain-state check in {{validation}}).
 
 Because policy can limit disclosure, a RAS MUST NOT infer from the
 absence of a nested `act` that no earlier actor exists. Only the IdP's
@@ -1648,7 +1648,7 @@ retry once the first presentation completes ({{client-recovery}}).
 
 A reservation that has not reached ISSUED before `exp` plus the
 permitted clock skew becomes FAILED. This state is final. Subsequent
-presentations fail the freshness and replay rule of {{validation}},
+presentations fail the freshness and replay check in {{validation}},
 and the client obtains a fresh assertion.
 
 Application idempotency is outside the scope of this document.
@@ -1668,7 +1668,7 @@ another error. {{error-response}} specifies precedence.
 1. The requesting client authenticates successfully. Failure results
    in `invalid_client`.
 2. The issued grant has not expired.
-3. The request satisfies the request-parameter rule of {{validation}}.
+3. The request satisfies the request-parameter check in {{validation}}.
 4. The requester's canonical actor identity resolves within the chain's
    tenant ({{tenant-registration}}).
 5. The request matches the fingerprint, including that identity.
@@ -1952,7 +1952,7 @@ effect, a key removed from the JWK Set can no longer validate assertions.
 The IdP uses current issuer and key configuration even for existing
 chains. After removing a CAI or revoking its keys, the IdP rejects
 new continuations based on that CAI's assertions under the issuer-trust
-rule of {{validation}}. Recovery follows {{recovery-checks}}.
+check in {{validation}}. Recovery follows {{recovery-checks}}.
 
 Deployments grant and withdraw CAI trust through IdP configuration.
 
