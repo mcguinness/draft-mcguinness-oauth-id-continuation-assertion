@@ -577,7 +577,7 @@ establish all of the following before issuing the assertion.
    the binding records eligibility for continuation. The CAI checks
    RAS authorization state. If the RAS defines the authorization by
    a self-contained, short-lived token it issued, the CAI can instead
-   verify that token ({{handle-propagation}}).
+   verify that token ({{separate-cai}}).
 
 The CAI SHOULD perform a live recheck if the tenant requires withdrawal
 of a hop's authorization to stop issuance before the RAS token expires.
@@ -943,8 +943,9 @@ order within the authorization check. A failed check results in
    (`grant_type`, `requested_token_type` and `subject_token_type`)
    have the specified values. Neither `actor_token` nor
    `actor_token_type` is present. If present, `authorization_details`
-   is a JSON array of objects. Check 7 evaluates `audience`,
-   `resource`, `scope` and individual authorization details.
+   is a JSON array of objects. The authorization check evaluates
+   `audience`, `resource`, `scope` and individual authorization
+   details.
 
 2. Assertion format and signature. The assertion meets the
    requirements in {{assertion-validation}}.
@@ -1703,7 +1704,7 @@ correlation and disclosure.
 ## Sender Constraint and Proof of Possession {#security-pop}
 
 The workload uses its own key at the CAI and IdP. The CAI does not
-compare that key with the caller's key ({{continuation-proof}}).
+compare that key with the caller's key ({{assertion-client-auth}}).
 Verifying the caller's proof gives the workload no control over the
 caller's key.
 The workload's proof alone cannot establish its association with the
@@ -1731,7 +1732,7 @@ actor whose RAS authorization had lapsed could reuse a consumed
 assertion until it expires, for any target the chain authorization
 and current policy permit. Single use bounds that exposure to one
 grant. Optional recovery returns the same grant
-({{validation-replay}}).
+({{recovery-checks}}).
 
 ## Authorization Enforcement {#security-authorization}
 
