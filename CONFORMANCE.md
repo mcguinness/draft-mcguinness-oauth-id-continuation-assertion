@@ -477,6 +477,6 @@ Unless a case says otherwise, assume:
 * Response: `access_denied`. The token is valid, so a new subject token
   does not resolve the error.
 * Resulting state: no assertion is issued.
-* Contrast: if the token instead carries a different handle, the
-  response is `invalid_request`.
+* Contrast: if the CAI has authority for the actor but the token
+  carries a different handle, the response is `invalid_request`.
 * Sections: 4.5.2, 4.5.3.2, 4.5.5.
