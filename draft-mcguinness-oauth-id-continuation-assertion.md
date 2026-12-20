@@ -632,8 +632,8 @@ establish all of the following before issuing the assertion.
    for this request ({{hop-activation}}). The actor is associated with
    that authorization in one of the following ways.
 
-   * The actor received an access token for that authorization in a
-     request to a protected resource it operates
+   * For a direct request, the actor received the access token for
+     that authorization at a protected resource it operates
      ({{subject-token-validation}}).
    * For a forwarded request or a scheduled run, authenticated state
      in the domain designates the actor for that request or task.
