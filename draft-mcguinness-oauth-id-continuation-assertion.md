@@ -580,9 +580,10 @@ establish all of the following before issuing the assertion.
    verify that token ({{handle-propagation}}).
 
 The CAI SHOULD perform a live recheck if the tenant requires withdrawal
-to stop issuance before token expiry. When relying on a self-contained
-token, the CAI stops issuing assertions at token expiry. The assertion's
-`exp` SHOULD NOT exceed the token's expiry ({{lifecycle-ending}}).
+of a hop's authorization to stop issuance before the RAS token expires.
+When relying on a self-contained token, the CAI stops issuing
+assertions at token expiry. The assertion's `exp` SHOULD NOT exceed the
+token's expiry ({{lifecycle-ending}}).
 
 A domain can further restrict issuance by workload, target or purpose.
 Hints and propagated context cannot expand the IdP's authority
