@@ -1348,6 +1348,9 @@ pair after validation succeeds and before issuing the grant. Only the
 first request can acquire the reservation. Failed validation neither
 creates a reservation nor modifies an existing one.
 
+Single use establishes neither RAS acceptance nor the freshness of the
+CAI's evidence ({{issuance-checks}}).
+
 The IdP applies the same clock skew to `iat`, `exp`, and `nbf` during
 validation ({{validation}}) and to reservation retention. The skew
 SHOULD NOT exceed 60 seconds.
