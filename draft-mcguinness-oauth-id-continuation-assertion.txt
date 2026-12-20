@@ -297,6 +297,9 @@ Table of Contents
        ignores the new handle.  Only the resulting access token
        authorizes the wiki API call.
 
+   ToolGateway can reuse that access token for later calls under the
+   same incoming authorization while it remains valid (Appendix A.3).
+
 2.  Conventions and Definitions
 
    The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
@@ -1895,11 +1898,12 @@ Table of Contents
 8.1.  Sender Constraint and Proof of Possession
 
    The workload proves possession of its own key at the CAI and IdP.
-   The CAI binds the assertion to that key (Section 4.4.1.1).  It does
-   not compare the key with the caller's key.  Verifying the caller's
-   proof gives the workload no control over the caller's key.  The
-   workload's proof alone cannot establish its association with the
-   authorization (Section 4.4.1.2).
+   The CAI binds the assertion to that key (Section 4.4.1.1).  The
+   access token is the caller's credential and the assertion is the
+   workload's, so the CAI does not compare the caller's key with the
+   workload's key.  Verifying the caller's proof gives the workload no
+   control over the caller's key.  The workload's proof alone cannot
+   establish its association with the authorization (Section 4.4.1.2).
 
    A stolen assertion alone satisfies neither client authentication nor
    proof of possession.  Even an attacker with the workload's client
@@ -2007,7 +2011,8 @@ Table of Contents
    Nested actors are informational (Section 4.1 of [RFC8693]).  The act
    claim can omit a root client and does not record every hop or offline
    participant.  The IdP's hop records are authoritative for ancestry
-   and revocation.
+   and revocation.  A rule such as "deny if a given actor ever
+   participated" therefore cannot be enforced from act alone.
 
 8.7.  Token Substitution and Signature Validation
 
@@ -2040,6 +2045,11 @@ Table of Contents
    if policy forbids disclosure (Section 4.5.3.2).  Successful recovery
    returns the original grant without rechecking disclosure policy
    (Section 7.2).
+
+   Descendant grants preserve inherited actor objects unchanged.  When
+   creating an actor object, the IdP can minimize disclosure by
+   including only members suitable for every later recipient on that
+   branch.  This avoids a later denial under disclosure policy.
 
 10.  IANA Considerations
 
@@ -2401,13 +2411,37 @@ Appendix A.  Implementation Considerations
 
 A.1.  Deployment Topologies
 
-   When the RAS acts as CAI and supports assertion issuance by Token
-   Exchange, the gateway uses the RAS token endpoint (Appendix B.1).
+   The RAS can act as CAI, or a separate CAI can attest to the RAS's
+   hops.  Both arrangements use the same client exchanges.
+
+   +===============+===================+===============================+
+   | Property      | Co-located CAI    | Separate CAI                  |
+   +===============+===================+===============================+
+   | Assertion     | The accepting RAS | A CAI the tenant              |
+   | issuer        |                   | authorizes for the RAS's      |
+   |               |                   | hops                          |
+   +---------------+-------------------+-------------------------------+
+   | Authorization | RAS state         | RAS state, introspection,     |
+   | evidence      |                   | or a short-lived, self-       |
+   |               |                   | contained RAS token           |
+   |               |                   | (Section 4.4.2.1)             |
+   +---------------+-------------------+-------------------------------+
+   | How the       | RAS token         | Local configuration           |
+   | gateway       | endpoint, if it   |                               |
+   | locates the   | issues assertions |                               |
+   | CAI           | by Token Exchange |                               |
+   +---------------+-------------------+-------------------------------+
+   | Typical use   | One operator runs | A shared RAS or isolated      |
+   |               | the domain        | signing keys                  |
+   +---------------+-------------------+-------------------------------+
+   | Example       | Appendix B.1      | Appendix B.2                  |
+   +---------------+-------------------+-------------------------------+
+
+                                  Table 9
+
    Advertising handle binding alone neither identifies the CAI nor
-   indicates support for that exchange (Section 6.2).  The gateway uses
-   local configuration to locate a separate CAI (Appendix B.2), which
-   can isolate signing keys or serve a shared RAS.  Both arrangements
-   use the same client exchanges.
+   indicates support for assertion issuance by Token Exchange
+   (Section 6.2).
 
    Choose the evidence source (Section 4.4.2.1) according to how soon
    withdrawal needs to take effect.  A JWT access token [RFC9068] can
@@ -2541,7 +2575,7 @@ B.1.  Gateway with a Co-located RAS and CAI
       | WikiRAS    | assertion         | ID-JAG        | Wiki token |
       +------------+-------------------+---------------+------------+
 
-                                  Table 9
+                                  Table 10
 
    Only the last token authorizes the wiki API call.  ToolGateway can
    use the continuation assertion without decoding it.  It never
@@ -3039,6 +3073,10 @@ Appendix C.  Open Items for Working Group Discussion
       can a recurring task continue after reaching that limit
       (Appendix B.3)?
 
+   *  Should the IdP be able to remove members from an inherited actor
+      object for a particular recipient, instead of denying the grant
+      (Section 9)?
+
    The project issue tracker covers authorization bounds (#106),
    acceptance freshness (#107), actor identity evidence (#108), CAI
    discovery (#109), bearer ingress (#110), and accountability (#41):
@@ -3065,43 +3103,119 @@ Document History
 
    [[ To be removed before publication as an RFC ]]
 
+   -03
+
+   *  Aligned with ID-JAG -06.  The continuation request inherits the
+      base profile's parameters and grant processing.  Allowed partial
+      grants, defined minimum grants, and used access_denied for
+      authorization failures.
+
+   *  Preserved established delegation across hops without treating
+      every root client as an actor.  Removed the separate actor-lineage
+      depth limit and the option to limit disclosed actor depth.
+
+   *  Revised error precedence, adding HTTP 503 when reservation, hop,
+      or limit state is unavailable.  Moved optional idempotent retry to
+      its own section and replaced per-instance reservation visibility
+      with outcome requirements.
+
+   *  Required the client to trust the IdP independently of the CAI
+      response and to verify the issued token type.  A client that
+      detects a missing or mismatched key binding in the onward ID-JAG
+      does not redeem it.  The CAI checks eligibility separately for
+      each authorization bound to one hop.
+
+   *  Reorganized the document around one gateway example.  Moved
+      implementation guidance to Appendix A with the design rationale,
+      condensed the security considerations, and cited RFC 10092.
+
    -02
 
-   *  Replaced the fixed root envelope with chain authorization and
-      current policy.  Separated CAI attestation from IdP authorization.
+   *  Replaced the fixed root envelope of -01 with chain authorization
+      based on recorded root facts and current tenant policy.  Clarified
+      that the CAI attests acceptance, eligibility, and actor
+      association; the IdP authorizes onward access.
 
-   *  Defined assertion issuance by Token Exchange, issuer verification,
-      CAI trust configuration, and optional recovery after a lost
-      response.  Removed RAS nomination of CAIs and the same-domain
-      restriction.
+   *  Removed actor_token processing; client authentication determines
+      the canonical actor identity.  Distinguished disclosed actor
+      lineage from the IdP's hop lineage.
 
-   *  Replaced actor_token with actor identification from client
-      authentication.  Preserved established delegation across hops
-      without treating every root client as an actor.  Removed the
-      separate actor-lineage depth limit.
+   *  Defined assertion issuance using Token Exchange at the CAI, with
+      an access token or Transaction Token and DPoP.  Added the
+      identity_continuation_authorization_server response parameter and
+      client validation against the IdP's metadata issuer.
 
-   *  Removed the root proof requirement.  Specified DPoP-bound
-      redemption of onward ID-JAGs and access-token binding at
-      continuation-aware RASes.
+   *  Simplified hop state to IdP issuance and RAS acceptance, with
+      continuation eligibility attested by the CAI using live or self-
+      contained evidence.
 
-   *  Revised lifetimes, limits, withdrawal, replay, and error
-      precedence.  Added the handle to the introspection response
-      registry.
+   *  Removed the root exchange's proof-of-possession requirement.
+      Specified DPoP-bound redemption of onward ID-JAGs and access-token
+      binding at continuation-aware RASes.
+
+   *  Clarified chain lifetime, withdrawal, and limits; made grant-
+      anchor support optional and specified base-profile behavior when
+      no anchor can be resolved.
+
+   *  Defined optional recovery of an issued grant after a lost response
+      while preserving single-use assertions.  Clarified error codes and
+      their precedence.
+
+   *  Relaxed assertion lifetime, jti entropy, and handle-length
+      requirements; permitted nbf; recommended capping assertion expiry
+      at self-contained evidence expiry; and registered the handle as an
+      introspection response member.
+
+   *  Removed RAS nomination of CAIs through
+      identity_continuation_issuers, clarified IdP configuration of CAI
+      trust, and lifted the -01 restriction of CAI issuance to the RAS's
+      trust domain, which is now typical rather than required.
+
+   *  Reorganized the protocol description and security considerations;
+      revised the introduction, examples, design rationale, and open
+      items.
 
    *  Added Aaron Parecki as an author.
 
    -01
 
-   *  Renamed the issuer and exchanges and aligned Token Exchange with
-      the ID-JAG profile.  Bound the IdP and tenant to the accepted hop.
+   *  Renamed Chain Authority to Continuation Assertion Issuer and the
+      direct/chained exchanges to root/continuation exchanges, and
+      aligned with the base ID-JAG profile: terminology (IdP
+      Authorization Server), Token Exchange request/response formatting,
+      and resource cardinality (zero or more, per RFC 8707).
 
-   *  Restricted CAI issuance to the RAS trust domain and distinguished
-      RAS nomination from IdP trust.  Clarified revocation, lifetimes,
-      actor lineage, and permanent errors.
+   *  Restructured for clarity and scope: grouped request validation
+      into seven rules; split the response into success, onward ID-JAG
+      construction, and errors; added a non-normative Implementation
+      Considerations section; and demoted the intra-domain carrier and
+      other deployment guidance out of normative text.
+
+   *  Bound the originating IdP and tenant to the accepted hop, so the
+      CAI derives the assertion audience from that binding rather than
+      requester input; restricted CAI issuance to the RAS trust domain.
+
+   *  Made the RAS identity_continuation_issuers advertisement a
+      nomination only (the IdP establishes issuer trust and keys
+      independently, resolving an authorization-server CAI's keys from
+      its jwks_uri) and added a Metadata Disclosure security
+      consideration.
+
+   *  Tightened the security model: relocated the replay-fingerprint and
+      authentication-context requirements into the protocol sections
+      with their rationale in Security; narrowed invalid_continuation to
+      permanently unusable handles; distinguished the ID-JAG, assertion,
+      and access-token lifetimes; clarified that a depth-limited act is
+      not proof of complete lineage; and made chain revocation testable.
+
+   *  Rewrote the Introduction; corrected the examples and cross-
+      references, expanded the root-chain envelope and design rationale,
+      softened the handle-correlation claim, trimmed the open items, and
+      marked the draft an individual submission.
 
    -00
 
-   *  Initial revision.
+   *  Initial revision
 
 Authors' Addresses
 

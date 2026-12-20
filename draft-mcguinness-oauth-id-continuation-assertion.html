@@ -1661,6 +1661,8 @@ WikiRAS ignores the new handle. Only the resulting access token
 authorizes the wiki API call.<a href="#section-1.2.2-2.3.1" class="pilcrow">¶</a></p>
 </li>
           </ol>
+<p id="section-1.2.2-3">ToolGateway can reuse that access token for later calls under the
+same incoming authorization while it remains valid (<a href="#token-reuse" class="auto internal xref">Appendix A.3</a>).<a href="#section-1.2.2-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -3774,7 +3776,9 @@ correlation and disclosure.<a href="#section-8-1" class="pilcrow">¶</a></p>
         </h3>
 <p id="section-8.1-1">The workload proves possession of its own key at the CAI and IdP.
 The CAI binds the assertion to that key (<a href="#assertion-client-auth" class="auto internal xref">Section 4.4.1.1</a>).
-It does not compare the key with the caller's key. Verifying the
+The access token is the caller's credential and the assertion is the
+workload's, so the CAI does not compare the caller's key with the
+workload's key. Verifying the
 caller's proof gives the workload no control over the caller's key.
 The workload's proof alone cannot establish its association with
 the authorization (<a href="#issuance-checks" class="auto internal xref">Section 4.4.1.2</a>).<a href="#section-8.1-1" class="pilcrow">¶</a></p>
@@ -3898,7 +3902,8 @@ for the referenced hop supplies prior actors (<a href="#onward-actor" class="aut
 <p id="section-8.6-2">Nested actors are informational (Section 4.1 of <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>).
 The <code>act</code> claim can omit a root client and does not record every
 hop or offline participant. The IdP's hop records are authoritative
-for ancestry and revocation.<a href="#section-8.6-2" class="pilcrow">¶</a></p>
+for ancestry and revocation. A rule such as "deny if a given actor
+ever participated" therefore cannot be enforced from <code>act</code> alone.<a href="#section-8.6-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="security-alg">
@@ -3943,6 +3948,10 @@ extension members in the onward ID-JAG. The IdP denies a new grant
 if policy forbids disclosure (<a href="#continuation-authorization" class="auto internal xref">Section 4.5.3.2</a>).
 Successful recovery returns the original grant without rechecking
 disclosure policy (<a href="#recovery-checks" class="auto internal xref">Section 7.2</a>).<a href="#section-9-3" class="pilcrow">¶</a></p>
+<p id="section-9-4">Descendant grants preserve inherited actor objects unchanged. When
+creating an actor object, the IdP can minimize disclosure by including
+only members suitable for every later recipient on that branch. This
+avoids a later denial under disclosure policy.<a href="#section-9-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="iana">
@@ -4456,17 +4465,56 @@ profile<a href="#section-10.7-2.4.1" class="pilcrow">¶</a></p>
         <h3 id="name-deployment-topologies">
 <a href="#appendix-A.1" class="section-number selfRef">A.1. </a><a href="#name-deployment-topologies" class="section-name selfRef">Deployment Topologies</a>
         </h3>
-<p id="appendix-A.1-1">When the RAS acts as CAI and supports assertion issuance by Token
-Exchange, the gateway uses the RAS token endpoint (<a href="#example-gateway" class="auto internal xref">Appendix B.1</a>).
-Advertising handle binding alone neither identifies the CAI nor
-indicates support for that exchange (<a href="#metadata-ras" class="auto internal xref">Section 6.2</a>). The gateway
-uses local configuration to locate a separate CAI (<a href="#example" class="auto internal xref">Appendix B.2</a>),
-which can isolate signing keys or serve a shared RAS. Both arrangements
-use the same client exchanges.<a href="#appendix-A.1-1" class="pilcrow">¶</a></p>
-<p id="appendix-A.1-2">Choose the evidence source (<a href="#separate-cai" class="auto internal xref">Section 4.4.2.1</a>) according to how soon
+<p id="appendix-A.1-1">The RAS can act as CAI, or a separate CAI can attest to the RAS's
+hops. Both arrangements use the same client exchanges.<a href="#appendix-A.1-1" class="pilcrow">¶</a></p>
+<table class="center" id="table-9">
+          <caption><a href="#table-9" class="selfRef">Table 9</a></caption>
+<thead>
+            <tr>
+              <th class="text-left" rowspan="1" colspan="1">Property</th>
+              <th class="text-left" rowspan="1" colspan="1">Co-located CAI</th>
+              <th class="text-left" rowspan="1" colspan="1">Separate CAI</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Assertion issuer</td>
+              <td class="text-left" rowspan="1" colspan="1">The accepting RAS</td>
+              <td class="text-left" rowspan="1" colspan="1">A CAI the tenant authorizes for the RAS's hops</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Authorization evidence</td>
+              <td class="text-left" rowspan="1" colspan="1">RAS state</td>
+              <td class="text-left" rowspan="1" colspan="1">RAS state, introspection, or a short-lived, self-contained RAS token (<a href="#separate-cai" class="auto internal xref">Section 4.4.2.1</a>)</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">How the gateway locates the CAI</td>
+              <td class="text-left" rowspan="1" colspan="1">RAS token endpoint, if it issues assertions by Token Exchange</td>
+              <td class="text-left" rowspan="1" colspan="1">Local configuration</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Typical use</td>
+              <td class="text-left" rowspan="1" colspan="1">One operator runs the domain</td>
+              <td class="text-left" rowspan="1" colspan="1">A shared RAS or isolated signing keys</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Example</td>
+              <td class="text-left" rowspan="1" colspan="1">
+                <a href="#example-gateway" class="auto internal xref">Appendix B.1</a>
+</td>
+              <td class="text-left" rowspan="1" colspan="1">
+                <a href="#example" class="auto internal xref">Appendix B.2</a>
+</td>
+            </tr>
+          </tbody>
+        </table>
+<p id="appendix-A.1-3">Advertising handle binding alone neither identifies the CAI nor
+indicates support for assertion issuance by Token Exchange
+(<a href="#metadata-ras" class="auto internal xref">Section 6.2</a>).<a href="#appendix-A.1-3" class="pilcrow">¶</a></p>
+<p id="appendix-A.1-4">Choose the evidence source (<a href="#separate-cai" class="auto internal xref">Section 4.4.2.1</a>) according to how soon
 withdrawal needs to take effect. A JWT access token <span>[<a href="#RFC9068" class="cite xref">RFC9068</a>]</span> can
 reflect stale state. Introspection can establish token activity
-without establishing continuation eligibility.<a href="#appendix-A.1-2" class="pilcrow">¶</a></p>
+without establishing continuation eligibility.<a href="#appendix-A.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="implementation-provisioning">
@@ -4645,8 +4693,8 @@ the continuation handle and the lifetime of the chain can vary.<a href="#appendi
 validates the request as a resource server, then acts as a client to
 obtain a token for the wiki API. It makes three token requests on the
 first call. Each response carries its result in <code>access_token</code>.<a href="#appendix-B.1-1" class="pilcrow">¶</a></p>
-<table class="center" id="table-9">
-          <caption><a href="#table-9" class="selfRef">Table 9</a></caption>
+<table class="center" id="table-10">
+          <caption><a href="#table-10" class="selfRef">Table 10</a></caption>
 <thead>
             <tr>
               <th class="text-left" rowspan="1" colspan="1">Server</th>
@@ -5279,6 +5327,11 @@ lifetime it accepts?<a href="#appendix-C-2.6.1" class="pilcrow">¶</a></p>
 can a recurring task continue after reaching that limit
 (<a href="#example-background" class="auto internal xref">Appendix B.3</a>)?<a href="#appendix-C-2.7.1" class="pilcrow">¶</a></p>
 </li>
+        <li class="normal" id="appendix-C-2.8">
+          <p id="appendix-C-2.8.1">Should the IdP be able to remove members from an inherited actor
+object for a particular recipient, instead of denying the grant
+(<a href="#privacy" class="auto internal xref">Section 9</a>)?<a href="#appendix-C-2.8.1" class="pilcrow">¶</a></p>
+</li>
       </ul>
 <p id="appendix-C-3">The project issue tracker covers authorization bounds (#106),
 acceptance freshness (#107), actor identity evidence (#108), CAI
@@ -5310,52 +5363,140 @@ JWT Authorization Grant specifications, on whose work this document builds.<a hr
 <a href="#name-document-history" class="section-name selfRef">Document History</a>
       </h2>
 <p id="appendix-E-1">[[ To be removed before publication as an RFC ]]<a href="#appendix-E-1" class="pilcrow">¶</a></p>
-<p id="appendix-E-2">-02<a href="#appendix-E-2" class="pilcrow">¶</a></p>
+<p id="appendix-E-2">-03<a href="#appendix-E-2" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="appendix-E-3.1">
-          <p id="appendix-E-3.1.1">Replaced the fixed root envelope with chain authorization and
-current policy. Separated CAI attestation from IdP authorization.<a href="#appendix-E-3.1.1" class="pilcrow">¶</a></p>
+          <p id="appendix-E-3.1.1">Aligned with ID-JAG -06. The continuation request inherits the
+base profile's parameters and grant processing. Allowed partial
+grants, defined minimum grants, and used <code>access_denied</code> for
+authorization failures.<a href="#appendix-E-3.1.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-E-3.2">
-          <p id="appendix-E-3.2.1">Defined assertion issuance by Token Exchange, issuer verification,
-CAI trust configuration, and optional recovery after a lost response.
-Removed RAS nomination of CAIs and the same-domain restriction.<a href="#appendix-E-3.2.1" class="pilcrow">¶</a></p>
+          <p id="appendix-E-3.2.1">Preserved established delegation across hops without treating
+every root client as an actor. Removed the separate actor-lineage
+depth limit and the option to limit disclosed actor depth.<a href="#appendix-E-3.2.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-E-3.3">
-          <p id="appendix-E-3.3.1">Replaced <code>actor_token</code> with actor identification from client
-authentication. Preserved established delegation across hops
-without treating every root client as an actor. Removed the
-separate actor-lineage depth limit.<a href="#appendix-E-3.3.1" class="pilcrow">¶</a></p>
+          <p id="appendix-E-3.3.1">Revised error precedence, adding HTTP 503 when reservation, hop,
+or limit state is unavailable. Moved optional idempotent retry to
+its own section and replaced per-instance reservation visibility
+with outcome requirements.<a href="#appendix-E-3.3.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-E-3.4">
-          <p id="appendix-E-3.4.1">Removed the root proof requirement. Specified DPoP-bound redemption
-of onward ID-JAGs and access-token binding at continuation-aware
-RASes.<a href="#appendix-E-3.4.1" class="pilcrow">¶</a></p>
+          <p id="appendix-E-3.4.1">Required the client to trust the IdP independently of the CAI
+response and to verify the issued token type. A client that
+detects a missing or mismatched key binding in the onward ID-JAG
+does not redeem it. The CAI checks eligibility separately for each
+authorization bound to one hop.<a href="#appendix-E-3.4.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-E-3.5">
-          <p id="appendix-E-3.5.1">Revised lifetimes, limits, withdrawal, replay, and error precedence.
-Added the handle to the introspection response registry.<a href="#appendix-E-3.5.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="appendix-E-3.6">
-          <p id="appendix-E-3.6.1">Added Aaron Parecki as an author.<a href="#appendix-E-3.6.1" class="pilcrow">¶</a></p>
+          <p id="appendix-E-3.5.1">Reorganized the document around one gateway example. Moved
+implementation guidance to Appendix A with the design rationale,
+condensed the security considerations, and cited RFC 10092.<a href="#appendix-E-3.5.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
-<p id="appendix-E-4">-01<a href="#appendix-E-4" class="pilcrow">¶</a></p>
+<p id="appendix-E-4">-02<a href="#appendix-E-4" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="appendix-E-5.1">
-          <p id="appendix-E-5.1.1">Renamed the issuer and exchanges and aligned Token Exchange with
-the ID-JAG profile. Bound the IdP and tenant to the accepted hop.<a href="#appendix-E-5.1.1" class="pilcrow">¶</a></p>
+          <p id="appendix-E-5.1.1">Replaced the fixed root envelope of -01 with chain authorization based on
+recorded root facts and current tenant policy. Clarified that the CAI
+attests acceptance, eligibility, and actor association; the IdP authorizes
+onward access.<a href="#appendix-E-5.1.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-E-5.2">
-          <p id="appendix-E-5.2.1">Restricted CAI issuance to the RAS trust domain and distinguished
-RAS nomination from IdP trust. Clarified revocation, lifetimes,
-actor lineage, and permanent errors.<a href="#appendix-E-5.2.1" class="pilcrow">¶</a></p>
+          <p id="appendix-E-5.2.1">Removed <code>actor_token</code> processing; client authentication determines the
+canonical actor identity. Distinguished disclosed actor lineage from the
+IdP's hop lineage.<a href="#appendix-E-5.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-E-5.3">
+          <p id="appendix-E-5.3.1">Defined assertion issuance using Token Exchange at the CAI, with an access
+token or Transaction Token and DPoP. Added the
+<code>identity_continuation_authorization_server</code> response parameter and client
+validation against the IdP's metadata issuer.<a href="#appendix-E-5.3.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-E-5.4">
+          <p id="appendix-E-5.4.1">Simplified hop state to IdP issuance and RAS acceptance, with continuation
+eligibility attested by the CAI using live or self-contained evidence.<a href="#appendix-E-5.4.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-E-5.5">
+          <p id="appendix-E-5.5.1">Removed the root exchange's proof-of-possession requirement. Specified
+DPoP-bound redemption of onward ID-JAGs and access-token binding at
+continuation-aware RASes.<a href="#appendix-E-5.5.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-E-5.6">
+          <p id="appendix-E-5.6.1">Clarified chain lifetime, withdrawal, and limits; made grant-anchor support
+optional and specified base-profile behavior when no anchor can be resolved.<a href="#appendix-E-5.6.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-E-5.7">
+          <p id="appendix-E-5.7.1">Defined optional recovery of an issued grant after a lost response while
+preserving single-use assertions. Clarified error codes and their precedence.<a href="#appendix-E-5.7.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-E-5.8">
+          <p id="appendix-E-5.8.1">Relaxed assertion lifetime, <code>jti</code> entropy, and handle-length requirements;
+permitted <code>nbf</code>; recommended capping assertion expiry at self-contained
+evidence expiry; and registered the handle as an introspection response
+member.<a href="#appendix-E-5.8.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-E-5.9">
+          <p id="appendix-E-5.9.1">Removed RAS nomination of CAIs through <code>identity_continuation_issuers</code>,
+clarified IdP configuration of CAI trust, and lifted the -01 restriction of
+CAI issuance to the RAS's trust domain, which is now typical rather than
+required.<a href="#appendix-E-5.9.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-E-5.10">
+          <p id="appendix-E-5.10.1">Reorganized the protocol description and security considerations; revised
+the introduction, examples, design rationale, and open items.<a href="#appendix-E-5.10.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-E-5.11">
+          <p id="appendix-E-5.11.1">Added Aaron Parecki as an author.<a href="#appendix-E-5.11.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
-<p id="appendix-E-6">-00<a href="#appendix-E-6" class="pilcrow">¶</a></p>
+<p id="appendix-E-6">-01<a href="#appendix-E-6" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="appendix-E-7.1">
-          <p id="appendix-E-7.1.1">Initial revision.<a href="#appendix-E-7.1.1" class="pilcrow">¶</a></p>
+          <p id="appendix-E-7.1.1">Renamed Chain Authority to Continuation Assertion Issuer and the
+direct/chained exchanges to root/continuation exchanges, and aligned with the
+base ID-JAG profile: terminology (IdP Authorization Server), Token Exchange
+request/response formatting, and <code>resource</code> cardinality (zero or more, per
+RFC 8707).<a href="#appendix-E-7.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-E-7.2">
+          <p id="appendix-E-7.2.1">Restructured for clarity and scope: grouped request validation into seven
+rules; split the response into success, onward ID-JAG construction, and
+errors; added a non-normative Implementation Considerations section; and
+demoted the intra-domain carrier and other deployment guidance out of
+normative text.<a href="#appendix-E-7.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-E-7.3">
+          <p id="appendix-E-7.3.1">Bound the originating IdP and tenant to the accepted hop, so the CAI derives
+the assertion audience from that binding rather than requester input;
+restricted CAI issuance to the RAS trust domain.<a href="#appendix-E-7.3.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-E-7.4">
+          <p id="appendix-E-7.4.1">Made the RAS <code>identity_continuation_issuers</code> advertisement a nomination only
+(the IdP establishes issuer trust and keys independently, resolving an
+authorization-server CAI's keys from its <code>jwks_uri</code>) and added a Metadata
+Disclosure security consideration.<a href="#appendix-E-7.4.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-E-7.5">
+          <p id="appendix-E-7.5.1">Tightened the security model: relocated the replay-fingerprint and
+authentication-context requirements into the protocol sections with their
+rationale in Security; narrowed <code>invalid_continuation</code> to permanently
+unusable handles; distinguished the ID-JAG, assertion, and access-token
+lifetimes; clarified that a depth-limited <code>act</code> is not proof of complete
+lineage; and made chain revocation testable.<a href="#appendix-E-7.5.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-E-7.6">
+          <p id="appendix-E-7.6.1">Rewrote the Introduction; corrected the examples and cross-references,
+expanded the root-chain envelope and design rationale, softened the
+handle-correlation claim, trimmed the open items, and marked the draft an
+individual submission.<a href="#appendix-E-7.6.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
+<p id="appendix-E-8">-00<a href="#appendix-E-8" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="appendix-E-9.1">
+          <p id="appendix-E-9.1.1">Initial revision<a href="#appendix-E-9.1.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 </section>
