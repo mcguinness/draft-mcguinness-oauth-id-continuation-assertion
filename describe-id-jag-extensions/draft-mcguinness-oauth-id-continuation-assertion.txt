@@ -571,12 +571,13 @@ Table of Contents
 
 4.  Multi-Hop Cross-Domain Access
 
-   At each hop, a client obtains an ID-JAG from the IdP and redeems it
-   at the target RAS.  The continuation profile links the hops so the
-   IdP can evaluate each request against the chain authorization and
-   current policy.  The exchange and redemption procedures in Sections
-   4.3 and 4.4 of [I-D.ietf-oauth-identity-assertion-authz-grant] apply
-   at each hop except where this profile specifies otherwise.
+   The IdP records a hop for each ID-JAG it issues in a chain.  The
+   client redeems the ID-JAG at the target RAS to obtain an access
+   token.  The continuation profile links the hops so the IdP can
+   evaluate each request against the chain authorization and current
+   policy.  The exchange and redemption procedures in Sections 4.3 and
+   4.4 of [I-D.ietf-oauth-identity-assertion-authz-grant] apply at each
+   hop except where this profile specifies otherwise.
 
    *  At the root exchange, the IdP can establish a chain and include a
       handle for the root hop in the ID-JAG (Section 4.1, Section 4.2).
@@ -1566,41 +1567,40 @@ Table of Contents
    selection.  The following table summarizes the sources of selected
    claims when present.
 
-     +==============================+===============================+
-     | Claim                        | Source of the value           |
-     +==============================+===============================+
-     | iss, aud                     | IdP and target RAS            |
-     |                              | identifiers, respectively     |
-     +------------------------------+-------------------------------+
-     | sub                          | IdP's subject identifier for  |
-     |                              | the target audience           |
-     +------------------------------+-------------------------------+
-     | aud_sub, aud_tenant          | Subject and tenant            |
-     |                              | identifiers at the target RAS |
-     +------------------------------+-------------------------------+
-     | client_id                    | Actor's client identifier at  |
-     |                              | the target RAS                |
-     +------------------------------+-------------------------------+
-     | resource, scope,             | Granted access                |
-     | authorization_details        |                               |
-     +------------------------------+-------------------------------+
-     | tenant                       | User's tenant in the chain    |
-     |                              | authorization                 |
-     +------------------------------+-------------------------------+
-     | auth_time, acr, amr          | Recorded root authentication  |
-     |                              | context                       |
-     +------------------------------+-------------------------------+
-     | act                          | Actor lineage, headed by the  |
-     |                              | current actor (Section 4.8.3) |
-     +------------------------------+-------------------------------+
-     | cnf                          | Thumbprint of the continuing  |
-     |                              | client's DPoP key             |
-     +------------------------------+-------------------------------+
-     | identity_continuation_handle | Fresh handle for the child    |
-     |                              | hop                           |
-     +------------------------------+-------------------------------+
+    +==============================+==================================+
+    | Claim                        | Source of the value              |
+    +==============================+==================================+
+    | iss, aud                     | IdP and target RAS identifiers,  |
+    |                              | respectively                     |
+    +------------------------------+----------------------------------+
+    | sub                          | IdP's subject identifier for the |
+    |                              | target audience                  |
+    +------------------------------+----------------------------------+
+    | aud_sub, aud_tenant          | Subject and tenant identifiers   |
+    |                              | at the target RAS                |
+    +------------------------------+----------------------------------+
+    | client_id                    | Actor's client identifier at the |
+    |                              | target RAS                       |
+    +------------------------------+----------------------------------+
+    | resource, scope,             | Granted access                   |
+    | authorization_details        |                                  |
+    +------------------------------+----------------------------------+
+    | tenant                       | User's tenant in the chain       |
+    |                              | authorization                    |
+    +------------------------------+----------------------------------+
+    | auth_time, acr, amr          | Recorded root authentication     |
+    |                              | context                          |
+    +------------------------------+----------------------------------+
+    | act                          | Actor lineage, headed by the     |
+    |                              | current actor (Section 4.8.3)    |
+    +------------------------------+----------------------------------+
+    | cnf                          | jkt containing the thumbprint of |
+    |                              | the continuing client's DPoP key |
+    +------------------------------+----------------------------------+
+    | identity_continuation_handle | Fresh handle for the child hop   |
+    +------------------------------+----------------------------------+
 
-                                 Table 1
+                                  Table 1
 
 4.8.1.  Subject, Tenant, and Authentication Context
 
