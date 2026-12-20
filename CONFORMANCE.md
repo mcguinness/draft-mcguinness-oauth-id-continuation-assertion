@@ -89,7 +89,7 @@ Unless a case says otherwise, assume:
   | Neither (policy default scope) | `invalid_scope` |
 
 * Resulting state: no reservation and no hop.
-* Sections: 4.6.3 (rule 7), 4.6.3.2 (combined grant), 4.6.5, 4.9.
+* Sections: 4.6.3 (rule 7), 4.6.3.2, 4.6.5, 4.9.
 
 ### 5. No requested resource granted
 
@@ -457,9 +457,9 @@ Unless a case says otherwise, assume:
   checks.
 * Contrast: if the `audience` does not identify a RAS the IdP trusts,
   the response is `invalid_target`, although no resource or scope can
-  then be granted. The target checks precede the grant checks.
+  then be granted. The target checks precede grant processing.
 * Contrast: if the `audience` identifies a trusted RAS but the requested
   audience is not permitted, and a `resource` value is malformed, the
-  response is `access_denied`. Target authorization precedes the grant
-  checks.
+  response is `access_denied`. Target authorization precedes grant
+  processing.
 * Sections: 4.6.3 (rule 7), 4.6.3.2, 4.6.5, 4.9.
