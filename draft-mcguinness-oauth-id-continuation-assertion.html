@@ -3687,19 +3687,23 @@ identity.<a href="#section-7.1-2.5.1" class="pilcrow">¶</a></p>
 This binds the fingerprint to the assertion and its handle.<a href="#section-7.1-2.7.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-7.1-3">In addition to the retention required by <a href="#validation-replay" class="auto internal xref">Section 4.7</a>, an
+<p id="section-7.1-3">The fingerprint covers only these values. The client registration and
+authentication credential do not participate in matching, so another
+registration of the same canonical actor can recover the grant by
+proving possession of the <code>cnf</code> key.<a href="#section-7.1-3" class="pilcrow">¶</a></p>
+<p id="section-7.1-4">In addition to the retention required by <a href="#validation-replay" class="auto internal xref">Section 4.7</a>, an
 IdP offering idempotent retry <span class="bcp14">MUST</span> retain the ISSUED reservation, its
 fingerprint, and its result for a retry window it defines. The IdP <span class="bcp14">MAY</span>
-advertise or document that window.<a href="#section-7.1-3" class="pilcrow">¶</a></p>
-<p id="section-7.1-4">While the first presentation is pending (RESERVED), a second
+advertise or document that window.<a href="#section-7.1-4" class="pilcrow">¶</a></p>
+<p id="section-7.1-5">While the first presentation is pending (RESERVED), a second
 presentation fails the replay check (<a href="#validation" class="auto internal xref">Section 4.5.3</a>). The client can
-retry once the first presentation completes (<a href="#client-recovery" class="auto internal xref">Section 4.8</a>).<a href="#section-7.1-4" class="pilcrow">¶</a></p>
-<p id="section-7.1-5">A reservation that has not reached ISSUED before <code>exp</code> plus the
+retry once the first presentation completes (<a href="#client-recovery" class="auto internal xref">Section 4.8</a>).<a href="#section-7.1-5" class="pilcrow">¶</a></p>
+<p id="section-7.1-6">A reservation that has not reached ISSUED before <code>exp</code> plus the
 permitted clock skew becomes FAILED. This state is final. Subsequent
 presentations fail the freshness and replay check in <a href="#validation" class="auto internal xref">Section 4.5.3</a>,
-and the client obtains a fresh assertion.<a href="#section-7.1-5" class="pilcrow">¶</a></p>
-<p id="section-7.1-6">Application idempotency is out of scope. Discovery of retry support
-remains open (<a href="#open-items" class="auto internal xref">Appendix C</a>).<a href="#section-7.1-6" class="pilcrow">¶</a></p>
+and the client obtains a fresh assertion.<a href="#section-7.1-6" class="pilcrow">¶</a></p>
+<p id="section-7.1-7">Application idempotency is out of scope. Discovery of retry support
+remains open (<a href="#open-items" class="auto internal xref">Appendix C</a>).<a href="#section-7.1-7" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="recovery-checks">
