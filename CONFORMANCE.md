@@ -48,7 +48,7 @@ Unless a case says otherwise, assume:
 * Response: success. The response and the ID-JAG carry the granted
   `scope`, `mail.read`.
 * Resulting state: the assertion is reserved; one child hop is recorded.
-* Sections: 4.6.3 (rule 7), 4.6.3.2, 4.6.4, 4.9, B.3.4.
+* Sections: 4.6.3 (rule 7), 4.6.3.2, 4.6.4, 4.9, B.3.1.
 
 ### 2. Details-only request, no detail granted
 
@@ -350,7 +350,7 @@ Unless a case says otherwise, assume:
   authenticates, proves possession of its key, and names the task. The
   service checks that the task is active and assigned to the actor, reads
   H0 from task state, and returns a Transaction Token that carries H0
-  (B.3.2).
+  (B.3).
 * Request to the CAI: a Token Exchange request with that Transaction Token
   as the subject token, client authentication, and a DPoP proof (4.5.1).
 * Response: unless a condition the domain adds for issuing fails, the CAI
@@ -372,7 +372,7 @@ Unless a case says otherwise, assume:
   the handle bound to the task authorization. The CAI returns
   `invalid_request` and issues no assertion.
 * Sections: 4.4, 4.5, 4.5.1, 4.5.2, 4.5.3.1, 4.5.3.2, 4.5.4, 4.5.5, 4.5.6,
-  4.5.7, 4.9, 8.2, B.3.2, B.3.3.
+  4.5.7, 4.9, 8.2, B.3.
 
 ### 24. Authorization details in the assertion issuance request
 
