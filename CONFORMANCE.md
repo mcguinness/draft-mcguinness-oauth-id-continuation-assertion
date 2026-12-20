@@ -21,8 +21,9 @@ Unless a case says otherwise, assume:
   DPoP proof is valid for the `cnf` key.
 * An invalid DPoP proof has a defect other than its nonce, so
   `use_dpop_nonce` does not apply (4.5.5).
-* The client may use this grant type. The `audience` identifies a RAS the
-  IdP trusts, and the IdP can resolve the user's subject identifier and the
+* The client may use this grant type. The IdP trusts the RAS identified
+  by `audience` and has established its support for the DPoP-bound JWT
+  grant. The IdP can resolve the user's subject identifier and the
   actor's client identifier there.
 * The chain authorization and current policy permit the actor, the
   `audience`, the requested `resource`, and the granted scope or
@@ -315,7 +316,7 @@ Unless a case says otherwise, assume:
   outcome creates another hop.
 * Sections: 4.5.3 (check 5), 4.5.5, 4.7, 7, 7.1, 7.2.
 
-### 20. Concurrent continuations against the last hop
+### 20. The last available hop
 
 * State: the chain has room for one more hop under its hop-count limit.
 * Request: two otherwise valid first presentations of different
@@ -331,7 +332,12 @@ Unless a case says otherwise, assume:
   shared hop-count limit allows only one more. At most one request
   succeeds across both chains. The same refusal and reservation rules
   apply.
-* Sections: 4.5.3 (check 6), 4.5.5, 4.7, 4.8, 5.4.
+* Root retry: a new root uses the last hop under a shared hop-count
+  limit. The client loses the response and repeats the otherwise
+  authorized root exchange. If the IdP issues a new ID-JAG, it omits
+  the handle and creates no chain. An IdP returning the original
+  ID-JAG returns its original handle. Neither outcome adds a hop.
+* Sections: 4.1.2, 4.5.3 (check 6), 4.5.5, 4.7, 4.8, 5.4.
 
 ### 21. Shared state unavailable
 
@@ -364,7 +370,7 @@ Unless a case says otherwise, assume:
 ### 23. Scheduled task with durable RAS state
 
 * State: the RAS holds a durable task authorization bound to H0 and
-  designating the actor. The scheduler holds only the task identifier.
+  designating the actor. The scheduler sends the task identifier.
 * Request to the Transaction Token Service: the designated actor
   authenticates, proves possession of its key, and names the task. The
   service checks that the task is active and assigned to the actor, reads
@@ -514,7 +520,7 @@ Unless a case says otherwise, assume:
   BriefingAgent as the current actor. If another actor continues
   from that child, its ID-JAG nests BriefingAgent's actor object
   unchanged.
-* Sections: 4.1.3, 4.6.3, 4.6.4, 4.7, 5.1, B.3.
+* Sections: 4.1.3, 4.6.2, 4.6.3, 4.7, 5.1, B.3.
 
 ### 31. A different actor continues from one branch
 
@@ -539,7 +545,11 @@ Unless a case says otherwise, assume:
   unreserved.
 * Contrast: if the IdP temporarily cannot read H1's grant state,
   the response is HTTP 503. There is no reservation or new hop.
-* Sections: 4.5.3.2, 4.5.5, 4.6.3, 4.7, 7.2, 9, B.2.3.
+* Redemption variant: the target RAS supports `jwt-dpop` and applies
+  the OAuth Actor Profile for Delegation but refuses pre-chained
+  assertions. It rejects the nested ID-JAG with `invalid_grant`.
+  The child hop remains issued. The RAS issues no access token.
+* Sections: 4.5.3.2, 4.5.5, 4.6.2, 4.6.4, 4.7, 7.2, 9, B.2.3.
 
 ### 32. Same actor at the last available hop
 
@@ -556,7 +566,7 @@ Unless a case says otherwise, assume:
   IdP records no further hop.
 * Contrast: a fresh assertion for H1 fails with `invalid_grant`
   even if the actor is unchanged. It remains unreserved.
-* Sections: 4.5.3 (check 6), 4.6.3, 5.4, 7, 7.2.
+* Sections: 4.5.3 (check 6), 4.6.2, 5.4, 7, 7.2.
 
 ## Repeated Redemption
 
@@ -582,7 +592,12 @@ Unless a case says otherwise, assume:
   ineligible second authorization, so ToolGateway skips the cached token.
   It requests a new assertion and receives `invalid_request` from
   GatewayRAS. It makes no wiki call.
-* Sections: 4.3, 4.3.1, 4.4.1.2, 4.4.2, 4.4.6, A.3, B.1.6.
+* Forwarded request: a separate CAI receives a valid Transaction
+  Token carrying H0. The assignment identifies the second, ineligible
+  authorization. The CAI returns `invalid_request` even though the
+  first authorization is eligible and bound to the same handle.
+* Sections: 4.3, 4.3.1, 4.4.1.2, 4.4.2, 4.4.2.1, 4.4.6, A.3, B.1.6,
+  B.2.2.
 
 ## Gateway Response Processing
 
@@ -618,12 +633,13 @@ Unless a case says otherwise, assume:
   the thumbprint of a different key.
 * Resulting state: ToolGateway detects the error when it checks the
   binding. It stops without sending a redemption request to WikiRAS.
-* Sections: 4.5.2, 4.6.2, B.1.5.
+* Sections: 4.5.2, 4.6.4, B.1.5.
 
-### 37. Bearer access token after bound redemption
+### 37. Target grant support and access token binding
 
 * State: WikiRAS supports the DPoP-bound JWT grant but does not
-  implement continuation.
+  implement continuation. The IdP knows of this support from prior
+  configuration. WikiRAS publishes no metadata.
 * Request: ToolGateway redeems a correctly bound ID-JAG with a fresh
   DPoP proof for the bound key.
 * Response: WikiRAS issues a bearer access token as permitted by the
@@ -633,4 +649,19 @@ Unless a case says otherwise, assume:
 * Contrast: a continuation-aware RAS accepting the same grant must
   bind the access token to the same key and return `token_type` of
   `DPoP`, even if the authorization is ineligible for continuation.
-* Sections: 4.3, 4.6.2, B.1.5.
+* Contrast: if the IdP trusts WikiRAS but knows only of support for
+  `jwt-bearer`, the continuation exchange fails with `invalid_target`
+  at the IdP. No assertion is reserved and no child hop is created.
+  The same applies if the IdP has no information about grant support.
+* Sections: 4.3, 4.5.3.2, 4.6.4, 4.7, 6.2, B.1.5.
+
+## Session Identifiers
+
+### 38. Session identifier in the assertion
+
+* Request: a first presentation of a signed assertion with a top-level
+  `SessionIndex` claim.
+* Response: `invalid_request` at the assertion format check, as for
+  a top-level `sid` claim.
+* Resulting state: no reservation and no new hop.
+* Sections: 3.2, 4.5.3 (check 2), 4.5.3.1, 4.7, 5.2.
