@@ -1809,10 +1809,11 @@ and current policy bound the effects of compromise in either topology.
 
 ## Actor Chain Integrity {#security-actor-chain}
 
-The IdP matches the assertion's sole actor to the authenticated
-client ({{validation}}). Only the IdP's state for the referenced
-hop supplies prior actors ({{onward-actor}}). A CAI cannot insert
-an actor from a sibling branch through the assertion.
+An actor could try to hide itself, impersonate a prior actor, or
+fabricate a delegation. The IdP matches the assertion's sole actor
+to the authenticated client ({{validation}}). The assertion cannot
+carry a nested `act` ({{assertion-claims}}), so only the IdP's state
+for the referenced hop supplies prior actors ({{onward-actor}}).
 
 Nested actors are informational (Section 4.1 of {{RFC8693}}).
 The `act` claim can omit a root client and does not record every
