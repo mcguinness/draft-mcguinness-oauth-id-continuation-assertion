@@ -494,12 +494,13 @@ authorization, and issuance.
 
 # Multi-Hop Cross-Domain Access {#access}
 
-At each hop, a client obtains an ID-JAG from the IdP and redeems it
-at the target RAS. The continuation profile links the hops so the IdP
-can evaluate each request against the chain authorization and current
-policy. The exchange and redemption procedures in Sections 4.3 and
-4.4 of {{I-D.ietf-oauth-identity-assertion-authz-grant}} apply at
-each hop except where this profile specifies otherwise.
+The IdP records a hop for each ID-JAG it issues in a chain. The client
+redeems the ID-JAG at the target RAS to obtain an access token. The
+continuation profile links the hops so the IdP can evaluate each
+request against the chain authorization and current policy. The
+exchange and redemption procedures in Sections 4.3 and 4.4 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}} apply at each hop
+except where this profile specifies otherwise.
 
 * At the root exchange, the IdP can establish a chain and include a
   handle for the root hop in the ID-JAG ({{root-establishment}},
