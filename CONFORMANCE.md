@@ -500,6 +500,10 @@ Unless a case says otherwise, assume:
 * Resulting state: no assertion is issued.
 * Contrast: if the CAI has authority for the actor but the token
   carries a different handle, the response is `invalid_request`.
+* Contrast: a workload presents a valid Transaction Token that it
+  received unmodified on a downstream call. No authenticated state in
+  the domain designates it for the request, so the response is
+  `access_denied`.
 * Sections: 4.4.1.1, 4.4.1.2, 4.4.6.
 
 ## Delegation and Hop Count

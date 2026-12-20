@@ -605,8 +605,19 @@ establish all of the following before issuing the assertion.
    carrier that conveyed it ({{decision-rule}}).
 
 4. Authorization binding. The handle is bound to the RAS authorization
-   for this request ({{hop-activation}}). The actor received that
-   context or was designated to perform the task it authorizes.
+   for this request ({{hop-activation}}). The actor is associated with
+   that authorization in one of the following ways.
+
+   * The actor presented an access token for that authorization,
+     valid for a protected resource it operates
+     ({{subject-token-validation}}).
+   * For a forwarded request or a scheduled run, authenticated state
+     in the domain designates the actor for that request or task.
+     For example, a Transaction Token Service records the assignment
+     when it issues the carrier, or the RAS records it when the task
+     is assigned. Holding a carrier is not enough, because a
+     Transaction Token passes unmodified to downstream workloads
+     (Section 12.2 of {{I-D.ietf-oauth-transaction-tokens}}).
 
 5. Acceptance and eligibility. The authorization for this request
    remains active and its binding records eligibility for continuation.
@@ -2610,10 +2621,10 @@ subject_token=<expense-transaction-token>
 ~~~
 
 The CAI verifies the Transaction Token and checks the assignment in
-the TTS routing state. The assignment links ExpenseService to the
-specific ExpenseRAS authorization for AT1. The `req_wl` claim
-identifies ExpenseAPI, which requested the token. It does not
-establish the assignment to ExpenseService.
+the TTS routing state (check 4 in {{issuance-checks}}). The assignment
+links ExpenseService to the specific ExpenseRAS authorization for AT1.
+The `req_wl` claim identifies ExpenseAPI, which requested the token.
+It does not establish the assignment to ExpenseService.
 
 The CAI confirms with ExpenseRAS that this authorization is active,
 eligible for continuation, and bound to H0 ({{separate-cai}}).
