@@ -653,8 +653,7 @@ MUST do all of the following.
 
 For every onward ID-JAG and each root ID-JAG bound to a DPoP key,
 the RAS verifies the proof using the DPoP-bound JWT grant
-({{onward-redemption}}). A continuation-aware RAS also binds the
-access token to that key as specified in item 3.
+({{onward-redemption}}).
 
 For a certificate-bound root ID-JAG (`x5t#S256`), Section 9.11.2 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}} applies. If the
