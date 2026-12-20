@@ -1049,10 +1049,10 @@ The IdP first applies the following checks, in order.
 2. Target trust. The `audience` identifies a RAS the IdP trusts.
    Failure results in `invalid_target`.
 
-3. Target authorization. The requested audience is permitted, the
-   IdP can construct `act` ({{onward-actor}}), and policy permits
-   disclosure of the entire claim to the client and target RAS.
-   Failure results in `access_denied`.
+3. Target authorization. The requested audience is permitted, and
+   policy permits disclosure of the entire `act` claim
+   ({{onward-actor}}) to the client and target RAS. Failure results
+   in `access_denied`.
 
 Checking the actor first keeps an unauthorized actor from learning
 which targets the IdP trusts or permits, and checking the target next
