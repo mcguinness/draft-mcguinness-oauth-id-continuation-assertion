@@ -448,7 +448,9 @@ ID-JAG ({{chain-id}}).
 
 If any condition fails, the IdP MUST NOT establish a chain or
 include a handle. It issues any otherwise authorized ID-JAG under
-the base profile.
+the base profile. The absence of a handle is the only indication
+that no chain was established. The response does not identify
+which condition failed.
 
 Tenant policy can restrict continuation to particular clients, grants,
 or targets. IdP metadata ({{metadata-idp}}) indicates capability only.
@@ -1414,10 +1416,12 @@ of attempts.
 For a rate limit, the client can wait for the policy window to end.
 Unless policy changes, a fan-out limit requires another eligible
 hop and a hop-count limit requires another eligible chain. Shared
-limits still apply. A root exchange under an exhausted shared limit
-yields an ID-JAG without a handle ({{chain-establishment}}), so a
-later request to the CAI fails with `invalid_request`
-({{assertion-error-response}}).
+limits still apply. A root exchange that would establish a new chain
+under an exhausted shared hop-count limit yields an ID-JAG without a
+handle ({{chain-establishment}}), so a later request to the CAI fails
+with `invalid_request` ({{assertion-error-response}}). If the IdP
+instead returns the original ID-JAG to a retried root exchange, that
+ID-JAG keeps its handle.
 
 After `invalid_grant`, the client can reuse the assertion only until
 expiry. A new assertion requires all applicable issuance checks
@@ -1464,12 +1468,15 @@ expiry ({{decision-rule}}). None of these extends the chain.
 ## Chain Authorization {#chain-authorization}
 
 The IdP MUST associate each chain with the chain authorization under
-which it was established. A root exchange that presents the same
-subject token as an earlier root exchange that established a chain,
-such as a retry after a lost response, establishes its chain under
-that chain authorization. Any other root exchange that establishes
-a chain creates a new chain authorization. The IdP records the
-following information.
+which it was established. The IdP determines whether a root exchange
+that establishes a chain creates a new chain authorization or uses an
+existing one. It can use an existing chain authorization only if that
+chain authorization has not been revoked and its recorded root facts
+match the root exchange: the same user, tenant, root client,
+authentication context, and lifecycle anchor. For example, a retry
+after a lost response, or a root exchange that presents a rotated
+refresh token of the same grant, can use the chain authorization of
+the earlier exchange. The IdP records the following information.
 
 * The authenticated user and tenant.
 * The authenticated root client ({{root-actor}}).
@@ -1553,9 +1560,10 @@ The rate limit counts only successful issuances. Each new grant
 counts as a hop even when `act` stays unchanged ({{onward-actor}}).
 
 Tenant policy can set a shared hop-count or rate limit across all chains
-rooted in the same chain authorization. A retried root exchange
-({{root-establishment}}) MUST NOT evade that limit. Revoking the chain
-authorization affects every chain rooted in it.
+rooted in the same chain authorization. A root exchange MUST NOT evade
+that limit by retrying an earlier root exchange or by presenting a
+rotated refresh token of the same grant ({{chain-authorization}}).
+Revoking the chain authorization affects every chain rooted in it.
 
 The IdP MUST enforce a finite hop-count limit on every chain, using
 the tenant's configured value or the IdP's default. This prevents a

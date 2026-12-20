@@ -337,7 +337,12 @@ Unless a case says otherwise, assume:
   authorized root exchange. If the IdP issues a new ID-JAG, it omits
   the handle and creates no chain. An IdP returning the original
   ID-JAG returns its original handle. Neither outcome adds a hop.
-* Sections: 4.1.2, 4.5.3 (check 6), 4.5.5, 4.7, 4.8, 5.4.
+* Rotated refresh token: the chains are anchored to a grant. After the
+  shared hop-count limit is exhausted, the root client presents a
+  rotated refresh token of the same grant in a new root exchange. The
+  shared limit still applies, so the IdP omits the handle and creates
+  no chain.
+* Sections: 4.1.2, 4.5.3 (check 6), 4.5.5, 4.7, 4.8, 5.1, 5.4.
 
 ### 21. Shared state unavailable
 
