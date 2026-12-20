@@ -2976,15 +2976,12 @@ JWT Authorization Grant specifications, on whose work this document builds.
   does not redeem it. The CAI checks eligibility separately for each
   authorization bound to one hop, requires authenticated designation
   of the actor for forwarded and scheduled requests, and maps each
-  issuance check to one error.
+  issuance failure to one error.
 * Reorganized the document around one gateway example. Moved
   implementation guidance to Appendix A with the design rationale,
-  condensed the security considerations, and cited RFC 10092.
-  Restored the summary of which parties implement this
-  specification, the reasons against exchanging either token
-  directly at the IdP, how proofs link a hop to the next, and the
-  list of adversaries. Added examples of a partial grant and of a
-  scheduled task run by a workload other than the root client.
+  condensed the security considerations, and cited RFC 10092. Added
+  examples of a partial grant and of a scheduled task run by a
+  workload other than the root client.
 
 -02
 
