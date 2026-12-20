@@ -2211,6 +2211,17 @@ the IdP when crossing domains. For other trust arrangements, see
 
 ### CAI Attestation and ID-JAG Redemption {#rationale-grant-type}
 
+An ID-JAG authorizes the client named in `client_id` to redeem it at
+the RAS named in `aud`. An access token authorizes the caller that
+presents it. Receiving either token does not authorize the recipient
+to present it as its own credential. Direct exchange of either token
+under {{RFC8693}} would require additional rules to establish the
+recipient's authority to continue and to bind the exchange to its
+identity and key ({{open-items}}). The Identity Continuation
+Assertion provides both. The CAI attests to the workload's
+association with an accepted, eligible authorization and binds the
+assertion to the workload's key ({{assertion-issuance}}).
+
 The IdP evaluates the CAI's evidence when deciding whether to issue
 the onward ID-JAG.
 The target RAS can use its existing ID-JAG redemption interface
@@ -2233,6 +2244,10 @@ The IdP can map different registrations to the same actor
 In the ID-JAG, `act` expresses delegation and `client_id` identifies
 the client that can redeem the grant at the target RAS
 ({{onward-actor}}).
+
+The `may_act` claim (Section 4.4 of {{RFC8693}}) can inform the IdP's
+decision whether an actor may continue. It provides no evidence of
+RAS acceptance and does not resolve the user's subject at the target.
 
 ### Authorization Boundary {#rationale-boundary}
 
