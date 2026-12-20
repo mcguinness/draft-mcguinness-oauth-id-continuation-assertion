@@ -345,6 +345,16 @@ Unless a case says otherwise, assume:
   rotated refresh token of the same grant in a new root exchange. The
   shared limit still applies, so the IdP omits the handle and creates
   no chain.
+* Contrast: the new root exchange under the same grant is for a
+  separately authorized task, which policy restricts to different
+  targets and actors. The root facts match, but the restrictions
+  differ, so the IdP establishes the chain under a new chain
+  authorization with those restrictions. The exhausted shared limit
+  does not apply to it.
+* Contrast: the earlier chain authorization has been revoked. The new
+  root exchange cannot use it. The IdP establishes a chain only if
+  current policy permits continuation, under a new chain
+  authorization.
 * Sections: 4.1.2, 4.5.3 (check 6), 4.5.5, 4.7, 4.8, 5.1, 5.4.
 
 ### 21. Shared state unavailable

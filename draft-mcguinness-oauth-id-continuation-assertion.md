@@ -1512,15 +1512,20 @@ expiry ({{decision-rule}}). None of these extends the chain.
 ## Chain Authorization {#chain-authorization}
 
 The IdP MUST associate each chain with the chain authorization under
-which it was established. The IdP determines whether a root exchange
-that establishes a chain creates a new chain authorization or uses an
-existing one. It can use an existing chain authorization only if that
-chain authorization has not been revoked and its recorded root facts
-match the root exchange: the same user, tenant, root client,
-authentication context, and lifecycle anchor. For example, a retry
-after a lost response, or a root exchange that presents a rotated
-refresh token of the same grant, can use the chain authorization of
-the earlier exchange. The IdP records the following information.
+which it was established. The IdP determines which root exchanges are
+governed by the same permission to continue. It can associate a new
+chain with an existing chain authorization only if all of the
+following hold.
+
+* That chain authorization has not been revoked.
+* Its recorded root facts match the root exchange: the same user,
+  tenant, root client, authentication context, and lifecycle anchor.
+* Its recorded restrictions are those that apply to the root exchange.
+
+For example, a retry after a lost response, or a root exchange that
+presents a rotated refresh token of the same grant, can use the chain
+authorization of the earlier exchange. The IdP records the following
+information.
 
 * The authenticated user and tenant.
 * The authenticated root client ({{root-actor}}).
@@ -1604,9 +1609,11 @@ The rate limit counts only successful issuances. Each new grant
 counts as a hop even when `act` stays unchanged ({{onward-actor}}).
 
 Tenant policy can set a shared hop-count or rate limit across all chains
-rooted in the same chain authorization. A root exchange MUST NOT evade
-that limit by retrying an earlier root exchange or by presenting a
-rotated refresh token of the same grant ({{chain-authorization}}).
+rooted in the same chain authorization. A root exchange that meets the
+conditions for using an existing chain authorization
+({{chain-authorization}}) MUST NOT evade its shared limits, whether it
+retries an earlier root exchange or presents a rotated refresh token
+of the same grant.
 Revoking the chain authorization affects every chain rooted in it.
 
 The IdP MUST enforce a finite hop-count limit on every chain, using
