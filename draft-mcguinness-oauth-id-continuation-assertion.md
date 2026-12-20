@@ -1211,10 +1211,10 @@ identity that authenticates with a client secret or mutual TLS.
 
 The IdP uses the canonical `iss` to identify the actor's identity
 authority for issuer pairing ({{validation}}, {{security-trust-model}}).
-For {{RFC7523}} client authentication at the root or on continuation,
-the IdP MUST authorize the client assertion's issuer for the
-authenticated client. The configured mapping still determines the
-actor identity ({{rationale-client-id}}).
+For {{RFC7523}} client authentication on continuation, the IdP MUST
+authorize the client assertion's issuer for the authenticated client.
+The configured mapping still determines the actor identity
+({{rationale-client-id}}).
 
 On continuation, the IdP MUST match the mapped pair to
 (`act.iss`, `act.sub`). The IdP MUST compare both values as
