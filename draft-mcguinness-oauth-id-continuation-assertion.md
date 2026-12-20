@@ -1847,9 +1847,10 @@ if policy forbids disclosure ({{continuation-authorization}}).
 Successful recovery returns the original grant without rechecking
 disclosure policy ({{recovery-checks}}).
 
-Later grants carry each actor object unchanged. An IdP can avoid
-later denials by adding to a new actor object only members that
-every likely recipient may see.
+Descendant grants preserve inherited actor objects unchanged. When
+creating an actor object, the IdP can minimize disclosure by including
+only members suitable for every later recipient on that branch. This
+avoids a later denial under disclosure policy.
 
 # IANA Considerations {#iana}
 
