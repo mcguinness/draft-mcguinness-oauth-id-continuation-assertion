@@ -759,36 +759,26 @@ not copy the token's subject into the assertion.
 
 ### Successful Response from the CAI {#assertion-response}
 
-A successful Token Exchange response (Section 2.2.1 of {{RFC8693}})
-includes the following parameters.
+The CAI returns the assertion in `access_token` under Section 2.2.1
+of {{RFC8693}}. It sets `issued_token_type` to
+`urn:ietf:params:oauth:token-type:identity-continuation`,
+`token_type` to `N_A` and `expires_in` to the assertion's lifetime.
+The response omits `refresh_token` ({{assertion-preconditions}}).
 
-* `access_token` carries the Identity Continuation Assertion.
-* `issued_token_type` is
-  `urn:ietf:params:oauth:token-type:identity-continuation`.
-* `token_type` is `N_A` (not applicable), indicating that the assertion
-  is not an OAuth access token.
-* `expires_in` reflects the assertion's lifetime.
-
-The response contains no `refresh_token` ({{assertion-issuance}}).
-
-This specification adds one response parameter.
+This profile adds one response parameter.
 
 `identity_continuation_authorization_server`:
-: REQUIRED. A JSON string containing the issuer identifier ({{RFC8414}}) of
-  the authorization server at which the client exchanges the assertion for an
-  ID-JAG. The CAI MUST set its value to the assertion's `aud` claim. The client
-  uses this parameter to identify the IdP without decoding the assertion.
+: REQUIRED. A JSON string containing the IdP issuer identifier
+  ({{RFC8414}}). The CAI MUST set its value to the assertion's
+  `aud` claim. The client uses this parameter to identify the IdP
+  without decoding the assertion.
 
-The client locates the IdP's token endpoint as follows.
-
-* If the IdP publishes metadata {{RFC8414}}, the client obtains
-  `token_endpoint` by retrieving that metadata using the
-  `oauth-authorization-server` well-known URI suffix under the issuer
-  identifier. Before sending the assertion or its credentials to that
-  endpoint, the client MUST verify that the metadata's `issuer` exactly
-  matches `identity_continuation_authorization_server`.
-* If the IdP publishes no metadata, the client uses configuration bound
-  to the issuer identifier.
+If the IdP publishes metadata, the client uses the returned identifier
+to retrieve the metadata under Section 3 of {{RFC8414}}. Before
+sending the assertion or its credentials to `token_endpoint`, the
+client MUST verify that the metadata's `issuer` exactly matches
+`identity_continuation_authorization_server`. If the IdP publishes no
+metadata, the client uses configuration bound to that identifier.
 
 The client SHOULD present the assertion only to an IdP it is configured
 to trust. The response parameter identifies the destination but does
@@ -928,16 +918,14 @@ identity ({{client-identity}}). The client can authenticate with a
 credential separate from the key bound to the assertion.
 
 The continuing client MUST prove possession of the key identified by
-`cnf`. For `jkt`, the client sends a DPoP proof {{RFC9449}}. The IdP
-MUST bind the onward ID-JAG to a key the client proves in the request.
-The target RAS verifies the binding using {{RFC9449}}.
+`cnf`. The IdP never accepts the assertion as a bearer token ({{RFC7800}}).
+The IdP MUST bind the onward ID-JAG to a key the client proves in the
+request.
 
-The IdP never accepts the assertion as a bearer token ({{RFC7800}}).
-This specification defines only DPoP confirmation. The request carries
-one DPoP proof, so the assertion and the ID-JAG use the same key.
-To rotate the key, the client obtains an assertion bound to the new key.
-
-Support for mutual-TLS confirmation remains open ({{open-items}}).
+This profile defines only DPoP confirmation. The client sends one
+DPoP proof {{RFC9449}}, so the assertion and ID-JAG use the same key.
+To rotate the key, the client obtains an assertion bound to the new
+key. The target RAS verifies the binding ({{onward-redemption}}).
 
 ### Request Validation {#validation}
 
@@ -1074,21 +1062,21 @@ following additional requirements.
   actor's client identifier at the target RAS ({{onward-id-jag}}),
   the error is `access_denied`.
 
-* If `scope` is present, the IdP grants at least one requested
-  scope. Otherwise, if `authorization_details` is present, the IdP
-  grants at least one detail derived from the request. If neither is
-  present, a policy default scope exists (Section 3.3 of {{RFC6749}}).
+The minimum grant depends on which parameters the request includes
+(`scope`, `authorization_details`, both, or neither). The error in
+the table applies if the IdP cannot meet the minimum or the granted
+values are not permitted in combination.
 
-* If the minimum grant is not met or the granted values are not
-  permitted in combination, the error is
-  `invalid_authorization_details` when `authorization_details` is
-  present and `scope` is absent, and `invalid_scope` otherwise.
+| Request | Minimum grant | Error |
+|:--------|:--------------|:------|
+| Scope or both | One requested scope | `invalid_scope` |
+| Details only | One detail derived from the request | `invalid_authorization_details` |
+| Neither | A policy default scope (Section 3.3 of {{RFC6749}}) | `invalid_scope` |
 
 If grant processing fails for more than one reason, the IdP MAY return
 any one of the corresponding errors.
 
-This document defines the minimum grants for scopes and authorization
-details. A request with `authorization_details` can omit `scope` even
+A request with `authorization_details` can omit `scope` even
 when no default exists. This lets an API use a single form of
 authorization requirement, as Section 3.1 of {{RFC9396}} recommends.
 
@@ -1270,10 +1258,13 @@ root authentication.
 
 ### Redeeming the Onward ID-JAG {#onward-redemption}
 
-The onward ID-JAG carries `cnf`. To redeem it, the client uses the
-DPoP-bound JWT grant (`urn:ietf:params:oauth:grant-type:jwt-dpop`)
-and a DPoP proof of the bound key ({{I-D.parecki-oauth-jwt-dpop-grant}},
-Section 9.11.1.2.1 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
+The onward ID-JAG carries `cnf`. Section 9.11.1.1 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}} recommends that the
+client check the binding against its DPoP key. To redeem the ID-JAG,
+the client uses the DPoP-bound JWT grant
+(`urn:ietf:params:oauth:grant-type:jwt-dpop`) and a fresh proof of
+the bound key ({{I-D.parecki-oauth-jwt-dpop-grant}}, Section 9.11.1.2.1
+of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 
 * A RAS that does not implement continuation can accept this grant
   and may issue a bearer access token under the base profile.
@@ -2187,9 +2178,9 @@ first call. Each response carries its result in `access_token`.
 | IdP | `subject_token` | Assertion | ID-JAG |
 | WikiRAS | `assertion` | ID-JAG | Wiki token |
 
-Only the last token authorizes a call to the wiki API. ToolGateway
-passes each intermediate result to the next endpoint without decoding
-it. It never receives Alice's ID Token.
+Only the last token authorizes the wiki API call. ToolGateway can
+use the continuation assertion without decoding it. It never
+receives Alice's ID Token.
 
 ### Gateway Configuration {#example-gateway-provisioning}
 
@@ -2422,10 +2413,11 @@ Pragma: no-cache
 
 ### ToolGateway Redeems the ID-JAG at WikiRAS {#example-gateway-terminal}
 
-ToolGateway now sends the `access_token` value from the IdP in
-`assertion`. It uses the DPoP-bound JWT grant at WikiRAS
-({{onward-redemption}}). The separate `client_assertion` authenticates
-ToolGateway to WikiRAS.
+ToolGateway checks that the ID-JAG's `cnf` claim contains the `jkt`
+thumbprint of its DPoP key ({{onward-redemption}}). It sends the
+`access_token` value from the IdP unchanged in `assertion` and uses
+the DPoP-bound JWT grant at WikiRAS. The separate `client_assertion`
+authenticates ToolGateway to WikiRAS.
 
 ~~~
 POST /token HTTP/1.1
