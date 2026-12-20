@@ -1171,8 +1171,8 @@ Otherwise, the IdP MUST reject the request unless all of the following
 checks pass. The checks apply in the order listed, both among and
 within the numbered items, including the checks in
 {{assertion-validation}} and {{continuation-authorization}}. A failed
-check results in `invalid_request` unless the check names another
-error. {{error-response}} specifies precedence.
+check results in `invalid_request` unless another error is specified
+for that failure. {{error-response}} specifies precedence.
 
 1. Request parameters. The request includes each parameter required
    by {{request}}. No parameter defined there occurs more than once,
