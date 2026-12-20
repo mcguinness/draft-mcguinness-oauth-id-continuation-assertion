@@ -463,3 +463,20 @@ Unless a case says otherwise, assume:
   response is `access_denied`. Target authorization precedes grant
   processing.
 * Sections: 4.6.3 (rule 7), 4.6.3.2, 4.6.5, 4.9.
+
+## Assertion Issuance Errors
+
+### 29. CAI without authority for the actor
+
+* State: the client holds a valid access token for a RAS authorization
+  that is bound to a handle. The actor belongs to another trust domain,
+  and the CAI has no authority to attest to its association with the
+  RAS authorization.
+* Request to the CAI: a Token Exchange request with the access token as the
+  subject token, client authentication, and a DPoP proof.
+* Response: `access_denied`. The token is valid, so a new subject token
+  does not resolve the error.
+* Resulting state: no assertion is issued.
+* Contrast: if the token instead carries a different handle, the
+  response is `invalid_request`.
+* Sections: 4.5.2, 4.5.3.2, 4.5.5.
