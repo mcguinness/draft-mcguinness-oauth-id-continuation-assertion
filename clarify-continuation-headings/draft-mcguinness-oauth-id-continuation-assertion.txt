@@ -98,7 +98,7 @@ Table of Contents
      4.2.  Continuation Handles (identity_continuation_handle)
      4.3.  Continuation-Aware RAS Processing
        4.3.1.  Hop Acceptance
-     4.4.  Obtaining the Handle at the CAI
+     4.4.  Conveying the Handle to the CAI
        4.4.1.  Handle Disclosure
      4.5.  Assertion Issuance at the CAI
        4.5.1.  Assertion Issuance Request
@@ -780,7 +780,7 @@ Table of Contents
    relies on evidence authoritative for the RAS (Section 4.5.6).
    Section 8.5 discusses CAI compromise.
 
-4.4.  Obtaining the Handle at the CAI
+4.4.  Conveying the Handle to the CAI
 
    Each call includes a credential or context identifying exactly one
    RAS authorization.  The CAI MUST use the handle bound to that
