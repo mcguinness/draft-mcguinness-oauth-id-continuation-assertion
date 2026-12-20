@@ -27,7 +27,8 @@ Abstract
    redeeming an earlier ID-JAG.  A trusted issuer attests that the
    authorization is active and eligible for continuation.  The service
    presents the assertion in OAuth 2.0 Token Exchange.  The identity
-   provider decides whether to issue the next ID-JAG.
+   provider decides whether to issue the next ID-JAG.  This process can
+   repeat across services that support continuation.
 
 About This Document
 
@@ -1589,8 +1590,8 @@ Table of Contents
      | auth_time, acr, amr          | Recorded root authentication  |
      |                              | context                       |
      +------------------------------+-------------------------------+
-     | act                          | Current actor and the         |
-     |                              | presented hop's ancestry      |
+     | act                          | Actor lineage, headed by the  |
+     |                              | current actor (Section 4.8.3) |
      +------------------------------+-------------------------------+
      | cnf                          | Thumbprint of the continuing  |
      |                              | client's DPoP key             |
