@@ -1302,6 +1302,12 @@ extension members, are preserved as JSON values. A missing nested
 `act` does not mean the chain has no earlier hop
 ({{security-actor-chain}}).
 
+The number of actor objects in `act` can differ from the number of
+hops in the chain. Implementations applying the OAuth Actor Profile
+for Delegation {{I-D.ietf-oauth-actor-profile}} apply its depth
+limits independently of the continuation limits in
+{{lifecycle-limits}}.
+
 The onward ID-JAG's `client_id` identifies the current actor's OAuth client
 at the target RAS and may differ from its client identifier at the IdP.
 If the IdP cannot resolve that target client identity, the request fails
@@ -1535,9 +1541,6 @@ Each limit applies to a hop or a chain.
 
 The rate limit counts only successful issuances. Each new grant
 counts as a hop even when `act` stays unchanged ({{onward-actor}}).
-Each continuation adds at most one actor object to `act`, so the
-hop-count limit also bounds its nesting beyond the root ID-JAG's
-`act`.
 
 Tenant policy can set a shared hop-count or rate limit across all chains
 rooted in the same chain authorization. A retried root exchange
