@@ -1480,7 +1480,7 @@ claims when present.
 | `resource`, `scope`, `authorization_details` | Granted access |
 | `tenant` | User's tenant in the chain authorization |
 | `auth_time`, `acr`, `amr` | Recorded root authentication context |
-| `act` | Current actor and the presented hop's ancestry |
+| `act` | Actor lineage, headed by the current actor ({{onward-actor}}) |
 | `cnf` | Thumbprint of the continuing client's DPoP key |
 | `identity_continuation_handle` | Fresh handle for the child hop |
 
