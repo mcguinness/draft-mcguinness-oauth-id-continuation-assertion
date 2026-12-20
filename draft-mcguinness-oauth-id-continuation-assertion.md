@@ -909,9 +909,10 @@ of a hop's authorization to stop new assertions before the RAS token
 expires.
 
 When the CAI relies on a self-contained token, it stops issuing
-assertions when the token expires. The assertion's `exp` SHOULD NOT
-exceed the token's expiry. This prevents a new continuation from
-starting after the supporting evidence expires ({{lifecycle-ending}}).
+assertions when the token expires, as for any OAuth access token. The
+assertion's `exp` SHOULD NOT exceed the token's expiry. This prevents
+a new continuation from starting after the supporting evidence expires
+({{lifecycle-ending}}).
 
 A domain can add issuance conditions, such as limiting which workloads
 can obtain assertions. Target or purpose hints can further restrict
@@ -1024,7 +1025,8 @@ Introspection:
   or configuration. The `active` member reports only token activity
   (Section 2.2 of {{RFC7662}}). If the response omits eligibility,
   the CAI can consult the RAS's authorization state to confirm both
-  the handle and eligibility for the same authorization.
+  the handle and eligibility for the same authorization. An active
+  token alone does not establish eligibility.
 
 Transaction Token:
 : The CAI verifies the carried handle ({{handle-propagation}}) against
