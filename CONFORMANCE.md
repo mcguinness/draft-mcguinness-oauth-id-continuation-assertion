@@ -255,10 +255,19 @@ Unless a case says otherwise, assume:
 * State: an ancestor of the presented hop is revoked.
 * Request: a first presentation whose `resource` value is not an absolute
   URI.
-* Response: `invalid_continuation`. The chain-state check precedes the
-  authorization check, which evaluates `resource` values.
+* Response: `invalid_target`. The request-parameter check, which checks
+  the syntax of `resource` values, precedes the chain-state check.
 * Resulting state: no reservation and no hop.
-* Sections: 4.5.3 (checks 6 and 7), 4.5.3.2, 4.5.5, 4.7.
+* Contrast: if the `resource` value is well-formed but not permitted,
+  the response is `invalid_continuation`. The chain-state check precedes
+  the authorization check.
+* Contrast: at an IdP that offers idempotent retry, the assertion has
+  an ISSUED reservation within its retry window, and the request
+  carries the same malformed `resource` and an invalid DPoP proof. The
+  response is still `invalid_target`. The request-parameter check
+  precedes the decision on recovery, so the response does not reveal
+  the reservation.
+* Sections: 4.5.3 (checks 1, 6 and 7), 4.5.3.2, 4.5.5, 4.7, 7.2.
 
 ## Replay
 
@@ -337,22 +346,50 @@ Unless a case says otherwise, assume:
   authorized root exchange. If the IdP issues a new ID-JAG, it omits
   the handle and creates no chain. An IdP returning the original
   ID-JAG returns its original handle. Neither outcome adds a hop.
-* Sections: 4.1.2, 4.5.3 (check 6), 4.5.5, 4.7, 4.8, 5.4.
+* Rotated refresh token: the chains are anchored to a grant. After the
+  shared hop-count limit is exhausted, the root client presents a
+  rotated refresh token of the same grant in a new root exchange. The
+  shared limit still applies, so the IdP omits the handle and creates
+  no chain.
+* Contrast: the new root exchange under the same grant is for a
+  separately authorized task, which policy restricts to different
+  targets and actors. The root facts match, but the restrictions
+  differ, so the IdP establishes the chain under a new chain
+  authorization with those restrictions. The exhausted shared limit
+  does not apply to it.
+* Contrast: the earlier chain authorization has been revoked. The new
+  root exchange cannot use it. The IdP establishes a chain only if
+  current policy permits continuation, under a new chain
+  authorization.
+* Sections: 4.1.2, 4.5.3 (check 6), 4.5.5, 4.7, 4.8, 5.1, 5.4.
 
 ### 21. Shared state unavailable
 
-* State: reservation, hop, or limit state is temporarily unavailable
-  to the IdP.
-* Request: a first presentation, or the first request again for an ISSUED
+* State: some IdP state is temporarily unavailable, as each row shows.
+  The client authenticates successfully.
+* Request: an otherwise valid first presentation, or, at an IdP that
+  offers idempotent retry, an otherwise valid recovery of an ISSUED
   reservation.
-* Response: HTTP 503 (Service Unavailable). The response may include a
-  `Retry-After` header field.
-* Resulting state: no reservation is created or modified, and no hop is
-  recorded.
-* Contrast: a request that would also fail a validation condition, such as
-  a malformed request, still gets 503; only a client authentication
-  failure precedes it.
-* Sections: 4.5.5, 4.7, 7, 7.2.
+* Response:
+
+  | Unavailable state | First presentation | Recovery |
+  |---|---|---|
+  | Reservation | HTTP 503 | HTTP 503 |
+  | Hop or ancestor state | HTTP 503 | HTTP 503 |
+  | Limit state only | HTTP 503 | the original grant |
+  | Any, request malformed | request-parameter error | the same error |
+
+  A 503 response may include a `Retry-After` header field. Recovery
+  does not check limits, so it does not need limit state.
+* Resulting state: a 503 or request-parameter error creates or
+  modifies no reservation and records no hop. A recovery returns the
+  grant unchanged and consumes no budget.
+* Variant: a root exchange that would establish a chain while hop or
+  limit state is unavailable gets 503. The IdP does not issue an
+  ID-JAG without a handle instead. A root exchange that tenant policy
+  does not permit to continue, or whose subject token resolves to no
+  lifecycle anchor, gets an ordinary ID-JAG without that state.
+* Sections: 4.1.2, 4.5.3, 4.5.5, 4.7, 5.4, 7, 7.2.
 
 ### 22. Client authentication fails and shared state is unavailable
 
@@ -475,10 +512,13 @@ Unless a case says otherwise, assume:
   the response is `invalid_target`, although no resource or scope can
   then be granted. The target checks precede grant processing.
 * Contrast: if the `audience` identifies a trusted RAS but the requested
-  audience is not permitted, and a `resource` value is malformed, the
-  response is `access_denied`. Target authorization precedes grant
-  processing.
-* Sections: 4.5.3 (check 7), 4.5.3.2, 4.5.5, 4.7.
+  audience is not permitted, the response is `access_denied`, although
+  no resource or scope can then be granted. Target authorization
+  precedes grant processing.
+* Contrast: if a `resource` value is malformed, the response is
+  `invalid_target` even if the tenant has disabled the actor. The
+  request-parameter check precedes the authorization check.
+* Sections: 4.5.3 (checks 1 and 7), 4.5.3.2, 4.5.5, 4.7.
 
 ## Assertion Issuance Errors
 
@@ -495,6 +535,10 @@ Unless a case says otherwise, assume:
 * Resulting state: no assertion is issued.
 * Contrast: if the CAI has authority for the actor but the token
   carries a different handle, the response is `invalid_request`.
+* Contrast: a workload presents a valid Transaction Token that it
+  received unmodified on a downstream call. No authenticated state in
+  the domain designates it for the request, so the response is
+  `access_denied`.
 * Sections: 4.4.1.1, 4.4.1.2, 4.4.6.
 
 ## Delegation and Hop Count
@@ -515,12 +559,12 @@ Unless a case says otherwise, assume:
   its `act`, the missing `iss` prevents a match. ToolGateway's new
   actor object nests that original object unchanged. This case
   assumes no additional profile requires `iss` on the root actor.
-* Variant: BriefingAgent obtains a root ID-JAG without `act` and
-  then continues from that root as in B.3. The child ID-JAG names
-  BriefingAgent as the current actor. If another actor continues
-  from that child, its ID-JAG nests BriefingAgent's actor object
-  unchanged.
-* Sections: 4.1.3, 4.6.2, 4.6.3, 4.7, 5.1, B.3.
+* Variant: the root client also runs as a workload in the accepting
+  RAS's domain. It obtains a root ID-JAG without `act` and later
+  continues from that root itself. The child ID-JAG names the root
+  client as the current actor. If another actor continues from that
+  child, its ID-JAG nests the root client's actor object unchanged.
+* Sections: 4.1.3, 4.6.2, 4.6.3, 4.7, 5.1.
 
 ### 31. A different actor continues from one branch
 
@@ -542,7 +586,9 @@ Unless a case says otherwise, assume:
   issuance, an otherwise valid recovery returns the same grant,
   including `team`. The IdP records no new hop. A fresh assertion
   for the same request results in `access_denied` and remains
-  unreserved.
+  unreserved. The result is the same when another registration that
+  maps to TravelService recovers the grant with the same key, even
+  if policy forbids disclosing `team` to that registration (case 12).
 * Contrast: if the IdP temporarily cannot read H1's grant state,
   the response is HTTP 503. There is no reservation or new hop.
 * Redemption variant: the target RAS supports `jwt-dpop` and applies
