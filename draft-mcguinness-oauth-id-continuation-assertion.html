@@ -1550,18 +1550,19 @@ profile <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="c
 obtains an ID-JAG from the IdP Authorization Server (IdP) and redeems
 it at a Resource Authorization Server (RAS) for an access token.<a href="#section-1-2" class="pilcrow">¶</a></p>
 <p id="section-1-3">The gateway typically has neither the user's identity assertion nor
-a refresh token. It may also lack the user's identifier at the wiki.
-The continuation profile lets it request an ID-JAG for the wiki
-using an Identity Continuation Assertion (<a href="#assertion" class="auto internal xref">Section 3</a>), a JSON Web
-Token (JWT) <span>[<a href="#RFC7519" class="cite xref">RFC7519</a>]</span>, as the subject token in OAuth 2.0 Token
-Exchange <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>.
-The assertion links the gateway to the authorization
-established when the application redeemed its ID-JAG. The IdP decides
-whether to issue the next ID-JAG. The wiki's RAS decides what access
-to grant.<a href="#section-1-3" class="pilcrow">¶</a></p>
-<p id="section-1-4">This specification complements OAuth Identity Chaining
-<span>[<a href="#I-D.ietf-oauth-identity-chaining" class="cite xref">I-D.ietf-oauth-identity-chaining</a>]</span> and defines no new access token
-format. For offline attenuation, see <a href="#decision-rule" class="auto internal xref">Appendix A.6.1</a>.<a href="#section-1-4" class="pilcrow">¶</a></p>
+a refresh token. It may also lack the user's identifier at the wiki.<a href="#section-1-3" class="pilcrow">¶</a></p>
+<p id="section-1-4">The application's ID-JAG identifies the client that can redeem it.
+The access token authorizes a call to the gateway. Neither tells the
+IdP that the RAS accepted that ID-JAG and that the gateway is
+associated with the resulting authorization.<a href="#section-1-4" class="pilcrow">¶</a></p>
+<p id="section-1-5">The Identity Continuation Assertion (<a href="#assertion" class="auto internal xref">Section 3</a>) supplies that
+evidence to the IdP trusted by both domains. The gateway presents
+this JSON Web Token (JWT) <span>[<a href="#RFC7519" class="cite xref">RFC7519</a>]</span> as the subject token in OAuth
+2.0 Token Exchange <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>. The IdP decides whether to issue an
+ID-JAG for the wiki. The wiki's RAS decides what access to grant.<a href="#section-1-5" class="pilcrow">¶</a></p>
+<p id="section-1-6">This specification complements OAuth Identity and Authorization
+Chaining Across Domains <span>[<a href="#RFC10092" class="cite xref">RFC10092</a>]</span> and defines no new access
+token format. For offline attenuation, see <a href="#decision-rule" class="auto internal xref">Appendix A.6.1</a>.<a href="#section-1-6" class="pilcrow">¶</a></p>
 <div id="protocol-roles">
 <section id="section-1.1">
         <h3 id="name-relationship-to-id-jag">
@@ -1935,6 +1936,12 @@ resulting authorization (<a href="#ras-processing" class="auto internal xref">Se
 binding to issue an assertion (<a href="#assertion-issuance" class="auto internal xref">Section 4.4</a>). The IdP
 uses the handle in the assertion to evaluate the next request under
 the chain authorization and current policy (<a href="#token-exchange" class="auto internal xref">Section 4.5</a>).<a href="#section-4-2" class="pilcrow">¶</a></p>
+<p id="section-4-3">The Token Exchanges at the CAI (<a href="#assertion-token-exchange" class="auto internal xref">Section 4.4.3</a>) and
+IdP (<a href="#request" class="auto internal xref">Section 4.5.1</a>) both return <code>N_A</code> in <code>token_type</code>. The
+<code>issued_token_type</code> parameter (Section 2.2.1 of <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>)
+identifies the type of token returned. Before using the
+<code>access_token</code> value, the continuing client <span class="bcp14">MUST</span> verify that
+<code>issued_token_type</code> matches the <code>requested_token_type</code> it sent.<a href="#section-4-3" class="pilcrow">¶</a></p>
 <div id="root-establishment">
 <section id="section-4.1">
         <h3 id="name-root-exchange">
@@ -2093,10 +2100,11 @@ no separate acceptance claim or state synchronization with the RAS.<a href="#sec
 Neither operation can succeed without the other.<a href="#section-4.3.1-2.1.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-4.3.1-2.2">
-              <p id="section-4.3.1-2.2.1">All successful redemptions of the same continuation-capable ID-JAG
-<span class="bcp14">MUST</span> resolve to the same hop binding, including retries. The
-validated issuer, handle and <code>tenant</code> claim, if present, identify
-the grant.<a href="#section-4.3.1-2.2.1" class="pilcrow">¶</a></p>
+              <p id="section-4.3.1-2.2.1">The RAS <span class="bcp14">MUST</span> bind all successful redemptions of the same
+continuation-capable ID-JAG, including retries, to the same hop.
+The validated issuer, handle and <code>tenant</code> claim, if present, identify
+the grant. If the RAS establishes distinct authorizations for that
+hop, it determines eligibility separately for each (<a href="#ras-processing" class="auto internal xref">Section 4.3</a>).<a href="#section-4.3.1-2.2.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-4.3.1-2.3">
               <p id="section-4.3.1-2.3.1">The RAS exposes the binding only within its trust domain. The handle
@@ -2186,15 +2194,17 @@ for this request (<a href="#hop-activation" class="auto internal xref">Section 4
 context or was designated to perform the task it authorizes.<a href="#section-4.4.1.2-2.4.1" class="pilcrow">¶</a></p>
 </li>
               <li id="section-4.4.1.2-2.5">
-                <p id="section-4.4.1.2-2.5.1">Acceptance and eligibility. The authorization remains active and
-the binding records eligibility for continuation. The CAI checks
-RAS authorization state. If the RAS defines the authorization by
-a self-contained, short-lived token it issued, the CAI can instead
-verify that token (<a href="#separate-cai" class="auto internal xref">Section 4.4.2.1</a>).<a href="#section-4.4.1.2-2.5.1" class="pilcrow">¶</a></p>
+                <p id="section-4.4.1.2-2.5.1">Acceptance and eligibility. The authorization for this request
+remains active and its binding records eligibility for continuation.
+Eligibility of another authorization bound to the same hop does
+not satisfy this check. The CAI checks RAS authorization state.
+If the RAS defines the authorization by a self-contained,
+short-lived token it issued, the CAI can instead verify that
+token (<a href="#separate-cai" class="auto internal xref">Section 4.4.2.1</a>).<a href="#section-4.4.1.2-2.5.1" class="pilcrow">¶</a></p>
 </li>
             </ol>
 <p id="section-4.4.1.2-3">The CAI <span class="bcp14">SHOULD</span> perform a live recheck if the tenant requires withdrawal
-of a hop's authorization to stop issuance before the RAS token expires.
+of an authorization to stop issuance before the RAS token expires.
 When relying on a self-contained token, the CAI stops issuing
 assertions at token expiry. The assertion's <code>exp</code> <span class="bcp14">SHOULD NOT</span> exceed the
 token's expiry (<a href="#lifecycle-ending" class="auto internal xref">Section 5.3</a>). Otherwise, the workload could
@@ -2427,16 +2437,17 @@ without decoding the assertion.<a href="#section-4.4.5-3.2.1" class="pilcrow">¶
 </dd>
           <dd class="break"></dd>
 </dl>
-<p id="section-4.4.5-4">If the IdP publishes metadata, the client retrieves it using the
+<p id="section-4.4.5-4">Before sending the assertion or its credentials to the IdP, the
+client <span class="bcp14">MUST</span> verify, independently of the CAI response, that it
+trusts that IdP for continuation from this RAS. The client can use
+local configuration or federation policy.<a href="#section-4.4.5-4" class="pilcrow">¶</a></p>
+<p id="section-4.4.5-5">If the IdP publishes metadata, the client retrieves it using the
 returned issuer identifier and the <code>oauth-authorization-server</code>
 well-known URI suffix (Section 3 of <span>[<a href="#RFC8414" class="cite xref">RFC8414</a>]</span>). Before sending
 the assertion or its credentials to <code>token_endpoint</code>, the client
 <span class="bcp14">MUST</span> verify that the metadata's <code>issuer</code> exactly matches
 <code>identity_continuation_authorization_server</code>. If the IdP publishes no
-metadata, the client uses configuration bound to that identifier.<a href="#section-4.4.5-4" class="pilcrow">¶</a></p>
-<p id="section-4.4.5-5">The client <span class="bcp14">SHOULD</span> present the assertion only to an IdP it is configured
-to trust. The response parameter identifies the destination but does
-not establish trust.<a href="#section-4.4.5-5" class="pilcrow">¶</a></p>
+metadata, the client uses configuration bound to that identifier.<a href="#section-4.4.5-5" class="pilcrow">¶</a></p>
 <p id="section-4.4.5-6">GatewayRAS returns the assertion and the IdP issuer identifier.<a href="#section-4.4.5-6" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="section-4.4.5-7">
 <pre>
@@ -2610,12 +2621,11 @@ identity (<a href="#client-identity" class="auto internal xref">Section 4.5.6</a
 credential separate from the key bound to the assertion.<a href="#section-4.5.2-1" class="pilcrow">¶</a></p>
 <p id="section-4.5.2-2">The continuing client <span class="bcp14">MUST</span> prove possession of the key identified by
 <code>cnf</code>. The IdP never accepts the assertion as a bearer token (<span>[<a href="#RFC7800" class="cite xref">RFC7800</a>]</span>).
-The IdP <span class="bcp14">MUST</span> bind the onward ID-JAG to a key the client proves in the
-request.<a href="#section-4.5.2-2" class="pilcrow">¶</a></p>
-<p id="section-4.5.2-3">This document defines only DPoP confirmation. The client sends one
-DPoP proof <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>, so the assertion and ID-JAG use the same key.
+The client sends one DPoP proof <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>. The IdP <span class="bcp14">MUST</span> bind the
+onward ID-JAG to the DPoP key identified by the assertion's
+<code>cnf.jkt</code>. This document defines only DPoP confirmation.
 To rotate the key, the client obtains an assertion bound to the new
-key. The target RAS verifies the binding (<a href="#onward-redemption" class="auto internal xref">Section 4.6.2</a>).<a href="#section-4.5.2-3" class="pilcrow">¶</a></p>
+key. The target RAS verifies the binding (<a href="#onward-redemption" class="auto internal xref">Section 4.6.2</a>).<a href="#section-4.5.2-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="validation">
@@ -2817,14 +2827,14 @@ grant or the granted values are not permitted in combination.<a href="#section-4
                 <tr>
                   <td class="text-left" rowspan="1" colspan="1">
                     <code>scope</code> present</td>
-                  <td class="text-left" rowspan="1" colspan="1">One requested scope</td>
+                  <td class="text-left" rowspan="1" colspan="1">At least one requested scope</td>
                   <td class="text-left" rowspan="1" colspan="1">
                     <code>invalid_scope</code>
 </td>
                 </tr>
                 <tr>
                   <td class="text-left" rowspan="1" colspan="1">Details only</td>
-                  <td class="text-left" rowspan="1" colspan="1">One detail derived from the request</td>
+                  <td class="text-left" rowspan="1" colspan="1">At least one detail derived from the request</td>
                   <td class="text-left" rowspan="1" colspan="1">
                     <code>invalid_authorization_details</code>
 </td>
@@ -2879,25 +2889,9 @@ unchanged and creates no new hop or handle (<a href="#recovery-checks" class="au
 <p id="section-4.5.4-5">The response has no separate parameter for the handle or chain
 expiry. Deployments can signal expiry through task or authorization
 state, an optional ID-JAG claim or a management API.<a href="#section-4.5.4-5" class="pilcrow">¶</a></p>
-<p id="section-4.5.4-6">The IdP returns an ID-JAG for WikiRAS in response to ToolGateway's
-request (<a href="#request" class="auto internal xref">Section 4.5.1</a>).<a href="#section-4.5.4-6" class="pilcrow">¶</a></p>
-<div class="alignLeft art-text artwork" id="section-4.5.4-7">
-<pre>
-HTTP/1.1 200 OK
-Content-Type: application/json
-Cache-Control: no-store
-Pragma: no-cache
-
-{
-  "access_token": "&lt;wiki-id-jag&gt;",
-  "issued_token_type": "urn:ietf:params:oauth:token-type:id-jag",
-  "token_type": "N_A",
-  "expires_in": 300
-}
-</pre><a href="#section-4.5.4-7" class="pilcrow">¶</a>
-</div>
-<p id="section-4.5.4-8">For the decoded ID-JAG, see <a href="#onward-example" class="auto internal xref">Section 4.6.4</a>. ToolGateway redeems
-it at WikiRAS as shown in <a href="#example-gateway-terminal" class="auto internal xref">Appendix B.1.5</a>.<a href="#section-4.5.4-8" class="pilcrow">¶</a></p>
+<p id="section-4.5.4-6">For the response to ToolGateway, see <a href="#example-gateway-continue" class="auto internal xref">Appendix B.1.4</a>.
+For the decoded ID-JAG and its redemption, see <a href="#onward-example" class="auto internal xref">Section 4.6.4</a>
+and <a href="#example-gateway-terminal" class="auto internal xref">Appendix B.1.5</a>.<a href="#section-4.5.4-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="error-response">
@@ -3086,19 +3080,21 @@ root authentication.<a href="#section-4.6.1-2" class="pilcrow">¶</a></p>
           </h4>
 <p id="section-4.6.2-1">The onward ID-JAG carries <code>cnf</code>. Section 9.11.1.1 of
 <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span> recommends that the
-client check the binding against its DPoP key. To redeem the ID-JAG,
-the client uses the DPoP-bound JWT grant
+client check the binding against its DPoP key. If the client detects
+that <code>cnf.jkt</code> is missing or does not match that key, it <span class="bcp14">MUST NOT</span>
+present the grant to the target RAS.<a href="#section-4.6.2-1" class="pilcrow">¶</a></p>
+<p id="section-4.6.2-2">To redeem the ID-JAG, the client uses the DPoP-bound JWT grant
 (<code>urn:ietf:params:oauth:grant-type:jwt-dpop</code>) and a fresh proof of
 the bound key (<span>[<a href="#I-D.parecki-oauth-jwt-dpop-grant" class="cite xref">I-D.parecki-oauth-jwt-dpop-grant</a>]</span>, Section 9.11.1.2.1
-of <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>).<a href="#section-4.6.2-1" class="pilcrow">¶</a></p>
+of <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>).<a href="#section-4.6.2-2" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-4.6.2-2.1">
-              <p id="section-4.6.2-2.1.1">A RAS that does not implement continuation can accept this grant
-and may issue a bearer access token under the base profile.<a href="#section-4.6.2-2.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-4.6.2-3.1">
+              <p id="section-4.6.2-3.1.1">A RAS that does not implement continuation can accept this grant
+and may issue a bearer access token under the base profile.<a href="#section-4.6.2-3.1.1" class="pilcrow">¶</a></p>
 </li>
-            <li class="normal" id="section-4.6.2-2.2">
-              <p id="section-4.6.2-2.2.1">A continuation-aware RAS follows the binding requirements in
-<a href="#ras-processing" class="auto internal xref">Section 4.3</a> even if no further continuation occurs.<a href="#section-4.6.2-2.2.1" class="pilcrow">¶</a></p>
+            <li class="normal" id="section-4.6.2-3.2">
+              <p id="section-4.6.2-3.2.1">A continuation-aware RAS follows the binding requirements in
+<a href="#ras-processing" class="auto internal xref">Section 4.3</a> even if no further continuation occurs.<a href="#section-4.6.2-3.2.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
 </section>
@@ -3119,10 +3115,11 @@ identified by the handle. If that ID-JAG has no <code>act</code>, there is
 no inherited actor.<a href="#section-4.6.3-2.1.1" class="pilcrow">¶</a></p>
 </li>
             <li id="section-4.6.3-2.2">
-              <p id="section-4.6.3-2.2.1">If there is an inherited actor, compare the current actor's canonical
-(<code>iss</code>, <code>sub</code>) pair with the outermost inherited pair
-(<a href="#client-identity" class="auto internal xref">Section 4.5.6</a>). Use "Same actor" for an exact match and
-"Different actor" otherwise.<a href="#section-4.6.3-2.2.1" class="pilcrow">¶</a></p>
+              <p id="section-4.6.3-2.2.1">If there is an inherited actor, use "Same actor" only if the
+outermost inherited object contains both <code>iss</code> and <code>sub</code> and they
+exactly match the current actor's canonical (<code>iss</code>, <code>sub</code>) pair
+(<a href="#client-identity" class="auto internal xref">Section 4.5.6</a>). Otherwise use "Different actor", even if
+<code>sub</code> matches and <code>iss</code> is absent.<a href="#section-4.6.3-2.2.1" class="pilcrow">¶</a></p>
 </li>
             <li id="section-4.6.3-2.3">
               <p id="section-4.6.3-2.3.1">In each new object, include the current actor's canonical <code>iss</code>
@@ -3173,7 +3170,7 @@ at the IdP. Failure to resolve it results in <code>access_denied</code>
           <h4 id="name-example-id-jag-for-wikiras">
 <a href="#section-4.6.4" class="section-number selfRef">4.6.4. </a><a href="#name-example-id-jag-for-wikiras" class="section-name selfRef">Example ID-JAG for WikiRAS</a>
           </h4>
-<p id="section-4.6.4-1">In the ID-JAG returned in <a href="#success-response" class="auto internal xref">Section 4.5.4</a>, <code>client_id</code> is
+<p id="section-4.6.4-1">In the ID-JAG returned in <a href="#example-gateway-continue" class="auto internal xref">Appendix B.1.4</a>, <code>client_id</code> is
 <code>wiki-gw-27</code>, ToolGateway's client identifier at WikiRAS. It differs
 from the <code>sub</code> in the outer <code>act</code>, which keeps ToolGateway's canonical
 identity, <code>tool-gateway</code>. AgentApp's root ID-JAG has no <code>act</code>, so
@@ -3590,7 +3587,7 @@ token type and issues continuation-capable ID-JAGs. This flag adds
 only the continuation capability. An IdP that sets it also lists the
 ID-JAG token type <code>urn:ietf:params:oauth:token-type:id-jag</code> in
 <code>identity_chaining_requested_token_types_supported</code>
-(<span>[<a href="#I-D.ietf-oauth-identity-chaining" class="cite xref">I-D.ietf-oauth-identity-chaining</a>]</span>).<a href="#section-6.1-2.2.1" class="pilcrow">¶</a></p>
+(Section 3 of <span>[<a href="#RFC10092" class="cite xref">RFC10092</a>]</span>).<a href="#section-6.1-2.2.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 </dl>
@@ -4399,10 +4396,6 @@ profile<a href="#section-10.7-2.4.1" class="pilcrow">¶</a></p>
         <dd>
 <span class="refAuthor">McGuinness, K.</span>, <span class="refTitle">"OAuth Actor Profile for Delegation"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-oauth-actor-profile-00</span>, <time datetime="2026-12-18" class="refDate">18 December 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-actor-profile-00">https://datatracker.ietf.org/doc/html/draft-ietf-oauth-actor-profile-00</a>&gt;</span>. </dd>
 <dd class="break"></dd>
-<dt id="I-D.ietf-oauth-identity-chaining">[I-D.ietf-oauth-identity-chaining]</dt>
-        <dd>
-<span class="refAuthor">Schwenkschuster, A.</span>, <span class="refAuthor">Kasselman, P.</span>, <span class="refAuthor">Burgin, K.</span>, <span class="refAuthor">Jenkins, M. J.</span>, <span class="refAuthor">Campbell, B.</span>, and <span class="refAuthor">A. Parecki</span>, <span class="refTitle">"OAuth Identity and Authorization Chaining Across Domains"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-oauth-identity-chaining-17</span>, <time datetime="2026-07-19" class="refDate">19 July 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-chaining-17">https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-chaining-17</a>&gt;</span>. </dd>
-<dd class="break"></dd>
 <dt id="I-D.ietf-wimse-arch">[I-D.ietf-wimse-arch]</dt>
         <dd>
 <span class="refAuthor">Salowey, J. A.</span>, <span class="refAuthor">Rosomakho, Y.</span>, and <span class="refAuthor">H. Tschofenig</span>, <span class="refTitle">"Workload Identity in a Multi System Environment (WIMSE) Architecture"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-wimse-arch-09</span>, <time datetime="2026-11-16" class="refDate">16 November 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-wimse-arch-09">https://datatracker.ietf.org/doc/html/draft-ietf-wimse-arch-09</a>&gt;</span>. </dd>
@@ -4440,8 +4433,12 @@ profile<a href="#section-10.7-2.4.1" class="pilcrow">¶</a></p>
 <span class="refAuthor">Bertocci, V.</span>, <span class="refTitle">"JSON Web Token (JWT) Profile for OAuth 2.0 Access Tokens"</span>, <span class="seriesInfo">RFC 9068</span>, <span class="seriesInfo">DOI 10.17487/RFC9068</span>, <time datetime="2021-10" class="refDate">October 2021</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9068">https://www.rfc-editor.org/rfc/rfc9068</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="RFC9700">[RFC9700]</dt>
-      <dd>
+        <dd>
 <span class="refAuthor">Lodderstedt, T.</span>, <span class="refAuthor">Bradley, J.</span>, <span class="refAuthor">Labunets, A.</span>, and <span class="refAuthor">D. Fett</span>, <span class="refTitle">"Best Current Practice for OAuth 2.0 Security"</span>, <span class="seriesInfo">BCP 240</span>, <span class="seriesInfo">RFC 9700</span>, <span class="seriesInfo">DOI 10.17487/RFC9700</span>, <time datetime="2025-01" class="refDate">January 2025</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9700">https://www.rfc-editor.org/rfc/rfc9700</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC10092">[RFC10092]</dt>
+      <dd>
+<span class="refAuthor">Schwenkschuster, A.</span>, <span class="refAuthor">Kasselman, P.</span>, <span class="refAuthor">Burgin, K.</span>, <span class="refAuthor">Jenkins, M.</span>, <span class="refAuthor">Campbell, B.</span>, and <span class="refAuthor">A. Parecki</span>, <span class="refTitle">"OAuth Identity and Authorization Chaining Across Domains"</span>, <span class="seriesInfo">RFC 10092</span>, <span class="seriesInfo">DOI 10.17487/RFC10092</span>, <time datetime="2026-12" class="refDate">December 2026</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc10092">https://www.rfc-editor.org/rfc/rfc10092</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 </dl>
 </section>
@@ -4487,12 +4484,15 @@ identifier at the target RAS. See <a href="#example-gateway-provisioning" class=
         <h3 id="name-access-token-reuse">
 <a href="#appendix-A.3" class="section-number selfRef">A.3. </a><a href="#name-access-token-reuse" class="section-name selfRef">Access Token Reuse</a>
         </h3>
-<p id="appendix-A.3-1">A gateway can cache a valid access token under the incoming
-authorization context that produced it. Reuse requires the same
-user, tenant, actor, key and source hop, and a token covering the
-requested access. Matching user and target alone could select a
-sibling hop with different delegation and revocation dependencies.
-If the gateway cannot establish a match, it obtains a new token.<a href="#appendix-A.3-1" class="pilcrow">¶</a></p>
+<p id="appendix-A.3-1">A gateway can cache a target access token under the incoming RAS
+authorization that led to its issuance. Reuse requires the same
+incoming authorization, user, tenant, actor, key, and source hop.
+The gateway also checks that the token is valid and covers the request.
+Distinct authorizations for the same hop can differ in continuation
+eligibility (<a href="#hop-activation" class="auto internal xref">Section 4.3.1</a>). Matching user and target alone could
+select a sibling hop with different delegation and revocation
+dependencies. If the gateway cannot establish a match, it requests
+a new token.<a href="#appendix-A.3-1" class="pilcrow">¶</a></p>
 <p id="appendix-A.3-2">After ID-JAG expiry, replacing the access token requires a new
 continuation unless the target RAS issued a refresh token.<a href="#appendix-A.3-2" class="pilcrow">¶</a></p>
 </section>
@@ -4577,12 +4577,10 @@ the IdP when crossing domains. For other trust arrangements, see
           <h4 id="name-cai-attestation-and-id-jag-">
 <a href="#appendix-A.6.2" class="section-number selfRef">A.6.2. </a><a href="#name-cai-attestation-and-id-jag-" class="section-name selfRef">CAI Attestation and ID-JAG Redemption</a>
           </h4>
-<p id="appendix-A.6.2-1">The incoming ID-JAG addresses the RAS and identifies the client
-that can redeem it. The access token authorizes a call to the
-workload. Neither tells the IdP that the RAS accepted the grant or
-that the workload is associated with the authorization.
-The CAI supplies that evidence. The target RAS can use its existing
-ID-JAG redemption interface.<a href="#appendix-A.6.2-1" class="pilcrow">¶</a></p>
+<p id="appendix-A.6.2-1">The IdP evaluates the CAI's evidence when deciding whether to issue
+the onward ID-JAG.
+The target RAS can use its existing ID-JAG redemption interface
+without processing the assertion or establishing trust in the CAI.<a href="#appendix-A.6.2-1" class="pilcrow">¶</a></p>
 <p id="appendix-A.6.2-2">Asymmetric signing avoids sharing secrets between the CAI and IdP.
 TLS protects transport. The workload can read the assertion.<a href="#appendix-A.6.2-2" class="pilcrow">¶</a></p>
 </section>
@@ -4705,8 +4703,9 @@ ToolGateway obtains the token endpoint from GatewayRAS metadata
 (<a href="#metadata-ras" class="auto internal xref">Section 6.2</a>).<a href="#appendix-B.1.1-2.1.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="appendix-B.1.1-2.2">
-              <p id="appendix-B.1.1-2.2.1">ToolGateway trusts the IdP <code>https://idp.example/</code>. For <code>tenant-123</code>,
-the IdP trusts GatewayRAS to attest to its hops and permits its
+              <p id="appendix-B.1.1-2.2.1">ToolGateway trusts the IdP <code>https://idp.example/</code> for continuation
+from GatewayRAS. For <code>tenant-123</code>, the IdP trusts GatewayRAS to
+attest to its hops and permits its
 pairing with ToolGateway's identity authority,
 <code>https://gateway.example/</code> (<a href="#issuer-trust" class="auto internal xref">Section 6.3</a>). The IdP maps
 ToolGateway to the actor (<code>https://gateway.example/</code>,
@@ -4874,13 +4873,12 @@ Pragma: no-cache
 }
 </pre><a href="#appendix-B.1.3-4" class="pilcrow">¶</a>
 </div>
-<p id="appendix-B.1.3-5">The <code>N_A</code> token type indicates that the result cannot be used as an
-access token (Section 2.2.1 of <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>). This also applies to
-the ID-JAG in the next response. In both exchanges ToolGateway checks
-that <code>issued_token_type</code> matches the type it requested.<a href="#appendix-B.1.3-5" class="pilcrow">¶</a></p>
+<p id="appendix-B.1.3-5">ToolGateway checks <code>issued_token_type</code> in both exchanges (<a href="#access" class="auto internal xref">Section 4</a>).
+It stops if it receives an unexpected token type.<a href="#appendix-B.1.3-5" class="pilcrow">¶</a></p>
 <p id="appendix-B.1.3-6">ToolGateway checks that <code>identity_continuation_authorization_server</code>
-identifies a configured, trusted IdP. It retrieves the IdP's metadata
-and checks that <code>issuer</code> exactly matches that identifier before using
+identifies an IdP it trusts for continuation from GatewayRAS.
+It retrieves the IdP's metadata and checks that <code>issuer</code> exactly
+matches that identifier before using
 <code>token_endpoint</code> (<a href="#assertion-response" class="auto internal xref">Section 4.4.5</a>). If either check fails,
 ToolGateway stops without sending the assertion or its credentials.<a href="#appendix-B.1.3-6" class="pilcrow">¶</a></p>
 </section>
@@ -4942,7 +4940,8 @@ Pragma: no-cache
 <a href="#appendix-B.1.5" class="section-number selfRef">B.1.5. </a><a href="#name-toolgateway-redeems-the-id-" class="section-name selfRef">ToolGateway Redeems the ID-JAG at WikiRAS</a>
           </h4>
 <p id="appendix-B.1.5-1">ToolGateway checks that the ID-JAG's <code>cnf</code> claim contains the <code>jkt</code>
-thumbprint of its DPoP key (<a href="#onward-redemption" class="auto internal xref">Section 4.6.2</a>). It sends the
+thumbprint of its DPoP key (<a href="#onward-redemption" class="auto internal xref">Section 4.6.2</a>). If the check
+fails, it stops before contacting WikiRAS. Otherwise, it sends the
 <code>access_token</code> value from the IdP unchanged in <code>assertion</code> and uses
 the DPoP-bound JWT grant at WikiRAS. The separate <code>client_assertion</code>
 authenticates ToolGateway to WikiRAS.<a href="#appendix-B.1.5-1" class="pilcrow">¶</a></p>
@@ -4998,15 +4997,16 @@ DPoP: &lt;gateway-proof-for-wiki-api&gt;
           <h4 id="name-reuse-and-error-handling">
 <a href="#appendix-B.1.6" class="section-number selfRef">B.1.6. </a><a href="#name-reuse-and-error-handling" class="section-name selfRef">Reuse and Error Handling</a>
           </h4>
-<p id="appendix-B.1.6-1">For another wiki lookup, ToolGateway can reuse a valid token covering
-the request for the same user, tenant, actor, key, and source hop
-(<a href="#token-reuse" class="auto internal xref">Appendix A.3</a>). For example, it can restrict reuse to calls
-with the same incoming access token and target. Matching Alice's
-subject alone could select a token from another hop.<a href="#appendix-B.1.6-1" class="pilcrow">¶</a></p>
+<p id="appendix-B.1.6-1">For another wiki lookup, ToolGateway checks that the incoming
+authorization, user, tenant, actor, key, and source hop all match
+and that the cached wiki token is valid and covers the request
+(<a href="#token-reuse" class="auto internal xref">Appendix A.3</a>). To match the incoming authorization, ToolGateway
+can restrict reuse to calls with the same incoming access token.<a href="#appendix-B.1.6-1" class="pilcrow">¶</a></p>
 <p id="appendix-B.1.6-2">ToolGateway still validates the incoming request and signs a fresh
-proof for the wiki API. For a new target outside the token's authority,
-it starts again at <a href="#example-gateway-ica" class="auto internal xref">Appendix B.1.3</a>. Each assertion yields
-at most one grant (<a href="#validation-replay" class="auto internal xref">Section 4.7</a>).<a href="#appendix-B.1.6-2" class="pilcrow">¶</a></p>
+proof for each wiki API call. It starts again at <a href="#example-gateway-ica" class="auto internal xref">Appendix B.1.3</a>
+if a second redemption of the same ID-JAG gives AgentApp a different
+authorization for H0 or if the new target is outside the token's
+authority. Each assertion yields at most one grant (<a href="#validation-replay" class="auto internal xref">Section 4.7</a>).<a href="#appendix-B.1.6-2" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="appendix-B.1.6-3.1">
               <p id="appendix-B.1.6-3.1.1">If GatewayRAS returns <code>invalid_request</code>, ToolGateway stops this
