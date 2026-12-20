@@ -1004,9 +1004,18 @@ as specified in Section 5.2 of {{RFC6749}} and Section 2.2.2 of
   for the resource the client operates, or a mismatch with
   `subject_token_type` ({{subject-token-validation}}).
 
-  This error also applies if the authorization has no bound handle,
-  the token carries a different handle, or the binding does not record
+  This error also applies if the CAI cannot establish the handle's
+  integrity, an attenuated credential fails validation, the
+  authorization has no bound handle or is no longer active, the token
+  carries a different handle, or the binding does not record
   eligibility for continuation ({{issuance-checks}}).
+
+`access_denied`:
+: The subject token is valid, but the CAI lacks authority to attest
+  to the actor's association with the RAS authorization
+  ({{assertion-client-auth}}), or the actor is not authorized to
+  obtain an assertion for that authorization ({{issuance-checks}}).
+  Reissuing the subject token does not resolve this error.
 
 `unauthorized_client`:
 : The client is not permitted to use this grant type.
