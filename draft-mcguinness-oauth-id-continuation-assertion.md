@@ -1418,9 +1418,9 @@ pair after validation succeeds and before issuing the grant. Only the
 first request can acquire the reservation. Failed validation neither
 creates a reservation nor modifies an existing one.
 
-The pair includes `iss` because `jti` is unique only per issuer
-({{assertion-claims}}). A reservation keyed by tenant and `jti` alone
-would let two CAIs in one tenant collide on the same `jti`.
+Including `iss` in the reservation key prevents one issuer's assertion
+identifiers from interfering with another issuer's replay protection,
+even if two CAIs trusted in one tenant use the same `jti` value.
 
 Single use establishes neither RAS acceptance nor the freshness of the
 CAI's evidence ({{issuance-checks}}).
