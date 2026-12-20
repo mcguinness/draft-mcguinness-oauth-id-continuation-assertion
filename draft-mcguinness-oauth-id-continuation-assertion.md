@@ -1771,6 +1771,21 @@ This document assumes TLS, correct subject mapping and authorization
 by the IdP, and the OAuth guidance in {{RFC9700}}. {{privacy}} covers
 correlation and disclosure.
 
+The security considerations address the following adversaries.
+
+* A party that captures an assertion or access token
+  ({{security-pop}}).
+* A party that holds only a handle ({{chain-id}}).
+* A compromised or misdirected workload, including one that presents
+  a substituted handle ({{security-authorization}}).
+* A rogue or overly trusted actor identity authority
+  ({{security-actor-issuers}}, {{security-trust-model}}).
+* A compromised RAS or CAI ({{security-topology}}).
+* An actor that hides itself or fabricates delegation
+  ({{security-actor-chain}}).
+* An attacker that substitutes token types, algorithms, or keys
+  ({{security-alg}}).
+
 ## Sender Constraint and Proof of Possession {#security-pop}
 
 The workload proves possession of its own key at the CAI and IdP.
