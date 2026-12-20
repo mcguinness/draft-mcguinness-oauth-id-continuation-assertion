@@ -205,7 +205,13 @@ Unless a case says otherwise, assume:
 * Response: `invalid_request`.
 * Resulting state: the reservation and the issued grant are unchanged. The
   first request again, unchanged, then returns the original grant.
-* Sections: 4.5.5, 4.7, 4.8, 7, 7.1, 7.2.
+* Contrast: if only the client registration differs, and the new
+  registration maps to the same canonical actor in the chain's tenant
+  and proves the `cnf` key, the response is the original grant. The
+  fingerprint covers the canonical actor identity, not the
+  registration. A proof with a different key results in
+  `invalid_dpop_proof`.
+* Sections: 4.5.5, 4.5.6.1, 4.5.6.2, 4.7, 4.8, 7, 7.1, 7.2.
 
 ## Simultaneous Failures
 
