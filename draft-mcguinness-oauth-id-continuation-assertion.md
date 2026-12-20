@@ -89,11 +89,12 @@ informative:
 
 --- abstract
 
-This specification extends the Identity Assertion JWT Authorization
-Grant (ID-JAG) profile to support multi-hop cross-domain access. A
-service that receives a request on a user's behalf can obtain its own
-ID-JAG to call another service. The service need not hold the user's
-identity assertion, and the user need not be present.
+This specification defines a continuation profile of the Identity
+Assertion JWT Authorization Grant (ID-JAG) that supports multi-hop
+cross-domain access. A service that receives a request on a user's
+behalf can obtain its own ID-JAG to call another service. The service
+need not hold the user's identity assertion, and the user need not be
+present.
 
 The continuation profile defines the Identity Continuation Assertion,
 a short-lived, sender-constrained JSON Web Token (JWT). The assertion
@@ -126,10 +127,10 @@ it. The gateway typically has neither credential. With pairwise
 subject identifiers, the gateway may also lack the user's identifier
 at the wiki.
 
-The continuation profile defined in {{access}} extends the base
-profile to support multi-hop cross-domain access. It lets the gateway
-request its own ID-JAG for the wiki (the target) without changing
-how the application obtains or redeems its ID-JAG.
+The continuation profile defined by this specification extends the
+base profile to support multi-hop cross-domain access. It lets the
+gateway request its own ID-JAG for the wiki (the target) without
+changing how the application obtains or redeems its ID-JAG.
 
 In this example, the application redeemed its ID-JAG at the gateway's
 RAS. The RAS issued the incoming access token and recorded that the
@@ -637,8 +638,8 @@ The following rules apply.
 
 ## Continuation-Aware RAS Processing {#ras-processing}
 
-A continuation-aware RAS advertises support for the continuation
-profile ({{metadata-ras}}). Other RASes process the ID-JAG under the
+A continuation-aware RAS advertises the continuation grant profile
+({{metadata-ras}}). Other RASes process the ID-JAG under the
 base profile and ignore the handle. A workload cannot continue from
 an ID-JAG accepted by such a RAS.
 
@@ -1912,11 +1913,11 @@ A RAS that binds the `identity_continuation_handle` claim to
 authorization state MUST list
 `urn:ietf:params:oauth:grant-profile:id-jag-continuation` in its
 `authorization_grant_profiles_supported` metadata parameter
-{{I-D.ietf-oauth-identity-assertion-authz-grant}}. This profile indicates
+{{I-D.ietf-oauth-identity-assertion-authz-grant}}. Listing it indicates
 that the RAS recognizes continuation-capable ID-JAGs and binds their
 handles ({{ras-processing}}). The base profile alone indicates ordinary
 grant processing without handle binding. Advertising the continuation
-profile does not identify the CAI ({{assertion-token-exchange}}).
+grant profile does not identify the CAI ({{assertion-token-exchange}}).
 
 A RAS advertising `urn:ietf:params:oauth:grant-profile:id-jag-continuation`
 MUST also advertise the base `urn:ietf:params:oauth:grant-profile:id-jag`
