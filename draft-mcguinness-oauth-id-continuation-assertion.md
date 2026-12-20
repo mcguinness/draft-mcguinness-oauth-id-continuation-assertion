@@ -1262,15 +1262,6 @@ and current policy permit the actor to continue from the hop and permit
 the entire grant, including defaults. The IdP MUST reject the request
 if it cannot establish that authorization.
 
-The IdP applies the chain authorization for the referenced hop and
-current policy when processing `audience`, `resource`, `scope`, and
-`authorization_details` under Section 4.3.3 of
-{{I-D.ietf-oauth-identity-assertion-authz-grant}}. Subject to both, it
-can grant a subset of the requested resources and scopes, select
-defaults, and modify, filter, or omit authorization details.
-Section 4.3.4.3 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}
-describes `access_denied` and `invalid_target` for the base profile.
-
 Before the other authorization checks, the IdP verifies that the
 client is enabled for the chain's tenant and that the actor may
 continue from this hop. Failure results in `access_denied`. Because
@@ -1278,38 +1269,44 @@ this check comes first, an actor that may not continue from the hop
 cannot use other errors to learn which targets the IdP trusts or
 permits.
 
-The IdP also applies the following checks.
+The IdP processes `audience`, `resource`, `scope`, and
+`authorization_details` as specified in Section 4.3.3 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}}, applying the chain
+authorization for the referenced hop and current policy. Subject to
+both, it can grant a subset of the requested resources and scopes,
+select defaults, and modify, filter, or omit authorization details.
+A failure in that processing results in the following errors.
 
-* Target trust. The `audience` identifies a RAS the IdP trusts.
-  Failure results in `invalid_target`.
+* `invalid_target`: the `audience` does not identify a RAS the IdP
+  trusts, or the IdP rejects the request because of `resource`
+  (Section 4.3.3 of {{I-D.ietf-oauth-identity-assertion-authz-grant}},
+  Section 2 of {{RFC8707}}).
 
-* Target authorization. The requested audience is permitted. Failure
-  results in `access_denied`.
+* `access_denied`: the requested audience is not permitted
+  (Section 4.3.4.3 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 
-* Resource. If `resource` is present, each value conforms to Section 2
-  of {{RFC8707}} and the IdP grants at least one requested resource.
-  If absent, the IdP does not require it. This check also fails if the
-  IdP rejects the request under the base profile because the RAS does
-  not govern a requested resource. Failure results in
-  `invalid_target`.
+* `invalid_scope`: the IdP rejects the request because of `scope`
+  (Section 5.2 of {{RFC6749}}).
+
+* `invalid_authorization_details`: the IdP rejects the request because
+  of an authorization detail, such as one of a type the IdP does not
+  implement or one it refuses (Sections 5 and 6 of {{RFC9396}}).
+
+This document adds the following checks.
 
 * Target identities. The IdP can resolve the user's subject
   identifier and the actor's client identifier at the target RAS
   ({{onward-id-jag}}). Failure results in `access_denied`.
 
-* Scope. If `scope` is present, it conforms to Section 3.3 of
-  {{RFC6749}} and the IdP grants at least one requested scope. If
-  both `scope` and `authorization_details` are absent, a policy
-  default scope exists (Section 3.3 of {{RFC6749}}). Failure results
-  in `invalid_scope`.
+* Scope. If `scope` is present, the IdP grants at least one requested
+  scope. If both `scope` and `authorization_details` are absent, a
+  policy default scope exists (Section 3.3 of {{RFC6749}}). Failure
+  results in `invalid_scope`.
 
-* Authorization details. Each detail conforms to its type definition
-  and the IdP implements the semantics of that type (Sections 5 and 8
-  of {{RFC9396}}). The check fails if the IdP refuses the request
-  because of a disallowed detail (Section 6 of {{RFC9396}}). If the
-  request includes `authorization_details` and omits `scope`, the IdP
-  grants at least one detail derived from the request. Failure results
-  in `invalid_authorization_details`.
+* Authorization details. If the request includes
+  `authorization_details` and omits `scope`, the IdP grants at least
+  one detail derived from the request. Failure results in
+  `invalid_authorization_details`.
 
 * Combined grant. Both the chain authorization and current policy
   permit each combination of granted resources, scopes, and
