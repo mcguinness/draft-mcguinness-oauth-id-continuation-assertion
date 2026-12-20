@@ -383,7 +383,8 @@ thumbprint from Section 6.1 of {{RFC9449}}.
 
 The assertion MUST NOT contain any of the following.
 
-* A top-level `sub`, `auth_time`, `acr`, `amr`, or `sid` claim.
+* A top-level `sub`, `auth_time`, `acr`, `amr`, `sid`, or `SessionIndex`
+  claim.
 * The Token Exchange parameters `audience`, `resource`, `scope`,
   `authorization_details`, or `requested_token_type`. These belong in
   the request.
@@ -432,20 +433,22 @@ profiles. See {{example-gateway-root}} for AgentApp's ID-JAG.
 
 ### Chain Establishment {#chain-establishment}
 
-The IdP MUST establish a chain when both conditions hold.
+For a new root ID-JAG, the IdP MUST establish a chain when all of
+the following conditions hold.
 
 * Tenant policy permits continuation for the root exchange.
 * The root subject token resolves to a lifecycle anchor
   ({{lifecycle-anchors}}).
+* Adding the root hop would not exceed any shared hop-count limit
+  on the chain authorization ({{lifecycle-limits}}).
 
 When establishing a chain, the IdP records the chain authorization
 ({{chain-authorization}}) and MUST include the root handle in the
 ID-JAG ({{chain-id}}).
 
-If tenant policy does not permit continuation, the IdP MUST NOT
-establish a chain or include a handle. Without an anchor, the IdP
-issues any otherwise authorized ID-JAG under the base profile without
-a handle.
+If any condition fails, the IdP MUST NOT establish a chain or
+include a handle. It issues any otherwise authorized ID-JAG under
+the base profile.
 
 Tenant policy can restrict continuation to particular clients, grants,
 or targets. IdP metadata ({{metadata-idp}}) indicates capability only.
@@ -455,9 +458,9 @@ from the ID-JAG's `aud` claim. At each exchange, the IdP uses current
 tenant configuration to determine trusted issuers for that RAS
 ({{issuer-trust}}).
 
-If the client retries a root exchange after losing the response, the IdP
-MAY create a second chain. Any shared limits on the chain authorization
-apply across all chains rooted in it ({{lifecycle-limits}}).
+If the client retries a root exchange after losing the response, the
+IdP MAY create a second chain subject to the same conditions. Returning
+the original ID-JAG, where supported, adds no hop.
 
 ### Root Client {#root-actor}
 
@@ -641,11 +644,11 @@ verifies the caller's proof of possession. A forwarded request can
 use a Transaction Token {{I-D.ietf-oauth-transaction-tokens}}.
 Carriers are accepted only within the RAS's trust domain.
 
-For each scheduled run, the CAI MUST derive continuation from active,
-durable RAS task authorization. The scheduler holds only a task
-identifier. The authenticated actor names its assigned task. Each run
-requires a fresh determination of the handle and an assertion from a
-trusted CAI ({{security-authorization}}).
+For each scheduled run, the authenticated actor names its assigned
+task. The CAI MUST resolve the handle afresh from the active, durable
+RAS authorization for that task. A handle supplied by the scheduler
+cannot establish this binding ({{security-authorization}}). Each run
+requires a fresh assertion.
 
 A RAS acting as CAI reads its own binding. It can include the handle
 in an access token. An introspection response {{RFC7662}} MAY include
@@ -1049,8 +1052,12 @@ The IdP first applies the following checks, in order.
 1. Actor. The client is enabled for the chain's tenant and the actor
    may continue from this hop. Failure results in `access_denied`.
 
-2. Target trust. The `audience` identifies a RAS the IdP trusts.
-   Failure results in `invalid_target`.
+2. Target trust and grant support. The `audience` identifies a RAS
+   the IdP trusts. The IdP establishes that the RAS supports the
+   DPoP-bound JWT grant ({{onward-redemption}}) through its
+   `grant_types_supported` metadata or prior configuration
+   (Section 7.1 of {{I-D.parecki-oauth-jwt-dpop-grant}}).
+   Failure of either check results in `invalid_target`.
 
 3. Target authorization. The requested audience is permitted, and
    policy permits disclosure of the proposed ID-JAG's entire `act`
@@ -1528,7 +1535,7 @@ Each limit applies to a hop or a chain.
 | Limit | Count | Applies to |
 |---|---|---|
 | Fan-out | Child hops of the presented hop | One hop |
-| Hop count | All hops across all branches | One chain |
+| Hop count | The root and all its descendants | One chain |
 | Rate | New continuations issued in a policy-defined window | One chain |
 
 The rate limit counts only successful issuances. Each new grant
@@ -1546,10 +1553,10 @@ Fan-out and rate limits are optional tenant controls. Whether this
 document should specify a default remains open ({{open-items}}).
 
 The IdP MUST enforce all applicable limits, including shared limits,
-so even concurrent continuations cannot exceed them. The IdP enforces
-the limits and reserves the assertion ({{validation-replay}}) as a
-single outcome. A request rejected because it would exceed a limit
-leaves no reservation.
+so even concurrent exchanges cannot exceed them. For a continuation,
+the IdP enforces the limits and reserves the assertion
+({{validation-replay}}) as a single outcome. A request rejected
+because it would exceed a limit leaves no reservation.
 
 # Authorization Server Metadata and Trust Configuration {#metadata}
 
