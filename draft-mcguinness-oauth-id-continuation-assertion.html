@@ -1999,7 +1999,8 @@ the following conditions hold.<a href="#section-4.1.2-1" class="pilcrow">¶</a><
 </li>
             <li class="normal" id="section-4.1.2-2.3">
               <p id="section-4.1.2-2.3.1">Adding the root hop would not exceed any shared hop-count limit
-on the chain authorization (<a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>).<a href="#section-4.1.2-2.3.1" class="pilcrow">¶</a></p>
+that applies to the root exchange (<a href="#chain-authorization" class="auto internal xref">Section 5.1</a>,
+<a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>).<a href="#section-4.1.2-2.3.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
 <p id="section-4.1.2-3">When establishing a chain, the IdP records the chain authorization
@@ -4627,9 +4628,9 @@ profile<a href="#section-10.7-2.4.1" class="pilcrow">¶</a></p>
         <dd>
 <span class="refAuthor">OpenID Foundation</span>, <span class="refTitle">"Grant Management for OAuth 2.0"</span>, <span>&lt;<a href="https://openid.net/specs/oauth-v2-grant-management.html">https://openid.net/specs/oauth-v2-grant-management.html</a>&gt;</span>. </dd>
 <dd class="break"></dd>
-<dt id="I-D.fletcher-transaction-token-chaining-profile">[I-D.fletcher-transaction-token-chaining-profile]</dt>
+<dt id="I-D.fletcher-oauth-txn-token-chaining-profile">[I-D.fletcher-oauth-txn-token-chaining-profile]</dt>
         <dd>
-<span class="refAuthor">Fletcher, G.</span>, <span class="refAuthor">Kasselman, P.</span>, and <span class="refAuthor">S. O'Dell</span>, <span class="refTitle">"Transaction Token Authorization Grant Profile for OAuth Identity and Authorization Chaining"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-fletcher-transaction-token-chaining-profile-02</span>, <time datetime="2026-07-06" class="refDate">6 July 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-fletcher-transaction-token-chaining-profile-02">https://datatracker.ietf.org/doc/html/draft-fletcher-transaction-token-chaining-profile-02</a>&gt;</span>. </dd>
+<span class="refAuthor">Fletcher, G.</span>, <span class="refAuthor">Kasselman, P.</span>, and <span class="refAuthor">S. O'Dell</span>, <span class="refTitle">"Transaction Token JWT Authorization Grant Profile for OAuth Identity and Authorization Chaining"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-fletcher-oauth-txn-token-chaining-profile-01</span>, <time datetime="2026-10-26" class="refDate">26 October 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-fletcher-oauth-txn-token-chaining-profile-01">https://datatracker.ietf.org/doc/html/draft-fletcher-oauth-txn-token-chaining-profile-01</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="I-D.ietf-oauth-actor-profile">[I-D.ietf-oauth-actor-profile]</dt>
         <dd>
@@ -4885,7 +4886,7 @@ require a new subject identifier and a fresh policy decision.
 Continuation depends on an available IdP trusted by both domains.
 Deployments can use offline attenuation within a domain and return to
 the IdP when crossing domains. For other trust arrangements, see
-<span>[<a href="#I-D.fletcher-transaction-token-chaining-profile" class="cite xref">I-D.fletcher-transaction-token-chaining-profile</a>]</span>.<a href="#appendix-A.6.1-1" class="pilcrow">¶</a></p>
+<span>[<a href="#I-D.fletcher-oauth-txn-token-chaining-profile" class="cite xref">I-D.fletcher-oauth-txn-token-chaining-profile</a>]</span>.<a href="#appendix-A.6.1-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="rationale-grant-type">
@@ -5634,18 +5635,21 @@ These grants are siblings. None inherits <code>act</code> from a previous day's
 grant (<a href="#onward-actor" class="auto internal xref">Section 4.6.2</a>).<a href="#appendix-B.3-7" class="pilcrow">¶</a></p>
 <p id="appendix-B.3-8">At the hop-count limit, an otherwise valid request fails with
 <code>invalid_grant</code>. Waiting for the next run does not reset the limit
-(<a href="#client-limits" class="auto internal xref">Section 4.8.2</a>). Further runs need a new chain, which only a new
-root exchange, such as one by AssistantApp, can establish.<a href="#appendix-B.3-8" class="pilcrow">¶</a></p>
+(<a href="#client-limits" class="auto internal xref">Section 4.8.2</a>). Further runs need a new chain. Only a new root
+exchange, such as one by AssistantApp, can establish one, and only if
+no shared hop-count limit that applies to that exchange is exhausted
+(<a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>).<a href="#appendix-B.3-8" class="pilcrow">¶</a></p>
 <div id="example-dynamic">
 <section id="appendix-B.3.1">
           <h4 id="name-a-target-outside-the-chain-">
 <a href="#appendix-B.3.1" class="section-number selfRef">B.3.1. </a><a href="#name-a-target-outside-the-chain-" class="section-name selfRef">A Target Outside the Chain Authorization</a>
           </h4>
 <p id="appendix-B.3.1-1">Before the chain reaches that limit, BriefingAgent requests access
-to MailRAS using a fresh assertion. The IdP trusts MailRAS, and
-tenant policy permits mail access. The chain authorization
-established for Alice's calendar task excludes MailRAS, so the IdP
-denies the requested audience (<a href="#continuation-authorization" class="auto internal xref">Section 4.5.3.2</a>).<a href="#appendix-B.3.1-1" class="pilcrow">¶</a></p>
+to MailRAS using a fresh assertion. The IdP trusts MailRAS, which
+supports <code>jwt-dpop</code>, and tenant policy permits mail access. The chain
+authorization established for Alice's calendar task excludes MailRAS,
+so the IdP denies the requested audience
+(<a href="#continuation-authorization" class="auto internal xref">Section 4.5.3.2</a>).<a href="#appendix-B.3.1-1" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="appendix-B.3.1-2">
 <pre>
 HTTP/1.1 400 Bad Request
@@ -5772,20 +5776,25 @@ JWT Authorization Grant specifications, on whose work this document builds.<a hr
           <p id="appendix-E-3.1.1">Aligned with ID-JAG -06. The continuation request inherits the
 base profile's parameters and grant processing. Allowed partial
 grants, defined minimum grants, and used <code>access_denied</code> for
-authorization failures.<a href="#appendix-E-3.1.1" class="pilcrow">¶</a></p>
+authorization failures. These include a denied actor, a disallowed
+audience, and a subject or client identifier that the IdP cannot
+resolve at the target. <code>unauthorized_client</code> now means only that the
+client lacks permission to use the Token Exchange grant type.<a href="#appendix-E-3.1.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-E-3.2">
           <p id="appendix-E-3.2.1">Preserved established delegation across hops without treating
 every root client as an actor. Removed the separate actor-lineage
-depth limit and the option to limit disclosed actor depth. Named
+depth limit and the option to limit disclosed actor depth. The IdP
+instead denies a grant unless policy permits disclosure of its
+entire <code>act</code> claim. Named
 the OAuth Actor Profile for Delegation as one source of a root
 <code>act</code> claim.<a href="#appendix-E-3.2.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-E-3.3">
           <p id="appendix-E-3.3.1">Let the IdP decide which root exchanges share a chain authorization
-when their recorded root facts and restrictions match. Added
-optional shared hop-count and rate limits that neither a retried
-root exchange nor a rotated refresh token can evade. A root exchange
+when their recorded root facts and restrictions match. A root
+exchange that presents a rotated refresh token, like a retried one,
+cannot evade shared hop-count and rate limits. A root exchange
 under an exhausted shared hop-count limit yields an ID-JAG without a
 handle.<a href="#appendix-E-3.3.1" class="pilcrow">¶</a></p>
 </li>
@@ -5793,8 +5802,12 @@ handle.<a href="#appendix-E-3.3.1" class="pilcrow">¶</a></p>
           <p id="appendix-E-3.4.1">Required the IdP to establish that the target RAS supports the
 DPoP-bound JWT grant before issuing an onward ID-JAG and, for a
 multi-tenant IdP, to set <code>tenant</code> from the chain authorization.
-Required <code>jkt</code> in the assertion's <code>cnf</code>, prohibited the other listed
-confirmation members, and required the IdP to ignore unknown ones.<a href="#appendix-E-3.4.1" class="pilcrow">¶</a></p>
+Kept <code>jkt</code> as the required confirmation method in the assertion's
+<code>cnf</code>, prohibited the other listed confirmation members, and
+clarified that the IdP ignores unknown members. This profile
+requires access-token key binding at a continuation-aware RAS only
+when <code>cnf</code> contains <code>jkt</code>. A certificate-bound root ID-JAG follows
+the base profile and can yield a bearer access token.<a href="#appendix-E-3.4.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-E-3.5">
           <p id="appendix-E-3.5.1">Revised error precedence. HTTP 503 applies when processing needs
@@ -5806,7 +5819,9 @@ on recovery. Moved optional idempotent retry to its own section,
 replaced per-instance reservation visibility with outcome
 requirements, and let another registration
 of the same canonical actor recover an issued grant. Registrations
-that share a canonical actor are one recipient for recovery.<a href="#appendix-E-3.5.1" class="pilcrow">¶</a></p>
+that share a canonical actor are one recipient for recovery. The
+IdP now uses the hash of <code>subject_token</code> to identify requests for
+recovery. Recovery still requires a full fingerprint match.<a href="#appendix-E-3.5.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-E-3.6">
           <p id="appendix-E-3.6.1">Required the client to trust the IdP independently of the CAI
@@ -5815,7 +5830,9 @@ detects a missing or mismatched key binding in the onward ID-JAG
 does not redeem it. The CAI checks eligibility separately for each
 authorization bound to one hop, requires authenticated designation
 of the actor for forwarded and scheduled requests, and maps each
-issuance failure to one error.<a href="#appendix-E-3.6.1" class="pilcrow">¶</a></p>
+issuance failure to one error. It returns <code>access_denied</code> when the
+actor may not obtain an assertion for the authorization. A request
+to the CAI excludes <code>authorization_details</code>.<a href="#appendix-E-3.6.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-E-3.7">
           <p id="appendix-E-3.7.1">Stated that the CAI derives <code>act</code> from the canonical actor identity

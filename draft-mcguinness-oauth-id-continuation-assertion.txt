@@ -533,8 +533,8 @@ Table of Contents
    *  The root subject token resolves to a lifecycle anchor
       (Section 5.2).
 
-   *  Adding the root hop would not exceed any shared hop-count limit on
-      the chain authorization (Section 5.4).
+   *  Adding the root hop would not exceed any shared hop-count limit
+      that applies to the root exchange (Section 5.1, Section 5.4).
 
    When establishing a chain, the IdP records the chain authorization
    (Section 5.1) and MUST include the root handle in the ID-JAG
@@ -2532,13 +2532,13 @@ Table of Contents
               OpenID Foundation, "Grant Management for OAuth 2.0",
               <https://openid.net/specs/oauth-v2-grant-management.html>.
 
-   [I-D.fletcher-transaction-token-chaining-profile]
+   [I-D.fletcher-oauth-txn-token-chaining-profile]
               Fletcher, G., Kasselman, P., and S. O'Dell, "Transaction
-              Token Authorization Grant Profile for OAuth Identity and
-              Authorization Chaining", Work in Progress, Internet-Draft,
-              draft-fletcher-transaction-token-chaining-profile-02, 6
-              July 2026, <https://datatracker.ietf.org/doc/html/draft-
-              fletcher-transaction-token-chaining-profile-02>.
+              Token JWT Authorization Grant Profile for OAuth Identity
+              and Authorization Chaining", Work in Progress, Internet-
+              Draft, draft-fletcher-oauth-txn-token-chaining-profile-01,
+              26 October 2026, <https://datatracker.ietf.org/doc/html/
+              draft-fletcher-oauth-txn-token-chaining-profile-01>.
 
    [I-D.ietf-oauth-actor-profile]
               McGuinness, K., "OAuth Actor Profile for Delegation", Work
@@ -2747,7 +2747,7 @@ A.6.1.  IdP-Mediated Continuation
    Continuation depends on an available IdP trusted by both domains.
    Deployments can use offline attenuation within a domain and return to
    the IdP when crossing domains.  For other trust arrangements, see
-   [I-D.fletcher-transaction-token-chaining-profile].
+   [I-D.fletcher-oauth-txn-token-chaining-profile].
 
 A.6.2.  CAI Attestation and ID-JAG Redemption
 
@@ -3348,16 +3348,18 @@ B.3.  Scheduled Continuation
 
    At the hop-count limit, an otherwise valid request fails with
    invalid_grant.  Waiting for the next run does not reset the limit
-   (Section 4.8.2).  Further runs need a new chain, which only a new
-   root exchange, such as one by AssistantApp, can establish.
+   (Section 4.8.2).  Further runs need a new chain.  Only a new root
+   exchange, such as one by AssistantApp, can establish one, and only if
+   no shared hop-count limit that applies to that exchange is exhausted
+   (Section 5.4).
 
 B.3.1.  A Target Outside the Chain Authorization
 
    Before the chain reaches that limit, BriefingAgent requests access to
-   MailRAS using a fresh assertion.  The IdP trusts MailRAS, and tenant
-   policy permits mail access.  The chain authorization established for
-   Alice's calendar task excludes MailRAS, so the IdP denies the
-   requested audience (Section 4.5.3.2).
+   MailRAS using a fresh assertion.  The IdP trusts MailRAS, which
+   supports jwt-dpop, and tenant policy permits mail access.  The chain
+   authorization established for Alice's calendar task excludes MailRAS,
+   so the IdP denies the requested audience (Section 4.5.3.2).
 
    HTTP/1.1 400 Bad Request
    Content-Type: application/json
@@ -3457,26 +3459,35 @@ Document History
    *  Aligned with ID-JAG -06.  The continuation request inherits the
       base profile's parameters and grant processing.  Allowed partial
       grants, defined minimum grants, and used access_denied for
-      authorization failures.
+      authorization failures.  These include a denied actor, a
+      disallowed audience, and a subject or client identifier that the
+      IdP cannot resolve at the target. unauthorized_client now means
+      only that the client lacks permission to use the Token Exchange
+      grant type.
 
    *  Preserved established delegation across hops without treating
       every root client as an actor.  Removed the separate actor-lineage
-      depth limit and the option to limit disclosed actor depth.  Named
-      the OAuth Actor Profile for Delegation as one source of a root act
-      claim.
+      depth limit and the option to limit disclosed actor depth.  The
+      IdP instead denies a grant unless policy permits disclosure of its
+      entire act claim.  Named the OAuth Actor Profile for Delegation as
+      one source of a root act claim.
 
    *  Let the IdP decide which root exchanges share a chain
       authorization when their recorded root facts and restrictions
-      match.  Added optional shared hop-count and rate limits that
-      neither a retried root exchange nor a rotated refresh token can
-      evade.  A root exchange under an exhausted shared hop-count limit
-      yields an ID-JAG without a handle.
+      match.  A root exchange that presents a rotated refresh token,
+      like a retried one, cannot evade shared hop-count and rate limits.
+      A root exchange under an exhausted shared hop-count limit yields
+      an ID-JAG without a handle.
 
    *  Required the IdP to establish that the target RAS supports the
       DPoP-bound JWT grant before issuing an onward ID-JAG and, for a
       multi-tenant IdP, to set tenant from the chain authorization.
-      Required jkt in the assertion's cnf, prohibited the other listed
-      confirmation members, and required the IdP to ignore unknown ones.
+      Kept jkt as the required confirmation method in the assertion's
+      cnf, prohibited the other listed confirmation members, and
+      clarified that the IdP ignores unknown members.  This profile
+      requires access-token key binding at a continuation-aware RAS only
+      when cnf contains jkt.  A certificate-bound root ID-JAG follows
+      the base profile and can yield a bearer access token.
 
    *  Revised error precedence.  HTTP 503 applies when processing needs
       unavailable reservation, hop, or limit state, including at a root
@@ -3487,7 +3498,9 @@ Document History
       section, replaced per-instance reservation visibility with outcome
       requirements, and let another registration of the same canonical
       actor recover an issued grant.  Registrations that share a
-      canonical actor are one recipient for recovery.
+      canonical actor are one recipient for recovery.  The IdP now uses
+      the hash of subject_token to identify requests for recovery.
+      Recovery still requires a full fingerprint match.
 
    *  Required the client to trust the IdP independently of the CAI
       response and to verify the issued token type.  A client that
@@ -3495,7 +3508,9 @@ Document History
       does not redeem it.  The CAI checks eligibility separately for
       each authorization bound to one hop, requires authenticated
       designation of the actor for forwarded and scheduled requests, and
-      maps each issuance failure to one error.
+      maps each issuance failure to one error.  It returns access_denied
+      when the actor may not obtain an assertion for the authorization.
+      A request to the CAI excludes authorization_details.
 
    *  Stated that the CAI derives act from the canonical actor identity
       the IdP uses, and that a handle in a token or introspection
