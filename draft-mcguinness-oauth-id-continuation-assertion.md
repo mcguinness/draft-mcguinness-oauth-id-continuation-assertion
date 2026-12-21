@@ -2891,12 +2891,13 @@ At the hop-count limit, an otherwise valid request fails with
 ({{client-limits}}). Further runs need a new chain, which only a new
 root exchange, such as one by AssistantApp, can establish.
 
-### A Target Outside the Grant {#example-dynamic}
+### A Target Outside the Chain Authorization {#example-dynamic}
 
 Before the chain reaches that limit, BriefingAgent requests access
 to MailRAS using a fresh assertion. The IdP trusts MailRAS, and
-tenant policy permits mail access. Alice's grant excludes MailRAS,
-so the IdP denies the requested audience ({{error-response}}).
+tenant policy permits mail access. The chain authorization
+established for Alice's calendar task excludes MailRAS, so the IdP
+denies the requested audience ({{continuation-authorization}}).
 
 ~~~
 HTTP/1.1 400 Bad Request
@@ -2911,9 +2912,9 @@ Pragma: no-cache
 
 The denial leaves the calendar authorization in effect.
 
-If Alice's grant instead allows mail access and tenant policy
-permits only `mail.read`, the IdP can grant part of a request for
-`mail.read mail.send`. In that case, the response and the ID-JAG
+If the chain authorization instead allows mail access and tenant
+policy permits only `mail.read`, the IdP can grant part of a request
+for `mail.read mail.send`. In that case, the response and the ID-JAG
 both carry `"scope": "mail.read"` ({{success-response}}).
 
 # Open Items for Working Group Discussion {#open-items}
