@@ -850,9 +850,9 @@ Table of Contents
    acting as its own CAI SHOULD support this method so that workloads in
    its domain can use a single request format to obtain assertions.
 
-   When the RAS acts as CAI, the client obtains the token endpoint from
-   RAS metadata (Section 6.2).  For a separate CAI, the client uses
-   local configuration.
+   When the RAS acts as CAI, the client uses the token_endpoint in the
+   RAS's authorization server metadata (Section 2 of [RFC8414]).  For a
+   separate CAI, the client uses local configuration.
 
    The client sends a Token Exchange request to the CAI's token endpoint
    (Section 2.1 of [RFC8693]) with each of these parameters exactly
@@ -1663,9 +1663,12 @@ Table of Contents
 
    For a new grant, an IdP that has discarded an ended chain's hop
    records (Appendix A.4) cannot resolve the handle and returns
-   invalid_request (check 3 in Section 4.5.3).  A repeated
-   invalid_request for a fresh assertion in a well-formed request can
-   therefore mean that the chain has ended.
+   invalid_request (check 3 in Section 4.5.3).
+
+   If a well-formed request with a fresh assertion again fails with
+   invalid_request, the chain may have ended or the CAI and the IdP may
+   map the client to different actor identities (check 4 in
+   Section 4.5.3, Appendix A.2).
 
 4.8.2.  Continuation Limits
 
@@ -2448,7 +2451,7 @@ Table of Contents
 
    Change Controller:  IETF
 
-   Specification Document(s):  This document, Section 6
+   Specification Document(s):  This document, Section 6.1
 
 11.  References
 
@@ -2891,8 +2894,8 @@ B.1.1.  Gateway Configuration
 
    *  GatewayRAS protects https://gateway.example/ and acts as the CAI.
       GatewayRAS registers ToolGateway as the operator of that resource.
-      ToolGateway obtains the token endpoint from GatewayRAS metadata
-      (Section 6.2).
+      ToolGateway uses the token_endpoint in GatewayRAS metadata
+      (Section 2 of [RFC8414]).
 
    *  ToolGateway trusts the IdP https://idp.example/ for continuation
       from GatewayRAS.  For tenant-123, the IdP trusts GatewayRAS to
@@ -3287,9 +3290,12 @@ B.2.2.  ExpenseService Exchanges the Transaction Token
 
 B.2.3.  ExpenseService and TravelService Continue
 
-   ExpenseService exchanges the assertion at the IdP for an ID-JAG with
-   scope trips.read and redeems it at TravelRAS.  TravelRAS binds the
-   child hop (H1) and issues a DPoP-bound access token (AT2).
+   ExpenseService presents the assertion to the IdP.  The IdP checks
+   that it trusts the Expense CAI for ExpenseRAS, the RAS recorded for
+   H0 in this tenant (check 3 in Section 4.5.3).  The IdP issues an ID-
+   JAG with scope trips.read.  ExpenseService redeems it at TravelRAS,
+   which binds the child hop (H1) and issues a DPoP-bound access token
+   (AT2).
 
    ExpenseService    Expense CAI     IdP       TravelRAS     TravelAPI
           |               |           |            |             |
@@ -3453,16 +3459,18 @@ Appendix C.  Open Items for Working Group Discussion
       object for a particular recipient, instead of denying the grant
       (Section 9)?
 
+   *  Should the IdP check whether the target RAS accepts pre-chained
+      assertions before issuing an ID-JAG with a nested act?  Issuance
+      consumes a hop even if redemption fails (Appendix B.2.3).
+
    *  Should a continuing client be able to tell a denial that applies
       to the actor for the entire hop from a denial for the requested
       target?  Could the actor_unauthorized error of
       [I-D.ietf-oauth-actor-profile] express that distinction?
 
-   The project issue tracker covers authorization bounds (#106),
-   acceptance freshness (#107), actor identity evidence (#108), CAI
-   discovery (#109), bearer ingress (#110), and accountability (#41):
-   https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-
-   assertion/issues
+   See the issue tracker (https://github.com/mcguinness/draft-
+   mcguinness-oauth-id-continuation-assertion/issues) for other open
+   questions.
 
    Possible extensions include client-requested limits or permitted
    actors, intra-domain lineage and audit

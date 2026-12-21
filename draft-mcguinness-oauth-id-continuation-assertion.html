@@ -2382,9 +2382,9 @@ Continuation Assertion, or a carrier.<a href="#section-4.4.2.2-3" class="pilcrow
 token endpoint using OAuth 2.0 Token Exchange <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>. A RAS acting
 as its own CAI <span class="bcp14">SHOULD</span> support this method so that workloads in its domain
 can use a single request format to obtain assertions.<a href="#section-4.4.3-1" class="pilcrow">¶</a></p>
-<p id="section-4.4.3-2">When the RAS acts as CAI, the client obtains the token endpoint from
-RAS metadata (<a href="#metadata-ras" class="auto internal xref">Section 6.2</a>). For a separate CAI, the client uses
-local configuration.<a href="#section-4.4.3-2" class="pilcrow">¶</a></p>
+<p id="section-4.4.3-2">When the RAS acts as CAI, the client uses the <code>token_endpoint</code> in
+the RAS's authorization server metadata (Section 2 of <span>[<a href="#RFC8414" class="cite xref">RFC8414</a>]</span>).
+For a separate CAI, the client uses local configuration.<a href="#section-4.4.3-2" class="pilcrow">¶</a></p>
 <p id="section-4.4.3-3">The client sends a Token Exchange request to the CAI's token
 endpoint (Section 2.1 of <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>) with each of these parameters
 exactly once.<a href="#section-4.4.3-3" class="pilcrow">¶</a></p>
@@ -3443,9 +3443,11 @@ without a suitable subject token depends on the root client for
 that exchange. Old handles remain unusable.<a href="#section-4.8.1-1" class="pilcrow">¶</a></p>
 <p id="section-4.8.1-2">For a new grant, an IdP that has discarded an ended chain's hop
 records (<a href="#implementation-state" class="auto internal xref">Appendix A.4</a>) cannot resolve the handle and
-returns <code>invalid_request</code> (check 3 in <a href="#validation" class="auto internal xref">Section 4.5.3</a>). A repeated
-<code>invalid_request</code> for a fresh assertion in a well-formed request can
-therefore mean that the chain has ended.<a href="#section-4.8.1-2" class="pilcrow">¶</a></p>
+returns <code>invalid_request</code> (check 3 in <a href="#validation" class="auto internal xref">Section 4.5.3</a>).<a href="#section-4.8.1-2" class="pilcrow">¶</a></p>
+<p id="section-4.8.1-3">If a well-formed request with a fresh assertion again fails with
+<code>invalid_request</code>, the chain may have ended or the CAI and the IdP
+may map the client to different actor identities (check 4 in
+<a href="#validation" class="auto internal xref">Section 4.5.3</a>, <a href="#implementation-provisioning" class="auto internal xref">Appendix A.2</a>).<a href="#section-4.8.1-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="client-limits">
@@ -4542,7 +4544,7 @@ profile<a href="#section-10.7-2.4.1" class="pilcrow">¶</a></p>
           <dd class="break"></dd>
 <dt id="section-10.7-2.7">Specification Document(s):</dt>
           <dd style="margin-left: 1.5em" id="section-10.7-2.8">
-            <p id="section-10.7-2.8.1">This document, <a href="#metadata" class="auto internal xref">Section 6</a><a href="#section-10.7-2.8.1" class="pilcrow">¶</a></p>
+            <p id="section-10.7-2.8.1">This document, <a href="#metadata-idp" class="auto internal xref">Section 6.1</a><a href="#section-10.7-2.8.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 </dl>
@@ -5092,8 +5094,8 @@ and URI of that request (<span>[<a href="#RFC9449" class="cite xref">RFC9449</a>
 <li class="normal" id="appendix-B.1.1-5.1">
               <p id="appendix-B.1.1-5.1.1">GatewayRAS protects <code>https://gateway.example/</code> and acts as the CAI.
 GatewayRAS registers ToolGateway as the operator of that resource.
-ToolGateway obtains the token endpoint from GatewayRAS metadata
-(<a href="#metadata-ras" class="auto internal xref">Section 6.2</a>).<a href="#appendix-B.1.1-5.1.1" class="pilcrow">¶</a></p>
+ToolGateway uses the <code>token_endpoint</code> in GatewayRAS metadata
+(Section 2 of <span>[<a href="#RFC8414" class="cite xref">RFC8414</a>]</span>).<a href="#appendix-B.1.1-5.1.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="appendix-B.1.1-5.2">
               <p id="appendix-B.1.1-5.2.1">ToolGateway trusts the IdP <code>https://idp.example/</code> for continuation
@@ -5564,9 +5566,12 @@ It issues an assertion identifying the Expense CAI in <code>iss</code>
           <h4 id="name-expenseservice-and-travelse">
 <a href="#appendix-B.2.3" class="section-number selfRef">B.2.3. </a><a href="#name-expenseservice-and-travelse" class="section-name selfRef">ExpenseService and TravelService Continue</a>
           </h4>
-<p id="appendix-B.2.3-1">ExpenseService exchanges the assertion at the IdP for an ID-JAG
-with scope <code>trips.read</code> and redeems it at TravelRAS. TravelRAS
-binds the child hop (H1) and issues a DPoP-bound access token (AT2).<a href="#appendix-B.2.3-1" class="pilcrow">¶</a></p>
+<p id="appendix-B.2.3-1">ExpenseService presents the assertion to the IdP. The IdP checks
+that it trusts the Expense CAI for ExpenseRAS, the RAS recorded for
+H0 in this tenant (check 3 in <a href="#validation" class="auto internal xref">Section 4.5.3</a>). The IdP issues an
+ID-JAG with scope <code>trips.read</code>. ExpenseService redeems it at TravelRAS,
+which binds the child hop (H1) and issues a DPoP-bound access token
+(AT2).<a href="#appendix-B.2.3-1" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="appendix-B.2.3-2">
 <pre>
 ExpenseService    Expense CAI     IdP       TravelRAS     TravelAPI
@@ -5760,16 +5765,18 @@ object for a particular recipient, instead of denying the grant
 (<a href="#privacy" class="auto internal xref">Section 9</a>)?<a href="#appendix-C-2.9.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-2.10">
-          <p id="appendix-C-2.10.1">Should a continuing client be able to tell a denial that applies to
+          <p id="appendix-C-2.10.1">Should the IdP check whether the target RAS accepts pre-chained
+assertions before issuing an ID-JAG with a nested <code>act</code>? Issuance
+consumes a hop even if redemption fails (<a href="#example-third-hop" class="auto internal xref">Appendix B.2.3</a>).<a href="#appendix-C-2.10.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-C-2.11">
+          <p id="appendix-C-2.11.1">Should a continuing client be able to tell a denial that applies to
 the actor for the entire hop from a denial for the requested
 target? Could the <code>actor_unauthorized</code> error of
-<span>[<a href="#I-D.ietf-oauth-actor-profile" class="cite xref">I-D.ietf-oauth-actor-profile</a>]</span> express that distinction?<a href="#appendix-C-2.10.1" class="pilcrow">¶</a></p>
+<span>[<a href="#I-D.ietf-oauth-actor-profile" class="cite xref">I-D.ietf-oauth-actor-profile</a>]</span> express that distinction?<a href="#appendix-C-2.11.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
-<p id="appendix-C-3">The project issue tracker covers authorization bounds (#106),
-acceptance freshness (#107), actor identity evidence (#108), CAI
-discovery (#109), bearer ingress (#110), and accountability (#41):
-https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues<a href="#appendix-C-3" class="pilcrow">¶</a></p>
+<p id="appendix-C-3">See the <a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues">issue tracker</a> for other open questions.<a href="#appendix-C-3" class="pilcrow">¶</a></p>
 <p id="appendix-C-4">Possible extensions include client-requested limits or permitted
 actors, intra-domain lineage and audit
 (<span>[<a href="#I-D.mcguinness-oauth-actor-receipts" class="cite xref">I-D.mcguinness-oauth-actor-receipts</a>]</span>,
