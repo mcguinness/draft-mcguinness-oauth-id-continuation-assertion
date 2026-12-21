@@ -1642,8 +1642,9 @@ IdP. For configuration, HTTP messages, and error handling, see
 <p id="section-1.2.1-1">Here the IdP starts a chain when it issues AgentApp's ID-JAG. It records
 the root hop and includes an opaque reference to that hop in the
 ID-JAG. GatewayRAS binds this continuation handle to the authorization
-and issues an access token. If the ID-JAG has no handle, the call
-still succeeds, but ToolGateway cannot continue from it. The access
+and issues an access token. If the ID-JAG omits the handle, AgentApp
+can still call ToolGateway, but ToolGateway cannot continue from that
+authorization. The access
 token itself need not carry the handle, because the binding stays in
 GatewayRAS's authorization state (<a href="#handle-propagation" class="auto internal xref">Section 4.4.2</a>).<a href="#section-1.2.1-1" class="pilcrow">¶</a></p>
 </section>
@@ -3387,7 +3388,7 @@ the following actions.<a href="#section-4.8-1" class="pilcrow">¶</a></p>
               <td class="text-left" rowspan="1" colspan="1">
                 <code>invalid_target</code>
 </td>
-              <td class="text-left" rowspan="1" colspan="1">Correct a malformed <code>resource</code> value. Otherwise, stop requesting that target or resource (<a href="#continuation-authorization" class="auto internal xref">Section 4.5.3.2</a>).</td>
+              <td class="text-left" rowspan="1" colspan="1">Check the audience, resource requirements, and target support for <code>jwt-dpop</code>. Correct the request or stop (<a href="#continuation-authorization" class="auto internal xref">Section 4.5.3.2</a>).</td>
             </tr>
             <tr>
               <td class="text-left" rowspan="1" colspan="1">

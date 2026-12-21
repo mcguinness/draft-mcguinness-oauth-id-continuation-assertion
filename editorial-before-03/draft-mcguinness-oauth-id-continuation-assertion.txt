@@ -283,10 +283,11 @@ Table of Contents
    Here the IdP starts a chain when it issues AgentApp's ID-JAG.  It
    records the root hop and includes an opaque reference to that hop in
    the ID-JAG.  GatewayRAS binds this continuation handle to the
-   authorization and issues an access token.  If the ID-JAG has no
-   handle, the call still succeeds, but ToolGateway cannot continue from
-   it.  The access token itself need not carry the handle, because the
-   binding stays in GatewayRAS's authorization state (Section 4.4.2).
+   authorization and issues an access token.  If the ID-JAG omits the
+   handle, AgentApp can still call ToolGateway, but ToolGateway cannot
+   continue from that authorization.  The access token itself need not
+   carry the handle, because the binding stays in GatewayRAS's
+   authorization state (Section 4.4.2).
 
 1.2.2.  ToolGateway Calls the Wiki API
 
@@ -1616,10 +1617,10 @@ Table of Contents
       | access_denied        | Stop this attempt.  Another actor    |
       |                      | may have permission.                 |
       +----------------------+--------------------------------------+
-      | invalid_target       | Correct a malformed resource value.  |
-      |                      | Otherwise, stop requesting that      |
-      |                      | target or resource                   |
-      |                      | (Section 4.5.3.2).                   |
+      | invalid_target       | Check the audience, resource         |
+      |                      | requirements, and target support for |
+      |                      | jwt-dpop.  Correct the request or    |
+      |                      | stop (Section 4.5.3.2).              |
       +----------------------+--------------------------------------+
       | invalid_grant        | Check continuation limits            |
       |                      | (Section 4.8.2).                     |
