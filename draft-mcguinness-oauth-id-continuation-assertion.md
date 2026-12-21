@@ -2298,8 +2298,9 @@ Before deployment, check the following
 * The gateway's resource registration at the CAI.
 * Which IdPs the gateway trusts for continuation from each RAS,
   independently of the CAI response ({{assertion-response}}).
-* The gateway's credentials at each token endpoint and a DPoP key
-  it can use for all three requests ({{overview-continuation}}).
+* The gateway's credentials at each token endpoint and one DPoP key
+  for the requests to the CAI, the IdP and the target RAS
+  ({{overview-continuation}}).
 * The gateway's actor mapping and issuer pairing at the IdP. The CAI
   and the IdP need to map the gateway's registrations to the same
   canonical actor identity ({{issuance-checks}}, {{actor-identification}}).
