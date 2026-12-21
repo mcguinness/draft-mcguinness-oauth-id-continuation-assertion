@@ -357,42 +357,33 @@ Unless a case says otherwise, assume:
   shared hop-count limit allows only one more. At most one request
   succeeds across both chains. The same refusal and reservation rules
   apply.
-* Concurrent roots: no matching chain authorization exists. Two
-  otherwise authorized root exchanges with the same facts, restrictions
-  and maximum chain lifetime arrive at different IdP instances. The
-  shared hop-count limit is two. The IdP establishes chains A and B
-  under one authorization X. The two roots exhaust X's limit. A new
-  continuation from either chain fails with `invalid_grant`.
-* Contrast: with a shared limit of one hop, only one exchange
-  establishes a chain. The other yields an ID-JAG without a handle.
-* Revocation: in the two-hop example, revoking only A leaves X in
-  place. B still cannot continue because A's root still counts.
-  Revoking X instead ends both chains. An otherwise valid first
-  presentation for a recognized hop on either chain then gets
-  `invalid_continuation`.
-* Root retry: a new root uses the last hop under a shared hop-count
-  limit. The client loses the response and repeats the otherwise
-  authorized root exchange. If the IdP issues a new ID-JAG, it omits
-  the handle and creates no chain. An IdP returning the original
-  ID-JAG returns its original handle. Neither outcome adds a hop.
-* Rotated refresh token: the chains are anchored to a grant. After the
-  shared hop-count limit is exhausted, the root client presents a
-  rotated refresh token of the same grant in a new root exchange. The
-  shared limit still applies, so the IdP omits the handle and creates
-  no chain.
-* Separate tasks: a root exchange for a separately approved task
-  matches the same root facts, restrictions and maximum lifetime.
-  The exhausted limit still applies. The IdP omits the handle.
-* Contrast: policy restricts the second task to different actors or
-  targets. The IdP establishes a chain under a different authorization,
-  so the first authorization's exhausted limit does not apply. The
-  same holds if only the maximum chain lifetime differs, including
-  when only one chain has a maximum. Revoking the first authorization
-  leaves the second chain and its limits unchanged.
-* New root after revocation: the IdP cannot reuse a revoked chain
-  authorization even when all the recorded values match. If the
-  conditions in 4.1.2 hold and no other authorization matches, the
-  IdP establishes a chain under a new authorization.
+* Concurrent roots: two otherwise authorized root exchanges with
+  matching values (5.1) arrive at different IdP instances. No matching
+  authorization exists yet.
+
+  | Shared hop-count limit | Result |
+  |---|---|
+  | One | One exchange establishes a chain. The other ID-JAG has no handle. |
+  | Two | The IdP establishes chains A and B under one authorization X. Both roots count. |
+
+* Each row starts with A and B active and X's two-hop limit exhausted.
+
+  | Event | Result |
+  |---|---|
+  | Continue from A or B | `invalid_grant`. |
+  | Revoke A, then continue from B | `invalid_grant`. A's root still counts. |
+  | Revoke X, then continue from either recognized root | `invalid_continuation`. Both chains have ended. |
+  | Retry a root exchange after losing the response | A new ID-JAG omits the handle. Returning the original preserves its handle. Neither adds a hop. |
+  | Use a rotated refresh token for the same grant in a matching root exchange | The new ID-JAG omits the handle. |
+  | Request a matching root for a separately approved task | The new ID-JAG omits the handle. |
+
+* If the second task permits different actors or targets, it uses a
+  different authorization. The same holds if only the maximum chain
+  lifetime differs, including when only one chain has a maximum.
+  Neither X's limit nor its revocation affects that chain.
+* After X is revoked, a root exchange with the same values cannot reuse
+  X. If the conditions in 4.1.2 hold and no other authorization matches,
+  the IdP creates a new authorization.
 * Sections: 4.1.2, 4.5.3 (check 6), 4.5.5, 4.7, 4.8, 5.1, 5.3, 5.4.
 
 ### 21. Shared state unavailable

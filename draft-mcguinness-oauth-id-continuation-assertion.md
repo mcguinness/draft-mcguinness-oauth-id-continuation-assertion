@@ -1569,9 +1569,8 @@ until expiry ({{decision-rule}}). None of these extends the chain.
 ## Chain Authorization {#chain-authorization}
 
 The IdP MUST associate each chain with exactly one chain authorization.
-A chain authorization matches a root exchange if it has not been
-revoked and all the following recorded values match those for the
-exchange.
+A chain authorization matches a root exchange if it is unrevoked
+and all the following values agree.
 
 * The authenticated user and tenant.
 * The authenticated root client ({{root-actor}}).
@@ -1581,22 +1580,18 @@ exchange.
   may obtain.
 * The maximum chain lifetime, if any ({{lifecycle-ending}}).
 
-When establishing a chain, the IdP MUST use the matching chain
-authorization if one exists. Otherwise, it MUST create one. If
-concurrent root exchanges with the same values establish several
-chains, the IdP MUST associate them with the same authorization.
+To establish a chain, the IdP MUST reuse a matching authorization
+if one exists. Otherwise, it MUST create one. Concurrent root
+exchanges that establish chains with the same values MUST use
+the same authorization.
 
-The same shared limits apply to matching root exchanges, including
-retries after a lost response and exchanges of rotated refresh tokens
-for the same grant ({{lifecycle-limits}}). Even separately approved
-tasks share a chain authorization if all the values match. Different
-restrictions or a different maximum lifetime require a different
-chain authorization.
+Matching exchanges share any limits on that authorization
+({{lifecycle-limits}}), including on retries, after refresh token
+rotation and for separately approved tasks.
 
-The representation is implementation-specific. The association,
-root facts, restrictions and any maximum lifetime remain fixed for
-the chain's lifetime. Current policy can narrow access within those
-bounds ({{validation}}).
+The association and recorded values remain fixed for the chain's
+lifetime. Their representation is implementation-specific. Current
+policy can narrow access within those bounds ({{validation}}).
 
 The root audience and scope alone neither authorize nor limit later
 targets. RAS permissions and CAI attestation confer no onward access.
@@ -1668,25 +1663,19 @@ management for this purpose.
 
 ## Limits {#lifecycle-limits}
 
-Each limit applies to a hop, a chain, or, if shared, several chains.
-
 | Limit | Count | Applies to |
 |---|---|---|
 | Fan-out | Child hops of the presented hop | One hop |
-| Hop count | Every hop, including the root | One chain, or several if shared |
-| Rate | New continuations issued in a policy-defined window | One chain, or several if shared |
+| Hop count | Every hop, including the root | One chain or all chains under one authorization |
+| Rate | New continuations issued in a policy-defined window | One chain or all chains under one authorization |
 
-The rate limit counts only successful issuances. Each new grant
-is a hop. The hop count includes every hop in the chain, including
-siblings, regardless of actor identity ({{onward-actor}}) or
-nesting depth.
+The hop count includes all branches and siblings, regardless of
+actor identity or `act` nesting depth ({{onward-actor}}).
+Only successful continuations count toward the rate limit.
 
 Tenant policy can set shared hop-count and rate limits on a chain
-authorization ({{chain-authorization}}). These limits apply across
-all chains under that authorization. A shared hop-count limit counts
-every hop, including each root. A shared rate limit counts only new
-continuations in its policy window. Ending a chain does not erase
-its contribution to either limit.
+authorization ({{chain-authorization}}). Ending a chain does not
+erase its contribution to either shared limit.
 
 The IdP MUST enforce a finite hop-count limit on every chain, using
 the tenant's configured value or the IdP's default. This prevents a
@@ -3002,10 +2991,10 @@ grant ({{onward-actor}}).
 
 At the hop-count limit, an otherwise valid request fails with
 `invalid_grant`. Waiting for the next run does not reset the limit
-({{client-limits}}). Further runs need a new chain. Only a new root
-exchange, such as one by AssistantApp, can establish one. If the
-exchange matches a chain authorization whose shared hop-count
-limit is exhausted, it cannot establish a chain ({{lifecycle-limits}}).
+({{client-limits}}). Further runs require a new chain. Even a new
+root exchange by AssistantApp cannot start one if it matches a chain
+authorization with an exhausted shared hop-count limit
+({{lifecycle-limits}}).
 
 ### A Target Outside the Chain Authorization {#example-dynamic}
 
