@@ -1555,12 +1555,12 @@ remain valid. Credential and chain lifetimes are independent.
 | Access token | The client can no longer use it at the resource. |
 | Chain | No hop in the chain can continue. |
 
-Revocation of a chain or subtree does not invalidate issued ID-JAGs
-or access tokens. Redemption just before expiry can extend access
-by the token lifetime the RAS selects. A refresh token can extend
-access further, though the base profile recommends against issuing
-one. Offline attenuation can also leave a credential usable until
-expiry ({{decision-rule}}). None of these extends the chain.
+Revoking a chain authorization, chain or subtree does not invalidate
+issued ID-JAGs or access tokens. Redemption just before expiry can
+extend access by the token lifetime the RAS selects. A refresh token
+can extend access further, though the base profile recommends against
+issuing one. Offline attenuation can also leave a credential usable
+until expiry ({{decision-rule}}). None of these extends the chain.
 
 ## Chain Authorization {#chain-authorization}
 
@@ -1575,11 +1575,11 @@ following hold.
   tenant, root client, authentication context, and lifecycle anchor.
 * Its recorded restrictions are those that apply to the root exchange.
 
-When these conditions hold, the existing authorization's shared limits
-apply to the root exchange and the resulting chain, even if the IdP
-associates that chain with a different chain authorization
-({{lifecycle-limits}}). Examples include a retry after a lost response
-and an exchange of a rotated refresh token for the same grant.
+A retry after a lost response or an exchange of a rotated refresh
+token for the same grant can meet these conditions. For each chain
+authorization that meets them, its shared limits apply to the root
+exchange and the resulting chain, even if the IdP associates that
+chain with another authorization ({{lifecycle-limits}}).
 
 The IdP records the following information.
 
@@ -1642,8 +1642,10 @@ chain. Expiry ends the chain.
 | IdP revokes a subtree | The hop and its descendants cannot continue. |
 | RAS withdraws authorization | The CAI stops issuance on observing it. |
 
-Sharing a limit alone does not extend revocation to chains associated
-with another chain authorization ({{lifecycle-limits}}).
+Revoking a chain authorization removes its shared limits from chains
+associated with other chain authorizations. Those chains remain
+subject to all other applicable limits ({{lifecycle-limits}}).
+Revoking an individual chain leaves its chain authorization in place.
 
 Only grant-anchored chains can outlive logout ({{example-background}}),
 even if the session produced the grant. Through a policy event or at
@@ -1683,10 +1685,10 @@ an existing chain authorization ({{chain-authorization}}) MUST NOT
 evade its shared limits, whether it retries an earlier root exchange
 or presents a rotated refresh token of the same grant.
 
-Each applicable shared hop-count limit counts the root and all child
-hops. A shared rate limit counts only new continuations in its policy
-window. Ending a chain does not erase its contribution to a limit
-that still applies to other chains.
+Each shared hop-count limit counts every hop, including the root,
+in each chain it covers. A shared rate limit counts only new
+continuations in its policy window. Ending a chain does not erase
+its contribution to a limit that still applies to other chains.
 
 The IdP MUST enforce a finite hop-count limit on every chain, using
 the tenant's configured value or the IdP's default. This prevents a
@@ -3098,8 +3100,9 @@ JWT Authorization Grant specifications, on whose work this document builds.
 * Let the IdP decide which root exchanges share a chain authorization
   when their recorded root facts and restrictions match. A root
   exchange that presents a rotated refresh token, like a retried one,
-  cannot evade shared hop-count and rate limits. Sharing a limit
-  alone does not extend revocation to other chain authorizations.
+  cannot evade shared hop-count and rate limits. Revoking a chain
+  authorization ends its chains and removes its shared limits from
+  other chains.
   When an applicable shared hop-count limit is exhausted, a new
   root ID-JAG omits the handle. Returning the original ID-JAG on
   retry preserves its handle.

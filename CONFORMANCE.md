@@ -351,8 +351,8 @@ Unless a case says otherwise, assume:
 * Resulting state: at most one additional hop. A request rejected by the
   hop-count limit leaves no reservation and consumes no continuation
   budget, so its assertion can be presented again until it expires.
-* Variant: the requests continue different chains rooted in the same
-  chain authorization. Each chain has room for another hop, but their
+* Variant: the requests continue different chains associated with the
+  same chain authorization. Each has room for another hop, but their
   shared hop-count limit allows only one more. At most one request
   succeeds across both chains. The same refusal and reservation rules
   apply.
@@ -376,13 +376,17 @@ Unless a case says otherwise, assume:
   root exchange cannot use it. The IdP establishes a chain only if
   current policy permits continuation, under a new chain
   authorization.
-* Separate authorizations: chain A has only its root. Its chain
-  authorization has a shared limit of three hops. A second root
-  exchange meets the conditions in 5.1, but the IdP associates
-  chain B with a different chain authorization. Both roots count,
-  leaving one hop. The IdP revokes A's chain authorization. A ends
-  and B remains active. One continuation from B succeeds and consumes
-  the last hop. A fresh assertion for B then gets `invalid_grant`.
+* Separate authorizations: the IdP associates chain A with chain
+  authorization X. The root exchange for chain B meets the conditions
+  in 5.1 for X, but the IdP creates a new authorization Y for B.
+  Each has a shared limit of two hops. Both roots count against X and only
+  B's root counts against Y. A continuation from B fails with
+  `invalid_grant` because X's limit is exhausted.
+* The IdP revokes X. A ends and X's limit no longer applies to B.
+  A fresh assertion for B succeeds, consuming Y's last hop. A further
+  continuation from B fails with `invalid_grant` under Y's limit.
+* Contrast: if the IdP revokes only A, X remains in place. The same
+  continuation from B still fails with `invalid_grant` under X's limit.
 * Contrast: if both chains use the same chain authorization, revoking
   it ends both chains. An otherwise valid first presentation for a
   recognized hop on either chain gets `invalid_continuation`.
