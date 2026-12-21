@@ -2024,7 +2024,7 @@ actor ({{recovery-checks}}, {{security-actor-issuers}}).
 Descendant grants preserve inherited actor objects unchanged. When
 creating an actor object, the IdP can minimize disclosure by including
 only members suitable for every later recipient on that branch. This
-avoids a later denial under disclosure policy.
+reduces the risk of a later denial under disclosure policy.
 
 # IANA Considerations {#iana}
 
