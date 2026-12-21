@@ -228,11 +228,10 @@ Unless a case says otherwise, assume:
   `wiki-gw-27` at WikiRAS. If the client authenticates there as
   `wiki-gw-28`, a different client, WikiRAS returns `invalid_grant`
   even with a valid proof for the bound key.
-* Variant: WikiRAS accepts a DPoP-bound ID-JAG without client
-  authentication. The client that recovered the grant through another
-  IdP registration presents the unredeemed ID-JAG with a fresh proof
-  of the bound key and no client authentication. WikiRAS identifies
-  the client as `wiki-gw-27` from the ID-JAG and issues an access token.
+* Variant: after recovery through another IdP registration, the
+  client presents the unredeemed ID-JAG and a fresh proof of the
+  bound key. WikiRAS accepts the proof without client authentication,
+  uses `wiki-gw-27` from the grant and issues an access token.
 * Sections: 4.5.5, 4.5.6.1, 4.5.6.2, 4.6.4, 4.7, 4.8, 7, 7.1, 7.2, 8.3.
 
 ## Simultaneous Failures
