@@ -2249,6 +2249,11 @@ Before deployment, check the following
   Otherwise every continuation fails the `act` comparison with
   `invalid_request`.
 * The gateway's client identifier at the target RAS.
+* For an IdP with tenant-specific registrations, a gateway
+  registration that applies to each tenant whose chains the gateway
+  continues ({{tenant-registration}}). The CAI response identifies
+  only the IdP, and the assertion names no tenant, so the gateway
+  selects its registration from configuration.
 * The continuation grant profile in the metadata of each RAS from
   which workloads continue ({{metadata-ras}}). As with the base
   profile, the listing shows that the RAS implements the processing
