@@ -1660,8 +1660,9 @@ blocks both continuation and recovery ({{recovery-checks}}).
 RAS withdrawal can take effect later if the CAI relies on
 self-contained evidence ({{issuance-checks}}). Existing assertions
 remain subject to {{validation}} or, for recovery, {{recovery-checks}}.
-Stopping continuation from descendants accepted at other RASes
-requires IdP revocation of the chain or subtree.
+RAS withdrawal alone does not stop continuation from descendants
+accepted at other RASes. Ending the chain or revoking the subtree at
+the IdP does.
 
 Each deployment determines how users and administrators review and
 revoke chains at the IdP. {{GRANT-MGMT}} describes OAuth grant
