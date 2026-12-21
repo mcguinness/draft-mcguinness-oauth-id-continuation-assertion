@@ -1553,8 +1553,12 @@ following hold.
 
 For example, a retry after a lost response, or a root exchange that
 presents a rotated refresh token of the same grant, can use the chain
-authorization of the earlier exchange. The IdP records the following
-information.
+authorization of the earlier exchange. A root exchange that meets
+these conditions remains subject to the shared limits of the existing
+chain authorization, whichever chain authorization the IdP associates
+it with ({{lifecycle-limits}}).
+
+The IdP records the following information.
 
 * The authenticated user and tenant.
 * The authenticated root client ({{root-actor}}).
