@@ -1453,7 +1453,7 @@ the following actions.
 
 | Response | Client action |
 |:---------|:--------------|
-| `invalid_request` | Correct a malformed request; otherwise obtain a fresh assertion or stop. See {{lost-response}} for retries. |
+| `invalid_request` | Correct a malformed request; otherwise obtain a fresh assertion or stop. If a fresh assertion fails the same way, stop ({{permanent-failure}}). See {{lost-response}} for retries. |
 | `access_denied` | Stop this attempt. Another actor may have permission. |
 | `invalid_grant` | Check continuation limits ({{client-limits}}). |
 | `invalid_continuation` | Stop using this hop ({{permanent-failure}}). |
@@ -1468,6 +1468,12 @@ presented hop. An ended chain requires a new, authorized root
 exchange with an active anchor ({{root-establishment}}). A client
 without a suitable subject token depends on the root client for
 that exchange. Old handles remain unusable.
+
+Once the IdP discards an ended chain's hop records
+({{implementation-state}}), it cannot identify that chain's handles
+and returns `invalid_request` (check 3 in {{validation}}). A repeated
+`invalid_request` for a fresh assertion in a well-formed request can
+therefore mean that the chain has ended.
 
 ### Continuation Limits {#client-limits}
 
