@@ -652,8 +652,8 @@ establish all of the following before issuing the assertion.
    Eligibility of another authorization bound to the same hop does
    not satisfy this check. The CAI checks RAS authorization state.
    If the RAS defines the authorization by a self-contained,
-   short-lived token it issued, the CAI can instead verify that
-   token ({{separate-cai}}).
+   short-lived token it issued and that token conveys eligibility,
+   the CAI can instead verify that token ({{separate-cai}}).
 
 The CAI SHOULD perform a live recheck if the tenant requires withdrawal
 of an authorization to stop issuance before the RAS token expires.
@@ -702,6 +702,11 @@ A separate CAI MUST obtain the handle and evidence of acceptance and
 continued eligibility from a source authoritative for the RAS within
 its domain. The sources are RAS authorization state, an introspection
 response or a self-contained, short-lived token issued by the RAS.
+The presence of `identity_continuation_handle` in an access token or
+introspection response establishes the handle binding but not
+eligibility. The CAI obtains evidence of eligibility for that
+authorization from RAS state or other authoritative evidence
+supplied by the RAS.
 
 * For an access token, use introspection or validate a self-contained
   token. Introspection's `active` member reports only token activity

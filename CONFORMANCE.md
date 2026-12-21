@@ -646,6 +646,11 @@ Unless a case says otherwise, assume:
   Token carrying H0. The assignment identifies the second, ineligible
   authorization. The CAI returns `invalid_request` even though the
   first authorization is eligible and bound to the same handle.
+* Introspection variant: a separate CAI introspects the second access
+  token. The response has `active` set to `true` and carries H0 in
+  `identity_continuation_handle`. RAS state records the second
+  authorization as ineligible, so the CAI returns `invalid_request`.
+  The handle establishes the binding, not eligibility.
 * Sections: 4.3, 4.3.1, 4.4.1.2, 4.4.2, 4.4.2.1, 4.4.6, A.3, B.1.6,
   B.2.2.
 
