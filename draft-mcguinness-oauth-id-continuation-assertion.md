@@ -1669,13 +1669,13 @@ management for this purpose.
 
 ## Limits {#lifecycle-limits}
 
-Each limit applies to a hop or a chain.
+Each limit applies to a hop, a chain, or, if shared, several chains.
 
 | Limit | Count | Applies to |
 |---|---|---|
 | Fan-out | Child hops of the presented hop | One hop |
-| Hop count | The root and all its descendants | One chain |
-| Rate | New continuations issued in a policy-defined window | One chain |
+| Hop count | Every hop, including the root | One chain, or several if shared |
+| Rate | New continuations issued in a policy-defined window | One chain, or several if shared |
 
 The rate limit counts only successful issuances. Each new grant
 is a hop. The hop count includes every hop in the chain, including
