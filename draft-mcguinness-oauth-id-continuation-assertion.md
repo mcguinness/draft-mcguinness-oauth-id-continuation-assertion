@@ -205,8 +205,11 @@ IdP. For configuration, HTTP messages, and error handling, see
 Here the IdP starts a chain when it issues AgentApp's ID-JAG. It records
 the root hop and includes an opaque reference to that hop in the
 ID-JAG. GatewayRAS binds this continuation handle to the authorization
-and issues an access token. The call can also succeed without a
-handle, but ToolGateway cannot continue from it.
+and issues an access token. If the ID-JAG omits the handle, AgentApp
+can still call ToolGateway, but ToolGateway cannot continue from that
+authorization. The access
+token itself need not carry the handle, because the binding stays in
+GatewayRAS's authorization state ({{handle-propagation}}).
 
 ### ToolGateway Calls the Wiki API {#overview-continuation}
 
@@ -881,29 +884,34 @@ as specified in Section 5.2 of {{RFC6749}} and Section 2.2.2 of
 : Client authentication failed (Section 5.2 of {{RFC6749}}).
 
 `invalid_request`:
-: The request includes a prohibited parameter ({{assertion-token-exchange}})
-  or the subject token fails {{subject-token-validation}}. This
-  includes an unknown, expired, or revoked token, a token invalid
-  for the resource the client operates, or a mismatch with
-  `subject_token_type`.
+: The request or the subject token is invalid, or one of the checks in
+  {{issuance-checks}} fails, in one of the following ways.
 
-  This error also applies to the following failures of the checks in
-  {{issuance-checks}}: the CAI cannot establish the handle's integrity
-  (check 1), an attenuated credential fails validation (check 3), the
-  authorization has no bound handle or the token carries a different
-  handle (check 4), or the authorization is no longer active or its
-  binding does not record eligibility for continuation (check 5).
+  * The request includes a prohibited parameter
+    ({{assertion-token-exchange}}).
+  * The subject token fails {{subject-token-validation}}. This
+    includes an unknown, expired, or revoked token, a token invalid
+    for the resource the client operates, or a mismatch with
+    `subject_token_type`.
+  * The CAI cannot establish the handle's integrity (check 1).
+  * An attenuated credential fails validation (check 3).
+  * The authorization has no bound handle, or the token carries a
+    different handle (check 4).
+  * The authorization is no longer active, or its binding does not
+    record eligibility for continuation (check 5).
 
 `access_denied`:
 : The subject token is valid, but the actor may not obtain an
-  assertion for that authorization. The CAI lacks authority to attest
-  to the actor's association with the RAS authorization
-  ({{assertion-client-auth}}), the CAI has no trusted mapping of the
-  authenticated actor to a canonical actor identity (check 3 in
-  {{issuance-checks}}), no authenticated state designates the
-  actor for a forwarded request or scheduled run (check 4 in
-  {{issuance-checks}}), or a restriction the domain adds on issuance
-  applies. Reissuing the subject token does not resolve this error.
+  assertion for that authorization, for one of the following reasons.
+  Reissuing the subject token does not resolve this error.
+
+  * The CAI lacks authority to attest to the actor's association with
+    the RAS authorization ({{assertion-client-auth}}).
+  * The CAI has no trusted mapping of the authenticated actor to a
+    canonical actor identity (check 3 in {{issuance-checks}}).
+  * No authenticated state designates the actor for a forwarded
+    request or scheduled run (check 4 in {{issuance-checks}}).
+  * A restriction the domain adds on issuance applies.
 
 `unauthorized_client`:
 : The client is not permitted to use this grant type.
@@ -1137,9 +1145,11 @@ cannot resolve the user's subject identifier or the actor's client
 identifier at the target RAS ({{onward-id-jag}}), the error is
 `access_denied`.
 
-The first row applies even when both `scope` and `authorization_details`
-are present. The error applies if the IdP cannot meet the minimum
-grant or the granted values are not permitted in combination.
+The following table gives the minimum grant for each form of request.
+The IdP returns the listed error if it cannot meet that minimum or if
+the granted values are not permitted in combination. A request that
+includes `scope` uses the first row even if it also includes
+`authorization_details`.
 
 | Request | Minimum grant | Error |
 |:--------|:--------------|:------|
@@ -1451,7 +1461,7 @@ IdP, the IdP rejects the request ({{error-response}}).
 For replay prevention, an IdP without idempotent retry need retain
 only the reserved pairs. For recovery, see {{idempotent-retry}}.
 
-## Client Error Handling {#client-recovery}
+## Handling Errors from the IdP {#client-recovery}
 
 For common IdP errors ({{error-response}}), the client can take
 the following actions.
@@ -1460,6 +1470,7 @@ the following actions.
 |:---------|:--------------|
 | `invalid_request` | Correct a malformed request; otherwise obtain a fresh assertion or stop. If a fresh assertion fails the same way, stop ({{permanent-failure}}). See {{lost-response}} for retries. |
 | `access_denied` | Stop this attempt. Another actor may have permission. |
+| `invalid_target` | Check the audience, resource requirements, and target support for `jwt-dpop`. Correct the request or stop ({{continuation-authorization}}). |
 | `invalid_grant` | Check continuation limits ({{client-limits}}). |
 | `invalid_continuation` | Stop using this hop ({{permanent-failure}}). |
 | `invalid_dpop_proof` | Correct the proof and sign it with the key bound to the assertion. If that key is unavailable, obtain a fresh assertion. |
@@ -1758,10 +1769,11 @@ The fingerprint MUST cover all of the following.
 * A SHA-256 hash of the exact `subject_token` after form decoding.
   This binds the fingerprint to the assertion and its handle.
 
-The fingerprint covers only these values. The client registration and
-authentication credential do not participate in matching, so another
-registration of the same canonical actor can recover the grant by
-proving possession of the `cnf` key.
+The fingerprint covers only these values. Recovery still requires
+fresh client authentication ({{recovery-checks}}), but the client
+registration and credential used do not participate in matching.
+Another registration of the same canonical actor can therefore recover
+the grant by authenticating and proving possession of the `cnf` key.
 
 In addition to the retention required by {{validation-replay}}, an
 IdP offering idempotent retry MUST retain the ISSUED reservation, its
@@ -2013,7 +2025,7 @@ actor ({{recovery-checks}}, {{security-actor-issuers}}).
 Descendant grants preserve inherited actor objects unchanged. When
 creating an actor object, the IdP can minimize disclosure by including
 only members suitable for every later recipient on that branch. This
-avoids a later denial under disclosure policy.
+reduces the risk of a later denial under disclosure policy.
 
 # IANA Considerations {#iana}
 
@@ -2439,8 +2451,11 @@ and URI of that request ({{RFC9449}}).
   ToolGateway to client `wiki-gw-27` at WikiRAS.
 * ToolGateway maps the travel policy lookup to the audience
   `https://ras.wiki.example/`, resource `https://api.wiki.example/`,
-  and scope `wiki.read`. WikiRAS trusts the IdP and supports
-  `jwt-dpop`. It does not implement continuation.
+  and scope `wiki.read`.
+* WikiRAS trusts the IdP as an ID-JAG issuer and supports `jwt-dpop`.
+  It does not implement continuation. The IdP trusts WikiRAS as a
+  target, and its configuration for WikiRAS records `jwt-dpop`
+  support ({{continuation-authorization}}).
 
 ### GatewayRAS Binds H0 and Issues an Access Token {#example-gateway-root}
 
@@ -2779,8 +2794,8 @@ permits `expenses.read` at ExpenseRAS, `trips.read` at TravelRAS, and
 
 ExpenseApp redeems its root ID-JAG at ExpenseRAS using `jwt-bearer`
 with a DPoP proof. ExpenseRAS binds the root hop (H0) to the
-authorization and issues a DPoP-bound access token (AT1) without
-a handle.
+authorization and issues a DPoP-bound access token (AT1) that does
+not carry the handle. The binding stays in ExpenseRAS state.
 
 ExpenseAPI verifies AT1 and the proof on the incoming request and
 asks the Expense Transaction Token Service (TTS) for a Transaction
