@@ -1513,8 +1513,10 @@ of attempts.
 
 For a rate limit, the client can wait for the policy window to end.
 Unless policy changes, a fan-out limit requires another eligible
-hop and a hop-count limit requires another eligible chain. Shared
-limits still apply. A root exchange that would establish a new chain
+hop and a per-chain hop-count limit requires another eligible chain.
+An exhausted shared hop-count limit prevents continuation on every
+chain to which it applies ({{lifecycle-limits}}). A root exchange
+that would establish a new chain
 under an exhausted shared hop-count limit yields an ID-JAG without a
 handle ({{chain-establishment}}), so a later request to the CAI fails
 with `invalid_request` ({{assertion-error-response}}). If the IdP
