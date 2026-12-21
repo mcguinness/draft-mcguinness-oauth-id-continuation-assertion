@@ -623,10 +623,14 @@ establish all of the following before issuing the assertion.
 2. Proof of possession. The actor has proved possession of the key in
    `cnf`.
 
-3. Actor identity. The `act` claim identifies the authenticated actor.
-   If the actor received an attenuated credential, the CAI has
-   validated that credential, whether it is the subject token or the
-   carrier that conveyed it ({{decision-rule}}).
+3. Actor identity. The `act` claim carries the canonical actor
+   identity that the IdP uses for the authenticated actor
+   ({{actor-identification}}). The CAI derives `act.iss` and `act.sub`
+   from its trusted mapping of the actor to that identity. The mapping
+   is deployment-specific. If the actor received an attenuated
+   credential, the CAI has validated that credential, whether it is
+   the subject token or the carrier that conveyed it
+   ({{decision-rule}}).
 
 4. Authorization binding. The handle is bound to the RAS authorization
    for this request ({{hop-activation}}). The actor is associated with
@@ -2214,9 +2218,16 @@ without establishing continuation eligibility.
 
 ## Client Registration and Provisioning {#implementation-provisioning}
 
-Before deployment, check the gateway's resource registration at the
-CAI, its actor mapping and issuer pairing at the IdP, and its client
-identifier at the target RAS. See {{example-gateway-provisioning}}.
+Before deployment, check the following
+({{example-gateway-provisioning}}).
+
+* The gateway's resource registration at the CAI.
+* The gateway's actor mapping and issuer pairing at the IdP. The CAI
+  and the IdP need to map the gateway's registrations to the same
+  canonical actor identity ({{issuance-checks}}, {{actor-identification}}).
+  Otherwise every continuation fails the `act` comparison with
+  `invalid_request`.
+* The gateway's client identifier at the target RAS.
 
 ## Access Token Reuse {#token-reuse}
 
@@ -2349,10 +2360,26 @@ receives Alice's ID Token.
 ### Gateway Configuration {#example-gateway-provisioning}
 
 ToolGateway has client registrations at GatewayRAS, the IdP, and
-WikiRAS. It uses a separate JWT client assertion addressed to each
-server ({{RFC7523}}). It also has a DPoP key. It signs a fresh proof
-with that key for each token request and each wiki API request,
-using the method and URI of that request ({{RFC9449}}).
+WikiRAS, each with its own client identifier.
+
+| Server | ToolGateway's client identifier |
+|:-------|:--------------------------------|
+| GatewayRAS | `gateway-local-42` |
+| IdP | `tool-gateway` |
+| WikiRAS | `wiki-gw-27` |
+
+ToolGateway uses a separate JWT client assertion addressed to each
+server. Each client assertion's `sub` is ToolGateway's client
+identifier at that server (Section 3 of {{RFC7523}}). GatewayRAS and
+the IdP map their registrations to the same canonical actor identity,
+(`https://gateway.example/`, `tool-gateway`). GatewayRAS uses that
+pair in the assertion's `act` ({{issuance-checks}}). The IdP derives
+it independently when it authenticates ToolGateway
+({{actor-identification}}).
+
+ToolGateway also has a DPoP key. It signs a fresh proof with that key
+for each token request and each wiki API request, using the method
+and URI of that request ({{RFC9449}}).
 
 * GatewayRAS protects `https://gateway.example/` and acts as the CAI.
   GatewayRAS registers ToolGateway as the operator of that resource.
@@ -2363,8 +2390,7 @@ using the method and URI of that request ({{RFC9449}}).
   attest to its hops and permits its
   pairing with ToolGateway's identity authority,
   `https://gateway.example/` ({{issuer-trust}}). The IdP maps
-  ToolGateway to the actor (`https://gateway.example/`,
-  `tool-gateway`) and to client `wiki-gw-27` at WikiRAS.
+  ToolGateway to client `wiki-gw-27` at WikiRAS.
 * ToolGateway maps the travel policy lookup to the audience
   `https://ras.wiki.example/`, resource `https://api.wiki.example/`,
   and scope `wiki.read`. WikiRAS trusts the IdP and supports

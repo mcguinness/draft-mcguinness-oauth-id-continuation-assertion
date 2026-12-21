@@ -711,3 +711,22 @@ Unless a case says otherwise, assume:
   a top-level `sid` claim.
 * Resulting state: no reservation and no new hop.
 * Sections: 3.2, 4.5.3 (check 2), 4.5.3.1, 4.7, 5.2.
+
+## Actor Mapping
+
+### 39. CAI and IdP map the actor differently
+
+* State: ToolGateway's client identifier is `gateway-local-42` at
+  GatewayRAS and `tool-gateway` at the IdP. The IdP maps its
+  registration to the canonical actor identity
+  (`https://gateway.example/`, `tool-gateway`). GatewayRAS, acting as
+  CAI, copies the `sub` of ToolGateway's client authentication into
+  `act`, giving (`https://gateway.example/`, `gateway-local-42`).
+* Request: a first presentation of that assertion, with ToolGateway's
+  client authentication at the IdP and a valid DPoP proof.
+* Response: `invalid_request`. The `act` claim does not match the
+  authenticated client's canonical actor identity (check 4).
+* Resulting state: no reservation and no hop. Presenting the same
+  assertion again fails the same way. A fresh assertion from a CAI
+  that uses the IdP's mapping succeeds.
+* Sections: 4.4.1.2 (check 3), 4.5.3 (check 4), 4.5.6.1, A.2, B.1.1.
