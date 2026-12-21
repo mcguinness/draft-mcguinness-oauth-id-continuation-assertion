@@ -205,8 +205,10 @@ IdP. For configuration, HTTP messages, and error handling, see
 Here the IdP starts a chain when it issues AgentApp's ID-JAG. It records
 the root hop and includes an opaque reference to that hop in the
 ID-JAG. GatewayRAS binds this continuation handle to the authorization
-and issues an access token. The call can also succeed without a
-handle, but ToolGateway cannot continue from it.
+and issues an access token. If the ID-JAG has no handle, the call
+still succeeds, but ToolGateway cannot continue from it. The access
+token itself need not carry the handle, because the binding stays in
+GatewayRAS's authorization state ({{handle-propagation}}).
 
 ### ToolGateway Calls the Wiki API {#overview-continuation}
 
@@ -2779,8 +2781,8 @@ permits `expenses.read` at ExpenseRAS, `trips.read` at TravelRAS, and
 
 ExpenseApp redeems its root ID-JAG at ExpenseRAS using `jwt-bearer`
 with a DPoP proof. ExpenseRAS binds the root hop (H0) to the
-authorization and issues a DPoP-bound access token (AT1) without
-a handle.
+authorization and issues a DPoP-bound access token (AT1) that does
+not carry the handle. The binding stays in ExpenseRAS state.
 
 ExpenseAPI verifies AT1 and the proof on the incoming request and
 asks the Expense Transaction Token Service (TTS) for a Transaction
