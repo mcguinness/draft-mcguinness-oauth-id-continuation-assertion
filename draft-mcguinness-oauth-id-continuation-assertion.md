@@ -1476,9 +1476,9 @@ exchange with an active anchor ({{root-establishment}}). A client
 without a suitable subject token depends on the root client for
 that exchange. Old handles remain unusable.
 
-Once the IdP discards an ended chain's hop records
-({{implementation-state}}), it cannot identify that chain's handles
-and returns `invalid_request` (check 3 in {{validation}}). A repeated
+For a new grant, an IdP that has discarded an ended chain's hop
+records ({{implementation-state}}) cannot resolve the handle and
+returns `invalid_request` (check 3 in {{validation}}). A repeated
 `invalid_request` for a fresh assertion in a well-formed request can
 therefore mean that the chain has ended.
 
@@ -2294,6 +2294,9 @@ continuation unless the target RAS issued a refresh token.
 * The IdP retains hop records for the life of the chain. It can defer
   building the tree if handles resolve to the same root and chain
   authorization and replay reservations remain in force.
+* An IdP that offers idempotent retry retains enough hop and chain
+  state to apply the recovery checks ({{recovery-checks}}) throughout
+  the retry window, even after the chain ends.
 * Storing each hop's issued `act` value, if any, lets the IdP carry
   delegation forward without traversing the tree ({{onward-actor}}).
   Revocation still depends on ancestry.
