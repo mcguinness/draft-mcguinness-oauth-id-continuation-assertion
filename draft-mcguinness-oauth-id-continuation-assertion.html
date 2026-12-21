@@ -1308,7 +1308,7 @@ services that support continuation.<a href="#section-abstract-2" class="pilcrow"
                 <p id="section-toc.1-1.4.2.7.1"><a href="#section-4.7" class="auto internal xref">4.7</a>.  <a href="#name-replay-prevention" class="internal xref">Replay Prevention</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.8">
-                <p id="section-toc.1-1.4.2.8.1"><a href="#section-4.8" class="auto internal xref">4.8</a>.  <a href="#name-client-error-handling" class="internal xref">Client Error Handling</a></p>
+                <p id="section-toc.1-1.4.2.8.1"><a href="#section-4.8" class="auto internal xref">4.8</a>.  <a href="#name-handling-errors-from-the-id" class="internal xref">Handling Errors from the IdP</a></p>
 <ul class="compact toc ulBare ulEmpty">
 <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.8.2.1">
                     <p id="section-toc.1-1.4.2.8.2.1.1"><a href="#section-4.8.1" class="auto internal xref">4.8.1</a>.  <a href="#name-permanent-continuation-fail" class="internal xref">Permanent Continuation Failure</a></p>
@@ -1642,8 +1642,11 @@ IdP. For configuration, HTTP messages, and error handling, see
 <p id="section-1.2.1-1">Here the IdP starts a chain when it issues AgentApp's ID-JAG. It records
 the root hop and includes an opaque reference to that hop in the
 ID-JAG. GatewayRAS binds this continuation handle to the authorization
-and issues an access token. The call can also succeed without a
-handle, but ToolGateway cannot continue from it.<a href="#section-1.2.1-1" class="pilcrow">¶</a></p>
+and issues an access token. If the ID-JAG omits the handle, AgentApp
+can still call ToolGateway, but ToolGateway cannot continue from that
+authorization. The access
+token itself need not carry the handle, because the binding stays in
+GatewayRAS's authorization state (<a href="#handle-propagation" class="auto internal xref">Section 4.4.2</a>).<a href="#section-1.2.1-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="overview-continuation">
@@ -2549,31 +2552,59 @@ as specified in Section 5.2 of <span>[<a href="#RFC6749" class="cite xref">RFC67
 <dt id="section-4.4.6-2.3">
 <code>invalid_request</code>:</dt>
             <dd style="margin-left: 1.5em" id="section-4.4.6-2.4">
-              <p id="section-4.4.6-2.4.1">The request includes a prohibited parameter (<a href="#assertion-token-exchange" class="auto internal xref">Section 4.4.3</a>)
-or the subject token fails <a href="#subject-token-validation" class="auto internal xref">Section 4.4.4</a>. This
+              <p id="section-4.4.6-2.4.1">The request or the subject token is invalid, or one of the checks in
+<a href="#issuance-checks" class="auto internal xref">Section 4.4.1.2</a> fails, in one of the following ways.<a href="#section-4.4.6-2.4.1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-4.4.6-2.4.2.1">
+                  <p id="section-4.4.6-2.4.2.1.1">The request includes a prohibited parameter
+(<a href="#assertion-token-exchange" class="auto internal xref">Section 4.4.3</a>).<a href="#section-4.4.6-2.4.2.1.1" class="pilcrow">¶</a></p>
+</li>
+                <li class="normal" id="section-4.4.6-2.4.2.2">
+                  <p id="section-4.4.6-2.4.2.2.1">The subject token fails <a href="#subject-token-validation" class="auto internal xref">Section 4.4.4</a>. This
 includes an unknown, expired, or revoked token, a token invalid
 for the resource the client operates, or a mismatch with
-<code>subject_token_type</code>.<a href="#section-4.4.6-2.4.1" class="pilcrow">¶</a></p>
-<p id="section-4.4.6-2.4.2">This error also applies to the following failures of the checks in
-<a href="#issuance-checks" class="auto internal xref">Section 4.4.1.2</a>: the CAI cannot establish the handle's integrity
-(check 1), an attenuated credential fails validation (check 3), the
-authorization has no bound handle or the token carries a different
-handle (check 4), or the authorization is no longer active or its
-binding does not record eligibility for continuation (check 5).<a href="#section-4.4.6-2.4.2" class="pilcrow">¶</a></p>
+<code>subject_token_type</code>.<a href="#section-4.4.6-2.4.2.2.1" class="pilcrow">¶</a></p>
+</li>
+                <li class="normal" id="section-4.4.6-2.4.2.3">
+                  <p id="section-4.4.6-2.4.2.3.1">The CAI cannot establish the handle's integrity (check 1).<a href="#section-4.4.6-2.4.2.3.1" class="pilcrow">¶</a></p>
+</li>
+                <li class="normal" id="section-4.4.6-2.4.2.4">
+                  <p id="section-4.4.6-2.4.2.4.1">An attenuated credential fails validation (check 3).<a href="#section-4.4.6-2.4.2.4.1" class="pilcrow">¶</a></p>
+</li>
+                <li class="normal" id="section-4.4.6-2.4.2.5">
+                  <p id="section-4.4.6-2.4.2.5.1">The authorization has no bound handle, or the token carries a
+different handle (check 4).<a href="#section-4.4.6-2.4.2.5.1" class="pilcrow">¶</a></p>
+</li>
+                <li class="normal" id="section-4.4.6-2.4.2.6">
+                  <p id="section-4.4.6-2.4.2.6.1">The authorization is no longer active, or its binding does not
+record eligibility for continuation (check 5).<a href="#section-4.4.6-2.4.2.6.1" class="pilcrow">¶</a></p>
+</li>
+              </ul>
 </dd>
             <dd class="break"></dd>
 <dt id="section-4.4.6-2.5">
 <code>access_denied</code>:</dt>
             <dd style="margin-left: 1.5em" id="section-4.4.6-2.6">
               <p id="section-4.4.6-2.6.1">The subject token is valid, but the actor may not obtain an
-assertion for that authorization. The CAI lacks authority to attest
-to the actor's association with the RAS authorization
-(<a href="#assertion-client-auth" class="auto internal xref">Section 4.4.1.1</a>), the CAI has no trusted mapping of the
-authenticated actor to a canonical actor identity (check 3 in
-<a href="#issuance-checks" class="auto internal xref">Section 4.4.1.2</a>), no authenticated state designates the
-actor for a forwarded request or scheduled run (check 4 in
-<a href="#issuance-checks" class="auto internal xref">Section 4.4.1.2</a>), or a restriction the domain adds on issuance
-applies. Reissuing the subject token does not resolve this error.<a href="#section-4.4.6-2.6.1" class="pilcrow">¶</a></p>
+assertion for that authorization, for one of the following reasons.
+Reissuing the subject token does not resolve this error.<a href="#section-4.4.6-2.6.1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-4.4.6-2.6.2.1">
+                  <p id="section-4.4.6-2.6.2.1.1">The CAI lacks authority to attest to the actor's association with
+the RAS authorization (<a href="#assertion-client-auth" class="auto internal xref">Section 4.4.1.1</a>).<a href="#section-4.4.6-2.6.2.1.1" class="pilcrow">¶</a></p>
+</li>
+                <li class="normal" id="section-4.4.6-2.6.2.2">
+                  <p id="section-4.4.6-2.6.2.2.1">The CAI has no trusted mapping of the authenticated actor to a
+canonical actor identity (check 3 in <a href="#issuance-checks" class="auto internal xref">Section 4.4.1.2</a>).<a href="#section-4.4.6-2.6.2.2.1" class="pilcrow">¶</a></p>
+</li>
+                <li class="normal" id="section-4.4.6-2.6.2.3">
+                  <p id="section-4.4.6-2.6.2.3.1">No authenticated state designates the actor for a forwarded
+request or scheduled run (check 4 in <a href="#issuance-checks" class="auto internal xref">Section 4.4.1.2</a>).<a href="#section-4.4.6-2.6.2.3.1" class="pilcrow">¶</a></p>
+</li>
+                <li class="normal" id="section-4.4.6-2.6.2.4">
+                  <p id="section-4.4.6-2.6.2.4.1">A restriction the domain adds on issuance applies.<a href="#section-4.4.6-2.6.2.4.1" class="pilcrow">¶</a></p>
+</li>
+              </ul>
 </dd>
             <dd class="break"></dd>
 <dt id="section-4.4.6-2.7">
@@ -2879,9 +2910,11 @@ authorization for the referenced hop and current policy. If the IdP
 cannot resolve the user's subject identifier or the actor's client
 identifier at the target RAS (<a href="#onward-id-jag" class="auto internal xref">Section 4.6</a>), the error is
 <code>access_denied</code>.<a href="#section-4.5.3.2-5" class="pilcrow">¶</a></p>
-<p id="section-4.5.3.2-6">The first row applies even when both <code>scope</code> and <code>authorization_details</code>
-are present. The error applies if the IdP cannot meet the minimum
-grant or the granted values are not permitted in combination.<a href="#section-4.5.3.2-6" class="pilcrow">¶</a></p>
+<p id="section-4.5.3.2-6">The following table gives the minimum grant for each form of request.
+The IdP returns the listed error if it cannot meet that minimum or if
+the granted values are not permitted in combination. A request that
+includes <code>scope</code> uses the first row even if it also includes
+<code>authorization_details</code>.<a href="#section-4.5.3.2-6" class="pilcrow">¶</a></p>
 <table class="center" id="table-2">
               <caption><a href="#table-2" class="selfRef">Table 2</a></caption>
 <thead>
@@ -3325,8 +3358,8 @@ only the reserved pairs. For recovery, see <a href="#idempotent-retry" class="au
 </div>
 <div id="client-recovery">
 <section id="section-4.8">
-        <h3 id="name-client-error-handling">
-<a href="#section-4.8" class="section-number selfRef">4.8. </a><a href="#name-client-error-handling" class="section-name selfRef">Client Error Handling</a>
+        <h3 id="name-handling-errors-from-the-id">
+<a href="#section-4.8" class="section-number selfRef">4.8. </a><a href="#name-handling-errors-from-the-id" class="section-name selfRef">Handling Errors from the IdP</a>
         </h3>
 <p id="section-4.8-1">For common IdP errors (<a href="#error-response" class="auto internal xref">Section 4.5.5</a>), the client can take
 the following actions.<a href="#section-4.8-1" class="pilcrow">¶</a></p>
@@ -3350,6 +3383,12 @@ the following actions.<a href="#section-4.8-1" class="pilcrow">¶</a></p>
                 <code>access_denied</code>
 </td>
               <td class="text-left" rowspan="1" colspan="1">Stop this attempt. Another actor may have permission.</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">
+                <code>invalid_target</code>
+</td>
+              <td class="text-left" rowspan="1" colspan="1">Check the audience, resource requirements, and target support for <code>jwt-dpop</code>. Correct the request or stop (<a href="#continuation-authorization" class="auto internal xref">Section 4.5.3.2</a>).</td>
             </tr>
             <tr>
               <td class="text-left" rowspan="1" colspan="1">
@@ -3824,10 +3863,11 @@ identity.<a href="#section-7.1-2.5.1" class="pilcrow">¶</a></p>
 This binds the fingerprint to the assertion and its handle.<a href="#section-7.1-2.7.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-7.1-3">The fingerprint covers only these values. The client registration and
-authentication credential do not participate in matching, so another
-registration of the same canonical actor can recover the grant by
-proving possession of the <code>cnf</code> key.<a href="#section-7.1-3" class="pilcrow">¶</a></p>
+<p id="section-7.1-3">The fingerprint covers only these values. Recovery still requires
+fresh client authentication (<a href="#recovery-checks" class="auto internal xref">Section 7.2</a>), but the client
+registration and credential used do not participate in matching.
+Another registration of the same canonical actor can therefore recover
+the grant by authenticating and proving possession of the <code>cnf</code> key.<a href="#section-7.1-3" class="pilcrow">¶</a></p>
 <p id="section-7.1-4">In addition to the retention required by <a href="#validation-replay" class="auto internal xref">Section 4.7</a>, an
 IdP offering idempotent retry <span class="bcp14">MUST</span> retain the ISSUED reservation, its
 fingerprint, and its result for a retry window it defines. The IdP <span class="bcp14">MAY</span>
@@ -4141,7 +4181,7 @@ actor (<a href="#recovery-checks" class="auto internal xref">Section 7.2</a>, <a
 <p id="section-9-4">Descendant grants preserve inherited actor objects unchanged. When
 creating an actor object, the IdP can minimize disclosure by including
 only members suitable for every later recipient on that branch. This
-avoids a later denial under disclosure policy.<a href="#section-9-4" class="pilcrow">¶</a></p>
+reduces the risk of a later denial under disclosure policy.<a href="#section-9-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="iana">
@@ -5039,8 +5079,13 @@ ToolGateway to client <code>wiki-gw-27</code> at WikiRAS.<a href="#appendix-B.1.
             <li class="normal" id="appendix-B.1.1-5.3">
               <p id="appendix-B.1.1-5.3.1">ToolGateway maps the travel policy lookup to the audience
 <code>https://ras.wiki.example/</code>, resource <code>https://api.wiki.example/</code>,
-and scope <code>wiki.read</code>. WikiRAS trusts the IdP and supports
-<code>jwt-dpop</code>. It does not implement continuation.<a href="#appendix-B.1.1-5.3.1" class="pilcrow">¶</a></p>
+and scope <code>wiki.read</code>.<a href="#appendix-B.1.1-5.3.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.1.1-5.4">
+              <p id="appendix-B.1.1-5.4.1">WikiRAS trusts the IdP as an ID-JAG issuer and supports <code>jwt-dpop</code>.
+It does not implement continuation. The IdP trusts WikiRAS as a
+target, and its configuration for WikiRAS records <code>jwt-dpop</code>
+support (<a href="#continuation-authorization" class="auto internal xref">Section 4.5.3.2</a>).<a href="#appendix-B.1.1-5.4.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
 </section>
@@ -5423,8 +5468,8 @@ permits <code>expenses.read</code> at ExpenseRAS, <code>trips.read</code> at Tra
           </h4>
 <p id="appendix-B.2.1-1">ExpenseApp redeems its root ID-JAG at ExpenseRAS using <code>jwt-bearer</code>
 with a DPoP proof. ExpenseRAS binds the root hop (H0) to the
-authorization and issues a DPoP-bound access token (AT1) without
-a handle.<a href="#appendix-B.2.1-1" class="pilcrow">¶</a></p>
+authorization and issues a DPoP-bound access token (AT1) that does
+not carry the handle. The binding stays in ExpenseRAS state.<a href="#appendix-B.2.1-1" class="pilcrow">¶</a></p>
 <p id="appendix-B.2.1-2">ExpenseAPI verifies AT1 and the proof on the incoming request and
 asks the Expense Transaction Token Service (TTS) for a Transaction
 Token (TT). The TTS resolves AT1 at ExpenseRAS to obtain H0 and

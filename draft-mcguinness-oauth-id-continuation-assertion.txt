@@ -121,7 +121,7 @@ Table of Contents
        4.6.3.  Example ID-JAG for WikiRAS
        4.6.4.  Redeeming the Onward ID-JAG
      4.7.  Replay Prevention
-     4.8.  Client Error Handling
+     4.8.  Handling Errors from the IdP
        4.8.1.  Permanent Continuation Failure
        4.8.2.  Continuation Limits
        4.8.3.  Lost Responses and Retries
@@ -283,8 +283,11 @@ Table of Contents
    Here the IdP starts a chain when it issues AgentApp's ID-JAG.  It
    records the root hop and includes an opaque reference to that hop in
    the ID-JAG.  GatewayRAS binds this continuation handle to the
-   authorization and issues an access token.  The call can also succeed
-   without a handle, but ToolGateway cannot continue from it.
+   authorization and issues an access token.  If the ID-JAG omits the
+   handle, AgentApp can still call ToolGateway, but ToolGateway cannot
+   continue from that authorization.  The access token itself need not
+   carry the handle, because the binding stays in GatewayRAS's
+   authorization state (Section 4.4.2).
 
 1.2.2.  ToolGateway Calls the Wiki API
 
@@ -973,29 +976,42 @@ Table of Contents
    invalid_client:  Client authentication failed (Section 5.2 of
       [RFC6749]).
 
-   invalid_request:  The request includes a prohibited parameter
-      (Section 4.4.3) or the subject token fails Section 4.4.4.  This
-      includes an unknown, expired, or revoked token, a token invalid
-      for the resource the client operates, or a mismatch with
-      subject_token_type.
+   invalid_request:  The request or the subject token is invalid, or one
+      of the checks in Section 4.4.1.2 fails, in one of the following
+      ways.
 
-      This error also applies to the following failures of the checks in
-      Section 4.4.1.2: the CAI cannot establish the handle's integrity
-      (check 1), an attenuated credential fails validation (check 3),
-      the authorization has no bound handle or the token carries a
-      different handle (check 4), or the authorization is no longer
-      active or its binding does not record eligibility for continuation
-      (check 5).
+      *  The request includes a prohibited parameter (Section 4.4.3).
+
+      *  The subject token fails Section 4.4.4.  This includes an
+         unknown, expired, or revoked token, a token invalid for the
+         resource the client operates, or a mismatch with
+         subject_token_type.
+
+      *  The CAI cannot establish the handle's integrity (check 1).
+
+      *  An attenuated credential fails validation (check 3).
+
+      *  The authorization has no bound handle, or the token carries a
+         different handle (check 4).
+
+      *  The authorization is no longer active, or its binding does not
+         record eligibility for continuation (check 5).
 
    access_denied:  The subject token is valid, but the actor may not
-      obtain an assertion for that authorization.  The CAI lacks
-      authority to attest to the actor's association with the RAS
-      authorization (Section 4.4.1.1), the CAI has no trusted mapping of
-      the authenticated actor to a canonical actor identity (check 3 in
-      Section 4.4.1.2), no authenticated state designates the actor for
-      a forwarded request or scheduled run (check 4 in Section 4.4.1.2),
-      or a restriction the domain adds on issuance applies.  Reissuing
-      the subject token does not resolve this error.
+      obtain an assertion for that authorization, for one of the
+      following reasons.  Reissuing the subject token does not resolve
+      this error.
+
+      *  The CAI lacks authority to attest to the actor's association
+         with the RAS authorization (Section 4.4.1.1).
+
+      *  The CAI has no trusted mapping of the authenticated actor to a
+         canonical actor identity (check 3 in Section 4.4.1.2).
+
+      *  No authenticated state designates the actor for a forwarded
+         request or scheduled run (check 4 in Section 4.4.1.2).
+
+      *  A restriction the domain adds on issuance applies.
 
    unauthorized_client:  The client is not permitted to use this grant
       type.
@@ -1237,9 +1253,11 @@ Table of Contents
    identifier at the target RAS (Section 4.6), the error is
    access_denied.
 
-   The first row applies even when both scope and authorization_details
-   are present.  The error applies if the IdP cannot meet the minimum
-   grant or the granted values are not permitted in combination.
+   The following table gives the minimum grant for each form of request.
+   The IdP returns the listed error if it cannot meet that minimum or if
+   the granted values are not permitted in combination.  A request that
+   includes scope uses the first row even if it also includes
+   authorization_details.
 
      +=========+====================+===============================+
      | Request | Minimum grant      | Error                         |
@@ -1582,7 +1600,7 @@ Table of Contents
    For replay prevention, an IdP without idempotent retry need retain
    only the reserved pairs.  For recovery, see Section 7.
 
-4.8.  Client Error Handling
+4.8.  Handling Errors from the IdP
 
    For common IdP errors (Section 4.5.5), the client can take the
    following actions.
@@ -1598,6 +1616,11 @@ Table of Contents
       +----------------------+--------------------------------------+
       | access_denied        | Stop this attempt.  Another actor    |
       |                      | may have permission.                 |
+      +----------------------+--------------------------------------+
+      | invalid_target       | Check the audience, resource         |
+      |                      | requirements, and target support for |
+      |                      | jwt-dpop.  Correct the request or    |
+      |                      | stop (Section 4.5.3.2).              |
       +----------------------+--------------------------------------+
       | invalid_grant        | Check continuation limits            |
       |                      | (Section 4.8.2).                     |
@@ -1956,10 +1979,12 @@ Table of Contents
    *  A SHA-256 hash of the exact subject_token after form decoding.
       This binds the fingerprint to the assertion and its handle.
 
-   The fingerprint covers only these values.  The client registration
-   and authentication credential do not participate in matching, so
-   another registration of the same canonical actor can recover the
-   grant by proving possession of the cnf key.
+   The fingerprint covers only these values.  Recovery still requires
+   fresh client authentication (Section 7.2), but the client
+   registration and credential used do not participate in matching.
+   Another registration of the same canonical actor can therefore
+   recover the grant by authenticating and proving possession of the cnf
+   key.
 
    In addition to the retention required by Section 4.7, an IdP offering
    idempotent retry MUST retain the ISSUED reservation, its fingerprint,
@@ -2229,7 +2254,8 @@ Table of Contents
    Descendant grants preserve inherited actor objects unchanged.  When
    creating an actor object, the IdP can minimize disclosure by
    including only members suitable for every later recipient on that
-   branch.  This avoids a later denial under disclosure policy.
+   branch.  This reduces the risk of a later denial under disclosure
+   policy.
 
 10.  IANA Considerations
 
@@ -2846,8 +2872,12 @@ B.1.1.  Gateway Configuration
 
    *  ToolGateway maps the travel policy lookup to the audience
       https://ras.wiki.example/, resource https://api.wiki.example/, and
-      scope wiki.read.  WikiRAS trusts the IdP and supports jwt-dpop.
-      It does not implement continuation.
+      scope wiki.read.
+
+   *  WikiRAS trusts the IdP as an ID-JAG issuer and supports jwt-dpop.
+      It does not implement continuation.  The IdP trusts WikiRAS as a
+      target, and its configuration for WikiRAS records jwt-dpop support
+      (Section 4.5.3.2).
 
 B.1.2.  GatewayRAS Binds H0 and Issues an Access Token
 
@@ -3171,8 +3201,8 @@ B.2.1.  ExpenseAPI Forwards the Request
 
    ExpenseApp redeems its root ID-JAG at ExpenseRAS using jwt-bearer
    with a DPoP proof.  ExpenseRAS binds the root hop (H0) to the
-   authorization and issues a DPoP-bound access token (AT1) without a
-   handle.
+   authorization and issues a DPoP-bound access token (AT1) that does
+   not carry the handle.  The binding stays in ExpenseRAS state.
 
    ExpenseAPI verifies AT1 and the proof on the incoming request and
    asks the Expense Transaction Token Service (TTS) for a Transaction
