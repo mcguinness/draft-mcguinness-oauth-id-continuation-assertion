@@ -2748,9 +2748,13 @@ Pragma: no-cache
 ~~~
 
 WikiRAS can narrow the grant, so ToolGateway checks that the access
-token's scope covers the lookup. Here `token_type` is `DPoP`, so
-ToolGateway signs a fresh proof for the GET request with `ath` set
-to the hash of the wiki access token (Section 7 of {{RFC9449}}).
+token's scope covers the lookup. A RAS that does not implement
+continuation can return `Bearer` in `token_type` instead
+({{onward-redemption}}). If ToolGateway requires DPoP protection, it
+discards such a response (Section 5 of {{RFC9449}}). Here
+`token_type` is `DPoP`, so ToolGateway signs a fresh proof for the
+GET request with `ath` set to the hash of the wiki access token
+(Section 7 of {{RFC9449}}).
 
 ~~~
 GET /pages/travel-policy HTTP/1.1
@@ -2760,11 +2764,6 @@ DPoP: <gateway-proof-for-wiki-api>
 ~~~
 
 ToolGateway returns the travel policy to AgentApp.
-
-A RAS that does not implement continuation can instead return
-`Bearer` in `token_type` ({{onward-redemption}}). If ToolGateway
-requires DPoP protection, it discards that response (Section 5
-of {{RFC9449}}).
 
 ### Reuse and Error Handling {#example-gateway-checklist}
 
