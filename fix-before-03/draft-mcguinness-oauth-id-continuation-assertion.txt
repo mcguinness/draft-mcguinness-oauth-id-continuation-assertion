@@ -3350,7 +3350,8 @@ B.3.  Scheduled Continuation
    invalid_grant.  Waiting for the next run does not reset the limit
    (Section 4.8.2).  Further runs need a new chain.  Only a new root
    exchange, such as one by AssistantApp, can establish one, and only if
-   no shared hop-count limit is exhausted (Section 5.4).
+   no shared hop-count limit that applies to that exchange is exhausted
+   (Section 5.4).
 
 B.3.1.  A Target Outside the Chain Authorization
 
@@ -3481,12 +3482,12 @@ Document History
    *  Required the IdP to establish that the target RAS supports the
       DPoP-bound JWT grant before issuing an onward ID-JAG and, for a
       multi-tenant IdP, to set tenant from the chain authorization.
-      Kept jkt as the required member of the assertion's cnf, prohibited
-      the other listed confirmation members, and required the IdP to
-      ignore unknown members instead of rejecting them.  This profile
-      requires key binding at the RAS only when cnf contains jkt.  A
-      certificate-bound root ID-JAG follows the base profile and can
-      yield a bearer access token.
+      Kept jkt as the required confirmation method in the assertion's
+      cnf, prohibited the other listed confirmation members, and
+      clarified that the IdP ignores unknown members.  This profile
+      requires access-token key binding at a continuation-aware RAS only
+      when cnf contains jkt.  A certificate-bound root ID-JAG follows
+      the base profile and can yield a bearer access token.
 
    *  Revised error precedence.  HTTP 503 applies when processing needs
       unavailable reservation, hop, or limit state, including at a root
@@ -3497,9 +3498,9 @@ Document History
       section, replaced per-instance reservation visibility with outcome
       requirements, and let another registration of the same canonical
       actor recover an issued grant.  Registrations that share a
-      canonical actor are one recipient for recovery.  Recovery now
-      matches the hash of subject_token instead of the assertion's iss
-      and jti.
+      canonical actor are one recipient for recovery.  The IdP now uses
+      the hash of subject_token to identify requests for recovery.
+      Recovery still requires a full fingerprint match.
 
    *  Required the client to trust the IdP independently of the CAI
       response and to verify the issued token type.  A client that

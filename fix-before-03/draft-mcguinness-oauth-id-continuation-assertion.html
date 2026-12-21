@@ -5637,7 +5637,8 @@ grant (<a href="#onward-actor" class="auto internal xref">Section 4.6.2</a>).<a 
 <code>invalid_grant</code>. Waiting for the next run does not reset the limit
 (<a href="#client-limits" class="auto internal xref">Section 4.8.2</a>). Further runs need a new chain. Only a new root
 exchange, such as one by AssistantApp, can establish one, and only if
-no shared hop-count limit is exhausted (<a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>).<a href="#appendix-B.3-8" class="pilcrow">¶</a></p>
+no shared hop-count limit that applies to that exchange is exhausted
+(<a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>).<a href="#appendix-B.3-8" class="pilcrow">¶</a></p>
 <div id="example-dynamic">
 <section id="appendix-B.3.1">
           <h4 id="name-a-target-outside-the-chain-">
@@ -5801,12 +5802,12 @@ handle.<a href="#appendix-E-3.3.1" class="pilcrow">¶</a></p>
           <p id="appendix-E-3.4.1">Required the IdP to establish that the target RAS supports the
 DPoP-bound JWT grant before issuing an onward ID-JAG and, for a
 multi-tenant IdP, to set <code>tenant</code> from the chain authorization.
-Kept <code>jkt</code> as the required member of the assertion's <code>cnf</code>,
-prohibited the other listed confirmation members, and required the
-IdP to ignore unknown members instead of rejecting them. This
-profile requires key binding at the RAS only when <code>cnf</code> contains
-<code>jkt</code>. A certificate-bound root ID-JAG follows the base profile and
-can yield a bearer access token.<a href="#appendix-E-3.4.1" class="pilcrow">¶</a></p>
+Kept <code>jkt</code> as the required confirmation method in the assertion's
+<code>cnf</code>, prohibited the other listed confirmation members, and
+clarified that the IdP ignores unknown members. This profile
+requires access-token key binding at a continuation-aware RAS only
+when <code>cnf</code> contains <code>jkt</code>. A certificate-bound root ID-JAG follows
+the base profile and can yield a bearer access token.<a href="#appendix-E-3.4.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-E-3.5">
           <p id="appendix-E-3.5.1">Revised error precedence. HTTP 503 applies when processing needs
@@ -5818,9 +5819,9 @@ on recovery. Moved optional idempotent retry to its own section,
 replaced per-instance reservation visibility with outcome
 requirements, and let another registration
 of the same canonical actor recover an issued grant. Registrations
-that share a canonical actor are one recipient for recovery.
-Recovery now matches the hash of <code>subject_token</code> instead of the
-assertion's <code>iss</code> and <code>jti</code>.<a href="#appendix-E-3.5.1" class="pilcrow">¶</a></p>
+that share a canonical actor are one recipient for recovery. The
+IdP now uses the hash of <code>subject_token</code> to identify requests for
+recovery. Recovery still requires a full fingerprint match.<a href="#appendix-E-3.5.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-E-3.6">
           <p id="appendix-E-3.6.1">Required the client to trust the IdP independently of the CAI
