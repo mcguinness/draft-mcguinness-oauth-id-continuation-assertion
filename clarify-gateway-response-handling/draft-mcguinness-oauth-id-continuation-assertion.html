@@ -4792,8 +4792,9 @@ without establishing continuation eligibility.<a href="#appendix-A.1-4" class="p
 independently of the CAI response (<a href="#assertion-response" class="auto internal xref">Section 4.4.5</a>).<a href="#appendix-A.2-2.2.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="appendix-A.2-2.3">
-            <p id="appendix-A.2-2.3.1">The gateway's credentials at each token endpoint and a DPoP key
-it can use for all three requests (<a href="#overview-continuation" class="auto internal xref">Section 1.2.2</a>).<a href="#appendix-A.2-2.3.1" class="pilcrow">¶</a></p>
+            <p id="appendix-A.2-2.3.1">The gateway's credentials at each token endpoint and one DPoP key
+for the requests to the CAI, the IdP and the target RAS
+(<a href="#overview-continuation" class="auto internal xref">Section 1.2.2</a>).<a href="#appendix-A.2-2.3.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="appendix-A.2-2.4">
             <p id="appendix-A.2-2.4.1">The gateway's actor mapping and issuer pairing at the IdP. The CAI
@@ -5341,8 +5342,7 @@ Pragma: no-cache
 }
 </pre><a href="#appendix-B.1.4-4" class="pilcrow">¶</a>
 </div>
-<p id="appendix-B.1.4-5">ToolGateway checks <code>issued_token_type</code> as in <a href="#example-gateway-ica" class="auto internal xref">Appendix B.1.3</a>.
-The IdP omits <code>scope</code> because it granted the requested <code>wiki.read</code>
+<p id="appendix-B.1.4-5">The IdP omits <code>scope</code> because it granted the requested <code>wiki.read</code>
 scope (<a href="#success-response" class="auto internal xref">Section 4.5.4</a>). If the IdP grants less than requested,
 ToolGateway checks whether the grant covers the operation before
 redeeming the ID-JAG (<a href="#example-gateway-checklist" class="auto internal xref">Appendix B.1.6</a>).<a href="#appendix-B.1.4-5" class="pilcrow">¶</a></p>
@@ -5393,9 +5393,13 @@ Pragma: no-cache
 </pre><a href="#appendix-B.1.5-4" class="pilcrow">¶</a>
 </div>
 <p id="appendix-B.1.5-5">WikiRAS can narrow the grant, so ToolGateway checks that the access
-token's scope covers the lookup. Here <code>token_type</code> is <code>DPoP</code>, so
-ToolGateway signs a fresh proof for the GET request with <code>ath</code> set
-to the hash of the wiki access token (Section 7 of <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>).<a href="#appendix-B.1.5-5" class="pilcrow">¶</a></p>
+token's scope covers the lookup. A RAS that does not implement
+continuation can return <code>Bearer</code> in <code>token_type</code> instead
+(<a href="#onward-redemption" class="auto internal xref">Section 4.6.4</a>). If ToolGateway requires DPoP protection, it
+discards such a response (Section 5 of <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>). Here
+<code>token_type</code> is <code>DPoP</code>, so ToolGateway signs a fresh proof for the
+GET request with <code>ath</code> set to the hash of the wiki access token
+(Section 7 of <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>).<a href="#appendix-B.1.5-5" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="appendix-B.1.5-6">
 <pre>
 GET /pages/travel-policy HTTP/1.1
@@ -5405,10 +5409,6 @@ DPoP: &lt;gateway-proof-for-wiki-api&gt;
 </pre><a href="#appendix-B.1.5-6" class="pilcrow">¶</a>
 </div>
 <p id="appendix-B.1.5-7">ToolGateway returns the travel policy to AgentApp.<a href="#appendix-B.1.5-7" class="pilcrow">¶</a></p>
-<p id="appendix-B.1.5-8">A RAS that does not implement continuation can instead return
-<code>Bearer</code> in <code>token_type</code> (<a href="#onward-redemption" class="auto internal xref">Section 4.6.4</a>). If ToolGateway
-requires DPoP protection, it discards that response (Section 5
-of <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>).<a href="#appendix-B.1.5-8" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="example-gateway-checklist">
@@ -5417,10 +5417,11 @@ of <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>).<a href="#ap
 <a href="#appendix-B.1.6" class="section-number selfRef">B.1.6. </a><a href="#name-reuse-and-error-handling" class="section-name selfRef">Reuse and Error Handling</a>
           </h4>
 <p id="appendix-B.1.6-1">ToolGateway validates each incoming call before checking its cache.
-In this example it considers a cached wiki token only if AgentApp
-presents the same incoming access token. A second redemption of
-the same ID-JAG can create a different authorization for H0 with
-different continuation eligibility (<a href="#hop-activation" class="auto internal xref">Section 4.3.1</a>).<a href="#appendix-B.1.6-1" class="pilcrow">¶</a></p>
+In this example, it matches the incoming authorization by considering
+a cached wiki token only if AgentApp presents the same incoming
+access token. A second redemption of AgentApp's ID-JAG at GatewayRAS
+can create a different authorization for H0, with different
+continuation eligibility (<a href="#hop-activation" class="auto internal xref">Section 4.3.1</a>).<a href="#appendix-B.1.6-1" class="pilcrow">¶</a></p>
 <p id="appendix-B.1.6-2">ToolGateway checks that the user, tenant, actor, key, and source
 hop match and that the cached wiki token is valid and covers the
 lookup (<a href="#token-reuse" class="auto internal xref">Appendix A.3</a>). If no cached token qualifies, ToolGateway
@@ -5443,8 +5444,11 @@ cannot complete the lookup. Other targets can remain available.<a href="#appendi
 </li>
             <li class="normal" id="appendix-B.1.6-3.4">
               <p id="appendix-B.1.6-3.4.1">At the IdP, <code>invalid_grant</code> indicates a continuation limit
-(<a href="#client-limits" class="auto internal xref">Section 4.8.2</a>). At WikiRAS, the same error can mean that
-ToolGateway authenticated as the wrong client (<a href="#request-fingerprint" class="auto internal xref">Section 7.1</a>).<a href="#appendix-B.1.6-3.4.1" class="pilcrow">¶</a></p>
+(<a href="#client-limits" class="auto internal xref">Section 4.8.2</a>). At WikiRAS, it means WikiRAS rejected the
+ID-JAG (Section 4.4.1 of
+<span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>), for example
+because ToolGateway authenticated as a client other than the one
+in <code>client_id</code>.<a href="#appendix-B.1.6-3.4.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="appendix-B.1.6-3.5">
               <p id="appendix-B.1.6-3.5.1">If the IdP returns <code>invalid_continuation</code>, ToolGateway stops using
@@ -5469,9 +5473,9 @@ response and the ID-JAG then carry <code>"scope": "wiki.read"</code>
 (<a href="#success-response" class="auto internal xref">Section 4.5.4</a>). ToolGateway checks the granted scope before
 redeeming the ID-JAG. Since the update requires <code>wiki.write</code>,
 ToolGateway skips redemption and reports the missing permission to
-AgentApp. If ToolGateway had also requested authorization details,
-the IdP would report any changes in <code>authorization_details</code>, using
-<code>[]</code> if it granted none.<a href="#appendix-B.1.6-4" class="pilcrow">¶</a></p>
+AgentApp instead of repeating the request. If ToolGateway had also
+requested authorization details, the IdP would report any changes in
+<code>authorization_details</code>, using <code>[]</code> if it granted none.<a href="#appendix-B.1.6-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="example-gateway-implements">

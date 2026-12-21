@@ -2696,8 +2696,9 @@ A.2.  Client Registration and Provisioning
    *  Which IdPs the gateway trusts for continuation from each RAS,
       independently of the CAI response (Section 4.4.5).
 
-   *  The gateway's credentials at each token endpoint and a DPoP key it
-      can use for all three requests (Section 1.2.2).
+   *  The gateway's credentials at each token endpoint and one DPoP key
+      for the requests to the CAI, the IdP and the target RAS
+      (Section 1.2.2).
 
    *  The gateway's actor mapping and issuer pairing at the IdP.  The
       CAI and the IdP need to map the gateway's registrations to the
@@ -3110,8 +3111,7 @@ B.1.4.  ToolGateway Requests an ID-JAG from the IdP
      "expires_in": 300
    }
 
-   ToolGateway checks issued_token_type as in Appendix B.1.3.  The IdP
-   omits scope because it granted the requested wiki.read scope
+   The IdP omits scope because it granted the requested wiki.read scope
    (Section 4.5.4).  If the IdP grants less than requested, ToolGateway
    checks whether the grant covers the operation before redeeming the
    ID-JAG (Appendix B.1.6).
@@ -3154,9 +3154,12 @@ B.1.5.  ToolGateway Redeems the ID-JAG at WikiRAS
    }
 
    WikiRAS can narrow the grant, so ToolGateway checks that the access
-   token's scope covers the lookup.  Here token_type is DPoP, so
-   ToolGateway signs a fresh proof for the GET request with ath set to
-   the hash of the wiki access token (Section 7 of [RFC9449]).
+   token's scope covers the lookup.  A RAS that does not implement
+   continuation can return Bearer in token_type instead (Section 4.6.4).
+   If ToolGateway requires DPoP protection, it discards such a response
+   (Section 5 of [RFC9449]).  Here token_type is DPoP, so ToolGateway
+   signs a fresh proof for the GET request with ath set to the hash of
+   the wiki access token (Section 7 of [RFC9449]).
 
    GET /pages/travel-policy HTTP/1.1
    Host: api.wiki.example
@@ -3165,17 +3168,14 @@ B.1.5.  ToolGateway Redeems the ID-JAG at WikiRAS
 
    ToolGateway returns the travel policy to AgentApp.
 
-   A RAS that does not implement continuation can instead return Bearer
-   in token_type (Section 4.6.4).  If ToolGateway requires DPoP
-   protection, it discards that response (Section 5 of [RFC9449]).
-
 B.1.6.  Reuse and Error Handling
 
    ToolGateway validates each incoming call before checking its cache.
-   In this example it considers a cached wiki token only if AgentApp
-   presents the same incoming access token.  A second redemption of the
-   same ID-JAG can create a different authorization for H0 with
-   different continuation eligibility (Section 4.3.1).
+   In this example, it matches the incoming authorization by considering
+   a cached wiki token only if AgentApp presents the same incoming
+   access token.  A second redemption of AgentApp's ID-JAG at GatewayRAS
+   can create a different authorization for H0, with different
+   continuation eligibility (Section 4.3.1).
 
    ToolGateway checks that the user, tenant, actor, key, and source hop
    match and that the cached wiki token is valid and covers the lookup
@@ -3196,8 +3196,11 @@ B.1.6.  Reuse and Error Handling
       available.
 
    *  At the IdP, invalid_grant indicates a continuation limit
-      (Section 4.8.2).  At WikiRAS, the same error can mean that
-      ToolGateway authenticated as the wrong client (Section 7.1).
+      (Section 4.8.2).  At WikiRAS, it means WikiRAS rejected the ID-JAG
+      (Section 4.4.1 of
+      [I-D.ietf-oauth-identity-assertion-authz-grant]), for example
+      because ToolGateway authenticated as a client other than the one
+      in client_id.
 
    *  If the IdP returns invalid_continuation, ToolGateway stops using
       this hop for continuation.  In this example it depends on AgentApp
@@ -3219,9 +3222,9 @@ B.1.6.  Reuse and Error Handling
    (Section 4.5.4).  ToolGateway checks the granted scope before
    redeeming the ID-JAG.  Since the update requires wiki.write,
    ToolGateway skips redemption and reports the missing permission to
-   AgentApp.  If ToolGateway had also requested authorization details,
-   the IdP would report any changes in authorization_details, using []
-   if it granted none.
+   AgentApp instead of repeating the request.  If ToolGateway had also
+   requested authorization details, the IdP would report any changes in
+   authorization_details, using [] if it granted none.
 
 B.1.7.  What the Gateway Domain Implements
 
