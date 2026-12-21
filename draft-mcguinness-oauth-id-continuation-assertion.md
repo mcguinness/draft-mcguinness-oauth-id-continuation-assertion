@@ -2957,7 +2957,8 @@ At the hop-count limit, an otherwise valid request fails with
 `invalid_grant`. Waiting for the next run does not reset the limit
 ({{client-limits}}). Further runs need a new chain. Only a new root
 exchange, such as one by AssistantApp, can establish one, and only if
-no shared hop-count limit is exhausted ({{lifecycle-limits}}).
+no shared hop-count limit that applies to that exchange is exhausted
+({{lifecycle-limits}}).
 
 ### A Target Outside the Chain Authorization {#example-dynamic}
 
