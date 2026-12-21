@@ -1675,13 +1675,14 @@ Table of Contents
 
    For a rate limit, the client can wait for the policy window to end.
    Unless policy changes, a fan-out limit requires another eligible hop
-   and a hop-count limit requires another eligible chain.  Shared limits
-   still apply.  A root exchange that would establish a new chain under
-   an exhausted shared hop-count limit yields an ID-JAG without a handle
-   (Section 4.1.2), so a later request to the CAI fails with
-   invalid_request (Section 4.4.6).  If the IdP instead returns the
-   original ID-JAG to a retried root exchange, that ID-JAG keeps its
-   handle.
+   and a per-chain hop-count limit requires another eligible chain.  An
+   exhausted shared hop-count limit prevents continuation on every chain
+   to which it applies (Section 5.4).  A root exchange that would
+   establish a new chain under an exhausted shared hop-count limit
+   yields an ID-JAG without a handle (Section 4.1.2), so a later request
+   to the CAI fails with invalid_request (Section 4.4.6).  If the IdP
+   instead returns the original ID-JAG to a retried root exchange, that
+   ID-JAG keeps its handle.
 
    After invalid_grant, the client can reuse the assertion only until
    expiry.  A new assertion requires all applicable issuance checks
@@ -1854,9 +1855,10 @@ Table of Contents
 
    RAS withdrawal can take effect later if the CAI relies on self-
    contained evidence (Section 4.4.1.2).  Existing assertions remain
-   subject to Section 4.5.3 or, for recovery, Section 7.2.  Stopping
-   continuation from descendants accepted at other RASes requires IdP
-   revocation of the chain or subtree.
+   subject to Section 4.5.3 or, for recovery, Section 7.2.  RAS
+   withdrawal alone does not stop continuation from descendants accepted
+   at other RASes.  Ending the chain or revoking the subtree at the IdP
+   does.
 
    Each deployment determines how users and administrators review and
    revoke chains at the IdP.  [GRANT-MGMT] describes OAuth grant
@@ -1864,18 +1866,19 @@ Table of Contents
 
 5.4.  Limits
 
-   Each limit applies to a hop or a chain.
+   Each limit applies to a hop, a chain, or, if shared, several chains.
 
-       +===========+==================================+============+
-       | Limit     | Count                            | Applies to |
-       +===========+==================================+============+
-       | Fan-out   | Child hops of the presented hop  | One hop    |
-       +-----------+----------------------------------+------------+
-       | Hop count | The root and all its descendants | One chain  |
-       +-----------+----------------------------------+------------+
-       | Rate      | New continuations issued in a    | One chain  |
-       |           | policy-defined window            |            |
-       +-----------+----------------------------------+------------+
+    +===========+=================================+===================+
+    | Limit     | Count                           | Applies to        |
+    +===========+=================================+===================+
+    | Fan-out   | Child hops of the presented hop | One hop           |
+    +-----------+---------------------------------+-------------------+
+    | Hop count | Every hop, including the root   | One chain, or     |
+    |           |                                 | several if shared |
+    +-----------+---------------------------------+-------------------+
+    | Rate      | New continuations issued in a   | One chain, or     |
+    |           | policy-defined window           | several if shared |
+    +-----------+---------------------------------+-------------------+
 
                                   Table 8
 

@@ -3459,8 +3459,10 @@ the limit, it can retry with increasing delays for a bounded number
 of attempts.<a href="#section-4.8.2-1" class="pilcrow">¶</a></p>
 <p id="section-4.8.2-2">For a rate limit, the client can wait for the policy window to end.
 Unless policy changes, a fan-out limit requires another eligible
-hop and a hop-count limit requires another eligible chain. Shared
-limits still apply. A root exchange that would establish a new chain
+hop and a per-chain hop-count limit requires another eligible chain.
+An exhausted shared hop-count limit prevents continuation on every
+chain to which it applies (<a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>). A root exchange
+that would establish a new chain
 under an exhausted shared hop-count limit yields an ID-JAG without a
 handle (<a href="#chain-establishment" class="auto internal xref">Section 4.1.2</a>), so a later request to the CAI fails
 with <code>invalid_request</code> (<a href="#assertion-error-response" class="auto internal xref">Section 4.4.6</a>). If the IdP
@@ -3693,8 +3695,9 @@ blocks both continuation and recovery (<a href="#recovery-checks" class="auto in
 <p id="section-5.3-5">RAS withdrawal can take effect later if the CAI relies on
 self-contained evidence (<a href="#issuance-checks" class="auto internal xref">Section 4.4.1.2</a>). Existing assertions
 remain subject to <a href="#validation" class="auto internal xref">Section 4.5.3</a> or, for recovery, <a href="#recovery-checks" class="auto internal xref">Section 7.2</a>.
-Stopping continuation from descendants accepted at other RASes
-requires IdP revocation of the chain or subtree.<a href="#section-5.3-5" class="pilcrow">¶</a></p>
+RAS withdrawal alone does not stop continuation from descendants
+accepted at other RASes. Ending the chain or revoking the subtree at
+the IdP does.<a href="#section-5.3-5" class="pilcrow">¶</a></p>
 <p id="section-5.3-6">Each deployment determines how users and administrators review and
 revoke chains at the IdP. <span>[<a href="#GRANT-MGMT" class="cite xref">GRANT-MGMT</a>]</span> describes OAuth grant
 management for this purpose.<a href="#section-5.3-6" class="pilcrow">¶</a></p>
@@ -3705,7 +3708,7 @@ management for this purpose.<a href="#section-5.3-6" class="pilcrow">¶</a></p>
         <h3 id="name-limits">
 <a href="#section-5.4" class="section-number selfRef">5.4. </a><a href="#name-limits" class="section-name selfRef">Limits</a>
         </h3>
-<p id="section-5.4-1">Each limit applies to a hop or a chain.<a href="#section-5.4-1" class="pilcrow">¶</a></p>
+<p id="section-5.4-1">Each limit applies to a hop, a chain, or, if shared, several chains.<a href="#section-5.4-1" class="pilcrow">¶</a></p>
 <table class="center" id="table-8">
           <caption><a href="#table-8" class="selfRef">Table 8</a></caption>
 <thead>
@@ -3723,13 +3726,13 @@ management for this purpose.<a href="#section-5.3-6" class="pilcrow">¶</a></p>
             </tr>
             <tr>
               <td class="text-left" rowspan="1" colspan="1">Hop count</td>
-              <td class="text-left" rowspan="1" colspan="1">The root and all its descendants</td>
-              <td class="text-left" rowspan="1" colspan="1">One chain</td>
+              <td class="text-left" rowspan="1" colspan="1">Every hop, including the root</td>
+              <td class="text-left" rowspan="1" colspan="1">One chain, or several if shared</td>
             </tr>
             <tr>
               <td class="text-left" rowspan="1" colspan="1">Rate</td>
               <td class="text-left" rowspan="1" colspan="1">New continuations issued in a policy-defined window</td>
-              <td class="text-left" rowspan="1" colspan="1">One chain</td>
+              <td class="text-left" rowspan="1" colspan="1">One chain, or several if shared</td>
             </tr>
           </tbody>
         </table>
