@@ -2442,8 +2442,11 @@ and URI of that request ({{RFC9449}}).
   ToolGateway to client `wiki-gw-27` at WikiRAS.
 * ToolGateway maps the travel policy lookup to the audience
   `https://ras.wiki.example/`, resource `https://api.wiki.example/`,
-  and scope `wiki.read`. WikiRAS trusts the IdP and supports
-  `jwt-dpop`. It does not implement continuation.
+  and scope `wiki.read`.
+* WikiRAS trusts the IdP as an ID-JAG issuer and supports `jwt-dpop`.
+  It does not implement continuation. The IdP trusts WikiRAS as a
+  target, and its configuration for WikiRAS records `jwt-dpop`
+  support ({{continuation-authorization}}).
 
 ### GatewayRAS Binds H0 and Issues an Access Token {#example-gateway-root}
 
