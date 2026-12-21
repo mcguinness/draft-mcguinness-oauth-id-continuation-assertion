@@ -2701,7 +2701,6 @@ Pragma: no-cache
 }
 ~~~
 
-ToolGateway checks `issued_token_type` as in {{example-gateway-ica}}.
 The IdP omits `scope` because it granted the requested `wiki.read`
 scope ({{success-response}}). If the IdP grants less than requested,
 ToolGateway checks whether the grant covers the operation before
