@@ -1768,10 +1768,11 @@ The fingerprint MUST cover all of the following.
 * A SHA-256 hash of the exact `subject_token` after form decoding.
   This binds the fingerprint to the assertion and its handle.
 
-The fingerprint covers only these values. The client registration and
-authentication credential do not participate in matching, so another
-registration of the same canonical actor can recover the grant by
-proving possession of the `cnf` key.
+The fingerprint covers only these values. Recovery still requires
+fresh client authentication ({{recovery-checks}}), but the client
+registration and credential used do not participate in matching.
+Another registration of the same canonical actor can therefore recover
+the grant by authenticating and proving possession of the `cnf` key.
 
 In addition to the retention required by {{validation-replay}}, an
 IdP offering idempotent retry MUST retain the ISSUED reservation, its
