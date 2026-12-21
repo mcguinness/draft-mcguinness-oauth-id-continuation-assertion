@@ -2328,11 +2328,11 @@ include that member unless <code>active</code> is <code>true</code>.<a href="#se
 continued eligibility from a source authoritative for the RAS within
 its domain. The sources are RAS authorization state, an introspection
 response or a self-contained, short-lived token issued by the RAS.
-The presence of <code>identity_continuation_handle</code> in an access token or
-introspection response establishes the handle binding but not
-eligibility. The CAI obtains evidence of eligibility for that
-authorization from RAS state or other authoritative evidence
-supplied by the RAS.<a href="#section-4.4.2.1-1" class="pilcrow">¶</a></p>
+The handle alone conveys no IdP, tenant or eligibility information.
+Its presence in an access token or introspection response establishes
+the handle binding but not eligibility. The CAI obtains eligibility
+from RAS state or other authoritative evidence supplied by the RAS,
+and the IdP and tenant from evidence or configuration.<a href="#section-4.4.2.1-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-4.4.2.1-2.1">
                 <p id="section-4.4.2.1-2.1.1">For an access token, use introspection or validate a self-contained
@@ -2346,9 +2346,7 @@ sources. The Transaction Token alone cannot establish acceptance
 or eligibility.<a href="#section-4.4.2.1-2.2.1" class="pilcrow">¶</a></p>
 </li>
             </ul>
-<p id="section-4.4.2.1-3">The handle alone conveys no IdP, tenant or eligibility information.
-The CAI obtains these from evidence or configuration.
-The IdP checks tenant trust in the CAI for this RAS (<a href="#validation" class="auto internal xref">Section 4.5.3</a>).<a href="#section-4.4.2.1-3" class="pilcrow">¶</a></p>
+<p id="section-4.4.2.1-3">The IdP checks tenant trust in the CAI for this RAS (<a href="#validation" class="auto internal xref">Section 4.5.3</a>).<a href="#section-4.4.2.1-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="handle-disclosure">
@@ -2570,7 +2568,9 @@ binding does not record eligibility for continuation (check 5).<a href="#section
               <p id="section-4.4.6-2.6.1">The subject token is valid, but the actor may not obtain an
 assertion for that authorization. The CAI lacks authority to attest
 to the actor's association with the RAS authorization
-(<a href="#assertion-client-auth" class="auto internal xref">Section 4.4.1.1</a>), no authenticated state designates the
+(<a href="#assertion-client-auth" class="auto internal xref">Section 4.4.1.1</a>), the CAI has no trusted mapping of the
+authenticated actor to a canonical actor identity (check 3 in
+<a href="#issuance-checks" class="auto internal xref">Section 4.4.1.2</a>), no authenticated state designates the
 actor for a forwarded request or scheduled run (check 4 in
 <a href="#issuance-checks" class="auto internal xref">Section 4.4.1.2</a>), or a restriction the domain adds on issuance
 applies. Reissuing the subject token does not resolve this error.<a href="#section-4.4.6-2.6.1" class="pilcrow">¶</a></p>
@@ -3391,9 +3391,9 @@ presented hop. An ended chain requires a new, authorized root
 exchange with an active anchor (<a href="#root-establishment" class="auto internal xref">Section 4.1</a>). A client
 without a suitable subject token depends on the root client for
 that exchange. Old handles remain unusable.<a href="#section-4.8.1-1" class="pilcrow">¶</a></p>
-<p id="section-4.8.1-2">Once the IdP discards an ended chain's hop records
-(<a href="#implementation-state" class="auto internal xref">Appendix A.4</a>), it cannot identify that chain's handles
-and returns <code>invalid_request</code> (check 3 in <a href="#validation" class="auto internal xref">Section 4.5.3</a>). A repeated
+<p id="section-4.8.1-2">For a new grant, an IdP that has discarded an ended chain's hop
+records (<a href="#implementation-state" class="auto internal xref">Appendix A.4</a>) cannot resolve the handle and
+returns <code>invalid_request</code> (check 3 in <a href="#validation" class="auto internal xref">Section 4.5.3</a>). A repeated
 <code>invalid_request</code> for a fresh assertion in a well-formed request can
 therefore mean that the chain has ended.<a href="#section-4.8.1-2" class="pilcrow">¶</a></p>
 </section>
@@ -3569,8 +3569,9 @@ that user and client.<a href="#section-5.2-2.1.1" class="pilcrow">¶</a></p>
         </ul>
 <p id="section-5.2-3">The IdP <span class="bcp14">MUST NOT</span> root a chain from an unresolved anchor or an access
 token. Authority that does not derive from a user is outside the scope
-of this document. The identifiers <code>sid</code> and <code>SessionIndex</code> serve only
-for resolution and <span class="bcp14">MUST NOT</span> appear in assertions or in the access
+of this document. The IdP uses <code>sid</code> and <code>SessionIndex</code> only to
+resolve the lifecycle anchor. These identifiers from the root subject
+token <span class="bcp14">MUST NOT</span> appear in Identity Continuation Assertions or in access
 tokens or other carriers that convey a handle (<a href="#handle-propagation" class="auto internal xref">Section 4.4.2</a>).<a href="#section-5.2-3" class="pilcrow">¶</a></p>
 <p id="section-5.2-4">Support for grant anchors is <span class="bcp14">OPTIONAL</span>. Session anchors alone suffice.
 Without grant anchors, the IdP processes a refresh-token subject under
@@ -3588,8 +3589,9 @@ does not affect the grant anchor.<a href="#section-5.2-4" class="pilcrow">¶</a>
 lifetime by the chain authorization. It <span class="bcp14">MUST</span> support administrative
 revocation of an entire chain and <span class="bcp14">MAY</span> revoke a hop's subtree.
 It <span class="bcp14">MUST</span> reject continuation on a revoked, expired or ended chain.
-A chain expires when it reaches the maximum lifetime set by its
-chain authorization, if any. Expiry ends the chain.<a href="#section-5.3-1" class="pilcrow">¶</a></p>
+If the chain authorization specifies a maximum lifetime, the chain
+expires when that interval has elapsed since the IdP established the
+chain. Expiry ends the chain.<a href="#section-5.3-1" class="pilcrow">¶</a></p>
 <table class="center" id="table-7">
           <caption><a href="#table-7" class="selfRef">Table 7</a></caption>
 <thead>
@@ -4778,20 +4780,25 @@ building the tree if handles resolve to the same root and chain
 authorization and replay reservations remain in force.<a href="#appendix-A.4-1.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="appendix-A.4-1.2">
-            <p id="appendix-A.4-1.2.1">Storing each hop's issued <code>act</code> value, if any, lets the IdP carry
-delegation forward without traversing the tree (<a href="#onward-actor" class="auto internal xref">Section 4.6.2</a>).
-Revocation still depends on ancestry.<a href="#appendix-A.4-1.2.1" class="pilcrow">¶</a></p>
+            <p id="appendix-A.4-1.2.1">An IdP that offers idempotent retry retains enough hop and chain
+state to apply the recovery checks (<a href="#recovery-checks" class="auto internal xref">Section 7.2</a>) throughout
+the retry window, even after the chain ends.<a href="#appendix-A.4-1.2.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="appendix-A.4-1.3">
-            <p id="appendix-A.4-1.3.1">The IdP can derive unlinkable handles with a keyed one-way function
-subject to <a href="#chain-id" class="auto internal xref">Section 4.2</a>.<a href="#appendix-A.4-1.3.1" class="pilcrow">¶</a></p>
+            <p id="appendix-A.4-1.3.1">Storing each hop's issued <code>act</code> value, if any, lets the IdP carry
+delegation forward without traversing the tree (<a href="#onward-actor" class="auto internal xref">Section 4.6.2</a>).
+Revocation still depends on ancestry.<a href="#appendix-A.4-1.3.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="appendix-A.4-1.4">
-            <p id="appendix-A.4-1.4.1">The RAS can commit the binding and access token in one transaction.<a href="#appendix-A.4-1.4.1" class="pilcrow">¶</a></p>
+            <p id="appendix-A.4-1.4.1">The IdP can derive unlinkable handles with a keyed one-way function
+subject to <a href="#chain-id" class="auto internal xref">Section 4.2</a>.<a href="#appendix-A.4-1.4.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="appendix-A.4-1.5">
-            <p id="appendix-A.4-1.5.1">For audit, the CAI can log issuance, the IdP can correlate chain
-events, and each RAS can log its local subject.<a href="#appendix-A.4-1.5.1" class="pilcrow">¶</a></p>
+            <p id="appendix-A.4-1.5.1">The RAS can commit the binding and access token in one transaction.<a href="#appendix-A.4-1.5.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="appendix-A.4-1.6">
+            <p id="appendix-A.4-1.6.1">For audit, the CAI can log issuance, the IdP can correlate chain
+events, and each RAS can log its local subject.<a href="#appendix-A.4-1.6.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 </section>

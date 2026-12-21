@@ -804,11 +804,12 @@ Table of Contents
    continued eligibility from a source authoritative for the RAS within
    its domain.  The sources are RAS authorization state, an
    introspection response or a self-contained, short-lived token issued
-   by the RAS.  The presence of identity_continuation_handle in an
-   access token or introspection response establishes the handle binding
-   but not eligibility.  The CAI obtains evidence of eligibility for
-   that authorization from RAS state or other authoritative evidence
-   supplied by the RAS.
+   by the RAS.  The handle alone conveys no IdP, tenant or eligibility
+   information.  Its presence in an access token or introspection
+   response establishes the handle binding but not eligibility.  The CAI
+   obtains eligibility from RAS state or other authoritative evidence
+   supplied by the RAS, and the IdP and tenant from evidence or
+   configuration.
 
    *  For an access token, use introspection or validate a self-
       contained token.  Introspection's active member reports only token
@@ -819,9 +820,7 @@ Table of Contents
       sources.  The Transaction Token alone cannot establish acceptance
       or eligibility.
 
-   The handle alone conveys no IdP, tenant or eligibility information.
-   The CAI obtains these from evidence or configuration.  The IdP checks
-   tenant trust in the CAI for this RAS (Section 4.5.3).
+   The IdP checks tenant trust in the CAI for this RAS (Section 4.5.3).
 
 4.4.2.2.  Handle Disclosure
 
@@ -991,10 +990,12 @@ Table of Contents
    access_denied:  The subject token is valid, but the actor may not
       obtain an assertion for that authorization.  The CAI lacks
       authority to attest to the actor's association with the RAS
-      authorization (Section 4.4.1.1), no authenticated state designates
-      the actor for a forwarded request or scheduled run (check 4 in
-      Section 4.4.1.2), or a restriction the domain adds on issuance
-      applies.  Reissuing the subject token does not resolve this error.
+      authorization (Section 4.4.1.1), the CAI has no trusted mapping of
+      the authenticated actor to a canonical actor identity (check 3 in
+      Section 4.4.1.2), no authenticated state designates the actor for
+      a forwarded request or scheduled run (check 4 in Section 4.4.1.2),
+      or a restriction the domain adds on issuance applies.  Reissuing
+      the subject token does not resolve this error.
 
    unauthorized_client:  The client is not permitted to use this grant
       type.
@@ -1625,11 +1626,11 @@ Table of Contents
    suitable subject token depends on the root client for that exchange.
    Old handles remain unusable.
 
-   Once the IdP discards an ended chain's hop records (Appendix A.4), it
-   cannot identify that chain's handles and returns invalid_request
-   (check 3 in Section 4.5.3).  A repeated invalid_request for a fresh
-   assertion in a well-formed request can therefore mean that the chain
-   has ended.
+   For a new grant, an IdP that has discarded an ended chain's hop
+   records (Appendix A.4) cannot resolve the handle and returns
+   invalid_request (check 3 in Section 4.5.3).  A repeated
+   invalid_request for a fresh assertion in a well-formed request can
+   therefore mean that the chain has ended.
 
 4.8.2.  Continuation Limits
 
@@ -1756,9 +1757,11 @@ Table of Contents
 
    The IdP MUST NOT root a chain from an unresolved anchor or an access
    token.  Authority that does not derive from a user is outside the
-   scope of this document.  The identifiers sid and SessionIndex serve
-   only for resolution and MUST NOT appear in assertions or in the
-   access tokens or other carriers that convey a handle (Section 4.4.2).
+   scope of this document.  The IdP uses sid and SessionIndex only to
+   resolve the lifecycle anchor.  These identifiers from the root
+   subject token MUST NOT appear in Identity Continuation Assertions or
+   in access tokens or other carriers that convey a handle
+   (Section 4.4.2).
 
    Support for grant anchors is OPTIONAL.  Session anchors alone
    suffice.  Without grant anchors, the IdP processes a refresh-token
@@ -1771,9 +1774,10 @@ Table of Contents
    A chain MUST NOT outlive its anchor.  The IdP MUST bound chain
    lifetime by the chain authorization.  It MUST support administrative
    revocation of an entire chain and MAY revoke a hop's subtree.  It
-   MUST reject continuation on a revoked, expired or ended chain.  A
-   chain expires when it reaches the maximum lifetime set by its chain
-   authorization, if any.  Expiry ends the chain.
+   MUST reject continuation on a revoked, expired or ended chain.  If
+   the chain authorization specifies a maximum lifetime, the chain
+   expires when that interval has elapsed since the IdP established the
+   chain.  Expiry ends the chain.
 
        +=============================+=============================+
        | Event                       | Effect                      |
@@ -2674,6 +2678,10 @@ A.4.  Server State
    *  The IdP retains hop records for the life of the chain.  It can
       defer building the tree if handles resolve to the same root and
       chain authorization and replay reservations remain in force.
+
+   *  An IdP that offers idempotent retry retains enough hop and chain
+      state to apply the recovery checks (Section 7.2) throughout the
+      retry window, even after the chain ends.
 
    *  Storing each hop's issued act value, if any, lets the IdP carry
       delegation forward without traversing the tree (Section 4.6.2).
