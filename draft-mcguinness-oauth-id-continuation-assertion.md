@@ -1038,7 +1038,7 @@ order within the authorization check. A failed check results in
    (`aud`), all of the following hold.
 
    * The issuer (`iss`) is the RAS named in that audience or a CAI
-     the tenant authorizes for that RAS's hops ({{hop-activation}}).
+     the tenant authorizes for that RAS's hops ({{issuer-trust}}).
    * The IdP trusts the issuer and signing key for that tenant and
      RAS ({{issuer-trust}}).
    * The IdP permits the issuer's pairing with the actor's identity
@@ -1179,7 +1179,7 @@ can omit the claim.
 
 Before issuing a new grant, the IdP reserves the assertion
 ({{validation-replay}}). On success, the IdP MUST record a child hop
-({{hop-activation}}) of the presented hop before returning an ID-JAG
+of the presented hop before returning an ID-JAG
 carrying the resolved target `sub` and the child hop's fresh handle.
 A successful idempotent retry returns the previously issued grant
 unchanged and creates no new hop or handle ({{recovery-checks}}).
@@ -2093,7 +2093,7 @@ Change Controller:
 : IETF
 
 Specification Document(s):
-: This document, {{metadata}}, {{ras-processing}}
+: This document, {{metadata-ras}}, {{ras-processing}}
 
 ## Media Type Registration
 
