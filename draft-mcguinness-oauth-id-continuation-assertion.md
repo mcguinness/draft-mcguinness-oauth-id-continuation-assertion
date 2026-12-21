@@ -128,10 +128,14 @@ IdP that the RAS accepted that ID-JAG and that the gateway is
 associated with the resulting authorization.
 
 The Identity Continuation Assertion ({{assertion}}) supplies that
-evidence to the IdP trusted by both domains. The gateway presents
-this JSON Web Token (JWT) {{RFC7519}} as the subject token in OAuth
-2.0 Token Exchange {{RFC8693}}. The IdP decides whether to issue an
-ID-JAG for the wiki. The wiki's RAS decides what access to grant.
+evidence to the IdP. The gateway presents this JSON Web Token (JWT)
+{{RFC7519}} as the subject token in OAuth 2.0 Token Exchange
+{{RFC8693}}. The IdP decides whether to issue an ID-JAG for the wiki.
+The wiki's RAS decides what access to grant.
+
+This profile applies when the RASes trust a common IdP. At the root
+exchange, the application need not know which downstream services
+the gateway will call.
 
 This specification complements OAuth Identity and Authorization
 Chaining Across Domains {{RFC10092}} and defines no new access
@@ -3088,15 +3092,17 @@ JWT Authorization Grant specifications, on whose work this document builds.
   every root client as an actor. Removed the separate actor-lineage
   depth limit and the option to limit disclosed actor depth. The IdP
   instead denies a grant unless policy permits disclosure of its
-  entire `act` claim. Named
-  the OAuth Actor Profile for Delegation as one source of a root
-  `act` claim.
+  entire `act` claim. Clarified that a RAS cannot infer the absence
+  of earlier hops from a single actor. Named the OAuth Actor Profile
+  for Delegation as one source of a root `act` claim.
 * Let the IdP decide which root exchanges share a chain authorization
   when their recorded root facts and restrictions match. A root
   exchange that presents a rotated refresh token, like a retried one,
-  cannot evade shared hop-count and rate limits. A root exchange
-  under an exhausted shared hop-count limit yields an ID-JAG without a
-  handle.
+  cannot evade shared hop-count and rate limits. Sharing a limit
+  alone does not extend revocation to other chain authorizations.
+  When an applicable shared hop-count limit is exhausted, a new
+  root ID-JAG omits the handle. Returning the original ID-JAG on
+  retry preserves its handle.
 * Required the IdP to establish that the target RAS supports the
   DPoP-bound JWT grant before issuing an onward ID-JAG and, for a
   multi-tenant IdP, to set `tenant` from the chain authorization.
@@ -3113,11 +3119,11 @@ JWT Authorization Grant specifications, on whose work this document builds.
   syntax into the request-parameter check, which precedes the decision
   on recovery. Moved optional idempotent retry to its own section,
   replaced per-instance reservation visibility with outcome
-  requirements, and let another registration
-  of the same canonical actor recover an issued grant. Registrations
-  that share a canonical actor are one recipient for recovery. The
-  IdP now uses the hash of `subject_token` to identify requests for
-  recovery. Recovery still requires a full fingerprint match.
+  requirements, and clarified that registrations of the same
+  canonical actor are one recipient for recovery. The IdP now uses
+  the hash of `subject_token` to identify requests for recovery.
+  Recovery still requires a full fingerprint match and preserves
+  the original target `client_id`.
 * Required the client to trust the IdP independently of the CAI
   response and to verify the issued token type. A client that
   detects a missing or mismatched key binding in the onward ID-JAG
