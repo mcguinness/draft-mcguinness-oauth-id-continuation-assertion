@@ -205,8 +205,9 @@ IdP. For configuration, HTTP messages, and error handling, see
 Here the IdP starts a chain when it issues AgentApp's ID-JAG. It records
 the root hop and includes an opaque reference to that hop in the
 ID-JAG. GatewayRAS binds this continuation handle to the authorization
-and issues an access token. If the ID-JAG has no handle, the call
-still succeeds, but ToolGateway cannot continue from it. The access
+and issues an access token. If the ID-JAG omits the handle, AgentApp
+can still call ToolGateway, but ToolGateway cannot continue from that
+authorization. The access
 token itself need not carry the handle, because the binding stays in
 GatewayRAS's authorization state ({{handle-propagation}}).
 
