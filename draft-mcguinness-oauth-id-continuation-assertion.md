@@ -705,11 +705,11 @@ A separate CAI MUST obtain the handle and evidence of acceptance and
 continued eligibility from a source authoritative for the RAS within
 its domain. The sources are RAS authorization state, an introspection
 response or a self-contained, short-lived token issued by the RAS.
-The presence of `identity_continuation_handle` in an access token or
-introspection response establishes the handle binding but not
-eligibility. The CAI obtains evidence of eligibility for that
-authorization from RAS state or other authoritative evidence
-supplied by the RAS.
+The handle alone conveys no IdP, tenant or eligibility information.
+Its presence in an access token or introspection response establishes
+the handle binding but not eligibility. The CAI obtains eligibility
+from RAS state or other authoritative evidence supplied by the RAS,
+and the IdP and tenant from evidence or configuration.
 
 * For an access token, use introspection or validate a self-contained
   token. Introspection's `active` member reports only token activity
@@ -719,8 +719,6 @@ supplied by the RAS.
   sources. The Transaction Token alone cannot establish acceptance
   or eligibility.
 
-The handle alone conveys no IdP, tenant or eligibility information.
-The CAI obtains these from evidence or configuration.
 The IdP checks tenant trust in the CAI for this RAS ({{validation}}).
 
 #### Handle Disclosure {#handle-disclosure}
