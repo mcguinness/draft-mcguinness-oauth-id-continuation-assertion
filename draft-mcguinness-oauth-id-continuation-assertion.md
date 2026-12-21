@@ -1091,7 +1091,9 @@ The IdP verifies the following properties of `subject_token`.
 * The `alg` value is on the IdP's allowlist and specifies neither
   `none` nor a symmetric algorithm ({{security-alg}}, {{RFC8725}}).
 * The signature verifies with a key from the issuer's trusted
-  configuration ({{issuer-trust}}). The IdP MAY use `kid` to select
+  configuration ({{issuer-trust}}), whatever tenant or RAS that key
+  is trusted for. Check 3 in {{validation}} applies that scope once
+  the handle identifies the hop. The IdP MAY use `kid` to select
   a configured key. It does not obtain the key from a `jku`, `x5u`, or
   embedded `jwk` header parameter.
 
