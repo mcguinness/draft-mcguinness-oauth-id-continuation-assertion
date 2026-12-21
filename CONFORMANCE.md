@@ -151,7 +151,18 @@ Unless a case says otherwise, assume:
   the revocation check covers H0 and its ancestors. H1 remains revoked.
   An otherwise valid first presentation of an assertion identifying
   H1 returns `invalid_continuation`.
-* Sections: 4.5.3 (check 6), 4.5.5, 4.8, 5, 5.3, 7, 7.2.
+* Variant: instead of a policy withdrawal, the chain reaches the
+  maximum lifetime set by its chain authorization. Both requests
+  return `invalid_continuation`, including recovery of an issued
+  grant that has not expired. The chain has ended.
+* Two-chain variant: two chains share a chain authorization whose
+  maximum lifetime is 24 hours. The IdP established the first at 09:00
+  and the second at 15:00. At 10:00 the next day, a first presentation
+  for a hop on the first chain returns `invalid_continuation`. An
+  otherwise valid first presentation for a hop on the second chain
+  succeeds. Shared hop-count and rate limits still count hops on both
+  chains.
+* Sections: 4.5.3 (check 6), 4.5.5, 4.8, 5, 5.1, 5.3, 5.4, 7, 7.2.
 
 ### 8. Tenant withdraws trust in the CAI after issuance
 
@@ -642,6 +653,11 @@ Unless a case says otherwise, assume:
   Token carrying H0. The assignment identifies the second, ineligible
   authorization. The CAI returns `invalid_request` even though the
   first authorization is eligible and bound to the same handle.
+* Introspection variant: a separate CAI introspects the second access
+  token. The response has `active` set to `true` and carries H0 in
+  `identity_continuation_handle`. RAS state records the second
+  authorization as ineligible, so the CAI returns `invalid_request`.
+  The handle establishes the binding, not eligibility.
 * Sections: 4.3, 4.3.1, 4.4.1.2, 4.4.2, 4.4.2.1, 4.4.6, A.3, B.1.6,
   B.2.2.
 
@@ -711,3 +727,26 @@ Unless a case says otherwise, assume:
   a top-level `sid` claim.
 * Resulting state: no reservation and no new hop.
 * Sections: 3.2, 4.5.3 (check 2), 4.5.3.1, 4.7, 5.2.
+
+## Actor Mapping
+
+### 39. CAI and IdP map the actor differently
+
+* State: ToolGateway's client identifier is `gateway-local-42` at
+  GatewayRAS and `tool-gateway` at the IdP. The IdP maps its
+  registration to the canonical actor identity
+  (`https://gateway.example/`, `tool-gateway`). GatewayRAS, acting as
+  CAI, copies the `sub` of ToolGateway's client authentication into
+  `act`, giving (`https://gateway.example/`, `gateway-local-42`).
+* Request: a first presentation of that assertion, with ToolGateway's
+  client authentication at the IdP and a valid DPoP proof.
+* Response: `invalid_request`. The `act` claim does not match the
+  authenticated client's canonical actor identity (check 4).
+* Resulting state: no reservation and no hop. Presenting the same
+  assertion again fails the same way. A fresh assertion from a CAI
+  that uses the IdP's mapping succeeds.
+* Contrast: GatewayRAS has no trusted mapping for ToolGateway. It
+  returns `access_denied` and issues no assertion, so no request
+  reaches the IdP.
+* Sections: 4.4.1.2 (check 3), 4.4.6, 4.5.3 (check 4), 4.5.6.1, A.2,
+  B.1.1.
