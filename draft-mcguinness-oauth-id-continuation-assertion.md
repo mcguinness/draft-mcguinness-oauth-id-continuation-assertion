@@ -749,9 +749,9 @@ token endpoint using OAuth 2.0 Token Exchange {{RFC8693}}. A RAS acting
 as its own CAI SHOULD support this method so that workloads in its domain
 can use a single request format to obtain assertions.
 
-When the RAS acts as CAI, the client obtains the token endpoint from
-RAS metadata ({{metadata-ras}}). For a separate CAI, the client uses
-local configuration.
+When the RAS acts as CAI, the client uses the `token_endpoint` in
+the RAS's authorization server metadata (Section 2 of {{RFC8414}}).
+For a separate CAI, the client uses local configuration.
 
 The client sends a Token Exchange request to the CAI's token
 endpoint (Section 2.1 of {{RFC8693}}) with each of these parameters
@@ -1500,9 +1500,12 @@ that exchange. Old handles remain unusable.
 
 For a new grant, an IdP that has discarded an ended chain's hop
 records ({{implementation-state}}) cannot resolve the handle and
-returns `invalid_request` (check 3 in {{validation}}). A repeated
-`invalid_request` for a fresh assertion in a well-formed request can
-therefore mean that the chain has ended.
+returns `invalid_request` (check 3 in {{validation}}).
+
+If a well-formed request with a fresh assertion again fails with
+`invalid_request`, the chain may have ended or the CAI and the IdP
+may map the client to different actor identities (check 4 in
+{{validation}}, {{implementation-provisioning}}).
 
 ### Continuation Limits {#client-limits}
 
@@ -2257,7 +2260,7 @@ Change Controller:
 : IETF
 
 Specification Document(s):
-: This document, {{metadata}}
+: This document, {{metadata-idp}}
 
 --- back
 
@@ -2470,8 +2473,8 @@ and URI of that request ({{RFC9449}}).
 
 * GatewayRAS protects `https://gateway.example/` and acts as the CAI.
   GatewayRAS registers ToolGateway as the operator of that resource.
-  ToolGateway obtains the token endpoint from GatewayRAS metadata
-  ({{metadata-ras}}).
+  ToolGateway uses the `token_endpoint` in GatewayRAS metadata
+  (Section 2 of {{RFC8414}}).
 * ToolGateway trusts the IdP `https://idp.example/` for continuation
   from GatewayRAS. For `tenant-123`, the IdP trusts GatewayRAS to
   attest to its hops and permits its
@@ -2886,9 +2889,12 @@ It issues an assertion identifying the Expense CAI in `iss`
 
 ### ExpenseService and TravelService Continue {#example-third-hop}
 
-ExpenseService exchanges the assertion at the IdP for an ID-JAG
-with scope `trips.read` and redeems it at TravelRAS. TravelRAS
-binds the child hop (H1) and issues a DPoP-bound access token (AT2).
+ExpenseService presents the assertion to the IdP. The IdP checks
+that it trusts the Expense CAI for ExpenseRAS, the RAS recorded for
+H0 in this tenant (check 3 in {{validation}}). The IdP issues an
+ID-JAG with scope `trips.read`. ExpenseService redeems it at TravelRAS,
+which binds the child hop (H1) and issues a DPoP-bound access token
+(AT2).
 
 ~~~
 ExpenseService    Expense CAI     IdP       TravelRAS     TravelAPI
@@ -3054,15 +3060,17 @@ both carry `"scope": "mail.read"` ({{success-response}}).
 * Should the IdP be able to remove members from an inherited actor
   object for a particular recipient, instead of denying the grant
   ({{privacy}})?
+* Should the IdP check whether the target RAS accepts pre-chained
+  assertions before issuing an ID-JAG with a nested `act`? Issuance
+  consumes a hop even if redemption fails ({{example-third-hop}}).
 * Should a continuing client be able to tell a denial that applies to
   the actor for the entire hop from a denial for the requested
   target? Could the `actor_unauthorized` error of
   {{I-D.ietf-oauth-actor-profile}} express that distinction?
 
-The project issue tracker covers authorization bounds (#106),
-acceptance freshness (#107), actor identity evidence (#108), CAI
-discovery (#109), bearer ingress (#110), and accountability (#41):
-https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues
+See the [issue tracker][issues] for other open questions.
+
+[issues]: https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues
 
 Possible extensions include client-requested limits or permitted
 actors, intra-domain lineage and audit
