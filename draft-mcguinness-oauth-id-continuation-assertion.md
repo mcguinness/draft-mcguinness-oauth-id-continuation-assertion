@@ -454,7 +454,8 @@ the following conditions hold.
 * The root subject token resolves to a lifecycle anchor
   ({{lifecycle-anchors}}).
 * Adding the root hop would not exceed any shared hop-count limit
-  on the chain authorization ({{lifecycle-limits}}).
+  that applies to the root exchange ({{chain-authorization}},
+  {{lifecycle-limits}}).
 
 When establishing a chain, the IdP records the chain authorization
 ({{chain-authorization}}) and MUST include the root handle in the
@@ -2954,8 +2955,9 @@ grant ({{onward-actor}}).
 
 At the hop-count limit, an otherwise valid request fails with
 `invalid_grant`. Waiting for the next run does not reset the limit
-({{client-limits}}). Further runs need a new chain, which only a new
-root exchange, such as one by AssistantApp, can establish.
+({{client-limits}}). Further runs need a new chain. Only a new root
+exchange, such as one by AssistantApp, can establish one, and only if
+no shared hop-count limit is exhausted ({{lifecycle-limits}}).
 
 ### A Target Outside the Chain Authorization {#example-dynamic}
 
