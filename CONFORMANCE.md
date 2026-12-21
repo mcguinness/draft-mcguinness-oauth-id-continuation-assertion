@@ -160,9 +160,9 @@ Unless a case says otherwise, assume:
   and the second at 15:00. At 10:00 the next day, a first presentation
   for a hop on the first chain returns `invalid_continuation`. An
   otherwise valid first presentation for a hop on the second chain
-  succeeds. Both roots still count toward the shared hop-count limit.
-  The shared rate limit counts new continuations from either chain
-  within its window.
+  succeeds. Every hop on both chains, including the roots, still
+  counts toward the shared hop-count limit. The shared rate limit
+  counts new continuations from either chain within its window.
 * Sections: 4.5.3 (check 6), 4.5.5, 4.8, 5, 5.1, 5.3, 5.4, 7, 7.2.
 
 ### 8. Tenant withdraws trust in the CAI after issuance
@@ -380,12 +380,13 @@ Unless a case says otherwise, assume:
 * Separate authorizations: the IdP associates chain A with chain
   authorization X. The root exchange for chain B meets the conditions
   in 5.1 for X, but the IdP creates a new authorization Y for B.
-  Each has a shared limit of two hops. Both roots count against X and only
-  B's root counts against Y. A continuation from B fails with
-  `invalid_grant` because X's limit is exhausted.
-* The IdP revokes X. A ends and X's limit no longer applies to B.
-  A fresh assertion for B succeeds, consuming Y's last hop. A further
-  continuation from B fails with `invalid_grant` under Y's limit.
+  X and Y each have a shared limit of two hops. Both roots count
+  against X, and only B's root counts against Y. A continuation from
+  B fails with `invalid_grant` because X's limit is exhausted.
+* Revocation: the IdP revokes X. A ends and X's limit no longer
+  applies to B. A fresh assertion for B succeeds, consuming Y's last
+  hop. A further continuation from B fails with `invalid_grant` under
+  Y's limit.
 * Contrast: if the IdP revokes only A, X remains in place. The same
   continuation from B still fails with `invalid_grant` under X's limit.
 * Contrast: if both chains use the same chain authorization, revoking
