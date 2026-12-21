@@ -73,7 +73,7 @@ informative:
   RFC9068:
   RFC9700:
   RFC10092:
-  I-D.fletcher-transaction-token-chaining-profile:
+  I-D.fletcher-oauth-txn-token-chaining-profile:
   I-D.ietf-oauth-actor-profile:
   I-D.ietf-wimse-arch:
   I-D.li-oauth-delegated-authorization:
@@ -454,7 +454,8 @@ the following conditions hold.
 * The root subject token resolves to a lifecycle anchor
   ({{lifecycle-anchors}}).
 * Adding the root hop would not exceed any shared hop-count limit
-  on the chain authorization ({{lifecycle-limits}}).
+  that applies to the root exchange ({{chain-authorization}},
+  {{lifecycle-limits}}).
 
 When establishing a chain, the IdP records the chain authorization
 ({{chain-authorization}}) and MUST include the root handle in the
@@ -2337,7 +2338,7 @@ require a new subject identifier and a fresh policy decision.
 Continuation depends on an available IdP trusted by both domains.
 Deployments can use offline attenuation within a domain and return to
 the IdP when crossing domains. For other trust arrangements, see
-{{I-D.fletcher-transaction-token-chaining-profile}}.
+{{I-D.fletcher-oauth-txn-token-chaining-profile}}.
 
 ### CAI Attestation and ID-JAG Redemption {#rationale-grant-type}
 
@@ -2954,16 +2955,19 @@ grant ({{onward-actor}}).
 
 At the hop-count limit, an otherwise valid request fails with
 `invalid_grant`. Waiting for the next run does not reset the limit
-({{client-limits}}). Further runs need a new chain, which only a new
-root exchange, such as one by AssistantApp, can establish.
+({{client-limits}}). Further runs need a new chain. Only a new root
+exchange, such as one by AssistantApp, can establish one, and only if
+no shared hop-count limit that applies to that exchange is exhausted
+({{lifecycle-limits}}).
 
 ### A Target Outside the Chain Authorization {#example-dynamic}
 
 Before the chain reaches that limit, BriefingAgent requests access
-to MailRAS using a fresh assertion. The IdP trusts MailRAS, and
-tenant policy permits mail access. The chain authorization
-established for Alice's calendar task excludes MailRAS, so the IdP
-denies the requested audience ({{continuation-authorization}}).
+to MailRAS using a fresh assertion. The IdP trusts MailRAS, which
+supports `jwt-dpop`, and tenant policy permits mail access. The chain
+authorization established for Alice's calendar task excludes MailRAS,
+so the IdP denies the requested audience
+({{continuation-authorization}}).
 
 ~~~
 HTTP/1.1 400 Bad Request
@@ -3058,23 +3062,32 @@ JWT Authorization Grant specifications, on whose work this document builds.
 * Aligned with ID-JAG -06. The continuation request inherits the
   base profile's parameters and grant processing. Allowed partial
   grants, defined minimum grants, and used `access_denied` for
-  authorization failures.
+  authorization failures. These include a denied actor, a disallowed
+  audience, and a subject or client identifier that the IdP cannot
+  resolve at the target. `unauthorized_client` now means only that the
+  client lacks permission to use the Token Exchange grant type.
 * Preserved established delegation across hops without treating
   every root client as an actor. Removed the separate actor-lineage
-  depth limit and the option to limit disclosed actor depth. Named
+  depth limit and the option to limit disclosed actor depth. The IdP
+  instead denies a grant unless policy permits disclosure of its
+  entire `act` claim. Named
   the OAuth Actor Profile for Delegation as one source of a root
   `act` claim.
 * Let the IdP decide which root exchanges share a chain authorization
-  when their recorded root facts and restrictions match. Added
-  optional shared hop-count and rate limits that neither a retried
-  root exchange nor a rotated refresh token can evade. A root exchange
+  when their recorded root facts and restrictions match. A root
+  exchange that presents a rotated refresh token, like a retried one,
+  cannot evade shared hop-count and rate limits. A root exchange
   under an exhausted shared hop-count limit yields an ID-JAG without a
   handle.
 * Required the IdP to establish that the target RAS supports the
   DPoP-bound JWT grant before issuing an onward ID-JAG and, for a
   multi-tenant IdP, to set `tenant` from the chain authorization.
-  Required `jkt` in the assertion's `cnf`, prohibited the other listed
-  confirmation members, and required the IdP to ignore unknown ones.
+  Kept `jkt` as the required confirmation method in the assertion's
+  `cnf`, prohibited the other listed confirmation members, and
+  clarified that the IdP ignores unknown members. This profile
+  requires access-token key binding at a continuation-aware RAS only
+  when `cnf` contains `jkt`. A certificate-bound root ID-JAG follows
+  the base profile and can yield a bearer access token.
 * Revised error precedence. HTTP 503 applies when processing needs
   unavailable reservation, hop, or limit state, including at a root
   exchange that would establish a chain. Fixed the order within a
@@ -3084,14 +3097,18 @@ JWT Authorization Grant specifications, on whose work this document builds.
   replaced per-instance reservation visibility with outcome
   requirements, and let another registration
   of the same canonical actor recover an issued grant. Registrations
-  that share a canonical actor are one recipient for recovery.
+  that share a canonical actor are one recipient for recovery. The
+  IdP now uses the hash of `subject_token` to identify requests for
+  recovery. Recovery still requires a full fingerprint match.
 * Required the client to trust the IdP independently of the CAI
   response and to verify the issued token type. A client that
   detects a missing or mismatched key binding in the onward ID-JAG
   does not redeem it. The CAI checks eligibility separately for each
   authorization bound to one hop, requires authenticated designation
   of the actor for forwarded and scheduled requests, and maps each
-  issuance failure to one error.
+  issuance failure to one error. It returns `access_denied` when the
+  actor may not obtain an assertion for the authorization. A request
+  to the CAI excludes `authorization_details`.
 * Stated that the CAI derives `act` from the canonical actor identity
   the IdP uses, and that a handle in a token or introspection response
   establishes the binding but not eligibility. Defined chain expiry
