@@ -214,8 +214,8 @@ Table of Contents
    The IdP decides whether to issue an ID-JAG for the wiki.  The wiki's
    RAS decides what access to grant.
 
-   This profile applies when the RASes trust a common IdP.  At the root
-   exchange, the application need not know which downstream services the
+   This profile applies when the RASes trust a common IdP.  When the
+   application obtains its ID-JAG, it need not know which services the
    gateway will call.
 
    This specification complements OAuth Identity and Authorization
@@ -1283,12 +1283,13 @@ Table of Contents
    If grant processing fails for more than one reason, the IdP MAY
    return any one of the corresponding errors.
 
-   Omitting resource does not relax the chain's resource restrictions.
-   For example, if the chain authorization permits only the wiki API at
-   a RAS that serves several APIs, the IdP can select the wiki API as
-   the default resource.  It cannot issue a grant unrestricted across
-   those APIs.  If the IdP requires an explicit resource, its omission
-   results in invalid_target under the base profile.
+   When the client omits resource, the IdP can issue a grant without a
+   resource restriction only if both the chain authorization and current
+   policy permit it.  If a restriction is necessary, the IdP either
+   selects one or more permitted default resources or requires an
+   explicit resource.  In the latter case, the omission results in
+   invalid_target (Section 4.3.3 of
+   [I-D.ietf-oauth-identity-assertion-authz-grant]).
 
    A request with authorization_details can omit scope even when no
    default exists.  This lets an API use a single form of authorization
@@ -1511,9 +1512,8 @@ Table of Contents
                                  Table 4
 
    An unchanged object preserves all member values as JSON values,
-   including nested actors and extension members.  A RAS MUST NOT infer
-   from the absence of a nested act that the chain has no earlier hop
-   (Section 8.6).
+   including nested actors and extension members.  A missing nested act
+   does not mean the chain has no earlier hop (Section 8.6).
 
    Hop accounting does not depend on act (Section 5.4).  These
    construction rules alone do not require the exchanges to conform to
@@ -1725,12 +1725,12 @@ Table of Contents
 
                                   Table 6
 
-   Revocation of a chain or subtree does not invalidate issued ID-JAGs
-   or access tokens.  Redemption just before expiry can extend access by
-   the token lifetime the RAS selects.  A refresh token can extend
-   access further, though the base profile recommends against issuing
-   one.  Offline attenuation can also leave a credential usable until
-   expiry (Appendix A.6.1).  None of these extends the chain.
+   Revoking a chain authorization, chain or subtree does not invalidate
+   issued ID-JAGs or access tokens.  Redemption just before expiry can
+   extend access by the token lifetime the RAS selects.  A refresh token
+   can extend access further, though the base profile recommends against
+   issuing one.  Offline attenuation can also leave a credential usable
+   until expiry (Appendix A.6.1).  None of these extends the chain.
 
 5.1.  Chain Authorization
 
@@ -1748,11 +1748,11 @@ Table of Contents
    *  Its recorded restrictions are those that apply to the root
       exchange.
 
-   When these conditions hold, the existing authorization's shared
-   limits apply to the root exchange and the resulting chain, even if
-   the IdP associates that chain with a different chain authorization
-   (Section 5.4).  Examples include a retry after a lost response and an
-   exchange of a rotated refresh token for the same grant.
+   A retry after a lost response or an exchange of a rotated refresh
+   token for the same grant can meet these conditions.  For each chain
+   authorization that meets them, its shared limits apply to the root
+   exchange and the resulting chain, even if the IdP associates that
+   chain with another authorization (Section 5.4).
 
    The IdP records the following information.
 
@@ -1840,8 +1840,10 @@ Table of Contents
 
                                   Table 7
 
-   Sharing a limit alone does not extend revocation to chains associated
-   with another chain authorization (Section 5.4).
+   Revoking a chain authorization removes its shared limits from chains
+   associated with other chain authorizations.  Those chains remain
+   subject to all other applicable limits (Section 5.4).  Revoking an
+   individual chain leaves its chain authorization in place.
 
    Only grant-anchored chains can outlive logout (Appendix B.3), even if
    the session produced the grant.  Through a policy event or at the
@@ -1888,10 +1890,10 @@ Table of Contents
    shared limits, whether it retries an earlier root exchange or
    presents a rotated refresh token of the same grant.
 
-   Each applicable shared hop-count limit counts the root and all child
-   hops.  A shared rate limit counts only new continuations in its
-   policy window.  Ending a chain does not erase its contribution to a
-   limit that still applies to other chains.
+   Each shared hop-count limit counts every hop, including the root, in
+   each chain it covers.  A shared rate limit counts only new
+   continuations in its policy window.  Ending a chain does not erase
+   its contribution to a limit that still applies to other chains.
 
    The IdP MUST enforce a finite hop-count limit on every chain, using
    the tenant's configured value or the IdP's default.  This prevents a
@@ -3488,24 +3490,26 @@ Document History
       disallowed audience, and a subject or client identifier that the
       IdP cannot resolve at the target. unauthorized_client now means
       only that the client lacks permission to use the Token Exchange
-      grant type.
+      grant type.  Specified how the IdP enforces resource restrictions
+      when the client omits resource.
 
    *  Preserved established delegation across hops without treating
       every root client as an actor.  Removed the separate actor-lineage
       depth limit and the option to limit disclosed actor depth.  The
       IdP instead denies a grant unless policy permits disclosure of its
-      entire act claim.  Clarified that a RAS cannot infer the absence
-      of earlier hops from a single actor.  Named the OAuth Actor
-      Profile for Delegation as one source of a root act claim.
+      entire act claim.  Replaced the -02 prohibition on inferring actor
+      history with an explanation of why a single actor does not imply a
+      single hop.  Named the OAuth Actor Profile for Delegation as one
+      source of a root act claim.
 
    *  Let the IdP decide which root exchanges share a chain
       authorization when their recorded root facts and restrictions
       match.  A root exchange that presents a rotated refresh token,
       like a retried one, cannot evade shared hop-count and rate limits.
-      Sharing a limit alone does not extend revocation to other chain
-      authorizations.  When an applicable shared hop-count limit is
-      exhausted, a new root ID-JAG omits the handle.  Returning the
-      original ID-JAG on retry preserves its handle.
+      Revoking a chain authorization ends its chains and removes its
+      shared limits from other chains.  When an applicable shared hop-
+      count limit is exhausted, a new root ID-JAG omits the handle.
+      Returning the original ID-JAG on retry preserves its handle.
 
    *  Required the IdP to establish that the target RAS supports the
       DPoP-bound JWT grant before issuing an onward ID-JAG and, for a
@@ -3523,12 +3527,13 @@ Document History
       check only where errors differ, and moved resource and scope
       syntax into the request-parameter check, which precedes the
       decision on recovery.  Moved optional idempotent retry to its own
-      section, replaced per-instance reservation visibility with outcome
-      requirements, and clarified that registrations of the same
-      canonical actor are one recipient for recovery.  The IdP now uses
-      the hash of subject_token to identify requests for recovery.
-      Recovery still requires a full fingerprint match and preserves the
-      original target client_id.
+      section and replaced per-instance reservation visibility with
+      outcome requirements.  Limited the fingerprint to the listed
+      values so that another registration of the same canonical actor
+      can recover an issued grant.  The IdP now uses the hash of
+      subject_token to identify requests for recovery.  Recovery still
+      requires a full fingerprint match and preserves the original
+      target client_id.
 
    *  Required the client to trust the IdP independently of the CAI
       response and to verify the issued token type.  A client that
