@@ -500,9 +500,10 @@ exchange ({{continuation-proof}}).
 
 ## Continuation Handles (`identity_continuation_handle`) {#chain-id}
 
-A handle identifies one hop. Every onward ID-JAG carries one because
-the IdP does not know whether the target will continue the chain.
-Handles are non-secret but sensitive to disclosure
+A handle identifies one hop. Every onward ID-JAG carries a handle.
+The target RAS determines whether the resulting authorization is
+eligible for continuation ({{ras-processing}}). Handles are
+non-secret but sensitive to disclosure
 ({{handle-disclosure}}, {{security-authorization}}, {{privacy}}).
 
 1. When establishing a chain ({{root-establishment}}) or continuing it
@@ -2238,6 +2239,11 @@ Before deployment, check the following
   Otherwise every continuation fails the `act` comparison with
   `invalid_request`.
 * The gateway's client identifier at the target RAS.
+* The continuation grant profile in the metadata of each RAS from
+  which workloads continue ({{metadata-ras}}). As with the base
+  profile, the listing shows that the RAS implements the processing
+  rules, not that it accepts a particular request (Section 7.2 of
+  {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 
 ## Access Token Reuse {#token-reuse}
 
