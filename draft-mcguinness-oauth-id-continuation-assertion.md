@@ -811,8 +811,8 @@ Transaction Token:
 : The token is valid for the CAI's trust domain under Section 12.2 of
   {{I-D.ietf-oauth-transaction-tokens}} and has the `typ` value specified
   in Section 9.1 of that specification. It was issued by the domain's
-  Transaction Token Service and carries the hop's handle as chain context
-  ({{handle-propagation}}, {{separate-cai}}).
+  Transaction Token Service and carries the hop's handle in a
+  deployment-specific encoding ({{handle-propagation}}, {{separate-cai}}).
 
 Other token types, including ID-JAGs and Identity Continuation
 Assertions, fail this check ({{assertion-error-response}}). The CAI does
@@ -1574,7 +1574,8 @@ The IdP resolves the root subject token to a lifecycle anchor
 The IdP MUST NOT root a chain from an unresolved anchor or an access
 token. Authority that does not derive from a user is outside the scope
 of this document. The identifiers `sid` and `SessionIndex` serve only
-for resolution and MUST NOT appear in assertions or chain context.
+for resolution and MUST NOT appear in assertions or in the access
+tokens or other carriers that convey a handle ({{handle-propagation}}).
 
 Support for grant anchors is OPTIONAL. Session anchors alone suffice.
 Without grant anchors, the IdP processes a refresh-token subject under
@@ -2773,6 +2774,9 @@ The following selected claims illustrate a local carrier format
   }
 }
 ~~~
+
+The `tctx.identity_continuation` encoding is illustrative. This
+document standardizes no carrier schema.
 
 ### ExpenseService Exchanges the Transaction Token {#example-ica}
 
