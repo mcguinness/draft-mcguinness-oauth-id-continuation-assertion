@@ -1347,8 +1347,8 @@ including nested actors and extension members. A missing nested
 `act` does not mean the chain has no earlier hop
 ({{security-actor-chain}}).
 
-Each new grant consumes a hop even when `act` is unchanged
-({{lifecycle-limits}}). These construction rules alone do not require
+Hop accounting does not depend on `act` ({{lifecycle-limits}}).
+These construction rules alone do not require
 the exchanges to conform to the OAuth Actor Profile for Delegation.
 Where that profile applies, its limits on visible `act` objects
 apply independently of the hop count
@@ -1630,7 +1630,9 @@ Each limit applies to a hop or a chain.
 | Rate | New continuations issued in a policy-defined window | One chain |
 
 The rate limit counts only successful issuances. Each new grant
-counts as a hop even when `act` stays unchanged ({{onward-actor}}).
+is a hop. The hop count includes every hop in the chain, including
+siblings, regardless of actor identity ({{onward-actor}}) or
+nesting depth.
 
 Tenant policy can set a shared hop-count or rate limit across all chains
 rooted in the same chain authorization. A root exchange that meets the
