@@ -1564,12 +1564,11 @@ following hold.
   tenant, root client, authentication context, and lifecycle anchor.
 * Its recorded restrictions are those that apply to the root exchange.
 
-For example, a retry after a lost response, or a root exchange that
-presents a rotated refresh token of the same grant, can use the chain
-authorization of the earlier exchange. A root exchange that meets
-these conditions remains subject to the shared limits of the existing
-chain authorization, whichever chain authorization the IdP associates
-it with ({{lifecycle-limits}}).
+When these conditions hold, the existing authorization's shared limits
+apply to the root exchange and the resulting chain, even if the IdP
+associates that chain with a different chain authorization
+({{lifecycle-limits}}). Examples include a retry after a lost response
+and an exchange of a rotated refresh token for the same grant.
 
 The IdP records the following information.
 
@@ -1627,9 +1626,13 @@ chain. Expiry ends the chain.
 | Session ends | Chains anchored to that session end. |
 | Grant expires or is revoked | Chains anchored to that grant end. |
 | Tenant withdraws permission to continue the chain | The chain ends when the IdP observes it. |
+| IdP revokes a chain authorization | All chains associated with that authorization end. |
 | IdP revokes a chain | All hops in that chain become unusable. |
 | IdP revokes a subtree | The hop and its descendants cannot continue. |
 | RAS withdraws authorization | The CAI stops issuance on observing it. |
+
+Sharing a limit alone does not extend revocation to chains associated
+with another chain authorization ({{lifecycle-limits}}).
 
 Only grant-anchored chains can outlive logout ({{example-background}}),
 even if the session produced the grant. Through a policy event or at
@@ -1663,13 +1666,16 @@ is a hop. The hop count includes every hop in the chain, including
 siblings, regardless of actor identity ({{onward-actor}}) or
 nesting depth.
 
-Tenant policy can set a shared hop-count or rate limit across all chains
-rooted in the same chain authorization. A root exchange that meets the
-conditions for using an existing chain authorization
-({{chain-authorization}}) MUST NOT evade its shared limits, whether it
-retries an earlier root exchange or presents a rotated refresh token
-of the same grant.
-Revoking the chain authorization affects every chain rooted in it.
+Tenant policy can set shared hop-count and rate limits on a chain
+authorization. A root exchange that meets the conditions for using
+an existing chain authorization ({{chain-authorization}}) MUST NOT
+evade its shared limits, whether it retries an earlier root exchange
+or presents a rotated refresh token of the same grant.
+
+Each applicable shared hop-count limit counts the root and all child
+hops. A shared rate limit counts only new continuations in its policy
+window. Ending a chain does not erase its contribution to a limit
+that still applies to other chains.
 
 The IdP MUST enforce a finite hop-count limit on every chain, using
 the tenant's configured value or the IdP's default. This prevents a

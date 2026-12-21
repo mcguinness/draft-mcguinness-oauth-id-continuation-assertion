@@ -372,7 +372,17 @@ Unless a case says otherwise, assume:
   root exchange cannot use it. The IdP establishes a chain only if
   current policy permits continuation, under a new chain
   authorization.
-* Sections: 4.1.2, 4.5.3 (check 6), 4.5.5, 4.7, 4.8, 5.1, 5.4.
+* Separate authorizations: chain A has only its root. Its chain
+  authorization has a shared limit of three hops. A second root
+  exchange meets the conditions in 5.1, but the IdP associates
+  chain B with a different chain authorization. Both roots count,
+  leaving one hop. The IdP revokes A's chain authorization. A ends
+  and B remains active. One continuation from B succeeds and consumes
+  the last hop. A fresh assertion for B then gets `invalid_grant`.
+* Contrast: if both chains use the same chain authorization, revoking
+  it ends both chains. An otherwise valid first presentation for a
+  recognized hop on either chain gets `invalid_continuation`.
+* Sections: 4.1.2, 4.5.3 (check 6), 4.5.5, 4.7, 4.8, 5.1, 5.3, 5.4.
 
 ### 21. Shared state unavailable
 
