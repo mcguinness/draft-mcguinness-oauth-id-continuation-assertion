@@ -3097,9 +3097,9 @@ JWT Authorization Grant specifications, on whose work this document builds.
   replaced per-instance reservation visibility with outcome
   requirements, and let another registration
   of the same canonical actor recover an issued grant. Registrations
-  that share a canonical actor are one recipient for recovery.
-  Recovery now matches the hash of `subject_token` instead of the
-  assertion's `iss` and `jti`.
+  that share a canonical actor are one recipient for recovery. The
+  IdP now uses the hash of `subject_token` to identify requests for
+  recovery. Recovery still requires a full fingerprint match.
 * Required the client to trust the IdP independently of the CAI
   response and to verify the issued token type. A client that
   detects a missing or mismatched key binding in the onward ID-JAG
