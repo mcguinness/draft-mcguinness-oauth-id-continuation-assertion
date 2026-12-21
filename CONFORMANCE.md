@@ -745,4 +745,8 @@ Unless a case says otherwise, assume:
 * Resulting state: no reservation and no hop. Presenting the same
   assertion again fails the same way. A fresh assertion from a CAI
   that uses the IdP's mapping succeeds.
-* Sections: 4.4.1.2 (check 3), 4.5.3 (check 4), 4.5.6.1, A.2, B.1.1.
+* Contrast: GatewayRAS has no trusted mapping for ToolGateway. It
+  returns `access_denied` and issues no assertion, so no request
+  reaches the IdP.
+* Sections: 4.4.1.2 (check 3), 4.4.6, 4.5.3 (check 4), 4.5.6.1, A.2,
+  B.1.1.

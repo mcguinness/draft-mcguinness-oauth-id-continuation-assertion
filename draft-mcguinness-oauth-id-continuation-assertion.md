@@ -900,7 +900,9 @@ as specified in Section 5.2 of {{RFC6749}} and Section 2.2.2 of
 : The subject token is valid, but the actor may not obtain an
   assertion for that authorization. The CAI lacks authority to attest
   to the actor's association with the RAS authorization
-  ({{assertion-client-auth}}), no authenticated state designates the
+  ({{assertion-client-auth}}), the CAI has no trusted mapping of the
+  authenticated actor to a canonical actor identity (check 3 in
+  {{issuance-checks}}), no authenticated state designates the
   actor for a forwarded request or scheduled run (check 4 in
   {{issuance-checks}}), or a restriction the domain adds on issuance
   applies. Reissuing the subject token does not resolve this error.
