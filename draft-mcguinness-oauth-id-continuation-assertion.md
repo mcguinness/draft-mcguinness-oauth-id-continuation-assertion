@@ -883,29 +883,34 @@ as specified in Section 5.2 of {{RFC6749}} and Section 2.2.2 of
 : Client authentication failed (Section 5.2 of {{RFC6749}}).
 
 `invalid_request`:
-: The request includes a prohibited parameter ({{assertion-token-exchange}})
-  or the subject token fails {{subject-token-validation}}. This
-  includes an unknown, expired, or revoked token, a token invalid
-  for the resource the client operates, or a mismatch with
-  `subject_token_type`.
+: The request or the subject token is invalid, or one of the checks in
+  {{issuance-checks}} fails, in one of the following ways.
 
-  This error also applies to the following failures of the checks in
-  {{issuance-checks}}: the CAI cannot establish the handle's integrity
-  (check 1), an attenuated credential fails validation (check 3), the
-  authorization has no bound handle or the token carries a different
-  handle (check 4), or the authorization is no longer active or its
-  binding does not record eligibility for continuation (check 5).
+  * The request includes a prohibited parameter
+    ({{assertion-token-exchange}}).
+  * The subject token fails {{subject-token-validation}}. This
+    includes an unknown, expired, or revoked token, a token invalid
+    for the resource the client operates, or a mismatch with
+    `subject_token_type`.
+  * The CAI cannot establish the handle's integrity (check 1).
+  * An attenuated credential fails validation (check 3).
+  * The authorization has no bound handle, or the token carries a
+    different handle (check 4).
+  * The authorization is no longer active, or its binding does not
+    record eligibility for continuation (check 5).
 
 `access_denied`:
 : The subject token is valid, but the actor may not obtain an
-  assertion for that authorization. The CAI lacks authority to attest
-  to the actor's association with the RAS authorization
-  ({{assertion-client-auth}}), the CAI has no trusted mapping of the
-  authenticated actor to a canonical actor identity (check 3 in
-  {{issuance-checks}}), no authenticated state designates the
-  actor for a forwarded request or scheduled run (check 4 in
-  {{issuance-checks}}), or a restriction the domain adds on issuance
-  applies. Reissuing the subject token does not resolve this error.
+  assertion for that authorization, for one of the following reasons.
+  Reissuing the subject token does not resolve this error.
+
+  * The CAI lacks authority to attest to the actor's association with
+    the RAS authorization ({{assertion-client-auth}}).
+  * The CAI has no trusted mapping of the authenticated actor to a
+    canonical actor identity (check 3 in {{issuance-checks}}).
+  * No authenticated state designates the actor for a forwarded
+    request or scheduled run (check 4 in {{issuance-checks}}).
+  * A restriction the domain adds on issuance applies.
 
 `unauthorized_client`:
 : The client is not permitted to use this grant type.
