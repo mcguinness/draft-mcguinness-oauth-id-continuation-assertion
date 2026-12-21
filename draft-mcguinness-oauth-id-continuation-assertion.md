@@ -2962,10 +2962,11 @@ no shared hop-count limit is exhausted ({{lifecycle-limits}}).
 ### A Target Outside the Chain Authorization {#example-dynamic}
 
 Before the chain reaches that limit, BriefingAgent requests access
-to MailRAS using a fresh assertion. The IdP trusts MailRAS, and
-tenant policy permits mail access. The chain authorization
-established for Alice's calendar task excludes MailRAS, so the IdP
-denies the requested audience ({{continuation-authorization}}).
+to MailRAS using a fresh assertion. The IdP trusts MailRAS, which
+supports `jwt-dpop`, and tenant policy permits mail access. The chain
+authorization established for Alice's calendar task excludes MailRAS,
+so the IdP denies the requested audience
+({{continuation-authorization}}).
 
 ~~~
 HTTP/1.1 400 Bad Request
