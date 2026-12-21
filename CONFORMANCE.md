@@ -160,8 +160,9 @@ Unless a case says otherwise, assume:
   and the second at 15:00. At 10:00 the next day, a first presentation
   for a hop on the first chain returns `invalid_continuation`. An
   otherwise valid first presentation for a hop on the second chain
-  succeeds. Shared hop-count and rate limits still count hops on both
-  chains.
+  succeeds. Both roots still count toward the shared hop-count limit.
+  The shared rate limit counts new continuations from either chain
+  within its window.
 * Sections: 4.5.3 (check 6), 4.5.5, 4.8, 5, 5.1, 5.3, 5.4, 7, 7.2.
 
 ### 8. Tenant withdraws trust in the CAI after issuance
@@ -581,8 +582,8 @@ Unless a case says otherwise, assume:
   with no nested actor. Its `client_id` is ToolGateway's identifier
   at WikiRAS.
 * Resulting state: the assertion is reserved and H1 is a child of
-  H0. AgentApp remains the recorded root client. WikiRAS cannot
-  infer from the single actor that H1 is the root.
+  H0. AgentApp remains the recorded root client. The single actor
+  in the ID-JAG does not mean the chain has no earlier hop.
 * Contrast: if the root ID-JAG carried an `act` identifying
   AgentApp, ToolGateway's `act` would nest that object unchanged.
 * Contrast: if the root ID-JAG carried `{"sub":"tool-gateway"}` as
@@ -783,6 +784,11 @@ Unless a case says otherwise, assume:
   An ID-JAG covering both APIs would exceed the chain authorization.
 * Resulting state: the assertion is reserved and one child hop is
   recorded.
-* Contrast: if the IdP requires an explicit `resource`, it returns
-  `invalid_target` and records no reservation or child hop.
+* Contrast: if the only configured default is the search API, the
+  IdP cannot select a permitted default. It requires an explicit
+  `resource`, returns `invalid_target` and records no reservation
+  or child hop.
+* Contrast: if the chain authorization and current policy permit a
+  grant covering all resources at WikiRAS, the IdP can issue that
+  grant without a `resource` claim.
 * Sections: 4.5.1, 4.5.3 (check 7), 4.5.3.2, 4.5.4, 4.7, 5.1.

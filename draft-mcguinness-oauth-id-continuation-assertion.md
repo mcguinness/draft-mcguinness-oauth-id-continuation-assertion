@@ -133,8 +133,8 @@ evidence to the IdP. The gateway presents this JSON Web Token (JWT)
 {{RFC8693}}. The IdP decides whether to issue an ID-JAG for the wiki.
 The wiki's RAS decides what access to grant.
 
-This profile applies when the RASes trust a common IdP. At the root
-exchange, the application need not know which downstream services
+This profile applies when the RASes trust a common IdP. When the
+application obtains its ID-JAG, it need not know which services
 the gateway will call.
 
 This specification complements OAuth Identity and Authorization
@@ -1165,12 +1165,13 @@ includes `scope` uses the first row even if it also includes
 If grant processing fails for more than one reason, the IdP MAY return
 any one of the corresponding errors.
 
-Omitting `resource` does not relax the chain's resource restrictions.
-For example, if the chain authorization permits only the wiki API at
-a RAS that serves several APIs, the IdP can select the wiki API as
-the default resource. It cannot issue a grant unrestricted across
-those APIs. If the IdP requires an explicit `resource`, its omission
-results in `invalid_target` under the base profile.
+When the client omits `resource`, the IdP can issue a grant without
+a resource restriction only if both the chain authorization and
+current policy permit it. If a restriction is necessary, the IdP
+either selects one or more permitted default resources or requires
+an explicit `resource`. In the latter case, the omission results in
+`invalid_target` (Section 4.3.3 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 
 A request with `authorization_details` can omit `scope` even
 when no default exists. This lets an API use a single form of
@@ -1370,9 +1371,9 @@ onward ID-JAG's `act`.
 | Different actor | Nest the inherited object unchanged in the `act` member of a new object for the current actor. |
 
 An unchanged object preserves all member values as JSON values,
-including nested actors and extension members. A RAS MUST NOT infer
-from the absence of a nested `act` that the chain has no earlier
-hop ({{security-actor-chain}}).
+including nested actors and extension members. A missing nested
+`act` does not mean the chain has no earlier hop
+({{security-actor-chain}}).
 
 Hop accounting does not depend on `act` ({{lifecycle-limits}}).
 These construction rules alone do not require
@@ -3090,13 +3091,16 @@ JWT Authorization Grant specifications, on whose work this document builds.
   audience, and a subject or client identifier that the IdP cannot
   resolve at the target. `unauthorized_client` now means only that the
   client lacks permission to use the Token Exchange grant type.
+  Specified how the IdP enforces resource restrictions when the
+  client omits `resource`.
 * Preserved established delegation across hops without treating
   every root client as an actor. Removed the separate actor-lineage
   depth limit and the option to limit disclosed actor depth. The IdP
   instead denies a grant unless policy permits disclosure of its
-  entire `act` claim. Clarified that a RAS cannot infer the absence
-  of earlier hops from a single actor. Named the OAuth Actor Profile
-  for Delegation as one source of a root `act` claim.
+  entire `act` claim. Replaced the -02 prohibition on inferring actor
+  history with an explanation of why a single actor does not imply
+  a single hop. Named the OAuth Actor Profile for Delegation as one
+  source of a root `act` claim.
 * Let the IdP decide which root exchanges share a chain authorization
   when their recorded root facts and restrictions match. A root
   exchange that presents a rotated refresh token, like a retried one,
@@ -3120,13 +3124,13 @@ JWT Authorization Grant specifications, on whose work this document builds.
   exchange that would establish a chain. Fixed the order within a
   check only where errors differ, and moved `resource` and `scope`
   syntax into the request-parameter check, which precedes the decision
-  on recovery. Moved optional idempotent retry to its own section,
-  replaced per-instance reservation visibility with outcome
-  requirements, and clarified that registrations of the same
-  canonical actor are one recipient for recovery. The IdP now uses
-  the hash of `subject_token` to identify requests for recovery.
-  Recovery still requires a full fingerprint match and preserves
-  the original target `client_id`.
+  on recovery. Moved optional idempotent retry to its own section
+  and replaced per-instance reservation visibility with outcome
+  requirements. Limited the fingerprint to the listed values so that
+  another registration of the same canonical actor can recover an
+  issued grant. The IdP now uses the hash of `subject_token` to
+  identify requests for recovery. Recovery still requires a full
+  fingerprint match and preserves the original target `client_id`.
 * Required the client to trust the IdP independently of the CAI
   response and to verify the issued token type. A client that
   detects a missing or mismatched key binding in the onward ID-JAG
