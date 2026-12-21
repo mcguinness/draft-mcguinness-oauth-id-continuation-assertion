@@ -223,7 +223,11 @@ Unless a case says otherwise, assume:
   fingerprint covers the canonical actor identity, not the
   registration. A proof with a different key results in
   `invalid_dpop_proof`.
-* Sections: 4.5.5, 4.5.6.1, 4.5.6.2, 4.7, 4.8, 7, 7.1, 7.2.
+* Redemption after recovery: the recovered ID-JAG still names
+  `wiki-gw-27` at WikiRAS. If the client authenticates there as
+  `wiki-gw-28`, a different client, WikiRAS returns `invalid_grant`
+  even with a valid proof for the bound key.
+* Sections: 4.5.5, 4.5.6.1, 4.5.6.2, 4.6.4, 4.7, 4.8, 7, 7.1, 7.2.
 
 ## Simultaneous Failures
 
@@ -573,7 +577,8 @@ Unless a case says otherwise, assume:
   with no nested actor. Its `client_id` is ToolGateway's identifier
   at WikiRAS.
 * Resulting state: the assertion is reserved and H1 is a child of
-  H0. AgentApp remains the recorded root client.
+  H0. AgentApp remains the recorded root client. WikiRAS cannot
+  infer from the single actor that H1 is the root.
 * Contrast: if the root ID-JAG carried an `act` identifying
   AgentApp, ToolGateway's `act` would nest that object unchanged.
 * Contrast: if the root ID-JAG carried `{"sub":"tool-gateway"}` as
@@ -760,3 +765,20 @@ Unless a case says otherwise, assume:
   reaches the IdP.
 * Sections: 4.4.1.2 (check 3), 4.4.6, 4.5.3 (check 4), 4.5.6.1, A.2,
   B.1.1.
+
+## Resource Restrictions
+
+### 40. Omitted resource at a RAS serving several APIs
+
+* State: WikiRAS serves the wiki and search APIs. The chain
+  authorization permits only the wiki API. The IdP selects
+  `https://api.wiki.example/` as the default resource.
+* Request: a continuation exchange for WikiRAS with `scope=wiki.read`
+  and no `resource` parameter.
+* Response: success. The ID-JAG restricts `resource` to the wiki API.
+  An ID-JAG covering both APIs would exceed the chain authorization.
+* Resulting state: the assertion is reserved and one child hop is
+  recorded.
+* Contrast: if the IdP requires an explicit `resource`, it returns
+  `invalid_target` and records no reservation or child hop.
+* Sections: 4.5.1, 4.5.3 (check 7), 4.5.3.2, 4.5.4, 4.7, 5.1.

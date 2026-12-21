@@ -1161,6 +1161,13 @@ includes `scope` uses the first row even if it also includes
 If grant processing fails for more than one reason, the IdP MAY return
 any one of the corresponding errors.
 
+Omitting `resource` does not relax the chain's resource restrictions.
+For example, if the chain authorization permits only the wiki API at
+a RAS that serves several APIs, the IdP can select the wiki API as
+the default resource. It cannot issue a grant unrestricted across
+those APIs. If the IdP requires an explicit `resource`, its omission
+results in `invalid_target` under the base profile.
+
 A request with `authorization_details` can omit `scope` even
 when no default exists. This lets an API use a single form of
 authorization requirement, as Section 3.1 of {{RFC9396}} recommends.
@@ -1359,9 +1366,9 @@ onward ID-JAG's `act`.
 | Different actor | Nest the inherited object unchanged in the `act` member of a new object for the current actor. |
 
 An unchanged object preserves all member values as JSON values,
-including nested actors and extension members. A missing nested
-`act` does not mean the chain has no earlier hop
-({{security-actor-chain}}).
+including nested actors and extension members. A RAS MUST NOT infer
+from the absence of a nested `act` that the chain has no earlier
+hop ({{security-actor-chain}}).
 
 Hop accounting does not depend on `act` ({{lifecycle-limits}}).
 These construction rules alone do not require
@@ -1781,6 +1788,11 @@ fresh client authentication ({{recovery-checks}}), but the client
 registration and credential used do not participate in matching.
 Another registration of the same canonical actor can therefore recover
 the grant by authenticating and proving possession of the `cnf` key.
+
+Recovery preserves the original ID-JAG's `client_id`. A client that
+authenticates at redemption still uses the registration identified
+by `client_id` at the target RAS (Section 4.4.1 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 
 In addition to the retention required by {{validation-replay}}, an
 IdP offering idempotent retry MUST retain the ISSUED reservation, its
