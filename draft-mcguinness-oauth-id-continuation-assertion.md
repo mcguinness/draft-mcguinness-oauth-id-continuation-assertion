@@ -1453,7 +1453,7 @@ IdP, the IdP rejects the request ({{error-response}}).
 For replay prevention, an IdP without idempotent retry need retain
 only the reserved pairs. For recovery, see {{idempotent-retry}}.
 
-## Client Error Handling {#client-recovery}
+## Handling Errors from the IdP {#client-recovery}
 
 For common IdP errors ({{error-response}}), the client can take
 the following actions.
@@ -1462,6 +1462,7 @@ the following actions.
 |:---------|:--------------|
 | `invalid_request` | Correct a malformed request; otherwise obtain a fresh assertion or stop. If a fresh assertion fails the same way, stop ({{permanent-failure}}). See {{lost-response}} for retries. |
 | `access_denied` | Stop this attempt. Another actor may have permission. |
+| `invalid_target` | Correct a malformed `resource` value. Otherwise, stop requesting that target or resource ({{continuation-authorization}}). |
 | `invalid_grant` | Check continuation limits ({{client-limits}}). |
 | `invalid_continuation` | Stop using this hop ({{permanent-failure}}). |
 | `invalid_dpop_proof` | Correct the proof and sign it with the key bound to the assertion. If that key is unavailable, obtain a fresh assertion. |
