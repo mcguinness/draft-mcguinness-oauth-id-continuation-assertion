@@ -3072,6 +3072,10 @@ JWT Authorization Grant specifications, on whose work this document builds.
   authorization bound to one hop, requires authenticated designation
   of the actor for forwarded and scheduled requests, and maps each
   issuance failure to one error.
+* Stated that the CAI derives `act` from the canonical actor identity
+  the IdP uses, and that a handle in a token or introspection response
+  establishes the binding but not eligibility. Defined chain expiry
+  and stated that the hop count includes siblings.
 * Reorganized the document around one gateway example. Moved
   implementation guidance to Appendix A with the design rationale,
   condensed the security considerations, and cited RFC 10092. Added
