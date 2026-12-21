@@ -1144,9 +1144,11 @@ cannot resolve the user's subject identifier or the actor's client
 identifier at the target RAS ({{onward-id-jag}}), the error is
 `access_denied`.
 
-The first row applies even when both `scope` and `authorization_details`
-are present. The error applies if the IdP cannot meet the minimum
-grant or the granted values are not permitted in combination.
+The following table gives the minimum grant for each form of request.
+The IdP returns the listed error if it cannot meet that minimum or if
+the granted values are not permitted in combination. A request that
+includes `scope` uses the first row even if it also includes
+`authorization_details`.
 
 | Request | Minimum grant | Error |
 |:--------|:--------------|:------|
