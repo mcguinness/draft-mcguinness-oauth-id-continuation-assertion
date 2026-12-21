@@ -657,8 +657,9 @@ establish all of the following before issuing the assertion.
    short-lived token it issued and that token conveys eligibility,
    the CAI can instead verify that token ({{separate-cai}}).
 
-The CAI SHOULD perform a live recheck if the tenant requires withdrawal
-of an authorization to stop issuance before the RAS token expires.
+The CAI SHOULD perform a live recheck if the tenant requires that
+withdrawing an authorization stop issuance before the RAS token
+expires.
 When relying on a self-contained token, the CAI stops issuing
 assertions at token expiry. The assertion's `exp` SHOULD NOT exceed the
 token's expiry ({{lifecycle-ending}}). Otherwise, the workload could
@@ -2707,9 +2708,11 @@ can restrict reuse to calls with the same incoming access token.
 
 ToolGateway still validates the incoming request and signs a fresh
 proof for each wiki API call. It starts again at {{example-gateway-ica}}
-if a second redemption of the same ID-JAG gives AgentApp a different
-authorization for H0 or if the new target is outside the token's
-authority. Each assertion yields at most one grant ({{validation-replay}}).
+if the cached wiki token does not cover the new target or if the
+incoming call presents a different access token. For example, a
+second redemption of the same ID-JAG gives AgentApp a different
+authorization for H0, with its own access token. Each assertion
+yields at most one grant ({{validation-replay}}).
 
 * If GatewayRAS returns `invalid_request`, ToolGateway stops this
   attempt. The access token might authorize the gateway call but
