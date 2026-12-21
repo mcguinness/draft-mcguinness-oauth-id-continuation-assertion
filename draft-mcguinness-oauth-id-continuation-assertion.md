@@ -1546,9 +1546,11 @@ information.
 * The lifecycle anchor.
 * Restrictions on which actors may continue and what authority they
   may obtain.
+* Any maximum lifetime of the chain.
 
 The representation is implementation-specific. The association,
-root facts and restrictions remain fixed for the chain's lifetime.
+root facts, restrictions and any maximum lifetime remain fixed for
+the chain's lifetime.
 Current policy can narrow access within those bounds ({{validation}}).
 
 The root audience and scope alone neither authorize nor limit later
@@ -1581,6 +1583,8 @@ A chain MUST NOT outlive its anchor. The IdP MUST bound chain
 lifetime by the chain authorization. It MUST support administrative
 revocation of an entire chain and MAY revoke a hop's subtree.
 It MUST reject continuation on a revoked, expired or ended chain.
+A chain expires when it reaches the maximum lifetime set by its
+chain authorization, if any. Expiry ends the chain.
 
 | Event | Effect |
 |:------|:-------|
@@ -1772,9 +1776,9 @@ another error. {{error-response}} specifies precedence.
    proof check results in the error that {{error-response}} specifies
    for DPoP proofs.
 7. Neither the hop identified by the assertion nor any ancestor is
-   revoked. The chain has not ended, including through anchor expiry
-   or withdrawal of permission to continue ({{lifecycle-ending}}).
-   Failure results in `invalid_continuation`.
+   revoked. The chain has not ended, including through chain expiry,
+   anchor expiry or withdrawal of permission to continue
+   ({{lifecycle-ending}}). Failure results in `invalid_continuation`.
 
 If these checks succeed, the IdP MUST return the grant unchanged.
 Otherwise, it MUST reject the request under {{error-response}}.

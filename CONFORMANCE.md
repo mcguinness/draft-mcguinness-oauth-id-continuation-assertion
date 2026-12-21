@@ -151,7 +151,11 @@ Unless a case says otherwise, assume:
   the revocation check covers H0 and its ancestors. H1 remains revoked.
   An otherwise valid first presentation of an assertion identifying
   H1 returns `invalid_continuation`.
-* Sections: 4.5.3 (check 6), 4.5.5, 4.8, 5, 5.3, 7, 7.2.
+* Variant: instead of a policy withdrawal, the chain reaches the
+  maximum lifetime set by its chain authorization. Both requests
+  return `invalid_continuation`, including recovery of an issued
+  grant that has not expired. The chain has ended.
+* Sections: 4.5.3 (check 6), 4.5.5, 4.8, 5, 5.1, 5.3, 7, 7.2.
 
 ### 8. Tenant withdraws trust in the CAI after issuance
 
