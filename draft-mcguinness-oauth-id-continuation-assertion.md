@@ -151,8 +151,9 @@ The RAS can act as the CAI ({{deployment-topologies}}).
 The IdP, the CAI, the continuing workload, and each RAS from which
 workloads continue implement this specification. The root client
 uses the base profile unchanged. A RAS from which no workload
-continues needs only the base profile's support for redeeming a
-DPoP-bound ID-JAG ({{onward-redemption}}). The IdP enables
+continues needs only the base profile and the DPoP-bound JWT grant
+(`urn:ietf:params:oauth:grant-type:jwt-dpop`), used to redeem onward
+ID-JAGs ({{onward-redemption}}). The IdP enables
 continuation from a root exchange only if tenant policy permits it
 and the root subject token resolves to an active session or, where
 supported, a grant. Otherwise, it issues an ordinary ID-JAG
@@ -2249,6 +2250,9 @@ Before deployment, check the following
   Otherwise every continuation fails the `act` comparison with
   `invalid_request`.
 * The gateway's client identifier at the target RAS.
+* The target RAS's support for the DPoP-bound JWT grant
+  ({{onward-redemption}}). For a target without it, the IdP returns
+  `invalid_target` ({{continuation-authorization}}).
 * For an IdP with tenant-specific registrations, a gateway
   registration that applies to each tenant whose chains the gateway
   continues ({{tenant-registration}}). The CAI response identifies
