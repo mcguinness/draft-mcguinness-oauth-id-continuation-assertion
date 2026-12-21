@@ -73,7 +73,7 @@ informative:
   RFC9068:
   RFC9700:
   RFC10092:
-  I-D.fletcher-transaction-token-chaining-profile:
+  I-D.fletcher-oauth-txn-token-chaining-profile:
   I-D.ietf-oauth-actor-profile:
   I-D.ietf-wimse-arch:
   I-D.li-oauth-delegated-authorization:
@@ -2337,7 +2337,7 @@ require a new subject identifier and a fresh policy decision.
 Continuation depends on an available IdP trusted by both domains.
 Deployments can use offline attenuation within a domain and return to
 the IdP when crossing domains. For other trust arrangements, see
-{{I-D.fletcher-transaction-token-chaining-profile}}.
+{{I-D.fletcher-oauth-txn-token-chaining-profile}}.
 
 ### CAI Attestation and ID-JAG Redemption {#rationale-grant-type}
 
