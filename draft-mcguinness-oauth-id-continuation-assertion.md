@@ -1068,7 +1068,8 @@ order within the authorization check. A failed check results in
      ({{lifecycle-ending}}).
    * The continuation is within the hop-count limit and any fan-out
      and rate limits ({{lifecycle-limits}}). Failure results in
-     `invalid_grant`.
+     `invalid_grant`, not `invalid_continuation`, because exceeding a
+     limit prevents a new grant while the chain remains active.
 
 7. Authorization. The actor may continue from this hop and the entire
    grant is authorized ({{continuation-authorization}}).
