@@ -1605,8 +1605,9 @@ A chain MUST NOT outlive its anchor. The IdP MUST bound chain
 lifetime by the chain authorization. It MUST support administrative
 revocation of an entire chain and MAY revoke a hop's subtree.
 It MUST reject continuation on a revoked, expired or ended chain.
-A chain expires when it reaches the maximum lifetime set by its
-chain authorization, if any. Expiry ends the chain.
+If the chain authorization specifies a maximum lifetime, the chain
+expires when that interval has elapsed since the IdP established the
+chain. Expiry ends the chain.
 
 | Event | Effect |
 |:------|:-------|

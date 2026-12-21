@@ -155,7 +155,14 @@ Unless a case says otherwise, assume:
   maximum lifetime set by its chain authorization. Both requests
   return `invalid_continuation`, including recovery of an issued
   grant that has not expired. The chain has ended.
-* Sections: 4.5.3 (check 6), 4.5.5, 4.8, 5, 5.1, 5.3, 7, 7.2.
+* Two-chain variant: two chains share a chain authorization whose
+  maximum lifetime is 24 hours. The IdP established the first at 09:00
+  and the second at 15:00. At 10:00 the next day, a first presentation
+  for a hop on the first chain returns `invalid_continuation`. An
+  otherwise valid first presentation for a hop on the second chain
+  succeeds. Shared hop-count and rate limits still count hops on both
+  chains.
+* Sections: 4.5.3 (check 6), 4.5.5, 4.8, 5, 5.1, 5.3, 5.4, 7, 7.2.
 
 ### 8. Tenant withdraws trust in the CAI after issuance
 
