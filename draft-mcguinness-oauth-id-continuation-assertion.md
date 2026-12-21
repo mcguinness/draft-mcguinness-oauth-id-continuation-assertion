@@ -2296,6 +2296,11 @@ Before deployment, check the following
 ({{example-gateway-provisioning}}).
 
 * The gateway's resource registration at the CAI.
+* Which IdPs the gateway trusts for continuation from each RAS,
+  independently of the CAI response ({{assertion-response}}).
+* The gateway's credentials at each token endpoint and one DPoP key
+  for the requests to the CAI, the IdP and the target RAS
+  ({{overview-continuation}}).
 * The gateway's actor mapping and issuer pairing at the IdP. The CAI
   and the IdP need to map the gateway's registrations to the same
   canonical actor identity ({{issuance-checks}}, {{actor-identification}}).
@@ -2696,6 +2701,11 @@ Pragma: no-cache
 }
 ~~~
 
+The IdP omits `scope` because it granted the requested `wiki.read`
+scope ({{success-response}}). If the IdP grants less than requested,
+ToolGateway checks whether the grant covers the operation before
+redeeming the ID-JAG ({{example-gateway-checklist}}).
+
 ### ToolGateway Redeems the ID-JAG at WikiRAS {#example-gateway-terminal}
 
 ToolGateway checks that the ID-JAG's `cnf` claim contains the `jkt`
@@ -2737,9 +2747,14 @@ Pragma: no-cache
 }
 ~~~
 
-ToolGateway checks that the granted scope covers the lookup. It signs
-a new proof for the GET request with `ath` set to the hash of the
-wiki access token (Section 7 of {{RFC9449}}).
+WikiRAS can narrow the grant, so ToolGateway checks that the access
+token's scope covers the lookup. A RAS that does not implement
+continuation can return `Bearer` in `token_type` instead
+({{onward-redemption}}). If ToolGateway requires DPoP protection, it
+discards such a response (Section 5 of {{RFC9449}}). Here
+`token_type` is `DPoP`, so ToolGateway signs a fresh proof for the
+GET request with `ath` set to the hash of the wiki access token
+(Section 7 of {{RFC9449}}).
 
 ~~~
 GET /pages/travel-policy HTTP/1.1
@@ -2752,19 +2767,18 @@ ToolGateway returns the travel policy to AgentApp.
 
 ### Reuse and Error Handling {#example-gateway-checklist}
 
-For another wiki lookup, ToolGateway checks that the incoming
-authorization, user, tenant, actor, key, and source hop all match
-and that the cached wiki token is valid and covers the request
-({{token-reuse}}). To match the incoming authorization, ToolGateway
-can restrict reuse to calls with the same incoming access token.
+ToolGateway validates each incoming call before checking its cache.
+In this example, it matches the incoming authorization by considering
+a cached wiki token only if AgentApp presents the same incoming
+access token. A second redemption of AgentApp's ID-JAG at GatewayRAS
+can create a different authorization for H0, with different
+continuation eligibility ({{hop-activation}}).
 
-ToolGateway still validates the incoming request and signs a fresh
-proof for each wiki API call. It starts again at {{example-gateway-ica}}
-if the cached wiki token does not cover the new target or if the
-incoming call presents a different access token. For example, a
-second redemption of the same ID-JAG gives AgentApp a different
-authorization for H0, with its own access token. Each assertion
-yields at most one grant ({{validation-replay}}).
+ToolGateway checks that the user, tenant, actor, key, and source
+hop match and that the cached wiki token is valid and covers the
+lookup ({{token-reuse}}). If no cached token qualifies, ToolGateway
+starts again at {{example-gateway-ica}}. It signs a fresh proof for
+each wiki API call.
 
 * If GatewayRAS returns `invalid_request`, ToolGateway stops this
   attempt. The access token might authorize the gateway call but
@@ -2774,6 +2788,12 @@ yields at most one grant ({{validation-replay}}).
   proof containing the supplied nonce (Section 8 of {{RFC9449}}).
 * If the IdP denies the wiki audience with `access_denied`, ToolGateway
   cannot complete the lookup. Other targets can remain available.
+* At the IdP, `invalid_grant` indicates a continuation limit
+  ({{client-limits}}). At WikiRAS, it means WikiRAS rejected the
+  ID-JAG (Section 4.4.1 of
+  {{I-D.ietf-oauth-identity-assertion-authz-grant}}), for example
+  because ToolGateway authenticated as a client other than the one
+  in `client_id`.
 * If the IdP returns `invalid_continuation`, ToolGateway stops using
   this hop for continuation. In this example it depends on AgentApp
   to establish a new chain ({{permanent-failure}}).
@@ -2781,7 +2801,9 @@ yields at most one grant ({{validation-replay}}).
   assertion. If the IdP supports idempotent retry, ToolGateway can
   instead repeat the same exchange with the original assertion,
   renewed client authentication, and a fresh proof from the same key
-  ({{lost-response}}).
+  ({{lost-response}}). The IdP issues at most one grant per assertion
+  ({{validation-replay}}). Recovery returns that grant. Using a fresh
+  assertion can consume another hop.
 
 A later request can receive a partial grant. Suppose AgentApp asks
 ToolGateway to update the travel policy, and ToolGateway requests
@@ -2789,11 +2811,11 @@ ToolGateway to update the travel policy, and ToolGateway requests
 permits only `wiki.read`, the IdP can grant that scope alone. The
 response and the ID-JAG then carry `"scope": "wiki.read"`
 ({{success-response}}). ToolGateway checks the granted scope before
-redeeming the ID-JAG. It can read the page but cannot update it, so
-it reports the missing permission to AgentApp instead of repeating
-the request. If ToolGateway had requested authorization details, the
-response would list only the granted details, or `[]` if the IdP
-granted none.
+redeeming the ID-JAG. Since the update requires `wiki.write`,
+ToolGateway skips redemption and reports the missing permission to
+AgentApp instead of repeating the request. If ToolGateway had also
+requested authorization details, the IdP would report any changes in
+`authorization_details`, using `[]` if it granted none.
 
 ### What the Gateway Domain Implements {#example-gateway-implements}
 
@@ -2807,7 +2829,7 @@ the following.
   access token and, as the CAI, issues assertions at its token
   endpoint ({{assertion-issuance}}).
 * ToolGateway exchanges the incoming access token for an assertion,
-  presents the assertion once to the IdP with its own credentials and
+  presents the assertion to the IdP with its own credentials and
   DPoP proof, and redeems the onward ID-JAG with the DPoP-bound JWT
   grant ({{token-exchange}}, {{onward-redemption}}).
 
