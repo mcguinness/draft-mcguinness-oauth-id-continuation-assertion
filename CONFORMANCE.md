@@ -357,6 +357,19 @@ Unless a case says otherwise, assume:
   shared hop-count limit allows only one more. At most one request
   succeeds across both chains. The same refusal and reservation rules
   apply.
+* Concurrent roots: no matching chain authorization exists. Two
+  otherwise authorized root exchanges with the same facts, restrictions
+  and maximum chain lifetime arrive at different IdP instances. The
+  shared hop-count limit is two. The IdP establishes chains A and B
+  under one authorization X. The two roots exhaust X's limit. A new
+  continuation from either chain fails with `invalid_grant`.
+* Contrast: with a shared limit of one hop, only one exchange
+  establishes a chain. The other yields an ID-JAG without a handle.
+* Revocation: in the two-hop example, revoking only A leaves X in
+  place. B still cannot continue because A's root still counts.
+  Revoking X instead ends both chains. An otherwise valid first
+  presentation for a recognized hop on either chain then gets
+  `invalid_continuation`.
 * Root retry: a new root uses the last hop under a shared hop-count
   limit. The client loses the response and repeats the otherwise
   authorized root exchange. If the IdP issues a new ID-JAG, it omits
@@ -367,31 +380,19 @@ Unless a case says otherwise, assume:
   rotated refresh token of the same grant in a new root exchange. The
   shared limit still applies, so the IdP omits the handle and creates
   no chain.
-* Contrast: the new root exchange under the same grant is for a
-  separately authorized task, which policy restricts to different
-  targets and actors. The root facts match, but the restrictions
-  differ, so the IdP establishes the chain under a new chain
-  authorization with those restrictions. The exhausted shared limit
-  does not apply to it.
-* Contrast: the earlier chain authorization has been revoked. The new
-  root exchange cannot use it. The IdP establishes a chain only if
-  current policy permits continuation, under a new chain
-  authorization.
-* Separate authorizations: the IdP associates chain A with chain
-  authorization X. The root exchange for chain B meets the conditions
-  in 5.1 for X, but the IdP creates a new authorization Y for B.
-  X and Y each have a shared limit of two hops. Both roots count
-  against X, and only B's root counts against Y. A continuation from
-  B fails with `invalid_grant` because X's limit is exhausted.
-* Revocation: the IdP revokes X. A ends and X's limit no longer
-  applies to B. A fresh assertion for B succeeds, consuming Y's last
-  hop. A further continuation from B fails with `invalid_grant` under
-  Y's limit.
-* Contrast: if the IdP revokes only A, X remains in place. The same
-  continuation from B still fails with `invalid_grant` under X's limit.
-* Contrast: if both chains use the same chain authorization, revoking
-  it ends both chains. An otherwise valid first presentation for a
-  recognized hop on either chain gets `invalid_continuation`.
+* Separate tasks: a root exchange for a separately approved task
+  matches the same root facts, restrictions and maximum lifetime.
+  The exhausted limit still applies. The IdP omits the handle.
+* Contrast: policy restricts the second task to different actors or
+  targets. The IdP establishes a chain under a different authorization,
+  so the first authorization's exhausted limit does not apply. The
+  same holds if only the maximum chain lifetime differs, including
+  when only one chain has a maximum. Revoking the first authorization
+  leaves the second chain and its limits unchanged.
+* New root after revocation: the IdP cannot reuse a revoked chain
+  authorization even when all the recorded values match. If the
+  conditions in 4.1.2 hold and no other authorization matches, the
+  IdP establishes a chain under a new authorization.
 * Sections: 4.1.2, 4.5.3 (check 6), 4.5.5, 4.7, 4.8, 5.1, 5.3, 5.4.
 
 ### 21. Shared state unavailable

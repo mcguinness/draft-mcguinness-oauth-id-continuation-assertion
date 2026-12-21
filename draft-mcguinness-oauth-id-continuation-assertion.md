@@ -457,13 +457,13 @@ the following conditions hold.
 * Tenant policy permits continuation for the root exchange.
 * The root subject token resolves to a lifecycle anchor
   ({{lifecycle-anchors}}).
-* Adding the root hop would not exceed any shared hop-count limit
-  that applies to the root exchange ({{chain-authorization}},
+* Adding the root hop would not exceed the shared hop-count limit,
+  if any, on the chain authorization ({{chain-authorization}},
   {{lifecycle-limits}}).
 
-When establishing a chain, the IdP records the chain authorization
-({{chain-authorization}}) and MUST include the root handle in the
-ID-JAG ({{chain-id}}).
+When establishing a chain, the IdP associates it with a chain
+authorization ({{chain-authorization}}) and MUST include the root
+handle in the ID-JAG ({{chain-id}}).
 
 If any condition fails, the IdP MUST NOT establish a chain or
 include a handle. It issues any otherwise authorized ID-JAG under
@@ -1518,13 +1518,11 @@ For a rate limit, the client can wait for the policy window to end.
 Unless policy changes, a fan-out limit requires another eligible
 hop and a per-chain hop-count limit requires another eligible chain.
 An exhausted shared hop-count limit prevents continuation on every
-chain to which it applies ({{lifecycle-limits}}). A root exchange
-that would establish a new chain
-under an exhausted shared hop-count limit yields an ID-JAG without a
-handle ({{chain-establishment}}), so a later request to the CAI fails
-with `invalid_request` ({{assertion-error-response}}). If the IdP
-instead returns the original ID-JAG to a retried root exchange, that
-ID-JAG keeps its handle.
+chain under the same chain authorization ({{lifecycle-limits}}).
+For a matching root exchange, a new ID-JAG omits the handle
+({{chain-establishment}}), so a later request to the CAI fails with
+`invalid_request` ({{assertion-error-response}}). If the IdP instead
+returns the original ID-JAG on retry, that ID-JAG keeps its handle.
 
 After `invalid_grant`, the client can reuse the assertion only until
 expiry. A new assertion requires all applicable issuance checks
@@ -1570,24 +1568,10 @@ until expiry ({{decision-rule}}). None of these extends the chain.
 
 ## Chain Authorization {#chain-authorization}
 
-The IdP MUST associate each chain with the chain authorization under
-which it was established. The IdP determines which root exchanges are
-governed by the same permission to continue. It can associate a new
-chain with an existing chain authorization only if all of the
-following hold.
-
-* That chain authorization has not been revoked.
-* Its recorded root facts match the root exchange: the same user,
-  tenant, root client, authentication context, and lifecycle anchor.
-* Its recorded restrictions are those that apply to the root exchange.
-
-A retry after a lost response or an exchange of a rotated refresh
-token for the same grant can meet these conditions. For each chain
-authorization that meets them, its shared limits apply to the root
-exchange and the resulting chain, even if the IdP associates that
-chain with another authorization ({{lifecycle-limits}}).
-
-The IdP records the following information.
+The IdP MUST associate each chain with exactly one chain authorization.
+A chain authorization matches a root exchange if it has not been
+revoked and all the following recorded values match those for the
+exchange.
 
 * The authenticated user and tenant.
 * The authenticated root client ({{root-actor}}).
@@ -1595,12 +1579,24 @@ The IdP records the following information.
 * The lifecycle anchor.
 * Restrictions on which actors may continue and what authority they
   may obtain.
-* Any maximum lifetime of the chain.
+* The maximum chain lifetime, if any ({{lifecycle-ending}}).
+
+When establishing a chain, the IdP MUST use the matching chain
+authorization if one exists. Otherwise, it MUST create one. If
+concurrent root exchanges with the same values establish several
+chains, the IdP MUST associate them with the same authorization.
+
+The same shared limits apply to matching root exchanges, including
+retries after a lost response and exchanges of rotated refresh tokens
+for the same grant ({{lifecycle-limits}}). Even separately approved
+tasks share a chain authorization if all the values match. Different
+restrictions or a different maximum lifetime require a different
+chain authorization.
 
 The representation is implementation-specific. The association,
 root facts, restrictions and any maximum lifetime remain fixed for
-the chain's lifetime.
-Current policy can narrow access within those bounds ({{validation}}).
+the chain's lifetime. Current policy can narrow access within those
+bounds ({{validation}}).
 
 The root audience and scope alone neither authorize nor limit later
 targets. RAS permissions and CAI attestation confer no onward access.
@@ -1648,10 +1644,9 @@ chain. Expiry ends the chain.
 | IdP revokes a subtree | The hop and its descendants cannot continue. |
 | RAS withdraws authorization | The CAI stops issuance on observing it. |
 
-Revoking a chain authorization removes its shared limits from chains
-associated with other chain authorizations. Those chains remain
-subject to all other applicable limits ({{lifecycle-limits}}).
-Revoking an individual chain leaves its chain authorization in place.
+Revoking an individual chain leaves its chain authorization and
+shared limits in place ({{lifecycle-limits}}). Revoking the chain
+authorization has no effect on chains under other authorizations.
 
 Only grant-anchored chains can outlive logout ({{example-background}}),
 even if the session produced the grant. Through a policy event or at
@@ -1687,15 +1682,11 @@ siblings, regardless of actor identity ({{onward-actor}}) or
 nesting depth.
 
 Tenant policy can set shared hop-count and rate limits on a chain
-authorization. A root exchange that meets the conditions for using
-an existing chain authorization ({{chain-authorization}}) MUST NOT
-evade its shared limits, whether it retries an earlier root exchange
-or presents a rotated refresh token of the same grant.
-
-Each shared hop-count limit counts every hop, including the root,
-in each chain it covers. A shared rate limit counts only new
+authorization ({{chain-authorization}}). These limits apply across
+all chains under that authorization. A shared hop-count limit counts
+every hop, including each root. A shared rate limit counts only new
 continuations in its policy window. Ending a chain does not erase
-its contribution to a limit that still applies to other chains.
+its contribution to either limit.
 
 The IdP MUST enforce a finite hop-count limit on every chain, using
 the tenant's configured value or the IdP's default. This prevents a
@@ -3012,9 +3003,9 @@ grant ({{onward-actor}}).
 At the hop-count limit, an otherwise valid request fails with
 `invalid_grant`. Waiting for the next run does not reset the limit
 ({{client-limits}}). Further runs need a new chain. Only a new root
-exchange, such as one by AssistantApp, can establish one, and only if
-no shared hop-count limit that applies to that exchange is exhausted
-({{lifecycle-limits}}).
+exchange, such as one by AssistantApp, can establish one. If the
+exchange matches a chain authorization whose shared hop-count
+limit is exhausted, it cannot establish a chain ({{lifecycle-limits}}).
 
 ### A Target Outside the Chain Authorization {#example-dynamic}
 
@@ -3134,15 +3125,13 @@ JWT Authorization Grant specifications, on whose work this document builds.
   history with an explanation of why a single actor does not imply
   a single hop. Named the OAuth Actor Profile for Delegation as one
   source of a root `act` claim.
-* Let the IdP decide which root exchanges share a chain authorization
-  when their recorded root facts and restrictions match. A root
-  exchange that presents a rotated refresh token, like a retried one,
-  cannot evade shared hop-count and rate limits. Revoking a chain
-  authorization ends its chains and removes its shared limits from
-  other chains.
-  When an applicable shared hop-count limit is exhausted, a new
-  root ID-JAG omits the handle. Returning the original ID-JAG on
-  retry preserves its handle.
+* Required the IdP to reuse an unrevoked chain authorization when
+  the root facts, restrictions and maximum chain lifetime match,
+  including for concurrent exchanges, retries and rotated refresh
+  tokens. Its chains share any hop-count and rate limits set on that
+  authorization and end when the IdP revokes it. When the shared
+  hop-count limit is exhausted, a new root ID-JAG omits the handle.
+  Returning the original ID-JAG on retry preserves its handle.
 * Required the IdP to establish that the target RAS supports the
   DPoP-bound JWT grant before issuing an onward ID-JAG and, for a
   multi-tenant IdP, to set `tenant` from the chain authorization.
