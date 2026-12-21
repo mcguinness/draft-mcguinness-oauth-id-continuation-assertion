@@ -2790,8 +2790,11 @@ each wiki API call.
 * If the IdP denies the wiki audience with `access_denied`, ToolGateway
   cannot complete the lookup. Other targets can remain available.
 * At the IdP, `invalid_grant` indicates a continuation limit
-  ({{client-limits}}). At WikiRAS, the same error can mean that
-  ToolGateway authenticated as the wrong client ({{request-fingerprint}}).
+  ({{client-limits}}). At WikiRAS, it means WikiRAS rejected the
+  ID-JAG (Section 4.4.1 of
+  {{I-D.ietf-oauth-identity-assertion-authz-grant}}), for example
+  because ToolGateway authenticated as a client other than the one
+  in `client_id`.
 * If the IdP returns `invalid_continuation`, ToolGateway stops using
   this hop for continuation. In this example it depends on AgentApp
   to establish a new chain ({{permanent-failure}}).
