@@ -3082,12 +3082,12 @@ JWT Authorization Grant specifications, on whose work this document builds.
 * Required the IdP to establish that the target RAS supports the
   DPoP-bound JWT grant before issuing an onward ID-JAG and, for a
   multi-tenant IdP, to set `tenant` from the chain authorization.
-  Kept `jkt` as the required member of the assertion's `cnf`,
-  prohibited the other listed confirmation members, and required the
-  IdP to ignore unknown members instead of rejecting them. This
-  profile requires key binding at the RAS only when `cnf` contains
-  `jkt`. A certificate-bound root ID-JAG follows the base profile and
-  can yield a bearer access token.
+  Kept `jkt` as the required confirmation method in the assertion's
+  `cnf`, prohibited the other listed confirmation members, and
+  clarified that the IdP ignores unknown members. This profile
+  requires access-token key binding at a continuation-aware RAS only
+  when `cnf` contains `jkt`. A certificate-bound root ID-JAG follows
+  the base profile and can yield a bearer access token.
 * Revised error precedence. HTTP 503 applies when processing needs
   unavailable reservation, hop, or limit state, including at a root
   exchange that would establish a chain. Fixed the order within a
