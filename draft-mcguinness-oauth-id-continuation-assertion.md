@@ -2814,9 +2814,9 @@ response and the ID-JAG then carry `"scope": "wiki.read"`
 ({{success-response}}). ToolGateway checks the granted scope before
 redeeming the ID-JAG. Since the update requires `wiki.write`,
 ToolGateway skips redemption and reports the missing permission to
-AgentApp. If ToolGateway had also requested authorization details,
-the IdP would report any changes in `authorization_details`, using
-`[]` if it granted none.
+AgentApp instead of repeating the request. If ToolGateway had also
+requested authorization details, the IdP would report any changes in
+`authorization_details`, using `[]` if it granted none.
 
 ### What the Gateway Domain Implements {#example-gateway-implements}
 
