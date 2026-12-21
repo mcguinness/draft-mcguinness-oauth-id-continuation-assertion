@@ -2769,10 +2769,11 @@ of {{RFC9449}}).
 ### Reuse and Error Handling {#example-gateway-checklist}
 
 ToolGateway validates each incoming call before checking its cache.
-In this example it considers a cached wiki token only if AgentApp
-presents the same incoming access token. A second redemption of
-the same ID-JAG can create a different authorization for H0 with
-different continuation eligibility ({{hop-activation}}).
+In this example, it matches the incoming authorization by considering
+a cached wiki token only if AgentApp presents the same incoming
+access token. A second redemption of AgentApp's ID-JAG at GatewayRAS
+can create a different authorization for H0, with different
+continuation eligibility ({{hop-activation}}).
 
 ToolGateway checks that the user, tenant, actor, key, and source
 hop match and that the cached wiki token is valid and covers the
