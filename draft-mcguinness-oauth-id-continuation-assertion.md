@@ -1591,8 +1591,9 @@ The IdP resolves the root subject token to a lifecycle anchor
 
 The IdP MUST NOT root a chain from an unresolved anchor or an access
 token. Authority that does not derive from a user is outside the scope
-of this document. The identifiers `sid` and `SessionIndex` serve only
-for resolution and MUST NOT appear in assertions or in the access
+of this document. The IdP uses `sid` and `SessionIndex` only to
+resolve the lifecycle anchor. These identifiers from the root subject
+token MUST NOT appear in Identity Continuation Assertions or in access
 tokens or other carriers that convey a handle ({{handle-propagation}}).
 
 Support for grant anchors is OPTIONAL. Session anchors alone suffice.
