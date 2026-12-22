@@ -2256,7 +2256,9 @@ This appendix is non-normative.
 
 ## Minimal Implementation {#minimal-implementation}
 
-A minimal implementation provides the following.
+The IdP and the RAS each keep their own authorization state and do not
+need to synchronize it ({{hop-activation}}). A minimal implementation
+provides the following.
 
 * The RAS binds the handle when it permits continuation. It acts as the
   CAI and reads the handle from its own state ({{ras-processing}}).
