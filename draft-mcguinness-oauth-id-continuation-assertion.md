@@ -2254,6 +2254,27 @@ Specification Document(s):
 
 This appendix is non-normative.
 
+## Minimal Implementation {#minimal-implementation}
+
+A minimal implementation provides the following.
+
+* The RAS binds the handle to an authorization that permits
+  continuation. It also acts as the CAI and reads the handle from its
+  own state ({{ras-processing}}, {{assertion-issuance}}).
+* The IdP supports session anchors, whole-chain revocation, and a
+  hop-count limit for each chain ({{lifecycle}}). It keeps records of
+  chains, hops, and used assertions. It enforces single use and the
+  hop-count limit even for concurrent requests ({{validation-replay}}).
+* The gateway uses one DPoP key for the three requests
+  ({{overview-continuation}}). After a lost response, it obtains a fresh
+  assertion, which can use another hop ({{lost-response}}).
+* The target RAS supports the DPoP-bound JWT grant
+  ({{onward-redemption}}).
+
+Grant anchors, subtree revocation, shared limits, idempotent retry, and
+a separate CAI can be added later. Without grant anchors, a chain ends
+with the user's session.
+
 ## Deployment Topologies {#deployment-topologies}
 
 The RAS can act as CAI, or a separate CAI can attest to the RAS's

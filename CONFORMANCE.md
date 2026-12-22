@@ -702,7 +702,7 @@ Unless a case says otherwise, assume:
   `invalid_request`. A separate CAI that relies on the token or on an
   introspection response cached before the removal can still issue
   assertions while that evidence remains valid.
-* Sections: 4.2, 4.2.1, 4.2.2, 4.3.1.2, 4.3.2, 4.3.2.1, 4.3.3.4, A.3, B.1.6,
+* Sections: 4.2, 4.2.1, 4.2.2, 4.3.1.2, 4.3.2, 4.3.2.1, 4.3.3.4, A.4, B.1.6,
   B.2.2.
 
 ## Gateway Response Processing
@@ -792,7 +792,7 @@ Unless a case says otherwise, assume:
 * Contrast: GatewayRAS has no trusted mapping for ToolGateway. It
   returns `access_denied` and issues no assertion, so no request
   reaches the IdP.
-* Sections: 4.3.1.2 (check 3), 4.3.3.4, 4.4.3, 4.4.4 (check 4), A.2,
+* Sections: 4.3.1.2 (check 3), 4.3.3.4, 4.4.3, 4.4.4 (check 4), A.3,
   B.1.1.
 
 ## Resource Restrictions
@@ -840,7 +840,7 @@ Unless a case says otherwise, assume:
 * Contrast: the RAS advertises the profile but might implement an earlier
   version of the draft, which bound handles without permitting
   continuation. Its metadata is not sufficient. The result is the same
-  unless configuration establishes that the RAS follows 4.2 (A.1).
+  unless configuration establishes that the RAS follows 4.2 (A.2).
 * Upgrade variant: under an earlier version, the RAS issued a
   self-contained access token that carries the handle for an
   authorization that does not permit continuation. The RAS then upgrades
@@ -854,7 +854,7 @@ Unless a case says otherwise, assume:
   authorization permits continuation. If RAS state or a fresh
   introspection response shows that the handle is bound to that
   authorization, the CAI can issue an assertion.
-* Sections: 4.2, 4.2.2, 4.3.1.2, 4.3.2, 4.3.2.1, 4.3.3.4, 6.2, 7.2, A.1.
+* Sections: 4.2, 4.2.2, 4.3.1.2, 4.3.2, 4.3.2.1, 4.3.3.4, 6.2, 7.2, A.2.
 
 ### 42. Handle placed in another IdP's ID-JAG
 
