@@ -29,7 +29,8 @@ Unless a case says otherwise, assume:
   `audience`, the requested `resource`, and the granted scope or
   authorization details, alone and in combination, and the continuation is
   within every limit.
-* The IdP can access reservation, hop, and limit state for the request.
+* The IdP can access reservation, hop, chain authorization, and limit
+  state for the request.
 * For assertion issuance cases, the IdP trusts the CAI for the RAS, the
   actor authenticates to the CAI and proves possession of its key, and the
   RAS authorization is active and eligible for continuation.
@@ -402,29 +403,34 @@ Unless a case says otherwise, assume:
   |---|---|---|
   | Reservation | HTTP 503 | HTTP 503 |
   | Hop or ancestor state | HTTP 503 | HTTP 503 |
+  | Chain authorization state | HTTP 503 | HTTP 503 |
   | Limit state only | HTTP 503 | the original grant |
   | Any, request malformed | request-parameter error | the same error |
 
   A 503 response may include a `Retry-After` header field. A retry
-  does not check limits, so it does not need limit state.
+  does not check limits, so it does not need limit state. It skips the
+  authorization check, but the chain-state check (check 6) still needs
+  chain authorization state. Revoking the chain authorization or
+  reaching its maximum lifetime ends the chain (5.3).
 * Resulting state: a 503 or request-parameter error creates or
   modifies no reservation and records no hop. A successful retry
   returns the grant unchanged and consumes no budget.
-* Variant: a root exchange that would establish a chain while hop or
-  limit state is unavailable gets 503. The IdP does not issue an
-  ID-JAG without a handle instead. A root exchange that tenant policy
-  does not permit to continue, or whose subject token resolves to no
-  lifecycle anchor, gets an ordinary ID-JAG without that state.
+* Variant: a root exchange that would establish a chain while hop,
+  chain authorization, or limit state is unavailable gets 503. The IdP
+  does not issue an ID-JAG without a handle instead. A root exchange
+  that tenant policy does not permit to continue, or whose subject
+  token resolves to no lifecycle anchor, gets an ordinary ID-JAG
+  without that state.
 * Variant: no shared limit is configured, but the IdP cannot determine
   whether a matching chain authorization exists. A root exchange that
   would establish a chain still gets 503, because the IdP must reuse
   any matching authorization (5.1).
-* Sections: 4.1.2, 4.5.3, 4.5.5, 4.7, 5.1, 5.4, 7.
+* Sections: 4.1.2, 4.5.3, 4.5.5, 4.7, 5.1, 5.3, 5.4, 7.
 
 ### 22. Client authentication fails and shared state is unavailable
 
-* State: reservation, hop, or limit state is temporarily unavailable
-  to the IdP.
+* State: reservation, hop, chain authorization, or limit state is
+  temporarily unavailable to the IdP.
 * Request: a first presentation with invalid client authentication.
 * Response: `invalid_client`. A client authentication failure precedes the
   503 response.
@@ -624,7 +630,7 @@ Unless a case says otherwise, assume:
   unreserved. The result is the same when another registration that
   maps to TravelService retries with the same key, even
   if policy forbids disclosing `team` to that registration (case 12).
-* Contrast: if the IdP temporarily cannot read H1's grant state,
+* Contrast: if the IdP temporarily cannot read hop state for H1,
   the response is HTTP 503. There is no reservation or new hop.
 * Redemption variant: the target RAS supports `jwt-dpop` and applies
   the OAuth Actor Profile for Delegation but refuses pre-chained
