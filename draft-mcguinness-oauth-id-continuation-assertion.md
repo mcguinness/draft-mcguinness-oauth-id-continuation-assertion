@@ -3082,10 +3082,9 @@ both carry `"scope": "mail.read"` ({{success-response}}).
   recipient-bound design, the IdP would
   bind the continuation credential to an intended actor, actor
   class, trust domain, or key.
-* Should the root client be able to prohibit chain establishment?
-  Should it also be able to request a chain? Leaving that decision
-  to tenant policy lets existing clients participate unchanged.
-  In {{overview-continuation}},
+* Should the root client be able to require or suppress chain
+  establishment? Leaving this to tenant policy lets existing
+  clients participate unchanged. In {{overview-continuation}},
   the chain authorization and current policy permit `wiki.read`
   even though the incoming token grants only `tools.invoke`, so
   narrowing its own request does not let the root client limit
