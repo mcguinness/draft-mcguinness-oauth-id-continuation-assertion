@@ -137,9 +137,9 @@ the gateway.
   continuation from it.
 * The gateway is associated with that authorization.
 
-The Identity Continuation Assertion ({{assertion}}) supplies this
-evidence. An issuer the IdP trusts attests to these facts and binds the
-assertion to the gateway's key. The gateway presents this JSON Web Token
+A Continuation Assertion Issuer (CAI) trusted by the IdP attests to
+these facts in an Identity Continuation Assertion ({{assertion}}) and
+binds it to the gateway's key. The gateway presents this JSON Web Token
 (JWT) {{RFC7519}} as the subject token in OAuth 2.0 Token Exchange
 {{RFC8693}}. The IdP decides whether to issue an ID-JAG for the wiki.
 The wiki's RAS decides what access to grant.
@@ -161,8 +161,7 @@ The gateway, a workload acting on the user's behalf, serves the
 incoming request as a resource server and acts as the continuing
 client when requesting access to the next service.
 
-The issuer of the assertion is called the Continuation Assertion Issuer
-(CAI). The RAS can act as the CAI ({{deployment-topologies}}).
+The RAS can act as the CAI ({{deployment-topologies}}).
 
 The IdP, the CAI, the continuing workload, and each RAS from which
 workloads continue implement this specification. The root client
