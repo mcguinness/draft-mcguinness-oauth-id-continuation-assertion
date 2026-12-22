@@ -5822,9 +5822,10 @@ limits. New root ID-JAGs omit the handle when an applicable shared
 hop-count limit is exhausted.<a href="#appendix-E-3.2.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-E-3.3">
-          <p id="appendix-E-3.3.1">The RAS binds a handle only when it permits continuation. A separate
-CAI identifies the issuer of the accepted ID-JAG and verifies that
-the RAS applied the binding rules when it produced the evidence.<a href="#appendix-E-3.3.1" class="pilcrow">¶</a></p>
+          <p id="appendix-E-3.3.1">The RAS binds a handle only when it permits continuation. This
+replaces the separate eligibility record of -02. A separate CAI
+identifies the issuer of the accepted ID-JAG and verifies that the
+RAS applied the binding rules when it produced the evidence.<a href="#appendix-E-3.3.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-E-3.4">
           <p id="appendix-E-3.4.1">Required authenticated actor assignment for forwarded and scheduled
@@ -5837,8 +5838,8 @@ unchanged or denies issuance.<a href="#appendix-E-3.5.1" class="pilcrow">¶</a><
 </li>
         <li class="normal" id="appendix-E-3.6">
           <p id="appendix-E-3.6.1">Required the IdP to verify target support for <code>jwt-dpop</code>. Multi-tenant
-IdPs derive <code>tenant</code> from the chain authorization. Clarified when
-the RAS must bind access tokens to a DPoP key.<a href="#appendix-E-3.6.1" class="pilcrow">¶</a></p>
+IdPs derive <code>tenant</code> from the chain authorization. Limited the access
+token binding requirement to ID-JAGs whose <code>cnf</code> contains <code>jkt</code>.<a href="#appendix-E-3.6.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-E-3.7">
           <p id="appendix-E-3.7.1">Required clients to verify IdP trust independently of the CAI
@@ -5847,7 +5848,9 @@ a missing or mismatched key binding.<a href="#appendix-E-3.7.1" class="pilcrow">
 </li>
         <li class="normal" id="appendix-E-3.8">
           <p id="appendix-E-3.8.1">Optional idempotent retry now requires the same OAuth client and
-follows ordinary validation except for limits and authorization.<a href="#appendix-E-3.8.1" class="pilcrow">¶</a></p>
+follows ordinary validation except for limits and authorization. This
+replaces the request fingerprint, reservation states, and retry
+window of -02.<a href="#appendix-E-3.8.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-E-3.9">
           <p id="appendix-E-3.9.1">Revised error precedence. The CAI and IdP use <code>access_denied</code> for
@@ -5857,7 +5860,7 @@ is temporarily unavailable. Only grant-type restrictions trigger
 </li>
         <li class="normal" id="appendix-E-3.10">
           <p id="appendix-E-3.10.1">Reorganized Section 4 by protocol step. Added a partial grant example
-and separated the root client from the scheduled workload.<a href="#appendix-E-3.10.1" class="pilcrow">¶</a></p>
+and a scheduled example in which the root client and workload differ.<a href="#appendix-E-3.10.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <p id="appendix-E-4">-02<a href="#appendix-E-4" class="pilcrow">¶</a></p>
