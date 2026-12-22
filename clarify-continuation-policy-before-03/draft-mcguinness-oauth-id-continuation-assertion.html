@@ -3633,9 +3633,8 @@ rotation and when the root audience or scope differs.<a href="#section-5.1-4" cl
 <p id="section-5.1-5">The association and recorded values remain fixed for the chain's
 lifetime. Their representation is implementation-specific. Current
 policy can narrow access within those bounds (<a href="#validation" class="auto internal xref">Section 4.5.3</a>). A
-restriction can name the eligible actors or targets or leave that
-choice to current policy. In the second case, policy changes can also
-expand access for existing chains (<a href="#security-authorization" class="auto internal xref">Section 8.2</a>).<a href="#section-5.1-5" class="pilcrow">¶</a></p>
+restriction can fix the eligible actors or targets or leave them to
+current policy (<a href="#security-authorization" class="auto internal xref">Section 8.2</a>).<a href="#section-5.1-5" class="pilcrow">¶</a></p>
 <p id="section-5.1-6">The root audience and scope alone neither authorize nor limit later
 targets. RAS permissions and CAI attestation confer no onward access.<a href="#section-5.1-6" class="pilcrow">¶</a></p>
 </section>
@@ -3779,20 +3778,16 @@ Only successful continuations count toward the rate limit.<a href="#section-5.4-
 <p id="section-5.4-3">Tenant policy can set shared hop-count and rate limits on a chain
 authorization (<a href="#chain-authorization" class="auto internal xref">Section 5.1</a>). Ending a chain does not
 erase its contribution to either shared limit.<a href="#section-5.4-3" class="pilcrow">¶</a></p>
-<p id="section-5.4-4">For example, with a shared hop-count limit of five, a root and two
-child hops use three. If a matching root exchange after refresh token
-rotation establishes a second chain, its root counts as the fourth
-hop. One more continuation from either chain exhausts the limit.<a href="#section-5.4-4" class="pilcrow">¶</a></p>
-<p id="section-5.4-5">The IdP <span class="bcp14">MUST</span> enforce a finite hop-count limit on every chain, using
+<p id="section-5.4-4">The IdP <span class="bcp14">MUST</span> enforce a finite hop-count limit on every chain, using
 the tenant's configured value or the IdP's default. This prevents a
 workload continuing as itself from extending a chain indefinitely.
 Fan-out and rate limits are optional tenant controls. Whether this
-document should specify a default remains open (<a href="#open-items" class="auto internal xref">Appendix C</a>).<a href="#section-5.4-5" class="pilcrow">¶</a></p>
-<p id="section-5.4-6">The IdP <span class="bcp14">MUST</span> enforce all applicable limits, including shared limits,
+document should specify a default remains open (<a href="#open-items" class="auto internal xref">Appendix C</a>).<a href="#section-5.4-4" class="pilcrow">¶</a></p>
+<p id="section-5.4-5">The IdP <span class="bcp14">MUST</span> enforce all applicable limits, including shared limits,
 so even concurrent exchanges cannot exceed them. For a continuation,
 the IdP enforces the limits and reserves the assertion
 (<a href="#validation-replay" class="auto internal xref">Section 4.7</a>) as a single outcome. A request rejected
-because it would exceed a limit leaves no reservation.<a href="#section-5.4-6" class="pilcrow">¶</a></p>
+because it would exceed a limit leaves no reservation.<a href="#section-5.4-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -5181,9 +5176,8 @@ support (<a href="#continuation-authorization" class="auto internal xref">Sectio
           </h4>
 <p id="appendix-B.1.2-1">AgentApp exchanges Alice's ID Token for an ID-JAG addressed to
 GatewayRAS (<a href="#overview-root" class="auto internal xref">Section 1.2.1</a>). The IdP anchors the chain to Alice's
-session. Under tenant policy, the IdP records a chain authorization
-that permits ToolGateway to read from eligible productivity tools.
-Current policy includes the wiki among those tools.<a href="#appendix-B.1.2-1" class="pilcrow">¶</a></p>
+session and permits ToolGateway to read from eligible productivity
+tools. The wiki is currently eligible.<a href="#appendix-B.1.2-1" class="pilcrow">¶</a></p>
 <p id="appendix-B.1.2-2">The decoded root ID-JAG carries the handle for the root hop (H0).<a href="#appendix-B.1.2-2" class="pilcrow">¶</a></p>
 <div class="lang-json sourcecode" id="appendix-B.1.2-3">
 <pre>
@@ -5799,10 +5793,9 @@ bind the continuation credential to an intended actor, actor
 class, trust domain, or key.<a href="#appendix-C-2.1.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-2.2">
-          <p id="appendix-C-2.2.1">Should the root client be able to prohibit chain establishment?
-Should it also be able to request a chain? Leaving that decision
-to tenant policy lets existing clients participate unchanged.
-In <a href="#overview-continuation" class="auto internal xref">Section 1.2.2</a>,
+          <p id="appendix-C-2.2.1">Should the root client be able to require or suppress chain
+establishment? Leaving this to tenant policy lets existing
+clients participate unchanged. In <a href="#overview-continuation" class="auto internal xref">Section 1.2.2</a>,
 the chain authorization and current policy permit <code>wiki.read</code>
 even though the incoming token grants only <code>tools.invoke</code>, so
 narrowing its own request does not let the root client limit
