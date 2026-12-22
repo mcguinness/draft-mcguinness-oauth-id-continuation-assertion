@@ -5825,11 +5825,12 @@ request-parameter check. Replaced per-instance reservation visibility
 with outcome requirements.<a href="#appendix-E-3.5.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-E-3.6">
-          <p id="appendix-E-3.6.1">Simplified optional idempotent retry. The IdP returns the issued
-grant at the replay check, without the separate recovery checks,
-request fingerprint, reservation states, and retry window of -02. A
-retry now fails once the assertion expires, the IdP stops trusting the
-CAI, or the client loses permission to use Token Exchange.<a href="#appendix-E-3.6.1" class="pilcrow">¶</a></p>
+          <p id="appendix-E-3.6.1">Simplified optional idempotent retry. A matching retry follows
+ordinary request validation but skips limits and authorization. This
+replaces the separate recovery checks, request fingerprint,
+reservation states, and retry window of -02. A retry now fails once
+the assertion expires, the IdP stops trusting the CAI, or the client
+loses permission to use Token Exchange.<a href="#appendix-E-3.6.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-E-3.7">
           <p id="appendix-E-3.7.1">Required the client to trust the IdP independently of the CAI
