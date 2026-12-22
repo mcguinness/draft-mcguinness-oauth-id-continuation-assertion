@@ -815,8 +815,8 @@ exactly once.
 
 `subject_token`:
 : REQUIRED. Either the access token the client received on the call it is
-  continuing, or the Transaction Token that carries the hop's handle for that
-  call.
+  continuing, or a Transaction Token that carries the hop's handle for a
+  forwarded request or scheduled run.
 
 `subject_token_type`:
 : REQUIRED. `urn:ietf:params:oauth:token-type:access_token` or
