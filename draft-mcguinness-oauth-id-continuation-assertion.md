@@ -1105,8 +1105,8 @@ An idempotent retry skips some of the checks ({{idempotent-retry}}).
      limit prevents a new grant while the chain remains active.
 
    The IdP MUST NOT return `invalid_continuation` for any other failure.
-   The earlier checks ensure that only the authenticated actor that
-   holds the `cnf` key can learn that a chain has ended.
+   It returns this error only after authenticating the actor and
+   verifying possession of the `cnf` key.
 
 7. Authorization. The actor may continue from this hop and the entire
    grant is authorized ({{continuation-authorization}}).
