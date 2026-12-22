@@ -693,12 +693,11 @@ Hints and propagated context cannot expand the IdP's authority
 
 ### Authorization Evidence {#handle-propagation}
 
-Each request identifies exactly one RAS authorization, and the
-assertion carries the handle bound to it (check 4 in
-{{issuance-checks}}). The CAI obtains that handle from RAS state or a
-carrier. The requester can select an intact context but cannot supply
-or override its handle separately. A subject or session alone cannot
-identify the authorization.
+Each request identifies exactly one RAS authorization, and the assertion
+carries the handle bound to it ({{issuance-checks}}). The CAI obtains
+that handle from RAS state or a carrier. The requester can select an
+intact context but cannot supply or override its handle separately. A
+subject or session alone cannot identify the authorization.
 
 | Request | Source of the authorization context |
 |:--------|:------------------------------------|
@@ -913,24 +912,24 @@ as specified in Section 5.2 of {{RFC6749}} and Section 2.2.2 of
     includes an unknown, expired, or revoked token, a token invalid
     for the resource the client operates, or a mismatch with
     `subject_token_type`.
-  * The CAI cannot establish the handle's integrity (check 1).
-  * An attenuated credential fails validation (check 3).
+  * The CAI cannot establish the handle's integrity.
+  * An attenuated credential fails validation.
   * The authorization has no bound handle, or the token carries a
-    different handle (check 4).
+    different handle.
   * The authorization is no longer active, or its binding does not
-    record eligibility for continuation (check 5).
+    record eligibility for continuation.
 
 `access_denied`:
-: The subject token is valid, but the actor may not obtain an
-  assertion for that authorization, for one of the following reasons.
-  Reissuing the subject token does not resolve this error.
+: The subject token is valid, but the actor may not obtain an assertion
+  for that authorization ({{issuance-checks}}), for one of the following
+  reasons. Reissuing the subject token does not resolve this error.
 
   * The CAI lacks authority to attest to the actor's association with
-    the RAS authorization (check 4 in {{issuance-checks}}).
+    the RAS authorization.
   * The CAI has no trusted mapping of the authenticated actor to a
-    canonical actor identity (check 3 in {{issuance-checks}}).
+    canonical actor identity.
   * No authenticated state designates the actor for a forwarded
-    request or scheduled run (check 4 in {{issuance-checks}}).
+    request or scheduled run.
   * A restriction the domain adds on issuance applies.
 
 `unauthorized_client`:
@@ -1130,10 +1129,10 @@ The IdP verifies the following properties of `subject_token`.
 * The `alg` value is on the IdP's allowlist and specifies neither
   `none` nor a symmetric algorithm ({{security-alg}}, {{RFC8725}}).
 * The signature verifies with a key from the issuer's trusted
-  configuration ({{issuer-trust}}), whatever tenant or RAS that key
-  is trusted for. Check 3 in {{validation}} applies that scope once
-  the handle identifies the hop. The IdP MAY use `kid` to select
-  a configured key. It does not obtain the key from a `jku`, `x5u`, or
+  configuration ({{issuer-trust}}), whatever tenant or RAS that key is
+  trusted for. The issuer trust check applies that scope once the handle
+  identifies the hop ({{validation}}). The IdP MAY use `kid` to select a
+  configured key. It does not obtain the key from a `jku`, `x5u`, or
   embedded `jwk` header parameter.
 
 #### Authorization of the Continuation {#continuation-authorization}
@@ -1436,12 +1435,12 @@ of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 ## Replay Prevention {#validation-replay}
 
 The IdP MUST issue at most one grant per assertion, even if requests
-arrive concurrently, by atomically reserving the assertion's (`iss`, `jti`)
-pair after validation succeeds and before issuing the grant. Only the
-first request can acquire the reservation. A concurrent request that
-loses the reservation fails check 5 in {{validation}} with
-`invalid_request`. Failed validation neither creates a reservation nor
-modifies an existing one.
+arrive concurrently, by atomically reserving the assertion's (`iss`,
+`jti`) pair after validation succeeds and before issuing the grant. Only
+the first request can acquire the reservation. A concurrent request that
+loses the reservation fails the freshness and replay check
+({{validation}}) with `invalid_request`. Failed validation neither
+creates a reservation nor modifies an existing one.
 
 Including `iss` in the reservation key prevents one issuer's assertion
 identifiers from interfering with another issuer's replay protection,
@@ -1487,12 +1486,12 @@ that exchange. Old handles remain unusable.
 
 An IdP that has discarded an ended chain's hop records
 ({{implementation-state}}) cannot resolve the handle and
-returns `invalid_request` (check 3 in {{validation}}).
+returns `invalid_request` ({{validation}}).
 
 If a well-formed request with a fresh assertion again fails with
 `invalid_request`, the chain may have ended or the CAI and the IdP
-may map the client to different actor identities (check 4 in
-{{validation}}, {{implementation-provisioning}}).
+may map the client to different actor identities ({{validation}},
+{{implementation-provisioning}}).
 
 ### Continuation Limits {#client-limits}
 
@@ -1736,11 +1735,11 @@ grant instead of rejecting the reserved assertion.
 When the assertion is already reserved, the IdP processes the request
 like any other ({{validation}}, {{error-response}}), with two changes.
 
-* The replay condition in check 5 passes if the request matches the one
-  that produced the grant and the grant has not expired. If no grant
-  has been issued yet, the condition fails.
-* The limits in check 6 and the authorization check (check 7) do not
-  apply. A retry adds no hop and uses no limit budget.
+* The replay condition passes if the request matches the one that
+  produced the grant and the grant has not expired. If no grant has
+  been issued yet, the condition fails.
+* The limits and the authorization check do not apply. A retry adds no
+  hop and uses no limit budget.
 
 If the checks pass, the IdP MUST return the original grant unchanged.
 Any `expires_in` value gives its remaining lifetime.
@@ -1796,8 +1795,8 @@ the caller's proof as a resource server ({{handle-propagation}}). It
 then authenticates to the CAI and proves its own key, which the CAI
 places in `cnf`. For a forwarded request or a scheduled run, the
 workload does not see the caller's proof. Authenticated state that
-designates the actor takes the place of that verification (check 4 in
-{{issuance-checks}}).
+designates the actor takes the place of that verification
+({{issuance-checks}}).
 
 For a direct request, the access token alone cannot prove to the CAI
 that the actor received a valid call. A compromised resource operator
@@ -2804,7 +2803,7 @@ subject_token=<expense-transaction-token>
 ~~~
 
 The CAI verifies the Transaction Token and checks the assignment in
-the TTS routing state (check 4 in {{issuance-checks}}). The assignment
+the TTS routing state ({{issuance-checks}}). The assignment
 links ExpenseService to the specific ExpenseRAS authorization for AT1.
 The `req_wl` claim identifies ExpenseAPI, which requested the token.
 It does not establish the assignment to ExpenseService.
@@ -2818,7 +2817,7 @@ It issues an assertion identifying the Expense CAI in `iss`
 
 ExpenseService presents the assertion to the IdP. The IdP checks
 that it trusts the Expense CAI for ExpenseRAS, the RAS recorded for
-H0 in this tenant (check 3 in {{validation}}). The IdP issues an
+H0 in this tenant ({{validation}}). The IdP issues an
 ID-JAG with scope `trips.read`. ExpenseService redeems it at TravelRAS,
 which binds the child hop (H1) and issues a DPoP-bound access token
 (AT2).
