@@ -1466,8 +1466,10 @@ of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 The IdP MUST issue at most one grant per assertion, even if requests
 arrive concurrently, by atomically reserving the assertion's (`iss`, `jti`)
 pair after validation succeeds and before issuing the grant. Only the
-first request can acquire the reservation. Failed validation neither
-creates a reservation nor modifies an existing one.
+first request can acquire the reservation. A concurrent request that
+loses the reservation fails check 5 in {{validation}} with
+`invalid_request`. Failed validation neither creates a reservation nor
+modifies an existing one.
 
 Including `iss` in the reservation key prevents one issuer's assertion
 identifiers from interfering with another issuer's replay protection,
@@ -1786,8 +1788,8 @@ after those checks.
    `invalid_continuation`, as in check 6.
 
 If condition 1 or 2 fails, the replay check fails with
-`invalid_request`. This includes a request that arrives while the IdP
-is still processing the first one.
+`invalid_request`. This includes a request that reaches the replay
+check while the assertion is reserved but no grant has been issued.
 
 The IdP returns the grant unchanged and never extends or reissues it.
 If the response includes `expires_in`, it gives the grant's remaining
@@ -3122,7 +3124,9 @@ JWT Authorization Grant specifications, on whose work this document builds.
   exchange that would establish a chain. Fixed the order within a
   check only where errors differ, and moved `resource` and `scope`
   syntax into the request-parameter check. Replaced per-instance
-  reservation visibility with outcome requirements.
+  reservation visibility with outcome requirements. Specified
+  `invalid_request` for a concurrent request that loses the
+  reservation.
 * Simplified optional idempotent retry and moved it to its own section.
   A retry now passes the same parameter, assertion, issuer trust,
   actor, key, and freshness checks as any other request, and the IdP
