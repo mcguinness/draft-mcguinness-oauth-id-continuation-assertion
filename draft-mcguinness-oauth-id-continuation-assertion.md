@@ -1790,10 +1790,11 @@ authorization state MUST list
 `urn:ietf:params:oauth:grant-profile:id-jag-continuation` in its
 `authorization_grant_profiles_supported` metadata parameter
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}. Listing it indicates
-that the RAS recognizes continuation-capable ID-JAGs and can bind their
-handles ({{ras-processing}}). The base profile alone indicates ordinary
-grant processing without handle binding. Advertising the continuation
-grant profile does not identify the CAI ({{assertion-token-exchange}}).
+that the RAS processes continuation-capable ID-JAGs as specified in
+{{ras-processing}}, including its rules for binding handles. The base
+profile alone indicates ordinary grant processing without handle
+binding. Advertising the continuation grant profile does not identify
+the CAI ({{assertion-token-exchange}}).
 
 A RAS advertising `urn:ietf:params:oauth:grant-profile:id-jag-continuation`
 MUST also advertise the base `urn:ietf:params:oauth:grant-profile:id-jag`
