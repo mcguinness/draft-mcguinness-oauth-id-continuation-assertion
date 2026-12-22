@@ -1615,7 +1615,10 @@ rotation and when the root audience or scope differs.
 
 The association and recorded values remain fixed for the chain's
 lifetime. Their representation is implementation-specific. Current
-policy can narrow access within those bounds ({{validation}}).
+policy can narrow access within those bounds ({{validation}}). A
+restriction can leave the selection of actors or targets to current
+policy, allowing access to expand for existing chains
+({{security-authorization}}).
 
 The root audience and scope alone neither authorize nor limit later
 targets. RAS permissions and CAI attestation confer no onward access.
@@ -3100,6 +3103,10 @@ both carry `"scope": "mail.read"` ({{success-response}}).
 * Should idempotent retry ({{idempotent-retry}}) remain an optional
   part of this profile or be defined in a separate specification?
   How would clients discover support and the retry window?
+* Should recovery require the original client registration at the
+  IdP, or may another registration of the same canonical actor
+  recover the grant with the same confirmation key
+  ({{request-fingerprint}})?
 * Should the IdP conceal whether an assertion has an issued
   reservation from a client that lacks permission to use Token
   Exchange? Can it do so while preserving recovery after withdrawal
