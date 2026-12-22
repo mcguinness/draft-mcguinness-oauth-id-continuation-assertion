@@ -2772,11 +2772,8 @@ key. The target RAS verifies the binding (<a href="#onward-redemption" class="au
 validation in Section 4.3.3 of
 <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>. The IdP verifies
 the issuing CAI's authority for the hop.<a href="#section-4.5.3-1" class="pilcrow">¶</a></p>
-<p id="section-4.5.3-2">The IdP <span class="bcp14">MUST</span> first authenticate the client and confirm that it may use
-the Token Exchange grant type. The errors are <code>invalid_client</code> and
-<code>unauthorized_client</code>, respectively (Section 5.2 of <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>).
-Whether the actor may continue from this hop is a separate question
-that the authorization check answers.<a href="#section-4.5.3-2" class="pilcrow">¶</a></p>
+<p id="section-4.5.3-2">The IdP <span class="bcp14">MUST</span> first authenticate the client. Failure results in
+<code>invalid_client</code> (Section 5.2 of <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>).<a href="#section-4.5.3-2" class="pilcrow">¶</a></p>
 <p id="section-4.5.3-3">The IdP then applies the following checks in the order listed and <span class="bcp14">MUST</span>
 reject the request if any of them fails. The first failure determines
 the error, both across checks and within a check. The error is
@@ -2785,9 +2782,9 @@ authorization check has its own order (<a href="#continuation-authorization" cla
 An idempotent retry skips some of the checks (<a href="#idempotent-retry" class="auto internal xref">Section 7</a>).<a href="#section-4.5.3-3" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="section-4.5.3-4">
 <li id="section-4.5.3-4.1">
-              <p id="section-4.5.3-4.1.1">Request parameters. The request includes every required parameter
-in <a href="#request" class="auto internal xref">Section 4.5.1</a>, including inherited parameters. Only <code>resource</code>
-may repeat among those listed. The three type parameters
+              <p id="section-4.5.3-4.1.1">Request parameters and grant type. The request includes every
+required parameter in <a href="#request" class="auto internal xref">Section 4.5.1</a>, including inherited parameters.
+Only <code>resource</code> may repeat among those listed. The three type parameters
 (<code>grant_type</code>, <code>requested_token_type</code> and <code>subject_token_type</code>)
 have the specified values. Neither <code>actor_token</code> nor
 <code>actor_token_type</code> is present. If present, <code>authorization_details</code>
@@ -2797,6 +2794,11 @@ A <code>scope</code> value that does not conform to Section 3.3 of <span>[<a hre
 results in <code>invalid_scope</code>. The authorization check evaluates
 <code>audience</code>, <code>resource</code>, <code>scope</code> and individual authorization
 details.<a href="#section-4.5.3-4.1.1" class="pilcrow">¶</a></p>
+<p id="section-4.5.3-4.1.2">
+If the parameters are valid but the client may not use the Token
+Exchange grant type, the error is <code>unauthorized_client</code>. Whether the
+actor may continue from this hop is a separate question that the
+authorization check answers.<a href="#section-4.5.3-4.1.2" class="pilcrow">¶</a></p>
 </li>
             <li id="section-4.5.3-4.2">
               <p id="section-4.5.3-4.2.1">Assertion format and signature. The assertion meets the
@@ -2862,8 +2864,8 @@ limit prevents a new grant while the chain remains active.<a href="#section-4.5.
               </ul>
 <p id="section-4.5.3-4.6.3">
 The IdP <span class="bcp14">MUST NOT</span> return <code>invalid_continuation</code> for any other failure.
-The earlier checks ensure that only the authenticated actor that
-holds the <code>cnf</code> key can learn that a chain has ended.<a href="#section-4.5.3-4.6.3" class="pilcrow">¶</a></p>
+It returns this error only after authenticating the actor and
+verifying possession of the <code>cnf</code> key.<a href="#section-4.5.3-4.6.3" class="pilcrow">¶</a></p>
 </li>
             <li id="section-4.5.3-4.7">
               <p id="section-4.5.3-4.7.1">Authorization. The actor may continue from this hop and the entire
@@ -5751,11 +5753,10 @@ the base profile and can yield a bearer access token.<a href="#appendix-E-3.4.1"
         <li class="normal" id="appendix-E-3.5">
           <p id="appendix-E-3.5.1">Revised error precedence. HTTP 503 applies when processing needs
 unavailable reservation, chain, hop, or limit state, including at a
-root exchange that would establish a chain. The IdP confirms that the
-client may use Token Exchange before it checks the request parameters.
-The first failure determines the error within a check, except in grant
-processing. Moved <code>resource</code> and <code>scope</code> syntax into the
-request-parameter check. Replaced per-instance reservation visibility
+root exchange that would establish a chain. The first failure
+determines the error within a check, except in grant processing.
+Moved <code>resource</code> and <code>scope</code> syntax into the request-parameter check.
+Replaced per-instance reservation visibility
 with outcome requirements.<a href="#appendix-E-3.5.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-E-3.6">
