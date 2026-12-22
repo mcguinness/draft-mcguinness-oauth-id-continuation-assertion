@@ -1711,7 +1711,9 @@ chain. Expiry ends the chain.
 Only grant-anchored chains can outlive logout ({{example-background}}),
 even if the session produced the grant. Through a policy event or at
 the next continuation, the IdP observes that the tenant has withdrawn
-permission to continue the chain.
+permission to continue the chain. Withdrawing this permission is a
+decision to end that chain. Changes to policy on root exchanges, actors,
+or targets do not end it.
 Restoring permission cannot revive an ended chain. Ending a chain
 blocks both continuation and idempotent retry ({{idempotent-retry}}).
 
