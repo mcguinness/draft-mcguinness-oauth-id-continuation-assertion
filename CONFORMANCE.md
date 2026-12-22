@@ -74,12 +74,14 @@ Unless a case says otherwise, assume:
 * Response: success. The response carries `"authorization_details": []`.
   The ID-JAG carries `scope` and can omit `authorization_details`.
 * Resulting state: the assertion is reserved; one child hop is recorded.
+* Retry: the response again includes `"authorization_details": []`, even
+  if the original ID-JAG omitted the claim.
 * Contrast: an IdP that refuses the detail instead returns
   `invalid_authorization_details`.
 * Contrast: if the requested detail has an unknown type, the IdP
   returns `invalid_authorization_details` even though `mail.read`
   is permitted. It issues no grant and records no reservation or hop.
-* Sections: 4.5.3 (check 7), 4.5.3.2, 4.5.4, 4.7.
+* Sections: 4.5.3 (check 7), 4.5.3.2, 4.5.4, 4.7, 7.
 
 ### 4. Values permitted alone, not in combination
 
