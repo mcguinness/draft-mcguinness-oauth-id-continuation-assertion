@@ -225,7 +225,7 @@ Unless a case says otherwise, assume:
 * Resulting state: the reservation and the issued grant are unchanged. The
   first request again, unchanged, then returns the original grant.
 * Contrast: if the chain has also ended, the response is still
-  `invalid_request`. The request match precedes the chain-state condition.
+  `invalid_request`. The replay check precedes the chain-state check.
 * Contrast: if only the client registration differs, and the new
   registration maps to the same canonical actor in the chain's tenant
   and proves the `cnf` key, the response is the original grant. The
@@ -240,7 +240,7 @@ Unless a case says otherwise, assume:
   client presents the unredeemed ID-JAG and a fresh proof of the
   bound key. WikiRAS accepts the proof without client authentication,
   uses `wiki-gw-27` from the grant and issues an access token.
-* Sections: 4.5.3 (checks 4 and 5), 4.5.5, 4.5.6.1, 4.5.6.2, 4.6.4, 4.7,
+* Sections: 4.5.3 (checks 4, 5 and 6), 4.5.5, 4.5.6.1, 4.5.6.2, 4.6.4, 4.7,
   4.8, 7, 8.3.
 
 ## Simultaneous Failures
