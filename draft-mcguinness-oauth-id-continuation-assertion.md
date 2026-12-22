@@ -3054,12 +3054,12 @@ The authors seek feedback on the following questions, in order of
 importance.
 
 1. Evidence of acceptance. Is an assertion from a CAI the right way to
-   show the IdP that a RAS accepted an ID-JAG and that the workload is
-   associated with the resulting authorization
-   ({{rationale-grant-type}})? Could a credential that the IdP binds to
-   the intended recipient replace it, including for agent platforms with
-   no RAS of their own? If CAIs remain, how can a false attestation be
-   detected? See
+   show the IdP that a RAS accepted an ID-JAG, that the resulting
+   authorization is active and permits continuation, and that the
+   workload is associated with it ({{rationale-grant-type}})? Could a
+   credential that the IdP binds to the intended recipient replace the
+   assertion, including for agent platforms with no RAS of their own? If
+   CAIs remain, how can a false attestation be detected? See
    [#41](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/41)
    and [#144](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/144).
 
@@ -3072,14 +3072,16 @@ importance.
 
 3. Access token binding. Should a RAS permit continuation from a bearer
    access token? A thief can use one to induce an honest gateway to
-   continue ({{security-pop}}). Should continuation support mutual TLS
-   {{RFC8705}} as well as DPoP? See
+   continue ({{security-pop}}). When accepting a DPoP-bound ID-JAG,
+   should a continuation-aware RAS also be able to issue a
+   certificate-bound access token {{RFC8705}}? See
    [#110](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/110)
    and [#139](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/139).
 
-4. Withdrawal at a RAS. How soon must it stop new continuations? A CAI
-   that relies on a self-contained token can keep issuing assertions
-   until that token expires ({{lifecycle-ending}}). See
+4. Withdrawal at a RAS. After a RAS withdraws an authorization or its
+   handle binding, how soon must the CAI stop issuing assertions? A CAI
+   that relies on a self-contained token can keep issuing them until
+   that token expires ({{lifecycle-ending}}). See
    [#107](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/107).
 
 5. Gateways that are not actors. Should a gateway be able to continue
