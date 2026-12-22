@@ -436,6 +436,8 @@ identifies the type of token returned. Before using the
 `access_token` value, the continuing client MUST verify that
 `issued_token_type` matches the `requested_token_type` it sent.
 
+The following table locates the main processing rules for each role.
+
 | Role | Main processing rules |
 |:-----|:-----------------|
 | IdP | {{root-establishment}}, {{chain-id}}, {{token-exchange}}, {{onward-id-jag}}, {{validation-replay}}, {{lifecycle}}, {{metadata-idp}}, {{issuer-trust}}, {{idempotent-retry}} |
