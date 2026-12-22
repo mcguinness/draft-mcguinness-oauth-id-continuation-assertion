@@ -683,8 +683,7 @@ Table of Contents
    so continuation from that hop fails closed.
 
    *  If the RAS binds the handle, it MUST do so together with issuing
-      the access token.  Neither operation can succeed without the
-      other.
+      the access token.
 
    *  The RAS MUST associate all successful redemptions of the same
       continuation-capable ID-JAG, including retries, with the same hop.
@@ -1836,11 +1835,12 @@ Table of Contents
    an ended chain.  Ending a chain blocks both continuation and
    idempotent retry (Section 7).
 
-   RAS withdrawal can take effect later if the CAI relies on self-
-   contained evidence (Section 4.4.1.2).  Existing assertions remain
-   subject to Section 4.5.3.  RAS withdrawal alone does not stop
-   continuation from descendants accepted at other RASes.  Ending the
-   chain or revoking the subtree at the IdP does.
+   RAS withdrawal can take effect later if the CAI relies on a self-
+   contained token (Section 4.4.1.2) or a cached introspection response
+   (Section 4 of [RFC7662]).  Existing assertions remain subject to
+   Section 4.5.3.  RAS withdrawal alone does not stop continuation from
+   descendants accepted at other RASes.  Ending the chain or revoking
+   the subtree at the IdP does.
 
    Each deployment determines how users and administrators review and
    revoke chains at the IdP.  [GRANT-MGMT] describes OAuth grant
@@ -2260,7 +2260,7 @@ Table of Contents
    URN:  urn:ietf:params:oauth:grant-profile:id-jag-continuation
 
    Common Name:  Grant profile identifier for a continuation-capable ID-
-      JAG, whose accepting Resource Authorization Server binds the
+      JAG, whose accepting Resource Authorization Server can bind the
       identity_continuation_handle claim to authorization state
 
    Change Controller:  IETF
@@ -2592,9 +2592,17 @@ A.1.  Deployment Topologies
    (Section 6.2).
 
    Choose the evidence source (Section 4.4.2.1) according to how soon
-   withdrawal needs to take effect.  A JWT access token [RFC9068] can
-   carry a handle after the RAS removes the binding.  RAS state and
-   introspection reflect the removal.
+   withdrawal needs to take effect.  A self-contained access token, such
+   as a JWT [RFC9068], or a cached introspection response can carry a
+   handle after the RAS removes the binding.  A live check of RAS state
+   or a fresh introspection response reflects the removal.
+
+   A separate CAI can rely on a handle only when the RAS follows the
+   binding rules in Section 4.3.  Earlier versions of this document used
+   the same grant profile identifier but recorded eligibility
+   separately, so the identifier does not show which rules a RAS
+   follows.  Deployments upgrading from those versions need to account
+   for outstanding tokens and cached introspection responses.
 
 A.2.  Client Registration and Provisioning
 
@@ -3277,10 +3285,11 @@ B.3.  Scheduled Continuation
    calendar.read at CalendarRAS.  At the root exchange, the IdP records
    this restriction in the chain authorization (Section 5.1).
 
-   AssistantApp redeems the ID-JAG and uses the resulting access token
-   to create the task.  PlatformRAS binds H0 to the durable task
-   authorization and assigns the task to BriefingAgent, a platform
-   workload.
+   When AssistantApp redeems the ID-JAG, PlatformRAS binds H0 to the
+   resulting authorization and issues an access token.  AssistantApp
+   uses that token to create the task.  PlatformRAS retains the
+   authorization for the durable task and assigns the task to
+   BriefingAgent, a platform workload.
 
    BriefingAgent holds no refresh token or other credential from Alice's
    grant, so it cannot make a root exchange of its own.  Each run
