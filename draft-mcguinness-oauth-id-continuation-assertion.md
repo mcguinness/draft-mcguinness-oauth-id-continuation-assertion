@@ -2375,7 +2375,7 @@ continuation unless the target RAS issued a refresh token.
   reservation ({{idempotent-retry}}).
 * Storing each hop's issued `act` value, if any, lets the IdP carry
   delegation forward without traversing the tree ({{onward-actor}}).
-  Revocation still depends on ancestry.
+  An IdP that revokes subtrees still needs each hop's ancestry.
 * The IdP can derive unlinkable handles with a keyed one-way function
   subject to {{chain-id}}.
 * The RAS can commit the binding and access token in one transaction.
