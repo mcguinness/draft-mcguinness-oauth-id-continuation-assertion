@@ -284,8 +284,15 @@ Hop:
   The OAuth Actor Profile for Delegation {{I-D.ietf-oauth-actor-profile}}
   uses "hop" for one `act` object ({{onward-actor}}).
 
+Onward ID-JAG:
+: An ID-JAG the IdP issues in a continuation exchange
+  ({{token-exchange}}).
+
 Pairwise subject:
 : A subject identifier specific to a RAS or group of RASes.
+
+Root ID-JAG:
+: An ID-JAG the IdP issues in a root exchange ({{root-establishment}}).
 
 Tenant:
 : The administrative boundary within which the chain and CAI trust are
