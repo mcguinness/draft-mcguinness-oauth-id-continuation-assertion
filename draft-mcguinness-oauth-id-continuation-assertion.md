@@ -2896,9 +2896,10 @@ access to `calendar.read` at CalendarRAS. At the root exchange, the
 IdP records this restriction in the chain authorization
 ({{chain-authorization}}).
 
-AssistantApp redeems the ID-JAG and uses the resulting access token
-to create the task. PlatformRAS binds H0 to the durable task
-authorization and assigns the task to BriefingAgent, a platform
+When AssistantApp redeems the ID-JAG, PlatformRAS binds H0 to the
+resulting authorization and issues an access token. AssistantApp uses
+that token to create the task. PlatformRAS retains the authorization
+for the durable task and assigns the task to BriefingAgent, a platform
 workload.
 
 BriefingAgent holds no refresh token or other credential from Alice's
