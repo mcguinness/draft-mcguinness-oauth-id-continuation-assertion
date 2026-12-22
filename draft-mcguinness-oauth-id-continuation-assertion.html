@@ -2039,25 +2039,26 @@ the following conditions hold.<a href="#section-4.1.2-1" class="pilcrow">¶</a><
 (<a href="#lifecycle-anchors" class="auto internal xref">Section 5.2</a>).<a href="#section-4.1.2-2.2.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-4.1.2-2.3">
-              <p id="section-4.1.2-2.3.1">Adding the root hop would not exceed any shared hop-count limit
-that applies to the root exchange (<a href="#chain-authorization" class="auto internal xref">Section 5.1</a>,
+              <p id="section-4.1.2-2.3.1">Adding the root hop would not exceed the shared hop-count limit,
+if any, on a matching chain authorization (<a href="#chain-authorization" class="auto internal xref">Section 5.1</a>,
 <a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>).<a href="#section-4.1.2-2.3.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
-<p id="section-4.1.2-3">When establishing a chain, the IdP records the chain authorization
-(<a href="#chain-authorization" class="auto internal xref">Section 5.1</a>) and <span class="bcp14">MUST</span> include the root handle in the
-ID-JAG (<a href="#chain-id" class="auto internal xref">Section 4.2</a>).<a href="#section-4.1.2-3" class="pilcrow">¶</a></p>
+<p id="section-4.1.2-3">When establishing a chain, the IdP associates it with a chain
+authorization (<a href="#chain-authorization" class="auto internal xref">Section 5.1</a>) and <span class="bcp14">MUST</span> include the root
+handle in the ID-JAG (<a href="#chain-id" class="auto internal xref">Section 4.2</a>).<a href="#section-4.1.2-3" class="pilcrow">¶</a></p>
 <p id="section-4.1.2-4">If any condition fails, the IdP <span class="bcp14">MUST NOT</span> establish a chain or
 include a handle. It issues any otherwise authorized ID-JAG under
 the base profile. The absence of a handle is the only indication
 that no chain was established. The response does not identify
 which condition failed.<a href="#section-4.1.2-4" class="pilcrow">¶</a></p>
-<p id="section-4.1.2-5">If hop or limit state needed to establish a chain is temporarily
-unavailable, the IdP rejects the root exchange with HTTP 503 instead
-of issuing an ID-JAG without a handle (<a href="#error-response" class="auto internal xref">Section 4.5.5</a>). A root
-exchange that tenant policy does not permit to continue, or whose
-subject token resolves to no lifecycle anchor, needs no chain state.
-The IdP processes it under the base profile.<a href="#section-4.1.2-5" class="pilcrow">¶</a></p>
+<p id="section-4.1.2-5">If hop, chain authorization or limit state needed to establish a
+chain is temporarily unavailable, the IdP rejects the root exchange
+with HTTP 503 instead of issuing an ID-JAG without a handle
+(<a href="#error-response" class="auto internal xref">Section 4.5.5</a>). A root exchange that tenant policy does not
+permit to continue, or whose subject token resolves to no lifecycle
+anchor, needs no chain state. The IdP processes it under the base
+profile.<a href="#section-4.1.2-5" class="pilcrow">¶</a></p>
 <p id="section-4.1.2-6">Tenant policy can restrict continuation to particular clients, grants,
 or targets. IdP metadata (<a href="#metadata-idp" class="auto internal xref">Section 6.1</a>) indicates capability only.<a href="#section-4.1.2-6" class="pilcrow">¶</a></p>
 <p id="section-4.1.2-7">For each root or child hop, the IdP <span class="bcp14">MUST</span> record the RAS audience
@@ -3065,7 +3066,8 @@ token results in <code>invalid_request</code> unless a more specific error
 applies.<a href="#section-4.5.5-1" class="pilcrow">¶</a></p>
 <p id="section-4.5.5-2">If client authentication fails, the IdP <span class="bcp14">MUST</span> return <code>invalid_client</code>.
 Otherwise, if processing reaches a step that needs reservation, hop,
-or limit state and that state is temporarily unavailable to the IdP,
+chain authorization, or limit state and that state is temporarily
+unavailable to the IdP,
 the IdP <span class="bcp14">MUST</span> reject the request with HTTP status code 503 (Service
 Unavailable) and <span class="bcp14">MAY</span> include a <code>Retry-After</code> header field
 (Section 15.6.4 of <span>[<a href="#RFC9110" class="cite xref">RFC9110</a>]</span>). The same applies to a root exchange
@@ -3511,13 +3513,11 @@ of attempts.<a href="#section-4.8.2-1" class="pilcrow">¶</a></p>
 Unless policy changes, a fan-out limit requires another eligible
 hop and a per-chain hop-count limit requires another eligible chain.
 An exhausted shared hop-count limit prevents continuation on every
-chain to which it applies (<a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>). A root exchange
-that would establish a new chain
-under an exhausted shared hop-count limit yields an ID-JAG without a
-handle (<a href="#chain-establishment" class="auto internal xref">Section 4.1.2</a>), so a later request to the CAI fails
-with <code>invalid_request</code> (<a href="#assertion-error-response" class="auto internal xref">Section 4.4.6</a>). If the IdP
-instead returns the original ID-JAG to a retried root exchange, that
-ID-JAG keeps its handle.<a href="#section-4.8.2-2" class="pilcrow">¶</a></p>
+chain under the same chain authorization (<a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>).
+For a matching root exchange, a new ID-JAG omits the handle
+(<a href="#chain-establishment" class="auto internal xref">Section 4.1.2</a>), so a later request to the CAI fails with
+<code>invalid_request</code> (<a href="#assertion-error-response" class="auto internal xref">Section 4.4.6</a>). If the IdP instead
+returns the original ID-JAG on retry, that ID-JAG keeps its handle.<a href="#section-4.8.2-2" class="pilcrow">¶</a></p>
 <p id="section-4.8.2-3">After <code>invalid_grant</code>, the client can reuse the assertion only until
 expiry. A new assertion requires all applicable issuance checks
 (<a href="#assertion-issuance" class="auto internal xref">Section 4.4</a>).<a href="#section-4.8.2-3" class="pilcrow">¶</a></p>
@@ -3599,56 +3599,42 @@ until expiry (<a href="#decision-rule" class="auto internal xref">Appendix A.6.1
         <h3 id="name-chain-authorization">
 <a href="#section-5.1" class="section-number selfRef">5.1. </a><a href="#name-chain-authorization" class="section-name selfRef">Chain Authorization</a>
         </h3>
-<p id="section-5.1-1">The IdP <span class="bcp14">MUST</span> associate each chain with the chain authorization under
-which it was established. The IdP determines which root exchanges are
-governed by the same permission to continue. It can associate a new
-chain with an existing chain authorization only if all of the
-following hold.<a href="#section-5.1-1" class="pilcrow">¶</a></p>
+<p id="section-5.1-1">The IdP <span class="bcp14">MUST</span> associate each chain with exactly one chain authorization.
+A chain authorization matches a root exchange if it is unrevoked
+and all the following values agree.<a href="#section-5.1-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-5.1-2.1">
-            <p id="section-5.1-2.1.1">That chain authorization has not been revoked.<a href="#section-5.1-2.1.1" class="pilcrow">¶</a></p>
+            <p id="section-5.1-2.1.1">The authenticated user and tenant.<a href="#section-5.1-2.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-5.1-2.2">
-            <p id="section-5.1-2.2.1">Its recorded root facts match the root exchange: the same user,
-tenant, root client, authentication context, and lifecycle anchor.<a href="#section-5.1-2.2.1" class="pilcrow">¶</a></p>
+            <p id="section-5.1-2.2.1">The authenticated root client (<a href="#root-actor" class="auto internal xref">Section 4.1.3</a>).<a href="#section-5.1-2.2.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-5.1-2.3">
-            <p id="section-5.1-2.3.1">Its recorded restrictions are those that apply to the root exchange.<a href="#section-5.1-2.3.1" class="pilcrow">¶</a></p>
+            <p id="section-5.1-2.3.1">The authentication context (<code>auth_time</code>, <code>acr</code>, <code>amr</code>).<a href="#section-5.1-2.3.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-5.1-2.4">
+            <p id="section-5.1-2.4.1">The lifecycle anchor.<a href="#section-5.1-2.4.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-5.1-2.5">
+            <p id="section-5.1-2.5.1">Restrictions on which actors may continue and what authority they
+may obtain.<a href="#section-5.1-2.5.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-5.1-2.6">
+            <p id="section-5.1-2.6.1">The maximum chain lifetime, if any (<a href="#lifecycle-ending" class="auto internal xref">Section 5.3</a>).<a href="#section-5.1-2.6.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-5.1-3">A retry after a lost response or an exchange of a rotated refresh
-token for the same grant can meet these conditions. For each chain
-authorization that meets them, its shared limits apply to the root
-exchange and the resulting chain, even if the IdP associates that
-chain with another authorization (<a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>).<a href="#section-5.1-3" class="pilcrow">¶</a></p>
-<p id="section-5.1-4">The IdP records the following information.<a href="#section-5.1-4" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-5.1-5.1">
-            <p id="section-5.1-5.1.1">The authenticated user and tenant.<a href="#section-5.1-5.1.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="section-5.1-5.2">
-            <p id="section-5.1-5.2.1">The authenticated root client (<a href="#root-actor" class="auto internal xref">Section 4.1.3</a>).<a href="#section-5.1-5.2.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="section-5.1-5.3">
-            <p id="section-5.1-5.3.1">The authentication context (<code>auth_time</code>, <code>acr</code>, <code>amr</code>).<a href="#section-5.1-5.3.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="section-5.1-5.4">
-            <p id="section-5.1-5.4.1">The lifecycle anchor.<a href="#section-5.1-5.4.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="section-5.1-5.5">
-            <p id="section-5.1-5.5.1">Restrictions on which actors may continue and what authority they
-may obtain.<a href="#section-5.1-5.5.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="section-5.1-5.6">
-            <p id="section-5.1-5.6.1">Any maximum lifetime of the chain.<a href="#section-5.1-5.6.1" class="pilcrow">¶</a></p>
-</li>
-        </ul>
-<p id="section-5.1-6">The representation is implementation-specific. The association,
-root facts, restrictions and any maximum lifetime remain fixed for
-the chain's lifetime.
-Current policy can narrow access within those bounds (<a href="#validation" class="auto internal xref">Section 4.5.3</a>).<a href="#section-5.1-6" class="pilcrow">¶</a></p>
-<p id="section-5.1-7">The root audience and scope alone neither authorize nor limit later
-targets. RAS permissions and CAI attestation confer no onward access.<a href="#section-5.1-7" class="pilcrow">¶</a></p>
+<p id="section-5.1-3">To establish a chain, the IdP <span class="bcp14">MUST</span> reuse a matching authorization
+or, if none exists, create one. Concurrent root exchanges that
+establish chains with the same values use the same authorization,
+even if none existed beforehand.<a href="#section-5.1-3" class="pilcrow">¶</a></p>
+<p id="section-5.1-4">Matching exchanges share any limits on that authorization
+(<a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>), including on retries, after refresh token
+rotation and when the root audience or scope differs.<a href="#section-5.1-4" class="pilcrow">¶</a></p>
+<p id="section-5.1-5">The association and recorded values remain fixed for the chain's
+lifetime. Their representation is implementation-specific. Current
+policy can narrow access within those bounds (<a href="#validation" class="auto internal xref">Section 4.5.3</a>).<a href="#section-5.1-5" class="pilcrow">¶</a></p>
+<p id="section-5.1-6">The root audience and scope alone neither authorize nor limit later
+targets. RAS permissions and CAI attestation confer no onward access.<a href="#section-5.1-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="lifecycle-anchors">
@@ -3732,10 +3718,9 @@ chain. Expiry ends the chain.<a href="#section-5.3-1" class="pilcrow">¶</a></p>
             </tr>
           </tbody>
         </table>
-<p id="section-5.3-3">Revoking a chain authorization removes its shared limits from chains
-associated with other chain authorizations. Those chains remain
-subject to all other applicable limits (<a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>).
-Revoking an individual chain leaves its chain authorization in place.<a href="#section-5.3-3" class="pilcrow">¶</a></p>
+<p id="section-5.3-3">Revoking an individual chain leaves its chain authorization and
+shared limits in place (<a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>). Revoking the chain
+authorization has no effect on chains under other authorizations.<a href="#section-5.3-3" class="pilcrow">¶</a></p>
 <p id="section-5.3-4">Only grant-anchored chains can outlive logout (<a href="#example-background" class="auto internal xref">Appendix B.3</a>),
 even if the session produced the grant. Through a policy event or at
 the next continuation, the IdP observes that the tenant has withdrawn
@@ -3758,7 +3743,6 @@ management for this purpose.<a href="#section-5.3-6" class="pilcrow">¶</a></p>
         <h3 id="name-limits">
 <a href="#section-5.4" class="section-number selfRef">5.4. </a><a href="#name-limits" class="section-name selfRef">Limits</a>
         </h3>
-<p id="section-5.4-1">Each limit applies to a hop, a chain, or, if shared, several chains.<a href="#section-5.4-1" class="pilcrow">¶</a></p>
 <table class="center" id="table-9">
           <caption><a href="#table-9" class="selfRef">Table 9</a></caption>
 <thead>
@@ -3777,38 +3761,31 @@ management for this purpose.<a href="#section-5.3-6" class="pilcrow">¶</a></p>
             <tr>
               <td class="text-left" rowspan="1" colspan="1">Hop count</td>
               <td class="text-left" rowspan="1" colspan="1">Every hop, including the root</td>
-              <td class="text-left" rowspan="1" colspan="1">One chain, or several if shared</td>
+              <td class="text-left" rowspan="1" colspan="1">One chain or all chains under one authorization</td>
             </tr>
             <tr>
               <td class="text-left" rowspan="1" colspan="1">Rate</td>
               <td class="text-left" rowspan="1" colspan="1">New continuations issued in a policy-defined window</td>
-              <td class="text-left" rowspan="1" colspan="1">One chain, or several if shared</td>
+              <td class="text-left" rowspan="1" colspan="1">One chain or all chains under one authorization</td>
             </tr>
           </tbody>
         </table>
-<p id="section-5.4-3">The rate limit counts only successful issuances. Each new grant
-is a hop. The hop count includes every hop in the chain, including
-siblings, regardless of actor identity (<a href="#onward-actor" class="auto internal xref">Section 4.6.2</a>) or
-nesting depth.<a href="#section-5.4-3" class="pilcrow">¶</a></p>
-<p id="section-5.4-4">Tenant policy can set shared hop-count and rate limits on a chain
-authorization. A root exchange that meets the conditions for using
-an existing chain authorization (<a href="#chain-authorization" class="auto internal xref">Section 5.1</a>) <span class="bcp14">MUST NOT</span>
-evade its shared limits, whether it retries an earlier root exchange
-or presents a rotated refresh token of the same grant.<a href="#section-5.4-4" class="pilcrow">¶</a></p>
-<p id="section-5.4-5">Each shared hop-count limit counts every hop, including the root,
-in each chain it covers. A shared rate limit counts only new
-continuations in its policy window. Ending a chain does not erase
-its contribution to a limit that still applies to other chains.<a href="#section-5.4-5" class="pilcrow">¶</a></p>
-<p id="section-5.4-6">The IdP <span class="bcp14">MUST</span> enforce a finite hop-count limit on every chain, using
+<p id="section-5.4-2">The hop count includes all branches and siblings, regardless of
+actor identity or <code>act</code> nesting depth (<a href="#onward-actor" class="auto internal xref">Section 4.6.2</a>).
+Only successful continuations count toward the rate limit.<a href="#section-5.4-2" class="pilcrow">¶</a></p>
+<p id="section-5.4-3">Tenant policy can set shared hop-count and rate limits on a chain
+authorization (<a href="#chain-authorization" class="auto internal xref">Section 5.1</a>). Ending a chain does not
+erase its contribution to either shared limit.<a href="#section-5.4-3" class="pilcrow">¶</a></p>
+<p id="section-5.4-4">The IdP <span class="bcp14">MUST</span> enforce a finite hop-count limit on every chain, using
 the tenant's configured value or the IdP's default. This prevents a
 workload continuing as itself from extending a chain indefinitely.
 Fan-out and rate limits are optional tenant controls. Whether this
-document should specify a default remains open (<a href="#open-items" class="auto internal xref">Appendix C</a>).<a href="#section-5.4-6" class="pilcrow">¶</a></p>
-<p id="section-5.4-7">The IdP <span class="bcp14">MUST</span> enforce all applicable limits, including shared limits,
+document should specify a default remains open (<a href="#open-items" class="auto internal xref">Appendix C</a>).<a href="#section-5.4-4" class="pilcrow">¶</a></p>
+<p id="section-5.4-5">The IdP <span class="bcp14">MUST</span> enforce all applicable limits, including shared limits,
 so even concurrent exchanges cannot exceed them. For a continuation,
 the IdP enforces the limits and reserves the assertion
 (<a href="#validation-replay" class="auto internal xref">Section 4.7</a>) as a single outcome. A request rejected
-because it would exceed a limit leaves no reservation.<a href="#section-5.4-7" class="pilcrow">¶</a></p>
+because it would exceed a limit leaves no reservation.<a href="#section-5.4-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -5759,9 +5736,9 @@ These grants are siblings. None inherits <code>act</code> from a previous day's
 grant (<a href="#onward-actor" class="auto internal xref">Section 4.6.2</a>).<a href="#appendix-B.3-8" class="pilcrow">¶</a></p>
 <p id="appendix-B.3-9">At the hop-count limit, an otherwise valid request fails with
 <code>invalid_grant</code>. Waiting for the next run does not reset the limit
-(<a href="#client-limits" class="auto internal xref">Section 4.8.2</a>). Further runs need a new chain. Only a new root
-exchange, such as one by AssistantApp, can establish one, and only if
-no shared hop-count limit that applies to that exchange is exhausted
+(<a href="#client-limits" class="auto internal xref">Section 4.8.2</a>). Further runs require a new chain. Even a new
+root exchange by AssistantApp cannot start one if it matches a chain
+authorization with an exhausted shared hop-count limit
 (<a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>).<a href="#appendix-B.3-9" class="pilcrow">¶</a></p>
 <div id="example-dynamic">
 <section id="appendix-B.3.1">
@@ -5929,15 +5906,12 @@ a single hop. Named the OAuth Actor Profile for Delegation as one
 source of a root <code>act</code> claim.<a href="#appendix-E-3.2.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-E-3.3">
-          <p id="appendix-E-3.3.1">Let the IdP decide which root exchanges share a chain authorization
-when their recorded root facts and restrictions match. A root
-exchange that presents a rotated refresh token, like a retried one,
-cannot evade shared hop-count and rate limits. Revoking a chain
-authorization ends its chains and removes its shared limits from
-other chains.
-When an applicable shared hop-count limit is exhausted, a new
-root ID-JAG omits the handle. Returning the original ID-JAG on
-retry preserves its handle.<a href="#appendix-E-3.3.1" class="pilcrow">¶</a></p>
+          <p id="appendix-E-3.3.1">Required the IdP to reuse an unrevoked chain authorization when
+the root facts, restrictions and maximum chain lifetime match,
+including for concurrent exchanges, retries and rotated refresh
+tokens. When the shared hop-count limit is exhausted, a new root
+ID-JAG omits the handle. Returning the original ID-JAG on retry
+preserves its handle.<a href="#appendix-E-3.3.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-E-3.4">
           <p id="appendix-E-3.4.1">Required the IdP to establish that the target RAS supports the
@@ -5952,7 +5926,8 @@ the base profile and can yield a bearer access token.<a href="#appendix-E-3.4.1"
 </li>
         <li class="normal" id="appendix-E-3.5">
           <p id="appendix-E-3.5.1">Revised error precedence. HTTP 503 applies when processing needs
-unavailable reservation, hop, or limit state, including at a root
+unavailable reservation, hop, chain authorization, or limit state,
+including at a root
 exchange that would establish a chain. Fixed the order within a
 check only where errors differ, and moved <code>resource</code> and <code>scope</code>
 syntax into the request-parameter check, which precedes the decision
