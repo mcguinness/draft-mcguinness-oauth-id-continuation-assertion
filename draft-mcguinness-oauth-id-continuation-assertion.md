@@ -774,8 +774,8 @@ its handle against one of these sources.
 
 The CAI MUST determine from this evidence which IdP issued the accepted
 ID-JAG. The handle does not identify that IdP. Configuration is
-sufficient only if one IdP issued the ID-JAGs for all of the RAS's
-active authorizations.
+sufficient only if the same IdP issued every ID-JAG for which the CAI
+could still accept evidence.
 
 Before relying on a handle in a token or introspection response, the
 CAI MUST establish through the RAS's metadata ({{metadata-ras}}) or

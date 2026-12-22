@@ -857,11 +857,15 @@ Unless a case says otherwise, assume:
   The assertion never names B, although B generated the handle.
 * Resulting state: B receives no assertion for its hop, so B's chain is
   unchanged.
-* Contrast: one IdP issued the ID-JAGs behind all of the RAS's active
-  authorizations. The CAI can use configuration that names that IdP.
+* Contrast: the same IdP issued every ID-JAG for which the CAI could
+  still accept evidence. The CAI can use configuration that names that
+  IdP.
 * Contrast: the RAS stops accepting ID-JAGs from B, but authorizations
   that B's ID-JAGs established are still active. Configuration that names
   only A is not sufficient.
+* Contrast: the RAS withdraws its last authorization from B's ID-JAGs,
+  but the CAI could still accept a cached introspection response for
+  one. Configuration that names only A is not sufficient.
 * Sections: 4.2, 4.3.1, 4.3.2.1, 4.3.3.4, 7.2.
 
 ### 43. RAS state unavailable at the CAI
