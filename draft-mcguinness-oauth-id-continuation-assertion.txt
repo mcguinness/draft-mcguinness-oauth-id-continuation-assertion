@@ -382,9 +382,6 @@ Table of Contents
    Onward ID-JAG:  An ID-JAG the IdP issues in a continuation exchange
       (Section 4.4).
 
-   Pairwise subject:  A subject identifier specific to a RAS or group of
-      RASes.
-
    Root ID-JAG:  An ID-JAG the IdP issues in a root exchange
       (Section 4.1).
 
@@ -787,9 +784,7 @@ Table of Contents
        identity that the IdP uses for the authenticated actor
        (Section 4.4.3).  The CAI derives act.iss and act.sub from its
        trusted mapping of the actor to that identity.  The mapping is
-       deployment-specific.  If the subject token or carrier presented
-       to the CAI was attenuated offline (Appendix A.6.1), the CAI has
-       validated the attenuation.
+       deployment-specific.
 
    4.  Authorization binding.  The handle is bound to the RAS
        authorization for this request (Section 4.2.1).  The CAI has
@@ -883,7 +878,9 @@ Table of Contents
    The CAI MUST determine from this evidence which IdP issued the
    accepted ID-JAG.  The handle does not identify that IdP.
    Configuration is sufficient only if the same IdP issued every ID-JAG
-   for which the CAI could still accept evidence.
+   for which the CAI could still accept evidence.  If the RAS accepts
+   ID-JAGs from several IdPs, the RAS and CAI agree on how the evidence
+   identifies the issuer.
 
    Before relying on a handle in a token or introspection response, the
    CAI MUST establish through the RAS's metadata (Section 6.2) or
@@ -923,8 +920,8 @@ Table of Contents
       urn:ietf:params:oauth:token-type:identity-continuation.
 
    subject_token:  REQUIRED.  Either the access token the client
-      received on the call it is continuing, or the Transaction Token
-      that carries the hop's handle for that call.
+      received on the call it is continuing, or a Transaction Token that
+      carries the hop's handle for a forwarded request or scheduled run.
 
    subject_token_type:  REQUIRED. urn:ietf:params:oauth:token-
       type:access_token or urn:ietf:params:oauth:token-type:txn_token
@@ -1053,8 +1050,6 @@ Table of Contents
          subject_token_type.
 
       *  The CAI cannot establish the handle's integrity.
-
-      *  A credential attenuated offline fails validation.
 
       *  The CAI cannot establish that the handle is bound to the
          authorization, or the token carries a different handle.
@@ -1640,7 +1635,8 @@ Table of Contents
 
    *  The replay condition passes if the request matches the one that
       produced the grant and the grant has not expired.  If no grant has
-      been issued yet, the condition fails.
+      been issued yet, the condition fails.  A grant is issued only once
+      the IdP has recorded its child hop.
 
    *  The hop-count, fan-out and rate limits and the authorization check
       do not apply.  A retry adds no hop and uses no limit budget.
@@ -1789,6 +1785,8 @@ Table of Contents
    first one or the failed retry differed from the original.  Otherwise,
    the client obtains a fresh assertion.
 
+   Retrying the exchange does not make a later API call idempotent.
+
 5.  Chain Authorization and Lifetime
 
    A chain is active only while its anchor remains valid.  Credential
@@ -1909,7 +1907,9 @@ Table of Contents
    Only grant-anchored chains can outlive logout (Appendix B.3), even if
    the session produced the grant.  Through a policy event or at the
    next continuation, the IdP observes that the tenant has withdrawn
-   permission to continue the chain.  Restoring permission cannot revive
+   permission to continue the chain.  Withdrawing this permission is a
+   decision to end that chain.  Changes to policy on root exchanges,
+   actors, or targets do not end it.  Restoring permission cannot revive
    an ended chain.  Ending a chain blocks both continuation and
    idempotent retry (Section 4.4.8).
 
@@ -2122,6 +2122,11 @@ Table of Contents
 
    The same distinction applies to actors (Section 4.4.4).
 
+   A looping or compromised workload can use up a chain's hop count,
+   which stops every workload from continuing that chain.  A fan-out
+   limit caps how many hops it can add to one hop, and a rate limit
+   slows it down (Section 5.4).
+
    A substituted handle could continue the wrong user's chain.  The CAI
    issues assertions only for actors it has authority to associate with
    the RAS authorization, and it checks the handle against that
@@ -2190,6 +2195,13 @@ Table of Contents
    it controls.  Proof of possession of that key provides no independent
    protection against CAI compromise.  Chain authorization and current
    policy bound the effects of compromise in either topology.
+
+   If the IdP trusts one CAI issuer and signing key for several RASes,
+   the assertion does not show which RAS supplied the evidence.  A
+   compromised RAS could then supply evidence for a handle bound at
+   another RAS.  To isolate the RASes, the CAI can select a signing key
+   for the RAS that supplied the evidence, and the IdP can trust each
+   key only for that RAS (Section 6.3).
 
    Section 5.3 covers delays in observing RAS withdrawal.
 
@@ -2667,7 +2679,10 @@ A.2.  Client Registration and Provisioning
 
    *  The gateway's credentials at each token endpoint and one DPoP key
       for the three requests in this continuation (Section 1.2.2,
-      Section 8).
+      Section 8).  At each endpoint, the key needs to work with an
+      algorithm the server accepts.  A server can list these algorithms
+      in its dpop_signing_alg_values_supported metadata (Section 5.1 of
+      [RFC9449]).
 
    *  The gateway's actor mapping and issuer pairing at the IdP.  The
       CAI and the IdP need to map the gateway's registrations to the
@@ -2740,7 +2755,7 @@ A.5.  Deployment Tests
 
    *  Concurrent redemption of one ID-JAG.
 
-   *  A crash between issuing an ID-JAG and recording its hop.
+   *  A crash between signing an ID-JAG and recording its hop.
 
    *  A policy change between continuations.
 
@@ -2758,7 +2773,9 @@ A.6.1.  IdP-Mediated Continuation
    require a new subject identifier and a fresh policy decision.
    Continuation depends on an available IdP trusted by both domains.
    Deployments can use offline attenuation within a domain and return to
-   the IdP when crossing domains.  For other trust arrangements, see
+   the IdP when crossing domains.  This specification does not define
+   how to validate an attenuated credential for continuation.  For other
+   trust arrangements, see
    [I-D.fletcher-oauth-txn-token-chaining-profile].
 
 A.6.2.  CAI Attestation and ID-JAG Redemption
@@ -2773,6 +2790,10 @@ A.6.2.  CAI Attestation and ID-JAG Redemption
    provides both.  The CAI attests to the workload's association with an
    accepted authorization that permits continuation and binds the
    assertion to the workload's key (Section 4.3).
+
+   A handle alone would not show that the RAS accepted the ID-JAG or
+   that the client is associated with the authorization.  Any registered
+   client that saw the handle could try to continue.
 
    The IdP evaluates the CAI's evidence when deciding whether to issue
    the onward ID-JAG.  The target RAS can use its existing ID-JAG
@@ -3181,6 +3202,11 @@ B.1.6.  Reuse and Error Handling
       this hop for continuation.  In this example it depends on AgentApp
       to establish a new chain (Section 4.6.1).
 
+   *  Ending the chain does not invalidate a cached wiki token that
+      still qualifies for reuse (Section 5).  ToolGateway can use it
+      without contacting the IdP, but cannot obtain another ID-JAG from
+      that chain.
+
    *  If the IdP response is lost, ToolGateway can obtain a fresh
       assertion, which can consume another hop.  ToolGateway can instead
       repeat the same exchange with the original assertion, renewed
@@ -3217,7 +3243,8 @@ B.1.7.  What the Gateway Domain Implements
       DPoP proof, and redeems the onward ID-JAG with the DPoP-bound JWT
       grant (Section 4.4, Section 4.5).
 
-   AgentApp and WikiRAS use the base profile unchanged.
+   AgentApp uses the base profile unchanged.  WikiRAS needs only the
+   base profile and the DPoP-bound JWT grant (Section 1.1).
 
 B.2.  A Separate CAI and a Transaction Token
 
