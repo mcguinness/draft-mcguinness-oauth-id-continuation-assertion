@@ -3038,10 +3038,6 @@ both carry `"scope": "mail.read"` ({{success-response}}).
   IdP, or may another registration of the same canonical actor
   obtain the grant with the same confirmation key
   ({{idempotent-retry}})?
-* Should the IdP conceal whether an assertion has an issued
-  reservation from a client that lacks permission to use Token
-  Exchange? Can it do so while preserving recovery after withdrawal
-  of that permission ({{idempotent-retry}})?
 * Should the 300-second lifetime recommendations in {{assertion-claims}}
   be mandatory? Should the IdP advertise the maximum assertion
   lifetime it accepts?
