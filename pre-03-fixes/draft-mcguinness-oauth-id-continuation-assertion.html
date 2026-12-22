@@ -2421,39 +2421,24 @@ start a new continuation after the supporting evidence expires.<a href="#section
 bound to the active authorization, from a source authoritative for the
 RAS within its domain. The sources are RAS authorization state, an
 introspection response or a self-contained, short-lived token issued by
-the RAS.<a href="#section-4.3.2.1-1" class="pilcrow">¶</a></p>
-<p id="section-4.3.2.1-2">A handle does not identify the IdP that issued it. Unless the RAS
-accepts continuation-capable ID-JAGs from only one IdP, the CAI <span class="bcp14">MUST</span>
-determine the issuing IdP from the evidence, not from configuration. If
-the token or introspection response does not identify the IdP, the CAI
-can check RAS state. If the CAI cannot determine the IdP, it does not
-issue an assertion.<a href="#section-4.3.2.1-2" class="pilcrow">¶</a></p>
+the RAS. A Transaction Token alone is not sufficient. The CAI verifies
+its handle against one of these sources.<a href="#section-4.3.2.1-1" class="pilcrow">¶</a></p>
+<p id="section-4.3.2.1-2">The CAI <span class="bcp14">MUST</span> determine from this evidence which IdP issued the accepted
+ID-JAG. The handle does not identify that IdP. Configuration is
+sufficient only if one IdP issued the ID-JAGs for all of the RAS's
+active authorizations.<a href="#section-4.3.2.1-2" class="pilcrow">¶</a></p>
 <p id="section-4.3.2.1-3">Before relying on a handle in a token or introspection response, the
 CAI <span class="bcp14">MUST</span> establish through the RAS's metadata (<a href="#metadata-ras" class="auto internal xref">Section 6.2</a>) or
 configuration that the RAS applied the binding rules in
-<a href="#ras-processing" class="auto internal xref">Section 4.2</a> when it issued the token or produced the response.
-Metadata that lists the continuation grant profile establishes this,
-unless the RAS might have produced the evidence under an earlier version
-of this document (<a href="#deployment-topologies" class="auto internal xref">Appendix A.1</a>). The handle then shows that
-the RAS accepted the ID-JAG and permits continuation, provided that the
-token is valid or the introspection response is active.<a href="#section-4.3.2.1-3" class="pilcrow">¶</a></p>
-<p id="section-4.3.2.1-4">If the CAI cannot establish that these rules applied, it can check
-current RAS state or obtain a fresh introspection response from a RAS
-known to apply them.<a href="#section-4.3.2.1-4" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-4.3.2.1-5.1">
-                <p id="section-4.3.2.1-5.1.1">For an access token, use introspection or validate a self-contained
-token. If the result carries no handle, it does not show that the
-RAS permits continuation. The CAI can check RAS state for the same
-authorization.<a href="#section-4.3.2.1-5.1.1" class="pilcrow">¶</a></p>
-</li>
-              <li class="normal" id="section-4.3.2.1-5.2">
-                <p id="section-4.3.2.1-5.2.1">For a Transaction Token, verify its handle against one of these
-sources. The Transaction Token alone cannot establish acceptance
-or permission to continue.<a href="#section-4.3.2.1-5.2.1" class="pilcrow">¶</a></p>
-</li>
-            </ul>
-<p id="section-4.3.2.1-6">The IdP checks tenant trust in the CAI for this RAS (<a href="#validation" class="auto internal xref">Section 4.4.4</a>).<a href="#section-4.3.2.1-6" class="pilcrow">¶</a></p>
+<a href="#ras-processing" class="auto internal xref">Section 4.2</a> when it produced that token or response. Listing the
+continuation grant profile establishes this, unless the RAS might have
+been using an earlier version of this document
+(<a href="#deployment-topologies" class="auto internal xref">Appendix A.1</a>). The handle in a valid token or active
+response then shows that the RAS accepted the ID-JAG and permits
+continuation.<a href="#section-4.3.2.1-3" class="pilcrow">¶</a></p>
+<p id="section-4.3.2.1-4">If a token or response lacks the handle or does not establish these
+facts, the CAI can check current RAS state for the same authorization.
+If the CAI still cannot establish them, it does not issue an assertion.<a href="#section-4.3.2.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -2671,8 +2656,8 @@ for the resource the client operates, or a mismatch with
 authorization, or the token carries a different handle.<a href="#section-4.3.3.4-2.4.2.5.1" class="pilcrow">¶</a></p>
 </li>
                   <li class="normal" id="section-4.3.3.4-2.4.2.6">
-                    <p id="section-4.3.3.4-2.4.2.6.1">The CAI cannot determine the IdP that issued the handle
-(<a href="#separate-cai" class="auto internal xref">Section 4.3.2.1</a>).<a href="#section-4.3.3.4-2.4.2.6.1" class="pilcrow">¶</a></p>
+                    <p id="section-4.3.3.4-2.4.2.6.1">The CAI cannot determine the issuer of the ID-JAG that established
+the authorization (<a href="#separate-cai" class="auto internal xref">Section 4.3.2.1</a>).<a href="#section-4.3.3.4-2.4.2.6.1" class="pilcrow">¶</a></p>
 </li>
                   <li class="normal" id="section-4.3.3.4-2.4.2.7">
                     <p id="section-4.3.3.4-2.4.2.7.1">The authorization is no longer active.<a href="#section-4.3.3.4-2.4.2.7.1" class="pilcrow">¶</a></p>
@@ -3368,11 +3353,9 @@ Unavailable) and <span class="bcp14">MAY</span> include a <code>Retry-After</cod
 (Section 15.6.4 of <span>[<a href="#RFC9110" class="cite xref">RFC9110</a>]</span>). The same applies to a root exchange
 that would establish a chain (<a href="#chain-establishment" class="auto internal xref">Section 4.1.2</a>). A request that
 fails before reaching such a step gets the error for that failure.<a href="#section-4.4.7-2" class="pilcrow">¶</a></p>
-<p id="section-4.4.7-3">A 503 response alone does not tell the client whether the IdP reserved
-the assertion. State can become unavailable after the IdP reserves it
-and before the IdP issues the grant. A reservation already made remains
-subject to <a href="#validation-replay" class="auto internal xref">Section 4.4.4.2</a>. The client can retry as it does after
-a lost response (<a href="#lost-response" class="auto internal xref">Section 4.6.3</a>).<a href="#section-4.4.7-3" class="pilcrow">¶</a></p>
+<p id="section-4.4.7-3">A 503 does not tell the client whether the IdP reserved the assertion,
+because state can become unavailable after the reservation. The client
+can retry as it does after a lost response (<a href="#lost-response" class="auto internal xref">Section 4.6.3</a>).<a href="#section-4.4.7-3" class="pilcrow">¶</a></p>
 <p id="section-4.4.7-4">For client error handling, see <a href="#client-recovery" class="auto internal xref">Section 4.6</a>.<a href="#section-4.4.7-4" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -4015,11 +3998,10 @@ the RAS authorization, and it checks the handle against that
 authorization for the workload's request (<a href="#issuance-checks" class="auto internal xref">Section 4.3.1.2</a>). For a
 scheduled run, taking a handle from the scheduler would bypass the
 check against active task state (<a href="#handle-propagation" class="auto internal xref">Section 4.3.2</a>).<a href="#section-7.2-5" class="pilcrow">¶</a></p>
-<p id="section-7.2-6">A RAS can trust several IdPs. A hostile one could place a handle issued
-by another IdP in its own ID-JAG. If the CAI then named the other IdP in
-<code>aud</code>, a workload could continue from a hop the RAS never accepted.
-The CAI therefore determines which IdP issued the accepted ID-JAG
-(<a href="#separate-cai" class="auto internal xref">Section 4.3.2.1</a>).<a href="#section-7.2-6" class="pilcrow">¶</a></p>
+<p id="section-7.2-6">If a RAS trusts several IdPs, a hostile one could place another IdP's
+handle in its own ID-JAG. An assertion addressed to that other IdP could
+continue from a hop the RAS never accepted. The CAI therefore addresses
+the assertion to the issuer of the accepted ID-JAG (<a href="#separate-cai" class="auto internal xref">Section 4.3.2.1</a>).<a href="#section-7.2-6" class="pilcrow">¶</a></p>
 <p id="section-7.2-7">A RAS that copies the handle from every ID-JAG into its tokens, instead
 of applying its policy, would permit continuation from every
 authorization. A RAS that does not implement this profile might also
@@ -5550,8 +5532,8 @@ links ExpenseService to the specific ExpenseRAS authorization for AT1.
 The <code>req_wl</code> claim identifies ExpenseAPI, which requested the token.
 It does not establish the assignment to ExpenseService.<a href="#appendix-B.2.2-3" class="pilcrow">¶</a></p>
 <p id="appendix-B.2.2-4">The CAI confirms with ExpenseRAS that this authorization is active
-and bound to H0, and that <code>https://idp.example/</code> issued H0
-(<a href="#separate-cai" class="auto internal xref">Section 4.3.2.1</a>).
+and bound to H0, and that <code>https://idp.example/</code> issued the ID-JAG that
+established it (<a href="#separate-cai" class="auto internal xref">Section 4.3.2.1</a>).
 It issues an assertion identifying the Expense CAI in <code>iss</code>
 (<code>https://cai.expenses.example/</code>) and ExpenseService in <code>act</code>.<a href="#appendix-B.2.2-4" class="pilcrow">¶</a></p>
 </section>
@@ -5665,10 +5647,9 @@ continuation creates a child of H0. Each grant identifies BriefingAgent
 These grants are siblings. None inherits <code>act</code> from a previous day's
 grant (<a href="#onward-actor" class="auto internal xref">Section 4.4.5.2</a>).<a href="#appendix-B.3-8" class="pilcrow">¶</a></p>
 <p id="appendix-B.3-9">If two tasks share a hop and a continuing actor, the IdP cannot
-distinguish their local permissions from the assertions alone. A
-deployment that needs the IdP to enforce different restrictions can use
-a separate chain for each task, with the restrictions recorded when the
-chain is established (<a href="#chain-authorization" class="auto internal xref">Section 5.1</a>).<a href="#appendix-B.3-9" class="pilcrow">¶</a></p>
+distinguish their local permissions from the assertions alone. Separate
+chains let it enforce different restrictions for each task
+(<a href="#chain-authorization" class="auto internal xref">Section 5.1</a>).<a href="#appendix-B.3-9" class="pilcrow">¶</a></p>
 <p id="appendix-B.3-10">At the hop-count limit, an otherwise valid request fails with
 <code>invalid_grant</code>. Waiting for the next run does not reset the limit
 (<a href="#client-limits" class="auto internal xref">Section 4.6.2</a>). Further runs require a new chain. Even a new
@@ -5745,8 +5726,7 @@ permitted targets (<a href="#security-pop" class="auto internal xref">Section 7.
         <li class="normal" id="appendix-C-2.5">
           <p id="appendix-C-2.5.1">If a RAS issues a refresh token, can a refreshed access token with a
 different key or no key support continuation from the same
-authorization (<a href="#ras-processing" class="auto internal xref">Section 4.2</a>)? Should continuation from a
-DPoP-bound ID-JAG require the original key?<a href="#appendix-C-2.5.1" class="pilcrow">¶</a></p>
+authorization (<a href="#ras-processing" class="auto internal xref">Section 4.2</a>)?<a href="#appendix-C-2.5.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-2.6">
           <p id="appendix-C-2.6.1">Should continuation support mutual TLS <span>[<a href="#RFC8705" class="cite xref">RFC8705</a>]</span> or distinct
@@ -5900,7 +5880,8 @@ authorization, and removes the binding to withdraw permission. A
 handle in a RAS token or active introspection response is therefore
 sufficient evidence for a separate CAI that has established that the
 RAS applied these binding rules when it produced the evidence. The
-CAI also determines which IdP issued the handle.<a href="#appendix-E-3.9.1" class="pilcrow">¶</a></p>
+CAI also determines the issuer of the ID-JAG that established the
+authorization.<a href="#appendix-E-3.9.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-E-3.10">
           <p id="appendix-E-3.10.1">Reorganized the document around one gateway example, and the

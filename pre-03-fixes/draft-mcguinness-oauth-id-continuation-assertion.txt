@@ -870,39 +870,27 @@ Table of Contents
    bound to the active authorization, from a source authoritative for
    the RAS within its domain.  The sources are RAS authorization state,
    an introspection response or a self-contained, short-lived token
-   issued by the RAS.
+   issued by the RAS.  A Transaction Token alone is not sufficient.  The
+   CAI verifies its handle against one of these sources.
 
-   A handle does not identify the IdP that issued it.  Unless the RAS
-   accepts continuation-capable ID-JAGs from only one IdP, the CAI MUST
-   determine the issuing IdP from the evidence, not from configuration.
-   If the token or introspection response does not identify the IdP, the
-   CAI can check RAS state.  If the CAI cannot determine the IdP, it
-   does not issue an assertion.
+   The CAI MUST determine from this evidence which IdP issued the
+   accepted ID-JAG.  The handle does not identify that IdP.
+   Configuration is sufficient only if one IdP issued the ID-JAGs for
+   all of the RAS's active authorizations.
 
    Before relying on a handle in a token or introspection response, the
    CAI MUST establish through the RAS's metadata (Section 6.2) or
    configuration that the RAS applied the binding rules in Section 4.2
-   when it issued the token or produced the response.  Metadata that
-   lists the continuation grant profile establishes this, unless the RAS
-   might have produced the evidence under an earlier version of this
-   document (Appendix A.1).  The handle then shows that the RAS accepted
-   the ID-JAG and permits continuation, provided that the token is valid
-   or the introspection response is active.
+   when it produced that token or response.  Listing the continuation
+   grant profile establishes this, unless the RAS might have been using
+   an earlier version of this document (Appendix A.1).  The handle in a
+   valid token or active response then shows that the RAS accepted the
+   ID-JAG and permits continuation.
 
-   If the CAI cannot establish that these rules applied, it can check
-   current RAS state or obtain a fresh introspection response from a RAS
-   known to apply them.
-
-   *  For an access token, use introspection or validate a self-
-      contained token.  If the result carries no handle, it does not
-      show that the RAS permits continuation.  The CAI can check RAS
-      state for the same authorization.
-
-   *  For a Transaction Token, verify its handle against one of these
-      sources.  The Transaction Token alone cannot establish acceptance
-      or permission to continue.
-
-   The IdP checks tenant trust in the CAI for this RAS (Section 4.4.4).
+   If a token or response lacks the handle or does not establish these
+   facts, the CAI can check current RAS state for the same
+   authorization.  If the CAI still cannot establish them, it does not
+   issue an assertion.
 
 4.3.3.  Issuance by Token Exchange
 
@@ -1064,8 +1052,8 @@ Table of Contents
       *  The CAI cannot establish that the handle is bound to the
          authorization, or the token carries a different handle.
 
-      *  The CAI cannot determine the IdP that issued the handle
-         (Section 4.3.2.1).
+      *  The CAI cannot determine the issuer of the ID-JAG that
+         established the authorization (Section 4.3.2.1).
 
       *  The authorization is no longer active.
 
@@ -1626,11 +1614,10 @@ Table of Contents
    that would establish a chain (Section 4.1.2).  A request that fails
    before reaching such a step gets the error for that failure.
 
-   A 503 response alone does not tell the client whether the IdP
-   reserved the assertion.  State can become unavailable after the IdP
-   reserves it and before the IdP issues the grant.  A reservation
-   already made remains subject to Section 4.4.4.2.  The client can
-   retry as it does after a lost response (Section 4.6.3).
+   A 503 does not tell the client whether the IdP reserved the
+   assertion, because state can become unavailable after the
+   reservation.  The client can retry as it does after a lost response
+   (Section 4.6.3).
 
    For client error handling, see Section 4.6.
 
@@ -2134,11 +2121,11 @@ Table of Contents
    scheduled run, taking a handle from the scheduler would bypass the
    check against active task state (Section 4.3.2).
 
-   A RAS can trust several IdPs.  A hostile one could place a handle
-   issued by another IdP in its own ID-JAG.  If the CAI then named the
-   other IdP in aud, a workload could continue from a hop the RAS never
-   accepted.  The CAI therefore determines which IdP issued the accepted
-   ID-JAG (Section 4.3.2.1).
+   If a RAS trusts several IdPs, a hostile one could place another IdP's
+   handle in its own ID-JAG.  An assertion addressed to that other IdP
+   could continue from a hop the RAS never accepted.  The CAI therefore
+   addresses the assertion to the issuer of the accepted ID-JAG
+   (Section 4.3.2.1).
 
    A RAS that copies the handle from every ID-JAG into its tokens,
    instead of applying its policy, would permit continuation from every
@@ -3301,9 +3288,10 @@ B.2.2.  ExpenseService Exchanges the Transaction Token
    does not establish the assignment to ExpenseService.
 
    The CAI confirms with ExpenseRAS that this authorization is active
-   and bound to H0, and that https://idp.example/ issued H0
-   (Section 4.3.2.1).  It issues an assertion identifying the Expense
-   CAI in iss (https://cai.expenses.example/) and ExpenseService in act.
+   and bound to H0, and that https://idp.example/ issued the ID-JAG that
+   established it (Section 4.3.2.1).  It issues an assertion identifying
+   the Expense CAI in iss (https://cai.expenses.example/) and
+   ExpenseService in act.
 
 B.2.3.  ExpenseService and TravelService Continue
 
@@ -3404,10 +3392,9 @@ B.3.  Scheduled Continuation
    previous day's grant (Section 4.4.5.2).
 
    If two tasks share a hop and a continuing actor, the IdP cannot
-   distinguish their local permissions from the assertions alone.  A
-   deployment that needs the IdP to enforce different restrictions can
-   use a separate chain for each task, with the restrictions recorded
-   when the chain is established (Section 5.1).
+   distinguish their local permissions from the assertions alone.
+   Separate chains let it enforce different restrictions for each task
+   (Section 5.1).
 
    At the hop-count limit, an otherwise valid request fails with
    invalid_grant.  Waiting for the next run does not reset the limit
@@ -3466,8 +3453,7 @@ Appendix C.  Open Items for Working Group Discussion
 
    *  If a RAS issues a refresh token, can a refreshed access token with
       a different key or no key support continuation from the same
-      authorization (Section 4.2)?  Should continuation from a DPoP-
-      bound ID-JAG require the original key?
+      authorization (Section 4.2)?
 
    *  Should continuation support mutual TLS [RFC8705] or distinct keys
       for the assertion and the ID-JAG?  How would participants
@@ -3600,8 +3586,8 @@ Document History
       handle in a RAS token or active introspection response is
       therefore sufficient evidence for a separate CAI that has
       established that the RAS applied these binding rules when it
-      produced the evidence.  The CAI also determines which IdP issued
-      the handle.
+      produced the evidence.  The CAI also determines the issuer of the
+      ID-JAG that established the authorization.
 
    *  Reorganized the document around one gateway example, and the
       protocol section so that each subsection covers one step at one
