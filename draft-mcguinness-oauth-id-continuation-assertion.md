@@ -1555,7 +1555,9 @@ assertion.
   expires.
 * A fresh assertion can yield an equivalent grant and a sibling hop.
   Issuance still depends on fresh acceptance evidence and applicable
-  limits ({{lifecycle-limits}}).
+  limits ({{lifecycle-limits}}). If the original grant consumed the
+  last available hop, a fresh assertion cannot replace it while that
+  limit applies.
 
 On retry, `invalid_request` does not indicate which check failed or
 whether the IdP offers idempotent retry. Repeating the original request
