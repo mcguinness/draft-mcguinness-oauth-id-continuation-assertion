@@ -920,8 +920,8 @@ Table of Contents
       urn:ietf:params:oauth:token-type:identity-continuation.
 
    subject_token:  REQUIRED.  Either the access token the client
-      received on the call it is continuing, or the Transaction Token
-      that carries the hop's handle for that call.
+      received on the call it is continuing, or a Transaction Token that
+      carries the hop's handle for a forwarded request or scheduled run.
 
    subject_token_type:  REQUIRED. urn:ietf:params:oauth:token-
       type:access_token or urn:ietf:params:oauth:token-type:txn_token
@@ -1636,7 +1636,8 @@ Table of Contents
 
    *  The replay condition passes if the request matches the one that
       produced the grant and the grant has not expired.  If no grant has
-      been issued yet, the condition fails.
+      been issued yet, the condition fails.  A grant is issued only once
+      the IdP has recorded its child hop.
 
    *  The hop-count, fan-out and rate limits and the authorization check
       do not apply.  A retry adds no hop and uses no limit budget.
@@ -1784,6 +1785,8 @@ Table of Contents
    request can still succeed if the IdP had not finished processing the
    first one or the failed retry differed from the original.  Otherwise,
    the client obtains a fresh assertion.
+
+   Retrying the exchange does not make a later API call idempotent.
 
 5.  Chain Authorization and Lifetime
 
@@ -2193,6 +2196,13 @@ Table of Contents
    it controls.  Proof of possession of that key provides no independent
    protection against CAI compromise.  Chain authorization and current
    policy bound the effects of compromise in either topology.
+
+   If the IdP trusts one CAI issuer and signing key for several RASes,
+   the assertion does not show which RAS supplied the evidence.  A
+   compromised RAS could then supply evidence for a handle bound at
+   another RAS.  To isolate the RASes, the CAI can select a signing key
+   for the RAS that supplied the evidence, and the IdP can trust each
+   key only for that RAS (Section 6.3).
 
    Section 5.3 covers delays in observing RAS withdrawal.
 
@@ -2670,7 +2680,10 @@ A.2.  Client Registration and Provisioning
 
    *  The gateway's credentials at each token endpoint and one DPoP key
       for the three requests in this continuation (Section 1.2.2,
-      Section 8).
+      Section 8).  At each endpoint, the key needs to work with an
+      algorithm the server accepts.  A server can list these algorithms
+      in its dpop_signing_alg_values_supported metadata (Section 5.1 of
+      [RFC9449]).
 
    *  The gateway's actor mapping and issuer pairing at the IdP.  The
       CAI and the IdP need to map the gateway's registrations to the
@@ -2743,7 +2756,7 @@ A.5.  Deployment Tests
 
    *  Concurrent redemption of one ID-JAG.
 
-   *  A crash between issuing an ID-JAG and recording its hop.
+   *  A crash between signing an ID-JAG and recording its hop.
 
    *  A policy change between continuations.
 
@@ -3187,6 +3200,11 @@ B.1.6.  Reuse and Error Handling
    *  If the IdP returns invalid_continuation, ToolGateway stops using
       this hop for continuation.  In this example it depends on AgentApp
       to establish a new chain (Section 4.6.1).
+
+   *  After the IdP ends the chain, ToolGateway can still use a
+      qualifying cached wiki token until that token expires.  The lookup
+      does not contact the IdP (Section 5).  Once no cached token
+      qualifies, the next continuation fails with invalid_continuation.
 
    *  If the IdP response is lost, ToolGateway can obtain a fresh
       assertion, which can consume another hop.  ToolGateway can instead

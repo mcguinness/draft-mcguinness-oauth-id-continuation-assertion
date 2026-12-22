@@ -2486,8 +2486,8 @@ exactly once.<a href="#section-4.3.3.1-1" class="pilcrow">¶</a></p>
 <code>subject_token</code>:</dt>
               <dd style="margin-left: 1.5em" id="section-4.3.3.1-2.6">
                 <p id="section-4.3.3.1-2.6.1"><span class="bcp14">REQUIRED</span>. Either the access token the client received on the call it is
-continuing, or the Transaction Token that carries the hop's handle for that
-call.<a href="#section-4.3.3.1-2.6.1" class="pilcrow">¶</a></p>
+continuing, or a Transaction Token that carries the hop's handle for a
+forwarded request or scheduled run.<a href="#section-4.3.3.1-2.6.1" class="pilcrow">¶</a></p>
 </dd>
               <dd class="break"></dd>
 <dt id="section-4.3.3.1-2.7">
@@ -3378,7 +3378,8 @@ like any other (<a href="#validation" class="auto internal xref">Section 4.4.4</
 <li class="normal" id="section-4.4.8-3.1">
               <p id="section-4.4.8-3.1.1">The replay condition passes if the request matches the one that
 produced the grant and the grant has not expired. If no grant has
-been issued yet, the condition fails.<a href="#section-4.4.8-3.1.1" class="pilcrow">¶</a></p>
+been issued yet, the condition fails. A grant is issued only once the
+IdP has recorded its child hop.<a href="#section-4.4.8-3.1.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-4.4.8-3.2">
               <p id="section-4.4.8-3.2.1">The hop-count, fan-out and rate limits and the authorization check do
@@ -3577,6 +3578,7 @@ whether the IdP offers idempotent retry. Repeating the original request
 can still succeed if the IdP had not finished processing the first one
 or the failed retry differed from the original. Otherwise, the client
 obtains a fresh assertion.<a href="#section-4.6.3-3" class="pilcrow">¶</a></p>
+<p id="section-4.6.3-4">Retrying the exchange does not make a later API call idempotent.<a href="#section-4.6.3-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -4079,7 +4081,13 @@ verifies that its identity matches the actor named in the assertion
 to a key it controls. Proof of possession of that key provides no
 independent protection against CAI compromise. Chain authorization
 and current policy bound the effects of compromise in either topology.<a href="#section-7.5-3" class="pilcrow">¶</a></p>
-<p id="section-7.5-4"><a href="#lifecycle-ending" class="auto internal xref">Section 5.3</a> covers delays in observing RAS withdrawal.<a href="#section-7.5-4" class="pilcrow">¶</a></p>
+<p id="section-7.5-4">If the IdP trusts one CAI issuer and signing key for several RASes, the
+assertion does not show which RAS supplied the evidence. A compromised
+RAS could then supply evidence for a handle bound at another RAS. To
+isolate the RASes, the CAI can select a signing key for the RAS that
+supplied the evidence, and the IdP can trust each key only for that RAS
+(<a href="#issuer-trust" class="auto internal xref">Section 6.3</a>).<a href="#section-7.5-4" class="pilcrow">¶</a></p>
+<p id="section-7.5-5"><a href="#lifecycle-ending" class="auto internal xref">Section 5.3</a> covers delays in observing RAS withdrawal.<a href="#section-7.5-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="security-actor-chain">
@@ -4741,7 +4749,10 @@ independently of the CAI response (<a href="#assertion-response" class="auto int
           <li class="normal" id="appendix-A.2-2.3">
             <p id="appendix-A.2-2.3.1">The gateway's credentials at each token endpoint and one DPoP key
 for the three requests in this continuation (<a href="#overview-continuation" class="auto internal xref">Section 1.2.2</a>,
-<a href="#privacy" class="auto internal xref">Section 8</a>).<a href="#appendix-A.2-2.3.1" class="pilcrow">¶</a></p>
+<a href="#privacy" class="auto internal xref">Section 8</a>). At each endpoint, the key needs to work with an algorithm
+the server accepts. A server can list these algorithms in its
+<code>dpop_signing_alg_values_supported</code> metadata (Section 5.1 of
+<span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>).<a href="#appendix-A.2-2.3.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="appendix-A.2-2.4">
             <p id="appendix-A.2-2.4.1">The gateway's actor mapping and issuer pairing at the IdP. The CAI
@@ -4844,7 +4855,7 @@ events, and each RAS can log its local subject.<a href="#appendix-A.4-1.7.1" cla
             <p id="appendix-A.5-2.1.1">Concurrent redemption of one ID-JAG.<a href="#appendix-A.5-2.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="appendix-A.5-2.2">
-            <p id="appendix-A.5-2.2.1">A crash between issuing an ID-JAG and recording its hop.<a href="#appendix-A.5-2.2.1" class="pilcrow">¶</a></p>
+            <p id="appendix-A.5-2.2.1">A crash between signing an ID-JAG and recording its hop.<a href="#appendix-A.5-2.2.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="appendix-A.5-2.3">
             <p id="appendix-A.5-2.3.1">A policy change between continuations.<a href="#appendix-A.5-2.3.1" class="pilcrow">¶</a></p>
@@ -5413,13 +5424,19 @@ this hop for continuation. In this example it depends on AgentApp
 to establish a new chain (<a href="#permanent-failure" class="auto internal xref">Section 4.6.1</a>).<a href="#appendix-B.1.6-3.6.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="appendix-B.1.6-3.7">
-              <p id="appendix-B.1.6-3.7.1">If the IdP response is lost, ToolGateway can obtain a fresh
+              <p id="appendix-B.1.6-3.7.1">After the IdP ends the chain, ToolGateway can still use a qualifying
+cached wiki token until that token expires. The lookup does not contact
+the IdP (<a href="#lifecycle" class="auto internal xref">Section 5</a>). Once no cached token qualifies, the next
+continuation fails with <code>invalid_continuation</code>.<a href="#appendix-B.1.6-3.7.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.1.6-3.8">
+              <p id="appendix-B.1.6-3.8.1">If the IdP response is lost, ToolGateway can obtain a fresh
 assertion, which can consume another hop. ToolGateway can instead
 repeat the same exchange with the original assertion, renewed client
 authentication, and a fresh proof from the same key
 (<a href="#lost-response" class="auto internal xref">Section 4.6.3</a>). The IdP issues at most one grant per assertion
 (<a href="#validation-replay" class="auto internal xref">Section 4.4.4.2</a>). If it offers idempotent retry, a successful
-retry returns that grant.<a href="#appendix-B.1.6-3.7.1" class="pilcrow">¶</a></p>
+retry returns that grant.<a href="#appendix-B.1.6-3.8.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
 <p id="appendix-B.1.6-4">A later request can receive a partial grant. Suppose AgentApp asks
