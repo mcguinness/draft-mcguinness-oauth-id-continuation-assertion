@@ -101,8 +101,8 @@ The continuation profile defines the Identity Continuation Assertion,
 a short-lived, sender-constrained JSON Web Token (JWT). The assertion
 links the service to an authorization established by redeeming an
 earlier ID-JAG. A trusted issuer attests that the authorization is
-active and eligible for continuation. The service presents the
-assertion in OAuth 2.0 Token Exchange. The identity provider decides
+active and permits continuation. The service presents the assertion
+in OAuth 2.0 Token Exchange. The identity provider decides
 whether to issue the next ID-JAG. This process can repeat across
 services that support continuation.
 
@@ -151,7 +151,7 @@ incoming request as a resource server and acts as the continuing
 client when requesting access to the next service.
 
 A Continuation Assertion Issuer (CAI) attests that the workload is
-associated with an active RAS authorization eligible for continuation.
+associated with an active RAS authorization that permits continuation.
 The RAS can act as the CAI ({{deployment-topologies}}).
 
 The IdP, the CAI, the continuing workload, and each RAS from which
@@ -423,9 +423,9 @@ The exchange and redemption procedures in Sections 4.3 and 4.4 of
 except where this profile specifies otherwise.
 
 The IdP records a hop when it issues an ID-JAG in a chain. At
-redemption, a continuation-aware RAS binds the handle to the
-resulting authorization ({{ras-processing}}). The CAI uses that
-binding to issue an assertion ({{assertion-issuance}}). The IdP
+redemption, a continuation-aware RAS that permits continuation binds
+the handle to the resulting authorization ({{ras-processing}}). The CAI
+uses that binding to issue an assertion ({{assertion-issuance}}). The IdP
 uses the handle in the assertion to evaluate the next request under
 the chain authorization and current policy ({{token-exchange}}).
 
@@ -522,8 +522,8 @@ exchange ({{continuation-proof}}).
 
 A handle identifies one hop. The IdP includes one in every onward
 ID-JAG because it does not know which hops will be terminal.
-The target RAS decides whether the resulting authorization is
-eligible for continuation ({{ras-processing}}). Handles are
+The target RAS decides whether the resulting authorization permits
+continuation ({{ras-processing}}). Handles are
 non-secret but sensitive to disclosure
 ({{handle-disclosure}}, {{security-authorization}}, {{privacy}}).
 
@@ -561,13 +561,18 @@ MUST do all of the following.
    proof of possession or both, as that section requires. For a
    multi-tenant IdP, validate `tenant` (Sections 4.4.1 and 6.1 of
    that profile).
-2. Bind the `identity_continuation_handle` claim, the ID-JAG's issuer,
-   its `tenant` claim if present, and any confirmed key to the resulting
-   authorization state. Record whether the RAS's own policy makes that
-   authorization eligible for continuation.
+2. If the RAS's own policy explicitly permits continuation from the
+   resulting authorization, bind the `identity_continuation_handle`
+   claim, the ID-JAG's issuer, its `tenant` claim if present, and any
+   confirmed key to the authorization state. Otherwise, including when
+   the RAS has no such policy, do not bind the handle.
 3. If the `cnf` claim contains a `jkt` member, bind the access token to
    that key and issue it with `token_type` set to `DPoP` (Section 5 of
    {{RFC9449}}), never as a bearer token.
+
+A bound handle therefore means that the RAS permits continuation from
+that authorization. The RAS can withdraw that permission by removing
+the binding, even if the authorization remains active for other uses.
 
 The DPoP-bound JWT grant applies to every onward ID-JAG and to
 DPoP-bound root ID-JAGs ({{onward-redemption}}). For certificate-bound
@@ -585,13 +590,14 @@ If the RAS never accepted the ID-JAG, an uncompromised RAS and CAI
 cannot supply the evidence that continuation requires
 ({{security-topology}}), so continuation from that hop fails closed.
 
-* The RAS MUST bind the handle and issue the access token together.
-  Neither operation can succeed without the other.
-* The RAS MUST bind all successful redemptions of the same
-  continuation-capable ID-JAG, including retries, to the same hop.
+* If the RAS binds the handle, it MUST do so together with issuing the
+  access token.
+* The RAS MUST associate all successful redemptions of the same
+  continuation-capable ID-JAG, including retries, with the same hop.
   The validated issuer, handle and `tenant` claim, if present, identify
   the grant. If the RAS establishes distinct authorizations for that
-  hop, it determines eligibility separately for each ({{ras-processing}}).
+  hop, it decides separately for each whether to bind the handle
+  ({{ras-processing}}).
 * The RAS exposes the binding only within its trust domain. The handle
   can travel in an access token or other carrier ({{handle-propagation}}).
 
@@ -600,7 +606,7 @@ cannot supply the evidence that continuation requires
 The CAI attests to three facts about its own domain.
 
 * The RAS accepted the ID-JAG.
-* The resulting authorization remains active and eligible for continuation
+* The resulting authorization remains active and permits continuation
   under the RAS's own authorization semantics.
 * The workload is associated with that authorization.
 
@@ -671,17 +677,17 @@ before issuing the assertion.
      Transaction Token passes unmodified to downstream workloads
      (Section 12.2 of {{I-D.ietf-oauth-transaction-tokens}}).
 
-5. Acceptance and eligibility. The authorization for this request
-   remains active and its binding records eligibility for continuation.
-   Eligibility of another authorization bound to the same hop does
-   not satisfy this check. The CAI checks RAS authorization state.
-   If the RAS defines the authorization by a self-contained,
-   short-lived token it issued and that token conveys eligibility,
-   the CAI can instead verify that token ({{separate-cai}}).
+5. Current authorization. The authorization for this request remains
+   active and the handle remains bound to it. A binding to another
+   authorization for the same hop does not satisfy this check. The CAI
+   checks RAS authorization state. If the RAS defines the authorization
+   by a self-contained, short-lived token it issued and that token
+   carries the handle, the CAI can instead verify that token
+   ({{separate-cai}}).
 
 The CAI SHOULD perform a live recheck if the tenant requires that
-withdrawing an authorization stop issuance before the RAS token
-expires.
+withdrawing an authorization or its handle binding stop issuance
+before the RAS token expires.
 When relying on a self-contained token, the CAI stops issuing
 assertions at token expiry. The assertion's `exp` SHOULD NOT exceed the
 token's expiry ({{lifecycle-ending}}). Otherwise, the workload could
@@ -716,30 +722,36 @@ RAS authorization for that task. A handle supplied by the scheduler
 cannot establish this binding ({{security-authorization}}). Each run
 requires a fresh assertion.
 
-A RAS acting as CAI reads its own binding. It can include the handle
+A RAS acting as CAI reads its own binding. A RAS can include the handle
 in an access token. An introspection response {{RFC7662}} MAY include
-the bound handle in `identity_continuation_handle`. The RAS MUST NOT
-include that member unless `active` is `true`.
+the handle in `identity_continuation_handle`. The RAS MUST NOT include
+a handle in either unless the handle is bound to that token's
+authorization. It MUST NOT include the introspection response member
+unless `active` is `true`.
 
 #### Evidence Sources for a Separate CAI {#separate-cai}
 
-A separate CAI MUST obtain the handle and evidence of acceptance and
-continued eligibility from a source authoritative for the RAS within
-its domain. The sources are RAS authorization state, an introspection
-response or a self-contained, short-lived token issued by the RAS.
-The handle alone conveys no IdP, tenant or eligibility information.
-Its presence in an access token or introspection response establishes
-the handle binding but not eligibility. The CAI obtains eligibility
-from RAS state or other authoritative evidence supplied by the RAS,
-and the IdP and tenant from evidence or configuration.
+A separate CAI MUST obtain the handle, and evidence that it remains
+bound to the active authorization, from a source authoritative for the
+RAS within its domain. The sources are RAS authorization state, an
+introspection response or a self-contained, short-lived token issued by
+the RAS. The CAI obtains the IdP and tenant from the evidence or
+configuration.
+
+Before relying on a handle in an introspection response or a token
+issued by the RAS, the CAI MUST establish through the RAS's metadata
+({{metadata-ras}}) or configuration that the RAS implements the
+continuation grant profile. The handle then shows that the RAS accepted
+the ID-JAG and permits continuation ({{ras-processing}}), provided that
+the token is valid or the introspection response is active.
 
 * For an access token, use introspection or validate a self-contained
-  token. Introspection's `active` member reports only token activity
-  (Section 2.2 of {{RFC7662}}). If eligibility is absent, the CAI can
-  check RAS state for the same authorization.
+  token. If the result carries no handle, it does not show that the
+  RAS permits continuation. The CAI can check RAS state for the same
+  authorization.
 * For a Transaction Token, verify its handle against one of these
   sources. The Transaction Token alone cannot establish acceptance
-  or eligibility.
+  or permission to continue.
 
 The IdP checks tenant trust in the CAI for this RAS ({{validation}}).
 
@@ -916,8 +928,7 @@ as specified in Section 5.2 of {{RFC6749}} and Section 2.2.2 of
   * An attenuated credential fails validation.
   * The authorization has no bound handle, or the token carries a
     different handle.
-  * The authorization is no longer active, or its binding does not
-    record eligibility for continuation.
+  * The authorization is no longer active.
 
 `access_denied`:
 : The subject token is valid, but the actor may not obtain an assertion
@@ -1618,7 +1629,7 @@ chain. Expiry ends the chain.
 | Tenant withdraws permission to continue the chain | The chain ends when the IdP observes it. |
 | IdP revokes a chain | All hops in that chain become unusable. |
 | IdP revokes a subtree | The hop and its descendants cannot continue. |
-| RAS withdraws authorization | The CAI stops issuance on observing it. |
+| RAS withdraws the authorization or its handle binding | The CAI stops issuance on observing it. |
 
 Only grant-anchored chains can outlive logout ({{example-background}}),
 even if the session produced the grant. Through a policy event or at
@@ -1627,8 +1638,9 @@ permission to continue the chain.
 Restoring permission cannot revive an ended chain. Ending a chain
 blocks both continuation and idempotent retry ({{idempotent-retry}}).
 
-RAS withdrawal can take effect later if the CAI relies on
-self-contained evidence ({{issuance-checks}}). Existing assertions
+RAS withdrawal can take effect later if the CAI relies on a
+self-contained token ({{issuance-checks}}) or a cached introspection
+response (Section 4 of {{RFC7662}}). Existing assertions
 remain subject to {{validation}}.
 RAS withdrawal alone does not stop continuation from descendants
 accepted at other RASes. Ending the chain or revoking the subtree at
@@ -1694,7 +1706,7 @@ authorization state MUST list
 `urn:ietf:params:oauth:grant-profile:id-jag-continuation` in its
 `authorization_grant_profiles_supported` metadata parameter
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}. Listing it indicates
-that the RAS recognizes continuation-capable ID-JAGs and binds their
+that the RAS recognizes continuation-capable ID-JAGs and can bind their
 handles ({{ras-processing}}). The base profile alone indicates ordinary
 grant processing without handle binding. Advertising the continuation
 grant profile does not identify the CAI ({{assertion-token-exchange}}).
@@ -1847,6 +1859,12 @@ the RAS authorization, and it checks the handle against that
 authorization for the workload's request ({{issuance-checks}}). For a
 scheduled run, taking a handle from the scheduler would bypass the
 check against active task state ({{handle-propagation}}).
+
+A RAS that copies the handle from every ID-JAG into its tokens, instead
+of applying its policy, would permit continuation from every
+authorization. A RAS that does not implement this profile might also
+copy the claim, so a separate CAI checks for that support before it
+relies on the handle ({{separate-cai}}).
 
 Copying root authentication context unchanged prevents an actor from raising
 `acr` or `amr` to bypass a target's step-up requirements ({{onward-subject}}).
@@ -2035,8 +2053,8 @@ URN:
 
 Common Name:
 : Grant profile identifier for a continuation-capable ID-JAG, whose accepting
-  Resource Authorization Server binds the `identity_continuation_handle` claim
-  to authorization state
+  Resource Authorization Server can bind the `identity_continuation_handle`
+  claim to authorization state
 
 Change Controller:
 : IETF
@@ -2188,9 +2206,17 @@ indicates support for assertion issuance by Token Exchange
 ({{metadata-ras}}).
 
 Choose the evidence source ({{separate-cai}}) according to how soon
-withdrawal needs to take effect. A JWT access token {{RFC9068}} can
-reflect stale state. Introspection can establish token activity
-without establishing continuation eligibility.
+withdrawal needs to take effect. A self-contained access token, such
+as a JWT {{RFC9068}}, or a cached introspection response can carry a
+handle after the RAS removes the binding. A live check of RAS state or
+a fresh introspection response reflects the removal.
+
+A separate CAI can rely on a handle only when the RAS follows the
+binding rules in {{ras-processing}}. Earlier versions of this document
+used the same grant profile identifier but recorded eligibility
+separately, so the identifier does not show which rules a RAS follows.
+Deployments upgrading from those versions need to account for
+outstanding tokens and cached introspection responses.
 
 ## Client Registration and Provisioning {#implementation-provisioning}
 
@@ -2229,8 +2255,8 @@ A gateway can cache a target access token under the incoming RAS
 authorization that led to its issuance. Reuse requires the same
 incoming authorization, user, tenant, actor, key, and source hop.
 The gateway also checks that the token is valid and covers the request.
-Distinct authorizations for the same hop can differ in continuation
-eligibility ({{hop-activation}}). Matching user and target alone could
+The RAS can permit continuation from only some authorizations for the
+same hop ({{hop-activation}}). Matching user and target alone could
 select a sibling hop with different delegation and revocation
 dependencies. If the gateway cannot establish a match, it requests
 a new token.
@@ -2290,8 +2316,8 @@ under {{RFC8693}} would require additional rules to establish the
 recipient's authority to continue and to bind the exchange to its
 identity and key ({{open-items}}). The Identity Continuation
 Assertion provides both. The CAI attests to the workload's
-association with an accepted, eligible authorization and binds the
-assertion to the workload's key ({{assertion-issuance}}).
+association with an accepted authorization that permits continuation
+and binds the assertion to the workload's key ({{assertion-issuance}}).
 
 The IdP evaluates the CAI's evidence when deciding whether to issue
 the onward ID-JAG.
@@ -2437,8 +2463,8 @@ GatewayRAS chooses whether to bind the access token to a key
 and GatewayRAS binds the token to that key. AgentApp needs no
 support for continuation.
 
-GatewayRAS binds H0 to the authorization when it issues the access
-token. The following example shows local state at GatewayRAS.
+GatewayRAS's policy permits continuation, so it binds H0 to the
+authorization when it issues the access token. The following example shows local state at GatewayRAS.
 The `cnf` value records the access token's binding to AgentApp's
 DPoP key. ToolGateway proves possession of a different key when it
 requests an assertion ({{security-pop}}).
@@ -2447,7 +2473,6 @@ requests an assertion ({{security-pop}}).
 {
   "identity_continuation_handle": "Qm7zXu2VtL9pKe4RaW1nHc",
   "status": "ACCEPTED",
-  "continuation_eligible": true,
   "authorization_state": "gw-authz-7a1e",
   "idp": "https://idp.example/",
   "tenant": "tenant-123",
@@ -2460,7 +2485,6 @@ requests an assertion ({{security-pop}}).
 ~~~
 
 The signed JWT access token carries the same handle and key binding.
-The eligibility decision stays at GatewayRAS.
 
 ~~~ json
 {
@@ -2526,7 +2550,7 @@ grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Atoken-exchange
 ~~~
 
 GatewayRAS verifies that ToolGateway operates the resource, checks
-that the authorization for H0 remains active and eligible, and binds
+that the authorization remains active and bound to H0, and binds
 the assertion to ToolGateway's key ({{assertion-preconditions}}).
 For the decoded assertion, see {{assertion-claims}}.
 
@@ -2675,8 +2699,8 @@ ToolGateway validates each incoming call before checking its cache.
 In this example, it matches the incoming authorization by considering
 a cached wiki token only if AgentApp presents the same incoming
 access token. A second redemption of AgentApp's ID-JAG at GatewayRAS
-can create a different authorization for H0, with different
-continuation eligibility ({{hop-activation}}).
+can create a different authorization for H0 that does not permit
+continuation ({{hop-activation}}).
 
 ToolGateway checks that the user, tenant, actor, key, and source
 hop match and that the cached wiki token is valid and covers the
@@ -2685,8 +2709,8 @@ starts again at {{example-gateway-ica}}. It signs a fresh proof for
 each wiki API call.
 
 * If GatewayRAS returns `invalid_request`, ToolGateway stops this
-  attempt. The access token might authorize the gateway call but
-  have no eligible continuation binding ({{assertion-error-response}}).
+  attempt. The access token might authorize the gateway call without
+  permitting continuation ({{assertion-error-response}}).
 * If a token endpoint returns `use_dpop_nonce` with a `DPoP-Nonce`
   header field, ToolGateway retries at that endpoint with a fresh
   proof containing the supplied nonce (Section 8 of {{RFC9449}}).
@@ -2726,10 +2750,9 @@ requested authorization details, the IdP would report any changes in
 Compared with an ordinary ID-JAG deployment, the gateway domain adds
 the following.
 
-* GatewayRAS binds the handle when it redeems a continuation-capable
-  ID-JAG, records whether the authorization is eligible for
-  continuation, and advertises the continuation grant profile
-  ({{ras-processing}}, {{metadata-ras}}). It places the handle in the
+* When GatewayRAS redeems a continuation-capable ID-JAG and permits
+  continuation, it binds the handle to the authorization. It advertises
+  the continuation grant profile ({{ras-processing}}, {{metadata-ras}}). It places the handle in the
   access token and, as the CAI, issues assertions at its token
   endpoint ({{assertion-issuance}}).
 * ToolGateway exchanges the incoming access token for an assertion,
@@ -2808,8 +2831,8 @@ links ExpenseService to the specific ExpenseRAS authorization for AT1.
 The `req_wl` claim identifies ExpenseAPI, which requested the token.
 It does not establish the assignment to ExpenseService.
 
-The CAI confirms with ExpenseRAS that this authorization is active,
-eligible for continuation, and bound to H0 ({{separate-cai}}).
+The CAI confirms with ExpenseRAS that this authorization is active
+and bound to H0 ({{separate-cai}}).
 It issues an assertion identifying the Expense CAI in `iss`
 (`https://cai.expenses.example/`) and ExpenseService in `act`.
 
@@ -2875,9 +2898,10 @@ access to `calendar.read` at CalendarRAS. At the root exchange, the
 IdP records this restriction in the chain authorization
 ({{chain-authorization}}).
 
-AssistantApp redeems the ID-JAG and uses the resulting access token
-to create the task. PlatformRAS binds H0 to the durable task
-authorization and assigns the task to BriefingAgent, a platform
+When AssistantApp redeems the ID-JAG, PlatformRAS binds H0 to the
+resulting authorization and issues an access token. AssistantApp uses
+that token to create the task. PlatformRAS retains the authorization
+for the durable task and assigns the task to BriefingAgent, a platform
 workload.
 
 BriefingAgent holds no refresh token or other credential from Alice's
@@ -2908,7 +2932,7 @@ Scheduler        BriefingAgent        Platform TTS
 
 BriefingAgent exchanges the token at the Platform CAI ({{example-ica}}).
 The CAI verifies the assignment and confirms with PlatformRAS that
-H0 remains bound to the active, eligible task authorization. It
+H0 remains bound to the active task authorization. It
 issues a fresh assertion.
 
 BriefingAgent exchanges the assertion at the IdP for an ID-JAG with
@@ -3078,16 +3102,20 @@ JWT Authorization Grant specifications, on whose work this document builds.
 * Required the client to trust the IdP independently of the CAI
   response and to verify the issued token type. A client that
   detects a missing or mismatched key binding in the onward ID-JAG
-  does not redeem it. The CAI checks eligibility separately for each
-  authorization bound to one hop, requires authenticated designation
-  of the actor for forwarded and scheduled requests, and maps each
+  does not redeem it. The CAI requires authenticated designation
+  of the actor for forwarded and scheduled requests and maps each
   issuance failure to one error. It returns `access_denied` when the
   actor may not obtain an assertion for the authorization. A request
   to the CAI excludes `authorization_details`.
 * Stated that the CAI derives `act` from the canonical actor identity
-  the IdP uses, and that a handle in a token or introspection response
-  establishes the binding but not eligibility. Defined chain expiry
-  and stated that the hop count includes siblings.
+  the IdP uses. Defined chain expiry and stated that the hop count
+  includes siblings.
+* Replaced the RAS's separate record of continuation eligibility. A RAS
+  now binds the handle only if it permits continuation from that
+  authorization, and removes the binding to withdraw permission. A
+  handle in a RAS token or active introspection response is therefore
+  sufficient evidence for a separate CAI that has established that the
+  RAS implements the continuation grant profile.
 * Reorganized the document around one gateway example. Moved
   implementation guidance to Appendix A with the design rationale,
   condensed the security considerations, and cited RFC 10092. Added
