@@ -2209,6 +2209,13 @@ withdrawal needs to take effect. A JWT access token {{RFC9068}} can
 carry a handle after the RAS removes the binding. RAS state and
 introspection reflect the removal.
 
+A separate CAI can rely on a handle only when the RAS follows the
+binding rules in {{ras-processing}}. Earlier versions of this document
+used the same grant profile identifier but recorded eligibility
+separately, so the identifier does not show which rules a RAS follows.
+Deployments upgrading from those versions need to account for
+outstanding tokens and cached introspection responses.
+
 ## Client Registration and Provisioning {#implementation-provisioning}
 
 Before deployment, check the following
