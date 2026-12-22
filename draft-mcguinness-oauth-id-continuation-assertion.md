@@ -1537,10 +1537,11 @@ After a lost response, the client MAY retry the same assertion or
 obtain a fresh one. The client does not need to know whether the IdP
 offers idempotent retry ({{idempotent-retry}}).
 
-* To retry, the client repeats the request parameters unchanged,
-  authenticates again, and signs a fresh DPoP proof with the same key.
-  If the IdP issued a grant and offers idempotent retry, it can return
-  that grant until the assertion or the grant expires.
+* To retry, the client sends a matching request
+  ({{idempotent-retry}}), authenticates again, and signs a fresh DPoP
+  proof with the same key. If the IdP issued a grant and offers
+  idempotent retry, it can return that grant until the assertion or
+  the grant expires.
 * A fresh assertion can yield an equivalent grant and a sibling hop.
   Issuance still depends on fresh acceptance evidence and applicable
   limits ({{lifecycle-limits}}). If the original grant consumed the
