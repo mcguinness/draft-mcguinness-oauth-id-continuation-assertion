@@ -2258,16 +2258,13 @@ This appendix is non-normative.
 
 A minimal implementation provides the following.
 
-* The RAS binds the handle to an authorization that permits
-  continuation. It also acts as the CAI and reads the handle from its
-  own state ({{ras-processing}}, {{assertion-issuance}}).
+* The RAS binds the handle when it permits continuation. It acts as the
+  CAI and reads the handle from its own state ({{ras-processing}}).
 * The IdP supports session anchors, whole-chain revocation, and a
-  hop-count limit for each chain ({{lifecycle}}). It keeps records of
-  chains, hops, and used assertions. It enforces single use and the
-  hop-count limit even for concurrent requests ({{validation-replay}}).
-* The gateway uses one DPoP key for the three requests
-  ({{overview-continuation}}). After a lost response, it obtains a fresh
-  assertion, which can use another hop ({{lost-response}}).
+  hop-count limit for each chain ({{lifecycle}}). It enforces that limit
+  and single use even for concurrent requests ({{validation-replay}}).
+* The gateway uses one DPoP key throughout and obtains a fresh assertion
+  after a lost response ({{lost-response}}).
 * The target RAS supports the DPoP-bound JWT grant
   ({{onward-redemption}}).
 
@@ -2375,7 +2372,7 @@ continuation unless the target RAS issued a refresh token.
   reservation ({{idempotent-retry}}).
 * Storing each hop's issued `act` value, if any, lets the IdP carry
   delegation forward without traversing the tree ({{onward-actor}}).
-  An IdP that revokes subtrees still needs each hop's ancestry.
+  Subtree revocation still needs each hop's ancestry.
 * The IdP can derive unlinkable handles with a keyed one-way function
   subject to {{chain-id}}.
 * The RAS can commit the binding and access token in one transaction.
