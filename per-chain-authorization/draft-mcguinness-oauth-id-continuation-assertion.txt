@@ -2673,6 +2673,9 @@ A.4.  Server State
       defer building the tree if handles resolve to the same root and
       chain authorization and replay reservations remain in force.
 
+   *  After a chain ends, the IdP keeps the chain's contribution to any
+      shared limit, even if it discards the hop records (Section 5.4).
+
    *  An IdP that offers idempotent retry stores the issued grant and
       its request parameters with the reservation (Section 7).
 

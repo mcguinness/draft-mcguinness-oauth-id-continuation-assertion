@@ -4774,24 +4774,29 @@ building the tree if handles resolve to the same root and chain
 authorization and replay reservations remain in force.<a href="#appendix-A.4-1.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="appendix-A.4-1.2">
-            <p id="appendix-A.4-1.2.1">An IdP that offers idempotent retry stores the issued grant and its
-request parameters with the reservation (<a href="#idempotent-retry" class="auto internal xref">Section 7</a>).<a href="#appendix-A.4-1.2.1" class="pilcrow">¶</a></p>
+            <p id="appendix-A.4-1.2.1">After a chain ends, the IdP keeps the chain's contribution to any
+shared limit, even if it discards the hop records
+(<a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>).<a href="#appendix-A.4-1.2.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="appendix-A.4-1.3">
-            <p id="appendix-A.4-1.3.1">Storing each hop's issued <code>act</code> value, if any, lets the IdP carry
-delegation forward without traversing the tree (<a href="#onward-actor" class="auto internal xref">Section 4.6.2</a>).
-Revocation still depends on ancestry.<a href="#appendix-A.4-1.3.1" class="pilcrow">¶</a></p>
+            <p id="appendix-A.4-1.3.1">An IdP that offers idempotent retry stores the issued grant and its
+request parameters with the reservation (<a href="#idempotent-retry" class="auto internal xref">Section 7</a>).<a href="#appendix-A.4-1.3.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="appendix-A.4-1.4">
-            <p id="appendix-A.4-1.4.1">The IdP can derive unlinkable handles with a keyed one-way function
-subject to <a href="#chain-id" class="auto internal xref">Section 4.2</a>.<a href="#appendix-A.4-1.4.1" class="pilcrow">¶</a></p>
+            <p id="appendix-A.4-1.4.1">Storing each hop's issued <code>act</code> value, if any, lets the IdP carry
+delegation forward without traversing the tree (<a href="#onward-actor" class="auto internal xref">Section 4.6.2</a>).
+Revocation still depends on ancestry.<a href="#appendix-A.4-1.4.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="appendix-A.4-1.5">
-            <p id="appendix-A.4-1.5.1">The RAS can commit the binding and access token in one transaction.<a href="#appendix-A.4-1.5.1" class="pilcrow">¶</a></p>
+            <p id="appendix-A.4-1.5.1">The IdP can derive unlinkable handles with a keyed one-way function
+subject to <a href="#chain-id" class="auto internal xref">Section 4.2</a>.<a href="#appendix-A.4-1.5.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="appendix-A.4-1.6">
-            <p id="appendix-A.4-1.6.1">For audit, the CAI can log issuance, the IdP can correlate chain
-events, and each RAS can log its local subject.<a href="#appendix-A.4-1.6.1" class="pilcrow">¶</a></p>
+            <p id="appendix-A.4-1.6.1">The RAS can commit the binding and access token in one transaction.<a href="#appendix-A.4-1.6.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="appendix-A.4-1.7">
+            <p id="appendix-A.4-1.7.1">For audit, the CAI can log issuance, the IdP can correlate chain
+events, and each RAS can log its local subject.<a href="#appendix-A.4-1.7.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 </section>
