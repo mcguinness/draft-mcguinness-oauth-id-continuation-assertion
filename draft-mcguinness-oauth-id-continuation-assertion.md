@@ -458,7 +458,7 @@ the following conditions hold.
 * The root subject token resolves to a lifecycle anchor
   ({{lifecycle-anchors}}).
 * Adding the root hop would not exceed the shared hop-count limit,
-  if any, on the chain authorization ({{chain-authorization}},
+  if any, on a matching chain authorization ({{chain-authorization}},
   {{lifecycle-limits}}).
 
 When establishing a chain, the IdP associates it with a chain
