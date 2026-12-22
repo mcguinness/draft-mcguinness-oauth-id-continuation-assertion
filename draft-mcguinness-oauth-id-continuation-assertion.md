@@ -215,7 +215,7 @@ and issues an access token. If the ID-JAG omits the handle, AgentApp
 can still call ToolGateway, but ToolGateway cannot continue from that
 authorization. The access
 token itself need not carry the handle, because the binding stays in
-GatewayRAS's authorization state ({{handle-propagation}}).
+GatewayRAS's authorization state ({{handle-disclosure}}).
 
 ### ToolGateway Calls the Wiki API {#overview-continuation}
 
@@ -429,28 +429,27 @@ The exchange and redemption procedures in Sections 4.3 and 4.4 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}} apply at each hop
 except where this profile specifies otherwise.
 
-The IdP records a hop when it issues an ID-JAG in a chain. At
-redemption, a continuation-aware RAS that permits continuation binds
-the handle to the resulting authorization ({{ras-processing}}). The CAI
-uses that binding to issue an assertion ({{assertion-issuance}}). The IdP
-uses the handle in the assertion to evaluate the next request under
-the chain authorization and current policy ({{token-exchange}}).
+The protocol has the following steps. The IdP records a hop each time
+it issues an ID-JAG in a chain.
 
-The Token Exchanges at the CAI ({{assertion-token-exchange}}) and
-IdP ({{request}}) both return `N_A` in `token_type`. The
-`issued_token_type` parameter (Section 2.2.1 of {{RFC8693}})
-identifies the type of token returned. Before using the
-`access_token` value, the continuing client MUST verify that
-`issued_token_type` matches the `requested_token_type` it sent.
+1. The IdP establishes a chain and issues the root client an ID-JAG
+   that contains a handle ({{root-establishment}}).
+2. A continuation-aware RAS accepts the ID-JAG. If it permits
+   continuation, it binds the handle to the resulting authorization
+   ({{ras-processing}}).
+3. The CAI uses that binding to issue an assertion to the continuing
+   client ({{assertion-issuance}}).
+4. The IdP validates the assertion and evaluates the client's request
+   under the chain authorization and current policy. If they permit
+   the request, the IdP issues an onward ID-JAG that contains a new
+   handle ({{token-exchange}}).
+5. The client redeems the onward ID-JAG at the target RAS
+   ({{onward-redemption}}).
 
-The following table locates the main processing rules for each role.
-
-| Role | Main processing rules |
-|:-----|:-----------------|
-| IdP | {{root-establishment}}, {{chain-id}}, {{token-exchange}}, {{onward-id-jag}}, {{validation-replay}}, {{lifecycle}}, {{metadata-idp}}, {{issuer-trust}}, {{idempotent-retry}} |
-| Continuation-aware RAS | {{chain-id}}, {{ras-processing}}, {{handle-propagation}}, {{onward-redemption}}, {{metadata-ras}} |
-| CAI | {{assertion}}, {{chain-id}}, {{assertion-issuance}} |
-| Continuing client | {{assertion-issuance}}, {{request}}, {{continuation-proof}}, {{success-response}}, {{onward-redemption}}, {{client-recovery}} |
+If the target RAS also permits continuation, steps 2 through 5 repeat
+for the next hop. {{client-recovery}} describes how the client handles
+errors from the IdP. {{lifecycle}} specifies the authorization, lifetime
+and limits of the chain.
 
 ## Root Exchange {#root-establishment}
 
@@ -517,7 +516,7 @@ continuation ({{ras-processing}}). Handles are
 non-secret but sensitive to disclosure
 ({{handle-disclosure}}, {{security-authorization}}, {{privacy}}).
 
-1. When establishing a chain ({{root-establishment}}) or continuing it
+1. When establishing a chain ({{chain-establishment}}) or continuing it
    ({{token-exchange}}), the IdP MUST include a fresh
    `identity_continuation_handle` claim in the ID-JAG for the root or
    child hop. The IdP MUST NOT reuse a handle across hops.
@@ -606,9 +605,19 @@ cannot supply the evidence that continuation requires
   hop, it decides separately for each whether to bind the handle
   ({{ras-processing}}).
 * The RAS exposes the binding only within its trust domain. The handle
-  can travel in an access token or other carrier ({{handle-propagation}}).
+  can travel in an access token or other carrier ({{handle-disclosure}}).
 
 ### Handle Disclosure {#handle-disclosure}
+
+The handle rules in {{chain-id}} also apply to RASes, resource servers,
+and CAIs.
+
+A RAS can include the handle in an access token. An introspection
+response {{RFC7662}} MAY include the handle in
+`identity_continuation_handle`. The RAS MUST NOT include a handle in
+either unless the handle is bound to that token's authorization. It
+MUST NOT include the introspection response member unless `active` is
+`true`.
 
 A resource server that does not participate in continuation need not
 recognize or process the handle. A carrier, including an introspection
@@ -703,17 +712,7 @@ before issuing the assertion.
    checks RAS authorization state. If the RAS defines the authorization
    by a self-contained, short-lived token it issued and that token
    carries the handle, the CAI can instead verify that token
-   ({{separate-cai}}).
-
-The CAI SHOULD check RAS state or obtain a fresh introspection response
-if the tenant requires that withdrawing an authorization or its handle
-binding stop issuance before the RAS token expires.
-When relying on a self-contained token or a cached introspection
-response, the CAI stops issuing assertions when the token expires. If
-the CAI cannot determine the token's expiry, it cannot rely on a cached
-introspection response alone. The assertion's `exp` SHOULD NOT exceed
-the token's expiry ({{lifecycle-ending}}). Otherwise, the workload could
-start a new continuation after the supporting evidence expires.
+   ({{handle-propagation}}, {{separate-cai}}).
 
 A domain can further restrict issuance by workload, target or purpose.
 These restrictions govern issuance by the CAI. This specification does
@@ -746,12 +745,17 @@ RAS authorization for that task. A handle supplied by the scheduler
 cannot establish this binding ({{security-authorization}}). Each run
 requires a fresh assertion.
 
-A RAS acting as CAI reads its own binding. A RAS can include the handle
-in an access token. An introspection response {{RFC7662}} MAY include
-the handle in `identity_continuation_handle`. The RAS MUST NOT include
-a handle in either unless the handle is bound to that token's
-authorization. It MUST NOT include the introspection response member
-unless `active` is `true`.
+A RAS acting as CAI reads its own binding.
+
+The CAI SHOULD check RAS state or obtain a fresh introspection response
+if the tenant requires that withdrawing an authorization or its handle
+binding stop issuance before the RAS token expires.
+When relying on a self-contained token or a cached introspection
+response, the CAI stops issuing assertions when the token expires. If
+the CAI cannot determine the token's expiry, it cannot rely on a cached
+introspection response alone. The assertion's `exp` SHOULD NOT exceed
+the token's expiry ({{lifecycle-ending}}). Otherwise, the workload could
+start a new continuation after the supporting evidence expires.
 
 #### Evidence Sources for a Separate CAI {#separate-cai}
 
@@ -876,6 +880,9 @@ of {{RFC8693}}. It sets `issued_token_type` to
 `token_type` to `N_A` and `expires_in` to the assertion's lifetime.
 The value `N_A` indicates that the assertion is not an OAuth access token.
 The response omits `refresh_token` ({{assertion-preconditions}}).
+
+Before using the `access_token` value, the client MUST verify that
+`issued_token_type` matches the `requested_token_type` it sent.
 
 This document adds one response parameter.
 
@@ -1211,7 +1218,7 @@ identifiers from interfering with another issuer's replay protection,
 even if two CAIs trusted in one tenant use the same `jti` value.
 
 Single use establishes neither RAS acceptance nor the freshness of the
-CAI's evidence ({{issuance-checks}}).
+CAI's evidence ({{handle-propagation}}).
 
 The IdP applies the same clock skew to `iat`, `exp`, and `nbf` during
 validation ({{validation}}) and to reservation retention. The skew
@@ -1418,6 +1425,10 @@ of {{I-D.ietf-oauth-identity-assertion-authz-grant}}. The base
 profile governs reporting of the granted scope and authorization
 details. If the client omitted `scope` and the IdP applied a default,
 the response includes that scope.
+
+As in the CAI's response, `token_type` is `N_A`. Before using the
+`access_token` value, the client MUST verify that `issued_token_type`
+matches the `requested_token_type` it sent.
 
 The IdP MUST NOT include a `refresh_token`. A renewable credential
 could let the workload obtain further grants without fresh CAI
@@ -1683,7 +1694,7 @@ Restoring permission cannot revive an ended chain. Ending a chain
 blocks both continuation and idempotent retry ({{idempotent-retry}}).
 
 RAS withdrawal can take effect later if the CAI relies on a
-self-contained token ({{issuance-checks}}) or a cached introspection
+self-contained token ({{handle-propagation}}) or a cached introspection
 response (Section 4 of {{RFC7662}}). Existing assertions
 remain subject to {{validation}}.
 RAS withdrawal alone does not stop continuation from descendants
@@ -1961,7 +1972,7 @@ The checks in {{assertion-validation}} address three attacks.
 
 The ID-JAG client, accepting RAS, CAI, continuing client, and IdP see
 the handle. Propagation also exposes it to carrier recipients, including
-the audiences of an access token carrying it ({{handle-propagation}}).
+the audiences of an access token carrying it ({{handle-disclosure}}).
 
 Each hop has a distinct opaque handle, so handles provide no common
 user identifier across RASes. Parties that see the same handle can
@@ -2144,7 +2155,7 @@ Claim Description:
   used to resolve the referenced hop and its chain state. This claim appears
   in an Identity Continuation Assertion and in a continuation-capable
   ID-JAG. The accepting Resource Authorization Server may also include it
-  in an access token ({{handle-propagation}}).
+  in an access token ({{handle-disclosure}}).
 
 Change Controller:
 : IETF
@@ -2169,7 +2180,7 @@ Change Controller:
 : IETF
 
 Specification Document(s):
-: This document, {{handle-propagation}}
+: This document, {{handle-disclosure}}
 
 ## OAuth Authorization Server Metadata Registration
 
@@ -2589,8 +2600,9 @@ Pragma: no-cache
 
 In this exchange and the next, `token_type` is `N_A`. Neither
 `access_token` value authorizes an API call. ToolGateway checks
-`issued_token_type` in each response ({{access}}) and stops if the
-type is missing or differs from the one it requested.
+`issued_token_type` in each response ({{assertion-response}},
+{{success-response}}) and stops if the type is missing or differs from
+the one it requested.
 
 ToolGateway checks that `identity_continuation_authorization_server`
 identifies an IdP it trusts for continuation from GatewayRAS.

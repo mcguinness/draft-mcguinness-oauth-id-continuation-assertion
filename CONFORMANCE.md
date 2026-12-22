@@ -685,7 +685,7 @@ Unless a case says otherwise, assume:
   `invalid_request`. A separate CAI that relies on the token or on an
   introspection response cached before the removal can still issue
   assertions while that evidence remains valid.
-* Sections: 4.2, 4.2.1, 4.3.1.2, 4.3.2, 4.3.2.1, 4.3.3.4, A.3, B.1.6,
+* Sections: 4.2, 4.2.1, 4.2.2, 4.3.1.2, 4.3.2, 4.3.2.1, 4.3.3.4, A.3, B.1.6,
   B.2.2.
 
 ## Gateway Response Processing
@@ -712,7 +712,7 @@ Unless a case says otherwise, assume:
   `issued_token_type` is missing or identifies a different token type.
 * Resulting state: ToolGateway does not forward the returned value
   to the next endpoint. The gateway's check does not undo issuance.
-* Sections: 4, 4.3.3.3, 4.4.6, B.1.3, B.1.4.
+* Sections: 4.3.3.3, 4.4.6, B.1.3, B.1.4.
 
 ### 36. Missing or mismatched ID-JAG binding
 
@@ -830,4 +830,4 @@ Unless a case says otherwise, assume:
   and removes the binding. The CAI has established that the RAS now
   follows 4.2, but the token predates the upgrade. The CAI checks RAS
   state, finds no binding and returns `invalid_request`.
-* Sections: 4.2, 4.3.1.2, 4.3.2, 4.3.2.1, 4.3.3.4, 6.2, 7.2, A.1.
+* Sections: 4.2, 4.2.2, 4.3.1.2, 4.3.2, 4.3.2.1, 4.3.3.4, 6.2, 7.2, A.1.
