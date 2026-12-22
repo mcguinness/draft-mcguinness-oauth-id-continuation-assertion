@@ -2326,7 +2326,9 @@ introspection response alone. The assertion's <code>exp</code> <span class="bcp1
 the token's expiry (<a href="#lifecycle-ending" class="auto internal xref">Section 5.3</a>). Otherwise, the workload could
 start a new continuation after the supporting evidence expires.<a href="#section-4.4.1.2-3" class="pilcrow">¶</a></p>
 <p id="section-4.4.1.2-4">A domain can further restrict issuance by workload, target or purpose.
-Hints and propagated context cannot expand the IdP's authority
+These restrictions govern issuance by the CAI. This specification does
+not convey them to the IdP as constraints on the exchange. Hints and
+propagated context cannot expand the IdP's authority
 (<a href="#continuation-authorization" class="auto internal xref">Section 4.5.3.2</a>).<a href="#section-4.4.1.2-4" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -3480,15 +3482,16 @@ expiry. A new assertion requires all applicable issuance checks
           <h4 id="name-lost-responses-and-retries">
 <a href="#section-4.8.3" class="section-number selfRef">4.8.3. </a><a href="#name-lost-responses-and-retries" class="section-name selfRef">Lost Responses and Retries</a>
           </h4>
-<p id="section-4.8.3-1">After a lost response, the client <span class="bcp14">MAY</span> retry the same assertion if the
-IdP offers idempotent retry (<a href="#idempotent-retry" class="auto internal xref">Section 7</a>), or obtain a fresh
-assertion.<a href="#section-4.8.3-1" class="pilcrow">¶</a></p>
+<p id="section-4.8.3-1">After a lost response, the client <span class="bcp14">MAY</span> retry the same assertion or
+obtain a fresh one. The client does not need to know whether the IdP
+offers idempotent retry (<a href="#idempotent-retry" class="auto internal xref">Section 7</a>).<a href="#section-4.8.3-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-4.8.3-2.1">
-              <p id="section-4.8.3-2.1.1">To obtain the original grant, repeat the request parameters
-unchanged, authenticate again, and sign a fresh DPoP proof with the
-same key. A retry can succeed only until the assertion or the grant
-expires.<a href="#section-4.8.3-2.1.1" class="pilcrow">¶</a></p>
+              <p id="section-4.8.3-2.1.1">To retry, the client sends a matching request
+(<a href="#idempotent-retry" class="auto internal xref">Section 7</a>), authenticates again, and signs a fresh DPoP
+proof with the same key. If the IdP issued a grant and offers
+idempotent retry, it can return that grant until the assertion or
+the grant expires.<a href="#section-4.8.3-2.1.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-4.8.3-2.2">
               <p id="section-4.8.3-2.2.1">A fresh assertion can yield an equivalent grant and a sibling hop.
@@ -3725,6 +3728,8 @@ ended and chains established by a retry or with a rotated refresh token.<a href=
 <p id="section-5.4-4">The IdP <span class="bcp14">MUST</span> enforce a finite hop-count limit on every chain, using
 the tenant's configured value or the IdP's default. This prevents a
 workload continuing as itself from extending a chain indefinitely.
+A per-chain limit does not bound how many chains a root client can
+establish, which a shared limit can do.
 Fan-out and rate limits are optional tenant controls. Whether this
 document should specify a default remains open (<a href="#open-items" class="auto internal xref">Appendix C</a>).<a href="#section-5.4-4" class="pilcrow">¶</a></p>
 <p id="section-5.4-5">The IdP <span class="bcp14">MUST</span> enforce all applicable limits, including shared limits,
@@ -3834,15 +3839,32 @@ not apply. A retry adds no hop and uses no limit budget.<a href="#section-7-3.2.
 </li>
       </ul>
 <p id="section-7-4">If the checks pass, the IdP <span class="bcp14">MUST</span> return the original grant unchanged.
-Any <code>expires_in</code> value gives its remaining lifetime.<a href="#section-7-4" class="pilcrow">¶</a></p>
-<p id="section-7-5">Two requests match if their <code>subject_token</code>, <code>audience</code>, and
-<code>authorization_details</code> values are identical after form decoding and
-their <code>resource</code> and <code>scope</code> values are the same sets. A parameter
-omitted from one request is omitted from the other.<a href="#section-7-5" class="pilcrow">¶</a></p>
-<p id="section-7-6">Client authentication and the DPoP proof are fresh on each request and
-are not compared. Another registration of the same canonical actor can
-therefore retry with the same key. The ID-JAG keeps its original
-<code>client_id</code> (<a href="#security-actor-issuers" class="auto internal xref">Section 8.3</a>).<a href="#section-7-6" class="pilcrow">¶</a></p>
+The response reports the scope and authorization details of that grant
+as specified in <a href="#success-response" class="auto internal xref">Section 4.5.4</a>. Any <code>expires_in</code> value gives the
+grant's remaining lifetime.<a href="#section-7-4" class="pilcrow">¶</a></p>
+<p id="section-7-5">Two requests match if all of the following hold:<a href="#section-7-5" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-7-6.1">
+          <p id="section-7-6.1.1">The same OAuth client makes both requests, as identified by its
+client identifier at the IdP. A different client does not match,
+even if it maps to the same canonical actor, because the IdP
+authorized the grant and its disclosures for the original client.<a href="#section-7-6.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-7-6.2">
+          <p id="section-7-6.2.1">The <code>subject_token</code>, <code>audience</code>, and <code>authorization_details</code> values
+are identical after form decoding.<a href="#section-7-6.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-7-6.3">
+          <p id="section-7-6.3.1">The <code>resource</code> and <code>scope</code> values are the same sets.<a href="#section-7-6.3.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-7-6.4">
+          <p id="section-7-6.4.1">Any of these parameters omitted from one request is omitted from the
+other.<a href="#section-7-6.4.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
+<p id="section-7-7">Client authentication and the DPoP proof are fresh on each request.
+The client can authenticate with a different method or credential, but
+it signs the proof with the same key.<a href="#section-7-7" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="security">
@@ -3978,15 +4000,6 @@ actor in another domain or tenant, letting a workload authenticate to
 the IdP as that actor. The IdP determines which authority can name
 each actor from client registrations or trusted credential issuer
 configuration (<a href="#client-identity" class="auto internal xref">Section 4.5.6</a>).<a href="#section-8.3-1" class="pilcrow">¶</a></p>
-<p id="section-8.3-2">Clients with different registrations can obtain the same grant,
-including inherited actor members, if they authenticate as the same
-canonical actor and prove possession of the same confirmation key
-(<a href="#idempotent-retry" class="auto internal xref">Section 7</a>).
-If the target RAS accepts proof of possession without client
-authentication, the retrying client can also redeem the grant
-under the original <code>client_id</code> (Section 4.4.1 of
-<span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>). To keep retries
-separate, assign distinct canonical actor identities.<a href="#section-8.3-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="security-trust-model">
@@ -4095,9 +4108,8 @@ across unrelated users or sessions (Section 8 of
 <p id="section-9-4">The client and target RAS can see inherited actor identifiers and
 extension members in the onward ID-JAG. The IdP denies a new grant
 if policy forbids disclosure (<a href="#continuation-authorization" class="auto internal xref">Section 4.5.3.2</a>).
-A successful idempotent retry returns the original grant without
-rechecking disclosure policy, including to another registration of the
-same actor (<a href="#idempotent-retry" class="auto internal xref">Section 7</a>, <a href="#security-actor-issuers" class="auto internal xref">Section 8.3</a>).<a href="#section-9-4" class="pilcrow">¶</a></p>
+A successful idempotent retry returns the original grant to the same
+client without rechecking disclosure policy (<a href="#idempotent-retry" class="auto internal xref">Section 7</a>).<a href="#section-9-4" class="pilcrow">¶</a></p>
 <p id="section-9-5">Descendant grants preserve inherited actor objects unchanged. When
 creating an actor object, the IdP can minimize disclosure by including
 only members suitable for every later recipient on that branch. This
@@ -4767,8 +4779,9 @@ shared limit, even if it discards the hop records
 (<a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>).<a href="#appendix-A.4-1.2.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="appendix-A.4-1.3">
-            <p id="appendix-A.4-1.3.1">An IdP that offers idempotent retry stores the issued grant and its
-request parameters with the reservation (<a href="#idempotent-retry" class="auto internal xref">Section 7</a>).<a href="#appendix-A.4-1.3.1" class="pilcrow">¶</a></p>
+            <p id="appendix-A.4-1.3.1">An IdP that offers idempotent retry stores the issued grant, the
+client that obtained it, and the request parameters with the
+reservation (<a href="#idempotent-retry" class="auto internal xref">Section 7</a>).<a href="#appendix-A.4-1.3.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="appendix-A.4-1.4">
             <p id="appendix-A.4-1.4.1">Storing each hop's issued <code>act</code> value, if any, lets the IdP carry
@@ -5363,12 +5376,12 @@ to establish a new chain (<a href="#permanent-failure" class="auto internal xref
 </li>
             <li class="normal" id="appendix-B.1.6-3.6">
               <p id="appendix-B.1.6-3.6.1">If the IdP response is lost, ToolGateway can obtain a fresh
-assertion. If the IdP supports idempotent retry, ToolGateway can
-instead repeat the same exchange with the original assertion,
-renewed client authentication, and a fresh proof from the same key
+assertion, which can consume another hop. ToolGateway can instead
+repeat the same exchange with the original assertion, renewed client
+authentication, and a fresh proof from the same key
 (<a href="#lost-response" class="auto internal xref">Section 4.8.3</a>). The IdP issues at most one grant per assertion
-(<a href="#validation-replay" class="auto internal xref">Section 4.7</a>). A successful retry returns that grant. Using a fresh
-assertion can consume another hop.<a href="#appendix-B.1.6-3.6.1" class="pilcrow">¶</a></p>
+(<a href="#validation-replay" class="auto internal xref">Section 4.7</a>). If it offers idempotent retry, a successful
+retry returns that grant.<a href="#appendix-B.1.6-3.6.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
 <p id="appendix-B.1.6-4">A later request can receive a partial grant. Suppose AgentApp asks
@@ -5685,40 +5698,33 @@ recommended size? What are the privacy and operational costs?<a href="#appendix-
 </li>
         <li class="normal" id="appendix-C-2.7">
           <p id="appendix-C-2.7.1">Should idempotent retry (<a href="#idempotent-retry" class="auto internal xref">Section 7</a>) remain an optional
-part of this profile or be defined in a separate specification?
-How would clients discover support?<a href="#appendix-C-2.7.1" class="pilcrow">¶</a></p>
+part of this profile or be defined in a separate specification?<a href="#appendix-C-2.7.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-2.8">
-          <p id="appendix-C-2.8.1">Should a retry require the original client registration at the
-IdP, or may another registration of the same canonical actor
-obtain the grant with the same confirmation key
-(<a href="#idempotent-retry" class="auto internal xref">Section 7</a>)?<a href="#appendix-C-2.8.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-2.8.1">Should the 300-second lifetime recommendations in <a href="#assertion-claims" class="auto internal xref">Section 3.2</a>
+be mandatory? Should the IdP advertise the maximum assertion
+lifetime it accepts?<a href="#appendix-C-2.8.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-2.9">
-          <p id="appendix-C-2.9.1">Should the 300-second lifetime recommendations in <a href="#assertion-claims" class="auto internal xref">Section 3.2</a>
-be mandatory? Should the IdP advertise the maximum assertion
-lifetime it accepts?<a href="#appendix-C-2.9.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-2.9.1">Should this specification define a default hop-count limit? How
+can a recurring task continue after reaching that limit
+(<a href="#example-background" class="auto internal xref">Appendix B.3</a>)?<a href="#appendix-C-2.9.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-2.10">
-          <p id="appendix-C-2.10.1">Should this specification define a default hop-count limit? How
-can a recurring task continue after reaching that limit
-(<a href="#example-background" class="auto internal xref">Appendix B.3</a>)?<a href="#appendix-C-2.10.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-2.10.1">Should the IdP be able to remove members from an inherited actor
+object for a particular recipient, instead of denying the grant
+(<a href="#privacy" class="auto internal xref">Section 9</a>)?<a href="#appendix-C-2.10.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-2.11">
-          <p id="appendix-C-2.11.1">Should the IdP be able to remove members from an inherited actor
-object for a particular recipient, instead of denying the grant
-(<a href="#privacy" class="auto internal xref">Section 9</a>)?<a href="#appendix-C-2.11.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-2.11.1">Should the IdP check whether the target RAS accepts pre-chained
+assertions before issuing an ID-JAG with a nested <code>act</code>? Issuance
+consumes a hop even if redemption fails (<a href="#example-third-hop" class="auto internal xref">Appendix B.2.3</a>).<a href="#appendix-C-2.11.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-2.12">
-          <p id="appendix-C-2.12.1">Should the IdP check whether the target RAS accepts pre-chained
-assertions before issuing an ID-JAG with a nested <code>act</code>? Issuance
-consumes a hop even if redemption fails (<a href="#example-third-hop" class="auto internal xref">Appendix B.2.3</a>).<a href="#appendix-C-2.12.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="appendix-C-2.13">
-          <p id="appendix-C-2.13.1">Should a continuing client be able to tell a denial that applies to
+          <p id="appendix-C-2.12.1">Should a continuing client be able to tell a denial that applies to
 the actor for the entire hop from a denial for the requested
 target? Could the <code>actor_unauthorized</code> error of
-<span>[<a href="#I-D.ietf-oauth-actor-profile" class="cite xref">I-D.ietf-oauth-actor-profile</a>]</span> express that distinction?<a href="#appendix-C-2.13.1" class="pilcrow">¶</a></p>
+<span>[<a href="#I-D.ietf-oauth-actor-profile" class="cite xref">I-D.ietf-oauth-actor-profile</a>]</span> express that distinction?<a href="#appendix-C-2.12.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <p id="appendix-C-3">See the <a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues">issue tracker</a> for other open questions.<a href="#appendix-C-3" class="pilcrow">¶</a></p>
@@ -5805,7 +5811,10 @@ ordinary request validation but skips limits and authorization. This
 replaces the separate recovery checks, request fingerprint,
 reservation states, and retry window of -02. A retry now fails once
 the assertion expires, the IdP stops trusting the CAI, or the client
-loses permission to use Token Exchange.<a href="#appendix-E-3.6.1" class="pilcrow">¶</a></p>
+loses permission to use Token Exchange. It must come from the same
+OAuth client, where -02 compared the actor's <code>iss</code> and <code>sub</code>. The
+response reports the scope and authorization details of the
+original grant.<a href="#appendix-E-3.6.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-E-3.7">
           <p id="appendix-E-3.7.1">Required the client to trust the IdP independently of the CAI
