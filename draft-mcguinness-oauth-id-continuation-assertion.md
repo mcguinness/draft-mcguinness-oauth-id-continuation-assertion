@@ -2809,10 +2809,9 @@ each wiki API call.
 * If the IdP returns `invalid_continuation`, ToolGateway stops using
   this hop for continuation. In this example it depends on AgentApp
   to establish a new chain ({{permanent-failure}}).
-* After the IdP ends the chain, ToolGateway can still use a qualifying
-  cached wiki token until that token expires. The lookup does not contact
-  the IdP ({{lifecycle}}). Once no cached token qualifies, the next
-  continuation fails with `invalid_continuation`.
+* Ending the chain does not invalidate a cached wiki token that still
+  qualifies for reuse ({{lifecycle}}). ToolGateway can use it without
+  contacting the IdP, but cannot obtain another ID-JAG from that chain.
 * If the IdP response is lost, ToolGateway can obtain a fresh
   assertion, which can consume another hop. ToolGateway can instead
   repeat the same exchange with the original assertion, renewed client
