@@ -3632,7 +3632,10 @@ even if none existed beforehand.<a href="#section-5.1-3" class="pilcrow">¶</a><
 rotation and when the root audience or scope differs.<a href="#section-5.1-4" class="pilcrow">¶</a></p>
 <p id="section-5.1-5">The association and recorded values remain fixed for the chain's
 lifetime. Their representation is implementation-specific. Current
-policy can narrow access within those bounds (<a href="#validation" class="auto internal xref">Section 4.5.3</a>).<a href="#section-5.1-5" class="pilcrow">¶</a></p>
+policy can narrow access within those bounds (<a href="#validation" class="auto internal xref">Section 4.5.3</a>). A
+restriction can leave the selection of actors or targets to current
+policy, allowing access to expand for existing chains
+(<a href="#security-authorization" class="auto internal xref">Section 8.2</a>).<a href="#section-5.1-5" class="pilcrow">¶</a></p>
 <p id="section-5.1-6">The root audience and scope alone neither authorize nor limit later
 targets. RAS permissions and CAI attestation confer no onward access.<a href="#section-5.1-6" class="pilcrow">¶</a></p>
 </section>
@@ -5823,36 +5826,42 @@ part of this profile or be defined in a separate specification?
 How would clients discover support and the retry window?<a href="#appendix-C-2.7.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-2.8">
-          <p id="appendix-C-2.8.1">Should the IdP conceal whether an assertion has an issued
-reservation from a client that lacks permission to use Token
-Exchange? Can it do so while preserving recovery after withdrawal
-of that permission (<a href="#recovery-checks" class="auto internal xref">Section 7.2</a>)?<a href="#appendix-C-2.8.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-2.8.1">Should recovery require the original client registration at the
+IdP, or may another registration of the same canonical actor
+recover the grant with the same confirmation key
+(<a href="#request-fingerprint" class="auto internal xref">Section 7.1</a>)?<a href="#appendix-C-2.8.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-2.9">
-          <p id="appendix-C-2.9.1">Should the 300-second lifetime recommendations in <a href="#assertion-claims" class="auto internal xref">Section 3.2</a>
-be mandatory? Should the IdP advertise the maximum assertion
-lifetime it accepts?<a href="#appendix-C-2.9.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-2.9.1">Should the IdP conceal whether an assertion has an issued
+reservation from a client that lacks permission to use Token
+Exchange? Can it do so while preserving recovery after withdrawal
+of that permission (<a href="#recovery-checks" class="auto internal xref">Section 7.2</a>)?<a href="#appendix-C-2.9.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-2.10">
-          <p id="appendix-C-2.10.1">Should this specification define a default hop-count limit? How
-can a recurring task continue after reaching that limit
-(<a href="#example-background" class="auto internal xref">Appendix B.3</a>)?<a href="#appendix-C-2.10.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-2.10.1">Should the 300-second lifetime recommendations in <a href="#assertion-claims" class="auto internal xref">Section 3.2</a>
+be mandatory? Should the IdP advertise the maximum assertion
+lifetime it accepts?<a href="#appendix-C-2.10.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-2.11">
-          <p id="appendix-C-2.11.1">Should the IdP be able to remove members from an inherited actor
-object for a particular recipient, instead of denying the grant
-(<a href="#privacy" class="auto internal xref">Section 9</a>)?<a href="#appendix-C-2.11.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-2.11.1">Should this specification define a default hop-count limit? How
+can a recurring task continue after reaching that limit
+(<a href="#example-background" class="auto internal xref">Appendix B.3</a>)?<a href="#appendix-C-2.11.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-2.12">
-          <p id="appendix-C-2.12.1">Should the IdP check whether the target RAS accepts pre-chained
-assertions before issuing an ID-JAG with a nested <code>act</code>? Issuance
-consumes a hop even if redemption fails (<a href="#example-third-hop" class="auto internal xref">Appendix B.2.3</a>).<a href="#appendix-C-2.12.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-2.12.1">Should the IdP be able to remove members from an inherited actor
+object for a particular recipient, instead of denying the grant
+(<a href="#privacy" class="auto internal xref">Section 9</a>)?<a href="#appendix-C-2.12.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-2.13">
-          <p id="appendix-C-2.13.1">Should a continuing client be able to tell a denial that applies to
+          <p id="appendix-C-2.13.1">Should the IdP check whether the target RAS accepts pre-chained
+assertions before issuing an ID-JAG with a nested <code>act</code>? Issuance
+consumes a hop even if redemption fails (<a href="#example-third-hop" class="auto internal xref">Appendix B.2.3</a>).<a href="#appendix-C-2.13.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-C-2.14">
+          <p id="appendix-C-2.14.1">Should a continuing client be able to tell a denial that applies to
 the actor for the entire hop from a denial for the requested
 target? Could the <code>actor_unauthorized</code> error of
-<span>[<a href="#I-D.ietf-oauth-actor-profile" class="cite xref">I-D.ietf-oauth-actor-profile</a>]</span> express that distinction?<a href="#appendix-C-2.13.1" class="pilcrow">¶</a></p>
+<span>[<a href="#I-D.ietf-oauth-actor-profile" class="cite xref">I-D.ietf-oauth-actor-profile</a>]</span> express that distinction?<a href="#appendix-C-2.14.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <p id="appendix-C-3">See the <a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues">issue tracker</a> for other open questions.<a href="#appendix-C-3" class="pilcrow">¶</a></p>
