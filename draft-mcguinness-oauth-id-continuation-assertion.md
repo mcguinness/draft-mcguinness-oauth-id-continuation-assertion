@@ -689,10 +689,11 @@ The CAI SHOULD check RAS state or obtain a fresh introspection response
 if the tenant requires that withdrawing an authorization or its handle
 binding stop issuance before the RAS token expires.
 When relying on a self-contained token or a cached introspection
-response, the CAI stops issuing assertions when the token expires. The
-assertion's `exp` SHOULD NOT exceed the token's expiry
-({{lifecycle-ending}}). Otherwise, the workload could start a new
-continuation after the supporting evidence expires.
+response, the CAI stops issuing assertions when the token expires. If
+the CAI cannot determine the token's expiry, it cannot rely on a cached
+introspection response alone. The assertion's `exp` SHOULD NOT exceed
+the token's expiry ({{lifecycle-ending}}). Otherwise, the workload could
+start a new continuation after the supporting evidence expires.
 
 A domain can further restrict issuance by workload, target or purpose.
 Hints and propagated context cannot expand the IdP's authority
