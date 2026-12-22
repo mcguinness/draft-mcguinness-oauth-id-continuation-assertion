@@ -128,8 +128,9 @@ The gateway typically has neither the user's identity assertion nor
 a refresh token. It may also lack the user's identifier at the wiki.
 
 The application's ID-JAG identifies the client that can redeem it, and
-the access token authorizes a call to the gateway. Neither shows the IdP
-three things it needs to know before it issues an ID-JAG to the gateway.
+the access token authorizes a call to the gateway. Neither credential
+alone establishes all three facts the IdP needs to issue an ID-JAG to
+the gateway.
 
 * The gateway's RAS accepted the application's ID-JAG.
 * The resulting authorization is still active, and the RAS permits
