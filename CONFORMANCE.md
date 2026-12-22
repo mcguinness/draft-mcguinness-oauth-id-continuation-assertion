@@ -831,3 +831,21 @@ Unless a case says otherwise, assume:
   follows 4.2, but the token predates the upgrade. The CAI checks RAS
   state, finds no binding and returns `invalid_request`.
 * Sections: 4.2, 4.2.2, 4.3.1.2, 4.3.2, 4.3.2.1, 4.3.3.4, 6.2, 7.2, A.1.
+
+### 42. Handle placed in another IdP's ID-JAG
+
+* State: a RAS trusts two IdPs, A and B. B issued a handle for a hop at
+  the RAS. IdP A is hostile and puts that handle in an ID-JAG that A
+  issues for the RAS. The RAS accepts the ID-JAG and binds the handle to
+  the authorization together with A's issuer identifier.
+* Request: a workload presents the resulting access token to a separate
+  CAI. The token carries the handle and does not identify the IdP.
+* Response: the CAI checks RAS state, which names A, and issues an
+  assertion whose `aud` is A. If the CAI cannot determine the IdP from
+  any evidence, the response is `invalid_request`. It never names B.
+* Resulting state: B receives no assertion for its hop, so B's chain is
+  unchanged.
+* Contrast: a RAS that accepts continuation-capable ID-JAGs from a single
+  IdP binds no handle from another. The CAI can use configuration that
+  names that IdP.
+* Sections: 4.2, 4.3.1, 4.3.2.1, 4.3.3.4, 7.2.
