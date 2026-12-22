@@ -828,4 +828,10 @@ Unless a case says otherwise, assume:
   version of the draft, which bound handles without permitting
   continuation. Its metadata is not sufficient. The result is the same
   unless configuration establishes that the RAS follows 4.3 (A.1).
+* Upgrade variant: under an earlier version, the RAS issued a
+  self-contained access token that carries the handle for an
+  authorization that does not permit continuation. The RAS then upgrades
+  and removes the binding. The CAI has established that the RAS now
+  follows 4.3, but the token predates the upgrade. The CAI checks RAS
+  state, finds no binding and returns `invalid_request`.
 * Sections: 4.3, 4.4.1.2, 4.4.2, 4.4.2.1, 4.4.6, 6.2, 8.2, A.1.

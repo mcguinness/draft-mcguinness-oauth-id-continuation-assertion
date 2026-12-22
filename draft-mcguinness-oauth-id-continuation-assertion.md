@@ -2219,12 +2219,16 @@ Earlier versions of this document used the same grant profile identifier
 but recorded eligibility separately from the handle binding. If a RAS
 might implement one of those versions, its metadata does not show that
 it follows the binding rules in {{ras-processing}}, and a separate CAI
-needs configuration to establish that ({{separate-cai}}). Deployments
-upgrading from those versions need to account for outstanding tokens and
-cached introspection responses.
+needs configuration to establish that ({{separate-cai}}).
 
-\[\[ The preceding paragraph and the exception for earlier versions in
-{{separate-cai}} are to be removed before publication as an RFC ]]
+When a RAS upgrades from one of those versions, it removes the handle
+binding from each authorization that does not permit continuation.
+A CAI cannot rely on handles in tokens or cached introspection responses
+produced before the upgrade. It can check current RAS state or obtain a
+fresh introspection response instead.
+
+\[\[ The two preceding paragraphs and the exception for earlier versions
+in {{separate-cai}} are to be removed before publication as an RFC ]]
 
 ## Client Registration and Provisioning {#implementation-provisioning}
 
