@@ -2272,8 +2272,8 @@ provides the following.
   ({{onward-redemption}}).
 
 Grant anchors, subtree revocation, shared limits, idempotent retry, and
-a separate CAI can be added later. Without grant anchors, a chain ends
-with the user's session.
+a separate CAI can be added later. Without grant anchors, a chain cannot
+outlive the user's session.
 
 ## Deployment Topologies {#deployment-topologies}
 
