@@ -239,7 +239,8 @@ Unless a case says otherwise, assume:
   credential is rotated. It authenticates with the new credential and
   proves the `cnf` key. The response is the original grant.
 * Contrast: a proof with a different key results in
-  `invalid_dpop_proof` (check 4), whichever client makes the request.
+  `invalid_dpop_proof` (check 4), whether the original client or another
+  client that maps to the same canonical actor makes the request.
 * Sections: 4.4.3, 4.4.4 (checks 4, 5 and 6), 4.4.4.2, 4.4.8, 4.6.
 
 ## Simultaneous Failures
