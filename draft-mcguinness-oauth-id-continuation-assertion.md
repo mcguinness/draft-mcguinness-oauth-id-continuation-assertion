@@ -3079,6 +3079,10 @@ both carry `"scope": "mail.read"` ({{success-response}}).
 * Should a RAS allow continuation from a bearer access token? A stolen
   token can induce an honest gateway to continue even to newly
   permitted targets ({{security-pop}}).
+* If a RAS issues a refresh token, can a refreshed access token with a
+  different key or no key support continuation from the same
+  authorization ({{ras-processing}})? Should continuation from a
+  DPoP-bound ID-JAG require the original key?
 * Should continuation support mutual TLS {{RFC8705}} or distinct
   keys for the assertion and the ID-JAG? How would participants
   advertise supported methods?
