@@ -68,16 +68,14 @@ Unless a case says otherwise, assume:
 
 * State: policy permits the requested scope and no requested detail. The
   detail conforms to its type's definition, and the IdP implements that
-  type's authorization semantics. The IdP filters details rather than
-  refusing them, and derives none from `scope`.
+  type's authorization semantics. The IdP derives no detail from
+  `scope`.
 * Request: `scope=mail.read` and `authorization_details` with one detail.
 * Response: success. The response carries `"authorization_details": []`.
   The ID-JAG carries `scope` and can omit `authorization_details`.
 * Resulting state: the assertion is reserved; one child hop is recorded.
 * Retry: the response again includes `"authorization_details": []`, even
   if the original ID-JAG omitted the claim.
-* Contrast: an IdP that refuses the detail instead returns
-  `invalid_authorization_details`.
 * Contrast: if the requested detail has an unknown type, the IdP
   returns `invalid_authorization_details` even though `mail.read`
   is permitted. It issues no grant and records no reservation or hop.
@@ -334,7 +332,7 @@ Unless a case says otherwise, assume:
   IdP returns the same grant. Otherwise, the request fails the replay check
   or loses the reservation, and the response is `invalid_request`. The
   response is the same if the first request took the last available hop.
-  Check 5 precedes the limits in check 6.
+  Losing the reservation determines the error (5.4).
 * Resulting state: at most one grant and one child hop.
 * Variant: the first instance fails after issuing the grant but before
   returning it. The second instance processes the matching request
@@ -342,7 +340,7 @@ Unless a case says otherwise, assume:
   idempotent retry returns the original grant. Without idempotent
   retry, the IdP returns `invalid_request`. Neither outcome creates
   another hop.
-* Sections: 4.4.4 (checks 5 and 6), 4.4.4.2, 4.4.8.
+* Sections: 4.4.4 (checks 5 and 6), 4.4.4.2, 4.4.8, 5.4.
 
 ### 20. The last available hop
 
@@ -408,9 +406,15 @@ Unless a case says otherwise, assume:
   does not check limits, so it does not need limit state. It still
   needs chain and hop state, because check 6 rejects a retry on a
   revoked or expired chain (5.3).
-* Resulting state: a 503 or request-parameter error creates or
-  modifies no reservation and records no hop. A successful retry
-  returns the grant unchanged and consumes no budget.
+* Resulting state: for the failures during validation shown above, a
+  503 or request-parameter error creates or modifies no reservation and
+  records no hop. A successful retry returns the grant unchanged and
+  consumes no budget.
+* Variant: validation succeeds and the IdP reserves the assertion. Hop
+  state then becomes unavailable before the IdP issues a grant. The
+  response is HTTP 503 and the reservation remains. A later
+  presentation of the assertion gets `invalid_request` while no grant
+  exists (check 5). The client obtains a fresh assertion.
 * Variant: a root exchange that would establish a chain while chain,
   hop, or limit state it needs is unavailable gets 503. The IdP
   does not issue an ID-JAG without a handle instead. A root exchange
@@ -829,5 +833,49 @@ Unless a case says otherwise, assume:
   authorization that does not permit continuation. The RAS then upgrades
   and removes the binding. The CAI has established that the RAS now
   follows 4.2, but the token predates the upgrade. The CAI checks RAS
-  state, finds no binding and returns `invalid_request`.
+  state, finds no binding and returns `invalid_request`. The result is
+  the same for a cached introspection response, with `active` set to
+  `true`, that the RAS produced before the upgrade.
+* Upgrade variant: the CAI cannot tell whether a token that carries the
+  handle predates the upgrade. The token alone does not show that the
+  authorization permits continuation. If RAS state or a fresh
+  introspection response shows that the handle is bound to that
+  authorization, the CAI can issue an assertion.
 * Sections: 4.2, 4.2.2, 4.3.1.2, 4.3.2, 4.3.2.1, 4.3.3.4, 6.2, 7.2, A.1.
+
+### 42. Handle placed in another IdP's ID-JAG
+
+* State: a RAS trusts two IdPs, A and B. B issued a handle for a hop at
+  the RAS. IdP A is hostile and puts that handle in an ID-JAG that A
+  issues for the RAS. The RAS accepts the ID-JAG and binds the handle to
+  the authorization together with A's issuer identifier.
+* Request: a workload presents the resulting access token to a separate
+  CAI. The token carries the handle and does not identify the IdP.
+* Response: the CAI checks RAS state, which names A as the issuer of
+  the accepted ID-JAG, and issues an assertion whose `aud` is A. If no
+  evidence identifies that issuer, the response is `invalid_request`.
+  The assertion never names B, although B generated the handle.
+* Resulting state: B receives no assertion for its hop, so B's chain is
+  unchanged.
+* Contrast: the same IdP issued every ID-JAG for which the CAI could
+  still accept evidence. The CAI can use configuration that names that
+  IdP.
+* Contrast: the RAS stops accepting ID-JAGs from B, but authorizations
+  that B's ID-JAGs established are still active. Configuration that names
+  only A is not sufficient.
+* Contrast: the RAS withdraws its last authorization from B's ID-JAGs,
+  but the CAI could still accept a cached introspection response for
+  one. Configuration that names only A is not sufficient.
+* Sections: 4.2, 4.3.1, 4.3.2.1, 4.3.3.4, 7.2.
+
+### 43. RAS state unavailable at the CAI
+
+* State: RAS authorization state and introspection are temporarily
+  unavailable. The CAI has no other evidence for the authorization.
+* Request: an otherwise valid Token Exchange request to the CAI.
+* Response: HTTP 503, with or without a `Retry-After` header field.
+* Resulting state: no assertion is issued. The same subject token can
+  succeed once the state is available.
+* Contrast: the CAI reads RAS state and finds no bound handle. The
+  response is `invalid_request`.
+* Sections: 4.3.1.2, 4.3.2, 4.3.2.1, 4.3.3.4.
