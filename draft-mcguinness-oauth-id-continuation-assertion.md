@@ -1738,8 +1738,8 @@ like any other ({{validation}}, {{error-response}}), with two changes.
 * The replay condition passes if the request matches the one that
   produced the grant and the grant has not expired. If no grant has
   been issued yet, the condition fails.
-* The limits and the authorization check do not apply. A retry adds no
-  hop and uses no limit budget.
+* The hop-count, fan-out and rate limits and the authorization check do
+  not apply. A retry adds no hop and uses no limit budget.
 
 If the checks pass, the IdP MUST return the original grant unchanged.
 Any `expires_in` value gives its remaining lifetime.
