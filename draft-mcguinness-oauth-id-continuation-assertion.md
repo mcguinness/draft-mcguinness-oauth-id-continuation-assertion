@@ -717,10 +717,8 @@ before issuing the assertion.
 5. Current authorization. The authorization for this request remains
    active and the handle remains bound to it. A binding to another
    authorization for the same hop does not satisfy this check. The CAI
-   checks RAS authorization state. If the RAS defines the authorization
-   by a self-contained, short-lived token it issued and that token
-   carries the handle, the CAI can instead verify that token
-   ({{handle-propagation}}, {{separate-cai}}).
+   relies on RAS authorization state or the other evidence that
+   {{handle-propagation}} and {{separate-cai}} permit.
 
 A domain can further restrict issuance by workload, target or purpose.
 These restrictions govern issuance by the CAI. This specification does
