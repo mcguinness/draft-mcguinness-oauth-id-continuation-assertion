@@ -879,14 +879,19 @@ Table of Contents
    CAI can check RAS state.  If the CAI cannot determine the IdP, it
    does not issue an assertion.
 
-   Before relying on a handle in an introspection response or a token
-   issued by the RAS, the CAI MUST establish through the RAS's metadata
-   (Section 6.2) or configuration that the RAS follows the binding rules
-   in Section 4.2.  A RAS that advertises the continuation grant profile
-   follows them, unless it implements an earlier version of this
+   Before relying on a handle in a token or introspection response, the
+   CAI MUST establish through the RAS's metadata (Section 6.2) or
+   configuration that the RAS applied the binding rules in Section 4.2
+   when it issued the token or produced the response.  Metadata that
+   lists the continuation grant profile establishes this, unless the RAS
+   might have produced the evidence under an earlier version of this
    document (Appendix A.1).  The handle then shows that the RAS accepted
    the ID-JAG and permits continuation, provided that the token is valid
    or the introspection response is active.
+
+   If the CAI cannot establish that these rules applied, it can check
+   current RAS state or obtain a fresh introspection response from a RAS
+   known to apply them.
 
    *  For an access token, use introspection or validate a self-
       contained token.  If the result carries no handle, it does not
@@ -1621,9 +1626,11 @@ Table of Contents
    that would establish a chain (Section 4.1.2).  A request that fails
    before reaching such a step gets the error for that failure.
 
-   A request rejected with HTTP 503 creates no reservation or hop,
-   changes no existing reservation, and uses no limit budget.  The
-   client can send it again.
+   A 503 response alone does not tell the client whether the IdP
+   reserved the assertion.  State can become unavailable after the IdP
+   reserves it and before the IdP issues the grant.  A reservation
+   already made remains subject to Section 4.4.4.2.  The client can
+   retry as it does after a lost response (Section 4.6.3).
 
    For client error handling, see Section 4.6.
 
@@ -1722,7 +1729,7 @@ Table of Contents
       |                      | nonce ([RFC9449]).                   |
       +----------------------+--------------------------------------+
       | HTTP 503             | Retry after the indicated delay, if  |
-      |                      | any.                                 |
+      |                      | any (Section 4.6.3).                 |
       +----------------------+--------------------------------------+
 
                                   Table 4
@@ -1914,9 +1921,10 @@ Table of Contents
    RAS withdrawal can take effect later if the CAI relies on a self-
    contained token (Section 4.3.2) or a cached introspection response
    (Section 4 of [RFC7662]).  Existing assertions remain subject to
-   Section 4.4.4.  RAS withdrawal alone does not stop continuation from
-   descendants accepted at other RASes.  Ending the chain or revoking
-   the subtree at the IdP does.
+   Section 4.4.4.  RAS withdrawal affects only that authorization.
+   Other authorizations bound to the same hop, and descendants accepted
+   at other RASes, can still continue.  Ending the chain or revoking the
+   subtree at the IdP stops them.
 
    Each deployment determines how users and administrators review and
    revoke chains at the IdP.  [GRANT-MGMT] describes OAuth grant
@@ -3395,6 +3403,12 @@ B.3.  Scheduled Continuation
    current actor.  These grants are siblings.  None inherits act from a
    previous day's grant (Section 4.4.5.2).
 
+   If two tasks share a hop and a continuing actor, the IdP cannot
+   distinguish their local permissions from the assertions alone.  A
+   deployment that needs the IdP to enforce different restrictions can
+   use a separate chain for each task, with the restrictions recorded
+   when the chain is established (Section 5.1).
+
    At the hop-count limit, an otherwise valid request fails with
    invalid_grant.  Waiting for the next run does not reset the limit
    (Section 4.6.2).  Further runs require a new chain.  Even a new root
@@ -3449,6 +3463,11 @@ Appendix C.  Open Items for Working Group Discussion
    *  Should a RAS allow continuation from a bearer access token?  A
       stolen token can induce an honest gateway to continue even to
       newly permitted targets (Section 7.1).
+
+   *  If a RAS issues a refresh token, can a refreshed access token with
+      a different key or no key support continuation from the same
+      authorization (Section 4.2)?  Should continuation from a DPoP-
+      bound ID-JAG require the original key?
 
    *  Should continuation support mutual TLS [RFC8705] or distinct keys
       for the assertion and the ID-JAG?  How would participants
@@ -3580,8 +3599,9 @@ Document History
       authorization, and removes the binding to withdraw permission.  A
       handle in a RAS token or active introspection response is
       therefore sufficient evidence for a separate CAI that has
-      established that the RAS follows these binding rules.  The CAI
-      also determines which IdP issued the handle.
+      established that the RAS applied these binding rules when it
+      produced the evidence.  The CAI also determines which IdP issued
+      the handle.
 
    *  Reorganized the document around one gateway example, and the
       protocol section so that each subsection covers one step at one
