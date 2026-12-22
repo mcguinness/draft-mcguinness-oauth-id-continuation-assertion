@@ -1893,7 +1893,8 @@ issuing assertions for that authorization. Without single use, an
 actor whose RAS authorization had lapsed could reuse a consumed
 assertion until it expires, for any target the chain authorization
 and current policy permit. Single use bounds that exposure to one
-grant per assertion. An idempotent retry returns the same grant
+grant per assertion, so several assertions issued before the CAI stopped
+can each still yield one. An idempotent retry returns the same grant
 ({{idempotent-retry}}).
 
 ## Authorization Enforcement {#security-authorization}
