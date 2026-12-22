@@ -1032,7 +1032,7 @@ validation in Section 4.3.3 of
 the issuing CAI's authority for the hop.
 
 The IdP MUST reject the request unless all of the following checks
-pass, except as {{idempotent-retry}} permits. The numbered checks apply
+pass, except as {{idempotent-retry}} specifies. The numbered checks apply
 in the order listed. Within a numbered check, conditions that result in
 different errors apply in the order listed, and conditions that result
 in the same error can apply in any order.
@@ -1768,16 +1768,18 @@ existing chains.
 # Idempotent Retry (Optional) {#idempotent-retry}
 
 A client that loses the IdP's response can present the same assertion
-again. An IdP MAY return the grant it already issued for that
-assertion instead of failing the replay check. The IdP MUST do this only
-if the request passes checks 1 through 4 in {{validation}} and the
-freshness conditions in check 5, and all of the following conditions
-hold. These conditions apply in the order listed after those checks.
+again. An IdP MAY offer idempotent retry. An IdP that offers it MUST
+return the grant it already issued for that assertion, instead of
+failing the replay check, if the request passes checks 1 through 4 in
+{{validation}} and the freshness conditions in check 5, and all of the
+following conditions hold. These conditions apply in the order listed
+after those checks.
 
 1. The `subject_token`, `audience`, and `authorization_details` values
    are identical, after form decoding, to those in the request that
    produced the grant. The `resource` and `scope` values are the same
-   sets. A parameter absent from one request is absent from both.
+   sets. Each of these parameters is present in both requests or absent
+   from both.
 2. The IdP has issued the grant and it has not expired.
 3. The chain is active and neither the hop identified by the assertion
    nor any ancestor is revoked. Failure results in
