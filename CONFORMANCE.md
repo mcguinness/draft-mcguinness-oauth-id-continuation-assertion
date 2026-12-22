@@ -36,9 +36,9 @@ Unless a case says otherwise, assume:
   RAS authorization is active and bound to the handle.
 * For retry cases, the IdP offers idempotent retry (7), it has issued
   the grant for the reserved assertion, and the assertion and the grant are
-  unexpired. The request is the first request again, with the same
-  parameters, fresh client authentication, and a new DPoP proof for the
-  same key.
+  unexpired. The request is the first request again, from the same
+  client with the same parameters, fresh client authentication, and a
+  new DPoP proof for the same key.
 
 ## Authorization
 
@@ -50,7 +50,9 @@ Unless a case says otherwise, assume:
 * Response: success. The response and the ID-JAG carry the granted
   `scope`, `mail.read`.
 * Resulting state: the assertion is reserved; one child hop is recorded.
-* Sections: 4.5.3 (check 7), 4.5.3.2, 4.5.4, 4.7, B.3.1.
+* Retry: the response is the original grant, unchanged, and reports the
+  granted `scope`, `mail.read`.
+* Sections: 4.5.3 (check 7), 4.5.3.2, 4.5.4, 4.7, 7, B.3.1.
 
 ### 2. Details-only request, no detail granted
 
@@ -72,12 +74,14 @@ Unless a case says otherwise, assume:
 * Response: success. The response carries `"authorization_details": []`.
   The ID-JAG carries `scope` and can omit `authorization_details`.
 * Resulting state: the assertion is reserved; one child hop is recorded.
+* Retry: the response again includes `"authorization_details": []`, even
+  if the original ID-JAG omitted the claim.
 * Contrast: an IdP that refuses the detail instead returns
   `invalid_authorization_details`.
 * Contrast: if the requested detail has an unknown type, the IdP
   returns `invalid_authorization_details` even though `mail.read`
   is permitted. It issues no grant and records no reservation or hop.
-* Sections: 4.5.3 (check 7), 4.5.3.2, 4.5.4, 4.7.
+* Sections: 4.5.3 (check 7), 4.5.3.2, 4.5.4, 4.7, 7.
 
 ### 4. Values permitted alone, not in combination
 
@@ -229,22 +233,16 @@ Unless a case says otherwise, assume:
   first request again, unchanged, then returns the original grant.
 * Contrast: if the chain has also ended, the response is still
   `invalid_request`. The replay check precedes the chain-state check.
-* Contrast: if only the client registration differs, and the new
-  registration maps to the same canonical actor in the chain's tenant
-  and proves the `cnf` key, the response is the original grant. The
-  IdP matches the canonical actor identity, not the registration.
-  A proof with a different key results in
-  `invalid_dpop_proof`.
-* Redemption after a retry: the returned ID-JAG still names
-  `wiki-gw-27` at WikiRAS. If the client authenticates there as
-  `wiki-gw-28`, a different client, WikiRAS returns `invalid_grant`
-  even with a valid proof for the bound key.
-* Variant: after a retry through another IdP registration, the
-  client presents the unredeemed ID-JAG and a fresh proof of the
-  bound key. WikiRAS accepts the proof without client authentication,
-  uses `wiki-gw-27` from the grant and issues an access token.
-* Sections: 4.5.3 (checks 4, 5 and 6), 4.5.6.1, 4.5.6.2, 4.6.4, 4.7,
-  4.8, 7, 8.3.
+* Contrast: a different client at the IdP repeats the request. It maps
+  to the same canonical actor in the chain's tenant and proves the
+  `cnf` key. The response is `invalid_request` (check 5), because the
+  client that obtained the grant did not make the request.
+* Contrast: the original client repeats the request after its
+  credential is rotated. It authenticates with the new credential and
+  proves the `cnf` key. The response is the original grant.
+* Contrast: a proof with a different key results in
+  `invalid_dpop_proof` (check 4), whichever client makes the request.
+* Sections: 4.5.3 (checks 4, 5 and 6), 4.5.6.1, 4.5.6.2, 4.7, 4.8, 7.
 
 ## Simultaneous Failures
 
@@ -621,9 +619,7 @@ Unless a case says otherwise, assume:
   issuance, an otherwise valid retry returns the same grant,
   including `team`. The IdP records no new hop. A fresh assertion
   for the same request results in `access_denied` and remains
-  unreserved. The result is the same when another registration that
-  maps to TravelService retries with the same key, even
-  if policy forbids disclosing `team` to that registration (case 12).
+  unreserved.
 * Contrast: if the IdP temporarily cannot read hop state for H1,
   the response is HTTP 503. There is no reservation or new hop.
 * Redemption variant: the target RAS supports `jwt-dpop` and applies
