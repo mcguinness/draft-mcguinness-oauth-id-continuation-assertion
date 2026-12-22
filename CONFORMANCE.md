@@ -239,7 +239,8 @@ Unless a case says otherwise, assume:
   credential is rotated. It authenticates with the new credential and
   proves the `cnf` key. The response is the original grant.
 * Contrast: a proof with a different key results in
-  `invalid_dpop_proof` (check 4), whichever client makes the request.
+  `invalid_dpop_proof` (check 4), whether the original client or another
+  client that maps to the same canonical actor makes the request.
 * Sections: 4.4.3, 4.4.4 (checks 4, 5 and 6), 4.4.4.2, 4.4.8, 4.6.
 
 ## Simultaneous Failures
@@ -341,6 +342,11 @@ Unless a case says otherwise, assume:
   idempotent retry returns the original grant. Without idempotent
   retry, the IdP returns `invalid_request`. Neither outcome creates
   another hop.
+* Variant: the first instance reserves the assertion and signs an
+  ID-JAG but fails before recording the child hop. No grant was issued,
+  so a matching request gets `invalid_request` even if the IdP offers
+  idempotent retry. The IdP never returns the signed ID-JAG. The client
+  obtains a fresh assertion.
 * Sections: 4.4.4 (checks 5 and 6), 4.4.4.2, 4.4.8, 5.4.
 
 ### 20. The last available hop
@@ -524,7 +530,13 @@ Unless a case says otherwise, assume:
 * Resulting state: no reservation, and no hop is recorded.
 * Contrast: the response is the same if the DPoP proof is also invalid,
   because issuer trust (check 3) precedes the DPoP check (check 4).
-* Sections: 4.4.4 (checks 2, 3 and 4), 4.4.4.1, 6.3.
+* Variant: the CAI serves two RASes in the same tenant and signs with a
+  separate key for each. The IdP trusts each key only for its own RAS.
+  The assertion is signed with the key for one RAS, but its handle
+  identifies a hop at the other. The response is `invalid_request`
+  (check 3), with no reservation and no hop. If the IdP trusts one key
+  for both RASes, the key passes this check.
+* Sections: 4.4.4 (checks 2, 3 and 4), 4.4.4.1, 6.3, 7.5.
 
 ## Authorization Error Choice
 
