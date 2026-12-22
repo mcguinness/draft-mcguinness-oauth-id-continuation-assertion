@@ -364,8 +364,14 @@ Table of Contents
       [I-D.ietf-oauth-actor-profile] uses "hop" for one act object
       (Section 4.6.2).
 
+   Onward ID-JAG:  An ID-JAG the IdP issues in a continuation exchange
+      (Section 4.5).
+
    Pairwise subject:  A subject identifier specific to a RAS or group of
       RASes.
+
+   Root ID-JAG:  An ID-JAG the IdP issues in a root exchange
+      (Section 4.1).
 
    Tenant:  The administrative boundary within which the chain and CAI
       trust are configured.

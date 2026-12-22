@@ -1739,28 +1739,39 @@ The OAuth Actor Profile for Delegation <span>[<a href="#I-D.ietf-oauth-actor-pro
 uses "hop" for one <code>act</code> object (<a href="#onward-actor" class="auto internal xref">Section 4.6.2</a>).<a href="#section-2-6.10.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-2-6.11">Pairwise subject:</dt>
+<dt id="section-2-6.11">Onward ID-JAG:</dt>
         <dd style="margin-left: 1.5em" id="section-2-6.12">
-          <p id="section-2-6.12.1">A subject identifier specific to a RAS or group of RASes.<a href="#section-2-6.12.1" class="pilcrow">¶</a></p>
+          <p id="section-2-6.12.1">An ID-JAG the IdP issues in a continuation exchange
+(<a href="#token-exchange" class="auto internal xref">Section 4.5</a>).<a href="#section-2-6.12.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-2-6.13">Tenant:</dt>
+<dt id="section-2-6.13">Pairwise subject:</dt>
         <dd style="margin-left: 1.5em" id="section-2-6.14">
-          <p id="section-2-6.14.1">The administrative boundary within which the chain and CAI trust are
-configured.<a href="#section-2-6.14.1" class="pilcrow">¶</a></p>
+          <p id="section-2-6.14.1">A subject identifier specific to a RAS or group of RASes.<a href="#section-2-6.14.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-2-6.15">Trust domain:</dt>
+<dt id="section-2-6.15">Root ID-JAG:</dt>
         <dd style="margin-left: 1.5em" id="section-2-6.16">
-          <p id="section-2-6.16.1">An administrative boundary within which workloads can be directly
-authenticated (see <span>[<a href="#I-D.ietf-wimse-arch" class="cite xref">I-D.ietf-wimse-arch</a>]</span>). Its identifier is
-deployment-defined.<a href="#section-2-6.16.1" class="pilcrow">¶</a></p>
+          <p id="section-2-6.16.1">An ID-JAG the IdP issues in a root exchange (<a href="#root-establishment" class="auto internal xref">Section 4.1</a>).<a href="#section-2-6.16.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-2-6.17">Workload:</dt>
+<dt id="section-2-6.17">Tenant:</dt>
         <dd style="margin-left: 1.5em" id="section-2-6.18">
-          <p id="section-2-6.18.1">A service processing a request or performing an authorized task
-on a user's behalf.<a href="#section-2-6.18.1" class="pilcrow">¶</a></p>
+          <p id="section-2-6.18.1">The administrative boundary within which the chain and CAI trust are
+configured.<a href="#section-2-6.18.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-2-6.19">Trust domain:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-6.20">
+          <p id="section-2-6.20.1">An administrative boundary within which workloads can be directly
+authenticated (see <span>[<a href="#I-D.ietf-wimse-arch" class="cite xref">I-D.ietf-wimse-arch</a>]</span>). Its identifier is
+deployment-defined.<a href="#section-2-6.20.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-2-6.21">Workload:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-6.22">
+          <p id="section-2-6.22.1">A service processing a request or performing an authorized task
+on a user's behalf.<a href="#section-2-6.22.1" class="pilcrow">¶</a></p>
 </dd>
       <dd class="break"></dd>
 </dl>
