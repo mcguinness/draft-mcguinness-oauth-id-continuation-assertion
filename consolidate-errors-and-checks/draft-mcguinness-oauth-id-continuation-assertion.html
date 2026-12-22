@@ -2319,12 +2319,11 @@ Hints and propagated context cannot expand the IdP's authority
           <h4 id="name-authorization-evidence">
 <a href="#section-4.4.2" class="section-number selfRef">4.4.2. </a><a href="#name-authorization-evidence" class="section-name selfRef">Authorization Evidence</a>
           </h4>
-<p id="section-4.4.2-1">Each request identifies exactly one RAS authorization, and the
-assertion carries the handle bound to it (check 4 in
-<a href="#issuance-checks" class="auto internal xref">Section 4.4.1.2</a>). The CAI obtains that handle from RAS state or a
-carrier. The requester can select an intact context but cannot supply
-or override its handle separately. A subject or session alone cannot
-identify the authorization.<a href="#section-4.4.2-1" class="pilcrow">¶</a></p>
+<p id="section-4.4.2-1">Each request identifies exactly one RAS authorization, and the assertion
+carries the handle bound to it (<a href="#issuance-checks" class="auto internal xref">Section 4.4.1.2</a>). The CAI obtains
+that handle from RAS state or a carrier. The requester can select an
+intact context but cannot supply or override its handle separately. A
+subject or session alone cannot identify the authorization.<a href="#section-4.4.2-1" class="pilcrow">¶</a></p>
 <table class="center" id="table-2">
             <caption><a href="#table-2" class="selfRef">Table 2</a></caption>
 <thead>
@@ -2605,18 +2604,18 @@ for the resource the client operates, or a mismatch with
 <code>subject_token_type</code>.<a href="#section-4.4.6-2.4.2.2.1" class="pilcrow">¶</a></p>
 </li>
                 <li class="normal" id="section-4.4.6-2.4.2.3">
-                  <p id="section-4.4.6-2.4.2.3.1">The CAI cannot establish the handle's integrity (check 1).<a href="#section-4.4.6-2.4.2.3.1" class="pilcrow">¶</a></p>
+                  <p id="section-4.4.6-2.4.2.3.1">The CAI cannot establish the handle's integrity.<a href="#section-4.4.6-2.4.2.3.1" class="pilcrow">¶</a></p>
 </li>
                 <li class="normal" id="section-4.4.6-2.4.2.4">
-                  <p id="section-4.4.6-2.4.2.4.1">An attenuated credential fails validation (check 3).<a href="#section-4.4.6-2.4.2.4.1" class="pilcrow">¶</a></p>
+                  <p id="section-4.4.6-2.4.2.4.1">An attenuated credential fails validation.<a href="#section-4.4.6-2.4.2.4.1" class="pilcrow">¶</a></p>
 </li>
                 <li class="normal" id="section-4.4.6-2.4.2.5">
                   <p id="section-4.4.6-2.4.2.5.1">The authorization has no bound handle, or the token carries a
-different handle (check 4).<a href="#section-4.4.6-2.4.2.5.1" class="pilcrow">¶</a></p>
+different handle.<a href="#section-4.4.6-2.4.2.5.1" class="pilcrow">¶</a></p>
 </li>
                 <li class="normal" id="section-4.4.6-2.4.2.6">
                   <p id="section-4.4.6-2.4.2.6.1">The authorization is no longer active, or its binding does not
-record eligibility for continuation (check 5).<a href="#section-4.4.6-2.4.2.6.1" class="pilcrow">¶</a></p>
+record eligibility for continuation.<a href="#section-4.4.6-2.4.2.6.1" class="pilcrow">¶</a></p>
 </li>
               </ul>
 </dd>
@@ -2624,21 +2623,21 @@ record eligibility for continuation (check 5).<a href="#section-4.4.6-2.4.2.6.1"
 <dt id="section-4.4.6-2.5">
 <code>access_denied</code>:</dt>
             <dd style="margin-left: 1.5em" id="section-4.4.6-2.6">
-              <p id="section-4.4.6-2.6.1">The subject token is valid, but the actor may not obtain an
-assertion for that authorization, for one of the following reasons.
-Reissuing the subject token does not resolve this error.<a href="#section-4.4.6-2.6.1" class="pilcrow">¶</a></p>
+              <p id="section-4.4.6-2.6.1">The subject token is valid, but the actor may not obtain an assertion
+for that authorization (<a href="#issuance-checks" class="auto internal xref">Section 4.4.1.2</a>), for one of the following
+reasons. Reissuing the subject token does not resolve this error.<a href="#section-4.4.6-2.6.1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-4.4.6-2.6.2.1">
                   <p id="section-4.4.6-2.6.2.1.1">The CAI lacks authority to attest to the actor's association with
-the RAS authorization (check 4 in <a href="#issuance-checks" class="auto internal xref">Section 4.4.1.2</a>).<a href="#section-4.4.6-2.6.2.1.1" class="pilcrow">¶</a></p>
+the RAS authorization.<a href="#section-4.4.6-2.6.2.1.1" class="pilcrow">¶</a></p>
 </li>
                 <li class="normal" id="section-4.4.6-2.6.2.2">
                   <p id="section-4.4.6-2.6.2.2.1">The CAI has no trusted mapping of the authenticated actor to a
-canonical actor identity (check 3 in <a href="#issuance-checks" class="auto internal xref">Section 4.4.1.2</a>).<a href="#section-4.4.6-2.6.2.2.1" class="pilcrow">¶</a></p>
+canonical actor identity.<a href="#section-4.4.6-2.6.2.2.1" class="pilcrow">¶</a></p>
 </li>
                 <li class="normal" id="section-4.4.6-2.6.2.3">
                   <p id="section-4.4.6-2.6.2.3.1">No authenticated state designates the actor for a forwarded
-request or scheduled run (check 4 in <a href="#issuance-checks" class="auto internal xref">Section 4.4.1.2</a>).<a href="#section-4.4.6-2.6.2.3.1" class="pilcrow">¶</a></p>
+request or scheduled run.<a href="#section-4.4.6-2.6.2.3.1" class="pilcrow">¶</a></p>
 </li>
                 <li class="normal" id="section-4.4.6-2.6.2.4">
                   <p id="section-4.4.6-2.6.2.4.1">A restriction the domain adds on issuance applies.<a href="#section-4.4.6-2.6.2.4.1" class="pilcrow">¶</a></p>
@@ -2907,10 +2906,10 @@ A malformed <code>cnf</code> fails this check.<a href="#section-4.5.3.1-2.5.1" c
 </li>
               <li class="normal" id="section-4.5.3.1-2.7">
                 <p id="section-4.5.3.1-2.7.1">The signature verifies with a key from the issuer's trusted
-configuration (<a href="#issuer-trust" class="auto internal xref">Section 6.3</a>), whatever tenant or RAS that key
-is trusted for. Check 3 in <a href="#validation" class="auto internal xref">Section 4.5.3</a> applies that scope once
-the handle identifies the hop. The IdP <span class="bcp14">MAY</span> use <code>kid</code> to select
-a configured key. It does not obtain the key from a <code>jku</code>, <code>x5u</code>, or
+configuration (<a href="#issuer-trust" class="auto internal xref">Section 6.3</a>), whatever tenant or RAS that key is
+trusted for. The issuer trust check applies that scope once the handle
+identifies the hop (<a href="#validation" class="auto internal xref">Section 4.5.3</a>). The IdP <span class="bcp14">MAY</span> use <code>kid</code> to select a
+configured key. It does not obtain the key from a <code>jku</code>, <code>x5u</code>, or
 embedded <code>jwk</code> header parameter.<a href="#section-4.5.3.1-2.7.1" class="pilcrow">¶</a></p>
 </li>
             </ul>
@@ -3325,12 +3324,12 @@ and may issue a bearer access token under the base profile.<a href="#section-4.6
 <a href="#section-4.7" class="section-number selfRef">4.7. </a><a href="#name-replay-prevention" class="section-name selfRef">Replay Prevention</a>
         </h3>
 <p id="section-4.7-1">The IdP <span class="bcp14">MUST</span> issue at most one grant per assertion, even if requests
-arrive concurrently, by atomically reserving the assertion's (<code>iss</code>, <code>jti</code>)
-pair after validation succeeds and before issuing the grant. Only the
-first request can acquire the reservation. A concurrent request that
-loses the reservation fails check 5 in <a href="#validation" class="auto internal xref">Section 4.5.3</a> with
-<code>invalid_request</code>. Failed validation neither creates a reservation nor
-modifies an existing one.<a href="#section-4.7-1" class="pilcrow">¶</a></p>
+arrive concurrently, by atomically reserving the assertion's (<code>iss</code>,
+<code>jti</code>) pair after validation succeeds and before issuing the grant. Only
+the first request can acquire the reservation. A concurrent request that
+loses the reservation fails the freshness and replay check
+(<a href="#validation" class="auto internal xref">Section 4.5.3</a>) with <code>invalid_request</code>. Failed validation neither
+creates a reservation nor modifies an existing one.<a href="#section-4.7-1" class="pilcrow">¶</a></p>
 <p id="section-4.7-2">Including <code>iss</code> in the reservation key prevents one issuer's assertion
 identifiers from interfering with another issuer's replay protection,
 even if two CAIs trusted in one tenant use the same <code>jti</code> value.<a href="#section-4.7-2" class="pilcrow">¶</a></p>
@@ -3422,11 +3421,11 @@ without a suitable subject token depends on the root client for
 that exchange. Old handles remain unusable.<a href="#section-4.8.1-1" class="pilcrow">¶</a></p>
 <p id="section-4.8.1-2">An IdP that has discarded an ended chain's hop records
 (<a href="#implementation-state" class="auto internal xref">Appendix A.4</a>) cannot resolve the handle and
-returns <code>invalid_request</code> (check 3 in <a href="#validation" class="auto internal xref">Section 4.5.3</a>).<a href="#section-4.8.1-2" class="pilcrow">¶</a></p>
+returns <code>invalid_request</code> (<a href="#validation" class="auto internal xref">Section 4.5.3</a>).<a href="#section-4.8.1-2" class="pilcrow">¶</a></p>
 <p id="section-4.8.1-3">If a well-formed request with a fresh assertion again fails with
 <code>invalid_request</code>, the chain may have ended or the CAI and the IdP
-may map the client to different actor identities (check 4 in
-<a href="#validation" class="auto internal xref">Section 4.5.3</a>, <a href="#implementation-provisioning" class="auto internal xref">Appendix A.2</a>).<a href="#section-4.8.1-3" class="pilcrow">¶</a></p>
+may map the client to different actor identities (<a href="#validation" class="auto internal xref">Section 4.5.3</a>,
+<a href="#implementation-provisioning" class="auto internal xref">Appendix A.2</a>).<a href="#section-4.8.1-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="client-limits">
@@ -3800,13 +3799,13 @@ grant instead of rejecting the reserved assertion.<a href="#section-7-1" class="
 like any other (<a href="#validation" class="auto internal xref">Section 4.5.3</a>, <a href="#error-response" class="auto internal xref">Section 4.5.5</a>), with two changes.<a href="#section-7-2" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-7-3.1">
-          <p id="section-7-3.1.1">The replay condition in check 5 passes if the request matches the one
-that produced the grant and the grant has not expired. If no grant
-has been issued yet, the condition fails.<a href="#section-7-3.1.1" class="pilcrow">¶</a></p>
+          <p id="section-7-3.1.1">The replay condition passes if the request matches the one that
+produced the grant and the grant has not expired. If no grant has
+been issued yet, the condition fails.<a href="#section-7-3.1.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="section-7-3.2">
-          <p id="section-7-3.2.1">The limits in check 6 and the authorization check (check 7) do not
-apply. A retry adds no hop and uses no limit budget.<a href="#section-7-3.2.1" class="pilcrow">¶</a></p>
+          <p id="section-7-3.2.1">The limits and the authorization check do not apply. A retry adds no
+hop and uses no limit budget.<a href="#section-7-3.2.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <p id="section-7-4">If the checks pass, the IdP <span class="bcp14">MUST</span> return the original grant unchanged.
@@ -3880,8 +3879,8 @@ the caller's proof as a resource server (<a href="#handle-propagation" class="au
 then authenticates to the CAI and proves its own key, which the CAI
 places in <code>cnf</code>. For a forwarded request or a scheduled run, the
 workload does not see the caller's proof. Authenticated state that
-designates the actor takes the place of that verification (check 4 in
-<a href="#issuance-checks" class="auto internal xref">Section 4.4.1.2</a>).<a href="#section-8.1-2" class="pilcrow">¶</a></p>
+designates the actor takes the place of that verification
+(<a href="#issuance-checks" class="auto internal xref">Section 4.4.1.2</a>).<a href="#section-8.1-2" class="pilcrow">¶</a></p>
 <p id="section-8.1-3">For a direct request, the access token alone cannot prove to the CAI
 that the actor received a valid call. A compromised resource operator
 can request continuation with any valid token it holds for its
@@ -5444,7 +5443,7 @@ subject_token=&lt;expense-transaction-token&gt;
 </pre><a href="#appendix-B.2.2-2" class="pilcrow">¶</a>
 </div>
 <p id="appendix-B.2.2-3">The CAI verifies the Transaction Token and checks the assignment in
-the TTS routing state (check 4 in <a href="#issuance-checks" class="auto internal xref">Section 4.4.1.2</a>). The assignment
+the TTS routing state (<a href="#issuance-checks" class="auto internal xref">Section 4.4.1.2</a>). The assignment
 links ExpenseService to the specific ExpenseRAS authorization for AT1.
 The <code>req_wl</code> claim identifies ExpenseAPI, which requested the token.
 It does not establish the assignment to ExpenseService.<a href="#appendix-B.2.2-3" class="pilcrow">¶</a></p>
@@ -5461,7 +5460,7 @@ It issues an assertion identifying the Expense CAI in <code>iss</code>
           </h4>
 <p id="appendix-B.2.3-1">ExpenseService presents the assertion to the IdP. The IdP checks
 that it trusts the Expense CAI for ExpenseRAS, the RAS recorded for
-H0 in this tenant (check 3 in <a href="#validation" class="auto internal xref">Section 4.5.3</a>). The IdP issues an
+H0 in this tenant (<a href="#validation" class="auto internal xref">Section 4.5.3</a>). The IdP issues an
 ID-JAG with scope <code>trips.read</code>. ExpenseService redeems it at TravelRAS,
 which binds the child hop (H1) and issues a DPoP-bound access token
 (AT2).<a href="#appendix-B.2.3-1" class="pilcrow">¶</a></p>
