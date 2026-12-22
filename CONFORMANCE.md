@@ -827,7 +827,14 @@ Unless a case says otherwise, assume:
   authorization that does not permit continuation. The RAS then upgrades
   and removes the binding. The CAI has established that the RAS now
   follows 4.2, but the token predates the upgrade. The CAI checks RAS
-  state, finds no binding and returns `invalid_request`.
+  state, finds no binding and returns `invalid_request`. The result is
+  the same for a cached introspection response, with `active` set to
+  `true`, that the RAS produced before the upgrade.
+* Upgrade variant: the CAI cannot tell whether a token that carries the
+  handle predates the upgrade. The token alone does not show that the
+  authorization permits continuation. If RAS state or a fresh
+  introspection response shows that the handle is bound to that
+  authorization, the CAI can issue an assertion.
 * Sections: 4.2, 4.2.2, 4.3.1.2, 4.3.2, 4.3.2.1, 4.3.3.4, 6.2, 7.2, A.1.
 
 ### 42. Handle placed in another IdP's ID-JAG

@@ -778,14 +778,19 @@ the token or introspection response does not identify the IdP, the CAI
 can check RAS state. If the CAI cannot determine the IdP, it does not
 issue an assertion.
 
-Before relying on a handle in an introspection response or a token
-issued by the RAS, the CAI MUST establish through the RAS's metadata
-({{metadata-ras}}) or configuration that the RAS follows the binding
-rules in {{ras-processing}}. A RAS that advertises the continuation
-grant profile follows them, unless it implements an earlier version of
-this document ({{deployment-topologies}}). The handle then shows that
+Before relying on a handle in a token or introspection response, the
+CAI MUST establish through the RAS's metadata ({{metadata-ras}}) or
+configuration that the RAS applied the binding rules in
+{{ras-processing}} when it issued the token or produced the response.
+Metadata that lists the continuation grant profile establishes this,
+unless the RAS might have produced the evidence under an earlier version
+of this document ({{deployment-topologies}}). The handle then shows that
 the RAS accepted the ID-JAG and permits continuation, provided that the
 token is valid or the introspection response is active.
+
+If the CAI cannot establish that these rules applied, it can check
+current RAS state or obtain a fresh introspection response from a RAS
+known to apply them.
 
 * For an access token, use introspection or validate a self-contained
   token. If the result carries no handle, it does not show that the
@@ -3181,8 +3186,8 @@ JWT Authorization Grant specifications, on whose work this document builds.
   authorization, and removes the binding to withdraw permission. A
   handle in a RAS token or active introspection response is therefore
   sufficient evidence for a separate CAI that has established that the
-  RAS follows these binding rules. The CAI also determines which IdP
-  issued the handle.
+  RAS applied these binding rules when it produced the evidence. The
+  CAI also determines which IdP issued the handle.
 * Reorganized the document around one gateway example, and the
   protocol section so that each subsection covers one step at one
   server. Moved idempotent retry into the continuation exchange and
