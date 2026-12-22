@@ -295,9 +295,6 @@ Onward ID-JAG:
 : An ID-JAG the IdP issues in a continuation exchange
   ({{token-exchange}}).
 
-Pairwise subject:
-: A subject identifier specific to a RAS or group of RASes.
-
 Root ID-JAG:
 : An ID-JAG the IdP issues in a root exchange ({{root-establishment}}).
 
