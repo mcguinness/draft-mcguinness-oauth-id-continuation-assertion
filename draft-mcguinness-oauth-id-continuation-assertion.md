@@ -1704,8 +1704,8 @@ Tenant policy can set shared hop-count and rate limits on a chain
 authorization ({{chain-authorization}}). Ending a chain does not
 erase its contribution to either shared limit.
 
-For example, a root and two child hops count as three of five
-shared hops. If a matching root exchange after refresh token
+For example, with a shared hop-count limit of five, a root and two
+child hops use three. If a matching root exchange after refresh token
 rotation establishes a second chain, its root counts as the fourth
 hop. One more continuation from either chain exhausts the limit.
 
