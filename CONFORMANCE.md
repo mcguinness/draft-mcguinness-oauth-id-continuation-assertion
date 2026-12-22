@@ -228,7 +228,11 @@ Unless a case says otherwise, assume:
   `wiki-gw-27` at WikiRAS. If the client authenticates there as
   `wiki-gw-28`, a different client, WikiRAS returns `invalid_grant`
   even with a valid proof for the bound key.
-* Sections: 4.5.5, 4.5.6.1, 4.5.6.2, 4.6.4, 4.7, 4.8, 7, 7.1, 7.2.
+* Variant: after recovery through another IdP registration, the
+  client presents the unredeemed ID-JAG and a fresh proof of the
+  bound key. WikiRAS accepts the proof without client authentication,
+  uses `wiki-gw-27` from the grant and issues an access token.
+* Sections: 4.5.5, 4.5.6.1, 4.5.6.2, 4.6.4, 4.7, 4.8, 7, 7.1, 7.2, 8.3.
 
 ## Simultaneous Failures
 
@@ -549,6 +553,10 @@ Unless a case says otherwise, assume:
 * Contrast: if a `resource` value is malformed, the response is
   `invalid_target` even if the tenant has disabled the actor. The
   request-parameter check precedes the authorization check.
+* Contrast: if the request also includes an `authorization_details`
+  object of an unsupported type, the response is
+  `invalid_authorization_details`. That error takes precedence over
+  the resource and scope errors.
 * Sections: 4.5.3 (checks 1 and 7), 4.5.3.2, 4.5.5, 4.7.
 
 ## Assertion Issuance Errors
