@@ -1356,14 +1356,6 @@ services that support continuation.<a href="#section-abstract-2" class="pilcrow"
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7">
             <p id="section-toc.1-1.7.1"><a href="#section-7" class="auto internal xref">7</a>.  <a href="#name-idempotent-retry-optional" class="internal xref">Idempotent Retry (Optional)</a></p>
-<ul class="compact toc ulBare ulEmpty">
-<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7.2.1">
-                <p id="section-toc.1-1.7.2.1.1"><a href="#section-7.1" class="auto internal xref">7.1</a>.  <a href="#name-request-fingerprint-and-res" class="internal xref">Request Fingerprint and Reservation State</a></p>
-</li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7.2.2">
-                <p id="section-toc.1-1.7.2.2.1"><a href="#section-7.2" class="auto internal xref">7.2</a>.  <a href="#name-recovery-of-an-issued-grant" class="internal xref">Recovery of an Issued Grant</a></p>
-</li>
-            </ul>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8">
             <p id="section-toc.1-1.8.1"><a href="#section-8" class="auto internal xref">8</a>.  <a href="#name-security-considerations" class="internal xref">Security Considerations</a></p>
@@ -2776,23 +2768,19 @@ key. The target RAS verifies the binding (<a href="#onward-redemption" class="au
           <h4 id="name-request-validation">
 <a href="#section-4.5.3" class="section-number selfRef">4.5.3. </a><a href="#name-request-validation" class="section-name selfRef">Request Validation</a>
           </h4>
-<p id="section-4.5.3-1">For a new grant, assertion validation and issuer trust replace the
-subject token validation in Section 4.3.3 of
+<p id="section-4.5.3-1">Assertion validation and issuer trust replace the subject token
+validation in Section 4.3.3 of
 <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>. The IdP verifies
 the issuing CAI's authority for the hop.<a href="#section-4.5.3-1" class="pilcrow">¶</a></p>
-<p id="section-4.5.3-2">The IdP applies the request-parameter check (check 1) before it
-determines whether a request qualifies for recovery, with the same
-errors on both paths. If the IdP offers idempotent retry and the
-request qualifies for recovery (<a href="#idempotent-retry" class="auto internal xref">Section 7</a>), the IdP then
-applies only the checks in <a href="#recovery-checks" class="auto internal xref">Section 7.2</a>.<a href="#section-4.5.3-2" class="pilcrow">¶</a></p>
-<p id="section-4.5.3-3">Otherwise, the IdP <span class="bcp14">MUST</span> reject the request unless all of the following
-checks pass. The numbered checks apply in the order listed. Within a
-numbered check, conditions that result in different errors apply in
-the order listed, and conditions that result in the same error can
-apply in any order. <a href="#continuation-authorization" class="auto internal xref">Section 4.5.3.2</a> specifies the
-order within the authorization check. A failed check results in
-<code>invalid_request</code> unless another error is specified for that failure.
-<a href="#error-response" class="auto internal xref">Section 4.5.5</a> specifies precedence.<a href="#section-4.5.3-3" class="pilcrow">¶</a></p>
+<p id="section-4.5.3-2">The IdP applies the following checks in the order listed and <span class="bcp14">MUST</span>
+reject the request if any of them fails. The first failure determines
+the error, both across checks and within a check. The error is
+<code>invalid_request</code> unless another is specified for that failure. An
+idempotent retry skips some of the checks (<a href="#idempotent-retry" class="auto internal xref">Section 7</a>).<a href="#section-4.5.3-2" class="pilcrow">¶</a></p>
+<p id="section-4.5.3-3">The authorization check has its own order
+(<a href="#continuation-authorization" class="auto internal xref">Section 4.5.3.2</a>). <a href="#error-response" class="auto internal xref">Section 4.5.5</a> specifies where
+errors outside these checks apply, such as failed client
+authentication.<a href="#section-4.5.3-3" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="section-4.5.3-4">
 <li id="section-4.5.3-4.1">
               <p id="section-4.5.3-4.1.1">Request parameters. The request includes every required parameter
@@ -2847,7 +2835,8 @@ not expired, and any <code>nbf</code> time has passed (Section 4.1.5 of
 <span>[<a href="#RFC7519" class="cite xref">RFC7519</a>]</span>). The <code>exp</code> value follows <code>iat</code>. The assertion's lifetime
 does not exceed the IdP's maximum (<a href="#assertion-claims" class="auto internal xref">Section 3.2</a>). The IdP has
 no reservation for the assertion's (<code>iss</code>, <code>jti</code>) pair
-(<a href="#validation-replay" class="auto internal xref">Section 4.7</a>).<a href="#section-4.5.3-4.5.1" class="pilcrow">¶</a></p>
+(<a href="#validation-replay" class="auto internal xref">Section 4.7</a>), except for a matching retry at an IdP that
+offers idempotent retry (<a href="#idempotent-retry" class="auto internal xref">Section 7</a>).<a href="#section-4.5.3-4.5.1" class="pilcrow">¶</a></p>
 </li>
             <li id="section-4.5.3-4.6">
               <p id="section-4.5.3-4.6.1">Chain state. Both of the following hold.<a href="#section-4.5.3-4.6.1" class="pilcrow">¶</a></p>
@@ -3046,7 +3035,7 @@ can omit the claim.<a href="#section-4.5.4-3" class="pilcrow">¶</a></p>
 of the presented hop before returning an ID-JAG
 carrying the resolved target <code>sub</code> and the child hop's fresh handle.
 A successful idempotent retry returns the previously issued grant
-unchanged and creates no new hop or handle (<a href="#recovery-checks" class="auto internal xref">Section 7.2</a>).<a href="#section-4.5.4-4" class="pilcrow">¶</a></p>
+unchanged and creates no new hop or handle (<a href="#idempotent-retry" class="auto internal xref">Section 7</a>).<a href="#section-4.5.4-4" class="pilcrow">¶</a></p>
 <p id="section-4.5.4-5">The response has no separate parameter for the handle or chain
 expiry. Deployments can signal expiry through task or authorization
 state, an optional ID-JAG claim or a management API.<a href="#section-4.5.4-5" class="pilcrow">¶</a></p>
@@ -3072,53 +3061,46 @@ the IdP <span class="bcp14">MUST</span> reject the request with HTTP status code
 Unavailable) and <span class="bcp14">MAY</span> include a <code>Retry-After</code> header field
 (Section 15.6.4 of <span>[<a href="#RFC9110" class="cite xref">RFC9110</a>]</span>). The same applies to a root exchange
 that would establish a chain (<a href="#chain-establishment" class="auto internal xref">Section 4.1.2</a>). A request that
-fails an earlier check needing no such state gets that check's error.
-The request-parameter check in <a href="#validation" class="auto internal xref">Section 4.5.3</a> needs no such state and
-precedes the decision on recovery. An IdP that offers idempotent retry
-needs reservation state to determine whether a well-formed request
-qualifies for recovery (<a href="#idempotent-retry" class="auto internal xref">Section 7</a>).<a href="#section-4.5.5-2" class="pilcrow">¶</a></p>
-<p id="section-4.5.5-3">If neither applies and the request qualifies for recovery,
-the IdP <span class="bcp14">MUST</span> use the error code for the first failed check in
-<a href="#recovery-checks" class="auto internal xref">Section 7.2</a>.<a href="#section-4.5.5-3" class="pilcrow">¶</a></p>
-<p id="section-4.5.5-4">For other failures outside recovery, the IdP <span class="bcp14">MUST</span> return the first
-applicable error in this order.<a href="#section-4.5.5-4" class="pilcrow">¶</a></p>
-<ol start="1" type="1" class="normal type-1" id="section-4.5.5-5">
-<li id="section-4.5.5-5.1">
-              <p id="section-4.5.5-5.1.1">If the request fails the request-parameter check in
-<a href="#validation" class="auto internal xref">Section 4.5.3</a>, that check determines the error.<a href="#section-4.5.5-5.1.1" class="pilcrow">¶</a></p>
+fails an earlier check needing no such state gets that check's error.<a href="#section-4.5.5-2" class="pilcrow">¶</a></p>
+<p id="section-4.5.5-3">For other failures, the IdP <span class="bcp14">MUST</span> return the first applicable error in
+this order.<a href="#section-4.5.5-3" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="normal type-1" id="section-4.5.5-4">
+<li id="section-4.5.5-4.1">
+              <p id="section-4.5.5-4.1.1">If the request fails the request-parameter check in
+<a href="#validation" class="auto internal xref">Section 4.5.3</a>, that check determines the error.<a href="#section-4.5.5-4.1.1" class="pilcrow">¶</a></p>
 </li>
-            <li id="section-4.5.5-5.2">
-              <p id="section-4.5.5-5.2.1">Otherwise, if the client lacks permission to use the Token Exchange
+            <li id="section-4.5.5-4.2">
+              <p id="section-4.5.5-4.2.1">Otherwise, if the client lacks permission to use the Token Exchange
 grant type, the error is <code>unauthorized_client</code>. Whether the actor
-may continue from this hop is a separate authorization check.<a href="#section-4.5.5-5.2.1" class="pilcrow">¶</a></p>
+may continue from this hop is a separate authorization check.<a href="#section-4.5.5-4.2.1" class="pilcrow">¶</a></p>
 </li>
-            <li id="section-4.5.5-5.3">
-              <p id="section-4.5.5-5.3.1">Otherwise, the first failed check in <a href="#validation" class="auto internal xref">Section 4.5.3</a> determines the
+            <li id="section-4.5.5-4.3">
+              <p id="section-4.5.5-4.3.1">Otherwise, the first failed check in <a href="#validation" class="auto internal xref">Section 4.5.3</a> determines the
 error. If the authorization check fails for more than one reason,
 <a href="#continuation-authorization" class="auto internal xref">Section 4.5.3.2</a> specifies which errors the IdP can
-return. An unverified assertion never determines the response.<a href="#section-4.5.5-5.3.1" class="pilcrow">¶</a></p>
+return. An unverified assertion never determines the response.<a href="#section-4.5.5-4.3.1" class="pilcrow">¶</a></p>
 </li>
           </ol>
-<p id="section-4.5.5-6">The following rules apply to both paths.<a href="#section-4.5.5-6" class="pilcrow">¶</a></p>
+<p id="section-4.5.5-5">The following rules also apply.<a href="#section-4.5.5-5" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-4.5.5-7.1">
-              <p id="section-4.5.5-7.1.1">When the IdP reaches the proof check, a missing or invalid DPoP
+<li class="normal" id="section-4.5.5-6.1">
+              <p id="section-4.5.5-6.1.1">When the IdP reaches the proof check, a missing or invalid DPoP
 proof results in <code>invalid_dpop_proof</code> (Sections 4.3 and 5 of
 <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>). This profile adds a comparison of the proof's key with
 the assertion's <code>cnf</code> to that check, so a proof signed with another
 key also results in <code>invalid_dpop_proof</code>. If the key matches <code>cnf</code> and
 the only defect is a missing or incorrect required nonce, the error
-is <code>use_dpop_nonce</code> (Section 8 of <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>).<a href="#section-4.5.5-7.1.1" class="pilcrow">¶</a></p>
+is <code>use_dpop_nonce</code> (Section 8 of <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>).<a href="#section-4.5.5-6.1.1" class="pilcrow">¶</a></p>
 </li>
-            <li class="normal" id="section-4.5.5-7.2">
-              <p id="section-4.5.5-7.2.1">The IdP withholds chain-state errors until the actor authenticates
+            <li class="normal" id="section-4.5.5-6.2">
+              <p id="section-4.5.5-6.2.1">The IdP withholds chain-state errors until the actor authenticates
 and proves possession of the key. The IdP <span class="bcp14">MUST</span> return
 <code>invalid_continuation</code> if the first failed check establishes that
 the handle identifies an issued hop that is permanently unusable.
-The IdP <span class="bcp14">MUST NOT</span> return it otherwise.<a href="#section-4.5.5-7.2.1" class="pilcrow">¶</a></p>
+The IdP <span class="bcp14">MUST NOT</span> return it otherwise.<a href="#section-4.5.5-6.2.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
-<p id="section-4.5.5-8">For client error handling, see <a href="#client-recovery" class="auto internal xref">Section 4.8</a>.<a href="#section-4.5.5-8" class="pilcrow">¶</a></p>
+<p id="section-4.5.5-7">For client error handling, see <a href="#client-recovery" class="auto internal xref">Section 4.8</a>.<a href="#section-4.5.5-7" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="client-identity">
@@ -3166,8 +3148,7 @@ registration for that tenant or one that applies to every tenant.<a href="#secti
 <p id="section-4.5.6.2-2">Without either registration, the request fails as an <code>act</code> mismatch
 even if both strings match. Whether a resolved client is enabled for
 the tenant is an authorization decision (<a href="#continuation-authorization" class="auto internal xref">Section 4.5.3.2</a>).
-Recovery of a previously issued grant omits this decision
-(<a href="#recovery-checks" class="auto internal xref">Section 7.2</a>).<a href="#section-4.5.6.2-2" class="pilcrow">¶</a></p>
+An idempotent retry omits this decision (<a href="#idempotent-retry" class="auto internal xref">Section 7</a>).<a href="#section-4.5.6.2-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -3400,8 +3381,10 @@ and may issue a bearer access token under the base profile.<a href="#section-4.6
 <p id="section-4.7-1">The IdP <span class="bcp14">MUST</span> issue at most one grant per assertion, even if requests
 arrive concurrently, by atomically reserving the assertion's (<code>iss</code>, <code>jti</code>)
 pair after validation succeeds and before issuing the grant. Only the
-first request can acquire the reservation. Failed validation neither
-creates a reservation nor modifies an existing one.<a href="#section-4.7-1" class="pilcrow">¶</a></p>
+first request can acquire the reservation. A concurrent request that
+loses the reservation fails check 5 in <a href="#validation" class="auto internal xref">Section 4.5.3</a> with
+<code>invalid_request</code>. Failed validation neither creates a reservation nor
+modifies an existing one.<a href="#section-4.7-1" class="pilcrow">¶</a></p>
 <p id="section-4.7-2">Including <code>iss</code> in the reservation key prevents one issuer's assertion
 identifiers from interfering with another issuer's replay protection,
 even if two CAIs trusted in one tenant use the same <code>jti</code> value.<a href="#section-4.7-2" class="pilcrow">¶</a></p>
@@ -3413,8 +3396,8 @@ validation (<a href="#validation" class="auto internal xref">Section 4.5.3</a>) 
 <p id="section-4.7-5">The IdP <span class="bcp14">MUST</span> retain the reservation through <code>exp</code> plus the permitted
 clock skew. If reservation state is temporarily unavailable to the
 IdP, the IdP rejects the request (<a href="#error-response" class="auto internal xref">Section 4.5.5</a>).<a href="#section-4.7-5" class="pilcrow">¶</a></p>
-<p id="section-4.7-6">For replay prevention, an IdP without idempotent retry need retain
-only the reserved pairs. For recovery, see <a href="#idempotent-retry" class="auto internal xref">Section 7</a>.<a href="#section-4.7-6" class="pilcrow">¶</a></p>
+<p id="section-4.7-6">An IdP that does not offer idempotent retry need retain only the
+reserved pairs. For retries, see <a href="#idempotent-retry" class="auto internal xref">Section 7</a>.<a href="#section-4.7-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="client-recovery">
@@ -3491,8 +3474,8 @@ presented hop. An ended chain requires a new, authorized root
 exchange with an active anchor (<a href="#root-establishment" class="auto internal xref">Section 4.1</a>). A client
 without a suitable subject token depends on the root client for
 that exchange. Old handles remain unusable.<a href="#section-4.8.1-1" class="pilcrow">¶</a></p>
-<p id="section-4.8.1-2">For a new grant, an IdP that has discarded an ended chain's hop
-records (<a href="#implementation-state" class="auto internal xref">Appendix A.4</a>) cannot resolve the handle and
+<p id="section-4.8.1-2">An IdP that has discarded an ended chain's hop records
+(<a href="#implementation-state" class="auto internal xref">Appendix A.4</a>) cannot resolve the handle and
 returns <code>invalid_request</code> (check 3 in <a href="#validation" class="auto internal xref">Section 4.5.3</a>).<a href="#section-4.8.1-2" class="pilcrow">¶</a></p>
 <p id="section-4.8.1-3">If a well-formed request with a fresh assertion again fails with
 <code>invalid_request</code>, the chain may have ended or the CAI and the IdP
@@ -3533,21 +3516,24 @@ IdP offers idempotent retry (<a href="#idempotent-retry" class="auto internal xr
 assertion.<a href="#section-4.8.3-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-4.8.3-2.1">
-              <p id="section-4.8.3-2.1.1">To recover the original grant, preserve the request fingerprint
-(<a href="#request-fingerprint" class="auto internal xref">Section 7.1</a>), authenticate again and sign a fresh
-DPoP proof with the same key.<a href="#section-4.8.3-2.1.1" class="pilcrow">¶</a></p>
+              <p id="section-4.8.3-2.1.1">To obtain the original grant, repeat the request parameters
+unchanged, authenticate again, and sign a fresh DPoP proof with the
+same key. A retry can succeed only until the assertion or the grant
+expires.<a href="#section-4.8.3-2.1.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-4.8.3-2.2">
               <p id="section-4.8.3-2.2.1">A fresh assertion can yield an equivalent grant and a sibling hop.
 Issuance still depends on fresh acceptance evidence and applicable
-limits (<a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>).<a href="#section-4.8.3-2.2.1" class="pilcrow">¶</a></p>
+limits (<a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>). If the original grant consumed the
+last available hop, a fresh assertion cannot replace it while that
+limit applies.<a href="#section-4.8.3-2.2.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
-<p id="section-4.8.3-3">On retry, <code>invalid_request</code> does not distinguish a fingerprint
-mismatch, a pending or failed reservation, unsupported retry, or
-expiry of the retry window or grant. Retrying the original request
-can still succeed if the first presentation was pending or the
-failed retry differed from the original.<a href="#section-4.8.3-3" class="pilcrow">¶</a></p>
+<p id="section-4.8.3-3">On retry, <code>invalid_request</code> does not indicate which check failed or
+whether the IdP offers idempotent retry. Repeating the original request
+can still succeed if the IdP had not finished processing the first one
+or the failed retry differed from the original. Otherwise, the client
+obtains a fresh assertion.<a href="#section-4.8.3-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -3572,7 +3558,7 @@ remain valid. Credential and chain lifetimes are independent.<a href="#section-5
         <tbody>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">Assertion</td>
-            <td class="text-left" rowspan="1" colspan="1">Only recovery can succeed (<a href="#recovery-checks" class="auto internal xref">Section 7.2</a>).</td>
+            <td class="text-left" rowspan="1" colspan="1">The IdP no longer accepts it, even for a retry (<a href="#idempotent-retry" class="auto internal xref">Section 7</a>).</td>
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">ID-JAG</td>
@@ -3729,10 +3715,10 @@ even if the session produced the grant. Through a policy event or at
 the next continuation, the IdP observes that the tenant has withdrawn
 permission to continue the chain.
 Restoring permission cannot revive an ended chain. Ending a chain
-blocks both continuation and recovery (<a href="#recovery-checks" class="auto internal xref">Section 7.2</a>).<a href="#section-5.3-4" class="pilcrow">¶</a></p>
+blocks both continuation and idempotent retry (<a href="#idempotent-retry" class="auto internal xref">Section 7</a>).<a href="#section-5.3-4" class="pilcrow">¶</a></p>
 <p id="section-5.3-5">RAS withdrawal can take effect later if the CAI relies on
 self-contained evidence (<a href="#issuance-checks" class="auto internal xref">Section 4.4.1.2</a>). Existing assertions
-remain subject to <a href="#validation" class="auto internal xref">Section 4.5.3</a> or, for recovery, <a href="#recovery-checks" class="auto internal xref">Section 7.2</a>.
+remain subject to <a href="#validation" class="auto internal xref">Section 4.5.3</a>.
 RAS withdrawal alone does not stop continuation from descendants
 accepted at other RASes. Ending the chain or revoking the subtree at
 the IdP does.<a href="#section-5.3-5" class="pilcrow">¶</a></p>
@@ -3863,8 +3849,9 @@ server's metadata (<span>[<a href="#RFC8414" class="cite xref">RFC8414</a>]</spa
 the IdP uses authenticated configuration. The IdP <span class="bcp14">MUST</span> refresh remotely
 obtained keys under a bounded cache policy. Once the refresh takes
 effect, a key removed from the JWK Set can no longer validate assertions.<a href="#section-6.3-2" class="pilcrow">¶</a></p>
-<p id="section-6.3-3">The IdP applies current issuer and key configuration to new grants,
-including on existing chains. Recovery follows <a href="#recovery-checks" class="auto internal xref">Section 7.2</a>.<a href="#section-6.3-3" class="pilcrow">¶</a></p>
+<p id="section-6.3-3">The IdP applies current issuer and key configuration to every
+continuation request, including idempotent retries and requests on
+existing chains.<a href="#section-6.3-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -3874,130 +3861,32 @@ including on existing chains. Recovery follows <a href="#recovery-checks" class=
       <h2 id="name-idempotent-retry-optional">
 <a href="#section-7" class="section-number selfRef">7. </a><a href="#name-idempotent-retry-optional" class="section-name selfRef">Idempotent Retry (Optional)</a>
       </h2>
-<p id="section-7-1">An IdP <span class="bcp14">MAY</span> offer idempotent retry by binding the reservation
-(<a href="#validation-replay" class="auto internal xref">Section 4.7</a>) to a fingerprint of the first authorized
-request. It records reservation state as RESERVED, ISSUED or FAILED,
-independently of hop acceptance. These names describe the states an
-IdP distinguishes, not a required representation.<a href="#section-7-1" class="pilcrow">¶</a></p>
-<p id="section-7-2">Within the retry window, the IdP processes a request as recovery
-if the SHA-256 hash of <code>subject_token</code> matches that in an ISSUED
-reservation. Recovery requires a full fingerprint match and the
-other checks in <a href="#recovery-checks" class="auto internal xref">Section 7.2</a>. All other requests follow
-<a href="#validation" class="auto internal xref">Section 4.5.3</a>.<a href="#section-7-2" class="pilcrow">¶</a></p>
-<div id="request-fingerprint">
-<section id="section-7.1">
-        <h3 id="name-request-fingerprint-and-res">
-<a href="#section-7.1" class="section-number selfRef">7.1. </a><a href="#name-request-fingerprint-and-res" class="section-name selfRef">Request Fingerprint and Reservation State</a>
-        </h3>
-<p id="section-7.1-1">The fingerprint <span class="bcp14">MUST</span> cover all of the following.<a href="#section-7.1-1" class="pilcrow">¶</a></p>
+<p id="section-7-1">If the IdP's response is lost, the client can send the same request
+again. An IdP <span class="bcp14">MAY</span> offer idempotent retry, which returns the original
+grant instead of rejecting the reserved assertion.<a href="#section-7-1" class="pilcrow">¶</a></p>
+<p id="section-7-2">When the assertion is already reserved, the IdP processes the request
+like any other (<a href="#validation" class="auto internal xref">Section 4.5.3</a>, <a href="#error-response" class="auto internal xref">Section 4.5.5</a>), with two changes.<a href="#section-7-2" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-7.1-2.1">
-            <p id="section-7.1-2.1.1">The exact <code>audience</code> string.<a href="#section-7.1-2.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-7-3.1">
+          <p id="section-7-3.1.1">The replay condition in check 5 passes if the request matches the one
+that produced the grant and the grant has not expired. If no grant
+has been issued yet, the condition fails.<a href="#section-7-3.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-7.1-2.2">
-            <p id="section-7.1-2.2.1">The <code>resource</code> values as an order-independent set.<a href="#section-7.1-2.2.1" class="pilcrow">¶</a></p>
+        <li class="normal" id="section-7-3.2">
+          <p id="section-7-3.2.1">The limits in check 6 and the authorization check (check 7) do not
+apply. A retry adds no hop and uses no limit budget.<a href="#section-7-3.2.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-7.1-2.3">
-            <p id="section-7.1-2.3.1">The <code>scope</code> values as an order-independent set.<a href="#section-7.1-2.3.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="section-7.1-2.4">
-            <p id="section-7.1-2.4.1">The exact <code>authorization_details</code> JSON after form decoding. A
-different serialization constitutes a different request.<a href="#section-7.1-2.4.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="section-7.1-2.5">
-            <p id="section-7.1-2.5.1">The <code>iss</code> and <code>sub</code> of the authenticated client's canonical actor
-identity.<a href="#section-7.1-2.5.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="section-7.1-2.6">
-            <p id="section-7.1-2.6.1">The confirmation key in <code>cnf</code> (its <code>jkt</code> thumbprint in this version).<a href="#section-7.1-2.6.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="section-7.1-2.7">
-            <p id="section-7.1-2.7.1">A SHA-256 hash of the exact <code>subject_token</code> after form decoding.
-This binds the fingerprint to the assertion and its handle.<a href="#section-7.1-2.7.1" class="pilcrow">¶</a></p>
-</li>
-        </ul>
-<p id="section-7.1-3">The fingerprint covers only these values. Recovery still requires
-fresh client authentication (<a href="#recovery-checks" class="auto internal xref">Section 7.2</a>), but the client
-registration and credential used do not participate in matching.
-Another registration of the same canonical actor can therefore recover
-the grant by authenticating and proving possession of the <code>cnf</code> key.<a href="#section-7.1-3" class="pilcrow">¶</a></p>
-<p id="section-7.1-4">Recovery preserves the original ID-JAG's <code>client_id</code>. A client that
-authenticates at redemption still uses the registration identified
-by <code>client_id</code> at the target RAS (Section 4.4.1 of
-<span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>).<a href="#section-7.1-4" class="pilcrow">¶</a></p>
-<p id="section-7.1-5">In addition to the retention required by <a href="#validation-replay" class="auto internal xref">Section 4.7</a>, an
-IdP offering idempotent retry <span class="bcp14">MUST</span> retain the ISSUED reservation, its
-fingerprint, and its result for a retry window it defines. The IdP <span class="bcp14">MAY</span>
-advertise or document that window.<a href="#section-7.1-5" class="pilcrow">¶</a></p>
-<p id="section-7.1-6">While the first presentation is pending (RESERVED), a second
-presentation fails the replay check (<a href="#validation" class="auto internal xref">Section 4.5.3</a>). The client can
-retry once the first presentation completes (<a href="#client-recovery" class="auto internal xref">Section 4.8</a>).<a href="#section-7.1-6" class="pilcrow">¶</a></p>
-<p id="section-7.1-7">A reservation that has not reached ISSUED before <code>exp</code> plus the
-permitted clock skew becomes FAILED. This state is final. Subsequent
-presentations fail the freshness and replay check in <a href="#validation" class="auto internal xref">Section 4.5.3</a>,
-and the client obtains a fresh assertion.<a href="#section-7.1-7" class="pilcrow">¶</a></p>
-<p id="section-7.1-8">Application idempotency is out of scope. Discovery of retry support
-remains open (<a href="#open-items" class="auto internal xref">Appendix C</a>).<a href="#section-7.1-8" class="pilcrow">¶</a></p>
-</section>
-</div>
-<div id="recovery-checks">
-<section id="section-7.2">
-        <h3 id="name-recovery-of-an-issued-grant">
-<a href="#section-7.2" class="section-number selfRef">7.2. </a><a href="#name-recovery-of-an-issued-grant" class="section-name selfRef">Recovery of an Issued Grant</a>
-        </h3>
-<p id="section-7.2-1">Recovery (<a href="#idempotent-retry" class="auto internal xref">Section 7</a>) can succeed only within the retry
-window and before the issued grant expires. It can succeed after
-the assertion expires.<a href="#section-7.2-1" class="pilcrow">¶</a></p>
-<p id="section-7.2-2">For recovery, the IdP <span class="bcp14">MUST</span> verify the following conditions in order.
-A failed check results in <code>invalid_request</code> unless the check specifies
-another error. <a href="#error-response" class="auto internal xref">Section 4.5.5</a> specifies precedence.<a href="#section-7.2-2" class="pilcrow">¶</a></p>
-<ol start="1" type="1" class="normal type-1" id="section-7.2-3">
-<li id="section-7.2-3.1">
-            <p id="section-7.2-3.1.1">The requesting client authenticates successfully. Failure results
-in <code>invalid_client</code>.<a href="#section-7.2-3.1.1" class="pilcrow">¶</a></p>
-</li>
-          <li id="section-7.2-3.2">
-            <p id="section-7.2-3.2.1">The request satisfies the request-parameter check in <a href="#validation" class="auto internal xref">Section 4.5.3</a>.
-Failure results in the error that check specifies.<a href="#section-7.2-3.2.1" class="pilcrow">¶</a></p>
-</li>
-          <li id="section-7.2-3.3">
-            <p id="section-7.2-3.3.1">The issued grant has not expired.<a href="#section-7.2-3.3.1" class="pilcrow">¶</a></p>
-</li>
-          <li id="section-7.2-3.4">
-            <p id="section-7.2-3.4.1">The requester's canonical actor identity resolves within the chain's
-tenant (<a href="#tenant-registration" class="auto internal xref">Section 4.5.6.2</a>).<a href="#section-7.2-3.4.1" class="pilcrow">¶</a></p>
-</li>
-          <li id="section-7.2-3.5">
-            <p id="section-7.2-3.5.1">The request matches the fingerprint, including that identity.<a href="#section-7.2-3.5.1" class="pilcrow">¶</a></p>
-</li>
-          <li id="section-7.2-3.6">
-            <p id="section-7.2-3.6.1">The DPoP proof demonstrates possession of the <code>cnf</code> key. A failed
-proof check results in the error that <a href="#error-response" class="auto internal xref">Section 4.5.5</a> specifies
-for DPoP proofs.<a href="#section-7.2-3.6.1" class="pilcrow">¶</a></p>
-</li>
-          <li id="section-7.2-3.7">
-            <p id="section-7.2-3.7.1">Neither the hop identified by the assertion nor any ancestor is
-revoked. The chain has not ended, including through chain expiry,
-anchor expiry or withdrawal of permission to continue
-(<a href="#lifecycle-ending" class="auto internal xref">Section 5.3</a>). Failure results in <code>invalid_continuation</code>.<a href="#section-7.2-3.7.1" class="pilcrow">¶</a></p>
-</li>
-        </ol>
-<p id="section-7.2-4">If these checks succeed, the IdP <span class="bcp14">MUST</span> return the grant unchanged.
-Otherwise, it <span class="bcp14">MUST</span> reject the request under <a href="#error-response" class="auto internal xref">Section 4.5.5</a>.
-The IdP never extends or reissues the grant. If the response includes
-<code>expires_in</code>, it gives the grant's remaining lifetime. After the grant
-expires, the client obtains a fresh assertion.<a href="#section-7.2-4" class="pilcrow">¶</a></p>
-<p id="section-7.2-5">Recovery applies no other validation or policy checks. Changes to issuer
-trust or to actor or target authorization do not prevent recovery. This
-includes changes to the client's enablement for the chain's tenant and to
-its permission to use the grant type.<a href="#section-7.2-5" class="pilcrow">¶</a></p>
-<p id="section-7.2-6">Revoking only the child hop created by the original exchange blocks
-continuation from that child. The client can still recover the
-unexpired ID-JAG under the conditions above (<a href="#lifecycle-ending" class="auto internal xref">Section 5.3</a>).<a href="#section-7.2-6" class="pilcrow">¶</a></p>
-<p id="section-7.2-7">Recovery adds no hop and consumes no fan-out, hop-count, or rate
-budget. Deployments can throttle repeated requests.<a href="#section-7.2-7" class="pilcrow">¶</a></p>
-</section>
-</div>
+      </ul>
+<p id="section-7-4">If the checks pass, the IdP <span class="bcp14">MUST</span> return the original grant unchanged.
+Any <code>expires_in</code> value gives its remaining lifetime.<a href="#section-7-4" class="pilcrow">¶</a></p>
+<p id="section-7-5">Two requests match if their <code>subject_token</code>, <code>audience</code>, and
+<code>authorization_details</code> values are identical after form decoding and
+their <code>resource</code> and <code>scope</code> values are the same sets. A parameter
+omitted from one request is omitted from the other.<a href="#section-7-5" class="pilcrow">¶</a></p>
+<p id="section-7-6">Client authentication and the DPoP proof are fresh on each request and
+are not compared. Another registration of the same canonical actor can
+therefore retry with the same key. The ID-JAG keeps its original
+<code>client_id</code> (<a href="#security-actor-issuers" class="auto internal xref">Section 8.3</a>).<a href="#section-7-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="security">
@@ -4083,8 +3972,8 @@ issuing assertions for that authorization. Without single use, an
 actor whose RAS authorization had lapsed could reuse a consumed
 assertion until it expires, for any target the chain authorization
 and current policy permit. Single use bounds that exposure to one
-grant. Optional recovery returns the same grant
-(<a href="#recovery-checks" class="auto internal xref">Section 7.2</a>).<a href="#section-8.1-7" class="pilcrow">¶</a></p>
+grant. An idempotent retry returns the same grant
+(<a href="#idempotent-retry" class="auto internal xref">Section 7</a>).<a href="#section-8.1-7" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="security-authorization">
@@ -4129,14 +4018,14 @@ actor in another domain or tenant, letting a workload authenticate to
 the IdP as that actor. The IdP determines which authority can name
 each actor from client registrations or trusted credential issuer
 configuration (<a href="#client-identity" class="auto internal xref">Section 4.5.6</a>).<a href="#section-8.3-1" class="pilcrow">¶</a></p>
-<p id="section-8.3-2">Clients with different registrations can recover the same grant,
+<p id="section-8.3-2">Clients with different registrations can obtain the same grant,
 including inherited actor members, if they authenticate as the same
 canonical actor and prove possession of the same confirmation key
-(<a href="#request-fingerprint" class="auto internal xref">Section 7.1</a>).
+(<a href="#idempotent-retry" class="auto internal xref">Section 7</a>).
 If the target RAS accepts proof of possession without client
-authentication, the recovering client can also redeem the grant
+authentication, the retrying client can also redeem the grant
 under the original <code>client_id</code> (Section 4.4.1 of
-<span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>). To keep recovery
+<span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>). To keep retries
 separate, assign distinct canonical actor identities.<a href="#section-8.3-2" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -4246,9 +4135,9 @@ across unrelated users or sessions (Section 8 of
 <p id="section-9-4">The client and target RAS can see inherited actor identifiers and
 extension members in the onward ID-JAG. The IdP denies a new grant
 if policy forbids disclosure (<a href="#continuation-authorization" class="auto internal xref">Section 4.5.3.2</a>).
-Successful recovery returns the original grant without rechecking
-disclosure policy, including to another registration of the same
-actor (<a href="#recovery-checks" class="auto internal xref">Section 7.2</a>, <a href="#security-actor-issuers" class="auto internal xref">Section 8.3</a>).<a href="#section-9-4" class="pilcrow">¶</a></p>
+A successful idempotent retry returns the original grant without
+rechecking disclosure policy, including to another registration of the
+same actor (<a href="#idempotent-retry" class="auto internal xref">Section 7</a>, <a href="#security-actor-issuers" class="auto internal xref">Section 8.3</a>).<a href="#section-9-4" class="pilcrow">¶</a></p>
 <p id="section-9-5">Descendant grants preserve inherited actor objects unchanged. When
 creating an actor object, the IdP can minimize disclosure by including
 only members suitable for every later recipient on that branch. This
@@ -4900,9 +4789,8 @@ building the tree if handles resolve to the same root and chain
 authorization and replay reservations remain in force.<a href="#appendix-A.4-1.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="appendix-A.4-1.2">
-            <p id="appendix-A.4-1.2.1">An IdP that offers idempotent retry retains enough hop and chain
-state to apply the recovery checks (<a href="#recovery-checks" class="auto internal xref">Section 7.2</a>) throughout
-the retry window, even after the chain ends.<a href="#appendix-A.4-1.2.1" class="pilcrow">¶</a></p>
+            <p id="appendix-A.4-1.2.1">An IdP that offers idempotent retry stores the issued grant and its
+request parameters with the reservation (<a href="#idempotent-retry" class="auto internal xref">Section 7</a>).<a href="#appendix-A.4-1.2.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="appendix-A.4-1.3">
             <p id="appendix-A.4-1.3.1">Storing each hop's issued <code>act</code> value, if any, lets the IdP carry
@@ -5503,7 +5391,7 @@ assertion. If the IdP supports idempotent retry, ToolGateway can
 instead repeat the same exchange with the original assertion,
 renewed client authentication, and a fresh proof from the same key
 (<a href="#lost-response" class="auto internal xref">Section 4.8.3</a>). The IdP issues at most one grant per assertion
-(<a href="#validation-replay" class="auto internal xref">Section 4.7</a>). Recovery returns that grant. Using a fresh
+(<a href="#validation-replay" class="auto internal xref">Section 4.7</a>). A successful retry returns that grant. Using a fresh
 assertion can consume another hop.<a href="#appendix-B.1.6-3.6.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
@@ -5823,45 +5711,39 @@ recommended size? What are the privacy and operational costs?<a href="#appendix-
         <li class="normal" id="appendix-C-2.7">
           <p id="appendix-C-2.7.1">Should idempotent retry (<a href="#idempotent-retry" class="auto internal xref">Section 7</a>) remain an optional
 part of this profile or be defined in a separate specification?
-How would clients discover support and the retry window?<a href="#appendix-C-2.7.1" class="pilcrow">¶</a></p>
+How would clients discover support?<a href="#appendix-C-2.7.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-2.8">
-          <p id="appendix-C-2.8.1">Should recovery require the original client registration at the
+          <p id="appendix-C-2.8.1">Should a retry require the original client registration at the
 IdP, or may another registration of the same canonical actor
-recover the grant with the same confirmation key
-(<a href="#request-fingerprint" class="auto internal xref">Section 7.1</a>)?<a href="#appendix-C-2.8.1" class="pilcrow">¶</a></p>
+obtain the grant with the same confirmation key
+(<a href="#idempotent-retry" class="auto internal xref">Section 7</a>)?<a href="#appendix-C-2.8.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-2.9">
-          <p id="appendix-C-2.9.1">Should the IdP conceal whether an assertion has an issued
-reservation from a client that lacks permission to use Token
-Exchange? Can it do so while preserving recovery after withdrawal
-of that permission (<a href="#recovery-checks" class="auto internal xref">Section 7.2</a>)?<a href="#appendix-C-2.9.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-2.9.1">Should the 300-second lifetime recommendations in <a href="#assertion-claims" class="auto internal xref">Section 3.2</a>
+be mandatory? Should the IdP advertise the maximum assertion
+lifetime it accepts?<a href="#appendix-C-2.9.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-2.10">
-          <p id="appendix-C-2.10.1">Should the 300-second lifetime recommendations in <a href="#assertion-claims" class="auto internal xref">Section 3.2</a>
-be mandatory? Should the IdP advertise the maximum assertion
-lifetime it accepts?<a href="#appendix-C-2.10.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-2.10.1">Should this specification define a default hop-count limit? How
+can a recurring task continue after reaching that limit
+(<a href="#example-background" class="auto internal xref">Appendix B.3</a>)?<a href="#appendix-C-2.10.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-2.11">
-          <p id="appendix-C-2.11.1">Should this specification define a default hop-count limit? How
-can a recurring task continue after reaching that limit
-(<a href="#example-background" class="auto internal xref">Appendix B.3</a>)?<a href="#appendix-C-2.11.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-2.11.1">Should the IdP be able to remove members from an inherited actor
+object for a particular recipient, instead of denying the grant
+(<a href="#privacy" class="auto internal xref">Section 9</a>)?<a href="#appendix-C-2.11.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-2.12">
-          <p id="appendix-C-2.12.1">Should the IdP be able to remove members from an inherited actor
-object for a particular recipient, instead of denying the grant
-(<a href="#privacy" class="auto internal xref">Section 9</a>)?<a href="#appendix-C-2.12.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-2.12.1">Should the IdP check whether the target RAS accepts pre-chained
+assertions before issuing an ID-JAG with a nested <code>act</code>? Issuance
+consumes a hop even if redemption fails (<a href="#example-third-hop" class="auto internal xref">Appendix B.2.3</a>).<a href="#appendix-C-2.12.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-2.13">
-          <p id="appendix-C-2.13.1">Should the IdP check whether the target RAS accepts pre-chained
-assertions before issuing an ID-JAG with a nested <code>act</code>? Issuance
-consumes a hop even if redemption fails (<a href="#example-third-hop" class="auto internal xref">Appendix B.2.3</a>).<a href="#appendix-C-2.13.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="appendix-C-2.14">
-          <p id="appendix-C-2.14.1">Should a continuing client be able to tell a denial that applies to
+          <p id="appendix-C-2.13.1">Should a continuing client be able to tell a denial that applies to
 the actor for the entire hop from a denial for the requested
 target? Could the <code>actor_unauthorized</code> error of
-<span>[<a href="#I-D.ietf-oauth-actor-profile" class="cite xref">I-D.ietf-oauth-actor-profile</a>]</span> express that distinction?<a href="#appendix-C-2.14.1" class="pilcrow">¶</a></p>
+<span>[<a href="#I-D.ietf-oauth-actor-profile" class="cite xref">I-D.ietf-oauth-actor-profile</a>]</span> express that distinction?<a href="#appendix-C-2.13.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <p id="appendix-C-3">See the <a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues">issue tracker</a> for other open questions.<a href="#appendix-C-3" class="pilcrow">¶</a></p>
@@ -5936,20 +5818,22 @@ the base profile and can yield a bearer access token.<a href="#appendix-E-3.4.1"
         <li class="normal" id="appendix-E-3.5">
           <p id="appendix-E-3.5.1">Revised error precedence. HTTP 503 applies when processing needs
 unavailable reservation, hop, chain authorization, or limit state,
-including at a root
-exchange that would establish a chain. Fixed the order within a
-check only where errors differ, and moved <code>resource</code> and <code>scope</code>
-syntax into the request-parameter check, which precedes the decision
-on recovery. Moved optional idempotent retry to its own section
-and replaced per-instance reservation visibility with outcome
-requirements. Limited the fingerprint to the listed values so that
-another registration of the same canonical actor can recover an
-issued grant. The IdP now uses the hash of <code>subject_token</code> to
-identify requests for recovery. Recovery still requires a full
-fingerprint match and preserves the original target <code>client_id</code>.<a href="#appendix-E-3.5.1" class="pilcrow">¶</a></p>
+including at a root exchange that would establish a chain. The first
+failure determines the error within a check, except in grant
+processing. Moved <code>resource</code> and <code>scope</code> syntax into the
+request-parameter check. Replaced per-instance reservation visibility
+with outcome requirements.<a href="#appendix-E-3.5.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-E-3.6">
-          <p id="appendix-E-3.6.1">Required the client to trust the IdP independently of the CAI
+          <p id="appendix-E-3.6.1">Simplified optional idempotent retry. A matching retry follows
+ordinary request validation but skips limits and authorization. This
+replaces the separate recovery checks, request fingerprint,
+reservation states, and retry window of -02. A retry now fails once
+the assertion expires, the IdP stops trusting the CAI, or the client
+loses permission to use Token Exchange.<a href="#appendix-E-3.6.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-E-3.7">
+          <p id="appendix-E-3.7.1">Required the client to trust the IdP independently of the CAI
 response and to verify the issued token type. A client that
 detects a missing or mismatched key binding in the onward ID-JAG
 does not redeem it. The CAI checks eligibility separately for each
@@ -5957,20 +5841,20 @@ authorization bound to one hop, requires authenticated designation
 of the actor for forwarded and scheduled requests, and maps each
 issuance failure to one error. It returns <code>access_denied</code> when the
 actor may not obtain an assertion for the authorization. A request
-to the CAI excludes <code>authorization_details</code>.<a href="#appendix-E-3.6.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="appendix-E-3.7">
-          <p id="appendix-E-3.7.1">Stated that the CAI derives <code>act</code> from the canonical actor identity
-the IdP uses, and that a handle in a token or introspection response
-establishes the binding but not eligibility. Defined chain expiry
-and stated that the hop count includes siblings.<a href="#appendix-E-3.7.1" class="pilcrow">¶</a></p>
+to the CAI excludes <code>authorization_details</code>.<a href="#appendix-E-3.7.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-E-3.8">
-          <p id="appendix-E-3.8.1">Reorganized the document around one gateway example. Moved
+          <p id="appendix-E-3.8.1">Stated that the CAI derives <code>act</code> from the canonical actor identity
+the IdP uses, and that a handle in a token or introspection response
+establishes the binding but not eligibility. Defined chain expiry
+and stated that the hop count includes siblings.<a href="#appendix-E-3.8.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-E-3.9">
+          <p id="appendix-E-3.9.1">Reorganized the document around one gateway example. Moved
 implementation guidance to Appendix A with the design rationale,
 condensed the security considerations, and cited RFC 10092. Added
 examples of a partial grant and of a scheduled task run by a
-workload other than the root client.<a href="#appendix-E-3.8.1" class="pilcrow">¶</a></p>
+workload other than the root client.<a href="#appendix-E-3.9.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <p id="appendix-E-4">-02<a href="#appendix-E-4" class="pilcrow">¶</a></p>
