@@ -3476,10 +3476,11 @@ obtain a fresh one. The client does not need to know whether the IdP
 offers idempotent retry (<a href="#idempotent-retry" class="auto internal xref">Section 7</a>).<a href="#section-4.8.3-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-4.8.3-2.1">
-              <p id="section-4.8.3-2.1.1">To retry, the client repeats the request parameters unchanged,
-authenticates again, and signs a fresh DPoP proof with the same key.
-If the IdP issued a grant and offers idempotent retry, it can return
-that grant until the assertion or the grant expires.<a href="#section-4.8.3-2.1.1" class="pilcrow">¶</a></p>
+              <p id="section-4.8.3-2.1.1">To retry, the client sends a matching request
+(<a href="#idempotent-retry" class="auto internal xref">Section 7</a>), authenticates again, and signs a fresh DPoP
+proof with the same key. If the IdP issued a grant and offers
+idempotent retry, it can return that grant until the assertion or
+the grant expires.<a href="#section-4.8.3-2.1.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-4.8.3-2.2">
               <p id="section-4.8.3-2.2.1">A fresh assertion can yield an equivalent grant and a sibling hop.

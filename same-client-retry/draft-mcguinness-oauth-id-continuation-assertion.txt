@@ -1700,7 +1700,7 @@ Table of Contents
    obtain a fresh one.  The client does not need to know whether the IdP
    offers idempotent retry (Section 7).
 
-   *  To retry, the client repeats the request parameters unchanged,
+   *  To retry, the client sends a matching request (Section 7),
       authenticates again, and signs a fresh DPoP proof with the same
       key.  If the IdP issued a grant and offers idempotent retry, it
       can return that grant until the assertion or the grant expires.
