@@ -3810,8 +3810,7 @@ the tenant's configured value or the IdP's default. This prevents a
 workload continuing as itself from extending a chain indefinitely.
 A per-chain limit does not bound how many chains a root client can
 establish, which a shared limit can do.
-Fan-out and rate limits are optional tenant controls. Whether this
-document should specify a default remains open (<a href="#open-items" class="auto internal xref">Appendix C</a>).<a href="#section-5.4-4" class="pilcrow">¶</a></p>
+Fan-out and rate limits are optional tenant controls.<a href="#section-5.4-4" class="pilcrow">¶</a></p>
 <p id="section-5.4-5">The IdP <span class="bcp14">MUST</span> enforce all applicable limits, including shared limits,
 so even concurrent exchanges cannot exceed them. For a continuation,
 the IdP enforces the limits and reserves the assertion
@@ -4616,14 +4615,6 @@ profile<a href="#section-9.7-2.4.1" class="pilcrow">¶</a></p>
 <dt id="I-D.li-oauth-delegated-authorization">[I-D.li-oauth-delegated-authorization]</dt>
         <dd>
 <span class="refAuthor">Ruochen, L.</span>, <span class="refAuthor">Wang, W.</span>, <span class="refAuthor">Liu, P. C.</span>, <span class="refAuthor">Chen, M.</span>, and <span class="refAuthor">T. Li</span>, <span class="refTitle">"OAuth 2.0 Delegated Authorization"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-li-oauth-delegated-authorization-04</span>, <time datetime="2026-11-02" class="refDate">2 November 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-li-oauth-delegated-authorization-04">https://datatracker.ietf.org/doc/html/draft-li-oauth-delegated-authorization-04</a>&gt;</span>. </dd>
-<dd class="break"></dd>
-<dt id="I-D.mcguinness-oauth-actor-proofs">[I-D.mcguinness-oauth-actor-proofs]</dt>
-        <dd>
-<span class="refAuthor">McGuinness, K.</span>, <span class="refTitle">"OAuth Actor-Signed Hop Proofs"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-mcguinness-oauth-actor-proofs-01</span>, <time datetime="2026-10-09" class="refDate">9 October 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-mcguinness-oauth-actor-proofs-01">https://datatracker.ietf.org/doc/html/draft-mcguinness-oauth-actor-proofs-01</a>&gt;</span>. </dd>
-<dd class="break"></dd>
-<dt id="I-D.mcguinness-oauth-actor-receipts">[I-D.mcguinness-oauth-actor-receipts]</dt>
-        <dd>
-<span class="refAuthor">McGuinness, K.</span>, <span class="refTitle">"OAuth Actor Receipts for Delegation Provenance"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-mcguinness-oauth-actor-receipts-01</span>, <time datetime="2026-10-08" class="refDate">8 October 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-mcguinness-oauth-actor-receipts-01">https://datatracker.ietf.org/doc/html/draft-mcguinness-oauth-actor-receipts-01</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="RFC6755">[RFC6755]</dt>
         <dd>
@@ -5710,88 +5701,59 @@ both carry <code>"scope": "mail.read"</code> (<a href="#success-response" class=
 <a href="#appendix-C" class="section-number selfRef">Appendix C. </a><a href="#name-open-items-for-working-grou" class="section-name selfRef">Open Items for Working Group Discussion</a>
       </h2>
 <p id="appendix-C-1">[[ To be removed before publication as an RFC ]]<a href="#appendix-C-1" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="appendix-C-2.1">
-          <p id="appendix-C-2.1.1">Who can attest to RAS acceptance and the actor's association with
-the resulting authorization (<a href="#rationale-grant-type" class="auto internal xref">Appendix A.6.2</a>)?
-Could a target-resolved or recipient-bound design replace the
-CAI assertion and supply both forms of evidence? In a
-recipient-bound design, the IdP would
-bind the continuation credential to an intended actor, actor
-class, trust domain, or key.<a href="#appendix-C-2.1.1" class="pilcrow">¶</a></p>
+<p id="appendix-C-2">The authors seek feedback on the following questions, in order of
+importance.<a href="#appendix-C-2" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="normal type-1" id="appendix-C-3">
+<li id="appendix-C-3.1">
+          <p id="appendix-C-3.1.1">Evidence of acceptance. Is an assertion from a CAI the right way to
+show the IdP that a RAS accepted an ID-JAG, that the resulting
+authorization is active and permits continuation, and that the
+workload is associated with it (<a href="#rationale-grant-type" class="auto internal xref">Appendix A.6.2</a>)? Could a
+credential that the IdP binds to the intended recipient replace the
+assertion, including for agent platforms with no RAS of their own? If
+CAIs remain, how can a false attestation be detected? See
+<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/41">#41</a>
+and <a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/144">#144</a>.<a href="#appendix-C-3.1.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="appendix-C-2.2">
-          <p id="appendix-C-2.2.1">Should the root client be able to require or suppress chain
-establishment? Leaving this to tenant policy lets existing
-clients participate unchanged. In <a href="#overview-continuation" class="auto internal xref">Section 1.2.2</a>,
-the chain authorization and current policy permit <code>wiki.read</code>
-even though the incoming token grants only <code>tools.invoke</code>, so
-narrowing its own request does not let the root client limit
-onward access.<a href="#appendix-C-2.2.1" class="pilcrow">¶</a></p>
+        <li id="appendix-C-3.2">
+          <p id="appendix-C-3.2.1">Limits set at the root. Should the root exchange fix which targets a
+chain can reach, or may tenant policy add targets to an active chain
+(<a href="#security-authorization" class="auto internal xref">Section 7.2</a>)? Should the root client be able to
+require or prevent continuation? Requesting a narrower scope does not
+limit onward access. See
+<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/106">#106</a>.<a href="#appendix-C-3.2.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="appendix-C-2.3">
-          <p id="appendix-C-2.3.1">Should the root exchange fix the permitted targets, or may tenant
-policy add targets to an active chain (<a href="#security-authorization" class="auto internal xref">Section 7.2</a>)?<a href="#appendix-C-2.3.1" class="pilcrow">¶</a></p>
+        <li id="appendix-C-3.3">
+          <p id="appendix-C-3.3.1">Access token binding. Should a RAS permit continuation from a bearer
+access token? A thief can use one to induce an honest gateway to
+continue (<a href="#security-pop" class="auto internal xref">Section 7.1</a>). When accepting a DPoP-bound ID-JAG,
+should a continuation-aware RAS also be able to issue a
+certificate-bound access token <span>[<a href="#RFC8705" class="cite xref">RFC8705</a>]</span>? See
+<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/110">#110</a>
+and <a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/139">#139</a>.<a href="#appendix-C-3.3.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="appendix-C-2.4">
-          <p id="appendix-C-2.4.1">Should a RAS allow continuation from a bearer access token? A stolen
-token can induce an honest gateway to continue even to newly
-permitted targets (<a href="#security-pop" class="auto internal xref">Section 7.1</a>).<a href="#appendix-C-2.4.1" class="pilcrow">¶</a></p>
+        <li id="appendix-C-3.4">
+          <p id="appendix-C-3.4.1">Withdrawal at a RAS. After a RAS withdraws an authorization or its
+handle binding, how soon must the CAI stop issuing assertions? A CAI
+that relies on a self-contained token can keep issuing them until
+that token expires (<a href="#lifecycle-ending" class="auto internal xref">Section 5.3</a>). See
+<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/107">#107</a>.<a href="#appendix-C-3.4.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="appendix-C-2.5">
-          <p id="appendix-C-2.5.1">If a RAS issues a refresh token, can a refreshed access token with a
-different key or no key support continuation from the same
-authorization (<a href="#ras-processing" class="auto internal xref">Section 4.2</a>)?<a href="#appendix-C-2.5.1" class="pilcrow">¶</a></p>
+        <li id="appendix-C-3.5">
+          <p id="appendix-C-3.5.1">Gateways that are not actors. Should a gateway be able to continue
+access without becoming the actor that the target authorizes
+(<a href="#onward-actor" class="auto internal xref">Section 4.4.5.2</a>)? See
+<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/138">#138</a>.<a href="#appendix-C-3.5.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="appendix-C-2.6">
-          <p id="appendix-C-2.6.1">Should continuation support mutual TLS <span>[<a href="#RFC8705" class="cite xref">RFC8705</a>]</span> or distinct
-keys for the assertion and the ID-JAG? How would participants
-advertise supported methods?<a href="#appendix-C-2.6.1" class="pilcrow">¶</a></p>
+        <li id="appendix-C-3.6">
+          <p id="appendix-C-3.6.1">Chains without a user. Should this document support chains that begin
+with a workload acting for itself, and grants other than ID-JAG? Or
+should other specifications define them? See
+<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/140">#140</a>
+and <a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/141">#141</a>.<a href="#appendix-C-3.6.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="appendix-C-2.7">
-          <p id="appendix-C-2.7.1">Can self-verifying handles support subtree revocation within the
-recommended size? What are the privacy and operational costs?<a href="#appendix-C-2.7.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="appendix-C-2.8">
-          <p id="appendix-C-2.8.1">Should idempotent retry (<a href="#idempotent-retry" class="auto internal xref">Section 4.4.8</a>) remain an optional
-part of this profile or be defined in a separate specification?<a href="#appendix-C-2.8.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="appendix-C-2.9">
-          <p id="appendix-C-2.9.1">Should the 300-second lifetime recommendations in <a href="#assertion-claims" class="auto internal xref">Section 3.2</a>
-be mandatory? Should the IdP advertise the maximum assertion
-lifetime it accepts?<a href="#appendix-C-2.9.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="appendix-C-2.10">
-          <p id="appendix-C-2.10.1">Should this specification define a default hop-count limit? How
-can a recurring task continue after reaching that limit
-(<a href="#example-background" class="auto internal xref">Appendix B.3</a>)?<a href="#appendix-C-2.10.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="appendix-C-2.11">
-          <p id="appendix-C-2.11.1">Should the IdP be able to remove members from an inherited actor
-object for a particular recipient, instead of denying the grant
-(<a href="#privacy" class="auto internal xref">Section 8</a>)?<a href="#appendix-C-2.11.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="appendix-C-2.12">
-          <p id="appendix-C-2.12.1">Should the IdP check whether the target RAS accepts pre-chained
-assertions before issuing an ID-JAG with a nested <code>act</code>? Issuance
-consumes a hop even if redemption fails (<a href="#example-third-hop" class="auto internal xref">Appendix B.2.3</a>).<a href="#appendix-C-2.12.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="appendix-C-2.13">
-          <p id="appendix-C-2.13.1">Should a continuing client be able to tell a denial that applies to
-the actor for the entire hop from a denial for the requested
-target? Could the <code>actor_unauthorized</code> error of
-<span>[<a href="#I-D.ietf-oauth-actor-profile" class="cite xref">I-D.ietf-oauth-actor-profile</a>]</span> express that distinction?<a href="#appendix-C-2.13.1" class="pilcrow">¶</a></p>
-</li>
-      </ul>
-<p id="appendix-C-3">See the <a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues">issue tracker</a> for other open questions.<a href="#appendix-C-3" class="pilcrow">¶</a></p>
-<p id="appendix-C-4">Possible extensions include client-requested limits or permitted
-actors, intra-domain lineage and audit
-(<span>[<a href="#I-D.mcguinness-oauth-actor-receipts" class="cite xref">I-D.mcguinness-oauth-actor-receipts</a>]</span>,
-<span>[<a href="#I-D.mcguinness-oauth-actor-proofs" class="cite xref">I-D.mcguinness-oauth-actor-proofs</a>]</span>), non-user roots, and
-RAS-derived narrowing. Such narrowing would require rules for combining
-the RAS's constraints with the chain authorization (<a href="#rationale-boundary" class="auto internal xref">Appendix A.6.5</a>).
-If the workload conveys the constraints to the IdP, a signature would
-let the IdP verify their origin and integrity.<a href="#appendix-C-4" class="pilcrow">¶</a></p>
+      </ol>
+<p id="appendix-C-4">Other questions are in the <a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues">issue tracker</a>.<a href="#appendix-C-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="acknowledgments">
