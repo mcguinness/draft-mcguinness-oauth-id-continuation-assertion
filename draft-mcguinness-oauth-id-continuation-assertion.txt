@@ -163,17 +163,18 @@ Table of Contents
      10.1.  Normative References
      10.2.  Informative References
    Appendix A.  Implementation Considerations
-     A.1.  Deployment Topologies
-     A.2.  Client Registration and Provisioning
-     A.3.  Access Token Reuse
-     A.4.  Server State
-     A.5.  Deployment Tests
-     A.6.  Design Considerations
-       A.6.1.  IdP-Mediated Continuation
-       A.6.2.  CAI Attestation and ID-JAG Redemption
-       A.6.3.  Per-Hop Handles
-       A.6.4.  Actor Identity and Target Client Identity
-       A.6.5.  Authorization Boundary
+     A.1.  Minimal Implementation
+     A.2.  Deployment Topologies
+     A.3.  Client Registration and Provisioning
+     A.4.  Access Token Reuse
+     A.5.  Server State
+     A.6.  Deployment Tests
+     A.7.  Design Considerations
+       A.7.1.  IdP-Mediated Continuation
+       A.7.2.  CAI Attestation and ID-JAG Redemption
+       A.7.3.  Per-Hop Handles
+       A.7.4.  Actor Identity and Target Client Identity
+       A.7.5.  Authorization Boundary
    Appendix B.  Examples
      B.1.  Gateway with a Co-located RAS and CAI
        B.1.1.  Gateway Configuration
@@ -235,7 +236,7 @@ Table of Contents
 
    This specification complements OAuth Identity and Authorization
    Chaining Across Domains [RFC10092] and defines no new access token
-   format.  For offline attenuation, see Appendix A.6.1.
+   format.  For offline attenuation, see Appendix A.7.1.
 
 1.1.  Relationship to ID-JAG
 
@@ -244,7 +245,7 @@ Table of Contents
    incoming request as a resource server and acts as the continuing
    client when requesting access to the next service.
 
-   The RAS can act as the CAI (Appendix A.1).
+   The RAS can act as the CAI (Appendix A.2).
 
    The IdP, the CAI, the continuing workload, and each RAS from which
    workloads continue implement this specification.  The root client
@@ -329,7 +330,7 @@ Table of Contents
        authorizes the wiki API call.
 
    ToolGateway can reuse that access token for later calls under the
-   same incoming authorization while it remains valid (Appendix A.3).
+   same incoming authorization while it remains valid (Appendix A.4).
 
 2.  Conventions and Definitions
 
@@ -887,7 +888,7 @@ Table of Contents
    configuration that the RAS applied the binding rules in Section 4.2
    when it produced that token or response.  Listing the continuation
    grant profile establishes this, unless the RAS might have been using
-   an earlier version of this document (Appendix A.1).  The handle in a
+   an earlier version of this document (Appendix A.2).  The handle in a
    valid token or active response then shows that the RAS accepted the
    ID-JAG and permits continuation.
 
@@ -1190,7 +1191,7 @@ Table of Contents
    [RFC7523] client authentication on continuation, the IdP MUST
    authorize the client assertion's issuer for the authenticated client.
    Failure results in invalid_client.  The configured mapping still
-   determines the actor identity (Appendix A.6.4).
+   determines the actor identity (Appendix A.7.4).
 
    On continuation, the IdP MUST match the mapped pair to (act.iss,
    act.sub).  The IdP MUST compare both values as case-sensitive strings
@@ -1733,14 +1734,14 @@ Table of Contents
    suitable subject token depends on the root client for that exchange.
    Old handles remain unusable.
 
-   An IdP that has discarded an ended chain's hop records (Appendix A.4)
+   An IdP that has discarded an ended chain's hop records (Appendix A.5)
    cannot resolve the handle and returns invalid_request
    (Section 4.4.4).
 
    If a well-formed request with a fresh assertion again fails with
    invalid_request, the chain may have ended or the CAI and the IdP may
    map the client to different actor identities (Section 4.4.4,
-   Appendix A.2).
+   Appendix A.3).
 
 4.6.2.  Exceeded Limits
 
@@ -1814,7 +1815,7 @@ Table of Contents
    the token lifetime the RAS selects.  A refresh token can extend
    access further, though the base profile recommends against issuing
    one.  Offline attenuation can also leave a credential usable until
-   expiry (Appendix A.6.1).  None of these extends the chain.
+   expiry (Appendix A.7.1).  None of these extends the chain.
 
 5.1.  Chain Authorization
 
@@ -2611,7 +2612,32 @@ Appendix A.  Implementation Considerations
 
    This appendix is non-normative.
 
-A.1.  Deployment Topologies
+A.1.  Minimal Implementation
+
+   The IdP and the RAS each keep their own authorization state and do
+   not need to synchronize it (Section 4.2.1).  A minimal implementation
+   provides the following.
+
+   *  The RAS binds the handle when it permits continuation.  It acts as
+      the CAI and reads the handle from its own state (Section 4.2).
+
+   *  The IdP supports session anchors, whole-chain revocation, and a
+      hop-count limit for each chain (Section 5).  It enforces that
+      limit and single use even for concurrent requests (Section 5.4,
+      Section 4.4.4.2).
+
+   *  The gateway uses the same DPoP key for all three token requests in
+      a continuation.  If the IdP's response is lost, the gateway
+      obtains a fresh assertion, which can consume another hop
+      (Section 4.6.3).
+
+   *  The target RAS supports the DPoP-bound JWT grant (Section 4.5).
+
+   Grant anchors, subtree revocation, shared limits, idempotent retry,
+   and a separate CAI can be added later.  Without grant anchors, a
+   chain cannot outlive the user's session.
+
+A.2.  Deployment Topologies
 
    The RAS can act as CAI, or a separate CAI can attest to the RAS's
    hops.  Both arrangements use the same client exchanges.
@@ -2668,7 +2694,7 @@ A.1.  Deployment Topologies
    versions in Section 4.3.2.1 are to be removed before publication as
    an RFC ]]
 
-A.2.  Client Registration and Provisioning
+A.3.  Client Registration and Provisioning
 
    Before deployment, check the following (Appendix B.1.1).
 
@@ -2708,7 +2734,7 @@ A.2.  Client Registration and Provisioning
       not that it accepts a particular request (Section 7.2 of
       [I-D.ietf-oauth-identity-assertion-authz-grant]).
 
-A.3.  Access Token Reuse
+A.4.  Access Token Reuse
 
    A gateway can cache a target access token under the incoming RAS
    authorization that led to its issuance.  Reuse requires the same
@@ -2723,7 +2749,7 @@ A.3.  Access Token Reuse
    After ID-JAG expiry, replacing the access token requires a new
    continuation unless the target RAS issued a refresh token.
 
-A.4.  Server State
+A.5.  Server State
 
    *  The IdP retains hop records for the life of the chain.  It can
       defer building the tree if handles resolve to the same root and
@@ -2738,7 +2764,7 @@ A.4.  Server State
 
    *  Storing each hop's issued act value, if any, lets the IdP carry
       delegation forward without traversing the tree (Section 4.4.5.2).
-      Revocation still depends on ancestry.
+      Subtree revocation still needs each hop's ancestry.
 
    *  The IdP can derive unlinkable handles with a keyed one-way
       function subject to Section 4.1.3.
@@ -2749,7 +2775,7 @@ A.4.  Server State
    *  For audit, the CAI can log issuance, the IdP can correlate chain
       events, and each RAS can log its local subject.
 
-A.5.  Deployment Tests
+A.6.  Deployment Tests
 
    Testing before deployment can cover the following cases.
 
@@ -2763,9 +2789,9 @@ A.5.  Deployment Tests
 
    *  Local revocation after assertion issuance.
 
-A.6.  Design Considerations
+A.7.  Design Considerations
 
-A.6.1.  IdP-Mediated Continuation
+A.7.1.  IdP-Mediated Continuation
 
    A workload can narrow a credential offline when the next service
    accepts its issuer and subject.  This is offline attenuation
@@ -2778,7 +2804,7 @@ A.6.1.  IdP-Mediated Continuation
    trust arrangements, see
    [I-D.fletcher-oauth-txn-token-chaining-profile].
 
-A.6.2.  CAI Attestation and ID-JAG Redemption
+A.7.2.  CAI Attestation and ID-JAG Redemption
 
    An ID-JAG authorizes the client named in client_id to redeem it at
    the RAS named in aud.  An access token authorizes the caller that
@@ -2803,12 +2829,12 @@ A.6.2.  CAI Attestation and ID-JAG Redemption
    Asymmetric signing avoids sharing secrets between the CAI and IdP.
    TLS protects transport.  The workload can read the assertion.
 
-A.6.3.  Per-Hop Handles
+A.7.3.  Per-Hop Handles
 
    A handle per hop lets the IdP revoke a branch independently of its
    siblings.  Repeated use of a handle is observable (Section 8).
 
-A.6.4.  Actor Identity and Target Client Identity
+A.7.4.  Actor Identity and Target Client Identity
 
    Client authentication alone does not establish actor identity
    (Section 9.10 of [I-D.ietf-oauth-identity-assertion-authz-grant]).
@@ -2821,7 +2847,7 @@ A.6.4.  Actor Identity and Target Client Identity
    decision whether an actor may continue.  It provides no evidence of
    RAS acceptance and does not resolve the user's subject at the target.
 
-A.6.5.  Authorization Boundary
+A.7.5.  Authorization Boundary
 
    Scopes have audience-specific meanings.  The IdP enforces cross-
    target restrictions through chain authorization and current policy
@@ -3172,7 +3198,7 @@ B.1.6.  Reuse and Error Handling
 
    ToolGateway checks that the user, tenant, actor, key, and source hop
    match and that the cached wiki token is valid and covers the lookup
-   (Appendix A.3).  If no cached token qualifies, ToolGateway starts
+   (Appendix A.4).  If no cached token qualifies, ToolGateway starts
    again at Appendix B.1.3.  It signs a fresh proof for each wiki API
    call.
 
@@ -3457,7 +3483,7 @@ Appendix C.  Open Items for Working Group Discussion
    1.  Evidence of acceptance.  Is an assertion from a CAI the right way
        to show the IdP that a RAS accepted an ID-JAG, that the resulting
        authorization is active and permits continuation, and that the
-       workload is associated with it (Appendix A.6.2)?  Could a
+       workload is associated with it (Appendix A.7.2)?  Could a
        credential that the IdP binds to the intended recipient replace
        the assertion, including for agent platforms with no RAS of their
        own?  If CAIs remain, how can a false attestation be detected?
