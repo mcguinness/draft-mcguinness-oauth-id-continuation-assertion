@@ -2773,7 +2773,7 @@ validation in Section 4.3.3 of
 <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>. The IdP verifies
 the issuing CAI's authority for the hop.<a href="#section-4.5.3-1" class="pilcrow">¶</a></p>
 <p id="section-4.5.3-2">The IdP <span class="bcp14">MUST</span> reject the request unless all of the following checks
-pass, except as <a href="#idempotent-retry" class="auto internal xref">Section 7</a> permits. The numbered checks apply
+pass, except as <a href="#idempotent-retry" class="auto internal xref">Section 7</a> specifies. The numbered checks apply
 in the order listed. Within a numbered check, conditions that result in
 different errors apply in the order listed, and conditions that result
 in the same error can apply in any order.
@@ -3383,8 +3383,10 @@ and may issue a bearer access token under the base profile.<a href="#section-4.6
 <p id="section-4.7-1">The IdP <span class="bcp14">MUST</span> issue at most one grant per assertion, even if requests
 arrive concurrently, by atomically reserving the assertion's (<code>iss</code>, <code>jti</code>)
 pair after validation succeeds and before issuing the grant. Only the
-first request can acquire the reservation. Failed validation neither
-creates a reservation nor modifies an existing one.<a href="#section-4.7-1" class="pilcrow">¶</a></p>
+first request can acquire the reservation. A concurrent request that
+loses the reservation fails check 5 in <a href="#validation" class="auto internal xref">Section 4.5.3</a> with
+<code>invalid_request</code>. Failed validation neither creates a reservation nor
+modifies an existing one.<a href="#section-4.7-1" class="pilcrow">¶</a></p>
 <p id="section-4.7-2">Including <code>iss</code> in the reservation key prevents one issuer's assertion
 identifiers from interfering with another issuer's replay protection,
 even if two CAIs trusted in one tenant use the same <code>jti</code> value.<a href="#section-4.7-2" class="pilcrow">¶</a></p>
@@ -3524,7 +3526,9 @@ expires.<a href="#section-4.8.3-2.1.1" class="pilcrow">¶</a></p>
             <li class="normal" id="section-4.8.3-2.2">
               <p id="section-4.8.3-2.2.1">A fresh assertion can yield an equivalent grant and a sibling hop.
 Issuance still depends on fresh acceptance evidence and applicable
-limits (<a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>).<a href="#section-4.8.3-2.2.1" class="pilcrow">¶</a></p>
+limits (<a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>). If the original grant consumed the
+last available hop, a fresh assertion cannot replace it while that
+limit applies.<a href="#section-4.8.3-2.2.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
 <p id="section-4.8.3-3">On retry, <code>invalid_request</code> does not indicate which check failed or
@@ -3860,17 +3864,19 @@ existing chains.<a href="#section-6.3-3" class="pilcrow">¶</a></p>
 <a href="#section-7" class="section-number selfRef">7. </a><a href="#name-idempotent-retry-optional" class="section-name selfRef">Idempotent Retry (Optional)</a>
       </h2>
 <p id="section-7-1">A client that loses the IdP's response can present the same assertion
-again. An IdP <span class="bcp14">MAY</span> return the grant it already issued for that
-assertion instead of failing the replay check. The IdP <span class="bcp14">MUST</span> do this only
-if the request passes checks 1 through 4 in <a href="#validation" class="auto internal xref">Section 4.5.3</a> and the
-freshness conditions in check 5, and all of the following conditions
-hold. These conditions apply in the order listed after those checks.<a href="#section-7-1" class="pilcrow">¶</a></p>
+again. An IdP <span class="bcp14">MAY</span> offer idempotent retry. An IdP that offers it <span class="bcp14">MUST</span>
+return the grant it already issued for that assertion, instead of
+failing the replay check, if the request passes checks 1 through 4 in
+<a href="#validation" class="auto internal xref">Section 4.5.3</a> and the freshness conditions in check 5, and all of the
+following conditions hold. These conditions apply in the order listed
+after those checks.<a href="#section-7-1" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="section-7-2">
 <li id="section-7-2.1">
           <p id="section-7-2.1.1">The <code>subject_token</code>, <code>audience</code>, and <code>authorization_details</code> values
 are identical, after form decoding, to those in the request that
 produced the grant. The <code>resource</code> and <code>scope</code> values are the same
-sets. A parameter absent from one request is absent from both.<a href="#section-7-2.1.1" class="pilcrow">¶</a></p>
+sets. Each of these parameters is present in both requests or absent
+from both.<a href="#section-7-2.1.1" class="pilcrow">¶</a></p>
 </li>
         <li id="section-7-2.2">
           <p id="section-7-2.2.1">The IdP has issued the grant and it has not expired.<a href="#section-7-2.2.1" class="pilcrow">¶</a></p>
@@ -3882,8 +3888,8 @@ nor any ancestor is revoked. Failure results in
 </li>
       </ol>
 <p id="section-7-3">If condition 1 or 2 fails, the replay check fails with
-<code>invalid_request</code>. This includes a request that arrives while the IdP
-is still processing the first one.<a href="#section-7-3" class="pilcrow">¶</a></p>
+<code>invalid_request</code>. This includes a request that reaches the replay
+check while the assertion is reserved but no grant has been issued.<a href="#section-7-3" class="pilcrow">¶</a></p>
 <p id="section-7-4">The IdP returns the grant unchanged and never extends or reissues it.
 If the response includes <code>expires_in</code>, it gives the grant's remaining
 lifetime. A retry records no hop and consumes no fan-out, hop-count, or
@@ -5837,7 +5843,9 @@ including at a root
 exchange that would establish a chain. Fixed the order within a
 check only where errors differ, and moved <code>resource</code> and <code>scope</code>
 syntax into the request-parameter check. Replaced per-instance
-reservation visibility with outcome requirements.<a href="#appendix-E-3.5.1" class="pilcrow">¶</a></p>
+reservation visibility with outcome requirements. Specified
+<code>invalid_request</code> for a concurrent request that loses the
+reservation.<a href="#appendix-E-3.5.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-E-3.6">
           <p id="appendix-E-3.6.1">Simplified optional idempotent retry and moved it to its own section.
