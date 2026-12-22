@@ -525,7 +525,13 @@ Unless a case says otherwise, assume:
 * Resulting state: no reservation, and no hop is recorded.
 * Contrast: the response is the same if the DPoP proof is also invalid,
   because issuer trust (check 3) precedes the DPoP check (check 4).
-* Sections: 4.4.4 (checks 2, 3 and 4), 4.4.4.1, 6.3.
+* Variant: the CAI serves two RASes in the same tenant and signs with a
+  separate key for each. The IdP trusts each key only for its own RAS.
+  The assertion is signed with the key for one RAS, but its handle
+  identifies a hop at the other. The response is `invalid_request`
+  (check 3), with no reservation and no hop. If the IdP trusts one key
+  for both RASes, the key passes this check.
+* Sections: 4.4.4 (checks 2, 3 and 4), 4.4.4.1, 6.3, 7.5.
 
 ## Authorization Error Choice
 

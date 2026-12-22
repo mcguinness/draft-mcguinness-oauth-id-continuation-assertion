@@ -1976,6 +1976,13 @@ to a key it controls. Proof of possession of that key provides no
 independent protection against CAI compromise. Chain authorization
 and current policy bound the effects of compromise in either topology.
 
+If the IdP trusts one CAI issuer and signing key for several RASes, the
+assertion does not show which RAS supplied the evidence. A compromised
+RAS could then supply evidence for a handle bound at another RAS. To
+isolate the RASes, the CAI can select a signing key for the RAS that
+supplied the evidence, and the IdP can trust each key only for that RAS
+({{issuer-trust}}).
+
 {{lifecycle-ending}} covers delays in observing RAS withdrawal.
 
 ## Actor Chain Integrity {#security-actor-chain}
