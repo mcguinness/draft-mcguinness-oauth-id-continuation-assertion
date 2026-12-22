@@ -851,14 +851,17 @@ Unless a case says otherwise, assume:
   the authorization together with A's issuer identifier.
 * Request: a workload presents the resulting access token to a separate
   CAI. The token carries the handle and does not identify the IdP.
-* Response: the CAI checks RAS state, which names A, and issues an
-  assertion whose `aud` is A. If the CAI cannot determine the IdP from
-  any evidence, the response is `invalid_request`. It never names B.
+* Response: the CAI checks RAS state, which names A as the issuer of
+  the accepted ID-JAG, and issues an assertion whose `aud` is A. If no
+  evidence identifies that issuer, the response is `invalid_request`.
+  The assertion never names B, although B generated the handle.
 * Resulting state: B receives no assertion for its hop, so B's chain is
   unchanged.
-* Contrast: a RAS that accepts continuation-capable ID-JAGs from a single
-  IdP binds no handle from another. The CAI can use configuration that
-  names that IdP.
+* Contrast: one IdP issued the ID-JAGs behind all of the RAS's active
+  authorizations. The CAI can use configuration that names that IdP.
+* Contrast: the RAS stops accepting ID-JAGs from B, but authorizations
+  that B's ID-JAGs established are still active. Configuration that names
+  only A is not sufficient.
 * Sections: 4.2, 4.3.1, 4.3.2.1, 4.3.3.4, 7.2.
 
 ### 43. RAS state unavailable at the CAI

@@ -771,11 +771,12 @@ RAS within its domain. The sources are RAS authorization state, an
 introspection response or a self-contained, short-lived token issued by
 the RAS.
 
-A handle does not identify the IdP that issued it. Unless the RAS
-accepts continuation-capable ID-JAGs from only one IdP, the CAI MUST
-determine the issuing IdP from the evidence, not from configuration. If
-the token or introspection response does not identify the IdP, the CAI
-can check RAS state. If the CAI cannot determine the IdP, it does not
+The CAI MUST determine the issuer of the ID-JAG that established the
+authorization from the RAS's binding evidence. The handle does not
+identify that issuer. If the token or introspection response does not
+identify it, the CAI can check RAS state. Configuration is sufficient
+only if one IdP issued the ID-JAGs behind all of the RAS's active
+authorizations. If the CAI cannot determine the issuer, it does not
 issue an assertion.
 
 Before relying on a handle in a token or introspection response, the
@@ -966,8 +967,8 @@ as specified in Section 5.2 of {{RFC6749}} and Section 2.2.2 of
   * A credential attenuated offline fails validation.
   * The CAI cannot establish that the handle is bound to the
     authorization, or the token carries a different handle.
-  * The CAI cannot determine the IdP that issued the handle
-    ({{separate-cai}}).
+  * The CAI cannot determine the issuer of the ID-JAG that established
+    the authorization ({{separate-cai}}).
   * The authorization is no longer active.
 
 `access_denied`:
@@ -1926,8 +1927,8 @@ check against active task state ({{handle-propagation}}).
 A RAS can trust several IdPs. A hostile one could place a handle issued
 by another IdP in its own ID-JAG. If the CAI then named the other IdP in
 `aud`, a workload could continue from a hop the RAS never accepted.
-The CAI therefore determines which IdP issued the accepted ID-JAG
-({{separate-cai}}).
+The CAI therefore determines the issuer of the accepted ID-JAG, not of
+the handle ({{separate-cai}}).
 
 A RAS that copies the handle from every ID-JAG into its tokens, instead
 of applying its policy, would permit continuation from every
@@ -2906,8 +2907,8 @@ The `req_wl` claim identifies ExpenseAPI, which requested the token.
 It does not establish the assignment to ExpenseService.
 
 The CAI confirms with ExpenseRAS that this authorization is active
-and bound to H0, and that `https://idp.example/` issued H0
-({{separate-cai}}).
+and bound to H0, and that `https://idp.example/` issued the ID-JAG that
+established it ({{separate-cai}}).
 It issues an assertion identifying the Expense CAI in `iss`
 (`https://cai.expenses.example/`) and ExpenseService in `act`.
 
@@ -3200,7 +3201,8 @@ JWT Authorization Grant specifications, on whose work this document builds.
   handle in a RAS token or active introspection response is therefore
   sufficient evidence for a separate CAI that has established that the
   RAS applied these binding rules when it produced the evidence. The
-  CAI also determines which IdP issued the handle.
+  CAI also determines the issuer of the ID-JAG that established the
+  authorization.
 * Reorganized the document around one gateway example, and the
   protocol section so that each subsection covers one step at one
   server. Moved idempotent retry into the continuation exchange and
