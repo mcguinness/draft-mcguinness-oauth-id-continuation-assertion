@@ -2922,8 +2922,7 @@ A valid DPoP proof demonstrates possession of the <code>cnf</code> key
 <code>invalid_dpop_proof</code> (Sections 4.3 and 5 of <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>), as does a
 proof signed with another key. If the key matches <code>cnf</code> and the only
 defect is a missing or incorrect required nonce, the error is
-<code>use_dpop_nonce</code> (Section 8 of <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>). The IdP can return
-<code>use_dpop_nonce</code> before the other checks.<a href="#section-4.4.4-4.4.1" class="pilcrow">¶</a></p>
+<code>use_dpop_nonce</code> (Section 8 of <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>).<a href="#section-4.4.4-4.4.1" class="pilcrow">¶</a></p>
 </li>
             <li id="section-4.4.4-4.5">
               <p id="section-4.4.4-4.5.1">Freshness and replay. Allowing for the clock skew in
@@ -4885,7 +4884,9 @@ accepts its issuer and subject. This is offline attenuation
 require a new subject identifier and a fresh policy decision.
 Continuation depends on an available IdP trusted by both domains.
 Deployments can use offline attenuation within a domain and return to
-the IdP when crossing domains. For other trust arrangements, see
+the IdP when crossing domains. This specification does not define how
+to validate an attenuated credential for continuation. For other trust
+arrangements, see
 <span>[<a href="#I-D.fletcher-oauth-txn-token-chaining-profile" class="cite xref">I-D.fletcher-oauth-txn-token-chaining-profile</a>]</span>.<a href="#appendix-A.6.1-1" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -5424,10 +5425,9 @@ this hop for continuation. In this example it depends on AgentApp
 to establish a new chain (<a href="#permanent-failure" class="auto internal xref">Section 4.6.1</a>).<a href="#appendix-B.1.6-3.6.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="appendix-B.1.6-3.7">
-              <p id="appendix-B.1.6-3.7.1">After the IdP ends the chain, ToolGateway can still use a qualifying
-cached wiki token until that token expires. The lookup does not contact
-the IdP (<a href="#lifecycle" class="auto internal xref">Section 5</a>). Once no cached token qualifies, the next
-continuation fails with <code>invalid_continuation</code>.<a href="#appendix-B.1.6-3.7.1" class="pilcrow">¶</a></p>
+              <p id="appendix-B.1.6-3.7.1">Ending the chain does not invalidate a cached wiki token that still
+qualifies for reuse (<a href="#lifecycle" class="auto internal xref">Section 5</a>). ToolGateway can use it without
+contacting the IdP, but cannot obtain another ID-JAG from that chain.<a href="#appendix-B.1.6-3.7.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="appendix-B.1.6-3.8">
               <p id="appendix-B.1.6-3.8.1">If the IdP response is lost, ToolGateway can obtain a fresh
