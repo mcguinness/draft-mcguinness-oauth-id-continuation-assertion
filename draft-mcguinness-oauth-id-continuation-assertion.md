@@ -2301,7 +2301,10 @@ Before deployment, check the following
   independently of the CAI response ({{assertion-response}}).
 * The gateway's credentials at each token endpoint and one DPoP key
   for the three requests in this continuation ({{overview-continuation}},
-  {{privacy}}).
+  {{privacy}}). At each endpoint, the key needs to work with an algorithm
+  the server accepts. A server can list these algorithms in its
+  `dpop_signing_alg_values_supported` metadata (Section 5.1 of
+  {{RFC9449}}).
 * The gateway's actor mapping and issuer pairing at the IdP. The CAI
   and the IdP need to map the gateway's registrations to the same
   canonical actor identity ({{issuance-checks}}, {{client-identity}}).
