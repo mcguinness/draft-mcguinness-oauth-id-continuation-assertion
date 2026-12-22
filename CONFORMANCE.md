@@ -573,7 +573,7 @@ Unless a case says otherwise, assume:
   received unmodified on a downstream call. No authenticated state in
   the domain designates it for the request, so the response is
   `access_denied`.
-* Sections: 4.4.1.1, 4.4.1.2, 4.4.6.
+* Sections: 4.4.1.2, 4.4.6.
 
 ## Delegation and Hop Count
 

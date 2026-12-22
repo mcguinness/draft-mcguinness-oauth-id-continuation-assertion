@@ -619,23 +619,20 @@ assertion without the CAI rechecking the RAS authorization.
 
 #### Authentication and Proof of Possession at the CAI {#assertion-client-auth}
 
-The client MUST authenticate to the CAI. For Token Exchange, it does
-so at the CAI's token endpoint (Section 2.3 of {{RFC6749}}). The
-client MUST prove possession of its own key, using a DPoP proof
-{{RFC9449}} for Token Exchange.
+The client MUST authenticate to the CAI and prove possession of its
+own key. For Token Exchange, it authenticates at the CAI's token
+endpoint (Section 2.3 of {{RFC6749}}) and sends a DPoP proof
+{{RFC9449}}. How the domain authenticates the actor is
+deployment-specific.
 
-The CAI MUST verify the proof and bind the assertion to the proven
-key in `cnf`. The IdP checks possession of the same key independently
+The CAI MUST bind the assertion to the proven key in `cnf`. The IdP
+checks possession of the same key independently
 ({{continuation-proof}}).
-
-The CAI MUST issue an assertion only if it has authority to attest
-to the actor's association with the RAS authorization. How the domain
-authenticates the actor is deployment-specific.
 
 #### Common Issuance Checks {#issuance-checks}
 
-For every issuance method, the CAI MUST authenticate the actor and
-establish all of the following before issuing the assertion.
+For every issuance method, the CAI MUST establish all of the following
+before issuing the assertion.
 
 1. Handle integrity. The CAI obtained the handle through an
    authenticated, confidential, integrity-protected channel or
@@ -643,8 +640,9 @@ establish all of the following before issuing the assertion.
    handle, its integrity protection and the authenticated request
    satisfy this condition.
 
-2. Proof of possession. The actor has proved possession of the key in
-   `cnf`.
+2. Authentication and proof of possession. The actor has authenticated
+   and proved possession of the key in `cnf`
+   ({{assertion-client-auth}}).
 
 3. Actor identity. The `act` claim carries the canonical actor
    identity that the IdP uses for the authenticated actor
@@ -656,8 +654,9 @@ establish all of the following before issuing the assertion.
    ({{decision-rule}}).
 
 4. Authorization binding. The handle is bound to the RAS authorization
-   for this request ({{hop-activation}}). The actor is associated with
-   that authorization in one of the following ways.
+   for this request ({{hop-activation}}). The CAI has authority to
+   attest to the actor's association with that authorization, and the
+   actor is associated with it in one of the following ways.
 
    * For a direct request, the actor received the access token for
      that authorization at a protected resource it operates
@@ -694,11 +693,12 @@ Hints and propagated context cannot expand the IdP's authority
 
 ### Authorization Evidence {#handle-propagation}
 
-Each request identifies exactly one RAS authorization. The CAI MUST
-use the handle bound to that authorization, whether it reads RAS state
-directly or uses a carrier. The requester can select an intact context
-but cannot supply or override its handle separately. A subject or
-session alone cannot identify the authorization.
+Each request identifies exactly one RAS authorization, and the
+assertion carries the handle bound to it (check 4 in
+{{issuance-checks}}). The CAI obtains that handle from RAS state or a
+carrier. The requester can select an intact context but cannot supply
+or override its handle separately. A subject or session alone cannot
+identify the authorization.
 
 | Request | Source of the authorization context |
 |:--------|:------------------------------------|
@@ -926,7 +926,7 @@ as specified in Section 5.2 of {{RFC6749}} and Section 2.2.2 of
   Reissuing the subject token does not resolve this error.
 
   * The CAI lacks authority to attest to the actor's association with
-    the RAS authorization ({{assertion-client-auth}}).
+    the RAS authorization (check 4 in {{issuance-checks}}).
   * The CAI has no trusted mapping of the authenticated actor to a
     canonical actor identity (check 3 in {{issuance-checks}}).
   * No authenticated state designates the actor for a forwarded
@@ -1849,11 +1849,10 @@ The same distinction applies to actors ({{validation}}).
 
 A substituted handle could continue the wrong user's chain. The CAI
 issues assertions only for actors it has authority to associate with
-the RAS authorization ({{assertion-client-auth}}). It checks the handle
-against that authorization for the workload's request
-({{issuance-checks}}). For a scheduled run, taking a
-handle from the scheduler would bypass the check against active task
-state ({{handle-propagation}}).
+the RAS authorization, and it checks the handle against that
+authorization for the workload's request ({{issuance-checks}}). For a
+scheduled run, taking a handle from the scheduler would bypass the
+check against active task state ({{handle-propagation}}).
 
 Copying root authentication context unchanged prevents an actor from raising
 `acr` or `amr` to bypass a target's step-up requirements ({{onward-subject}}).
