@@ -1181,8 +1181,11 @@ includes `scope` uses the first row even if it also includes
 | Details only | At least one detail derived from the request | `invalid_authorization_details` |
 | Neither | A policy default scope (Section 3.3 of {{RFC6749}}) | `invalid_scope` |
 
-If grant processing fails for more than one reason, the IdP MAY return
-any one of the corresponding errors.
+If grant processing fails for more than one reason and an
+authorization detail has an unsupported type or violates its type
+definition, the error is `invalid_authorization_details`
+(Section 5 of {{RFC9396}}). Otherwise, the IdP MAY return any one of
+the corresponding errors.
 
 When the client omits `resource`, the IdP can issue a grant without
 a resource restriction only if both the chain authorization and

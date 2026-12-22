@@ -553,6 +553,10 @@ Unless a case says otherwise, assume:
 * Contrast: if a `resource` value is malformed, the response is
   `invalid_target` even if the tenant has disabled the actor. The
   request-parameter check precedes the authorization check.
+* Contrast: if the request also includes an `authorization_details`
+  object of an unsupported type, the response is
+  `invalid_authorization_details`. That error takes precedence over
+  the resource and scope errors.
 * Sections: 4.5.3 (checks 1 and 7), 4.5.3.2, 4.5.5, 4.7.
 
 ## Assertion Issuance Errors
