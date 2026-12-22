@@ -5706,12 +5706,12 @@ importance.<a href="#appendix-C-2" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="appendix-C-3">
 <li id="appendix-C-3.1">
           <p id="appendix-C-3.1.1">Evidence of acceptance. Is an assertion from a CAI the right way to
-show the IdP that a RAS accepted an ID-JAG and that the workload is
-associated with the resulting authorization
-(<a href="#rationale-grant-type" class="auto internal xref">Appendix A.6.2</a>)? Could a credential that the IdP binds to
-the intended recipient replace it, including for agent platforms with
-no RAS of their own? If CAIs remain, how can a false attestation be
-detected? See
+show the IdP that a RAS accepted an ID-JAG, that the resulting
+authorization is active and permits continuation, and that the
+workload is associated with it (<a href="#rationale-grant-type" class="auto internal xref">Appendix A.6.2</a>)? Could a
+credential that the IdP binds to the intended recipient replace the
+assertion, including for agent platforms with no RAS of their own? If
+CAIs remain, how can a false attestation be detected? See
 <a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/41">#41</a>
 and <a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/144">#144</a>.<a href="#appendix-C-3.1.1" class="pilcrow">¶</a></p>
 </li>
@@ -5726,15 +5726,17 @@ limit onward access. See
         <li id="appendix-C-3.3">
           <p id="appendix-C-3.3.1">Access token binding. Should a RAS permit continuation from a bearer
 access token? A thief can use one to induce an honest gateway to
-continue (<a href="#security-pop" class="auto internal xref">Section 7.1</a>). Should continuation support mutual TLS
-<span>[<a href="#RFC8705" class="cite xref">RFC8705</a>]</span> as well as DPoP? See
+continue (<a href="#security-pop" class="auto internal xref">Section 7.1</a>). When accepting a DPoP-bound ID-JAG,
+should a continuation-aware RAS also be able to issue a
+certificate-bound access token <span>[<a href="#RFC8705" class="cite xref">RFC8705</a>]</span>? See
 <a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/110">#110</a>
 and <a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/139">#139</a>.<a href="#appendix-C-3.3.1" class="pilcrow">¶</a></p>
 </li>
         <li id="appendix-C-3.4">
-          <p id="appendix-C-3.4.1">Withdrawal at a RAS. How soon must it stop new continuations? A CAI
-that relies on a self-contained token can keep issuing assertions
-until that token expires (<a href="#lifecycle-ending" class="auto internal xref">Section 5.3</a>). See
+          <p id="appendix-C-3.4.1">Withdrawal at a RAS. After a RAS withdraws an authorization or its
+handle binding, how soon must the CAI stop issuing assertions? A CAI
+that relies on a self-contained token can keep issuing them until
+that token expires (<a href="#lifecycle-ending" class="auto internal xref">Section 5.3</a>). See
 <a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/107">#107</a>.<a href="#appendix-C-3.4.1" class="pilcrow">¶</a></p>
 </li>
         <li id="appendix-C-3.5">
