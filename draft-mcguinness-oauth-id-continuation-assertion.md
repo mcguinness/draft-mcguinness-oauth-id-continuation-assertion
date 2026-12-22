@@ -2271,6 +2271,9 @@ continuation unless the target RAS issued a refresh token.
 * The IdP retains hop records for the life of the chain. It can defer
   building the tree if handles resolve to the same root and chain
   authorization and replay reservations remain in force.
+* After a chain ends, the IdP keeps the chain's contribution to any
+  shared limit, even if it discards the hop records
+  ({{lifecycle-limits}}).
 * An IdP that offers idempotent retry stores the issued grant and its
   request parameters with the reservation ({{idempotent-retry}}).
 * Storing each hop's issued `act` value, if any, lets the IdP carry
