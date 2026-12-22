@@ -2394,11 +2394,13 @@ continuation unless the target RAS issued a refresh token.
 
 Testing before deployment can cover the following cases.
 
-* Concurrent redemption of one ID-JAG.
-* A crash between signing an ID-JAG and recording its hop.
-* A policy change between continuations.
-* A credential from the wrong tenant.
-* Local revocation after assertion issuance.
+| Case | Expected result |
+|:-----|:----------------|
+| Concurrent redemption of one ID-JAG | Every successful redemption refers to the same hop ({{hop-activation}}). |
+| A crash between signing an ID-JAG and recording its hop | The IdP does not return that ID-JAG, even for a retry ({{idempotent-retry}}). |
+| A policy change between continuations | The next continuation follows the new policy within the chain authorization ({{chain-authorization}}). |
+| A client registered only in another tenant | The IdP returns `invalid_request`, because the client does not map to the actor in the chain's tenant ({{validation}}). |
+| RAS withdrawal after assertion issuance | The CAI stops issuing assertions when it observes the withdrawal. An issued assertion can still yield one grant ({{lifecycle-ending}}). |
 
 ## Design Considerations {#rationale}
 
