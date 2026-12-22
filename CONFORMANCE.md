@@ -413,7 +413,11 @@ Unless a case says otherwise, assume:
   ID-JAG without a handle instead. A root exchange that tenant policy
   does not permit to continue, or whose subject token resolves to no
   lifecycle anchor, gets an ordinary ID-JAG without that state.
-* Sections: 4.1.2, 4.5.3, 4.5.5, 4.7, 5.4, 7, 7.2.
+* Variant: no shared limit is configured, but the IdP cannot determine
+  whether a matching chain authorization exists. A root exchange that
+  would establish a chain still gets 503, because the IdP must reuse
+  any matching authorization (5.1).
+* Sections: 4.1.2, 4.5.3, 4.5.5, 4.7, 5.1, 5.4, 7, 7.2.
 
 ### 22. Client authentication fails and shared state is unavailable
 

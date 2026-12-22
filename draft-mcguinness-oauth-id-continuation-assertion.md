@@ -471,12 +471,13 @@ the base profile. The absence of a handle is the only indication
 that no chain was established. The response does not identify
 which condition failed.
 
-If hop or limit state needed to establish a chain is temporarily
-unavailable, the IdP rejects the root exchange with HTTP 503 instead
-of issuing an ID-JAG without a handle ({{error-response}}). A root
-exchange that tenant policy does not permit to continue, or whose
-subject token resolves to no lifecycle anchor, needs no chain state.
-The IdP processes it under the base profile.
+If hop, chain authorization or limit state needed to establish a
+chain is temporarily unavailable, the IdP rejects the root exchange
+with HTTP 503 instead of issuing an ID-JAG without a handle
+({{error-response}}). A root exchange that tenant policy does not
+permit to continue, or whose subject token resolves to no lifecycle
+anchor, needs no chain state. The IdP processes it under the base
+profile.
 
 Tenant policy can restrict continuation to particular clients, grants,
 or targets. IdP metadata ({{metadata-idp}}) indicates capability only.
@@ -1225,7 +1226,8 @@ applies.
 
 If client authentication fails, the IdP MUST return `invalid_client`.
 Otherwise, if processing reaches a step that needs reservation, hop,
-or limit state and that state is temporarily unavailable to the IdP,
+chain authorization, or limit state and that state is temporarily
+unavailable to the IdP,
 the IdP MUST reject the request with HTTP status code 503 (Service
 Unavailable) and MAY include a `Retry-After` header field
 (Section 15.6.4 of {{RFC9110}}). The same applies to a root exchange
@@ -3129,7 +3131,8 @@ JWT Authorization Grant specifications, on whose work this document builds.
   when `cnf` contains `jkt`. A certificate-bound root ID-JAG follows
   the base profile and can yield a bearer access token.
 * Revised error precedence. HTTP 503 applies when processing needs
-  unavailable reservation, hop, or limit state, including at a root
+  unavailable reservation, hop, chain authorization, or limit state,
+  including at a root
   exchange that would establish a chain. Fixed the order within a
   check only where errors differ, and moved `resource` and `scope`
   syntax into the request-parameter check, which precedes the decision
