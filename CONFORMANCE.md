@@ -334,7 +334,7 @@ Unless a case says otherwise, assume:
   IdP returns the same grant. Otherwise, the request fails the replay check
   or loses the reservation, and the response is `invalid_request`. The
   response is the same if the first request took the last available hop.
-  Check 5 precedes the limits in check 6.
+  Losing the reservation determines the error (5.4).
 * Resulting state: at most one grant and one child hop.
 * Variant: the first instance fails after issuing the grant but before
   returning it. The second instance processes the matching request
@@ -342,7 +342,7 @@ Unless a case says otherwise, assume:
   idempotent retry returns the original grant. Without idempotent
   retry, the IdP returns `invalid_request`. Neither outcome creates
   another hop.
-* Sections: 4.4.4 (checks 5 and 6), 4.4.4.2, 4.4.8.
+* Sections: 4.4.4 (checks 5 and 6), 4.4.4.2, 4.4.8, 5.4.
 
 ### 20. The last available hop
 

@@ -1752,7 +1752,9 @@ The IdP MUST enforce all applicable limits, including shared limits,
 so even concurrent exchanges cannot exceed them. For a continuation,
 the IdP enforces the limits and reserves the assertion
 ({{validation-replay}}) as a single outcome. A request rejected
-because it would exceed a limit leaves no reservation.
+because it would exceed a limit leaves no reservation. A
+request that fails because another request reserved the assertion gets
+`invalid_request`, even if it would also exceed a limit.
 
 # Metadata and Trust Configuration {#metadata}
 
