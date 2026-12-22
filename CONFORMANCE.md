@@ -33,10 +33,11 @@ Unless a case says otherwise, assume:
 * For assertion issuance cases, the IdP trusts the CAI for the RAS, the
   actor authenticates to the CAI and proves possession of its key, and the
   RAS authorization is active and eligible for continuation.
-* For recovery cases, the IdP offers idempotent retry; the reservation is
-  ISSUED, the retry window has not ended, and the grant is unexpired. The
-  request is the first request again, with fresh client authentication and
-  a new DPoP proof for the same key.
+* For retry cases, the IdP offers idempotent retry (7), it has issued
+  the grant for the reserved assertion, and the assertion and the grant are
+  unexpired. The request is the first request again, with the same
+  parameters, fresh client authentication, and a new DPoP proof for the
+  same key.
 
 ## Authorization
 
@@ -123,16 +124,16 @@ Unless a case says otherwise, assume:
   registration in the chain's tenant. When the registration in the chain's
   tenant is removed, the client still authenticates, and may still use this
   grant type, through a registration in another tenant only. Without that
-  permission, a fresh assertion returns `unauthorized_client`, which
-  precedes check 4 (4.5.5). Recovery omits that permission check (7.2).
+  permission, a fresh assertion and a retry both return
+  `unauthorized_client`, which precedes check 4 (4.5.5).
 
   | Request | Client disabled, registration kept | Registration in the chain's tenant removed |
   |---|---|---|
   | Fresh assertion | `access_denied` (check 7) | `invalid_request` (check 4) |
-  | Recovery of the issued grant | the original grant, unchanged | `invalid_request` (actor identity) |
+  | Retry of the first request | the original grant, unchanged | `invalid_request` (check 4) |
   | Fresh assertion, chain also revoked | `invalid_continuation` (check 6 precedes check 7) | `invalid_request` (check 4 precedes check 6) |
 
-* Sections: 4.5.3 (checks 4, 6 and 7), 4.5.3.2, 4.5.5, 4.5.6.2, 7.2.
+* Sections: 4.5.3 (checks 4, 6 and 7), 4.5.3.2, 4.5.5, 4.5.6.2, 7.
 
 ### 7. Tenant withdraws permission to continue the chain
 
@@ -140,21 +141,21 @@ Unless a case says otherwise, assume:
   IdP still recognizes the presented handle as identifying a hop on that
   chain.
 * Request: a first presentation of an assertion for a hop on the chain, or
-  the first request again for an ISSUED reservation.
+  a retry of the first request.
 * Response: `invalid_continuation` in both cases.
-* Resulting state: the chain has ended. The client recovers only through a
-  new root exchange.
+* Resulting state: the chain has ended. The client can continue only
+  after a new root exchange.
 * Contrast: the chain remains active. The IdP issues an ID-JAG for H1
   from an assertion identifying H0. The response is lost and the
-  administrator revokes only H1. On a matching retry within the
-  retry window, the IdP returns the same unexpired ID-JAG because
-  the revocation check covers H0 and its ancestors. H1 remains revoked.
+  administrator revokes only H1. On a matching retry, the IdP
+  returns the same unexpired ID-JAG because the revocation check
+  covers H0 and its ancestors. H1 remains revoked.
   An otherwise valid first presentation of an assertion identifying
   H1 returns `invalid_continuation`.
 * Variant: instead of a policy withdrawal, the chain reaches the
   maximum lifetime set by its chain authorization. Both requests
-  return `invalid_continuation`, including recovery of an issued
-  grant that has not expired. The chain has ended.
+  return `invalid_continuation`, even though the issued grant has
+  not expired. The chain has ended.
 * Two-chain variant: two chains share a chain authorization whose
   maximum lifetime is 24 hours. The IdP established the first at 09:00
   and the second at 15:00. At 10:00 the next day, a first presentation
@@ -163,40 +164,44 @@ Unless a case says otherwise, assume:
   succeeds. Every hop on both chains, including the roots, still
   counts toward the shared hop-count limit. The shared rate limit
   counts new continuations from either chain within its window.
-* Sections: 4.5.3 (check 6), 4.5.5, 4.8, 5, 5.1, 5.3, 5.4, 7, 7.2.
+* Sections: 4.5.3 (check 6), 4.5.5, 4.8, 5, 5.1, 5.3, 5.4, 7.
 
 ### 8. Tenant withdraws trust in the CAI after issuance
 
 * State: after the grant is issued, the tenant withdraws its trust in the
   CAI that issued the assertion.
 * Request: the first request again.
-* Response: the original grant, unchanged.
-* Resulting state: unchanged; no hop and no budget consumed.
+* Response: `invalid_request`. The assertion fails the format and
+  signature or issuer trust check, and a retry has to pass both.
+* Resulting state: the reservation and the issued grant are unchanged.
 * Contrast: a first presentation of another assertion from that CAI fails
-  the format and signature or issuer trust check with `invalid_request`.
-* Sections: 4.5.3 (checks 2 and 3), 4.5.3.1, 4.5.5, 6.3, 7, 7.2.
+  the same way.
+* Sections: 4.5.3 (checks 2 and 3), 4.5.3.1, 4.5.5, 6.3, 7.
 
-## Recovery and Lifetimes
+## Retry and Lifetimes
 
-### 9. Assertion expired, grant and retry window live
+### 9. Assertion expired, grant unexpired
 
-* State: the reservation is ISSUED; the retry window has not ended; the
-  grant is unexpired; the current time is at or after the assertion's
-  `exp` plus the IdP's permitted clock skew.
+* State: the IdP has issued a grant for the assertion, and the grant is
+  unexpired. The current time is at or after the assertion's `exp` plus the
+  IdP's permitted clock skew.
 * Request: the first request again.
-* Response: the original grant, unchanged. If the response includes
-  `expires_in`, it gives the grant's remaining lifetime.
-* Resulting state: unchanged; no hop and no budget consumed.
-* Sections: 4.5.3 (check 5), 4.5.5, 4.7, 7, 7.2.
+* Response: `invalid_request`. The assertion fails the freshness check.
+* Resulting state: unchanged. The client obtains a fresh assertion, which
+  can create another child hop.
+* Contrast: before that time, the response is the original grant,
+  unchanged. If the response includes `expires_in`, it gives the grant's
+  remaining lifetime. The retry records no hop and consumes no budget.
+* Sections: 4.5.3 (check 5), 4.5.5, 4.7, 4.8.3, 7.
 
-### 10. Grant expired, retry window live
+### 10. Grant expired, assertion unexpired
 
-* State: the reservation is ISSUED; the retry window has not ended; the
-  grant has expired.
+* State: the IdP has issued a grant for the assertion. The grant has
+  expired, and the assertion has not.
 * Request: the first request again.
 * Response: `invalid_request`.
 * Resulting state: unchanged. The client obtains a fresh assertion.
-* Sections: 4.5.5, 4.8, 7, 7.2.
+* Sections: 4.5.3 (check 5), 4.5.5, 4.8.3, 7.
 
 ### 11. Retry after `invalid_grant`
 
@@ -211,50 +216,55 @@ Unless a case says otherwise, assume:
   is recorded.
 * Sections: 4.5.3 (checks 5 and 6), 4.5.5, 4.7, 4.8, 5.4.
 
-### 12. Request changed during recovery
+### 12. Request changed on retry
 
 * Request: the first request again, except with a different set of
   scopes.
-* Response: `invalid_request`.
+* Response: `invalid_request`. If only the order of the scopes or of the
+  `resource` values differs, the response is the original grant.
 * Resulting state: the reservation and the issued grant are unchanged. The
   first request again, unchanged, then returns the original grant.
+* Contrast: if the chain has also ended, the response is still
+  `invalid_request`. The replay check precedes the chain-state check.
 * Contrast: if only the client registration differs, and the new
   registration maps to the same canonical actor in the chain's tenant
   and proves the `cnf` key, the response is the original grant. The
-  fingerprint covers the canonical actor identity, not the
-  registration. A proof with a different key results in
+  IdP matches the canonical actor identity, not the registration.
+  A proof with a different key results in
   `invalid_dpop_proof`.
-* Redemption after recovery: the recovered ID-JAG still names
+* Redemption after a retry: the returned ID-JAG still names
   `wiki-gw-27` at WikiRAS. If the client authenticates there as
   `wiki-gw-28`, a different client, WikiRAS returns `invalid_grant`
   even with a valid proof for the bound key.
-* Variant: after recovery through another IdP registration, the
+* Variant: after a retry through another IdP registration, the
   client presents the unredeemed ID-JAG and a fresh proof of the
   bound key. WikiRAS accepts the proof without client authentication,
   uses `wiki-gw-27` from the grant and issues an access token.
-* Sections: 4.5.5, 4.5.6.1, 4.5.6.2, 4.6.4, 4.7, 4.8, 7, 7.1, 7.2, 8.3.
+* Sections: 4.5.3 (checks 4, 5 and 6), 4.5.5, 4.5.6.1, 4.5.6.2, 4.6.4, 4.7,
+  4.8, 7, 8.3.
 
 ## Simultaneous Failures
 
-### 13. Client authentication fails and the retry window has ended
+### 13. Client authentication fails on an expired assertion
 
-* State: the reservation is ISSUED, and the retry window has ended.
+* State: the IdP has issued a grant for the assertion, and the assertion
+  has expired.
 * Request: the first request again, with invalid client authentication.
 * Response: `invalid_client`.
 * Resulting state: the reservation and the issued grant are unchanged.
 * Contrast: with valid client authentication and an invalid DPoP proof,
-  the request is outside the retry window, so the IdP validates it and
-  returns `invalid_dpop_proof`.
-* Sections: 4.5.3, 4.5.5, 4.7, 7, 7.2.
+  the response is `invalid_dpop_proof`. Check 4 precedes the freshness
+  check (check 5).
+* Sections: 4.5.3 (checks 4 and 5), 4.5.5, 4.7, 7.
 
 ### 14. DPoP proof is invalid and the chain is revoked
 
 * State: an ancestor of the presented hop is revoked.
-* Request: a first presentation, or the first request again for an ISSUED
-  reservation, with an invalid DPoP proof.
+* Request: a first presentation, or a retry of the first request, with an
+  invalid DPoP proof.
 * Response: `invalid_dpop_proof` in both cases.
 * Resulting state: no reservation is created or modified.
-* Sections: 4.5.3 (checks 4 and 6), 4.5.5, 4.7, 7, 7.2.
+* Sections: 4.5.3 (checks 4 and 6), 4.5.5, 4.7, 7.
 
 ### 15. Unsupported authorization detail and invalid DPoP proof
 
@@ -281,13 +291,12 @@ Unless a case says otherwise, assume:
 * Contrast: if the `resource` value is well-formed but not permitted,
   the response is `invalid_continuation`. The chain-state check precedes
   the authorization check.
-* Contrast: at an IdP that offers idempotent retry, the assertion has
-  an ISSUED reservation within its retry window, and the request
-  carries the same malformed `resource` and an invalid DPoP proof. The
-  response is still `invalid_target`. The request-parameter check
-  precedes the decision on recovery, so the response does not reveal
-  the reservation.
-* Sections: 4.5.3 (checks 1, 6 and 7), 4.5.3.2, 4.5.5, 4.7, 7.2.
+* Contrast: at an IdP that offers idempotent retry, the IdP has issued a
+  grant for the assertion, and the request carries the same malformed
+  `resource` and an invalid DPoP proof. The response is still
+  `invalid_target`. The IdP consults the reservation only at check 5, so
+  the response does not reveal it.
+* Sections: 4.5.3 (checks 1, 5, 6 and 7), 4.5.3.2, 4.5.5, 4.7, 7.
 
 ## Replay
 
@@ -301,21 +310,15 @@ Unless a case says otherwise, assume:
 * Resulting state: the reservation is unchanged, and no hop is recorded.
 * Sections: 4.5.3 (check 5), 4.5.5, 4.7.
 
-### 18. Replay with an invalid DPoP proof at an IdP without retry
+### 18. Replay with an invalid DPoP proof
 
-* State: the IdP offers no idempotent retry. An earlier presentation of the
-  assertion succeeded, so the assertion is reserved.
+* State: an earlier presentation of the assertion succeeded, so the
+  assertion is reserved.
 * Request: the same assertion again, with an invalid DPoP proof.
-* Response: `invalid_dpop_proof`. The request is validated, and the
-  current actor and binding check precedes the replay check.
+* Response: `invalid_dpop_proof`, whether or not the IdP offers idempotent
+  retry. The current actor and binding check precedes the replay check.
 * Resulting state: the reservation is unchanged, and no hop is recorded.
-* Contrast: at an IdP that offers idempotent retry, the first request
-  again, within the retry window and while the grant is unexpired, with
-  the same invalid DPoP proof also returns `invalid_dpop_proof`. The
-  request matches the ISSUED reservation's `subject_token` hash, so the IdP
-  processes it as recovery, and recovery checks the fingerprint before the
-  DPoP proof.
-* Sections: 4.5.3 (checks 4 and 5), 4.5.5, 4.7, 7, 7.1, 7.2.
+* Sections: 4.5.3 (checks 4 and 5), 4.5.5, 4.7, 7.
 
 ## Concurrency and Availability
 
@@ -325,25 +328,20 @@ Unless a case says otherwise, assume:
   its own client authentication and DPoP proof, arriving at two IdP
   instances at the same time.
 * Response: one request acquires the reservation and succeeds. The other
-  gets no grant of its own. Its response depends on the reservation's
-  state when the IdP routes it:
-  * no reservation yet: the request is validated, but only the first
-    request can acquire the reservation, so it gets `invalid_request`;
-  * RESERVED: the request is validated and fails the replay check
-    with `invalid_request`;
-  * ISSUED, at an IdP with idempotent retry and within its retry window:
-    the `subject_token` hash matches, so the IdP processes the request as
-    recovery and returns the same grant; or
-  * ISSUED, at an IdP without idempotent retry: the request is validated
-    and fails the replay check with `invalid_request`.
+  gets no grant of its own. If the IdP offers idempotent retry and has
+  already issued the grant when that request reaches the replay check, the
+  IdP returns the same grant. Otherwise, the request fails the replay check
+  or loses the reservation, and the response is `invalid_request`. The
+  response is the same if the first request took the last available hop.
+  Check 5 precedes the limits in check 6.
 * Resulting state: at most one grant and one child hop.
 * Variant: the first instance fails after issuing the grant but before
   returning it. The second instance processes the matching request
   while the assertion and grant are unexpired. An IdP offering
-  idempotent retry returns the original grant within its retry window.
-  Without idempotent retry, the IdP returns `invalid_request`. Neither
-  outcome creates another hop.
-* Sections: 4.5.3 (check 5), 4.5.5, 4.7, 7, 7.1, 7.2.
+  idempotent retry returns the original grant. Without idempotent
+  retry, the IdP returns `invalid_request`. Neither outcome creates
+  another hop.
+* Sections: 4.5.3 (checks 5 and 6), 4.5.5, 4.7, 7.
 
 ### 20. The last available hop
 
@@ -396,22 +394,22 @@ Unless a case says otherwise, assume:
 * State: some IdP state is temporarily unavailable, as each row shows.
   The client authenticates successfully.
 * Request: an otherwise valid first presentation, or, at an IdP that
-  offers idempotent retry, an otherwise valid recovery of an ISSUED
-  reservation.
+  offers idempotent retry, an otherwise valid retry of a request that
+  produced a grant.
 * Response:
 
-  | Unavailable state | First presentation | Recovery |
+  | Unavailable state | First presentation | Retry |
   |---|---|---|
   | Reservation | HTTP 503 | HTTP 503 |
   | Hop or ancestor state | HTTP 503 | HTTP 503 |
   | Limit state only | HTTP 503 | the original grant |
   | Any, request malformed | request-parameter error | the same error |
 
-  A 503 response may include a `Retry-After` header field. Recovery
+  A 503 response may include a `Retry-After` header field. A retry
   does not check limits, so it does not need limit state.
 * Resulting state: a 503 or request-parameter error creates or
-  modifies no reservation and records no hop. A recovery returns the
-  grant unchanged and consumes no budget.
+  modifies no reservation and records no hop. A successful retry
+  returns the grant unchanged and consumes no budget.
 * Variant: a root exchange that would establish a chain while hop or
   limit state is unavailable gets 503. The IdP does not issue an
   ID-JAG without a handle instead. A root exchange that tenant policy
@@ -421,7 +419,7 @@ Unless a case says otherwise, assume:
   whether a matching chain authorization exists. A root exchange that
   would establish a chain still gets 503, because the IdP must reuse
   any matching authorization (5.1).
-* Sections: 4.1.2, 4.5.3, 4.5.5, 4.7, 5.1, 5.4, 7, 7.2.
+* Sections: 4.1.2, 4.5.3, 4.5.5, 4.7, 5.1, 5.4, 7.
 
 ### 22. Client authentication fails and shared state is unavailable
 
@@ -619,12 +617,12 @@ Unless a case says otherwise, assume:
   the requesting client, the response is `access_denied`. No grant
   with a shortened actor object is issued. No reservation or child
   hop is created.
-* Recovery: if policy first forbids disclosure of `team` after
-  issuance, an otherwise valid recovery returns the same grant,
+* Retry: if policy first forbids disclosure of `team` after
+  issuance, an otherwise valid retry returns the same grant,
   including `team`. The IdP records no new hop. A fresh assertion
   for the same request results in `access_denied` and remains
   unreserved. The result is the same when another registration that
-  maps to TravelService recovers the grant with the same key, even
+  maps to TravelService retries with the same key, even
   if policy forbids disclosing `team` to that registration (case 12).
 * Contrast: if the IdP temporarily cannot read H1's grant state,
   the response is HTTP 503. There is no reservation or new hop.
@@ -632,7 +630,7 @@ Unless a case says otherwise, assume:
   the OAuth Actor Profile for Delegation but refuses pre-chained
   assertions. It rejects the nested ID-JAG with `invalid_grant`.
   The child hop remains issued. The RAS issues no access token.
-* Sections: 4.5.3.2, 4.5.5, 4.6.2, 4.6.4, 4.7, 7.2, 9, B.2.3.
+* Sections: 4.5.3.2, 4.5.5, 4.6.2, 4.6.4, 4.7, 7, 9, B.2.3.
 
 ### 32. Same actor at the last available hop
 
@@ -644,12 +642,12 @@ Unless a case says otherwise, assume:
 * Response: success. The entire `act` value from H1 is unchanged.
 * Resulting state: the assertion is reserved and one new child of
   H1 consumes the last hop.
-* Recovery: repeating the request within the retry window with fresh
-  authentication and proof returns the same unexpired grant. The
+* Retry: repeating the request before the assertion expires, with fresh
+  authentication and proof, returns the same unexpired grant. The
   IdP records no further hop.
 * Contrast: a fresh assertion for H1 fails with `invalid_grant`
   even if the actor is unchanged. It remains unreserved.
-* Sections: 4.5.3 (check 6), 4.6.2, 5.4, 7, 7.2.
+* Sections: 4.5.3 (check 6), 4.6.2, 5.4, 7.
 
 ## Repeated Redemption
 
