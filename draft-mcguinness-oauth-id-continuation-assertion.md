@@ -2829,7 +2829,8 @@ the following.
   DPoP proof, and redeems the onward ID-JAG with the DPoP-bound JWT
   grant ({{token-exchange}}, {{onward-redemption}}).
 
-AgentApp and WikiRAS use the base profile unchanged.
+AgentApp uses the base profile unchanged. WikiRAS needs only the base
+profile and the DPoP-bound JWT grant ({{protocol-roles}}).
 
 ## A Separate CAI and a Transaction Token {#example}
 
