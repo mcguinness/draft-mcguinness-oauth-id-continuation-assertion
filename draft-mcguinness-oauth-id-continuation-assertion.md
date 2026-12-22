@@ -451,10 +451,13 @@ it issues an ID-JAG in a chain.
 5. The client redeems the onward ID-JAG at the target RAS
    ({{onward-redemption}}).
 
-If the target RAS also permits continuation, steps 2 through 5 repeat
-for the next hop. {{client-recovery}} describes how the client handles
-errors from the IdP. {{lifecycle}} specifies the authorization, lifetime
-and limits of the chain.
+At redemption, a continuation-aware target RAS performs step 2. If it
+permits continuation, a workload can repeat steps 3 through 5 from the
+new hop.
+
+{{client-recovery}} describes how the client handles errors from the
+IdP. {{lifecycle}} specifies the authorization, lifetime and limits of
+the chain.
 
 ## Root Exchange at the IdP {#root-establishment}
 
