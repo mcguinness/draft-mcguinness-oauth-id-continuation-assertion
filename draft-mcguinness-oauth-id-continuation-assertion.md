@@ -1646,8 +1646,6 @@ chain. Expiry ends the chain.
 | IdP revokes a subtree | The hop and its descendants cannot continue. |
 | RAS withdraws authorization | The CAI stops issuance on observing it. |
 
-The IdP can revoke several chains together according to its policy.
-
 Only grant-anchored chains can outlive logout ({{example-background}}),
 even if the session produced the grant. Through a policy event or at
 the next continuation, the IdP observes that the tenant has withdrawn
@@ -1678,14 +1676,11 @@ The hop count includes all branches and siblings, regardless of
 actor identity or `act` nesting depth ({{onward-actor}}).
 Only successful continuations count toward the rate limit.
 
-The IdP MAY apply hop-count and rate limits across several chains
-according to policy. For example, chains established from the same
-OAuth grant or IdP session can share a limit.
-
-Where a shared limit applies, the IdP MUST ensure that repeated or
-concurrent root exchanges cannot circumvent it. This includes retries
-and exchanges that use a rotated refresh token. Ending a chain
-MUST NOT erase its contribution to a shared limit.
+The IdP MAY apply a hop-count or rate limit across several chains
+according to tenant policy. For example, a shared limit can cover all
+chains established from the same OAuth grant or IdP session. The count
+MUST include every chain the limit covers, including chains that have
+ended and chains established by a retry or with a rotated refresh token.
 
 The IdP MUST enforce a finite hop-count limit on every chain, using
 the tenant's configured value or the IdP's default. This prevents a
