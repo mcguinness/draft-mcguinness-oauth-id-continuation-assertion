@@ -1123,7 +1123,9 @@ reject the request if any of them fails. The first failure determines
 the error, both across checks and within a check. The error is
 `invalid_request` unless another is specified for that failure. The
 authorization check has its own order ({{continuation-authorization}}).
-An idempotent retry skips some of the checks ({{idempotent-retry}}).
+The IdP can evaluate the checks in another order if the outcome,
+including any error, is the same. An idempotent retry skips some of the
+checks ({{idempotent-retry}}).
 
 1. Request parameters and grant type. The request includes every
    required parameter in {{request}}, including inherited parameters.
