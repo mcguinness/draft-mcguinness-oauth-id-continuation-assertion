@@ -68,16 +68,14 @@ Unless a case says otherwise, assume:
 
 * State: policy permits the requested scope and no requested detail. The
   detail conforms to its type's definition, and the IdP implements that
-  type's authorization semantics. The IdP filters details rather than
-  refusing them, and derives none from `scope`.
+  type's authorization semantics. The IdP derives no detail from
+  `scope`.
 * Request: `scope=mail.read` and `authorization_details` with one detail.
 * Response: success. The response carries `"authorization_details": []`.
   The ID-JAG carries `scope` and can omit `authorization_details`.
 * Resulting state: the assertion is reserved; one child hop is recorded.
 * Retry: the response again includes `"authorization_details": []`, even
   if the original ID-JAG omitted the claim.
-* Contrast: an IdP that refuses the detail instead returns
-  `invalid_authorization_details`.
 * Contrast: if the requested detail has an unknown type, the IdP
   returns `invalid_authorization_details` even though `mail.read`
   is permitted. It issues no grant and records no reservation or hop.

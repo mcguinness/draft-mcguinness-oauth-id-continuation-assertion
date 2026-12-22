@@ -691,10 +691,9 @@ before issuing the assertion.
    identity that the IdP uses for the authenticated actor
    ({{client-identity}}). The CAI derives `act.iss` and `act.sub`
    from its trusted mapping of the actor to that identity. The mapping
-   is deployment-specific. If the actor received an attenuated
-   credential, the CAI has validated that credential, whether it is
-   the subject token or the carrier that conveyed it
-   ({{decision-rule}}).
+   is deployment-specific. If the subject token or carrier presented to
+   the CAI was attenuated offline ({{decision-rule}}), the CAI has
+   validated the attenuation.
 
 4. Authorization binding. The handle is bound to the RAS authorization
    for this request ({{hop-activation}}). The CAI has authority to
@@ -959,7 +958,7 @@ as specified in Section 5.2 of {{RFC6749}} and Section 2.2.2 of
     for the resource the client operates, or a mismatch with
     `subject_token_type`.
   * The CAI cannot establish the handle's integrity.
-  * An attenuated credential fails validation.
+  * A credential attenuated offline fails validation.
   * The CAI cannot establish that the handle is bound to the
     authorization, or the token carries a different handle.
   * The CAI cannot determine the IdP that issued the handle
@@ -1094,6 +1093,7 @@ The IdP uses the canonical `iss` to identify the actor's identity
 authority for issuer pairing ({{validation}}, {{security-trust-model}}).
 For {{RFC7523}} client authentication on continuation, the IdP MUST
 authorize the client assertion's issuer for the authenticated client.
+Failure results in `invalid_client`.
 The configured mapping still determines the actor identity
 ({{rationale-client-id}}).
 
@@ -1704,7 +1704,7 @@ chain. Expiry ends the chain.
 | Event | Effect |
 |:------|:-------|
 | Session ends | Chains anchored to that session end. |
-| Grant expires or is revoked | Chains anchored to that grant end. |
+| OAuth grant expires or is revoked | Chains anchored to that grant end. |
 | Tenant withdraws permission to continue the chain | The chain ends when the IdP observes it. |
 | IdP revokes a chain | All hops in that chain become unusable. |
 | IdP revokes a subtree | The hop and its descendants cannot continue. |
@@ -1891,7 +1891,7 @@ issuing assertions for that authorization. Without single use, an
 actor whose RAS authorization had lapsed could reuse a consumed
 assertion until it expires, for any target the chain authorization
 and current policy permit. Single use bounds that exposure to one
-grant. An idempotent retry returns the same grant
+grant per assertion. An idempotent retry returns the same grant
 ({{idempotent-retry}}).
 
 ## Authorization Enforcement {#security-authorization}
@@ -1947,6 +1947,11 @@ authority for another. Trusting both independently could allow the
 CAI to attest to an actor outside its domain. The IdP checks that
 the tenant permits the pairing and that the CAI can attest to hops
 for the accepting RAS ({{issuer-trust}}).
+
+Clients that use the default actor identity ({{client-identity}}) all
+have the IdP as their identity authority, so pairing does not separate
+them by domain. The IdP can assign them domain-specific identities or
+restrict which of them may continue.
 
 Even an authorized pairing cannot substitute for authenticating the
 actor, verifying possession of the key, or authorizing the request
@@ -3160,9 +3165,6 @@ JWT Authorization Grant specifications, on whose work this document builds.
   OAuth client, where -02 compared the actor's `iss` and `sub`. The
   response reports the scope and authorization details of the
   original grant.
-* Reorganized the protocol section so that each subsection covers one
-  step at one server, and moved idempotent retry into the
-  continuation exchange.
 * Required the client to trust the IdP independently of the CAI
   response and to verify the issued token type. A client that
   detects a missing or mismatched key binding in the onward ID-JAG
@@ -3181,7 +3183,9 @@ JWT Authorization Grant specifications, on whose work this document builds.
   sufficient evidence for a separate CAI that has established that the
   RAS follows these binding rules. The CAI also determines which IdP
   issued the handle.
-* Reorganized the document around one gateway example. Moved
+* Reorganized the document around one gateway example, and the
+  protocol section so that each subsection covers one step at one
+  server. Moved idempotent retry into the continuation exchange and
   implementation guidance to Appendix A with the design rationale,
   condensed the security considerations, and cited RFC 10092. Added
   examples of a partial grant and of a scheduled task run by a
