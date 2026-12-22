@@ -1161,8 +1161,7 @@ checks ({{idempotent-retry}}).
    `invalid_dpop_proof` (Sections 4.3 and 5 of {{RFC9449}}), as does a
    proof signed with another key. If the key matches `cnf` and the only
    defect is a missing or incorrect required nonce, the error is
-   `use_dpop_nonce` (Section 8 of {{RFC9449}}). The IdP can return
-   `use_dpop_nonce` before the other checks.
+   `use_dpop_nonce` (Section 8 of {{RFC9449}}).
 
 5. Freshness and replay. Allowing for the clock skew in
    {{validation-replay}}, `iat` is not in the future, the assertion has
