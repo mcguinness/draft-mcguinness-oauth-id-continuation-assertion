@@ -1583,8 +1583,9 @@ and all the following values agree.
 * The maximum chain lifetime, if any ({{lifecycle-ending}}).
 
 To establish a chain, the IdP MUST reuse a matching authorization
-or, if none exists, create one. This holds even for concurrent root
-exchanges with the same values.
+or, if none exists, create one. Concurrent root exchanges that
+establish chains with the same values use the same authorization,
+even if none existed beforehand.
 
 Matching exchanges share any limits on that authorization
 ({{lifecycle-limits}}), including on retries, after refresh token
