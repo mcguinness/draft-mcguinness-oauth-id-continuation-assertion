@@ -2521,9 +2521,8 @@ and URI of that request ({{RFC9449}}).
 
 AgentApp exchanges Alice's ID Token for an ID-JAG addressed to
 GatewayRAS ({{overview-root}}). The IdP anchors the chain to Alice's
-session. Under tenant policy, the IdP records a chain authorization
-that permits ToolGateway to read from eligible productivity tools.
-Current policy includes the wiki among those tools.
+session and permits ToolGateway to read from eligible productivity
+tools. The wiki is currently eligible.
 
 The decoded root ID-JAG carries the handle for the root hop (H0).
 
