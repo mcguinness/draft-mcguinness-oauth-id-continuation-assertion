@@ -2616,18 +2616,16 @@ A.1.  Minimal Implementation
 
    A minimal implementation provides the following.
 
-   *  The RAS binds the handle to an authorization that permits
-      continuation.  It also acts as the CAI and reads the handle from
-      its own state (Section 4.2, Section 4.3).
+   *  The RAS binds the handle when it permits continuation.  It acts as
+      the CAI and reads the handle from its own state (Section 4.2).
 
    *  The IdP supports session anchors, whole-chain revocation, and a
-      hop-count limit for each chain (Section 5).  It keeps records of
-      chains, hops, and used assertions.  It enforces single use and the
-      hop-count limit even for concurrent requests (Section 4.4.4.2).
+      hop-count limit for each chain (Section 5).  It enforces that
+      limit and single use even for concurrent requests
+      (Section 4.4.4.2).
 
-   *  The gateway uses one DPoP key for the three requests
-      (Section 1.2.2).  After a lost response, it obtains a fresh
-      assertion, which can use another hop (Section 4.6.3).
+   *  The gateway uses one DPoP key throughout and obtains a fresh
+      assertion after a lost response (Section 4.6.3).
 
    *  The target RAS supports the DPoP-bound JWT grant (Section 4.5).
 
@@ -2762,7 +2760,7 @@ A.5.  Server State
 
    *  Storing each hop's issued act value, if any, lets the IdP carry
       delegation forward without traversing the tree (Section 4.4.5.2).
-      An IdP that revokes subtrees still needs each hop's ancestry.
+      Subtree revocation still needs each hop's ancestry.
 
    *  The IdP can derive unlinkable handles with a keyed one-way
       function subject to Section 4.1.3.
