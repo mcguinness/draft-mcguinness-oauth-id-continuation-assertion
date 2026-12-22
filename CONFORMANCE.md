@@ -272,8 +272,9 @@ Unless a case says otherwise, assume:
 * Request: a first presentation with `authorization_details` containing
   that detail, no `scope`, and an invalid DPoP proof.
 * Response: `invalid_dpop_proof`. The request-parameter check verifies only
-  that `authorization_details` is a JSON array of objects. The
-  authorization check evaluates the detail's type after the DPoP proof.
+  that `authorization_details` is a JSON array of objects. The DPoP error
+  takes precedence over the authorization check, which covers the
+  detail's type.
 * Resulting state: no reservation and no hop.
 * Contrast: with a valid DPoP proof, the IdP returns
   `invalid_authorization_details`.
@@ -293,8 +294,8 @@ Unless a case says otherwise, assume:
 * Contrast: at an IdP that offers idempotent retry, the IdP has issued a
   grant for the assertion, and the request carries the same malformed
   `resource` and an invalid DPoP proof. The response is still
-  `invalid_target`. The IdP consults the reservation only at check 5, so
-  the response does not reveal it.
+  `invalid_target`. The request-parameter error takes precedence over the
+  replay check, so the response does not reveal the reservation.
 * Sections: 4.4.4 (checks 1, 5, 6 and 7), 4.4.4.2, 4.4.4.3, 4.4.8.
 
 ## Replay

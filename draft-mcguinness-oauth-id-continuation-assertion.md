@@ -1123,7 +1123,9 @@ reject the request if any of them fails. The first failure determines
 the error, both across checks and within a check. The error is
 `invalid_request` unless another is specified for that failure. The
 authorization check has its own order ({{continuation-authorization}}).
-An idempotent retry skips some of the checks ({{idempotent-retry}}).
+The IdP can evaluate the checks in another order if the outcome,
+including any error, is the same. An idempotent retry skips some of the
+checks ({{idempotent-retry}}).
 
 1. Request parameters and grant type. The request includes every
    required parameter in {{request}}, including inherited parameters.
@@ -1788,10 +1790,11 @@ authorization state MUST list
 `urn:ietf:params:oauth:grant-profile:id-jag-continuation` in its
 `authorization_grant_profiles_supported` metadata parameter
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}. Listing it indicates
-that the RAS recognizes continuation-capable ID-JAGs and can bind their
-handles ({{ras-processing}}). The base profile alone indicates ordinary
-grant processing without handle binding. Advertising the continuation
-grant profile does not identify the CAI ({{assertion-token-exchange}}).
+that the RAS processes continuation-capable ID-JAGs as specified in
+{{ras-processing}}, including its rules for binding handles. The base
+profile alone indicates ordinary grant processing without handle
+binding. Advertising the continuation grant profile does not identify
+the CAI ({{assertion-token-exchange}}).
 
 A RAS advertising `urn:ietf:params:oauth:grant-profile:id-jag-continuation`
 MUST also advertise the base `urn:ietf:params:oauth:grant-profile:id-jag`
@@ -1890,7 +1893,8 @@ issuing assertions for that authorization. Without single use, an
 actor whose RAS authorization had lapsed could reuse a consumed
 assertion until it expires, for any target the chain authorization
 and current policy permit. Single use bounds that exposure to one
-grant per assertion. An idempotent retry returns the same grant
+grant per assertion, so several assertions issued before the CAI stopped
+can each still yield one. An idempotent retry returns the same grant
 ({{idempotent-retry}}).
 
 ## Authorization Enforcement {#security-authorization}
