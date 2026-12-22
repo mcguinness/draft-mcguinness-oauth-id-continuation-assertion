@@ -1931,10 +1931,10 @@ workload does not see the caller's proof. Authenticated state that
 designates the actor takes the place of that verification (check 4 in
 {{issuance-checks}}).
 
-The access token alone cannot prove to the CAI that a call occurred.
-A compromised resource operator can request continuation with any
-valid token it holds for that resource. The remaining CAI and IdP
-checks still apply.
+For a direct request, the access token alone cannot prove to the CAI
+that the actor received a valid call. A compromised resource operator
+can request continuation with any valid token it holds for its
+resource. The remaining CAI and IdP checks still apply.
 
 A stolen assertion alone satisfies neither client authentication nor
 proof of possession. Even an attacker with the workload's client
