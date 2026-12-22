@@ -1614,8 +1614,11 @@ Matching exchanges share any limits on that authorization
 rotation and when the root audience or scope differs.
 
 The association and recorded values remain fixed for the chain's
-lifetime. Their representation is implementation-specific. Current
-policy can narrow access within those bounds ({{validation}}).
+lifetime. Their representation is implementation-specific.
+A restriction can specify the eligible actors or targets. If it
+leaves that choice to current policy, policy changes can expand or
+narrow access for existing chains ({{validation}},
+{{security-authorization}}).
 
 The root audience and scope alone neither authorize nor limit later
 targets. RAS permissions and CAI attestation confer no onward access.
@@ -1700,6 +1703,11 @@ Only successful continuations count toward the rate limit.
 Tenant policy can set shared hop-count and rate limits on a chain
 authorization ({{chain-authorization}}). Ending a chain does not
 erase its contribution to either shared limit.
+
+For example, a root and two child hops count as three of five
+shared hops. If a matching root exchange after refresh token
+rotation establishes a second chain, its root counts as the fourth
+hop. One more continuation from either chain exhausts the limit.
 
 The IdP MUST enforce a finite hop-count limit on every chain, using
 the tenant's configured value or the IdP's default. This prevents a
@@ -2519,8 +2527,9 @@ and URI of that request ({{RFC9449}}).
 
 AgentApp exchanges Alice's ID Token for an ID-JAG addressed to
 GatewayRAS ({{overview-root}}). The IdP anchors the chain to Alice's
-session and permits ToolGateway to read from eligible productivity
-tools. The wiki is currently eligible.
+session. Under tenant policy, the IdP records a chain authorization
+that permits ToolGateway to read from eligible productivity tools.
+Current policy includes the wiki among those tools.
 
 The decoded root ID-JAG carries the handle for the root hop (H0).
 
@@ -3080,9 +3089,10 @@ both carry `"scope": "mail.read"` ({{success-response}}).
   recipient-bound design, the IdP would
   bind the continuation credential to an intended actor, actor
   class, trust domain, or key.
-* Should the root client be able to require or suppress chain
-  establishment? Leaving this to tenant policy lets existing
-  clients participate unchanged. In {{overview-continuation}},
+* Should the root client be able to prohibit chain establishment?
+  Should it also be able to request a chain? Leaving that decision
+  to tenant policy lets existing clients participate unchanged.
+  In {{overview-continuation}},
   the chain authorization and current policy permit `wiki.read`
   even though the incoming token grants only `tools.invoke`, so
   narrowing its own request does not let the root client limit
@@ -3100,6 +3110,10 @@ both carry `"scope": "mail.read"` ({{success-response}}).
 * Should idempotent retry ({{idempotent-retry}}) remain an optional
   part of this profile or be defined in a separate specification?
   How would clients discover support and the retry window?
+* Should recovery require the original client registration at the
+  IdP, or may another registration of the same canonical actor
+  recover the grant with the same confirmation key
+  ({{request-fingerprint}})?
 * Should the IdP conceal whether an assertion has an issued
   reservation from a client that lacks permission to use Token
   Exchange? Can it do so while preserving recovery after withdrawal
