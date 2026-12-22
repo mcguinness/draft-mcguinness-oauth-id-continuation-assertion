@@ -5,8 +5,8 @@
 Web Authorization Protocol                                 K. McGuinness
 Internet-Draft                                               Independent
 Intended status: Standards Track                              A. Parecki
-Expires: 24 June 2027                                               Okta
-                                                        21 December 2026
+Expires: 25 June 2027                                               Okta
+                                                        22 December 2026
 
 
       Identity Continuation Assertion for OAuth 2.0 Token Exchange
@@ -65,7 +65,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 24 June 2027.
+   This Internet-Draft will expire on 25 June 2027.
 
 Copyright Notice
 
@@ -538,7 +538,8 @@ Table of Contents
       (Section 5.2).
 
    *  Adding the root hop would not exceed the shared hop-count limit,
-      if any, on the chain authorization (Section 5.1, Section 5.4).
+      if any, on a matching chain authorization (Section 5.1,
+      Section 5.4).
 
    When establishing a chain, the IdP associates it with a chain
    authorization (Section 5.1) and MUST include the root handle in the
@@ -1754,14 +1755,13 @@ Table of Contents
 
    *  The maximum chain lifetime, if any (Section 5.3).
 
-   To establish a chain, the IdP MUST reuse a matching authorization if
-   one exists.  Otherwise, it MUST create one.  Concurrent root
-   exchanges that establish chains with the same values MUST use the
-   same authorization.
+   To establish a chain, the IdP MUST reuse a matching authorization or,
+   if none exists, create one.  This holds even for concurrent root
+   exchanges with the same values.
 
    Matching exchanges share any limits on that authorization
    (Section 5.4), including on retries, after refresh token rotation and
-   for separately approved tasks.
+   when the root audience or scope differs.
 
    The association and recorded values remain fixed for the chain's
    lifetime.  Their representation is implementation-specific.  Current
@@ -3518,11 +3518,9 @@ Document History
    *  Required the IdP to reuse an unrevoked chain authorization when
       the root facts, restrictions and maximum chain lifetime match,
       including for concurrent exchanges, retries and rotated refresh
-      tokens.  Its chains share any hop-count and rate limits set on
-      that authorization and end when the IdP revokes it.  When the
-      shared hop-count limit is exhausted, a new root ID-JAG omits the
-      handle.  Returning the original ID-JAG on retry preserves its
-      handle.
+      tokens.  When the shared hop-count limit is exhausted, a new root
+      ID-JAG omits the handle.  Returning the original ID-JAG on retry
+      preserves its handle.
 
    *  Required the IdP to establish that the target RAS supports the
       DPoP-bound JWT grant before issuing an onward ID-JAG and, for a
