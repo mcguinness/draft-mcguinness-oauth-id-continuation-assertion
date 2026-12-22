@@ -82,8 +82,6 @@ informative:
   I-D.ietf-oauth-actor-profile:
   I-D.ietf-wimse-arch:
   I-D.li-oauth-delegated-authorization:
-  I-D.mcguinness-oauth-actor-receipts:
-  I-D.mcguinness-oauth-actor-proofs:
   GRANT-MGMT:
     title: "Grant Management for OAuth 2.0"
     target: "https://openid.net/specs/oauth-v2-grant-management.html"
@@ -1753,8 +1751,7 @@ the tenant's configured value or the IdP's default. This prevents a
 workload continuing as itself from extending a chain indefinitely.
 A per-chain limit does not bound how many chains a root client can
 establish, which a shared limit can do.
-Fan-out and rate limits are optional tenant controls. Whether this
-document should specify a default remains open ({{open-items}}).
+Fan-out and rate limits are optional tenant controls.
 
 The IdP MUST enforce all applicable limits, including shared limits,
 so even concurrent exchanges cannot exceed them. For a continuation,
@@ -3053,64 +3050,52 @@ both carry `"scope": "mail.read"` ({{success-response}}).
 
 \[\[ To be removed before publication as an RFC ]]
 
-* Who can attest to RAS acceptance and the actor's association with
-  the resulting authorization ({{rationale-grant-type}})?
-  Could a target-resolved or recipient-bound design replace the
-  CAI assertion and supply both forms of evidence? In a
-  recipient-bound design, the IdP would
-  bind the continuation credential to an intended actor, actor
-  class, trust domain, or key.
-* Should the root client be able to require or suppress chain
-  establishment? Leaving this to tenant policy lets existing
-  clients participate unchanged. In {{overview-continuation}},
-  the chain authorization and current policy permit `wiki.read`
-  even though the incoming token grants only `tools.invoke`, so
-  narrowing its own request does not let the root client limit
-  onward access.
-* Should the root exchange fix the permitted targets, or may tenant
-  policy add targets to an active chain ({{security-authorization}})?
-* Should a RAS allow continuation from a bearer access token? A stolen
-  token can induce an honest gateway to continue even to newly
-  permitted targets ({{security-pop}}).
-* If a RAS issues a refresh token, can a refreshed access token with a
-  different key or no key support continuation from the same
-  authorization ({{ras-processing}})?
-* Should continuation support mutual TLS {{RFC8705}} or distinct
-  keys for the assertion and the ID-JAG? How would participants
-  advertise supported methods?
-* Can self-verifying handles support subtree revocation within the
-  recommended size? What are the privacy and operational costs?
-* Should idempotent retry ({{idempotent-retry}}) remain an optional
-  part of this profile or be defined in a separate specification?
-* Should the 300-second lifetime recommendations in {{assertion-claims}}
-  be mandatory? Should the IdP advertise the maximum assertion
-  lifetime it accepts?
-* Should this specification define a default hop-count limit? How
-  can a recurring task continue after reaching that limit
-  ({{example-background}})?
-* Should the IdP be able to remove members from an inherited actor
-  object for a particular recipient, instead of denying the grant
-  ({{privacy}})?
-* Should the IdP check whether the target RAS accepts pre-chained
-  assertions before issuing an ID-JAG with a nested `act`? Issuance
-  consumes a hop even if redemption fails ({{example-third-hop}}).
-* Should a continuing client be able to tell a denial that applies to
-  the actor for the entire hop from a denial for the requested
-  target? Could the `actor_unauthorized` error of
-  {{I-D.ietf-oauth-actor-profile}} express that distinction?
+The authors seek feedback on the following questions, in order of
+importance.
 
-See the [issue tracker][issues] for other open questions.
+1. Evidence of acceptance. Is an assertion from a CAI the right way to
+   show the IdP that a RAS accepted an ID-JAG, that the resulting
+   authorization is active and permits continuation, and that the
+   workload is associated with it ({{rationale-grant-type}})? Could a
+   credential that the IdP binds to the intended recipient replace the
+   assertion, including for agent platforms with no RAS of their own? If
+   CAIs remain, how can a false attestation be detected? See
+   [#41](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/41)
+   and [#144](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/144).
 
-[issues]: https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues
+2. Limits set at the root. Should the root exchange fix which targets a
+   chain can reach, or may tenant policy add targets to an active chain
+   ({{security-authorization}})? Should the root client be able to
+   require or prevent continuation? Requesting a narrower scope does not
+   limit onward access. See
+   [#106](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/106).
 
-Possible extensions include client-requested limits or permitted
-actors, intra-domain lineage and audit
-({{I-D.mcguinness-oauth-actor-receipts}},
-{{I-D.mcguinness-oauth-actor-proofs}}), non-user roots, and
-RAS-derived narrowing. Such narrowing would require rules for combining
-the RAS's constraints with the chain authorization ({{rationale-boundary}}).
-If the workload conveys the constraints to the IdP, a signature would
-let the IdP verify their origin and integrity.
+3. Access token binding. Should a RAS permit continuation from a bearer
+   access token? A thief can use one to induce an honest gateway to
+   continue ({{security-pop}}). When accepting a DPoP-bound ID-JAG,
+   should a continuation-aware RAS also be able to issue a
+   certificate-bound access token {{RFC8705}}? See
+   [#110](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/110)
+   and [#139](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/139).
+
+4. Withdrawal at a RAS. After a RAS withdraws an authorization or its
+   handle binding, how soon must the CAI stop issuing assertions? A CAI
+   that relies on a self-contained token can keep issuing them until
+   that token expires ({{lifecycle-ending}}). See
+   [#107](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/107).
+
+5. Gateways that are not actors. Should a gateway be able to continue
+   access without becoming the actor that the target authorizes
+   ({{onward-actor}})? See
+   [#138](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/138).
+
+6. Chains without a user. Should this document support chains that begin
+   with a workload acting for itself, and grants other than ID-JAG? Or
+   should other specifications define them? See
+   [#140](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/140)
+   and [#141](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/141).
+
+Other questions are in the [issue tracker](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues).
 
 # Acknowledgments
 {:numbered="false"}
