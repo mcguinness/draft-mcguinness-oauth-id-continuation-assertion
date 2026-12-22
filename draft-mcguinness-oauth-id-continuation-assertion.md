@@ -2386,6 +2386,10 @@ Assertion provides both. The CAI attests to the workload's
 association with an accepted authorization that permits continuation
 and binds the assertion to the workload's key ({{assertion-issuance}}).
 
+A handle alone would not show that the RAS accepted the ID-JAG or that
+the client is associated with the authorization. Any registered client
+that saw the handle could try to continue.
+
 The IdP evaluates the CAI's evidence when deciding whether to issue
 the onward ID-JAG.
 The target RAS can use its existing ID-JAG redemption interface
