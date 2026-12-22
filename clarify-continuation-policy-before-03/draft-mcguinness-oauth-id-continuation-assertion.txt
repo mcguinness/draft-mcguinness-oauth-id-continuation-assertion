@@ -1799,10 +1799,11 @@ Table of Contents
    when the root audience or scope differs.
 
    The association and recorded values remain fixed for the chain's
-   lifetime.  Their representation is implementation-specific.  A
-   restriction can specify the eligible actors or targets.  If it leaves
-   that choice to current policy, policy changes can expand or narrow
-   access for existing chains (Section 4.5.3, Section 8.2).
+   lifetime.  Their representation is implementation-specific.  Current
+   policy can narrow access within those bounds (Section 4.5.3).  A
+   restriction can name the eligible actors or targets or leave that
+   choice to current policy.  In the second case, policy changes can
+   also expand access for existing chains (Section 8.2).
 
    The root audience and scope alone neither authorize nor limit later
    targets.  RAS permissions and CAI attestation confer no onward
@@ -1917,10 +1918,11 @@ Table of Contents
    authorization (Section 5.1).  Ending a chain does not erase its
    contribution to either shared limit.
 
-   For example, a root and two child hops count as three of five shared
-   hops.  If a matching root exchange after refresh token rotation
-   establishes a second chain, its root counts as the fourth hop.  One
-   more continuation from either chain exhausts the limit.
+   For example, with a shared hop-count limit of five, a root and two
+   child hops use three.  If a matching root exchange after refresh
+   token rotation establishes a second chain, its root counts as the
+   fourth hop.  One more continuation from either chain exhausts the
+   limit.
 
    The IdP MUST enforce a finite hop-count limit on every chain, using
    the tenant's configured value or the IdP's default.  This prevents a
