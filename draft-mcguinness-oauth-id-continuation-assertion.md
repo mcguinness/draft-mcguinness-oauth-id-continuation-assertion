@@ -1030,16 +1030,18 @@ validation in Section 4.3.3 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}. The IdP verifies
 the issuing CAI's authority for the hop.
 
-The IdP applies the following checks in the order listed and MUST
+The IdP MUST first authenticate the client and confirm that it may use
+the Token Exchange grant type. The errors are `invalid_client` and
+`unauthorized_client`, respectively (Section 5.2 of {{RFC6749}}).
+Whether the actor may continue from this hop is a separate question
+that the authorization check answers.
+
+The IdP then applies the following checks in the order listed and MUST
 reject the request if any of them fails. The first failure determines
 the error, both across checks and within a check. The error is
-`invalid_request` unless another is specified for that failure. An
-idempotent retry skips some of the checks ({{idempotent-retry}}).
-
-The authorization check has its own order
-({{continuation-authorization}}). {{error-response}} specifies where
-errors outside these checks apply, such as failed client
-authentication.
+`invalid_request` unless another is specified for that failure. The
+authorization check has its own order ({{continuation-authorization}}).
+An idempotent retry skips some of the checks ({{idempotent-retry}}).
 
 1. Request parameters. The request includes every required parameter
    in {{request}}, including inherited parameters. Only `resource`
@@ -1073,8 +1075,11 @@ authentication.
    {{assertion-claims}} and matches the authenticated client's
    canonical actor identity in the chain's tenant ({{client-identity}}).
    A valid DPoP proof demonstrates possession of the `cnf` key
-   ({{RFC9449}}). A failed proof check results in the error that
-   {{error-response}} specifies for DPoP proofs.
+   ({{RFC9449}}). A missing or invalid proof results in
+   `invalid_dpop_proof` (Sections 4.3 and 5 of {{RFC9449}}), as does a
+   proof signed with another key. If the key matches `cnf` and the only
+   defect is a missing or incorrect required nonce, the error is
+   `use_dpop_nonce` (Section 8 of {{RFC9449}}).
 
 5. Freshness and replay. Allowing for the clock skew in
    {{validation-replay}}, `iat` is not in the future, the assertion has
@@ -1096,6 +1101,10 @@ authentication.
      and rate limits ({{lifecycle-limits}}). Failure results in
      `invalid_grant`, not `invalid_continuation`, because exceeding a
      limit prevents a new grant while the chain remains active.
+
+   The IdP MUST NOT return `invalid_continuation` for any other failure.
+   The earlier checks ensure that only the authenticated actor that
+   holds the `cnf` key can learn that a chain has ended.
 
 7. Authorization. The actor may continue from this hop and the entire
    grant is authorized ({{continuation-authorization}}).
@@ -1238,46 +1247,16 @@ and {{example-gateway-terminal}}.
 ### Error Response from the IdP {#error-response}
 
 Except for HTTP 503, errors follow Section 5.2 of {{RFC6749}} and
-Section 2.2.2 of {{RFC8693}}. An invalid or unacceptable subject
-token results in `invalid_request` unless a more specific error
-applies.
+Section 2.2.2 of {{RFC8693}}. {{validation}} specifies the error for
+each failure.
 
-If client authentication fails, the IdP MUST return `invalid_client`.
-Otherwise, if processing reaches a step that needs reservation, chain,
-hop, or limit state and that state is temporarily unavailable to the
-IdP, the IdP MUST reject the request with HTTP status code 503 (Service
+If processing reaches a step that needs reservation, chain, hop, or
+limit state and that state is temporarily unavailable to the IdP, the
+IdP MUST reject the request with HTTP status code 503 (Service
 Unavailable) and MAY include a `Retry-After` header field
 (Section 15.6.4 of {{RFC9110}}). The same applies to a root exchange
 that would establish a chain ({{chain-establishment}}). A request that
-fails an earlier check needing no such state gets that check's error.
-
-For other failures, the IdP MUST return the first applicable error in
-this order.
-
-1. If the request fails the request-parameter check in
-   {{validation}}, that check determines the error.
-2. Otherwise, if the client lacks permission to use the Token Exchange
-   grant type, the error is `unauthorized_client`. Whether the actor
-   may continue from this hop is a separate authorization check.
-3. Otherwise, the first failed check in {{validation}} determines the
-   error. If the authorization check fails for more than one reason,
-   {{continuation-authorization}} specifies which errors the IdP can
-   return. An unverified assertion never determines the response.
-
-The following rules also apply.
-
-* When the IdP reaches the proof check, a missing or invalid DPoP
-  proof results in `invalid_dpop_proof` (Sections 4.3 and 5 of
-  {{RFC9449}}). This profile adds a comparison of the proof's key with
-  the assertion's `cnf` to that check, so a proof signed with another
-  key also results in `invalid_dpop_proof`. If the key matches `cnf` and
-  the only defect is a missing or incorrect required nonce, the error
-  is `use_dpop_nonce` (Section 8 of {{RFC9449}}).
-* The IdP withholds chain-state errors until the actor authenticates
-  and proves possession of the key. The IdP MUST return
-  `invalid_continuation` if the first failed check establishes that
-  the handle identifies an issued hop that is permanently unusable.
-  The IdP MUST NOT return it otherwise.
+fails before reaching such a step gets the error for that failure.
 
 For client error handling, see {{client-recovery}}.
 
@@ -1488,7 +1467,7 @@ reserved pairs. For retries, see {{idempotent-retry}}.
 
 ## Handling Errors from the IdP {#client-recovery}
 
-For common IdP errors ({{error-response}}), the client can take
+For common IdP errors ({{validation}}), the client can take
 the following actions.
 
 | Response | Client action |
@@ -2019,7 +1998,7 @@ Change Controller:
 : IETF
 
 Specification Document(s):
-: This document, {{error-response}}
+: This document, {{validation}}
 
 ## OAuth Parameters Registration
 
@@ -3092,8 +3071,9 @@ JWT Authorization Grant specifications, on whose work this document builds.
   the base profile and can yield a bearer access token.
 * Revised error precedence. HTTP 503 applies when processing needs
   unavailable reservation, chain, hop, or limit state, including at a
-  root exchange that would establish a chain. The first
-  failure determines the error within a check, except in grant
+  root exchange that would establish a chain. The IdP confirms that the
+  client may use Token Exchange before it checks the request parameters.
+  The first failure determines the error within a check, except in grant
   processing. Moved `resource` and `scope` syntax into the
   request-parameter check. Replaced per-instance reservation visibility
   with outcome requirements.
