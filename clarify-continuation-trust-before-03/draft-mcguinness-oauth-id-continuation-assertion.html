@@ -2998,8 +2998,11 @@ includes <code>scope</code> uses the first row even if it also includes
                 </tr>
               </tbody>
             </table>
-<p id="section-4.5.3.2-9">If grant processing fails for more than one reason, the IdP <span class="bcp14">MAY</span> return
-any one of the corresponding errors.<a href="#section-4.5.3.2-9" class="pilcrow">¶</a></p>
+<p id="section-4.5.3.2-9">If grant processing fails for more than one reason and an
+authorization detail has an unsupported type or violates its type
+definition, the error is <code>invalid_authorization_details</code>
+(Section 5 of <span>[<a href="#RFC9396" class="cite xref">RFC9396</a>]</span>). Otherwise, the IdP <span class="bcp14">MAY</span> return any one of
+the corresponding errors.<a href="#section-4.5.3.2-9" class="pilcrow">¶</a></p>
 <p id="section-4.5.3.2-10">When the client omits <code>resource</code>, the IdP can issue a grant without
 a resource restriction only if both the chain authorization and
 current policy permit it. If a restriction is necessary, the IdP

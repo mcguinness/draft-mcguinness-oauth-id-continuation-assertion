@@ -1311,8 +1311,11 @@ Table of Contents
 
                                  Table 3
 
-   If grant processing fails for more than one reason, the IdP MAY
-   return any one of the corresponding errors.
+   If grant processing fails for more than one reason and an
+   authorization detail has an unsupported type or violates its type
+   definition, the error is invalid_authorization_details (Section 5 of
+   [RFC9396]).  Otherwise, the IdP MAY return any one of the
+   corresponding errors.
 
    When the client omits resource, the IdP can issue a grant without a
    resource restriction only if both the chain authorization and current
