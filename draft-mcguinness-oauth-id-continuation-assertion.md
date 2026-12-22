@@ -3116,10 +3116,9 @@ JWT Authorization Grant specifications, on whose work this document builds.
 * Required the IdP to reuse an unrevoked chain authorization when
   the root facts, restrictions and maximum chain lifetime match,
   including for concurrent exchanges, retries and rotated refresh
-  tokens. Its chains share any hop-count and rate limits set on that
-  authorization and end when the IdP revokes it. When the shared
-  hop-count limit is exhausted, a new root ID-JAG omits the handle.
-  Returning the original ID-JAG on retry preserves its handle.
+  tokens. When the shared hop-count limit is exhausted, a new root
+  ID-JAG omits the handle. Returning the original ID-JAG on retry
+  preserves its handle.
 * Required the IdP to establish that the target RAS supports the
   DPoP-bound JWT grant before issuing an onward ID-JAG and, for a
   multi-tenant IdP, to set `tenant` from the chain authorization.
