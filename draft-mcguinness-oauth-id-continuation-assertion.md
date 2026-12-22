@@ -591,7 +591,7 @@ cannot supply the evidence that continuation requires
 ({{security-topology}}), so continuation from that hop fails closed.
 
 * If the RAS binds the handle, it MUST do so together with issuing the
-  access token. Neither operation can succeed without the other.
+  access token.
 * The RAS MUST associate all successful redemptions of the same
   continuation-capable ID-JAG, including retries, with the same hop.
   The validated issuer, handle and `tenant` claim, if present, identify
@@ -1638,8 +1638,9 @@ permission to continue the chain.
 Restoring permission cannot revive an ended chain. Ending a chain
 blocks both continuation and idempotent retry ({{idempotent-retry}}).
 
-RAS withdrawal can take effect later if the CAI relies on
-self-contained evidence ({{issuance-checks}}). Existing assertions
+RAS withdrawal can take effect later if the CAI relies on a
+self-contained token ({{issuance-checks}}) or a cached introspection
+response (Section 4 of {{RFC7662}}). Existing assertions
 remain subject to {{validation}}.
 RAS withdrawal alone does not stop continuation from descendants
 accepted at other RASes. Ending the chain or revoking the subtree at
@@ -2052,8 +2053,8 @@ URN:
 
 Common Name:
 : Grant profile identifier for a continuation-capable ID-JAG, whose accepting
-  Resource Authorization Server binds the `identity_continuation_handle` claim
-  to authorization state
+  Resource Authorization Server can bind the `identity_continuation_handle`
+  claim to authorization state
 
 Change Controller:
 : IETF
@@ -2205,9 +2206,10 @@ indicates support for assertion issuance by Token Exchange
 ({{metadata-ras}}).
 
 Choose the evidence source ({{separate-cai}}) according to how soon
-withdrawal needs to take effect. A JWT access token {{RFC9068}} can
-carry a handle after the RAS removes the binding. RAS state and
-introspection reflect the removal.
+withdrawal needs to take effect. A self-contained access token, such
+as a JWT {{RFC9068}}, or a cached introspection response can carry a
+handle after the RAS removes the binding. A live check of RAS state or
+a fresh introspection response reflects the removal.
 
 A separate CAI can rely on a handle only when the RAS follows the
 binding rules in {{ras-processing}}. Earlier versions of this document

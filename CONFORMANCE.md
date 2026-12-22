@@ -682,11 +682,13 @@ Unless a case says otherwise, assume:
   token. The response has `active` set to `true` and no
   `identity_continuation_handle` member. RAS state shows no binding,
   so the CAI returns `invalid_request`.
-* Withdrawal variant: the RAS removes H0's binding from the first
-  authorization, which remains active. An unexpired, self-contained
-  access token still carries H0. A CAI that checks RAS state or uses
-  introspection returns `invalid_request`. A separate CAI that relies
-  on the token alone can issue assertions until the token expires.
+* Withdrawal variant: before the first access token expires, the RAS
+  removes H0's binding from the first authorization, which remains
+  active. The token is self-contained and still carries H0. A CAI that
+  checks RAS state or obtains a fresh introspection response returns
+  `invalid_request`. A separate CAI that relies on the token or on an
+  introspection response cached before the removal can still issue
+  assertions while that evidence remains valid.
 * Sections: 4.3, 4.3.1, 4.4.1.2, 4.4.2, 4.4.2.1, 4.4.6, A.3, B.1.6,
   B.2.2.
 
