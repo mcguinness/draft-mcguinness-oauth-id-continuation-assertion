@@ -1032,15 +1032,15 @@ validation in Section 4.3.3 of
 the issuing CAI's authority for the hop.
 
 The IdP applies the following checks in the order listed and MUST
-reject the request if any of them fails. An idempotent retry skips some
-of them ({{idempotent-retry}}). A failed check results in
-`invalid_request` unless another error is specified for that failure.
+reject the request if any of them fails. The first failure determines
+the error, both across checks and within a check. The error is
+`invalid_request` unless another is specified for that failure. An
+idempotent retry skips some of the checks ({{idempotent-retry}}).
 
-Within a numbered check, order matters only between conditions that
-result in different errors. Those conditions apply in the order listed.
-{{continuation-authorization}} specifies the order within the
-authorization check, and {{error-response}} specifies precedence among
-all errors.
+The authorization check has its own order
+({{continuation-authorization}}). {{error-response}} specifies where
+errors outside these checks apply, such as failed client
+authentication.
 
 1. Request parameters. The request includes every required parameter
    in {{request}}, including inherited parameters. Only `resource`
@@ -3117,11 +3117,11 @@ JWT Authorization Grant specifications, on whose work this document builds.
   the base profile and can yield a bearer access token.
 * Revised error precedence. HTTP 503 applies when processing needs
   unavailable reservation, hop, chain authorization, or limit state,
-  including at a root
-  exchange that would establish a chain. Fixed the order within a
-  check only where errors differ, and moved `resource` and `scope`
-  syntax into the request-parameter check. Replaced per-instance
-  reservation visibility with outcome requirements.
+  including at a root exchange that would establish a chain. The first
+  failure determines the error within a check, except in grant
+  processing. Moved `resource` and `scope` syntax into the
+  request-parameter check. Replaced per-instance reservation visibility
+  with outcome requirements.
 * Simplified optional idempotent retry. The IdP returns the issued
   grant at the replay check, without the separate recovery checks,
   request fingerprint, reservation states, and retry window of -02. A
