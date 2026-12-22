@@ -1031,15 +1031,16 @@ validation in Section 4.3.3 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}. The IdP verifies
 the issuing CAI's authority for the hop.
 
-The IdP MUST reject the request unless all of the following checks
-pass, except as {{idempotent-retry}} specifies. The numbered checks apply
-in the order listed. Within a numbered check, conditions that result in
-different errors apply in the order listed, and conditions that result
-in the same error can apply in any order.
+The IdP applies the following checks in the order listed and MUST
+reject the request if any of them fails. An idempotent retry skips some
+of them ({{idempotent-retry}}). A failed check results in
+`invalid_request` unless another error is specified for that failure.
+
+Within a numbered check, order matters only between conditions that
+result in different errors. Those conditions apply in the order listed.
 {{continuation-authorization}} specifies the order within the
-authorization check. A failed check results in `invalid_request` unless
-another error is specified for that failure. {{error-response}}
-specifies precedence.
+authorization check, and {{error-response}} specifies precedence among
+all errors.
 
 1. Request parameters. The request includes every required parameter
    in {{request}}, including inherited parameters. Only `resource`
