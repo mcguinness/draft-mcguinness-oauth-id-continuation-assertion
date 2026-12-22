@@ -693,9 +693,7 @@ before issuing the assertion.
    identity that the IdP uses for the authenticated actor
    ({{client-identity}}). The CAI derives `act.iss` and `act.sub`
    from its trusted mapping of the actor to that identity. The mapping
-   is deployment-specific. If the subject token or carrier presented to
-   the CAI was attenuated offline ({{decision-rule}}), the CAI has
-   validated the attenuation.
+   is deployment-specific.
 
 4. Authorization binding. The handle is bound to the RAS authorization
    for this request ({{hop-activation}}). The CAI has authority to
@@ -955,7 +953,6 @@ as specified in Section 5.2 of {{RFC6749}} and Section 2.2.2 of
     for the resource the client operates, or a mismatch with
     `subject_token_type`.
   * The CAI cannot establish the handle's integrity.
-  * A credential attenuated offline fails validation.
   * The CAI cannot establish that the handle is bound to the
     authorization, or the token carries a different handle.
   * The CAI cannot determine the issuer of the ID-JAG that established
