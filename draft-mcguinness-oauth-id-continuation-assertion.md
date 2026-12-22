@@ -1758,7 +1758,9 @@ like any other ({{validation}}, {{error-response}}), with two changes.
   not apply. A retry adds no hop and uses no limit budget.
 
 If the checks pass, the IdP MUST return the original grant unchanged.
-Any `expires_in` value gives its remaining lifetime.
+The response reports the scope and authorization details of that grant
+as specified in {{success-response}}. Any `expires_in` value gives the
+grant's remaining lifetime.
 
 Two requests match if all of the following hold:
 
@@ -3103,7 +3105,9 @@ JWT Authorization Grant specifications, on whose work this document builds.
   reservation states, and retry window of -02. A retry now fails once
   the assertion expires, the IdP stops trusting the CAI, or the client
   loses permission to use Token Exchange. It must come from the same
-  OAuth client, where -02 compared the actor's `iss` and `sub`.
+  OAuth client, where -02 compared the actor's `iss` and `sub`. The
+  response reports the scope and authorization details of the
+  original grant.
 * Required the client to trust the IdP independently of the CAI
   response and to verify the issued token type. A client that
   detects a missing or mismatched key binding in the onward ID-JAG

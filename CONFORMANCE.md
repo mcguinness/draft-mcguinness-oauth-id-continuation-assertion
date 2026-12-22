@@ -50,7 +50,9 @@ Unless a case says otherwise, assume:
 * Response: success. The response and the ID-JAG carry the granted
   `scope`, `mail.read`.
 * Resulting state: the assertion is reserved; one child hop is recorded.
-* Sections: 4.5.3 (check 7), 4.5.3.2, 4.5.4, 4.7, B.3.1.
+* Retry: the response is the original grant, unchanged, and reports the
+  granted `scope`, `mail.read`.
+* Sections: 4.5.3 (check 7), 4.5.3.2, 4.5.4, 4.7, 7, B.3.1.
 
 ### 2. Details-only request, no detail granted
 
