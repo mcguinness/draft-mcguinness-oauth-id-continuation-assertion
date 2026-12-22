@@ -1912,6 +1912,11 @@ Broad permissions increase the damage a compromised workload can cause.
 
 The same distinction applies to actors ({{validation}}).
 
+A looping or compromised workload can use up a chain's hop count, which
+stops every workload from continuing that chain. A fan-out limit caps
+how many hops it can add to one hop, and a rate limit slows it down
+({{lifecycle-limits}}).
+
 A substituted handle could continue the wrong user's chain. The CAI
 issues assertions only for actors it has authority to associate with
 the RAS authorization, and it checks the handle against that
