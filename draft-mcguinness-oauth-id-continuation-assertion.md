@@ -696,7 +696,9 @@ the token's expiry ({{lifecycle-ending}}). Otherwise, the workload could
 start a new continuation after the supporting evidence expires.
 
 A domain can further restrict issuance by workload, target or purpose.
-Hints and propagated context cannot expand the IdP's authority
+These restrictions govern issuance by the CAI. This specification does
+not convey them to the IdP as constraints on the exchange. Hints and
+propagated context cannot expand the IdP's authority
 ({{continuation-authorization}}).
 
 ### Authorization Evidence {#handle-propagation}
@@ -1675,6 +1677,8 @@ ended and chains established by a retry or with a rotated refresh token.
 The IdP MUST enforce a finite hop-count limit on every chain, using
 the tenant's configured value or the IdP's default. This prevents a
 workload continuing as itself from extending a chain indefinitely.
+A per-chain limit does not bound how many chains a root client can
+establish, which a shared limit can do.
 Fan-out and rate limits are optional tenant controls. Whether this
 document should specify a default remains open ({{open-items}}).
 
