@@ -3693,22 +3693,21 @@ chain. Expiry ends the chain.<a href="#section-5.3-1" class="pilcrow">¶</a></p>
             </tr>
           </tbody>
         </table>
-<p id="section-5.3-3">The IdP can revoke several chains together according to its policy.<a href="#section-5.3-3" class="pilcrow">¶</a></p>
-<p id="section-5.3-4">Only grant-anchored chains can outlive logout (<a href="#example-background" class="auto internal xref">Appendix B.3</a>),
+<p id="section-5.3-3">Only grant-anchored chains can outlive logout (<a href="#example-background" class="auto internal xref">Appendix B.3</a>),
 even if the session produced the grant. Through a policy event or at
 the next continuation, the IdP observes that the tenant has withdrawn
 permission to continue the chain.
 Restoring permission cannot revive an ended chain. Ending a chain
-blocks both continuation and idempotent retry (<a href="#idempotent-retry" class="auto internal xref">Section 7</a>).<a href="#section-5.3-4" class="pilcrow">¶</a></p>
-<p id="section-5.3-5">RAS withdrawal can take effect later if the CAI relies on
+blocks both continuation and idempotent retry (<a href="#idempotent-retry" class="auto internal xref">Section 7</a>).<a href="#section-5.3-3" class="pilcrow">¶</a></p>
+<p id="section-5.3-4">RAS withdrawal can take effect later if the CAI relies on
 self-contained evidence (<a href="#issuance-checks" class="auto internal xref">Section 4.4.1.2</a>). Existing assertions
 remain subject to <a href="#validation" class="auto internal xref">Section 4.5.3</a>.
 RAS withdrawal alone does not stop continuation from descendants
 accepted at other RASes. Ending the chain or revoking the subtree at
-the IdP does.<a href="#section-5.3-5" class="pilcrow">¶</a></p>
-<p id="section-5.3-6">Each deployment determines how users and administrators review and
+the IdP does.<a href="#section-5.3-4" class="pilcrow">¶</a></p>
+<p id="section-5.3-5">Each deployment determines how users and administrators review and
 revoke chains at the IdP. <span>[<a href="#GRANT-MGMT" class="cite xref">GRANT-MGMT</a>]</span> describes OAuth grant
-management for this purpose.<a href="#section-5.3-6" class="pilcrow">¶</a></p>
+management for this purpose.<a href="#section-5.3-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="lifecycle-limits">
@@ -3746,23 +3745,21 @@ management for this purpose.<a href="#section-5.3-6" class="pilcrow">¶</a></p>
 <p id="section-5.4-2">The hop count includes all branches and siblings, regardless of
 actor identity or <code>act</code> nesting depth (<a href="#onward-actor" class="auto internal xref">Section 4.6.2</a>).
 Only successful continuations count toward the rate limit.<a href="#section-5.4-2" class="pilcrow">¶</a></p>
-<p id="section-5.4-3">The IdP <span class="bcp14">MAY</span> apply hop-count and rate limits across several chains
-according to policy. For example, chains established from the same
-OAuth grant or IdP session can share a limit.<a href="#section-5.4-3" class="pilcrow">¶</a></p>
-<p id="section-5.4-4">Where a shared limit applies, the IdP <span class="bcp14">MUST</span> ensure that repeated or
-concurrent root exchanges cannot circumvent it. This includes retries
-and exchanges that use a rotated refresh token. Ending a chain
-<span class="bcp14">MUST NOT</span> erase its contribution to a shared limit.<a href="#section-5.4-4" class="pilcrow">¶</a></p>
-<p id="section-5.4-5">The IdP <span class="bcp14">MUST</span> enforce a finite hop-count limit on every chain, using
+<p id="section-5.4-3">The IdP <span class="bcp14">MAY</span> apply a hop-count or rate limit across several chains
+according to tenant policy. For example, a shared limit can cover all
+chains established from the same OAuth grant or IdP session. The count
+<span class="bcp14">MUST</span> include every chain the limit covers, including chains that have
+ended and chains established by a retry or with a rotated refresh token.<a href="#section-5.4-3" class="pilcrow">¶</a></p>
+<p id="section-5.4-4">The IdP <span class="bcp14">MUST</span> enforce a finite hop-count limit on every chain, using
 the tenant's configured value or the IdP's default. This prevents a
 workload continuing as itself from extending a chain indefinitely.
 Fan-out and rate limits are optional tenant controls. Whether this
-document should specify a default remains open (<a href="#open-items" class="auto internal xref">Appendix C</a>).<a href="#section-5.4-5" class="pilcrow">¶</a></p>
-<p id="section-5.4-6">The IdP <span class="bcp14">MUST</span> enforce all applicable limits, including shared limits,
+document should specify a default remains open (<a href="#open-items" class="auto internal xref">Appendix C</a>).<a href="#section-5.4-4" class="pilcrow">¶</a></p>
+<p id="section-5.4-5">The IdP <span class="bcp14">MUST</span> enforce all applicable limits, including shared limits,
 so even concurrent exchanges cannot exceed them. For a continuation,
 the IdP enforces the limits and reserves the assertion
 (<a href="#validation-replay" class="auto internal xref">Section 4.7</a>) as a single outcome. A request rejected
-because it would exceed a limit leaves no reservation.<a href="#section-5.4-6" class="pilcrow">¶</a></p>
+because it would exceed a limit leaves no reservation.<a href="#section-5.4-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
