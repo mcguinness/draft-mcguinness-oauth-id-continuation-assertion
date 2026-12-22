@@ -2264,7 +2264,8 @@ provides the following.
   CAI and reads the handle from its own state ({{ras-processing}}).
 * The IdP supports session anchors, whole-chain revocation, and a
   hop-count limit for each chain ({{lifecycle}}). It enforces that limit
-  and single use even for concurrent requests ({{validation-replay}}).
+  and single use even for concurrent requests ({{lifecycle-limits}},
+  {{validation-replay}}).
 * The gateway uses the same DPoP key for all three token requests in a
   continuation. If the IdP's response is lost, the gateway obtains a
   fresh assertion, which can consume another hop ({{lost-response}}).
