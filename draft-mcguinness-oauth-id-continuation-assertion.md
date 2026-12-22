@@ -1728,9 +1728,10 @@ RAS withdrawal can take effect later if the CAI relies on a
 self-contained token ({{handle-propagation}}) or a cached introspection
 response (Section 4 of {{RFC7662}}). Existing assertions
 remain subject to {{validation}}.
-RAS withdrawal alone does not stop continuation from descendants
-accepted at other RASes. Ending the chain or revoking the subtree at
-the IdP does.
+RAS withdrawal affects only that authorization. Other authorizations
+bound to the same hop, and descendants accepted at other RASes, can
+still continue. Ending the chain or revoking the subtree at the IdP
+stops them.
 
 Each deployment determines how users and administrators review and
 revoke chains at the IdP. {{GRANT-MGMT}} describes OAuth grant
@@ -3015,6 +3016,12 @@ continuation creates a child of H0. Each grant identifies BriefingAgent
 (`https://platform.example/`, `briefing-agent`) as the current actor.
 These grants are siblings. None inherits `act` from a previous day's
 grant ({{onward-actor}}).
+
+If two tasks share a hop and a continuing actor, the IdP cannot
+distinguish their local permissions from the assertions alone. A
+deployment that needs the IdP to enforce different restrictions can use
+a separate chain for each task, with the restrictions recorded when the
+chain is established ({{chain-authorization}}).
 
 At the hop-count limit, an otherwise valid request fails with
 `invalid_grant`. Waiting for the next run does not reset the limit
