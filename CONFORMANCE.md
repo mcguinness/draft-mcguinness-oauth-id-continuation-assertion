@@ -342,6 +342,11 @@ Unless a case says otherwise, assume:
   idempotent retry returns the original grant. Without idempotent
   retry, the IdP returns `invalid_request`. Neither outcome creates
   another hop.
+* Variant: the first instance reserves the assertion and signs an
+  ID-JAG but fails before recording the child hop. No grant was issued,
+  so a matching request gets `invalid_request` even if the IdP offers
+  idempotent retry. The IdP never returns the signed ID-JAG. The client
+  obtains a fresh assertion.
 * Sections: 4.4.4 (checks 5 and 6), 4.4.4.2, 4.4.8, 5.4.
 
 ### 20. The last available hop

@@ -1500,7 +1500,8 @@ like any other ({{validation}}, {{error-response}}), with two changes.
 
 * The replay condition passes if the request matches the one that
   produced the grant and the grant has not expired. If no grant has
-  been issued yet, the condition fails.
+  been issued yet, the condition fails. A grant is issued only once the
+  IdP has recorded its child hop.
 * The hop-count, fan-out and rate limits and the authorization check do
   not apply. A retry adds no hop and uses no limit budget.
 
@@ -2361,7 +2362,7 @@ continuation unless the target RAS issued a refresh token.
 Testing before deployment can cover the following cases.
 
 * Concurrent redemption of one ID-JAG.
-* A crash between issuing an ID-JAG and recording its hop.
+* A crash between signing an ID-JAG and recording its hop.
 * A policy change between continuations.
 * A credential from the wrong tenant.
 * Local revocation after assertion issuance.
