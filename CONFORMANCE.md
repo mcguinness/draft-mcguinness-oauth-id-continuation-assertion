@@ -33,7 +33,7 @@ Unless a case says otherwise, assume:
   request.
 * For assertion issuance cases, the IdP trusts the CAI for the RAS, the
   actor authenticates to the CAI and proves possession of its key, and the
-  RAS authorization is active and eligible for continuation.
+  RAS authorization is active and bound to the handle.
 * For retry cases, the IdP offers idempotent retry (7), it has issued
   the grant for the reserved assertion, and the assertion and the grant are
   unexpired. The request is the first request again, with the same
@@ -655,33 +655,40 @@ Unless a case says otherwise, assume:
 
 * State: the RAS permits a second redemption of the same ID-JAG
   after the first access token expires. Both redemptions identify
-  H0. The first authorization supports an active, eligible task.
-  The second authorization is active but ineligible for continuation.
+  H0. The first authorization supports an active task and is bound to
+  H0. RAS policy does not permit continuation from the second, so the
+  RAS does not bind H0 to it. The second authorization is active.
 * Request: the workload requests an assertion at the CAI using the
   second access token. It is valid for the resource the workload
   operates.
-* Response: `invalid_request`. The task's eligibility cannot satisfy
-  the check for the second authorization.
+* Response: `invalid_request`. The second authorization has no bound
+  handle, and the task's binding cannot satisfy the check for it.
 * Resulting state: no assertion is issued. The existing task can
   still continue as in case 23. Neither redemption creates a new hop.
-* Contrast: if only the second authorization is eligible, the CAI
+* Contrast: if only the second authorization is bound to H0, the CAI
   issues an assertion for that authorization and refuses a Token
-  Exchange for the ineligible task with `invalid_request`.
+  Exchange for the task with `invalid_request`.
 * Cache variant: ToolGateway has a valid wiki token obtained under
   the first authorization. It covers the new lookup. The user, tenant,
   actor, key, and source hop all match. The incoming call uses the
-  ineligible second authorization, so ToolGateway skips the cached token.
-  It requests a new assertion and receives `invalid_request` from
+  second authorization, so ToolGateway skips the cached token. It
+  requests a new assertion and receives `invalid_request` from
   GatewayRAS. It makes no wiki call.
 * Forwarded request: a separate CAI receives a valid Transaction
-  Token carrying H0. The assignment identifies the second, ineligible
+  Token carrying H0. The assignment identifies the second
   authorization. The CAI returns `invalid_request` even though the
-  first authorization is eligible and bound to the same handle.
+  first authorization is bound to H0.
 * Introspection variant: a separate CAI introspects the second access
-  token. The response has `active` set to `true` and carries H0 in
-  `identity_continuation_handle`. RAS state records the second
-  authorization as ineligible, so the CAI returns `invalid_request`.
-  The handle establishes the binding, not eligibility.
+  token. The response has `active` set to `true` and no
+  `identity_continuation_handle` member. RAS state shows no binding,
+  so the CAI returns `invalid_request`.
+* Withdrawal variant: before the first access token expires, the RAS
+  removes H0's binding from the first authorization, which remains
+  active. The token is self-contained and still carries H0. A CAI that
+  checks RAS state or obtains a fresh introspection response returns
+  `invalid_request`. A separate CAI that relies on the token or on an
+  introspection response cached before the removal can still issue
+  assertions while that evidence remains valid.
 * Sections: 4.3, 4.3.1, 4.4.1.2, 4.4.2, 4.4.2.1, 4.4.6, A.3, B.1.6,
   B.2.2.
 
@@ -734,7 +741,7 @@ Unless a case says otherwise, assume:
   local policy. WikiRAS ignores the handle.
 * Contrast: a continuation-aware RAS accepting the same grant must
   bind the access token to the same key and return `token_type` of
-  `DPoP`, even if the authorization is ineligible for continuation.
+  `DPoP`, even if it does not permit continuation.
 * Contrast: if the IdP trusts WikiRAS but knows only of support for
   `jwt-bearer`, the continuation exchange fails with `invalid_target`
   at the IdP. No assertion is reserved and no child hop is created.
@@ -796,3 +803,25 @@ Unless a case says otherwise, assume:
   grant covering all resources at WikiRAS, the IdP can issue that
   grant without a `resource` claim.
 * Sections: 4.5.1, 4.5.3 (check 7), 4.5.3.2, 4.5.4, 4.7, 5.1.
+
+## Handle Binding
+
+### 41. RAS policy does not permit continuation
+
+* State: a continuation-aware RAS has no policy that permits
+  continuation from the authorization.
+* Request: a client redeems an otherwise valid ID-JAG that contains
+  `identity_continuation_handle`.
+* Response: success. The RAS issues an access token that does not carry
+  the handle.
+* Resulting state: the authorization is active and has no bound handle.
+  Introspection of the access token returns `active` set to `true` and
+  no `identity_continuation_handle` member.
+* Continuation: a workload presents that access token to the CAI. The
+  response is `invalid_request`.
+* Contrast: the RAS does not implement the continuation grant profile and
+  copies the claim into its self-contained access token. A separate CAI
+  cannot establish from metadata or configuration that the RAS implements
+  the profile. It does not rely on the handle and returns
+  `invalid_request`.
+* Sections: 4.3, 4.4.1.2, 4.4.2, 4.4.2.1, 4.4.6, 6.2, 8.2.
