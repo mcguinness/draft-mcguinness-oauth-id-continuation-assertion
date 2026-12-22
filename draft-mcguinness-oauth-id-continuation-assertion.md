@@ -3075,9 +3075,9 @@ JWT Authorization Grant specifications, on whose work this document builds.
 * Made the chain authorization a record of a single chain. In -02,
   several chains could share one, along with its limits and revocation.
   IdP policy now determines which chains share hop-count and rate
-  limits. When a shared hop-count limit is exhausted, a new root
-  ID-JAG omits the handle. Returning the original ID-JAG on retry
-  preserves its handle.
+  limits. When an applicable shared hop-count limit is exhausted, a
+  new root ID-JAG omits the handle. Returning the original ID-JAG on
+  retry preserves its handle.
 * Required the IdP to establish that the target RAS supports the
   DPoP-bound JWT grant before issuing an onward ID-JAG and, for a
   multi-tenant IdP, to set `tenant` from the chain authorization.

@@ -377,9 +377,11 @@ Unless a case says otherwise, assume:
   |---|---|
   | Continue from A or B | `invalid_grant`. |
   | Revoke A, then continue from B | `invalid_grant`. B is still active, and A's root still counts. |
+  | Revoke A and B while the grant remains active, then request a new root ID-JAG under the grant | The new ID-JAG omits the handle. Ending both chains does not reset the shared limit. |
   | Retry a root exchange after losing the response | A new ID-JAG omits the handle. Returning the original preserves its handle. Neither adds a hop. |
   | Use a rotated refresh token for the same grant in a new root exchange | The new ID-JAG omits the handle. |
   | Request a root ID-JAG under the grant with a different audience or scope | The new ID-JAG omits the handle. |
+  | Request a root ID-JAG under the grant when policy would record different permitted actors, targets, or maximum chain lifetime | The new ID-JAG omits the handle. The shared limit covers chains with different authorizations. |
 
 * Contrast: a root exchange under a different grant is outside this
   shared limit. If the conditions in 4.1.2 hold, the IdP establishes
