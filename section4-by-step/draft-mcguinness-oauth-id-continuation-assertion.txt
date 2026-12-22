@@ -532,10 +532,13 @@ Table of Contents
    5.  The client redeems the onward ID-JAG at the target RAS
        (Section 4.5).
 
-   If the target RAS also permits continuation, steps 2 through 5 repeat
-   for the next hop.  Section 4.6 describes how the client handles
-   errors from the IdP.  Section 5 specifies the authorization, lifetime
-   and limits of the chain.
+   At redemption, a continuation-aware target RAS performs step 2.  If
+   it permits continuation, a workload can repeat steps 3 through 5 from
+   the new hop.
+
+   Section 4.6 describes how the client handles errors from the IdP.
+   Section 5 specifies the authorization, lifetime and limits of the
+   chain.
 
 4.1.  Root Exchange at the IdP
 
@@ -821,8 +824,9 @@ Table of Contents
 
    Each request identifies exactly one RAS authorization, and the
    assertion carries the handle bound to it (Section 4.3.1.2).  The CAI
-   obtains that handle from RAS state or a carrier.  The requester can
-   select an intact context but cannot supply or override its handle
+   obtains that handle from RAS state or a carrier and includes it in
+   the assertion unmodified (Section 4.1.3).  The requester can select
+   an intact context but cannot supply or override its handle
    separately.  A subject or session alone cannot identify the
    authorization.
 
