@@ -1801,8 +1801,8 @@ Table of Contents
    The association and recorded values remain fixed for the chain's
    lifetime.  Their representation is implementation-specific.  Current
    policy can narrow access within those bounds (Section 4.5.3).  A
-   restriction can fix the eligible actors or targets or leave them to
-   current policy (Section 8.2).
+   restriction can leave the selection of actors or targets to current
+   policy, allowing access to expand for existing chains (Section 8.2).
 
    The root audience and scope alone neither authorize nor limit later
    targets.  RAS permissions and CAI attestation confer no onward
