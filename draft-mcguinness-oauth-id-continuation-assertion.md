@@ -1288,6 +1288,14 @@ cannot resolve the user's subject identifier or the actor's client
 identifier at the target RAS ({{onward-id-jag}}), the error is
 `access_denied`.
 
+When the client omits `resource`, the IdP can issue a grant without
+a resource restriction only if both the chain authorization and
+current policy permit it. If a restriction is necessary, the IdP
+either selects one or more permitted default resources or requires
+an explicit `resource`. In the latter case, the omission results in
+`invalid_target` (Section 4.3.3 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}}).
+
 An unsupported detail type or an object that violates its type
 definition results in `invalid_authorization_details` (Section 5 of
 {{RFC9396}}). Policy can filter valid details.
@@ -1309,14 +1317,6 @@ authorization detail has an unsupported type or violates its type
 definition, the error is `invalid_authorization_details`
 (Section 5 of {{RFC9396}}). Otherwise, the IdP MAY return any one of
 the corresponding errors.
-
-When the client omits `resource`, the IdP can issue a grant without
-a resource restriction only if both the chain authorization and
-current policy permit it. If a restriction is necessary, the IdP
-either selects one or more permitted default resources or requires
-an explicit `resource`. In the latter case, the omission results in
-`invalid_target` (Section 4.3.3 of
-{{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 
 A request with `authorization_details` can omit `scope` even
 when no default exists. This lets an API use a single form of
