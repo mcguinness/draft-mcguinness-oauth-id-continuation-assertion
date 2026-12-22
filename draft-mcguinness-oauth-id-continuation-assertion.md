@@ -1486,6 +1486,10 @@ Unavailable) and MAY include a `Retry-After` header field
 that would establish a chain ({{chain-establishment}}). A request that
 fails before reaching such a step gets the error for that failure.
 
+A request rejected with HTTP 503 creates no reservation or hop, changes
+no existing reservation, and uses no limit budget. The client can send
+it again.
+
 For client error handling, see {{client-recovery}}.
 
 ### Idempotent Retry (Optional) {#idempotent-retry}
