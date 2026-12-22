@@ -2875,7 +2875,9 @@ reject the request if any of them fails. The first failure determines
 the error, both across checks and within a check. The error is
 <code>invalid_request</code> unless another is specified for that failure. The
 authorization check has its own order (<a href="#continuation-authorization" class="auto internal xref">Section 4.4.4.3</a>).
-An idempotent retry skips some of the checks (<a href="#idempotent-retry" class="auto internal xref">Section 4.4.8</a>).<a href="#section-4.4.4-3" class="pilcrow">¶</a></p>
+The IdP can evaluate the checks in another order if the outcome,
+including any error, is the same. An idempotent retry skips some of the
+checks (<a href="#idempotent-retry" class="auto internal xref">Section 4.4.8</a>).<a href="#section-4.4.4-3" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="section-4.4.4-4">
 <li id="section-4.4.4-4.1">
               <p id="section-4.4.4-4.1.1">Request parameters and grant type. The request includes every
@@ -3861,10 +3863,11 @@ authorization state <span class="bcp14">MUST</span> list
 <code>urn:ietf:params:oauth:grant-profile:id-jag-continuation</code> in its
 <code>authorization_grant_profiles_supported</code> metadata parameter
 <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>. Listing it indicates
-that the RAS recognizes continuation-capable ID-JAGs and can bind their
-handles (<a href="#ras-processing" class="auto internal xref">Section 4.2</a>). The base profile alone indicates ordinary
-grant processing without handle binding. Advertising the continuation
-grant profile does not identify the CAI (<a href="#assertion-token-exchange" class="auto internal xref">Section 4.3.3</a>).<a href="#section-6.2-1" class="pilcrow">¶</a></p>
+that the RAS processes continuation-capable ID-JAGs as specified in
+<a href="#ras-processing" class="auto internal xref">Section 4.2</a>, including its rules for binding handles. The base
+profile alone indicates ordinary grant processing without handle
+binding. Advertising the continuation grant profile does not identify
+the CAI (<a href="#assertion-token-exchange" class="auto internal xref">Section 4.3.3</a>).<a href="#section-6.2-1" class="pilcrow">¶</a></p>
 <p id="section-6.2-2">A RAS advertising <code>urn:ietf:params:oauth:grant-profile:id-jag-continuation</code>
           <span class="bcp14">MUST</span> also advertise the base <code>urn:ietf:params:oauth:grant-profile:id-jag</code>
 profile, which requires the <code>jwt-bearer</code> grant type (Section 7.2 of
@@ -3980,7 +3983,8 @@ issuing assertions for that authorization. Without single use, an
 actor whose RAS authorization had lapsed could reuse a consumed
 assertion until it expires, for any target the chain authorization
 and current policy permit. Single use bounds that exposure to one
-grant per assertion. An idempotent retry returns the same grant
+grant per assertion, so several assertions issued before the CAI stopped
+can each still yield one. An idempotent retry returns the same grant
 (<a href="#idempotent-retry" class="auto internal xref">Section 4.4.8</a>).<a href="#section-7.1-7" class="pilcrow">¶</a></p>
 </section>
 </div>
