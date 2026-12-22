@@ -1337,27 +1337,21 @@ root authentication.
 
 The outermost `act` identifies the authenticated current actor
 (Section 4.1 of {{RFC8693}}). The assertion supplies no prior actors.
-The IdP MUST apply the following rules and table to construct the
-onward ID-JAG's `act`.
+The IdP MUST construct the onward ID-JAG's `act` from the `act` claim,
+if any, of the ID-JAG it issued for the hop identified by the handle.
 
-1. Inherit the `act` claim of the ID-JAG the IdP issued for the hop
-   identified by the handle. If that ID-JAG has no `act`, there is
-   no inherited actor.
-2. If there is an inherited actor, use "Same actor" only if the
-   outermost inherited object contains both `iss` and `sub` and they
-   exactly match the current actor's canonical (`iss`, `sub`) pair
-   ({{client-identity}}). Otherwise use "Different actor", even if
-   `sub` matches and `iss` is absent.
-3. In each new object, include the current actor's canonical `iss`
-   and `sub`. The object can carry other members defined by IdP policy.
-   Include other members from the assertion's `act` only if another
-   specification profiles their use.
+* If that ID-JAG has no `act`, create an object for the current actor.
+* If the outermost object of that `act` contains both `iss` and `sub`
+  and they exactly match the current actor's canonical (`iss`, `sub`)
+  pair ({{client-identity}}), retain the entire `act` unchanged.
+* Otherwise, create an object for the current actor and nest the
+  inherited `act` unchanged in its `act` member. This applies even if
+  `sub` matches and `iss` is absent.
 
-| Inherited actor | Result |
-|:----------------|:-------|
-| None | Create an object for the current actor. |
-| Same actor | Retain the entire inherited object unchanged. |
-| Different actor | Nest the inherited object unchanged in the `act` member of a new object for the current actor. |
+Each new object MUST include the current actor's canonical `iss` and
+`sub`. It can carry other members defined by IdP policy. The IdP
+MUST NOT copy other members from the assertion's `act` unless another
+specification profiles their use.
 
 An unchanged object preserves all member values as JSON values,
 including nested actors and extension members. A missing nested
@@ -1706,9 +1700,8 @@ grant profile does not identify the CAI ({{assertion-token-exchange}}).
 
 A RAS advertising `urn:ietf:params:oauth:grant-profile:id-jag-continuation`
 MUST also advertise the base `urn:ietf:params:oauth:grant-profile:id-jag`
-profile and the `urn:ietf:params:oauth:grant-type:jwt-bearer` grant type
-on which ID-JAG depends
-({{I-D.ietf-oauth-identity-assertion-authz-grant}}). It MUST also
+profile, which requires the `jwt-bearer` grant type (Section 7.2 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}}). It MUST also
 advertise `urn:ietf:params:oauth:grant-type:jwt-dpop` because every
 onward ID-JAG it redeems carries the `cnf` claim ({{onward-redemption}}).
 
