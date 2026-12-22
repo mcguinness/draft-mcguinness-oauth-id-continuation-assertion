@@ -561,10 +561,11 @@ MUST do all of the following.
    proof of possession or both, as that section requires. For a
    multi-tenant IdP, validate `tenant` (Sections 4.4.1 and 6.1 of
    that profile).
-2. If the RAS's own policy permits continuation from the resulting
-   authorization, bind the `identity_continuation_handle` claim, the
-   ID-JAG's issuer, its `tenant` claim if present, and any confirmed key
-   to the authorization state. Otherwise, do not bind the handle.
+2. If the RAS's own policy explicitly permits continuation from the
+   resulting authorization, bind the `identity_continuation_handle`
+   claim, the ID-JAG's issuer, its `tenant` claim if present, and any
+   confirmed key to the authorization state. Otherwise, including when
+   the RAS has no such policy, do not bind the handle.
 3. If the `cnf` claim contains a `jkt` member, bind the access token to
    that key and issue it with `token_type` set to `DPoP` (Section 5 of
    {{RFC9449}}), never as a bearer token.
@@ -734,10 +735,15 @@ A separate CAI MUST obtain the handle, and evidence that it remains
 bound to the active authorization, from a source authoritative for the
 RAS within its domain. The sources are RAS authorization state, an
 introspection response or a self-contained, short-lived token issued by
-the RAS. A handle in an active introspection response or a valid RAS
-token shows that the RAS accepted the ID-JAG and permits continuation
-({{ras-processing}}). The CAI obtains the IdP and tenant from the
-evidence or configuration.
+the RAS. The CAI obtains the IdP and tenant from the evidence or
+configuration.
+
+Before relying on a handle in an introspection response or a token
+issued by the RAS, the CAI MUST establish through the RAS's metadata
+({{metadata-ras}}) or configuration that the RAS implements the
+continuation grant profile. The handle then shows that the RAS accepted
+the ID-JAG and permits continuation ({{ras-processing}}), provided that
+the token is valid or the introspection response is active.
 
 * For an access token, use introspection or validate a self-contained
   token. If the result carries no handle, it does not show that the
@@ -1852,6 +1858,12 @@ the RAS authorization, and it checks the handle against that
 authorization for the workload's request ({{issuance-checks}}). For a
 scheduled run, taking a handle from the scheduler would bypass the
 check against active task state ({{handle-propagation}}).
+
+A RAS that copies the handle from every ID-JAG into its tokens, instead
+of applying its policy, would permit continuation from every
+authorization. A RAS that does not implement this profile might also
+copy the claim, so a separate CAI checks for that support before it
+relies on the handle ({{separate-cai}}).
 
 Copying root authentication context unchanged prevents an actor from raising
 `acr` or `amr` to bypass a target's step-up requirements ({{onward-subject}}).
@@ -3092,7 +3104,8 @@ JWT Authorization Grant specifications, on whose work this document builds.
   now binds the handle only if it permits continuation from that
   authorization, and removes the binding to withdraw permission. A
   handle in a RAS token or active introspection response is therefore
-  sufficient evidence for a separate CAI.
+  sufficient evidence for a separate CAI that has established that the
+  RAS implements the continuation grant profile.
 * Reorganized the document around one gateway example. Moved
   implementation guidance to Appendix A with the design rationale,
   condensed the security considerations, and cited RFC 10092. Added

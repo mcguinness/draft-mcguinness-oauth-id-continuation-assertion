@@ -801,3 +801,25 @@ Unless a case says otherwise, assume:
   grant covering all resources at WikiRAS, the IdP can issue that
   grant without a `resource` claim.
 * Sections: 4.5.1, 4.5.3 (check 7), 4.5.3.2, 4.5.4, 4.7, 5.1.
+
+## Handle Binding
+
+### 41. RAS policy does not permit continuation
+
+* State: a continuation-aware RAS has no policy that permits
+  continuation from the authorization.
+* Request: a client redeems an otherwise valid ID-JAG that contains
+  `identity_continuation_handle`.
+* Response: success. The RAS issues an access token that does not carry
+  the handle.
+* Resulting state: the authorization is active and has no bound handle.
+  Introspection of the access token returns `active` set to `true` and
+  no `identity_continuation_handle` member.
+* Continuation: a workload presents that access token to the CAI. The
+  response is `invalid_request`.
+* Contrast: the RAS does not implement the continuation grant profile and
+  copies the claim into its self-contained access token. A separate CAI
+  cannot establish from metadata or configuration that the RAS implements
+  the profile. It does not rely on the handle and returns
+  `invalid_request`.
+* Sections: 4.3, 4.4.1.2, 4.4.2, 4.4.2.1, 4.4.6, 6.2, 8.2.
