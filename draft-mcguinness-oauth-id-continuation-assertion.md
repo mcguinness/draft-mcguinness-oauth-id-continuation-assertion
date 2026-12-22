@@ -1587,7 +1587,7 @@ the same authorization.
 
 Matching exchanges share any limits on that authorization
 ({{lifecycle-limits}}), including on retries, after refresh token
-rotation and for separately approved tasks.
+rotation and when the root audience or scope differs.
 
 The association and recorded values remain fixed for the chain's
 lifetime. Their representation is implementation-specific. Current

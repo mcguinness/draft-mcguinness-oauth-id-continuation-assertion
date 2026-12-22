@@ -375,10 +375,11 @@ Unless a case says otherwise, assume:
   | Revoke X, then continue from either recognized root | `invalid_continuation`. Both chains have ended. |
   | Retry a root exchange after losing the response | A new ID-JAG omits the handle. Returning the original preserves its handle. Neither adds a hop. |
   | Use a rotated refresh token for the same grant in a matching root exchange | The new ID-JAG omits the handle. |
-  | Request a matching root for a separately approved task | The new ID-JAG omits the handle. |
+  | Request a matching root with a different audience or scope | The new ID-JAG omits the handle. |
 
-* If the second task permits different actors or targets, it uses a
-  different authorization. The same holds if only the maximum chain
+* If policy restricts a new root exchange to different actors or
+  targets, the IdP establishes its chain under a different
+  authorization. The same holds if only the maximum chain
   lifetime differs, including when only one chain has a maximum.
   Neither X's limit nor its revocation affects that chain.
 * After X is revoked, a root exchange with the same values cannot reuse
