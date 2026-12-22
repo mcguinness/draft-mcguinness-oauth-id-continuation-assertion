@@ -1063,7 +1063,7 @@ svg {
 </tr></thead>
 <tfoot><tr>
 <td class="left">McGuinness &amp; Parecki</td>
-<td class="center">Expires 24 June 2027</td>
+<td class="center">Expires 25 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1076,12 +1076,12 @@ svg {
 <dd class="internet-draft">draft-mcguinness-oauth-id-continuation-assertion-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-12-21" class="published">21 December 2026</time>
+<time datetime="2026-12-22" class="published">22 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Standards Track</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-06-24">24 June 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-25">25 June 2027</time></dd>
 <dt class="label-authors">Authors:</dt>
 <dd class="authors">
 <div class="author">
@@ -1148,7 +1148,7 @@ services that support continuation.<a href="#section-abstract-2" class="pilcrow"
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 24 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 25 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1972,7 +1972,7 @@ identifies the type of token returned. Before using the
 <thead>
           <tr>
             <th class="text-left" rowspan="1" colspan="1">Role</th>
-            <th class="text-left" rowspan="1" colspan="1">Processing rules</th>
+            <th class="text-left" rowspan="1" colspan="1">Main processing rules</th>
           </tr>
         </thead>
         <tbody>
@@ -2096,10 +2096,9 @@ exchange (<a href="#continuation-proof" class="auto internal xref">Section 4.5.2
         <h3 id="name-continuation-handles-identi">
 <a href="#section-4.2" class="section-number selfRef">4.2. </a><a href="#name-continuation-handles-identi" class="section-name selfRef">Continuation Handles (<code>identity_continuation_handle</code>)</a>
         </h3>
-<p id="section-4.2-1">A handle identifies one hop. Every onward ID-JAG carries a handle
-because the IdP does not know whether a workload will continue from
-that hop.
-The target RAS determines whether the resulting authorization is
+<p id="section-4.2-1">A handle identifies one hop. The IdP includes one in every onward
+ID-JAG because it does not know which hops will be terminal.
+The target RAS decides whether the resulting authorization is
 eligible for continuation (<a href="#ras-processing" class="auto internal xref">Section 4.3</a>). Handles are
 non-secret but sensitive to disclosure
 (<a href="#handle-disclosure" class="auto internal xref">Section 4.4.2.2</a>, <a href="#security-authorization" class="auto internal xref">Section 8.2</a>, <a href="#privacy" class="auto internal xref">Section 9</a>).<a href="#section-4.2-1" class="pilcrow">¶</a></p>
@@ -2144,9 +2143,8 @@ an ID-JAG accepted by such a RAS.<a href="#section-4.3-1" class="pilcrow">¶</a>
 <ol start="1" type="1" class="normal type-1" id="section-4.3-3">
 <li id="section-4.3-3.1">
             <p id="section-4.3-3.1.1">Apply Section 4.4 of <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>,
-including local authorization and client authentication or proof
-of possession, as applicable. A sender-constrained ID-JAG requires
-proof of possession even when the client authenticates. For a
+including local authorization. Verify client authentication,
+proof of possession or both, as that section requires. For a
 multi-tenant IdP, validate <code>tenant</code> (Sections 4.4.1 and 6.1 of
 that profile).<a href="#section-4.3-3.1.1" class="pilcrow">¶</a></p>
 </li>
@@ -2285,9 +2283,9 @@ that authorization in one of the following ways.<a href="#section-4.4.1.2-2.4.1"
 <li class="normal" id="section-4.4.1.2-2.4.2.1">
                     <p id="section-4.4.1.2-2.4.2.1.1">For a direct request, the actor received the access token for
 that authorization at a protected resource it operates
-(<a href="#subject-token-validation" class="auto internal xref">Section 4.4.4</a>). The CAI relies on the authenticated
-resource operator to have received and validated the call,
-including any required proof of possession (<a href="#security-pop" class="auto internal xref">Section 8.1</a>).<a href="#section-4.4.1.2-2.4.2.1.1" class="pilcrow">¶</a></p>
+(<a href="#subject-token-validation" class="auto internal xref">Section 4.4.4</a>). The CAI trusts the authenticated
+actor to have received and validated the call, including any
+required proof of possession (<a href="#security-pop" class="auto internal xref">Section 8.1</a>).<a href="#section-4.4.1.2-2.4.2.1.1" class="pilcrow">¶</a></p>
 </li>
                   <li class="normal" id="section-4.4.1.2-2.4.2.2">
                     <p id="section-4.4.1.2-2.4.2.2.1">For a forwarded request or a scheduled run, authenticated state
@@ -2958,10 +2956,9 @@ authorization for the referenced hop and current policy. If the IdP
 cannot resolve the user's subject identifier or the actor's client
 identifier at the target RAS (<a href="#onward-id-jag" class="auto internal xref">Section 4.6</a>), the error is
 <code>access_denied</code>.<a href="#section-4.5.3.2-5" class="pilcrow">¶</a></p>
-<p id="section-4.5.3.2-6">The IdP returns <code>invalid_authorization_details</code> if it does not
-support an authorization detail type or if an object does not
-conform to its type definition (Section 5 of <span>[<a href="#RFC9396" class="cite xref">RFC9396</a>]</span>). The IdP
-can still filter valid details based on policy.<a href="#section-4.5.3.2-6" class="pilcrow">¶</a></p>
+<p id="section-4.5.3.2-6">An unsupported detail type or an object that violates its type
+definition results in <code>invalid_authorization_details</code> (Section 5 of
+<span>[<a href="#RFC9396" class="cite xref">RFC9396</a>]</span>). Policy can filter valid details.<a href="#section-4.5.3.2-6" class="pilcrow">¶</a></p>
 <p id="section-4.5.3.2-7">The following table gives the minimum grant for each form of request.
 The IdP returns the listed error if it cannot meet that minimum or if
 the granted values are not permitted in combination. A request that
@@ -4081,11 +4078,10 @@ places in <code>cnf</code>. For a forwarded request or a scheduled run, the
 workload does not see the caller's proof. Authenticated state that
 designates the actor takes the place of that verification (check 4 in
 <a href="#issuance-checks" class="auto internal xref">Section 4.4.1.2</a>).<a href="#section-8.1-2" class="pilcrow">¶</a></p>
-<p id="section-8.1-3">For a direct request, the CAI cannot tell from the access token
-whether the resource operator received a valid call. A compromised
-operator can request continuation with any valid token it holds for
-its resource. The CAI's other issuance checks and the IdP's
-authorization checks still apply.<a href="#section-8.1-3" class="pilcrow">¶</a></p>
+<p id="section-8.1-3">For a direct request, the access token alone cannot prove to the CAI
+that the actor received a valid call. A compromised resource operator
+can request continuation with any valid token it holds for its
+resource. The remaining CAI and IdP checks still apply.<a href="#section-8.1-3" class="pilcrow">¶</a></p>
 <p id="section-8.1-4">A stolen assertion alone satisfies neither client authentication nor
 proof of possession. Even an attacker with the workload's client
 credential still needs the key bound to the assertion (<a href="#validation" class="auto internal xref">Section 4.5.3</a>).<a href="#section-8.1-4" class="pilcrow">¶</a></p>
@@ -4150,16 +4146,15 @@ actor in another domain or tenant, letting a workload authenticate to
 the IdP as that actor. The IdP determines which authority can name
 each actor from client registrations or trusted credential issuer
 configuration (<a href="#client-identity" class="auto internal xref">Section 4.5.6</a>).<a href="#section-8.3-1" class="pilcrow">¶</a></p>
-<p id="section-8.3-2">An IdP that maps several client registrations to one canonical actor
-treats them as one recipient for recovery when they prove possession
-of the same confirmation key (<a href="#request-fingerprint" class="auto internal xref">Section 7.1</a>). Recovery then
-returns the original grant, including inherited actor members, to any
-of those registrations. If the target RAS accepts proof of possession
-without client authentication, the recovering client can also redeem
-the grant with that key under the original <code>client_id</code> (Section 4.4.1
-of <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>). A deployment
-that needs to keep these registrations separate for recovery assigns
-them distinct canonical actor identities.<a href="#section-8.3-2" class="pilcrow">¶</a></p>
+<p id="section-8.3-2">Clients with different registrations can recover the same grant,
+including inherited actor members, if they authenticate as the same
+canonical actor and prove possession of the same confirmation key
+(<a href="#request-fingerprint" class="auto internal xref">Section 7.1</a>).
+If the target RAS accepts proof of possession without client
+authentication, the recovering client can also redeem the grant
+under the original <code>client_id</code> (Section 4.4.1 of
+<span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>). To keep recovery
+separate, assign distinct canonical actor identities.<a href="#section-8.3-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="security-trust-model">
@@ -4213,10 +4208,9 @@ fabricate a delegation. The IdP matches the assertion's sole actor
 to the authenticated client (<a href="#validation" class="auto internal xref">Section 4.5.3</a>). The assertion cannot
 carry a nested <code>act</code> (<a href="#assertion-claims" class="auto internal xref">Section 3.2</a>), so only the IdP's state
 for the referenced hop supplies prior actors (<a href="#onward-actor" class="auto internal xref">Section 4.6.2</a>).<a href="#section-8.6-1" class="pilcrow">¶</a></p>
-<p id="section-8.6-2">Inherited actor objects retain their original member values
-(<a href="#onward-actor" class="auto internal xref">Section 4.6.2</a>). When the same actor continues, the IdP compares
-only <code>iss</code> and <code>sub</code> to establish that match. An extension member such
-as the actor's team name can be out of date.<a href="#section-8.6-2" class="pilcrow">¶</a></p>
+<p id="section-8.6-2">The IdP matches actors by <code>iss</code> and <code>sub</code> alone and preserves
+inherited objects unchanged (<a href="#onward-actor" class="auto internal xref">Section 4.6.2</a>). Even for the current
+actor, an inherited value such as a team name can be out of date.<a href="#section-8.6-2" class="pilcrow">¶</a></p>
 <p id="section-8.6-3">Nested actors are informational (Section 4.1 of <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>).
 The <code>act</code> claim can omit a root client and does not record every
 hop or offline participant. The IdP's hop records are authoritative
@@ -4261,11 +4255,11 @@ user identifier across RASes. Parties that see the same handle can
 link their observations, and the IdP sees the entire chain. Even with
 different handles, similar timing and matching actors in the <code>act</code>
 claim can reveal a shared transaction.<a href="#section-9-2" class="pilcrow">¶</a></p>
-<p id="section-9-3">The client uses the same DPoP key at the CAI, the IdP and the target
-RAS in one continuation. These parties can correlate the requests
-by the key's thumbprint. To limit correlation across continuations,
-clients should avoid reusing a key across unrelated users or sessions
-(Section 8 of <span>[<a href="#I-D.parecki-oauth-jwt-dpop-grant" class="cite xref">I-D.parecki-oauth-jwt-dpop-grant</a>]</span>).<a href="#section-9-3" class="pilcrow">¶</a></p>
+<p id="section-9-3">The CAI, IdP and target RAS can link the three requests in a
+continuation by their common DPoP key thumbprint. To limit
+correlation across continuations, clients should avoid reusing a key
+across unrelated users or sessions (Section 8 of
+<span>[<a href="#I-D.parecki-oauth-jwt-dpop-grant" class="cite xref">I-D.parecki-oauth-jwt-dpop-grant</a>]</span>).<a href="#section-9-3" class="pilcrow">¶</a></p>
 <p id="section-9-4">The client and target RAS can see inherited actor identifiers and
 extension members in the onward ID-JAG. The IdP denies a new grant
 if policy forbids disclosure (<a href="#continuation-authorization" class="auto internal xref">Section 4.5.3.2</a>).
@@ -5718,9 +5712,9 @@ redemption with <code>invalid_grant</code>, even if it supports <code>jwt-dpop</
 morning. AssistantApp holds a refresh token from Alice's grant. At
 setup, it exchanges the refresh token for a root ID-JAG addressed to
 PlatformRAS. The IdP anchors the chain to the grant, which outlives
-Alice's session (<a href="#lifecycle-anchors" class="auto internal xref">Section 5.2</a>). At this root exchange,
-tenant policy limits onward access to <code>calendar.read</code> at CalendarRAS.
-The IdP records that restriction in the chain authorization
+Alice's session (<a href="#lifecycle-anchors" class="auto internal xref">Section 5.2</a>). Tenant policy limits onward
+access to <code>calendar.read</code> at CalendarRAS. At the root exchange, the
+IdP records this restriction in the chain authorization
 (<a href="#chain-authorization" class="auto internal xref">Section 5.1</a>).<a href="#appendix-B.3-1" class="pilcrow">¶</a></p>
 <p id="appendix-B.3-2">AssistantApp redeems the ID-JAG and uses the resulting access token
 to create the task. PlatformRAS binds H0 to the durable task
@@ -5826,14 +5820,13 @@ narrowing its own request does not let the root client limit
 onward access.<a href="#appendix-C-2.2.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-2.3">
-          <p id="appendix-C-2.3.1">Should the chain authorization fix the permitted targets at the
-root exchange, or may it let current policy add targets to an
-active chain (<a href="#security-authorization" class="auto internal xref">Section 8.2</a>)?<a href="#appendix-C-2.3.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-2.3.1">Should the root exchange fix the permitted targets, or may tenant
+policy add targets to an active chain (<a href="#security-authorization" class="auto internal xref">Section 8.2</a>)?<a href="#appendix-C-2.3.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-2.4">
-          <p id="appendix-C-2.4.1">Should a RAS allow continuation from a bearer access token? A
-stolen token can induce an honest gateway to continue, potentially
-to targets added after the root exchange (<a href="#security-pop" class="auto internal xref">Section 8.1</a>).<a href="#appendix-C-2.4.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-2.4.1">Should a RAS allow continuation from a bearer access token? A stolen
+token can induce an honest gateway to continue even to newly
+permitted targets (<a href="#security-pop" class="auto internal xref">Section 8.1</a>).<a href="#appendix-C-2.4.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-2.5">
           <p id="appendix-C-2.5.1">Should continuation support mutual TLS <span>[<a href="#RFC8705" class="cite xref">RFC8705</a>]</span> or distinct
