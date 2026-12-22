@@ -2614,24 +2614,28 @@ Appendix A.  Implementation Considerations
 
 A.1.  Minimal Implementation
 
-   A minimal implementation provides the following.
+   The IdP and the RAS each keep their own authorization state and do
+   not need to synchronize it (Section 4.2.1).  A minimal implementation
+   provides the following.
 
    *  The RAS binds the handle when it permits continuation.  It acts as
       the CAI and reads the handle from its own state (Section 4.2).
 
    *  The IdP supports session anchors, whole-chain revocation, and a
       hop-count limit for each chain (Section 5).  It enforces that
-      limit and single use even for concurrent requests
-      (Section 4.4.4.2).
+      limit and single use even for concurrent requests (Section 5.4,
+      Section 4.4.4.2).
 
-   *  The gateway uses one DPoP key throughout and obtains a fresh
-      assertion after a lost response (Section 4.6.3).
+   *  The gateway uses the same DPoP key for all three token requests in
+      a continuation.  If the IdP's response is lost, the gateway
+      obtains a fresh assertion, which can consume another hop
+      (Section 4.6.3).
 
    *  The target RAS supports the DPoP-bound JWT grant (Section 4.5).
 
    Grant anchors, subtree revocation, shared limits, idempotent retry,
    and a separate CAI can be added later.  Without grant anchors, a
-   chain ends with the user's session.
+   chain cannot outlive the user's session.
 
 A.2.  Deployment Topologies
 
