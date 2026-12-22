@@ -126,8 +126,8 @@ Unless a case says otherwise, assume:
   tenant is removed, the client still authenticates, and may still use this
   grant type, through a registration in another tenant only. Without that
   permission, a fresh assertion and a retry both return
-  `unauthorized_client`, even if the request is also malformed. The
-  IdP confirms that permission before check 1 (4.5.3).
+  `unauthorized_client`, because check 1 precedes check 4. If the
+  request is also malformed, the parameter error applies instead.
 
   | Request | Client disabled, registration kept | Registration in the chain's tenant removed |
   |---|---|---|
@@ -135,7 +135,7 @@ Unless a case says otherwise, assume:
   | Retry of the first request | the original grant, unchanged | `invalid_request` (check 4) |
   | Fresh assertion, chain also revoked | `invalid_continuation` (check 6 precedes check 7) | `invalid_request` (check 4 precedes check 6) |
 
-* Sections: 4.5.3 (checks 4, 6 and 7), 4.5.3.2, 4.5.6.2, 7.
+* Sections: 4.5.3 (checks 1, 4, 6 and 7), 4.5.3.2, 4.5.6.2, 7.
 
 ### 7. Tenant withdraws permission to continue the chain
 

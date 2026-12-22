@@ -1030,11 +1030,8 @@ validation in Section 4.3.3 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}. The IdP verifies
 the issuing CAI's authority for the hop.
 
-The IdP MUST first authenticate the client and confirm that it may use
-the Token Exchange grant type. The errors are `invalid_client` and
-`unauthorized_client`, respectively (Section 5.2 of {{RFC6749}}).
-Whether the actor may continue from this hop is a separate question
-that the authorization check answers.
+The IdP MUST first authenticate the client. Failure results in
+`invalid_client` (Section 5.2 of {{RFC6749}}).
 
 The IdP then applies the following checks in the order listed and MUST
 reject the request if any of them fails. The first failure determines
@@ -1043,9 +1040,9 @@ the error, both across checks and within a check. The error is
 authorization check has its own order ({{continuation-authorization}}).
 An idempotent retry skips some of the checks ({{idempotent-retry}}).
 
-1. Request parameters. The request includes every required parameter
-   in {{request}}, including inherited parameters. Only `resource`
-   may repeat among those listed. The three type parameters
+1. Request parameters and grant type. The request includes every
+   required parameter in {{request}}, including inherited parameters.
+   Only `resource` may repeat among those listed. The three type parameters
    (`grant_type`, `requested_token_type` and `subject_token_type`)
    have the specified values. Neither `actor_token` nor
    `actor_token_type` is present. If present, `authorization_details`
@@ -1055,6 +1052,11 @@ An idempotent retry skips some of the checks ({{idempotent-retry}}).
    results in `invalid_scope`. The authorization check evaluates
    `audience`, `resource`, `scope` and individual authorization
    details.
+
+   If the parameters are valid but the client may not use the Token
+   Exchange grant type, the error is `unauthorized_client`. Whether the
+   actor may continue from this hop is a separate question that the
+   authorization check answers.
 
 2. Assertion format and signature. The assertion meets the
    requirements in {{assertion-validation}}.
@@ -3063,11 +3065,10 @@ JWT Authorization Grant specifications, on whose work this document builds.
   the base profile and can yield a bearer access token.
 * Revised error precedence. HTTP 503 applies when processing needs
   unavailable reservation, chain, hop, or limit state, including at a
-  root exchange that would establish a chain. The IdP confirms that the
-  client may use Token Exchange before it checks the request parameters.
-  The first failure determines the error within a check, except in grant
-  processing. Moved `resource` and `scope` syntax into the
-  request-parameter check. Replaced per-instance reservation visibility
+  root exchange that would establish a chain. The first failure
+  determines the error within a check, except in grant processing.
+  Moved `resource` and `scope` syntax into the request-parameter check.
+  Replaced per-instance reservation visibility
   with outcome requirements.
 * Simplified optional idempotent retry. A matching retry follows
   ordinary request validation but skips limits and authorization. This
