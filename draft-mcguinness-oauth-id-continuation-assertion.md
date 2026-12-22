@@ -741,10 +741,12 @@ configuration.
 
 Before relying on a handle in an introspection response or a token
 issued by the RAS, the CAI MUST establish through the RAS's metadata
-({{metadata-ras}}) or configuration that the RAS implements the
-continuation grant profile. The handle then shows that the RAS accepted
-the ID-JAG and permits continuation ({{ras-processing}}), provided that
-the token is valid or the introspection response is active.
+({{metadata-ras}}) or configuration that the RAS follows the binding
+rules in {{ras-processing}}. A RAS that advertises the continuation
+grant profile follows them, unless it implements an earlier version of
+this document ({{deployment-topologies}}). The handle then shows that
+the RAS accepted the ID-JAG and permits continuation, provided that the
+token is valid or the introspection response is active.
 
 * For an access token, use introspection or validate a self-contained
   token. If the result carries no handle, it does not show that the
@@ -2212,12 +2214,16 @@ as a JWT {{RFC9068}}, or a cached introspection response can carry a
 handle after the RAS removes the binding. A live check of RAS state or
 a fresh introspection response reflects the removal.
 
-A separate CAI can rely on a handle only when the RAS follows the
-binding rules in {{ras-processing}}. Earlier versions of this document
-used the same grant profile identifier but recorded eligibility
-separately, so the identifier does not show which rules a RAS follows.
-Deployments upgrading from those versions need to account for
-outstanding tokens and cached introspection responses.
+Earlier versions of this document used the same grant profile identifier
+but recorded eligibility separately from the handle binding. If a RAS
+might implement one of those versions, its metadata does not show that
+it follows the binding rules in {{ras-processing}}, and a separate CAI
+needs configuration to establish that ({{separate-cai}}). Deployments
+upgrading from those versions need to account for outstanding tokens and
+cached introspection responses.
+
+\[\[ The preceding paragraph and the exception for earlier versions in
+{{separate-cai}} are to be removed before publication as an RFC ]]
 
 ## Client Registration and Provisioning {#implementation-provisioning}
 
@@ -3116,7 +3122,7 @@ JWT Authorization Grant specifications, on whose work this document builds.
   authorization, and removes the binding to withdraw permission. A
   handle in a RAS token or active introspection response is therefore
   sufficient evidence for a separate CAI that has established that the
-  RAS implements the continuation grant profile.
+  RAS follows these binding rules.
 * Reorganized the document around one gateway example. Moved
   implementation guidance to Appendix A with the design rationale,
   condensed the security considerations, and cited RFC 10092. Added

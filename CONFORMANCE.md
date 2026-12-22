@@ -821,7 +821,11 @@ Unless a case says otherwise, assume:
   response is `invalid_request`.
 * Contrast: the RAS does not implement the continuation grant profile and
   copies the claim into its self-contained access token. A separate CAI
-  cannot establish from metadata or configuration that the RAS implements
-  the profile. It does not rely on the handle and returns
+  cannot establish from metadata or configuration that the RAS follows
+  the binding rules in 4.3. It does not rely on the handle and returns
   `invalid_request`.
-* Sections: 4.3, 4.4.1.2, 4.4.2, 4.4.2.1, 4.4.6, 6.2, 8.2.
+* Contrast: the RAS advertises the profile but might implement an earlier
+  version of the draft, which bound handles without permitting
+  continuation. Its metadata is not sufficient. The result is the same
+  unless configuration establishes that the RAS follows 4.3 (A.1).
+* Sections: 4.3, 4.4.1.2, 4.4.2, 4.4.2.1, 4.4.6, 6.2, 8.2, A.1.
