@@ -1531,14 +1531,14 @@ expiry. A new assertion requires all applicable issuance checks
 
 ### Lost Responses and Retries {#lost-response}
 
-After a lost response, the client MAY retry the same assertion if the
-IdP offers idempotent retry ({{idempotent-retry}}), or obtain a fresh
-assertion.
+After a lost response, the client MAY retry the same assertion or
+obtain a fresh one. The client does not need to know whether the IdP
+offers idempotent retry ({{idempotent-retry}}).
 
-* To obtain the original grant, repeat the request parameters
-  unchanged, authenticate again, and sign a fresh DPoP proof with the
-  same key. A retry can succeed only until the assertion or the grant
-  expires.
+* To retry, the client repeats the request parameters unchanged,
+  authenticates again, and signs a fresh DPoP proof with the same key.
+  If the IdP issued a grant and offers idempotent retry, it can return
+  that grant until the assertion or the grant expires.
 * A fresh assertion can yield an equivalent grant and a sibling hop.
   Issuance still depends on fresh acceptance evidence and applicable
   limits ({{lifecycle-limits}}). If the original grant consumed the
@@ -2736,12 +2736,12 @@ each wiki API call.
   this hop for continuation. In this example it depends on AgentApp
   to establish a new chain ({{permanent-failure}}).
 * If the IdP response is lost, ToolGateway can obtain a fresh
-  assertion. If the IdP supports idempotent retry, ToolGateway can
-  instead repeat the same exchange with the original assertion,
-  renewed client authentication, and a fresh proof from the same key
+  assertion, which can consume another hop. ToolGateway can instead
+  repeat the same exchange with the original assertion, renewed client
+  authentication, and a fresh proof from the same key
   ({{lost-response}}). The IdP issues at most one grant per assertion
-  ({{validation-replay}}). A successful retry returns that grant. Using a fresh
-  assertion can consume another hop.
+  ({{validation-replay}}). If it offers idempotent retry, a successful
+  retry returns that grant.
 
 A later request can receive a partial grant. Suppose AgentApp asks
 ToolGateway to update the travel policy, and ToolGateway requests
@@ -3015,7 +3015,6 @@ both carry `"scope": "mail.read"` ({{success-response}}).
   recommended size? What are the privacy and operational costs?
 * Should idempotent retry ({{idempotent-retry}}) remain an optional
   part of this profile or be defined in a separate specification?
-  How would clients discover support?
 * Should the 300-second lifetime recommendations in {{assertion-claims}}
   be mandatory? Should the IdP advertise the maximum assertion
   lifetime it accepts?
