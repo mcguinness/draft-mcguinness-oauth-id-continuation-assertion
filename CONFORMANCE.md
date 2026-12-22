@@ -406,9 +406,15 @@ Unless a case says otherwise, assume:
   does not check limits, so it does not need limit state. It still
   needs chain and hop state, because check 6 rejects a retry on a
   revoked or expired chain (5.3).
-* Resulting state: a 503 or request-parameter error creates or
-  modifies no reservation and records no hop. A successful retry
-  returns the grant unchanged and consumes no budget.
+* Resulting state: for the failures during validation shown above, a
+  503 or request-parameter error creates or modifies no reservation and
+  records no hop. A successful retry returns the grant unchanged and
+  consumes no budget.
+* Variant: validation succeeds and the IdP reserves the assertion. Hop
+  state then becomes unavailable before the IdP issues a grant. The
+  response is HTTP 503 and the reservation remains. A later
+  presentation of the assertion gets `invalid_request` while no grant
+  exists (check 5). The client obtains a fresh assertion.
 * Variant: a root exchange that would establish a chain while chain,
   hop, or limit state it needs is unavailable gets 503. The IdP
   does not issue an ID-JAG without a handle instead. A root exchange

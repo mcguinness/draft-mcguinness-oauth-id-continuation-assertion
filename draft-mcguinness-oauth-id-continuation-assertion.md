@@ -1494,9 +1494,11 @@ Unavailable) and MAY include a `Retry-After` header field
 that would establish a chain ({{chain-establishment}}). A request that
 fails before reaching such a step gets the error for that failure.
 
-A request rejected with HTTP 503 creates no reservation or hop, changes
-no existing reservation, and uses no limit budget. The client can send
-it again.
+A 503 response alone does not tell the client whether the IdP reserved
+the assertion. State can become unavailable after the IdP reserves it
+and before the IdP issues the grant. A reservation already made remains
+subject to {{validation-replay}}. The client can retry as it does after
+a lost response ({{lost-response}}).
 
 For client error handling, see {{client-recovery}}.
 
@@ -1568,7 +1570,7 @@ the following actions.
 | `invalid_continuation` | Stop using this hop ({{permanent-failure}}). |
 | `invalid_dpop_proof` | Correct the proof and sign it with the key bound to the assertion. If that key is unavailable, obtain a fresh assertion. |
 | `use_dpop_nonce` | Sign a fresh proof with the supplied nonce ({{RFC9449}}). |
-| HTTP 503 | Retry after the indicated delay, if any. |
+| HTTP 503 | Retry after the indicated delay, if any ({{lost-response}}). |
 
 ### Permanent Failure {#permanent-failure}
 
