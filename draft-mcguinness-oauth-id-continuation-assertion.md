@@ -1026,25 +1026,20 @@ key. The target RAS verifies the binding ({{onward-redemption}}).
 
 ### Request Validation {#validation}
 
-For a new grant, assertion validation and issuer trust replace the
-subject token validation in Section 4.3.3 of
+Assertion validation and issuer trust replace the subject token
+validation in Section 4.3.3 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}. The IdP verifies
 the issuing CAI's authority for the hop.
 
-The IdP applies the request-parameter check (check 1) before it
-determines whether a request qualifies for recovery, with the same
-errors on both paths. If the IdP offers idempotent retry and the
-request qualifies for recovery ({{idempotent-retry}}), the IdP then
-applies only the checks in {{recovery-checks}}.
-
-Otherwise, the IdP MUST reject the request unless all of the following
-checks pass. The numbered checks apply in the order listed. Within a
-numbered check, conditions that result in different errors apply in
-the order listed, and conditions that result in the same error can
-apply in any order. {{continuation-authorization}} specifies the
-order within the authorization check. A failed check results in
-`invalid_request` unless another error is specified for that failure.
-{{error-response}} specifies precedence.
+The IdP MUST reject the request unless all of the following checks
+pass, except as {{idempotent-retry}} permits. The numbered checks apply
+in the order listed. Within a numbered check, conditions that result in
+different errors apply in the order listed, and conditions that result
+in the same error can apply in any order.
+{{continuation-authorization}} specifies the order within the
+authorization check. A failed check results in `invalid_request` unless
+another error is specified for that failure. {{error-response}}
+specifies precedence.
 
 1. Request parameters. The request includes every required parameter
    in {{request}}, including inherited parameters. Only `resource`
@@ -1087,7 +1082,10 @@ order within the authorization check. A failed check results in
    {{RFC7519}}). The `exp` value follows `iat`. The assertion's lifetime
    does not exceed the IdP's maximum ({{assertion-claims}}). The IdP has
    no reservation for the assertion's (`iss`, `jti`) pair
-   ({{validation-replay}}).
+   ({{validation-replay}}). If it has one and offers idempotent retry,
+   this check also passes for a request that matches the one that
+   produced an unexpired grant (conditions 1 and 2 in
+   {{idempotent-retry}}).
 
 6. Chain state. Both of the following hold.
 
@@ -1229,7 +1227,7 @@ Before issuing a new grant, the IdP reserves the assertion
 of the presented hop before returning an ID-JAG
 carrying the resolved target `sub` and the child hop's fresh handle.
 A successful idempotent retry returns the previously issued grant
-unchanged and creates no new hop or handle ({{recovery-checks}}).
+unchanged and creates no new hop or handle ({{idempotent-retry}}).
 
 The response has no separate parameter for the handle or chain
 expiry. Deployments can signal expiry through task or authorization
@@ -1255,17 +1253,9 @@ Unavailable) and MAY include a `Retry-After` header field
 (Section 15.6.4 of {{RFC9110}}). The same applies to a root exchange
 that would establish a chain ({{chain-establishment}}). A request that
 fails an earlier check needing no such state gets that check's error.
-The request-parameter check in {{validation}} needs no such state and
-precedes the decision on recovery. An IdP that offers idempotent retry
-needs reservation state to determine whether a well-formed request
-qualifies for recovery ({{idempotent-retry}}).
 
-If neither applies and the request qualifies for recovery,
-the IdP MUST use the error code for the first failed check in
-{{recovery-checks}}.
-
-For other failures outside recovery, the IdP MUST return the first
-applicable error in this order.
+For other failures, the IdP MUST return the first applicable error in
+this order.
 
 1. If the request fails the request-parameter check in
    {{validation}}, that check determines the error.
@@ -1277,7 +1267,7 @@ applicable error in this order.
    {{continuation-authorization}} specifies which errors the IdP can
    return. An unverified assertion never determines the response.
 
-The following rules apply to both paths.
+The following rules also apply.
 
 * When the IdP reaches the proof check, a missing or invalid DPoP
   proof results in `invalid_dpop_proof` (Sections 4.3 and 5 of
@@ -1335,8 +1325,7 @@ registration for that tenant or one that applies to every tenant.
 Without either registration, the request fails as an `act` mismatch
 even if both strings match. Whether a resolved client is enabled for
 the tenant is an authorization decision ({{continuation-authorization}}).
-Recovery of a previously issued grant omits this decision
-({{recovery-checks}}).
+An idempotent retry omits this decision ({{idempotent-retry}}).
 
 ## Onward ID-JAG Construction and Redemption {#onward-id-jag}
 
@@ -1495,8 +1484,8 @@ The IdP MUST retain the reservation through `exp` plus the permitted
 clock skew. If reservation state is temporarily unavailable to the
 IdP, the IdP rejects the request ({{error-response}}).
 
-For replay prevention, an IdP without idempotent retry need retain
-only the reserved pairs. For recovery, see {{idempotent-retry}}.
+An IdP that does not offer idempotent retry need retain only the
+reserved pairs. For retries, see {{idempotent-retry}}.
 
 ## Handling Errors from the IdP {#client-recovery}
 
@@ -1522,8 +1511,8 @@ exchange with an active anchor ({{root-establishment}}). A client
 without a suitable subject token depends on the root client for
 that exchange. Old handles remain unusable.
 
-For a new grant, an IdP that has discarded an ended chain's hop
-records ({{implementation-state}}) cannot resolve the handle and
+An IdP that has discarded an ended chain's hop records
+({{implementation-state}}) cannot resolve the handle and
 returns `invalid_request` (check 3 in {{validation}}).
 
 If a well-formed request with a fresh assertion again fails with
@@ -1558,18 +1547,19 @@ After a lost response, the client MAY retry the same assertion if the
 IdP offers idempotent retry ({{idempotent-retry}}), or obtain a fresh
 assertion.
 
-* To recover the original grant, preserve the request fingerprint
-  ({{request-fingerprint}}), authenticate again and sign a fresh
-  DPoP proof with the same key.
+* To obtain the original grant, repeat the request parameters
+  unchanged, authenticate again, and sign a fresh DPoP proof with the
+  same key. A retry can succeed only until the assertion or the grant
+  expires.
 * A fresh assertion can yield an equivalent grant and a sibling hop.
   Issuance still depends on fresh acceptance evidence and applicable
   limits ({{lifecycle-limits}}).
 
-On retry, `invalid_request` does not distinguish a fingerprint
-mismatch, a pending or failed reservation, unsupported retry, or
-expiry of the retry window or grant. Retrying the original request
-can still succeed if the first presentation was pending or the
-failed retry differed from the original.
+On retry, `invalid_request` does not indicate which check failed or
+whether the IdP offers idempotent retry. Repeating the original request
+can still succeed if the IdP had not finished processing the first one
+or the failed retry differed from the original. Otherwise, the client
+obtains a fresh assertion.
 
 # Chain Authorization and Lifetime {#lifecycle}
 
@@ -1578,7 +1568,7 @@ remain valid. Credential and chain lifetimes are independent.
 
 | Expiration | Effect |
 |:-----------|:-------|
-| Assertion | Only recovery can succeed ({{recovery-checks}}). |
+| Assertion | The IdP no longer accepts it, even for a retry ({{idempotent-retry}}). |
 | ID-JAG | The RAS no longer accepts it for redemption. |
 | Access token | The client can no longer use it at the resource. |
 | Chain | No hop in the chain can continue. |
@@ -1675,11 +1665,11 @@ even if the session produced the grant. Through a policy event or at
 the next continuation, the IdP observes that the tenant has withdrawn
 permission to continue the chain.
 Restoring permission cannot revive an ended chain. Ending a chain
-blocks both continuation and recovery ({{recovery-checks}}).
+blocks both continuation and idempotent retry ({{idempotent-retry}}).
 
 RAS withdrawal can take effect later if the CAI relies on
 self-contained evidence ({{issuance-checks}}). Existing assertions
-remain subject to {{validation}} or, for recovery, {{recovery-checks}}.
+remain subject to {{validation}}.
 RAS withdrawal alone does not stop continuation from descendants
 accepted at other RASes. Ending the chain or revoking the subtree at
 the IdP does.
@@ -1771,109 +1761,51 @@ the IdP uses authenticated configuration. The IdP MUST refresh remotely
 obtained keys under a bounded cache policy. Once the refresh takes
 effect, a key removed from the JWK Set can no longer validate assertions.
 
-The IdP applies current issuer and key configuration to new grants,
-including on existing chains. Recovery follows {{recovery-checks}}.
+The IdP applies current issuer and key configuration to every
+continuation request, including idempotent retries and requests on
+existing chains.
 
 # Idempotent Retry (Optional) {#idempotent-retry}
 
-An IdP MAY offer idempotent retry by binding the reservation
-({{validation-replay}}) to a fingerprint of the first authorized
-request. It records reservation state as RESERVED, ISSUED or FAILED,
-independently of hop acceptance. These names describe the states an
-IdP distinguishes, not a required representation.
+A client that loses the IdP's response can present the same assertion
+again. An IdP MAY return the grant it already issued for that
+assertion instead of failing the replay check. The IdP MUST do this only
+if the request passes checks 1 through 4 in {{validation}} and the
+freshness conditions in check 5, and all of the following conditions
+hold. These conditions apply in the order listed after those checks.
 
-Within the retry window, the IdP processes a request as recovery
-if the SHA-256 hash of `subject_token` matches that in an ISSUED
-reservation. Recovery requires a full fingerprint match and the
-other checks in {{recovery-checks}}. All other requests follow
-{{validation}}.
+1. The `subject_token`, `audience`, and `authorization_details` values
+   are identical, after form decoding, to those in the request that
+   produced the grant. The `resource` and `scope` values are the same
+   sets. A parameter absent from one request is absent from both.
+2. The IdP has issued the grant and it has not expired.
+3. The chain is active and neither the hop identified by the assertion
+   nor any ancestor is revoked. Failure results in
+   `invalid_continuation`, as in check 6.
 
-## Request Fingerprint and Reservation State {#request-fingerprint}
+If condition 1 or 2 fails, the replay check fails with
+`invalid_request`. This includes a request that arrives while the IdP
+is still processing the first one.
 
-The fingerprint MUST cover all of the following.
+The IdP returns the grant unchanged and never extends or reissues it.
+If the response includes `expires_in`, it gives the grant's remaining
+lifetime. A retry records no hop and consumes no fan-out, hop-count, or
+rate budget. The IdP does not apply the limits in check 6 or the
+authorization check (check 7). A later change to actor or target
+authorization therefore does not prevent a retry. Neither does
+revoking only the child hop that the original exchange created,
+although that child can no longer continue ({{lifecycle-ending}}).
+A client that has lost permission to use the Token Exchange grant type
+still gets `unauthorized_client` ({{error-response}}).
 
-* The exact `audience` string.
-* The `resource` values as an order-independent set.
-* The `scope` values as an order-independent set.
-* The exact `authorization_details` JSON after form decoding. A
-  different serialization constitutes a different request.
-* The `iss` and `sub` of the authenticated client's canonical actor
-  identity.
-* The confirmation key in `cnf` (its `jkt` thumbprint in this version).
-* A SHA-256 hash of the exact `subject_token` after form decoding.
-  This binds the fingerprint to the assertion and its handle.
-
-The fingerprint covers only these values. Recovery still requires
-fresh client authentication ({{recovery-checks}}), but the client
-registration and credential used do not participate in matching.
-Another registration of the same canonical actor can therefore recover
-the grant by authenticating and proving possession of the `cnf` key.
-
-Recovery preserves the original ID-JAG's `client_id`. A client that
-authenticates at redemption still uses the registration identified
-by `client_id` at the target RAS (Section 4.4.1 of
-{{I-D.ietf-oauth-identity-assertion-authz-grant}}).
-
-In addition to the retention required by {{validation-replay}}, an
-IdP offering idempotent retry MUST retain the ISSUED reservation, its
-fingerprint, and its result for a retry window it defines. The IdP MAY
-advertise or document that window.
-
-While the first presentation is pending (RESERVED), a second
-presentation fails the replay check ({{validation}}). The client can
-retry once the first presentation completes ({{client-recovery}}).
-
-A reservation that has not reached ISSUED before `exp` plus the
-permitted clock skew becomes FAILED. This state is final. Subsequent
-presentations fail the freshness and replay check in {{validation}},
-and the client obtains a fresh assertion.
-
-Application idempotency is out of scope. Discovery of retry support
-remains open ({{open-items}}).
-
-## Recovery of an Issued Grant {#recovery-checks}
-
-Recovery ({{idempotent-retry}}) can succeed only within the retry
-window and before the issued grant expires. It can succeed after
-the assertion expires.
-
-For recovery, the IdP MUST verify the following conditions in order.
-A failed check results in `invalid_request` unless the check specifies
-another error. {{error-response}} specifies precedence.
-
-1. The requesting client authenticates successfully. Failure results
-   in `invalid_client`.
-2. The request satisfies the request-parameter check in {{validation}}.
-   Failure results in the error that check specifies.
-3. The issued grant has not expired.
-4. The requester's canonical actor identity resolves within the chain's
-   tenant ({{tenant-registration}}).
-5. The request matches the fingerprint, including that identity.
-6. The DPoP proof demonstrates possession of the `cnf` key. A failed
-   proof check results in the error that {{error-response}} specifies
-   for DPoP proofs.
-7. Neither the hop identified by the assertion nor any ancestor is
-   revoked. The chain has not ended, including through chain expiry,
-   anchor expiry or withdrawal of permission to continue
-   ({{lifecycle-ending}}). Failure results in `invalid_continuation`.
-
-If these checks succeed, the IdP MUST return the grant unchanged.
-Otherwise, it MUST reject the request under {{error-response}}.
-The IdP never extends or reissues the grant. If the response includes
-`expires_in`, it gives the grant's remaining lifetime. After the grant
-expires, the client obtains a fresh assertion.
-
-Recovery applies no other validation or policy checks. Changes to issuer
-trust or to actor or target authorization do not prevent recovery. This
-includes changes to the client's enablement for the chain's tenant and to
-its permission to use the grant type.
-
-Revoking only the child hop created by the original exchange blocks
-continuation from that child. The client can still recover the
-unexpired ID-JAG under the conditions above ({{lifecycle-ending}}).
-
-Recovery adds no hop and consumes no fan-out, hop-count, or rate
-budget. Deployments can throttle repeated requests.
+The assertion identifies the actor, key, and hop, so an identical
+`subject_token` fixes all three. The client registration and
+credential can differ. Another registration of the same canonical
+actor can therefore obtain the grant by authenticating and proving
+possession of the `cnf` key. The ID-JAG keeps its original
+`client_id`. A client that authenticates at redemption still uses the
+registration identified by `client_id` at the target RAS
+(Section 4.4.1 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 
 # Security Considerations {#security}
 
@@ -1945,8 +1877,8 @@ issuing assertions for that authorization. Without single use, an
 actor whose RAS authorization had lapsed could reuse a consumed
 assertion until it expires, for any target the chain authorization
 and current policy permit. Single use bounds that exposure to one
-grant. Optional recovery returns the same grant
-({{recovery-checks}}).
+grant. An idempotent retry returns the same grant
+({{idempotent-retry}}).
 
 ## Authorization Enforcement {#security-authorization}
 
@@ -1983,14 +1915,14 @@ the IdP as that actor. The IdP determines which authority can name
 each actor from client registrations or trusted credential issuer
 configuration ({{client-identity}}).
 
-Clients with different registrations can recover the same grant,
+Clients with different registrations can obtain the same grant,
 including inherited actor members, if they authenticate as the same
 canonical actor and prove possession of the same confirmation key
-({{request-fingerprint}}).
+({{idempotent-retry}}).
 If the target RAS accepts proof of possession without client
-authentication, the recovering client can also redeem the grant
+authentication, the retrying client can also redeem the grant
 under the original `client_id` (Section 4.4.1 of
-{{I-D.ietf-oauth-identity-assertion-authz-grant}}). To keep recovery
+{{I-D.ietf-oauth-identity-assertion-authz-grant}}). To keep retries
 separate, assign distinct canonical actor identities.
 
 ## Pairing CAIs with Actor Identity Authorities {#security-trust-model}
@@ -2074,9 +2006,9 @@ across unrelated users or sessions (Section 8 of
 The client and target RAS can see inherited actor identifiers and
 extension members in the onward ID-JAG. The IdP denies a new grant
 if policy forbids disclosure ({{continuation-authorization}}).
-Successful recovery returns the original grant without rechecking
-disclosure policy, including to another registration of the same
-actor ({{recovery-checks}}, {{security-actor-issuers}}).
+A successful idempotent retry returns the original grant without
+rechecking disclosure policy, including to another registration of the
+same actor ({{idempotent-retry}}, {{security-actor-issuers}}).
 
 Descendant grants preserve inherited actor objects unchanged. When
 creating an actor object, the IdP can minimize disclosure by including
@@ -2365,9 +2297,8 @@ continuation unless the target RAS issued a refresh token.
 * The IdP retains hop records for the life of the chain. It can defer
   building the tree if handles resolve to the same root and chain
   authorization and replay reservations remain in force.
-* An IdP that offers idempotent retry retains enough hop and chain
-  state to apply the recovery checks ({{recovery-checks}}) throughout
-  the retry window, even after the chain ends.
+* An IdP that offers idempotent retry stores the issued grant and its
+  request parameters with the reservation ({{idempotent-retry}}).
 * Storing each hop's issued `act` value, if any, lets the IdP carry
   delegation forward without traversing the tree ({{onward-actor}}).
   Revocation still depends on ancestry.
@@ -2826,7 +2757,7 @@ each wiki API call.
   instead repeat the same exchange with the original assertion,
   renewed client authentication, and a fresh proof from the same key
   ({{lost-response}}). The IdP issues at most one grant per assertion
-  ({{validation-replay}}). Recovery returns that grant. Using a fresh
+  ({{validation-replay}}). A successful retry returns that grant. Using a fresh
   assertion can consume another hop.
 
 A later request can receive a partial grant. Suppose AgentApp asks
@@ -3102,15 +3033,15 @@ both carry `"scope": "mail.read"` ({{success-response}}).
   recommended size? What are the privacy and operational costs?
 * Should idempotent retry ({{idempotent-retry}}) remain an optional
   part of this profile or be defined in a separate specification?
-  How would clients discover support and the retry window?
-* Should recovery require the original client registration at the
+  How would clients discover support?
+* Should a retry require the original client registration at the
   IdP, or may another registration of the same canonical actor
-  recover the grant with the same confirmation key
-  ({{request-fingerprint}})?
+  obtain the grant with the same confirmation key
+  ({{idempotent-retry}})?
 * Should the IdP conceal whether an assertion has an issued
   reservation from a client that lacks permission to use Token
   Exchange? Can it do so while preserving recovery after withdrawal
-  of that permission ({{recovery-checks}})?
+  of that permission ({{idempotent-retry}})?
 * Should the 300-second lifetime recommendations in {{assertion-claims}}
   be mandatory? Should the IdP advertise the maximum assertion
   lifetime it accepts?
@@ -3192,14 +3123,18 @@ JWT Authorization Grant specifications, on whose work this document builds.
   including at a root
   exchange that would establish a chain. Fixed the order within a
   check only where errors differ, and moved `resource` and `scope`
-  syntax into the request-parameter check, which precedes the decision
-  on recovery. Moved optional idempotent retry to its own section
-  and replaced per-instance reservation visibility with outcome
-  requirements. Limited the fingerprint to the listed values so that
-  another registration of the same canonical actor can recover an
-  issued grant. The IdP now uses the hash of `subject_token` to
-  identify requests for recovery. Recovery still requires a full
-  fingerprint match and preserves the original target `client_id`.
+  syntax into the request-parameter check. Replaced per-instance
+  reservation visibility with outcome requirements.
+* Simplified optional idempotent retry and moved it to its own section.
+  A retry now passes the same parameter, assertion, issuer trust,
+  actor, key, and freshness checks as any other request, and the IdP
+  returns the issued grant at the replay check. This replaces the
+  separate recovery checks, request fingerprint, reservation states,
+  and retry window of -02. A retry no longer succeeds after the
+  assertion expires, or after the IdP withdraws trust in the CAI or the
+  client's permission to use the Token Exchange grant type. Another
+  registration of the same canonical actor can obtain the grant, which
+  keeps its original `client_id`.
 * Required the client to trust the IdP independently of the CAI
   response and to verify the issued token type. A client that
   detects a missing or mismatched key binding in the onward ID-JAG
