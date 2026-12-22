@@ -849,3 +849,15 @@ Unless a case says otherwise, assume:
   IdP binds no handle from another. The CAI can use configuration that
   names that IdP.
 * Sections: 4.2, 4.3.1, 4.3.2.1, 4.3.3.4, 7.2.
+
+### 43. RAS state unavailable at the CAI
+
+* State: RAS authorization state and introspection are temporarily
+  unavailable. The CAI has no other evidence for the authorization.
+* Request: an otherwise valid Token Exchange request to the CAI.
+* Response: HTTP 503, with or without a `Retry-After` header field.
+* Resulting state: no assertion is issued. The same subject token can
+  succeed once the state is available.
+* Contrast: the CAI reads RAS state and finds no bound handle. The
+  response is `invalid_request`.
+* Sections: 4.3.1.2, 4.3.2, 4.3.2.1, 4.3.3.4.

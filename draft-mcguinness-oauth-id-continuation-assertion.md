@@ -988,6 +988,11 @@ as specified in Section 5.2 of {{RFC6749}} and Section 2.2.2 of
 DPoP nonce processing and the `use_dpop_nonce` error apply unchanged from
 {{RFC9449}}.
 
+If the evidence the CAI needs is temporarily unavailable, the CAI MUST
+reject the request with HTTP status code 503 (Service Unavailable)
+instead of `invalid_request`. It MAY include a `Retry-After` header
+field (Section 15.6.4 of {{RFC9110}}).
+
 ### Other Issuance Methods {#other-issuance}
 
 A deployment can use another issuance method. For example, a RAS
@@ -2766,6 +2771,7 @@ each wiki API call.
 * If GatewayRAS returns `invalid_request`, ToolGateway stops this
   attempt. The access token might authorize the gateway call without
   permitting continuation ({{assertion-error-response}}).
+* If a token endpoint returns HTTP 503, ToolGateway tries again later.
 * If a token endpoint returns `use_dpop_nonce` with a `DPoP-Nonce`
   header field, ToolGateway retries at that endpoint with a fresh
   proof containing the supplied nonce (Section 8 of {{RFC9449}}).
@@ -3139,7 +3145,8 @@ JWT Authorization Grant specifications, on whose work this document builds.
   the base profile and can yield a bearer access token.
 * Revised error precedence. HTTP 503 applies when processing needs
   unavailable reservation, chain, hop, or limit state, including at a
-  root exchange that would establish a chain. The first failure
+  root exchange that would establish a chain. It also applies when the
+  CAI's evidence is unavailable. The first failure
   determines the error within a check, except in grant processing.
   Moved `resource` and `scope` syntax into the request-parameter check.
   Replaced per-instance reservation visibility
