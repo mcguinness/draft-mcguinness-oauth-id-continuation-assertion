@@ -1621,6 +1621,8 @@ can still succeed if the IdP had not finished processing the first one
 or the failed retry differed from the original. Otherwise, the client
 obtains a fresh assertion.
 
+Retrying the exchange does not make a later API call idempotent.
+
 # Chain Authorization and Lifetime {#lifecycle}
 
 A chain is active only while its anchor remains valid. Credential
