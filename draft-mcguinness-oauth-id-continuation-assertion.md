@@ -1614,11 +1614,11 @@ Matching exchanges share any limits on that authorization
 rotation and when the root audience or scope differs.
 
 The association and recorded values remain fixed for the chain's
-lifetime. Their representation is implementation-specific.
-A restriction can specify the eligible actors or targets. If it
-leaves that choice to current policy, policy changes can expand or
-narrow access for existing chains ({{validation}},
-{{security-authorization}}).
+lifetime. Their representation is implementation-specific. Current
+policy can narrow access within those bounds ({{validation}}). A
+restriction can name the eligible actors or targets or leave that
+choice to current policy. In the second case, policy changes can also
+expand access for existing chains ({{security-authorization}}).
 
 The root audience and scope alone neither authorize nor limit later
 targets. RAS permissions and CAI attestation confer no onward access.
