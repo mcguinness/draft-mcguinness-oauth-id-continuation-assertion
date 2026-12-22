@@ -930,8 +930,8 @@ as specified in Section 5.2 of {{RFC6749}} and Section 2.2.2 of
     `subject_token_type`.
   * The CAI cannot establish the handle's integrity.
   * An attenuated credential fails validation.
-  * The authorization has no bound handle, or the token carries a
-    different handle.
+  * The CAI cannot establish that the handle is bound to the
+    authorization, or the token carries a different handle.
   * The authorization is no longer active.
 
 `access_denied`:
