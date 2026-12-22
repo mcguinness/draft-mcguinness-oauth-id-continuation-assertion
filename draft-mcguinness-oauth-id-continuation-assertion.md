@@ -1760,15 +1760,21 @@ like any other ({{validation}}, {{error-response}}), with two changes.
 If the checks pass, the IdP MUST return the original grant unchanged.
 Any `expires_in` value gives its remaining lifetime.
 
-Two requests match if their `subject_token`, `audience`, and
-`authorization_details` values are identical after form decoding and
-their `resource` and `scope` values are the same sets. A parameter
-omitted from one request is omitted from the other.
+Two requests match if all of the following hold:
 
-Client authentication and the DPoP proof are fresh on each request and
-are not compared. Another registration of the same canonical actor can
-therefore retry with the same key. The ID-JAG keeps its original
-`client_id` ({{security-actor-issuers}}).
+* The same OAuth client makes both requests, as identified by its
+  client identifier at the IdP. A different client does not match,
+  even if it maps to the same canonical actor, because the IdP
+  authorized the grant and its disclosures for the original client.
+* The `subject_token`, `audience`, and `authorization_details` values
+  are identical after form decoding.
+* The `resource` and `scope` values are the same sets.
+* Any of these parameters omitted from one request is omitted from the
+  other.
+
+Client authentication and the DPoP proof are fresh on each request.
+The client can authenticate with a different method or credential, but
+it signs the proof with the same key.
 
 # Security Considerations {#security}
 
@@ -1883,16 +1889,6 @@ the IdP as that actor. The IdP determines which authority can name
 each actor from client registrations or trusted credential issuer
 configuration ({{client-identity}}).
 
-Clients with different registrations can obtain the same grant,
-including inherited actor members, if they authenticate as the same
-canonical actor and prove possession of the same confirmation key
-({{idempotent-retry}}).
-If the target RAS accepts proof of possession without client
-authentication, the retrying client can also redeem the grant
-under the original `client_id` (Section 4.4.1 of
-{{I-D.ietf-oauth-identity-assertion-authz-grant}}). To keep retries
-separate, assign distinct canonical actor identities.
-
 ## Pairing CAIs with Actor Identity Authorities {#security-trust-model}
 
 A tenant might trust a CAI for one domain and an actor identity
@@ -1974,9 +1970,8 @@ across unrelated users or sessions (Section 8 of
 The client and target RAS can see inherited actor identifiers and
 extension members in the onward ID-JAG. The IdP denies a new grant
 if policy forbids disclosure ({{continuation-authorization}}).
-A successful idempotent retry returns the original grant without
-rechecking disclosure policy, including to another registration of the
-same actor ({{idempotent-retry}}, {{security-actor-issuers}}).
+A successful idempotent retry returns the original grant to the same
+client without rechecking disclosure policy ({{idempotent-retry}}).
 
 Descendant grants preserve inherited actor objects unchanged. When
 creating an actor object, the IdP can minimize disclosure by including
@@ -2284,8 +2279,9 @@ continuation unless the target RAS issued a refresh token.
 * After a chain ends, the IdP keeps the chain's contribution to any
   shared limit, even if it discards the hop records
   ({{lifecycle-limits}}).
-* An IdP that offers idempotent retry stores the issued grant and its
-  request parameters with the reservation ({{idempotent-retry}}).
+* An IdP that offers idempotent retry stores the issued grant, the
+  client that obtained it, and the request parameters with the
+  reservation ({{idempotent-retry}}).
 * Storing each hop's issued `act` value, if any, lets the IdP carry
   delegation forward without traversing the tree ({{onward-actor}}).
   Revocation still depends on ancestry.
@@ -3018,10 +3014,6 @@ both carry `"scope": "mail.read"` ({{success-response}}).
 * Should idempotent retry ({{idempotent-retry}}) remain an optional
   part of this profile or be defined in a separate specification?
   How would clients discover support?
-* Should a retry require the original client registration at the
-  IdP, or may another registration of the same canonical actor
-  obtain the grant with the same confirmation key
-  ({{idempotent-retry}})?
 * Should the 300-second lifetime recommendations in {{assertion-claims}}
   be mandatory? Should the IdP advertise the maximum assertion
   lifetime it accepts?
@@ -3110,7 +3102,8 @@ JWT Authorization Grant specifications, on whose work this document builds.
   replaces the separate recovery checks, request fingerprint,
   reservation states, and retry window of -02. A retry now fails once
   the assertion expires, the IdP stops trusting the CAI, or the client
-  loses permission to use Token Exchange.
+  loses permission to use Token Exchange. It must come from the same
+  OAuth client, where -02 compared the actor's `iss` and `sub`.
 * Required the client to trust the IdP independently of the CAI
   response and to verify the issued token type. A client that
   detects a missing or mismatched key binding in the onward ID-JAG
