@@ -1576,8 +1576,9 @@ it at a Resource Authorization Server (RAS) for an access token.<a href="#sectio
 <p id="section-1-3">The gateway typically has neither the user's identity assertion nor
 a refresh token. It may also lack the user's identifier at the wiki.<a href="#section-1-3" class="pilcrow">¶</a></p>
 <p id="section-1-4">The application's ID-JAG identifies the client that can redeem it, and
-the access token authorizes a call to the gateway. Neither shows the IdP
-three things it needs to know before it issues an ID-JAG to the gateway.<a href="#section-1-4" class="pilcrow">¶</a></p>
+the access token authorizes a call to the gateway. Neither credential
+alone establishes all three facts the IdP needs to issue an ID-JAG to
+the gateway.<a href="#section-1-4" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-1-5.1">
           <p id="section-1-5.1.1">The gateway's RAS accepted the application's ID-JAG.<a href="#section-1-5.1.1" class="pilcrow">¶</a></p>
@@ -1590,9 +1591,9 @@ continuation from it.<a href="#section-1-5.2.1" class="pilcrow">¶</a></p>
           <p id="section-1-5.3.1">The gateway is associated with that authorization.<a href="#section-1-5.3.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
-<p id="section-1-6">The Identity Continuation Assertion (<a href="#assertion" class="auto internal xref">Section 3</a>) supplies this
-evidence. An issuer the IdP trusts attests to these facts and binds the
-assertion to the gateway's key. The gateway presents this JSON Web Token
+<p id="section-1-6">A Continuation Assertion Issuer (CAI) trusted by the IdP attests to
+these facts in an Identity Continuation Assertion (<a href="#assertion" class="auto internal xref">Section 3</a>) and
+binds it to the gateway's key. The gateway presents this JSON Web Token
 (JWT) <span>[<a href="#RFC7519" class="cite xref">RFC7519</a>]</span> as the subject token in OAuth 2.0 Token Exchange
 <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>. The IdP decides whether to issue an ID-JAG for the wiki.
 The wiki's RAS decides what access to grant.
@@ -1613,8 +1614,7 @@ token format. For offline attenuation, see <a href="#decision-rule" class="auto 
 The gateway, a workload acting on the user's behalf, serves the
 incoming request as a resource server and acts as the continuing
 client when requesting access to the next service.<a href="#section-1.1-1" class="pilcrow">¶</a></p>
-<p id="section-1.1-2">The issuer of the assertion is called the Continuation Assertion Issuer
-(CAI). The RAS can act as the CAI (<a href="#deployment-topologies" class="auto internal xref">Appendix A.1</a>).<a href="#section-1.1-2" class="pilcrow">¶</a></p>
+<p id="section-1.1-2">The RAS can act as the CAI (<a href="#deployment-topologies" class="auto internal xref">Appendix A.1</a>).<a href="#section-1.1-2" class="pilcrow">¶</a></p>
 <p id="section-1.1-3">The IdP, the CAI, the continuing workload, and each RAS from which
 workloads continue implement this specification. The root client
 uses the base profile unchanged. A RAS from which no workload

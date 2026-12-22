@@ -209,9 +209,9 @@ Table of Contents
    refresh token.  It may also lack the user's identifier at the wiki.
 
    The application's ID-JAG identifies the client that can redeem it,
-   and the access token authorizes a call to the gateway.  Neither shows
-   the IdP three things it needs to know before it issues an ID-JAG to
-   the gateway.
+   and the access token authorizes a call to the gateway.  Neither
+   credential alone establishes all three facts the IdP needs to issue
+   an ID-JAG to the gateway.
 
    *  The gateway's RAS accepted the application's ID-JAG.
 
@@ -220,10 +220,10 @@ Table of Contents
 
    *  The gateway is associated with that authorization.
 
-   The Identity Continuation Assertion (Section 3) supplies this
-   evidence.  An issuer the IdP trusts attests to these facts and binds
-   the assertion to the gateway's key.  The gateway presents this JSON
-   Web Token (JWT) [RFC7519] as the subject token in OAuth 2.0 Token
+   A Continuation Assertion Issuer (CAI) trusted by the IdP attests to
+   these facts in an Identity Continuation Assertion (Section 3) and
+   binds it to the gateway's key.  The gateway presents this JSON Web
+   Token (JWT) [RFC7519] as the subject token in OAuth 2.0 Token
    Exchange [RFC8693].  The IdP decides whether to issue an ID-JAG for
    the wiki.  The wiki's RAS decides what access to grant.  The incoming
    token's scope alone neither grants nor limits access to the wiki
@@ -244,8 +244,7 @@ Table of Contents
    incoming request as a resource server and acts as the continuing
    client when requesting access to the next service.
 
-   The issuer of the assertion is called the Continuation Assertion
-   Issuer (CAI).  The RAS can act as the CAI (Appendix A.1).
+   The RAS can act as the CAI (Appendix A.1).
 
    The IdP, the CAI, the continuing workload, and each RAS from which
    workloads continue implement this specification.  The root client
