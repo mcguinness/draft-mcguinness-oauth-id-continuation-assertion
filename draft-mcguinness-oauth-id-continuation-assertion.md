@@ -2078,9 +2078,10 @@ different handles, similar timing and matching actors in the `act`
 claim can reveal a shared transaction.
 
 The CAI, IdP and target RAS can link the three requests in a
-continuation by their common DPoP key thumbprint. Clients should
-avoid reusing a key across unrelated users or sessions (Section 8
-of {{I-D.parecki-oauth-jwt-dpop-grant}}).
+continuation by their common DPoP key thumbprint. To limit
+correlation across continuations, clients should avoid reusing a key
+across unrelated users or sessions (Section 8 of
+{{I-D.parecki-oauth-jwt-dpop-grant}}).
 
 The client and target RAS can see inherited actor identifiers and
 extension members in the onward ID-JAG. The IdP denies a new grant
