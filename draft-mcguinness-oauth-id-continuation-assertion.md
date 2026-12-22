@@ -732,7 +732,8 @@ propagated context cannot expand the IdP's authority
 
 Each request identifies exactly one RAS authorization, and the assertion
 carries the handle bound to it ({{issuance-checks}}). The CAI obtains
-that handle from RAS state or a carrier. The requester can select an
+that handle from RAS state or a carrier and includes it in the
+assertion unmodified ({{chain-id}}). The requester can select an
 intact context but cannot supply or override its handle separately. A
 subject or session alone cannot identify the authorization.
 
