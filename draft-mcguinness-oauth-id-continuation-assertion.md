@@ -9,6 +9,11 @@ number:
 date:
 consensus: false
 v: 3
+pi:
+  toc: yes
+  tocdepth: 4
+  sortrefs: yes
+  symrefs: yes
 area: "Security"
 workgroup: "Web Authorization Protocol"
 keyword:
