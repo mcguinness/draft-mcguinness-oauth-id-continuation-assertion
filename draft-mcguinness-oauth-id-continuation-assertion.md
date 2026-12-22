@@ -3110,11 +3110,12 @@ JWT Authorization Grant specifications, on whose work this document builds.
   processing. Moved `resource` and `scope` syntax into the
   request-parameter check. Replaced per-instance reservation visibility
   with outcome requirements.
-* Simplified optional idempotent retry. The IdP returns the issued
-  grant at the replay check, without the separate recovery checks,
-  request fingerprint, reservation states, and retry window of -02. A
-  retry now fails once the assertion expires, the IdP stops trusting the
-  CAI, or the client loses permission to use Token Exchange.
+* Simplified optional idempotent retry. A matching retry follows
+  ordinary request validation but skips limits and authorization. This
+  replaces the separate recovery checks, request fingerprint,
+  reservation states, and retry window of -02. A retry now fails once
+  the assertion expires, the IdP stops trusting the CAI, or the client
+  loses permission to use Token Exchange.
 * Required the client to trust the IdP independently of the CAI
   response and to verify the issued token type. A client that
   detects a missing or mismatched key binding in the onward ID-JAG
