@@ -2309,10 +2309,11 @@ carries the handle, the CAI can instead verify that token
 if the tenant requires that withdrawing an authorization or its handle
 binding stop issuance before the RAS token expires.
 When relying on a self-contained token or a cached introspection
-response, the CAI stops issuing assertions when the token expires. The
-assertion's <code>exp</code> <span class="bcp14">SHOULD NOT</span> exceed the token's expiry
-(<a href="#lifecycle-ending" class="auto internal xref">Section 5.3</a>). Otherwise, the workload could start a new
-continuation after the supporting evidence expires.<a href="#section-4.4.1.2-3" class="pilcrow">¶</a></p>
+response, the CAI stops issuing assertions when the token expires. If
+the CAI cannot determine the token's expiry, it cannot rely on a cached
+introspection response alone. The assertion's <code>exp</code> <span class="bcp14">SHOULD NOT</span> exceed
+the token's expiry (<a href="#lifecycle-ending" class="auto internal xref">Section 5.3</a>). Otherwise, the workload could
+start a new continuation after the supporting evidence expires.<a href="#section-4.4.1.2-3" class="pilcrow">¶</a></p>
 <p id="section-4.4.1.2-4">A domain can further restrict issuance by workload, target or purpose.
 Hints and propagated context cannot expand the IdP's authority
 (<a href="#continuation-authorization" class="auto internal xref">Section 4.5.3.2</a>).<a href="#section-4.4.1.2-4" class="pilcrow">¶</a></p>
@@ -2623,8 +2624,8 @@ for the resource the client operates, or a mismatch with
                   <p id="section-4.4.6-2.4.2.4.1">An attenuated credential fails validation.<a href="#section-4.4.6-2.4.2.4.1" class="pilcrow">¶</a></p>
 </li>
                 <li class="normal" id="section-4.4.6-2.4.2.5">
-                  <p id="section-4.4.6-2.4.2.5.1">The authorization has no bound handle, or the token carries a
-different handle.<a href="#section-4.4.6-2.4.2.5.1" class="pilcrow">¶</a></p>
+                  <p id="section-4.4.6-2.4.2.5.1">The CAI cannot establish that the handle is bound to the
+authorization, or the token carries a different handle.<a href="#section-4.4.6-2.4.2.5.1" class="pilcrow">¶</a></p>
 </li>
                 <li class="normal" id="section-4.4.6-2.4.2.6">
                   <p id="section-4.4.6-2.4.2.6.1">The authorization is no longer active.<a href="#section-4.4.6-2.4.2.6.1" class="pilcrow">¶</a></p>
@@ -4658,11 +4659,14 @@ a fresh introspection response reflects the removal.<a href="#appendix-A.1-4" cl
 but recorded eligibility separately from the handle binding. If a RAS
 might implement one of those versions, its metadata does not show that
 it follows the binding rules in <a href="#ras-processing" class="auto internal xref">Section 4.3</a>, and a separate CAI
-needs configuration to establish that (<a href="#separate-cai" class="auto internal xref">Section 4.4.2.1</a>). Deployments
-upgrading from those versions need to account for outstanding tokens and
-cached introspection responses.<a href="#appendix-A.1-5" class="pilcrow">¶</a></p>
-<p id="appendix-A.1-6">[[ The preceding paragraph and the exception for earlier versions in
-<a href="#separate-cai" class="auto internal xref">Section 4.4.2.1</a> are to be removed before publication as an RFC ]]<a href="#appendix-A.1-6" class="pilcrow">¶</a></p>
+needs configuration to establish that (<a href="#separate-cai" class="auto internal xref">Section 4.4.2.1</a>).<a href="#appendix-A.1-5" class="pilcrow">¶</a></p>
+<p id="appendix-A.1-6">When a RAS upgrades from one of those versions, it removes the handle
+binding from each authorization that does not permit continuation.
+A CAI cannot rely on handles in tokens or cached introspection responses
+produced before the upgrade. It can check current RAS state or obtain a
+fresh introspection response instead.<a href="#appendix-A.1-6" class="pilcrow">¶</a></p>
+<p id="appendix-A.1-7">[[ The two preceding paragraphs and the exception for earlier versions
+in <a href="#separate-cai" class="auto internal xref">Section 4.4.2.1</a> are to be removed before publication as an RFC ]]<a href="#appendix-A.1-7" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="implementation-provisioning">
