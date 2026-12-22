@@ -856,21 +856,28 @@ of the following types, matches the declared `subject_token_type`, and
 satisfies the conditions for its type.
 
 Access token:
-: The accepting RAS issued the token and the CAI attests that RAS's
-  hops. The token is unexpired and valid for a protected resource that
-  the authenticated client operates, as determined by the CAI's
-  registration or configuration of that client.
+: All of the following hold.
+
+  * The accepting RAS issued the token and the CAI attests that RAS's
+    hops.
+  * The token is unexpired.
+  * The token is valid for a protected resource that the authenticated
+    client operates, as determined by the CAI's registration or
+    configuration of that client.
 
   The client acts as a resource server (Section 2.3 of {{RFC8693}}).
   A RAS acting as CAI resolves its own token. For a separate CAI, see
   {{separate-cai}}.
 
 Transaction Token:
-: The token is valid for the CAI's trust domain under Section 12.2 of
-  {{I-D.ietf-oauth-transaction-tokens}} and has the `typ` value specified
-  in Section 9.1 of that specification. It was issued by the domain's
-  Transaction Token Service and carries the hop's handle in a
-  deployment-specific encoding ({{handle-propagation}}, {{separate-cai}}).
+: All of the following hold.
+
+  * The domain's Transaction Token Service issued the token.
+  * The token is valid for the CAI's trust domain under Section 12.2 of
+    {{I-D.ietf-oauth-transaction-tokens}} and has the `typ` value
+    specified in Section 9.1 of that specification.
+  * The token carries the hop's handle in a deployment-specific
+    encoding ({{handle-propagation}}, {{separate-cai}}).
 
 Other token types, including ID-JAGs and Identity Continuation
 Assertions, fail this check ({{assertion-error-response}}). The CAI does
