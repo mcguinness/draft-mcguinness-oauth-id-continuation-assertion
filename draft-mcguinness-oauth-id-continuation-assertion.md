@@ -468,13 +468,12 @@ the following conditions hold.
 * Tenant policy permits continuation for the root exchange.
 * The root subject token resolves to a lifecycle anchor
   ({{lifecycle-anchors}}).
-* Adding the root hop would not exceed the shared hop-count limit,
-  if any, on a matching chain authorization ({{chain-authorization}},
-  {{lifecycle-limits}}).
+* Adding the root hop would not exceed any shared hop-count limit
+  that applies to the root exchange ({{lifecycle-limits}}).
 
-When establishing a chain, the IdP associates it with a chain
-authorization ({{chain-authorization}}) and MUST include the root
-handle in the ID-JAG ({{chain-id}}).
+When establishing a chain, the IdP records its chain authorization
+({{chain-authorization}}) and MUST include the root handle in the
+ID-JAG ({{chain-id}}).
 
 If any condition fails, the IdP MUST NOT establish a chain or
 include a handle. It issues any otherwise authorized ID-JAG under
@@ -482,9 +481,9 @@ the base profile. The absence of a handle is the only indication
 that no chain was established. The response does not identify
 which condition failed.
 
-If hop, chain authorization or limit state needed to establish a
-chain is temporarily unavailable, the IdP rejects the root exchange
-with HTTP 503 instead of issuing an ID-JAG without a handle
+If chain, hop or limit state needed to establish a chain is
+temporarily unavailable, the IdP rejects the root exchange with
+HTTP 503 instead of issuing an ID-JAG without a handle
 ({{error-response}}). A root exchange that tenant policy does not
 permit to continue, or whose subject token resolves to no lifecycle
 anchor, needs no chain state. The IdP processes it under the base
@@ -1244,10 +1243,9 @@ token results in `invalid_request` unless a more specific error
 applies.
 
 If client authentication fails, the IdP MUST return `invalid_client`.
-Otherwise, if processing reaches a step that needs reservation, hop,
-chain authorization, or limit state and that state is temporarily
-unavailable to the IdP,
-the IdP MUST reject the request with HTTP status code 503 (Service
+Otherwise, if processing reaches a step that needs reservation, chain,
+hop, or limit state and that state is temporarily unavailable to the
+IdP, the IdP MUST reject the request with HTTP status code 503 (Service
 Unavailable) and MAY include a `Retry-After` header field
 (Section 15.6.4 of {{RFC9110}}). The same applies to a root exchange
 that would establish a chain ({{chain-establishment}}). A request that
@@ -1532,8 +1530,8 @@ For a rate limit, the client can wait for the policy window to end.
 Unless policy changes, a fan-out limit requires another eligible
 hop and a per-chain hop-count limit requires another eligible chain.
 An exhausted shared hop-count limit prevents continuation on every
-chain under the same chain authorization ({{lifecycle-limits}}).
-For a matching root exchange, a new ID-JAG omits the handle
+chain it covers ({{lifecycle-limits}}). If the limit also applies to
+a new root exchange, the new ID-JAG omits the handle
 ({{chain-establishment}}), so a later request to the CAI fails with
 `invalid_request` ({{assertion-error-response}}). If the IdP instead
 returns the original ID-JAG on retry, that ID-JAG keeps its handle.
@@ -1566,8 +1564,8 @@ obtains a fresh assertion.
 
 # Chain Authorization and Lifetime {#lifecycle}
 
-A chain is active only while its anchor and chain authorization
-remain valid. Credential and chain lifetimes are independent.
+A chain is active only while its anchor remains valid. Credential
+and chain lifetimes are independent.
 
 | Expiration | Effect |
 |:-----------|:-------|
@@ -1576,18 +1574,18 @@ remain valid. Credential and chain lifetimes are independent.
 | Access token | The client can no longer use it at the resource. |
 | Chain | No hop in the chain can continue. |
 
-Revoking a chain authorization, chain or subtree does not invalidate
-issued ID-JAGs or access tokens. Redemption just before expiry can
-extend access by the token lifetime the RAS selects. A refresh token
-can extend access further, though the base profile recommends against
-issuing one. Offline attenuation can also leave a credential usable
-until expiry ({{decision-rule}}). None of these extends the chain.
+Revoking a chain or subtree does not invalidate issued ID-JAGs or
+access tokens. Redemption just before expiry can extend access by
+the token lifetime the RAS selects. A refresh token can extend
+access further, though the base profile recommends against issuing
+one. Offline attenuation can also leave a credential usable until
+expiry ({{decision-rule}}). None of these extends the chain.
 
 ## Chain Authorization {#chain-authorization}
 
-The IdP MUST associate each chain with exactly one chain authorization.
-A chain authorization matches a root exchange if it is unrevoked
-and all the following values agree.
+When establishing a chain, the IdP MUST record the authorization
+under which the chain can continue. The chain authorization includes
+the following values.
 
 * The authenticated user and tenant.
 * The authenticated root client ({{root-actor}}).
@@ -1597,21 +1595,11 @@ and all the following values agree.
   may obtain.
 * The maximum chain lifetime, if any ({{lifecycle-ending}}).
 
-To establish a chain, the IdP MUST reuse a matching authorization
-or, if none exists, create one. Concurrent root exchanges that
-establish chains with the same values use the same authorization,
-even if none existed beforehand.
-
-Matching exchanges share any limits on that authorization
-({{lifecycle-limits}}), including on retries, after refresh token
-rotation and when the root audience or scope differs.
-
-The association and recorded values remain fixed for the chain's
-lifetime. Their representation is implementation-specific. Current
-policy can narrow access within those bounds ({{validation}}). A
-restriction can leave the selection of actors or targets to current
-policy, allowing access to expand for existing chains
-({{security-authorization}}).
+The recorded values remain fixed for the chain's lifetime. Their
+representation is implementation-specific. Current policy can narrow
+access within those bounds ({{validation}}). A restriction can leave
+the selection of actors or targets to current policy, allowing access
+to expand during the chain's lifetime ({{security-authorization}}).
 
 The root audience and scope alone neither authorize nor limit later
 targets. RAS permissions and CAI attestation confer no onward access.
@@ -1654,14 +1642,9 @@ chain. Expiry ends the chain.
 | Session ends | Chains anchored to that session end. |
 | Grant expires or is revoked | Chains anchored to that grant end. |
 | Tenant withdraws permission to continue the chain | The chain ends when the IdP observes it. |
-| IdP revokes a chain authorization | All chains associated with that authorization end. |
 | IdP revokes a chain | All hops in that chain become unusable. |
 | IdP revokes a subtree | The hop and its descendants cannot continue. |
 | RAS withdraws authorization | The CAI stops issuance on observing it. |
-
-Revoking an individual chain leaves its chain authorization and
-shared limits in place ({{lifecycle-limits}}). Revoking the chain
-authorization has no effect on chains under other authorizations.
 
 Only grant-anchored chains can outlive logout ({{example-background}}),
 even if the session produced the grant. Through a policy event or at
@@ -1686,16 +1669,18 @@ management for this purpose.
 | Limit | Count | Applies to |
 |---|---|---|
 | Fan-out | Child hops of the presented hop | One hop |
-| Hop count | Every hop, including the root | One chain or all chains under one authorization |
-| Rate | New continuations issued in a policy-defined window | One chain or all chains under one authorization |
+| Hop count | Every hop, including the root | One chain, or several chains that share a limit |
+| Rate | New continuations issued in a policy-defined window | One chain, or several chains that share a limit |
 
 The hop count includes all branches and siblings, regardless of
 actor identity or `act` nesting depth ({{onward-actor}}).
 Only successful continuations count toward the rate limit.
 
-Tenant policy can set shared hop-count and rate limits on a chain
-authorization ({{chain-authorization}}). Ending a chain does not
-erase its contribution to either shared limit.
+The IdP MAY apply a hop-count or rate limit across several chains
+according to tenant policy. For example, a shared limit can cover all
+chains established from the same OAuth grant or IdP session. The count
+MUST include every chain the limit covers, including chains that have
+ended and chains established by a retry or with a rotated refresh token.
 
 The IdP MUST enforce a finite hop-count limit on every chain, using
 the tenant's configured value or the IdP's default. This prevents a
@@ -1879,7 +1864,7 @@ Broad permissions increase the damage a compromised workload can cause.
 * If the chain authorization fixes the permitted targets, adding a
   service to tenant policy cannot expand that list.
 * If it leaves targets to current policy, adding the service can expand
-  access for every active chain under that authorization.
+  access while the chain is active.
 
 The same distinction applies to actors ({{validation}}).
 
@@ -2286,6 +2271,9 @@ continuation unless the target RAS issued a refresh token.
 * The IdP retains hop records for the life of the chain. It can defer
   building the tree if handles resolve to the same root and chain
   authorization and replay reservations remain in force.
+* After a chain ends, the IdP keeps the chain's contribution to any
+  shared limit, even if it discards the hop records
+  ({{lifecycle-limits}}).
 * An IdP that offers idempotent retry stores the issued grant and its
   request parameters with the reservation ({{idempotent-retry}}).
 * Storing each hop's issued `act` value, if any, lets the IdP carry
@@ -2961,9 +2949,8 @@ grant ({{onward-actor}}).
 At the hop-count limit, an otherwise valid request fails with
 `invalid_grant`. Waiting for the next run does not reset the limit
 ({{client-limits}}). Further runs require a new chain. Even a new
-root exchange by AssistantApp cannot start one if it matches a chain
-authorization with an exhausted shared hop-count limit
-({{lifecycle-limits}}).
+root exchange by AssistantApp cannot start one if an exhausted
+shared hop-count limit applies to it ({{lifecycle-limits}}).
 
 ### A Target Outside the Chain Authorization {#example-dynamic}
 
@@ -3088,12 +3075,12 @@ JWT Authorization Grant specifications, on whose work this document builds.
   history with an explanation of why a single actor does not imply
   a single hop. Named the OAuth Actor Profile for Delegation as one
   source of a root `act` claim.
-* Required the IdP to reuse an unrevoked chain authorization when
-  the root facts, restrictions and maximum chain lifetime match,
-  including for concurrent exchanges, retries and rotated refresh
-  tokens. When the shared hop-count limit is exhausted, a new root
-  ID-JAG omits the handle. Returning the original ID-JAG on retry
-  preserves its handle.
+* Made the chain authorization a record of a single chain. In -02,
+  several chains could share one, along with its limits and revocation.
+  IdP policy now determines which chains share hop-count and rate
+  limits. When an applicable shared hop-count limit is exhausted, a
+  new root ID-JAG omits the handle. Returning the original ID-JAG on
+  retry preserves its handle.
 * Required the IdP to establish that the target RAS supports the
   DPoP-bound JWT grant before issuing an onward ID-JAG and, for a
   multi-tenant IdP, to set `tenant` from the chain authorization.
@@ -3104,8 +3091,8 @@ JWT Authorization Grant specifications, on whose work this document builds.
   when `cnf` contains `jkt`. A certificate-bound root ID-JAG follows
   the base profile and can yield a bearer access token.
 * Revised error precedence. HTTP 503 applies when processing needs
-  unavailable reservation, hop, chain authorization, or limit state,
-  including at a root exchange that would establish a chain. The first
+  unavailable reservation, chain, hop, or limit state, including at a
+  root exchange that would establish a chain. The first
   failure determines the error within a check, except in grant
   processing. Moved `resource` and `scope` syntax into the
   request-parameter check. Replaced per-instance reservation visibility

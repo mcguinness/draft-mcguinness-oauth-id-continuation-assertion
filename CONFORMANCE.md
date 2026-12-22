@@ -29,7 +29,8 @@ Unless a case says otherwise, assume:
   `audience`, the requested `resource`, and the granted scope or
   authorization details, alone and in combination, and the continuation is
   within every limit.
-* The IdP can access reservation, hop, and limit state for the request.
+* The IdP can access reservation, chain, hop, and limit state for the
+  request.
 * For assertion issuance cases, the IdP trusts the CAI for the RAS, the
   actor authenticates to the CAI and proves possession of its key, and the
   RAS authorization is active and eligible for continuation.
@@ -156,9 +157,10 @@ Unless a case says otherwise, assume:
   maximum lifetime set by its chain authorization. Both requests
   return `invalid_continuation`, even though the issued grant has
   not expired. The chain has ended.
-* Two-chain variant: two chains share a chain authorization whose
-  maximum lifetime is 24 hours. The IdP established the first at 09:00
-  and the second at 15:00. At 10:00 the next day, a first presentation
+* Two-chain variant: two chains each have a maximum lifetime of 24
+  hours. Tenant policy applies one hop-count limit and one rate limit
+  across both. The IdP established the first at 09:00 and the second
+  at 15:00. At 10:00 the next day, a first presentation
   for a hop on the first chain returns `invalid_continuation`. An
   otherwise valid first presentation for a hop on the second chain
   succeeds. Every hop on both chains, including the roots, still
@@ -354,40 +356,37 @@ Unless a case says otherwise, assume:
 * Resulting state: at most one additional hop. A request rejected by the
   hop-count limit leaves no reservation and consumes no continuation
   budget, so its assertion can be presented again until it expires.
-* Variant: the requests continue different chains associated with the
-  same chain authorization. Each has room for another hop, but their
-  shared hop-count limit allows only one more. At most one request
-  succeeds across both chains. The same refusal and reservation rules
-  apply.
-* Concurrent roots: two otherwise authorized root exchanges with
-  matching values (5.1) arrive at different IdP instances. No matching
-  authorization exists yet.
+* Variant: the requests continue different chains that share a
+  hop-count limit. Each has room for another hop, but the shared limit
+  allows only one more. At most one request succeeds across both
+  chains. The same refusal and reservation rules apply.
+* Concurrent roots: tenant policy applies one hop-count limit to all
+  chains established from the same OAuth grant (5.4). Two otherwise
+  authorized root exchanges under that grant arrive at different IdP
+  instances. The grant has no chains yet.
 
   | Shared hop-count limit | Result |
   |---|---|
   | One | One exchange establishes a chain. The other ID-JAG has no handle. |
-  | Two | The IdP establishes chains A and B under one authorization X. Both roots count. |
+  | Two | The IdP establishes chains A and B. Both roots count. |
 
-* Each row starts with A and B active and X's two-hop limit exhausted.
+* Each row starts with A and B active and their shared two-hop limit
+  exhausted.
 
   | Event | Result |
   |---|---|
   | Continue from A or B | `invalid_grant`. |
-  | Revoke A, then continue from B | `invalid_grant`. A's root still counts. |
-  | Revoke X, then continue from either recognized root | `invalid_continuation`. Both chains have ended. |
+  | Revoke A, then continue from B | `invalid_grant`. B is still active, and A's root still counts. |
+  | Revoke A and B while the grant remains active, then request a new root ID-JAG under the grant | The new ID-JAG omits the handle. Ending both chains does not reset the shared limit. |
   | Retry a root exchange after losing the response | A new ID-JAG omits the handle. Returning the original preserves its handle. Neither adds a hop. |
-  | Use a rotated refresh token for the same grant in a matching root exchange | The new ID-JAG omits the handle. |
-  | Request a matching root with a different audience or scope | The new ID-JAG omits the handle. |
+  | Use a rotated refresh token for the same grant in a new root exchange | The new ID-JAG omits the handle. |
+  | Request a root ID-JAG under the grant with a different audience or scope | The new ID-JAG omits the handle. |
+  | Request a root ID-JAG under the grant when policy would record different permitted actors, targets, or maximum chain lifetime | The new ID-JAG omits the handle. The shared limit covers chains with different authorizations. |
 
-* If policy restricts a new root exchange to different actors or
-  targets, the IdP establishes its chain under a different
-  authorization. The same holds if only the maximum chain
-  lifetime differs, including when only one chain has a maximum.
-  Neither X's limit nor its revocation affects that chain.
-* After X is revoked, a root exchange with the same values cannot reuse
-  X. If the conditions in 4.1.2 hold and no other authorization matches,
-  the IdP creates a new authorization.
-* Sections: 4.1.2, 4.5.3 (check 6), 4.5.5, 4.7, 4.8, 5.1, 5.3, 5.4.
+* Contrast: a root exchange under a different grant is outside this
+  shared limit. If the conditions in 4.1.2 hold, the IdP establishes
+  a chain.
+* Sections: 4.1.2, 4.5.3 (check 6), 4.5.5, 4.7, 4.8, 5.3, 5.4.
 
 ### 21. Shared state unavailable
 
@@ -402,29 +401,29 @@ Unless a case says otherwise, assume:
   |---|---|---|
   | Reservation | HTTP 503 | HTTP 503 |
   | Hop or ancestor state | HTTP 503 | HTTP 503 |
+  | Chain state | HTTP 503 | HTTP 503 |
   | Limit state only | HTTP 503 | the original grant |
   | Any, request malformed | request-parameter error | the same error |
 
   A 503 response may include a `Retry-After` header field. A retry
-  does not check limits, so it does not need limit state.
+  does not check limits, so it does not need limit state. It still
+  needs chain and hop state, because check 6 rejects a retry on a
+  revoked or expired chain (5.3).
 * Resulting state: a 503 or request-parameter error creates or
   modifies no reservation and records no hop. A successful retry
   returns the grant unchanged and consumes no budget.
-* Variant: a root exchange that would establish a chain while hop or
-  limit state is unavailable gets 503. The IdP does not issue an
-  ID-JAG without a handle instead. A root exchange that tenant policy
-  does not permit to continue, or whose subject token resolves to no
-  lifecycle anchor, gets an ordinary ID-JAG without that state.
-* Variant: no shared limit is configured, but the IdP cannot determine
-  whether a matching chain authorization exists. A root exchange that
-  would establish a chain still gets 503, because the IdP must reuse
-  any matching authorization (5.1).
-* Sections: 4.1.2, 4.5.3, 4.5.5, 4.7, 5.1, 5.4, 7.
+* Variant: a root exchange that would establish a chain while chain,
+  hop, or limit state it needs is unavailable gets 503. The IdP
+  does not issue an ID-JAG without a handle instead. A root exchange
+  that tenant policy does not permit to continue, or whose subject
+  token resolves to no lifecycle anchor, gets an ordinary ID-JAG
+  without that state.
+* Sections: 4.1.2, 4.5.3, 4.5.5, 4.7, 5.3, 5.4, 7.
 
 ### 22. Client authentication fails and shared state is unavailable
 
-* State: reservation, hop, or limit state is temporarily unavailable
-  to the IdP.
+* State: reservation, chain, hop, or limit state is temporarily
+  unavailable to the IdP.
 * Request: a first presentation with invalid client authentication.
 * Response: `invalid_client`. A client authentication failure precedes the
   503 response.
@@ -624,7 +623,7 @@ Unless a case says otherwise, assume:
   unreserved. The result is the same when another registration that
   maps to TravelService retries with the same key, even
   if policy forbids disclosing `team` to that registration (case 12).
-* Contrast: if the IdP temporarily cannot read H1's grant state,
+* Contrast: if the IdP temporarily cannot read hop state for H1,
   the response is HTTP 503. There is no reservation or new hop.
 * Redemption variant: the target RAS supports `jwt-dpop` and applies
   the OAuth Actor Profile for Delegation but refuses pre-chained
