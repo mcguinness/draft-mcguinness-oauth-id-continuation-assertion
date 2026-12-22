@@ -1771,47 +1771,41 @@ existing chains.
 
 # Idempotent Retry (Optional) {#idempotent-retry}
 
-A client that loses the IdP's response can present the same assertion
-again. An IdP MAY offer idempotent retry. An IdP that offers it MUST
-return the grant it already issued for that assertion, instead of
-failing the replay check, if the request passes checks 1 through 4 in
-{{validation}} and the freshness conditions in check 5, and all of the
-following conditions hold. These conditions apply in the order listed
-after those checks.
+An IdP MAY offer idempotent retry, which lets a client that loses the
+IdP's response present the same assertion again. An IdP that offers it
+MUST return the grant already issued for the assertion if the request
+passes checks 1 through 4 in {{validation}} and the freshness
+conditions in check 5, and meets the following conditions, applied in
+order.
 
 1. The `subject_token`, `audience`, and `authorization_details` values
    are identical, after form decoding, to those in the request that
-   produced the grant. The `resource` and `scope` values are the same
-   sets. Each of these parameters is present in both requests or absent
-   from both.
-2. The IdP has issued the grant and it has not expired.
+   produced the grant, and the `resource` and `scope` values are the
+   same sets. Each parameter is present in both requests or absent from
+   both.
+2. The IdP has issued the grant and it has not expired. An assertion
+   that is reserved but has no grant yet fails this condition.
 3. The chain is active and neither the hop identified by the assertion
-   nor any ancestor is revoked. Failure results in
-   `invalid_continuation`, as in check 6.
+   nor any ancestor is revoked.
 
-If condition 1 or 2 fails, the replay check fails with
-`invalid_request`. This includes a request that reaches the replay
-check while the assertion is reserved but no grant has been issued.
+Failure of condition 1 or 2 results in `invalid_request`. Failure of
+condition 3 results in `invalid_continuation`.
 
-The IdP returns the grant unchanged and never extends or reissues it.
-If the response includes `expires_in`, it gives the grant's remaining
-lifetime. A retry records no hop and consumes no fan-out, hop-count, or
-rate budget. The IdP does not apply the limits in check 6 or the
-authorization check (check 7). A later change to actor or target
-authorization therefore does not prevent a retry. Neither does
-revoking only the child hop that the original exchange created,
-although that child can no longer continue ({{lifecycle-ending}}).
-A client that has lost permission to use the Token Exchange grant type
-still gets `unauthorized_client` ({{error-response}}).
+The IdP returns the grant unchanged. Any `expires_in` value gives its
+remaining lifetime. A retry adds no hop, consumes no limit budget, and
+skips the limits in check 6 and the authorization check (check 7).
+Neither a later change to actor or target authorization nor revocation
+of only the child hop prevents it. A client that has lost permission
+to use the Token Exchange grant type still gets `unauthorized_client`
+({{error-response}}).
 
-The assertion identifies the actor, key, and hop, so an identical
-`subject_token` fixes all three. The client registration and
-credential can differ. Another registration of the same canonical
-actor can therefore obtain the grant by authenticating and proving
-possession of the `cnf` key. The ID-JAG keeps its original
-`client_id`. A client that authenticates at redemption still uses the
-registration identified by `client_id` at the target RAS
-(Section 4.4.1 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
+The assertion fixes the actor, key, and hop, but the client
+registration and credential can differ. Another registration of the
+same canonical actor can obtain the grant by authenticating and proving
+possession of the `cnf` key. The ID-JAG keeps its original `client_id`,
+which still identifies the registration for any client authentication
+at redemption (Section 4.4.1 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 
 # Security Considerations {#security}
 
@@ -3126,19 +3120,12 @@ JWT Authorization Grant specifications, on whose work this document builds.
   exchange that would establish a chain. Fixed the order within a
   check only where errors differ, and moved `resource` and `scope`
   syntax into the request-parameter check. Replaced per-instance
-  reservation visibility with outcome requirements. Specified
-  `invalid_request` for a concurrent request that loses the
-  reservation.
-* Simplified optional idempotent retry and moved it to its own section.
-  A retry now passes the same parameter, assertion, issuer trust,
-  actor, key, and freshness checks as any other request, and the IdP
-  returns the issued grant at the replay check. This replaces the
-  separate recovery checks, request fingerprint, reservation states,
-  and retry window of -02. A retry no longer succeeds after the
-  assertion expires, or after the IdP withdraws trust in the CAI or the
-  client's permission to use the Token Exchange grant type. Another
-  registration of the same canonical actor can obtain the grant, which
-  keeps its original `client_id`.
+  reservation visibility with outcome requirements.
+* Simplified optional idempotent retry. The IdP returns the issued
+  grant at the replay check, without the separate recovery checks,
+  request fingerprint, reservation states, and retry window of -02. A
+  retry now fails once the assertion expires, the IdP stops trusting the
+  CAI, or the client loses permission to use Token Exchange.
 * Required the client to trust the IdP independently of the CAI
   response and to verify the issued token type. A client that
   detects a missing or mismatched key binding in the onward ID-JAG
