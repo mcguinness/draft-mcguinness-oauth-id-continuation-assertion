@@ -2381,7 +2381,9 @@ accepts its issuer and subject. This is offline attenuation
 require a new subject identifier and a fresh policy decision.
 Continuation depends on an available IdP trusted by both domains.
 Deployments can use offline attenuation within a domain and return to
-the IdP when crossing domains. For other trust arrangements, see
+the IdP when crossing domains. This specification does not define how
+to validate an attenuated credential for continuation. For other trust
+arrangements, see
 {{I-D.fletcher-oauth-txn-token-chaining-profile}}.
 
 ### CAI Attestation and ID-JAG Redemption {#rationale-grant-type}
