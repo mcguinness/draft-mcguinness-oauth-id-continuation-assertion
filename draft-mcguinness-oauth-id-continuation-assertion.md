@@ -142,8 +142,8 @@ the gateway.
 
 1. The gateway presents the application's access token to a Continuation
    Assertion Issuer (CAI) that the IdP trusts and receives an Identity
-   Continuation Assertion ({{assertion}}) bound to the gateway's key.
-   The gateway's RAS can act as the CAI.
+   Continuation Assertion (ICA) bound to the gateway's key
+   ({{assertion}}). The gateway's RAS can act as the CAI.
 2. The gateway presents this JSON Web Token (JWT) {{RFC7519}} to the IdP
    as the subject token in OAuth 2.0 Token Exchange {{RFC8693}} and
    receives an ID-JAG for the issue tracker.
