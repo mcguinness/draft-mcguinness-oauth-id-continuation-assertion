@@ -151,8 +151,9 @@ The gateway then redeems that ID-JAG at the wiki's RAS for an access
 token. If that RAS permits continuation from the resulting
 authorization, the wiki can repeat these steps to call another service.
 
-The Identity Continuation Assertion attests to three facts the IdP needs
-before it issues the ID-JAG.
+The IdP knows which ID-JAGs it issued, but not what happened to them
+afterward. The Identity Continuation Assertion attests to three facts
+the IdP needs before it issues the ID-JAG.
 
 * The gateway's RAS accepted the application's ID-JAG.
 * The resulting authorization is still active, and the RAS permits
@@ -167,12 +168,12 @@ whether to issue the ID-JAG, and the wiki's RAS decides what access to
 grant.
 
 Both RASes trust the same IdP. The application uses the base profile
-unchanged and need not know which services the gateway will call.
+unchanged and need not know which services the gateway will call. This
+specification defines no new access token format.
 
-This specification complements OAuth Identity and Authorization Chaining
-Across Domains {{RFC10092}} and defines no new access token format.
+## Relationship to Other Specifications {#relationships}
 
-## Relationship to ID-JAG {#protocol-roles}
+### Identity Assertion JWT Authorization Grant {#protocol-roles}
 
 The IdP, the CAI, the continuing workload, and each RAS from which
 workloads continue implement this specification. In the gateway example,
@@ -193,6 +194,16 @@ the parties have the following roles.
   the DPoP-bound JWT grant
   (`urn:ietf:params:oauth:grant-type:jwt-dpop`), used to redeem onward
   ID-JAGs ({{onward-redemption}}).
+
+### Identity and Authorization Chaining Across Domains {#relationship-chaining}
+
+In OAuth Identity and Authorization Chaining Across Domains
+{{RFC10092}}, the authorization server in the client's domain issues a
+grant that the authorization server in the next domain trusts.
+
+In the continuation profile defined in this specification, the IdP
+issues every ID-JAG. The target RAS trusts the IdP and need not trust
+the preceding RAS or the CAI.
 
 ## Protocol Overview {#protocol-overview}
 
@@ -469,8 +480,7 @@ authorization, and issuance.
 
 The exchange and redemption procedures in Sections 4.3 and 4.4 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}} apply at each hop
-except where the continuation profile defined in this specification says
-otherwise.
+except where the continuation profile specifies otherwise.
 
 The protocol has the following steps. The IdP records a hop each time
 it issues an ID-JAG in a chain.
@@ -1582,6 +1592,10 @@ The response reports the scope and authorization details of that grant
 as specified in {{success-response}}. Any `expires_in` value gives the
 grant's remaining lifetime.
 
+Revoking only the child hop does not block a matching retry. The IdP
+returns the original ID-JAG, and the child hop stays revoked, so no
+workload can continue from it ({{lifecycle-ending}}).
+
 ## Onward ID-JAG Redemption {#onward-redemption}
 
 The onward ID-JAG carries `cnf`. Section 9.11.1.1 of
@@ -1744,6 +1758,11 @@ to expand during the chain's lifetime ({{security-authorization}}).
 
 The root audience and scope alone neither authorize nor limit later
 targets. RAS permissions and CAI attestation confer no onward access.
+
+If several RAS authorizations share a hop and a continuing actor, the
+assertion does not identify which authorization supports the request.
+Separate chains let the IdP enforce different restrictions for each
+authorization ({{example-background}}).
 
 ## Lifecycle Anchors {#lifecycle-anchors}
 
@@ -2534,16 +2553,20 @@ Testing before deployment can cover the following cases.
 
 ### IdP-Mediated Continuation {#decision-rule}
 
-A workload can narrow a credential offline when the next service
-accepts its issuer and subject. This is offline attenuation
-({{I-D.li-oauth-delegated-authorization}}). Crossing domains can
-require a new subject identifier and a fresh policy decision.
-Continuation depends on an available IdP trusted by both domains.
-Deployments can use offline attenuation within a domain and return to
-the IdP when crossing domains. This specification does not define how
-to validate an attenuated credential for continuation. For other trust
-arrangements, see
-{{I-D.fletcher-oauth-txn-token-chaining-profile}}.
+A workload can narrow a credential offline when the next service accepts
+its issuer and subject. This is offline attenuation
+({{I-D.li-oauth-delegated-authorization}}). Crossing domains can require
+a new subject identifier and a fresh policy decision. Deployments can
+use offline attenuation within a domain and return to the IdP when
+crossing domains. This specification does not define how to validate an
+attenuated credential for continuation. For other trust arrangements,
+see {{I-D.fletcher-oauth-txn-token-chaining-profile}}.
+
+Continuation depends on an available IdP trusted by both domains. Each
+new continuation typically requires three token requests, including one
+to the IdP, and adds one hop. A gateway can avoid additional
+continuations by reusing a valid access token that covers subsequent
+requests under the same incoming authorization ({{token-reuse}}).
 
 ### CAI Attestation and ID-JAG Redemption {#rationale-grant-type}
 
@@ -3210,10 +3233,9 @@ continuation creates a child of H0. Each grant identifies BriefingAgent
 These grants are siblings. None inherits `act` from a previous day's
 grant ({{onward-actor}}).
 
-If two tasks share a hop and a continuing actor, the IdP cannot
-distinguish their local permissions from the assertions alone. Separate
-chains let it enforce different restrictions for each task
-({{chain-authorization}}).
+Two tasks that share a hop and a continuing actor look the same to the
+IdP. If each task needs different restrictions at the IdP, the
+deployment uses a separate chain for each ({{chain-authorization}}).
 
 At the hop-count limit, an otherwise valid request fails with
 `invalid_grant`. Waiting for the next run does not reset the limit
@@ -3364,10 +3386,10 @@ JWT Authorization Grant specifications, on whose work this document builds.
   evidence is temporarily unavailable. Only grant-type restrictions
   trigger `unauthorized_client`.
 
-* Document: Rewrote the introduction and reorganized Section 4 by
-  protocol step. Added guidance for a minimal implementation and IdP
-  state, a partial grant example, and a scheduled example in which the
-  root client and workload differ.
+* Document: Rewrote the introduction, added a comparison with RFC 10092,
+  and reorganized Section 4 by protocol step. Added guidance for a
+  minimal implementation and IdP state, a partial grant example, and a
+  scheduled example in which the root client and workload differ.
 
 -02
 
