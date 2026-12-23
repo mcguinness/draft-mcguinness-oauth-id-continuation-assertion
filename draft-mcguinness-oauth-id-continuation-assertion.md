@@ -1589,6 +1589,10 @@ The response reports the scope and authorization details of that grant
 as specified in {{success-response}}. Any `expires_in` value gives the
 grant's remaining lifetime.
 
+Revoking only the child hop does not block a matching retry. The IdP
+returns the original ID-JAG, and the child hop stays revoked, so no
+workload can continue from it ({{lifecycle-ending}}).
+
 ## Onward ID-JAG Redemption {#onward-redemption}
 
 The onward ID-JAG carries `cnf`. Section 9.11.1.1 of
