@@ -492,23 +492,21 @@ the following conditions hold.
 * Adding the root hop would not exceed any shared hop-count limit
   that applies to the root exchange ({{lifecycle-limits}}).
 
-When establishing a chain, the IdP records its chain authorization
-({{chain-authorization}}) and MUST include the root handle in the
-ID-JAG ({{chain-id}}).
+If all conditions hold, the IdP records the chain authorization
+({{chain-authorization}}) and MUST include the root handle in the ID-JAG
+({{chain-id}}).
 
-If any condition fails, the IdP MUST NOT establish a chain or
-include a handle. It issues any otherwise authorized ID-JAG under
-the base profile. The absence of a handle is the only indication
-that no chain was established. The response does not identify
-which condition failed.
+If any condition fails, the IdP MUST NOT establish a chain or include a
+handle. It issues any otherwise authorized ID-JAG under the base
+profile. The absence of a handle is the only indication that no chain
+was established. The response does not identify which condition failed.
 
-If chain, hop or limit state needed to establish a chain is
-temporarily unavailable, the IdP rejects the root exchange with
-HTTP 503 instead of issuing an ID-JAG without a handle
-({{error-response}}). A root exchange that tenant policy does not
-permit to continue, or whose subject token resolves to no lifecycle
-anchor, needs no chain state. The IdP processes it under the base
-profile.
+If chain, hop, or limit state needed to establish a chain is temporarily
+unavailable, the IdP rejects the root exchange with HTTP 503 instead of
+issuing an ID-JAG without a handle ({{error-response}}). If tenant
+policy does not permit continuation or the subject token resolves to no
+lifecycle anchor, the IdP needs no chain state and processes the
+exchange under the base profile.
 
 Tenant policy can restrict continuation to particular clients, grants,
 or targets. IdP metadata ({{metadata-idp}}) indicates capability only.
@@ -527,14 +525,13 @@ the original ID-JAG, where supported, adds no hop.
 A handle identifies one hop. The IdP includes one in every onward
 ID-JAG because it does not know which hops will be terminal.
 The target RAS decides whether the resulting authorization permits
-continuation ({{ras-processing}}). Handles are
-non-secret but sensitive to disclosure
-({{handle-disclosure}}, {{security-authorization}}, {{privacy}}).
+continuation ({{ras-processing}}). Handles are non-secret but sensitive
+to disclosure ({{handle-disclosure}}, {{security-authorization}},
+{{privacy}}).
 
-1. When establishing a chain ({{chain-establishment}}) or continuing it
-   ({{token-exchange}}), the IdP MUST include a fresh
-   `identity_continuation_handle` claim in the ID-JAG for the root or
-   child hop. The IdP MUST NOT reuse a handle across hops.
+1. The IdP MUST include a fresh `identity_continuation_handle` claim in
+   the ID-JAG for each root hop ({{chain-establishment}}) and child hop
+   ({{token-exchange}}). It MUST NOT reuse a handle across hops.
 
 2. `identity_continuation_handle` MUST provide at least 128 bits of
    unpredictability and MUST NOT contain user-identifying information.
@@ -553,14 +550,15 @@ non-secret but sensitive to disclosure
 ### Root Client {#root-actor}
 
 The IdP records the authenticated root client ({{chain-authorization}}).
-Authentication alone does not make that client a prior actor. Only
-the root ID-JAG's `act` claim supplies delegation from the root exchange
-({{onward-actor}}). This document does not define how a root ID-JAG
-obtains `act`, but an extension can. For example, the OAuth Actor
-Profile for Delegation defines `actor_token` processing that places
-`act` in an ID-JAG (Sections 5.2 and 6.3 of
-{{I-D.ietf-oauth-actor-profile}}). The root client can later become
-an actor by continuing the chain itself ({{token-exchange}}).
+Authentication alone does not make that client a prior actor. Only the
+root ID-JAG's `act` claim supplies delegation from the root exchange
+({{onward-actor}}). The root client can later become an actor by
+continuing the chain itself ({{token-exchange}}).
+
+This document does not define how a root ID-JAG obtains `act`, but an
+extension can. For example, the OAuth Actor Profile for Delegation
+defines `actor_token` processing that places `act` in an ID-JAG
+(Sections 5.2 and 6.3 of {{I-D.ietf-oauth-actor-profile}}).
 
 The base profile's client authentication considerations apply
 (Section 9.1 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
