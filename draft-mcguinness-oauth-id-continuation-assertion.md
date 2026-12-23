@@ -2067,28 +2067,31 @@ The ID-JAG client, accepting RAS, CAI, continuing client, and IdP see
 the handle. Propagation also exposes it to carrier recipients, including
 the audiences of an access token carrying it ({{handle-disclosure}}).
 
-Each hop has a distinct opaque handle, so handles provide no common
-user identifier across RASes. Parties that see the same handle can
-link their observations, and the IdP sees the entire chain. Even with
-different handles, similar timing and matching actors in the `act`
-claim can reveal a shared transaction.
+Each hop has a distinct opaque handle, so handles provide no common user
+identifier across RASes. Parties can still link activity in the
+following ways.
 
-The CAI, IdP and target RAS can link the three requests in a
-continuation by their common DPoP key thumbprint. To limit
-correlation across continuations, clients should avoid reusing a key
-across unrelated users or sessions (Section 8 of
-{{I-D.parecki-oauth-jwt-dpop-grant}}).
+* Parties that see the same handle can link their observations, and the
+  IdP sees the entire chain.
+* Even with different handles, similar timing and matching actors in the
+  `act` claim can reveal a shared transaction.
+* The CAI, IdP and target RAS can link the three requests in a
+  continuation by their common DPoP key thumbprint. To limit correlation
+  across continuations, clients should avoid reusing a key across
+  unrelated users or sessions (Section 8 of
+  {{I-D.parecki-oauth-jwt-dpop-grant}}).
 
 The client and target RAS can see inherited actor identifiers and
-extension members in the onward ID-JAG. The IdP denies a new grant
-if policy forbids disclosure ({{continuation-authorization}}).
-A successful idempotent retry returns the original grant to the same
-client without rechecking disclosure policy ({{idempotent-retry}}).
+extension members in the onward ID-JAG.
 
-Descendant grants preserve inherited actor objects unchanged. When
-creating an actor object, the IdP can minimize disclosure by including
-only members suitable for every later recipient on that branch. This
-reduces the risk of a later denial under disclosure policy.
+* The IdP denies a new grant if policy forbids disclosure
+  ({{continuation-authorization}}). A successful idempotent retry
+  returns the original grant to the same client without rechecking
+  disclosure policy ({{idempotent-retry}}).
+* Descendant grants preserve inherited actor objects unchanged. When
+  creating an actor object, the IdP can minimize disclosure by including
+  only members suitable for every later recipient on that branch. This
+  reduces the risk of a later denial under disclosure policy.
 
 # IANA Considerations {#iana}
 
