@@ -233,8 +233,9 @@ Table of Contents
        and receives an ID-JAG for the wiki.
 
    The gateway then redeems that ID-JAG at the wiki's RAS for an access
-   token.  If that RAS also supports continuation, the wiki can repeat
-   these steps to call another service.
+   token.  If that RAS permits continuation from the resulting
+   authorization, the wiki can repeat these steps to call another
+   service.
 
    The Identity Continuation Assertion attests to three facts the IdP
    needs before it issues the ID-JAG.
@@ -248,14 +249,13 @@ Table of Contents
 
    The assertion also carries an opaque handle that the IdP placed in
    the application's ID-JAG and the gateway's RAS bound to the
-   authorization.  The handle lets the IdP identify the user and the
-   authorization to continue.  The IdP decides whether to issue the ID-
-   JAG, and the wiki's RAS decides what access to grant.
+   authorization.  The handle lets the IdP identify the user, the ID-JAG
+   it issued to the application, and the restrictions on continuing from
+   it.  The IdP decides whether to issue the ID-JAG, and the wiki's RAS
+   decides what access to grant.
 
    Both RASes trust the same IdP.  The application uses the base profile
-   unchanged and need not know which services the gateway will call.  If
-   no service continues from the wiki, its RAS needs only the base
-   profile, with support for key-bound ID-JAGs (Section 1.1).
+   unchanged and need not know which services the gateway will call.
 
    This specification complements OAuth Identity and Authorization
    Chaining Across Domains [RFC10092] and defines no new access token
@@ -267,9 +267,8 @@ Table of Contents
    workloads continue implement this specification.  In the gateway
    example, the parties have the following roles.
 
-   *  The application is the root client.  It uses the base profile
-      unchanged.  The exchange in which it obtains its ID-JAG is the
-      root exchange.
+   *  The application is the root client.  The exchange in which it
+      obtains its ID-JAG is the root exchange.
 
    *  The gateway, a workload acting on the user's behalf, is the
       continuing client.  It serves the incoming request as a resource

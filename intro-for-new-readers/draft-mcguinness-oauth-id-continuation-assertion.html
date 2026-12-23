@@ -1605,8 +1605,8 @@ receives an ID-JAG for the wiki.<a href="#section-1-5.2.1" class="pilcrow">¶</a
 </li>
       </ol>
 <p id="section-1-6">The gateway then redeems that ID-JAG at the wiki's RAS for an access
-token. If that RAS also supports continuation, the wiki can repeat these
-steps to call another service.<a href="#section-1-6" class="pilcrow">¶</a></p>
+token. If that RAS permits continuation from the resulting
+authorization, the wiki can repeat these steps to call another service.<a href="#section-1-6" class="pilcrow">¶</a></p>
 <p id="section-1-7">The Identity Continuation Assertion attests to three facts the IdP needs
 before it issues the ID-JAG.<a href="#section-1-7" class="pilcrow">¶</a></p>
 <ul class="normal">
@@ -1623,13 +1623,12 @@ continuation from it.<a href="#section-1-8.2.1" class="pilcrow">¶</a></p>
       </ul>
 <p id="section-1-9">The assertion also carries an opaque handle that the IdP placed in the
 application's ID-JAG and the gateway's RAS bound to the authorization.
-The handle lets the IdP identify the user and the authorization to
-continue. The IdP decides whether to issue the ID-JAG, and the wiki's
-RAS decides what access to grant.<a href="#section-1-9" class="pilcrow">¶</a></p>
+The handle lets the IdP identify the user, the ID-JAG it issued to the
+application, and the restrictions on continuing from it. The IdP decides
+whether to issue the ID-JAG, and the wiki's RAS decides what access to
+grant.<a href="#section-1-9" class="pilcrow">¶</a></p>
 <p id="section-1-10">Both RASes trust the same IdP. The application uses the base profile
-unchanged and need not know which services the gateway will call. If no
-service continues from the wiki, its RAS needs only the base profile,
-with support for key-bound ID-JAGs (<a href="#protocol-roles" class="auto internal xref">Section 1.1</a>).<a href="#section-1-10" class="pilcrow">¶</a></p>
+unchanged and need not know which services the gateway will call.<a href="#section-1-10" class="pilcrow">¶</a></p>
 <p id="section-1-11">This specification complements OAuth Identity and Authorization Chaining
 Across Domains <span>[<a href="#RFC10092" class="cite xref">RFC10092</a>]</span> and defines no new access token format.<a href="#section-1-11" class="pilcrow">¶</a></p>
 <div id="protocol-roles">
@@ -1642,9 +1641,8 @@ workloads continue implement this specification. In the gateway example,
 the parties have the following roles.<a href="#section-1.1-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-1.1-2.1">
-            <p id="section-1.1-2.1.1">The application is the root client. It uses the base profile
-unchanged. The exchange in which it obtains its ID-JAG is the root
-exchange.<a href="#section-1.1-2.1.1" class="pilcrow">¶</a></p>
+            <p id="section-1.1-2.1.1">The application is the root client. The exchange in which it obtains
+its ID-JAG is the root exchange.<a href="#section-1.1-2.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-1.1-2.2">
             <p id="section-1.1-2.2.1">The gateway, a workload acting on the user's behalf, is the continuing
