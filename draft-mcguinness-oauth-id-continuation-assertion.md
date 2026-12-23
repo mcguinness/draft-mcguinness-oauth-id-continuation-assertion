@@ -564,10 +564,10 @@ to disclosure ({{handle-disclosure}}, {{security-authorization}},
    the ID-JAG for each root hop ({{chain-establishment}}) and child hop
    ({{token-exchange}}). It MUST NOT reuse a handle across hops.
 
-2. `identity_continuation_handle` MUST provide at least 128 bits of
-   unpredictability and MUST NOT contain user-identifying information.
-   It MUST use only characters from the base64url alphabet (`A`-`Z`,
-   `a`-`z`, `0`-`9`, `-`, `_`). It SHOULD NOT exceed 256 characters.
+2. The handle MUST provide at least 128 bits of unpredictability and
+   MUST NOT contain user-identifying information. It MUST use only
+   characters from the base64url alphabet (`A`-`Z`, `a`-`z`, `0`-`9`,
+   `-`, `_`). It SHOULD NOT exceed 256 characters.
 
 3. Across a trust boundary, the RAS accepts the handle only in an
    ID-JAG and the IdP only in an Identity Continuation Assertion.
@@ -858,7 +858,7 @@ exactly once.
   forwarded request or scheduled run.
 
 `subject_token_type`:
-: REQUIRED. `urn:ietf:params:oauth:token-type:access_token` or
+: REQUIRED. The value `urn:ietf:params:oauth:token-type:access_token` or
   `urn:ietf:params:oauth:token-type:txn_token`
   {{I-D.ietf-oauth-transaction-tokens}}, matching the `subject_token`.
 
@@ -1385,8 +1385,8 @@ policy.
 The IdP constructs the onward ID-JAG under Section 3.1 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}. Sections 5.2, 6.2,
 and 6.4 of that profile govern subject resolution and target tenant
-selection. The table shows how continuation determines the following
-claims when present.
+selection. The following table gives the source of each claim that
+continuation determines, when that claim is present.
 
 | Claim | Source of the value |
 |:------|:--------------------|
@@ -1681,8 +1681,8 @@ Retrying the exchange does not make a later API call idempotent.
 
 # Chain Authorization and Lifetime {#lifecycle}
 
-A chain is active only while its anchor remains valid. Credential
-and chain lifetimes are independent.
+A chain is active only while its lifecycle anchor remains valid
+({{lifecycle-anchors}}). Credential and chain lifetimes are independent.
 
 | Expiration | Effect |
 |:-----------|:-------|
@@ -1794,7 +1794,7 @@ A chain MUST NOT outlive its anchor.
 Only grant-anchored chains can outlive logout ({{example-background}}),
 even if the session produced the grant.
 
-Through a policy event or at the next continuation, the IdP observes
+The IdP observes, through a policy event or at the next continuation,
 that the tenant has withdrawn permission to continue the chain.
 Withdrawing this permission is a decision to end that chain. Changes to
 policy on root exchanges, actors, or targets do not end it. Restoring
@@ -1830,9 +1830,9 @@ rate limits are optional tenant controls.
 
 The IdP MAY apply a hop-count or rate limit across several chains
 according to tenant policy. For example, a shared limit can cover all
-chains established from the same OAuth grant or IdP session. A per-chain
-limit does not bound how many chains a root client can establish, which
-a shared limit can do.
+chains established from the same OAuth grant or IdP session. A shared
+limit can also bound how many chains a root client can establish. A
+per-chain limit cannot.
 
 The following rules determine what counts toward each limit.
 
@@ -1844,8 +1844,8 @@ The following rules determine what counts toward each limit.
   retry or with a rotated refresh token.
 
 The IdP MUST enforce all applicable limits, including shared limits, so
-even concurrent exchanges cannot exceed them. For a continuation, the
-IdP enforces the limits and reserves the assertion
+that even concurrent exchanges cannot exceed them. For a continuation,
+the IdP enforces the limits and reserves the assertion
 ({{validation-replay}}) as a single outcome.
 
 * A request rejected because it would exceed a limit leaves no
