@@ -110,47 +110,50 @@ provider decides whether to issue the next ID-JAG.
 
 # Introduction
 
-This specification lets a service acting for a user obtain its own
-ID-JAG to call another service across domains. It covers direct calls,
-forwarded requests, and scheduled tasks ({{examples}}).
+This specification lets a workload acting on a user's behalf obtain
+its own Identity Assertion JWT Authorization Grant (ID-JAG) to access
+an API in another domain. It applies equally to an API that calls
+another API, a workload that receives a forwarded request, and a
+workload that runs a scheduled task for the user ({{examples}}).
 
-For example, a coding assistant calls a gateway to read a ticket. The
-assistant's token authorizes the gateway call. The gateway needs its
-own token for the issue tracker, which uses a different authorization
-server.
-
-Under the Identity Assertion JWT Authorization Grant (ID-JAG) profile
+Under the ID-JAG profile
 {{I-D.ietf-oauth-identity-assertion-authz-grant}} (the base profile),
-the assistant exchanges the user's identity assertion at the IdP
-Authorization Server (IdP) for an ID-JAG. It redeems the grant at the
-gateway's Resource Authorization Server (RAS). The gateway cannot
-redeem that grant and typically lacks both the user's identity
-assertion and a refresh token.
+a client exchanges the user's identity assertion at the IdP
+Authorization Server (IdP) for an ID-JAG. It redeems that grant at
+the first API's Resource Authorization Server (RAS) for an access token.
 
-The gateway makes three token requests. This specification adds two
-steps to the base profile.
+The workload that makes the next call cannot redeem a grant issued
+to another client. It may have neither the user's identity assertion
+nor a refresh token. This specification adds two steps that let the
+workload obtain its own grant for the same user.
 
-1. The gateway exchanges the incoming access token for an Identity
-   Continuation Assertion (ICA) bound to its key. The gateway's RAS can
-   act as the Continuation Assertion Issuer (CAI) if the IdP trusts it
-   for that role.
-2. The gateway presents the assertion to the IdP in OAuth 2.0 Token
-   Exchange {{RFC8693}} for an ID-JAG addressed to the issue tracker's
-   RAS.
+1. The workload requests an Identity Continuation Assertion (ICA) from
+   a Continuation Assertion Issuer (CAI) trusted by the IdP. The CAI
+   binds the assertion to the workload's key. The RAS that accepted
+   the earlier ID-JAG can act as the CAI.
+2. The workload presents the assertion to the IdP in OAuth 2.0 Token
+   Exchange {{RFC8693}} for an ID-JAG addressed to the next API's RAS.
 
-In the third request, the gateway redeems its ID-JAG at that RAS for an
-access token under the base profile.
+The workload then redeems its ID-JAG at that RAS for an access token
+under the base profile.
 
-The CAI attests to three facts the IdP cannot infer from issuance.
+An opaque handle in the assertion identifies the earlier ID-JAG to
+the IdP. The CAI attests to three facts the IdP cannot infer from
+issuance.
 
-* The RAS accepted the earlier grant.
+* The RAS accepted the earlier ID-JAG.
 * The resulting authorization is active and permits continuation.
-* The gateway is associated with that authorization.
+* The workload is associated with that authorization.
 
-An opaque handle in the assertion identifies the earlier grant to the
-IdP. The assistant need not know which APIs the gateway calls. See
-{{protocol-overview}} for the flow and {{minimal-implementation}} for
-each party's responsibilities.
+The evidence for that association depends on the request or task
+({{handle-propagation}}). For example, when a coding assistant calls
+a gateway to read a ticket, the gateway presents the incoming access
+token to the CAI. The assistant need not know which APIs the gateway
+calls.
+
+{{protocol-overview}} shows the gateway's three token requests to
+access the issue tracker. {{minimal-implementation}} lists each
+party's responsibilities.
 
 ## Relationship to Other Specifications {#relationships}
 
