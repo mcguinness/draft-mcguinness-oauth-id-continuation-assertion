@@ -856,21 +856,28 @@ of the following types, matches the declared `subject_token_type`, and
 satisfies the conditions for its type.
 
 Access token:
-: The accepting RAS issued the token and the CAI attests that RAS's
-  hops. The token is unexpired and valid for a protected resource that
-  the authenticated client operates, as determined by the CAI's
-  registration or configuration of that client.
+: All of the following hold.
+
+  * The accepting RAS issued the token and the CAI attests that RAS's
+    hops.
+  * The token is unexpired.
+  * The token is valid for a protected resource that the authenticated
+    client operates, as determined by the CAI's registration or
+    configuration of that client.
 
   The client acts as a resource server (Section 2.3 of {{RFC8693}}).
   A RAS acting as CAI resolves its own token. For a separate CAI, see
   {{separate-cai}}.
 
 Transaction Token:
-: The token is valid for the CAI's trust domain under Section 12.2 of
-  {{I-D.ietf-oauth-transaction-tokens}} and has the `typ` value specified
-  in Section 9.1 of that specification. It was issued by the domain's
-  Transaction Token Service and carries the hop's handle in a
-  deployment-specific encoding ({{handle-propagation}}, {{separate-cai}}).
+: All of the following hold.
+
+  * The domain's Transaction Token Service issued the token.
+  * The token is valid for the CAI's trust domain under Section 12.2 of
+    {{I-D.ietf-oauth-transaction-tokens}} and has the `typ` value
+    specified in Section 9.1 of that specification.
+  * The token carries the hop's handle in a deployment-specific
+    encoding ({{handle-propagation}}, {{separate-cai}}).
 
 Other token types, including ID-JAGs and Identity Continuation
 Assertions, fail this check ({{assertion-error-response}}). The CAI does
@@ -1281,6 +1288,14 @@ cannot resolve the user's subject identifier or the actor's client
 identifier at the target RAS ({{onward-id-jag}}), the error is
 `access_denied`.
 
+When the client omits `resource`, the IdP can issue a grant without
+a resource restriction only if both the chain authorization and
+current policy permit it. If a restriction is necessary, the IdP
+either selects one or more permitted default resources or requires
+an explicit `resource`. In the latter case, the omission results in
+`invalid_target` (Section 4.3.3 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}}).
+
 An unsupported detail type or an object that violates its type
 definition results in `invalid_authorization_details` (Section 5 of
 {{RFC9396}}). Policy can filter valid details.
@@ -1302,14 +1317,6 @@ authorization detail has an unsupported type or violates its type
 definition, the error is `invalid_authorization_details`
 (Section 5 of {{RFC9396}}). Otherwise, the IdP MAY return any one of
 the corresponding errors.
-
-When the client omits `resource`, the IdP can issue a grant without
-a resource restriction only if both the chain authorization and
-current policy permit it. If a restriction is necessary, the IdP
-either selects one or more permitted default resources or requires
-an explicit `resource`. In the latter case, the omission results in
-`invalid_target` (Section 4.3.3 of
-{{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 
 A request with `authorization_details` can omit `scope` even
 when no default exists. This lets an API use a single form of
@@ -2387,11 +2394,13 @@ continuation unless the target RAS issued a refresh token.
 
 Testing before deployment can cover the following cases.
 
-* Concurrent redemption of one ID-JAG.
-* A crash between signing an ID-JAG and recording its hop.
-* A policy change between continuations.
-* A credential from the wrong tenant.
-* Local revocation after assertion issuance.
+| Case | Expected result |
+|:-----|:----------------|
+| Concurrent redemption of one ID-JAG | Every successful redemption refers to the same hop ({{hop-activation}}). |
+| A crash between signing an ID-JAG and recording its hop | The IdP does not return that ID-JAG, even for a retry ({{idempotent-retry}}). |
+| A policy change between continuations | The next continuation follows the new policy within the chain authorization ({{chain-authorization}}). |
+| An authenticated client that may use Token Exchange but is registered only in another tenant | The IdP returns `invalid_request`, because the client does not map to the actor in the chain's tenant ({{validation}}). |
+| RAS withdrawal after assertion issuance | The CAI stops issuing assertions when it observes the withdrawal. An issued assertion can still yield one grant ({{lifecycle-ending}}). |
 
 ## Design Considerations {#rationale}
 
