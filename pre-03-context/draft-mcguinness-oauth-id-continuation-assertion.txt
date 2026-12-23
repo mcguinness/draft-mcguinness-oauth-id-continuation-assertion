@@ -84,7 +84,9 @@ Copyright Notice
 Table of Contents
 
    1.  Introduction
-     1.1.  Relationship to ID-JAG and RFC 10092
+     1.1.  Relationship to Other Specifications
+       1.1.1.  Identity Assertion JWT Authorization Grant
+       1.1.2.  Identity and Authorization Chaining Across Domains
      1.2.  Protocol Overview
        1.2.1.  AgentApp Calls ToolGateway
        1.2.2.  ToolGateway Calls the Wiki API
@@ -258,7 +260,9 @@ Table of Contents
    Both RASes trust the same IdP.  The application uses the base profile
    unchanged and need not know which services the gateway will call.
 
-1.1.  Relationship to ID-JAG and RFC 10092
+1.1.  Relationship to Other Specifications
+
+1.1.1.  Identity Assertion JWT Authorization Grant
 
    The IdP, the CAI, the continuing workload, and each RAS from which
    workloads continue implement this specification.  In the gateway
@@ -283,6 +287,8 @@ Table of Contents
    *  A RAS from which no workload continues needs only the base profile
       and the DPoP-bound JWT grant (urn:ietf:params:oauth:grant-
       type:jwt-dpop), used to redeem onward ID-JAGs (Section 4.5).
+
+1.1.2.  Identity and Authorization Chaining Across Domains
 
    This specification complements OAuth Identity and Authorization
    Chaining Across Domains [RFC10092], which also supports access across
@@ -3594,7 +3600,7 @@ B.1.7.  What the Gateway Domain Implements
       grant (Section 4.4, Section 4.5).
 
    AgentApp uses the base profile unchanged.  WikiRAS needs only the
-   base profile and the DPoP-bound JWT grant (Section 1.1).
+   base profile and the DPoP-bound JWT grant (Section 1.1.1).
 
 B.2.  A Separate CAI and a Transaction Token
 
