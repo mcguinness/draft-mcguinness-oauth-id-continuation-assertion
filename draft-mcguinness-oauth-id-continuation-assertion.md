@@ -2446,15 +2446,35 @@ continuation unless the target RAS issued a refresh token.
 
 ## Server State {#implementation-state}
 
+The following table lists the state an IdP keeps, as logical records.
+How an IdP stores them is implementation-specific.
+
+| Record | Contents |
+|:-------|:---------|
+| Chain | User, tenant, root client, authentication context, lifecycle anchor, restrictions, maximum lifetime if any, and status ({{chain-authorization}}) |
+| Hop | Handle, chain, parent hop, RAS audience, issued `act` if any, and revocation status |
+| Reservation | Assertion `iss` and `jti`, kept through `exp` plus clock skew ({{validation-replay}}) |
+| Retry, if offered | Issued grant, the client that obtained it, and the request parameters, kept with the reservation ({{idempotent-retry}}) |
+| Limits | Hops in each chain, child hops of each hop, continuations in each rate window, and totals for shared limits ({{lifecycle-limits}}) |
+
+The following table shows how the presentation of an assertion affects
+this state.
+
+| Event | Reservation | Child hop | Response |
+|:------|:------------|:----------|:---------|
+| A check fails | Unchanged | None added | The error for that check ({{validation}}) |
+| The continuation would exceed a limit | None created | None added | `invalid_grant` |
+| Another request reserved the assertion first | Held by that request | None added | `invalid_request` |
+| The IdP issues a grant | Created | Added | The new ID-JAG |
+| A matching retry succeeds, if offered | Unchanged | None added | The original ID-JAG |
+| State becomes unavailable during processing | May exist | May exist | HTTP 503 ({{error-response}}) |
+
 * The IdP retains hop records for the life of the chain. It can defer
   building the tree if handles resolve to the same root and chain
   authorization and replay reservations remain in force.
 * After a chain ends, the IdP keeps the chain's contribution to any
   shared limit, even if it discards the hop records
   ({{lifecycle-limits}}).
-* An IdP that offers idempotent retry stores the issued grant, the
-  client that obtained it, and the request parameters with the
-  reservation ({{idempotent-retry}}).
 * Storing each hop's issued `act` value, if any, lets the IdP carry
   delegation forward without traversing the tree ({{onward-actor}}).
   Subtree revocation still needs each hop's ancestry.
@@ -3296,8 +3316,8 @@ JWT Authorization Grant specifications, on whose work this document builds.
   trigger `unauthorized_client`.
 
 * Document: Reorganized Section 4 by protocol step. Added guidance for a
-  minimal implementation, a partial grant example, and a scheduled
-  example in which the root client and workload differ.
+  minimal implementation and IdP state, a partial grant example, and a
+  scheduled example in which the root client and workload differ.
 
 -02
 
