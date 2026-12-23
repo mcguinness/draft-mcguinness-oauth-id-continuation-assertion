@@ -1831,8 +1831,8 @@ rate limits are optional tenant controls.
 The IdP MAY apply a hop-count or rate limit across several chains
 according to tenant policy. For example, a shared limit can cover all
 chains established from the same OAuth grant or IdP session. A shared
-hop-count limit can also bound how many chains a root client can
-establish. A per-chain limit cannot.
+hop-count limit also bounds how many chains a root client can establish
+under it, because each root counts as a hop.
 
 The following rules determine what counts toward each limit.
 
