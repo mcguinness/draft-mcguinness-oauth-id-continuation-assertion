@@ -151,7 +151,7 @@ The gateway then redeems that ID-JAG at the wiki's RAS for an access
 token. If that RAS permits continuation from the resulting
 authorization, the wiki can repeat these steps to call another service.
 
-The IdP knows which ID-JAGs it issued, but not what happened to them
+The IdP's issuance records do not show what happened to an ID-JAG
 afterward. The Identity Continuation Assertion attests to three facts
 the IdP needs before it issues the ID-JAG.
 
