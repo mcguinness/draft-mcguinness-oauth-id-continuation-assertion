@@ -1916,8 +1916,8 @@ the following authorization server metadata parameter {{RFC8414}}.
   token type and issues continuation-capable ID-JAGs. This flag adds
   only the continuation capability, so an IdP that sets it also lists
   the ID-JAG token type `urn:ietf:params:oauth:token-type:id-jag` in
-  `identity_chaining_requested_token_types_supported` (Section 3 of
-  {{RFC10092}}).
+  `identity_chaining_requested_token_types_supported` (Section 7.1 of
+  {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 
 ## RAS Metadata {#metadata-ras}
 
