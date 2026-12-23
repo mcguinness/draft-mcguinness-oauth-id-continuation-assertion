@@ -1557,8 +1557,8 @@ like any other ({{validation}}, {{error-response}}), with two changes.
   produced the grant and the grant has not expired. If no grant has
   been issued yet, the condition fails. A grant is issued only once the
   IdP has recorded its child hop.
-* The hop-count, fan-out, and rate limits and the authorization check do
-  not apply. A retry adds no hop and uses no limit budget.
+* The IdP skips the authorization check and all continuation limits. A
+  retry adds no hop and uses no limit budget.
 
 Two requests match if all of the following hold.
 
