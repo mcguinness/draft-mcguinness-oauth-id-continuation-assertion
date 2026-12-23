@@ -257,13 +257,15 @@ Table of Contents
    it.  The IdP decides whether to issue the ID-JAG, and the wiki's RAS
    decides what access to grant.  Both RASes trust the same IdP.
 
-   Continuation is opt-in.  The application uses the base profile
-   unchanged and need not know which services the gateway will call.  An
-   existing RAS can ignore the handle and keep processing ID-JAGs under
-   the base profile.  Only the IdP, the CAI, a RAS that permits
-   continuation, and the service that continues implement this
-   specification (Section 1.1.1).  This specification defines no new
-   access token format.
+   The IdP enables continuation according to tenant policy.  A RAS that
+   implements continuation decides whether to permit it from each
+   authorization.
+
+   The application uses the base profile unchanged and need not know
+   which services the gateway will call.  A RAS that does not implement
+   continuation ignores the handle and processes the ID-JAG under the
+   base profile.  Section 1.1.1 lists what each party needs to support.
+   This specification defines no new access token format.
 
 1.1.  Relationship to Other Specifications
 
@@ -290,36 +292,38 @@ Table of Contents
    The following table lists what each party needs in addition to the
    base profile.
 
-       +====================+======================================+
-       | Party              | Additional support                   |
-       +====================+======================================+
-       | Root client        | None                                 |
-       +--------------------+--------------------------------------+
-       | IdP                | Chains, handles, and assertion       |
-       |                    | validation (Section 4.1,             |
-       |                    | Section 4.4)                         |
-       +--------------------+--------------------------------------+
-       | RAS that permits   | Handle binding (Section 4.2),        |
-       | continuation       | assertion issuance if it acts as the |
-       |                    | CAI, and the DPoP-bound JWT grant    |
-       +--------------------+--------------------------------------+
-       | Separate CAI, if   | Assertion issuance (Section 4.3)     |
-       | used               |                                      |
-       +--------------------+--------------------------------------+
-       | Continuing client  | Assertion requests, the continuation |
-       |                    | exchange, and the DPoP-bound JWT     |
-       |                    | grant (Section 4.3.3.1,              |
-       |                    | Section 4.4.1, Section 4.5)          |
-       +--------------------+--------------------------------------+
-       | RAS that accepts   | The DPoP-bound JWT grant             |
-       | onward ID-JAGs     | (Section 4.5)                        |
-       | without permitting |                                      |
-       | continuation       |                                      |
-       +--------------------+--------------------------------------+
-       | Any other RAS      | None                                 |
-       +--------------------+--------------------------------------+
+    +=====================+==========================================+
+    | Party               | Additional support                       |
+    +=====================+==========================================+
+    | Root client         | None                                     |
+    +---------------------+------------------------------------------+
+    | IdP                 | Chains, handles, and assertion           |
+    |                     | validation (Section 4.1, Section 4.4)    |
+    +---------------------+------------------------------------------+
+    | RAS that implements | Handle and access token binding          |
+    | continuation (a     | (Section 4.2), continuation metadata     |
+    | continuation-aware  | (Section 6.2), and the DPoP-bound JWT    |
+    | RAS)                | grant (Section 4.5).  Assertion issuance |
+    |                     | if it acts as the CAI (Section 4.3).     |
+    +---------------------+------------------------------------------+
+    | Separate CAI, if    | Assertion issuance (Section 4.3)         |
+    | used                |                                          |
+    +---------------------+------------------------------------------+
+    | Continuing client   | Assertion requests, the continuation     |
+    |                     | exchange, and the DPoP-bound JWT grant   |
+    |                     | (Section 4.3.3.1, Section 4.4.1,         |
+    |                     | Section 4.5)                             |
+    +---------------------+------------------------------------------+
+    | RAS that accepts    | The DPoP-bound JWT grant (Section 4.5)   |
+    | onward ID-JAGs      |                                          |
+    | without             |                                          |
+    | implementing        |                                          |
+    | continuation        |                                          |
+    +---------------------+------------------------------------------+
+    | Any other RAS       | None                                     |
+    +---------------------+------------------------------------------+
 
-                                  Table 1
+                                 Table 1
 
 1.1.2.  Identity and Authorization Chaining Across Domains
 

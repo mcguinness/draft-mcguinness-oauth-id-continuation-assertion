@@ -1636,13 +1636,14 @@ The handle lets the IdP identify the user, the ID-JAG it issued to the
 application, and the restrictions on continuing from it. The IdP decides
 whether to issue the ID-JAG, and the wiki's RAS decides what access to
 grant. Both RASes trust the same IdP.<a href="#section-1-9" class="pilcrow">¶</a></p>
-<p id="section-1-10">Continuation is opt-in. The application uses the base profile unchanged
-and need not know which services the gateway will call. An existing RAS
-can ignore the handle and keep processing ID-JAGs under the base
-profile. Only the IdP, the CAI, a RAS that permits continuation, and the
-service that continues implement this specification
-(<a href="#protocol-roles" class="auto internal xref">Section 1.1.1</a>). This specification defines no new access token
-format.<a href="#section-1-10" class="pilcrow">¶</a></p>
+<p id="section-1-10">The IdP enables continuation according to tenant policy. A RAS that
+implements continuation decides whether to permit it from each
+authorization.<a href="#section-1-10" class="pilcrow">¶</a></p>
+<p id="section-1-11">The application uses the base profile unchanged and need not know which
+services the gateway will call. A RAS that does not implement
+continuation ignores the handle and processes the ID-JAG under the base
+profile. <a href="#protocol-roles" class="auto internal xref">Section 1.1.1</a> lists what each party needs to support. This
+specification defines no new access token format.<a href="#section-1-11" class="pilcrow">¶</a></p>
 <div id="relationships">
 <section id="section-1.1">
         <h3 id="name-relationship-to-other-speci">
@@ -1695,8 +1696,8 @@ profile.<a href="#section-1.1.1-3" class="pilcrow">¶</a></p>
                 <td class="text-left" rowspan="1" colspan="1">Chains, handles, and assertion validation (<a href="#root-establishment" class="auto internal xref">Section 4.1</a>, <a href="#token-exchange" class="auto internal xref">Section 4.4</a>)</td>
               </tr>
               <tr>
-                <td class="text-left" rowspan="1" colspan="1">RAS that permits continuation</td>
-                <td class="text-left" rowspan="1" colspan="1">Handle binding (<a href="#ras-processing" class="auto internal xref">Section 4.2</a>), assertion issuance if it acts as the CAI, and the DPoP-bound JWT grant</td>
+                <td class="text-left" rowspan="1" colspan="1">RAS that implements continuation (a continuation-aware RAS)</td>
+                <td class="text-left" rowspan="1" colspan="1">Handle and access token binding (<a href="#ras-processing" class="auto internal xref">Section 4.2</a>), continuation metadata (<a href="#metadata-ras" class="auto internal xref">Section 6.2</a>), and the DPoP-bound JWT grant (<a href="#onward-redemption" class="auto internal xref">Section 4.5</a>). Assertion issuance if it acts as the CAI (<a href="#assertion-issuance" class="auto internal xref">Section 4.3</a>).</td>
               </tr>
               <tr>
                 <td class="text-left" rowspan="1" colspan="1">Separate CAI, if used</td>
@@ -1707,7 +1708,7 @@ profile.<a href="#section-1.1.1-3" class="pilcrow">¶</a></p>
                 <td class="text-left" rowspan="1" colspan="1">Assertion requests, the continuation exchange, and the DPoP-bound JWT grant (<a href="#assertion-request" class="auto internal xref">Section 4.3.3.1</a>, <a href="#request" class="auto internal xref">Section 4.4.1</a>, <a href="#onward-redemption" class="auto internal xref">Section 4.5</a>)</td>
               </tr>
               <tr>
-                <td class="text-left" rowspan="1" colspan="1">RAS that accepts onward ID-JAGs without permitting continuation</td>
+                <td class="text-left" rowspan="1" colspan="1">RAS that accepts onward ID-JAGs without implementing continuation</td>
                 <td class="text-left" rowspan="1" colspan="1">The DPoP-bound JWT grant (<a href="#onward-redemption" class="auto internal xref">Section 4.5</a>)</td>
               </tr>
               <tr>
