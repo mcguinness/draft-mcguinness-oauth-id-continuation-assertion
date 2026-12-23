@@ -1760,9 +1760,9 @@ The root audience and scope alone neither authorize nor limit later
 targets. RAS permissions and CAI attestation confer no onward access.
 
 If several RAS authorizations share a hop and a continuing actor, the
-IdP cannot tell from an assertion which of them it is based on. Separate
-chains let the IdP enforce different restrictions for each
-({{example-background}}).
+assertion does not identify which authorization supports the request.
+Separate chains let the IdP enforce different restrictions for each
+authorization ({{example-background}}).
 
 ## Lifecycle Anchors {#lifecycle-anchors}
 
