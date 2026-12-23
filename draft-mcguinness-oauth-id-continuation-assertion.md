@@ -172,12 +172,13 @@ The IdP, the CAI, the continuing workload, and each RAS from which
 workloads continue implement this specification.
 
 * The application is the root client. It uses the base profile
-  unchanged.
+  unchanged. The exchange in which it obtains its ID-JAG is the root
+  exchange.
 * The gateway, a workload acting on the user's behalf, is the continuing
   client. It serves the incoming request as a resource server and acts
   as a client when requesting access to the next service.
-* The CAI attests to the three facts listed above. The RAS
-  can act as the CAI ({{deployment-topologies}}).
+* The CAI attests to the three facts listed above. The RAS can act as
+  the CAI ({{deployment-topologies}}).
 * The IdP enables continuation from a root exchange only if tenant
   policy permits it and the root subject token resolves to an active
   session or, where supported, a grant. Otherwise, it issues an ordinary
