@@ -595,11 +595,11 @@ Unless a case says otherwise, assume:
 ### 30. Root ID-JAG without act
 
 * State: AgentApp obtained the root ID-JAG for H0. It has no `act`.
-* Request: ToolGateway presents an assertion for H0 to obtain an
-  ID-JAG for WikiRAS.
-* Response: success. The ID-JAG identifies ToolGateway in `act`
-  with no nested actor. Its `client_id` is ToolGateway's identifier
-  at WikiRAS.
+* Request: ToolGateway presents an assertion for H0 to obtain an ID-JAG
+  for TrackerRAS.
+* Response: success. The ID-JAG identifies ToolGateway in `act` with no
+  nested actor. Its `client_id` is ToolGateway's identifier at
+  TrackerRAS.
 * Resulting state: the assertion is reserved and H1 is a child of
   H0. AgentApp remains the recorded root client. The single actor
   in the ID-JAG does not mean the chain has no earlier hop.
@@ -681,12 +681,12 @@ Unless a case says otherwise, assume:
 * Contrast: if only the second authorization is bound to H0, the CAI
   issues an assertion for that authorization and refuses a Token
   Exchange for the task with `invalid_request`.
-* Cache variant: ToolGateway has a valid wiki token obtained under
+* Cache variant: ToolGateway has a valid tracker token obtained under
   the first authorization. It covers the new lookup. The user, tenant,
   actor, key, and source hop all match. The incoming call uses the
   second authorization, so ToolGateway skips the cached token. It
   requests a new assertion and receives `invalid_request` from
-  GatewayRAS. It makes no wiki call.
+  GatewayRAS. It does not call the issue tracker API.
 * Forwarded request: a separate CAI receives a valid Transaction
   Token carrying H0. The assignment identifies the second
   authorization. The CAI returns `invalid_request` even though the
@@ -728,7 +728,7 @@ Unless a case says otherwise, assume:
 * Response: a successful response has `token_type` set to `N_A` but
   `issued_token_type` is missing or identifies a different token type.
 * Resulting state: ToolGateway does not forward the returned value
-  to the next endpoint. The gateway's check does not undo issuance.
+  to the next endpoint. ToolGateway's check does not undo issuance.
 * Sections: 4.3.3.3, 4.4.6, B.1.3, B.1.4.
 
 ### 36. Missing or mismatched ID-JAG binding
@@ -738,27 +738,27 @@ Unless a case says otherwise, assume:
 * Response: the IdP returns an ID-JAG without `cnf.jkt` or with
   the thumbprint of a different key.
 * Resulting state: ToolGateway detects the error when it checks the
-  binding. It stops without sending a redemption request to WikiRAS.
+  binding. It stops without sending a redemption request to TrackerRAS.
 * Sections: 4.4.2, 4.5, B.1.5.
 
 ### 37. Target grant support and access token binding
 
-* State: WikiRAS supports the DPoP-bound JWT grant but does not
+* State: TrackerRAS supports the DPoP-bound JWT grant but does not
   implement continuation. The IdP knows of this support from prior
-  configuration. WikiRAS publishes no metadata.
+  configuration. TrackerRAS publishes no metadata.
 * Request: ToolGateway redeems a correctly bound ID-JAG with a fresh
   DPoP proof for the bound key.
-* Response: WikiRAS issues a bearer access token as permitted by the
+* Response: TrackerRAS issues a bearer access token as permitted by the
   base profile.
-* Resulting state: the access token can authorize a wiki call under
-  local policy. WikiRAS ignores the handle.
+* Resulting state: the access token can authorize an issue tracker API
+  call under local policy. TrackerRAS ignores the handle.
 * Contrast: a continuation-aware RAS accepting the same grant must
   bind the access token to the same key and return `token_type` of
   `DPoP`, even if it does not permit continuation.
-* Contrast: if the IdP trusts WikiRAS but knows only of support for
-  `jwt-bearer`, the continuation exchange fails with `invalid_target`
-  at the IdP. No assertion is reserved and no child hop is created.
-  The same applies if the IdP has no information about grant support.
+* Contrast: if the IdP trusts TrackerRAS but knows only of support for
+  `jwt-bearer`, the continuation exchange fails with `invalid_target` at
+  the IdP. No assertion is reserved and no child hop is created. The
+  same applies if the IdP has no information about grant support.
 * Sections: 4.2, 4.4.4.2, 4.4.4.3, 4.5, 6.2, B.1.5.
 
 ## Session Identifiers
@@ -799,12 +799,12 @@ Unless a case says otherwise, assume:
 
 ### 40. Omitted resource at a RAS serving several APIs
 
-* State: WikiRAS serves the wiki and search APIs. The chain
-  authorization permits only the wiki API. The IdP selects
-  `https://api.wiki.example/` as the default resource.
-* Request: a continuation exchange for WikiRAS with `scope=wiki.read`
-  and no `resource` parameter.
-* Response: success. The ID-JAG restricts `resource` to the wiki API.
+* State: TrackerRAS serves the ticket and search APIs. The chain
+  authorization permits only the ticket API. The IdP selects
+  `https://api.tracker.example/` as the default resource.
+* Request: a continuation exchange for TrackerRAS with
+  `scope=tickets.read` and no `resource` parameter.
+* Response: success. The ID-JAG restricts `resource` to the ticket API.
   An ID-JAG covering both APIs would exceed the chain authorization.
 * Resulting state: the assertion is reserved and one child hop is
   recorded.
@@ -812,9 +812,9 @@ Unless a case says otherwise, assume:
   IdP cannot select a permitted default. It requires an explicit
   `resource`, returns `invalid_target` and records no reservation
   or child hop.
-* Contrast: if the chain authorization and current policy permit a
-  grant covering all resources at WikiRAS, the IdP can issue that
-  grant without a `resource` claim.
+* Contrast: if the chain authorization and current policy permit a grant
+  covering all resources at TrackerRAS, the IdP can issue that grant
+  without a `resource` claim.
 * Sections: 4.4.1, 4.4.4 (check 7), 4.4.4.2, 4.4.4.3, 4.4.6, 5.1.
 
 ## Handle Binding
@@ -915,8 +915,8 @@ Unless a case says otherwise, assume:
 ### 45. Assertion obtained for a different target
 
 * State: the domain restricts issuance at the CAI to calls intended for
-  WikiRAS. From local context, the CAI determines that ToolGateway
-  intends to call WikiRAS and issues an assertion. The chain
+  TrackerRAS. From local context, the CAI determines that ToolGateway
+  intends to call TrackerRAS and issues an assertion. The chain
   authorization and current policy also permit ToolGateway to reach
   CalendarRAS.
 * Request: ToolGateway presents the assertion to the IdP and requests an
@@ -925,7 +925,7 @@ Unless a case says otherwise, assume:
   the IdP does not learn of the restriction at the CAI.
 * Resulting state: the IdP reserves the assertion and records a child
   hop for CalendarRAS. The assertion cannot yield a second grant for
-  WikiRAS.
+  TrackerRAS.
 * Contrast: the chain authorization excludes CalendarRAS. The response is
   `access_denied`, and the assertion remains unreserved.
 * Sections: 3.2, 4.3.1.2, 4.4.4.2, 4.4.4.3.
