@@ -907,5 +907,7 @@ Unless a case says otherwise, assume:
 * Contrast: current policy no longer permits the actor to reach that
   target. The response is `access_denied`, and no hop is created.
 * Contrast: the administrator revokes the entire chain, and the IdP
-  retains its state. The response is `invalid_continuation`.
+  retains its state. The response is `invalid_continuation`. The actor
+  can still obtain an equivalent grant through another chain that
+  permits it.
 * Sections: 4.4.4 (checks 6 and 7), 4.4.4.3, 5.3, 5.4.
