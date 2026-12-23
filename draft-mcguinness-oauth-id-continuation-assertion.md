@@ -1153,10 +1153,11 @@ The IdP MUST first authenticate the client. Failure results in
 
 The IdP then applies the following checks in the order listed and MUST
 reject the request if any of them fails. The first failure determines
-the error, both across checks and within a check. The error is
-`invalid_request` unless another is specified for that failure. The IdP
-can evaluate the checks in another order if the outcome, including any
-error, is the same.
+the error, both across checks and within a check, except where
+{{continuation-authorization}} lets the IdP choose among grant errors.
+The error is `invalid_request` unless another is specified for that
+failure. The IdP can evaluate the checks in another order if the
+outcome, including any error, is the same.
 
 The authorization check has its own order
 ({{continuation-authorization}}). An idempotent retry skips some of the
