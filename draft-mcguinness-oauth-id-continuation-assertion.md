@@ -261,10 +261,9 @@ key. The first two requests are the steps this specification adds.
    to obtain an ID-JAG for WikiRAS ({{request}}). The IdP resolves
    Alice from the handle. Chain authorization and current policy permit
    `wiki.read` even though the incoming token grants only `tools.invoke`.
-3. At WikiRAS, ToolGateway presents the ID-JAG in `assertion` using
-   the base profile's DPoP-bound JWT grant ({{onward-redemption}}).
-   WikiRAS ignores the new handle. Only the resulting access token
-   authorizes the wiki API call.
+3. At WikiRAS, ToolGateway presents the ID-JAG in `assertion` using the
+   DPoP-bound JWT grant ({{onward-redemption}}). WikiRAS ignores the new
+   handle. Only the resulting access token authorizes the wiki API call.
 
 ToolGateway can reuse that access token for later calls under the
 same incoming authorization while it remains valid ({{token-reuse}}).
@@ -421,8 +420,8 @@ This non-normative example uses the key thumbprint from Section 6.1 of
   * The `iss` and `sub` members are REQUIRED non-empty strings. These two
     members alone form the canonical actor identity ({{client-identity}}).
   * Additional members MAY carry further information about the actor but
-    MUST NOT affect processing defined by this document unless another
-    specification profiles their use.
+    MUST NOT affect processing defined by this specification unless
+    another specification profiles their use.
   * A recipient MUST ignore members it does not understand.
   * The `act` claim MUST NOT contain `exp`, `nbf`, `aud`, `scope`, `cnf`,
     or a nested `act`. The IdP rejects an assertion containing any of
@@ -587,8 +586,8 @@ root ID-JAG's `act` claim supplies delegation from the root exchange
 ({{onward-actor}}). The root client can later become an actor by
 continuing the chain itself ({{token-exchange}}).
 
-This document does not define how a root ID-JAG obtains `act`, but an
-extension can. For example, the OAuth Actor Profile for Delegation
+This specification does not define how a root ID-JAG obtains `act`, but
+an extension can. For example, the OAuth Actor Profile for Delegation
 defines `actor_token` processing that places `act` in an ID-JAG
 (Sections 5.2 and 6.3 of {{I-D.ietf-oauth-actor-profile}}).
 
@@ -936,7 +935,7 @@ following contents.
 * `expires_in` is the assertion's lifetime.
 * The response omits `refresh_token` ({{assertion-preconditions}}).
 
-This document adds one response parameter.
+This specification adds one response parameter.
 
 `identity_continuation_authorization_server`:
 : REQUIRED. A JSON string containing the IdP issuer identifier
@@ -1111,8 +1110,8 @@ The continuing client MUST prove possession of the key identified by
 `cnf`. The IdP never accepts the assertion as a bearer token
 ({{RFC7800}}).
 
-* The client sends one DPoP proof {{RFC9449}}. This document defines
-  only DPoP confirmation.
+* The client sends one DPoP proof {{RFC9449}}. This specification
+  defines only DPoP confirmation.
 * The IdP MUST bind the onward ID-JAG to the DPoP key identified by the
   assertion's `cnf.jkt`. The target RAS verifies the binding
   ({{onward-redemption}}).
@@ -1508,8 +1507,9 @@ The IdP returns the onward ID-JAG ({{onward-id-jag}}) in the
   authorization details. If the client omitted `scope` and the IdP
   applied a default, the response includes that scope.
 * If the client requested authorization details and the IdP grants none,
-  this document requires the response to include `authorization_details`
-  with the value `[]`. In this case the ID-JAG can omit the claim.
+  the continuation profile requires the response to include
+  `authorization_details` with the value `[]`. In this case the ID-JAG
+  can omit the claim.
 * The IdP MUST NOT include a `refresh_token`. A renewable credential
   could let the workload obtain further grants without fresh CAI
   attestation or start a new chain anchored to the refresh token's
@@ -1763,7 +1763,7 @@ authorized ID-JAG ({{chain-establishment}}).
 
 The IdP MUST NOT root a chain from an unresolved anchor or an access
 token. Authority that does not derive from a user is outside the scope
-of this document.
+of this specification.
 
 The IdP uses `sid` and `SessionIndex` only to resolve the lifecycle
 anchor. These identifiers from the root subject token MUST NOT appear in
@@ -1918,9 +1918,9 @@ assertions.
 
 # Security Considerations {#security}
 
-This document assumes TLS, correct subject mapping and authorization
-by the IdP, and the OAuth guidance in {{RFC9700}}. {{privacy}} covers
-correlation and disclosure.
+This specification assumes TLS, correct subject mapping and
+authorization by the IdP, and the OAuth guidance in {{RFC9700}}.
+{{privacy}} covers correlation and disclosure.
 
 The security considerations address the following adversaries.
 
@@ -2339,8 +2339,8 @@ Metadata Name:
 : identity_continuation_supported
 
 Metadata Description:
-: Boolean value indicating support for the Identity Continuation Assertion
-  profile
+: Boolean value indicating support for Identity Continuation Assertions
+  and continuation-capable ID-JAGs
 
 Change Controller:
 : IETF
@@ -2592,7 +2592,7 @@ RAS acceptance and does not resolve the user's subject at the target.
 Scopes have audience-specific meanings. The IdP enforces cross-target
 restrictions through chain authorization and current policy
 ({{chain-authorization}}). Deployment policy determines whether an
-action serves the user's or tenant's purpose. This document defines
+action serves the user's or tenant's purpose. This specification defines
 no purpose claim or agent authorization model.
 
 Single use limits each assertion to one issued grant. The assertion's
@@ -3076,7 +3076,7 @@ The following selected claims illustrate a local carrier format
 ~~~
 
 The `tctx.identity_continuation` encoding is illustrative. This
-document standardizes no carrier schema.
+specification defines no carrier schema.
 
 ### ExpenseService Exchanges the Transaction Token {#example-ica}
 
@@ -3303,11 +3303,12 @@ importance.
    ({{onward-actor}})? See
    [#138](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/138).
 
-6. Chains without a user. Should this document support chains that begin
-   with a workload acting for itself, and grants other than ID-JAG? Or
-   should other specifications define them? See
+6. Chains without a user. Should this specification support chains that
+   begin with a workload acting for itself, and grants other than
+   ID-JAG? Or should other specifications define them? See
    [#140](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/140)
-   and [#141](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/141).
+   and
+   [#141](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/141).
 
 Other questions are in the [issue tracker](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues).
 
