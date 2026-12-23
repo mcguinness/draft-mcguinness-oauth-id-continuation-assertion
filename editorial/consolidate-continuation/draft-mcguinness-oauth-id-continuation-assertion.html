@@ -1600,32 +1600,31 @@ Exchange <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> for an 
 </li>
       </ol>
 <p id="section-1-5">The workload then redeems its ID-JAG at that RAS for an access token
-under the base profile. If the RAS permits continuation from the
-resulting authorization, the API can repeat these steps to call
-another service.<a href="#section-1-5" class="pilcrow">¶</a></p>
-<p id="section-1-6">The IdP enables continuation according to tenant policy and decides
-whether to issue each ID-JAG. Each RAS decides what access to grant and,
-if it implements continuation, whether to permit continuation from the
-resulting authorization.<a href="#section-1-6" class="pilcrow">¶</a></p>
-<p id="section-1-7">An opaque handle in the assertion identifies the earlier ID-JAG to
+under the base profile. If that RAS permits continuation, another
+workload can repeat these steps from the new authorization.<a href="#section-1-5" class="pilcrow">¶</a></p>
+<p id="section-1-6">An opaque handle in the assertion identifies the earlier ID-JAG to
 the IdP. The CAI attests to three facts the IdP cannot infer from
-issuance.<a href="#section-1-7" class="pilcrow">¶</a></p>
+issuance.<a href="#section-1-6" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-1-8.1">
-          <p id="section-1-8.1.1">The RAS accepted the earlier ID-JAG.<a href="#section-1-8.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-1-7.1">
+          <p id="section-1-7.1.1">The RAS accepted the earlier ID-JAG.<a href="#section-1-7.1.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="section-1-8.2">
-          <p id="section-1-8.2.1">The resulting authorization is active and permits continuation.<a href="#section-1-8.2.1" class="pilcrow">¶</a></p>
+        <li class="normal" id="section-1-7.2">
+          <p id="section-1-7.2.1">The resulting authorization is active and permits continuation.<a href="#section-1-7.2.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="section-1-8.3">
-          <p id="section-1-8.3.1">The workload is associated with that authorization.<a href="#section-1-8.3.1" class="pilcrow">¶</a></p>
+        <li class="normal" id="section-1-7.3">
+          <p id="section-1-7.3.1">The workload is associated with that authorization.<a href="#section-1-7.3.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
-<p id="section-1-9">The evidence for that association depends on the request or task
-(<a href="#handle-propagation" class="auto internal xref">Section 4.3.2</a>). For example, when a coding assistant calls
-a gateway to read a ticket, the gateway presents the incoming access
-token to the CAI. The assistant need not know which APIs the gateway
-calls.<a href="#section-1-9" class="pilcrow">¶</a></p>
+<p id="section-1-8">The IdP enables continuation according to tenant policy and decides
+whether to issue each ID-JAG. Each RAS decides what access to grant and,
+if it implements continuation, whether to permit continuation from the
+resulting authorization.<a href="#section-1-8" class="pilcrow">¶</a></p>
+<p id="section-1-9">The evidence linking a workload to an authorization depends on the
+request or task (<a href="#handle-propagation" class="auto internal xref">Section 4.3.2</a>). For example, when a coding
+assistant calls a gateway to read a ticket, the gateway presents the
+incoming access token to the CAI. The assistant need not know which
+APIs the gateway calls.<a href="#section-1-9" class="pilcrow">¶</a></p>
 <p id="section-1-10"><a href="#protocol-overview" class="auto internal xref">Section 1.2</a> shows the gateway's three token requests to
 access the issue tracker. <a href="#minimal-implementation" class="auto internal xref">Appendix A.1</a> lists each
 party's responsibilities.<a href="#section-1-10" class="pilcrow">¶</a></p>
@@ -2916,8 +2915,10 @@ credential. The client <span class="bcp14">MUST</span> prove possession of the a
 key with one DPoP proof <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>. The IdP never accepts bearer
 assertions (<span>[<a href="#RFC7800" class="cite xref">RFC7800</a>]</span>).<a href="#section-4.4.2-1" class="pilcrow">¶</a></p>
 <p id="section-4.4.2-2">The IdP <span class="bcp14">MUST</span> bind the onward ID-JAG to the key identified by <code>cnf.jkt</code>.
-The target RAS verifies that binding (<a href="#onward-redemption" class="auto internal xref">Section 4.5</a>). Key
-rotation requires a new assertion.<a href="#section-4.4.2-2" class="pilcrow">¶</a></p>
+The target RAS verifies that binding (<a href="#onward-redemption" class="auto internal xref">Section 4.5</a>). To rotate
+the DPoP key, the client obtains a new assertion bound to the new key.
+Rotating a separate client authentication credential does not require
+a new assertion (<a href="#idempotent-retry" class="auto internal xref">Section 4.4.8</a>).<a href="#section-4.4.2-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="client-identity">
@@ -3982,7 +3983,8 @@ hop-count limit.<a href="#section-5.4-3.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-5.4-3.3">
             <p id="section-5.4-3.3.1">Shared counts <span class="bcp14">MUST</span> include every covered chain, including ended
-chains and those created by retry or refresh token rotation.<a href="#section-5.4-3.3.1" class="pilcrow">¶</a></p>
+chains and chains established by a retry or with a rotated refresh
+token.<a href="#section-5.4-3.3.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 <p id="section-5.4-4">The IdP <span class="bcp14">MUST</span> enforce every applicable limit even under concurrency.
