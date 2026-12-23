@@ -1571,54 +1571,53 @@ provider decides whether to issue the next ID-JAG.<a href="#section-abstract-2" 
       <h2 id="name-introduction">
 <a href="#section-1" class="section-number selfRef">1. </a><a href="#name-introduction" class="section-name selfRef">Introduction</a>
       </h2>
-<p id="section-1-1">A coding assistant calls a gateway to read a ticket. Its access token
-authorizes the call to the gateway. The gateway needs its own token to
-call the issue tracker, which uses a different authorization server.<a href="#section-1-1" class="pilcrow">¶</a></p>
-<p id="section-1-2">Under the Identity Assertion JWT Authorization Grant (ID-JAG) profile
+<p id="section-1-1">This specification lets a service acting for a user obtain its own
+ID-JAG to call another service across domains. It covers direct calls,
+forwarded requests, and scheduled tasks (<a href="#examples" class="auto internal xref">Appendix B</a>).<a href="#section-1-1" class="pilcrow">¶</a></p>
+<p id="section-1-2">For example, a coding assistant calls a gateway to read a ticket. The
+assistant's token authorizes the gateway call. The gateway needs its
+own token for the issue tracker, which uses a different authorization
+server.<a href="#section-1-2" class="pilcrow">¶</a></p>
+<p id="section-1-3">Under the Identity Assertion JWT Authorization Grant (ID-JAG) profile
 <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span> (the base profile),
 the assistant exchanges the user's identity assertion at the IdP
-Authorization Server (IdP) for an ID-JAG. It redeems that grant at the
-gateway's Resource Authorization Server (RAS) for the access token. The
-gateway cannot redeem the assistant's grant and typically has neither
-the user's identity assertion nor a refresh token.<a href="#section-1-2" class="pilcrow">¶</a></p>
-<p id="section-1-3">The gateway makes three token requests for the same user. This
-continuation profile adds the first two. The third reuses ID-JAG
-redemption from the base profile.<a href="#section-1-3" class="pilcrow">¶</a></p>
-<ol start="1" type="1" class="normal type-1" id="section-1-4">
-<li id="section-1-4.1">
-          <p id="section-1-4.1.1">It exchanges the incoming access token for an Identity Continuation
-Assertion bound to its key. The gateway's RAS can act as the
-Continuation Assertion Issuer (CAI) if the IdP trusts it for that
-role.<a href="#section-1-4.1.1" class="pilcrow">¶</a></p>
+Authorization Server (IdP) for an ID-JAG. It redeems the grant at the
+gateway's Resource Authorization Server (RAS). The gateway cannot
+redeem that grant and typically lacks both the user's identity
+assertion and a refresh token.<a href="#section-1-3" class="pilcrow">¶</a></p>
+<p id="section-1-4">The gateway makes three token requests. This specification adds two
+steps to the base profile.<a href="#section-1-4" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="normal type-1" id="section-1-5">
+<li id="section-1-5.1">
+          <p id="section-1-5.1.1">The gateway exchanges the incoming access token for an Identity
+Continuation Assertion (ICA) bound to its key. The gateway's RAS can
+act as the Continuation Assertion Issuer (CAI) if the IdP trusts it
+for that role.<a href="#section-1-5.1.1" class="pilcrow">¶</a></p>
 </li>
-        <li id="section-1-4.2">
-          <p id="section-1-4.2.1">It presents that assertion to the IdP in OAuth 2.0 Token Exchange
-<span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> for an ID-JAG addressed to the issue tracker's RAS.<a href="#section-1-4.2.1" class="pilcrow">¶</a></p>
-</li>
-        <li id="section-1-4.3">
-          <p id="section-1-4.3.1">It redeems the ID-JAG there for an access token.<a href="#section-1-4.3.1" class="pilcrow">¶</a></p>
+        <li id="section-1-5.2">
+          <p id="section-1-5.2.1">The gateway presents the assertion to the IdP in OAuth 2.0 Token
+Exchange <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> for an ID-JAG addressed to the issue tracker's
+RAS.<a href="#section-1-5.2.1" class="pilcrow">¶</a></p>
 </li>
       </ol>
-<p id="section-1-5">The IdP knows which grants it issued. The CAI attests to three
-additional facts.<a href="#section-1-5" class="pilcrow">¶</a></p>
+<p id="section-1-6">In the third request, the gateway redeems its ID-JAG at that RAS for an
+access token under the base profile.<a href="#section-1-6" class="pilcrow">¶</a></p>
+<p id="section-1-7">The CAI attests to three facts the IdP cannot infer from issuance.<a href="#section-1-7" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-1-6.1">
-          <p id="section-1-6.1.1">The RAS accepted the earlier grant.<a href="#section-1-6.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-1-8.1">
+          <p id="section-1-8.1.1">The RAS accepted the earlier grant.<a href="#section-1-8.1.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="section-1-6.2">
-          <p id="section-1-6.2.1">The resulting authorization is active and permits continuation.<a href="#section-1-6.2.1" class="pilcrow">¶</a></p>
+        <li class="normal" id="section-1-8.2">
+          <p id="section-1-8.2.1">The resulting authorization is active and permits continuation.<a href="#section-1-8.2.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="section-1-6.3">
-          <p id="section-1-6.3.1">The gateway is associated with that authorization.<a href="#section-1-6.3.1" class="pilcrow">¶</a></p>
+        <li class="normal" id="section-1-8.3">
+          <p id="section-1-8.3.1">The gateway is associated with that authorization.<a href="#section-1-8.3.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
-<p id="section-1-7">An opaque handle in the assertion identifies the earlier grant to the
-IdP.<a href="#section-1-7" class="pilcrow">¶</a></p>
-<p id="section-1-8">A service can repeat the flow if its RAS permits continuation. The
-assistant need not know which APIs the gateway calls. The profile also
-supports forwarded requests and scheduled tasks (<a href="#examples" class="auto internal xref">Appendix B</a>). See
-<a href="#protocol-overview" class="auto internal xref">Section 1.2</a> for the message sequence and
-<a href="#minimal-implementation" class="auto internal xref">Appendix A.1</a> for each party's responsibilities.<a href="#section-1-8" class="pilcrow">¶</a></p>
+<p id="section-1-9">An opaque handle in the assertion identifies the earlier grant to the
+IdP. The assistant need not know which APIs the gateway calls. See
+<a href="#protocol-overview" class="auto internal xref">Section 1.2</a> for the flow and <a href="#minimal-implementation" class="auto internal xref">Appendix A.1</a> for
+each party's responsibilities.<a href="#section-1-9" class="pilcrow">¶</a></p>
 <div id="relationships">
 <section id="section-1.1">
         <h3 id="name-relationship-to-other-speci">
@@ -1629,32 +1628,35 @@ supports forwarded requests and scheduled tasks (<a href="#examples" class="auto
           <h4 id="name-identity-assertion-jwt-auth">
 <a href="#section-1.1.1" class="section-number selfRef">1.1.1. </a><a href="#name-identity-assertion-jwt-auth" class="section-name selfRef">Identity Assertion JWT Authorization Grant</a>
           </h4>
-<p id="section-1.1.1-1">The root client uses the base profile unchanged. Each RAS trusts the
-IdP, validates ID-JAGs and resolves users as before, and applies local
-policy when issuing access tokens. The continuing client uses the same
-Token Exchange parameters to request a target and access. The ID-JAG
-token type and format remain unchanged. This profile defines no new
-access token format.<a href="#section-1.1.1-1" class="pilcrow">¶</a></p>
-<p id="section-1.1.1-2">The continuation profile adds the following capabilities.<a href="#section-1.1.1-2" class="pilcrow">¶</a></p>
+<p id="section-1.1.1-1">The continuation profile builds on the base profile. The client that
+obtains the first ID-JAG (the root client) uses the base profile
+unchanged. The workload requesting the next ID-JAG (the continuing
+client) uses the same target and access parameters with a different
+subject token.<a href="#section-1.1.1-1" class="pilcrow">¶</a></p>
+<p id="section-1.1.1-2">Each RAS still trusts the IdP, validates ID-JAGs, resolves users, and
+applies local policy. The ID-JAG format and token type remain
+unchanged. This specification defines no new access token format.<a href="#section-1.1.1-2" class="pilcrow">¶</a></p>
+<p id="section-1.1.1-3">The continuation profile adds the following capabilities.<a href="#section-1.1.1-3" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-1.1.1-3.1">
-              <p id="section-1.1.1-3.1.1">The IdP can include a handle in an ID-JAG. A continuation-aware RAS
-binds it to the authorization only when policy permits continuation
-(<a href="#ras-processing" class="auto internal xref">Section 4.2</a>). Other RASes ignore it.<a href="#section-1.1.1-3.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-1.1.1-4.1">
+              <p id="section-1.1.1-4.1.1">The IdP can include a handle in an ID-JAG. A RAS that implements
+continuation (a continuation-aware RAS) binds it to the authorization
+only when policy permits continuation (<a href="#ras-processing" class="auto internal xref">Section 4.2</a>). Other
+RASes ignore it.<a href="#section-1.1.1-4.1.1" class="pilcrow">¶</a></p>
 </li>
-            <li class="normal" id="section-1.1.1-3.2">
-              <p id="section-1.1.1-3.2.1">The CAI issues a signed assertion for that authorization. The
-continuing client uses it as the subject token at the IdP
-(<a href="#token-exchange" class="auto internal xref">Section 4.4</a>).<a href="#section-1.1.1-3.2.1" class="pilcrow">¶</a></p>
+            <li class="normal" id="section-1.1.1-4.2">
+              <p id="section-1.1.1-4.2.1">The CAI issues a signed assertion for the authorization. The
+continuing client presents it as the subject token
+(<a href="#token-exchange" class="auto internal xref">Section 4.4</a>).<a href="#section-1.1.1-4.2.1" class="pilcrow">¶</a></p>
 </li>
-            <li class="normal" id="section-1.1.1-3.3">
-              <p id="section-1.1.1-3.3.1">The IdP binds the onward ID-JAG to the client's DPoP key. Even a RAS
-that ignores handles needs the DPoP-bound JWT grant to accept onward
-ID-JAGs (<a href="#onward-redemption" class="auto internal xref">Section 4.5</a>).<a href="#section-1.1.1-3.3.1" class="pilcrow">¶</a></p>
+            <li class="normal" id="section-1.1.1-4.3">
+              <p id="section-1.1.1-4.3.1">The IdP binds the resulting ID-JAG (the onward ID-JAG) to the
+client's DPoP key. Any RAS accepting it needs the DPoP-bound JWT
+grant (<a href="#onward-redemption" class="auto internal xref">Section 4.5</a>).<a href="#section-1.1.1-4.3.1" class="pilcrow">¶</a></p>
 </li>
-            <li class="normal" id="section-1.1.1-3.4">
-              <p id="section-1.1.1-3.4.1">The IdP links each onward grant to its parent and enforces chain
-authorization and limits (<a href="#lifecycle" class="auto internal xref">Section 5</a>).<a href="#section-1.1.1-3.4.1" class="pilcrow">¶</a></p>
+            <li class="normal" id="section-1.1.1-4.4">
+              <p id="section-1.1.1-4.4.1">The IdP links each onward grant to its parent and enforces chain
+authorization and limits (<a href="#lifecycle" class="auto internal xref">Section 5</a>).<a href="#section-1.1.1-4.4.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
 </section>
@@ -1664,11 +1666,11 @@ authorization and limits (<a href="#lifecycle" class="auto internal xref">Sectio
           <h4 id="name-identity-and-authorization-">
 <a href="#section-1.1.2" class="section-number selfRef">1.1.2. </a><a href="#name-identity-and-authorization-" class="section-name selfRef">Identity and Authorization Chaining Across Domains</a>
           </h4>
-<p id="section-1.1.2-1">The base profile implements OAuth Identity and Authorization Chaining
-Across Domains <span>[<a href="#RFC10092" class="cite xref">RFC10092</a>]</span>. There, the client's authorization server
-issues a grant trusted in the next domain. Here the IdP issues every
-ID-JAG. The target RAS trusts the IdP. It need not trust the preceding
-RAS or CAI.<a href="#section-1.1.2-1" class="pilcrow">¶</a></p>
+<p id="section-1.1.2-1">The ID-JAG specification profiles OAuth Identity and Authorization
+Chaining Across Domains <span>[<a href="#RFC10092" class="cite xref">RFC10092</a>]</span>, in which the authorization server
+in the client's domain issues a grant trusted in the next domain.<a href="#section-1.1.2-1" class="pilcrow">¶</a></p>
+<p id="section-1.1.2-2">In the continuation profile, the IdP issues every ID-JAG. The target
+RAS trusts the IdP and need not trust the preceding RAS or CAI.<a href="#section-1.1.2-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -2040,7 +2042,7 @@ nested <code>act</code> (<a href="#assertion-validation" class="auto internal xr
 <code>cnf</code>:</dt>
           <dd style="margin-left: 1.5em" id="section-3.2-3.10">
             <p id="section-3.2-3.10.1"><span class="bcp14">REQUIRED</span>. A confirmation claim <span>[<a href="#RFC7800" class="cite xref">RFC7800</a>]</span> binding the assertion to
-the actor's proven key. This profile uses only <code>jkt</code>.<a href="#section-3.2-3.10.1" class="pilcrow">¶</a></p>
+the actor's proven key. This specification uses only <code>jkt</code>.<a href="#section-3.2-3.10.1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-3.2-3.10.2.1">
                 <p id="section-3.2-3.10.2.1.1">The <code>cnf</code> claim <span class="bcp14">MUST</span> contain the <code>jkt</code> member, the JSON Web Key (JWK)
@@ -2107,14 +2109,27 @@ authorization, and issuance.<a href="#section-3.2-6" class="pilcrow">¶</a></p>
       </h2>
 <p id="section-4-1">Sections 4.3 and 4.4 of
 <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span> apply at each hop
-unless this profile specifies otherwise. The IdP records one hop per
-ID-JAG issued in a chain.<a href="#section-4-1" class="pilcrow">¶</a></p>
-<p id="section-4-2">For the gateway requests in steps 4–6 of <a href="#protocol-overview" class="auto internal xref">Section 1.2</a>, see
-<a href="#assertion-issuance" class="auto internal xref">Section 4.3</a>, <a href="#token-exchange" class="auto internal xref">Section 4.4</a>, and <a href="#onward-redemption" class="auto internal xref">Section 4.5</a>.
-See <a href="#client-recovery" class="auto internal xref">Section 4.6</a> for IdP errors.<a href="#section-4-2" class="pilcrow">¶</a></p>
-<p id="section-4-3">A continuation-aware target RAS also applies <a href="#ras-processing" class="auto internal xref">Section 4.2</a>. If it
-permits continuation, a workload can repeat steps 4–6 from the new hop.
-<a href="#lifecycle" class="auto internal xref">Section 5</a> defines chain authorization, lifetime, and limits.<a href="#section-4-3" class="pilcrow">¶</a></p>
+unless the continuation profile specifies otherwise. The IdP records
+one hop per ID-JAG issued in a chain.<a href="#section-4-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-4-2.1">
+          <p id="section-4-2.1.1">The IdP can establish a chain at the root exchange
+(<a href="#root-establishment" class="auto internal xref">Section 4.1</a>).<a href="#section-4-2.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-4-2.2">
+          <p id="section-4-2.2.1">A continuation-aware RAS binds the handle on redemption if it permits
+continuation (<a href="#ras-processing" class="auto internal xref">Section 4.2</a>).<a href="#section-4-2.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-4-2.3">
+          <p id="section-4-2.3.1">The continuing client obtains an assertion from the CAI
+(<a href="#assertion-issuance" class="auto internal xref">Section 4.3</a>), exchanges it at the IdP
+(<a href="#token-exchange" class="auto internal xref">Section 4.4</a>), and redeems the onward ID-JAG
+(<a href="#onward-redemption" class="auto internal xref">Section 4.5</a>).<a href="#section-4-2.3.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
+<p id="section-4-3">The process can repeat if the target RAS permits continuation.
+<a href="#client-recovery" class="auto internal xref">Section 4.6</a> covers IdP errors. <a href="#lifecycle" class="auto internal xref">Section 5</a> defines chain
+authorization, lifetime, and limits.<a href="#section-4-3" class="pilcrow">¶</a></p>
 <div id="root-establishment">
 <section id="section-4.1">
         <h3 id="name-root-exchange-at-the-idp">
@@ -2145,9 +2160,9 @@ profiles. See <a href="#example-gateway-root" class="auto internal xref">Appendi
 conditions hold.<a href="#section-4.1.2-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-4.1.2-2.1">
-              <p id="section-4.1.2-2.1.1">Tenant policy permits continuation for this exchange. Policy can
-restrict clients, grants, and targets. Metadata indicates capability
-only (<a href="#metadata-idp" class="auto internal xref">Section 6.1</a>).<a href="#section-4.1.2-2.1.1" class="pilcrow">¶</a></p>
+              <p id="section-4.1.2-2.1.1">Tenant policy permits continuation for the root exchange. Policy can
+restrict continuation to particular clients, grants, or targets. IdP
+metadata indicates capability only (<a href="#metadata-idp" class="auto internal xref">Section 6.1</a>).<a href="#section-4.1.2-2.1.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-4.1.2-2.2">
               <p id="section-4.1.2-2.2.1">The root subject token resolves to a lifecycle anchor
@@ -2163,11 +2178,12 @@ limit (<a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>).<
 (<a href="#chain-id" class="auto internal xref">Section 4.1.3</a>).<a href="#section-4.1.2-3" class="pilcrow">¶</a></p>
 <p id="section-4.1.2-4">If any condition fails, the IdP <span class="bcp14">MUST NOT</span> establish a chain or include a
 handle. It issues any otherwise authorized ID-JAG under the base
-profile. Only the missing handle signals this outcome, without
-identifying the failed condition.<a href="#section-4.1.2-4" class="pilcrow">¶</a></p>
+profile. The missing handle signals the outcome without identifying the
+failed condition.<a href="#section-4.1.2-4" class="pilcrow">¶</a></p>
 <p id="section-4.1.2-5">Policy denial or lack of an anchor requires no chain state. If required
-chain, hop, or limit state is temporarily unavailable, the IdP returns
-HTTP 503 (<a href="#error-response" class="auto internal xref">Section 4.4.7</a>).<a href="#section-4.1.2-5" class="pilcrow">¶</a></p>
+chain, hop, or limit state is temporarily unavailable, the IdP rejects
+the exchange with HTTP 503 instead of issuing an ID-JAG without a
+handle (<a href="#error-response" class="auto internal xref">Section 4.4.7</a>).<a href="#section-4.1.2-5" class="pilcrow">¶</a></p>
 <p id="section-4.1.2-6">For every root or child hop the IdP <span class="bcp14">MUST</span> record the RAS audience
 (<code>aud</code>). Current tenant configuration determines trusted issuers for
 that RAS at each exchange (<a href="#issuer-trust" class="auto internal xref">Section 6.3</a>).<a href="#section-4.1.2-6" class="pilcrow">¶</a></p>
@@ -2220,9 +2236,9 @@ delegation (<a href="#onward-actor" class="auto internal xref">Section 4.4.5.2</
 through <code>actor_token</code> (Sections 5.2 and 6.3 of
 <span>[<a href="#I-D.ietf-oauth-actor-profile" class="cite xref">I-D.ietf-oauth-actor-profile</a>]</span>). The root client can become an actor
 by continuing the chain itself.<a href="#section-4.1.4-1" class="pilcrow">¶</a></p>
-<p id="section-4.1.4-2">Base client authentication applies (Section 9.1 of
-<span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>). This profile adds
-no root proof-of-possession requirement.<a href="#section-4.1.4-2" class="pilcrow">¶</a></p>
+<p id="section-4.1.4-2">The base profile's client authentication rules apply (Section 9.1 of
+<span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>). The continuation
+profile adds no proof-of-possession requirement to the root exchange.<a href="#section-4.1.4-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -2258,8 +2274,9 @@ that key and issue it with <code>token_type</code> set to <code>DPoP</code> (Sec
 <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>), never as a bearer token.<a href="#section-4.2-3.3.1" class="pilcrow">¶</a></p>
 </li>
         </ol>
-<p id="section-4.2-4">Removing the binding withdraws permission to continue without
-necessarily ending the authorization.<a href="#section-4.2-4" class="pilcrow">¶</a></p>
+<p id="section-4.2-4">A bound handle means the RAS permits continuation from that
+authorization. The RAS can remove the binding without ending the
+authorization.<a href="#section-4.2-4" class="pilcrow">¶</a></p>
 <p id="section-4.2-5">The DPoP-bound JWT grant applies to every onward ID-JAG and to
 DPoP-bound root ID-JAGs (<a href="#onward-redemption" class="auto internal xref">Section 4.5</a>). For certificate-bound
 root ID-JAGs, see Section 9.11.2 of
@@ -2379,9 +2396,9 @@ satisfy this condition.<a href="#section-4.3.1.2-2.1.1" class="pilcrow">¶</a></
 <a href="#assertion-client-auth" class="auto internal xref">Section 4.3.1.1</a>.<a href="#section-4.3.1.2-2.2.1" class="pilcrow">¶</a></p>
 </li>
               <li id="section-4.3.1.2-2.3">
-                <p id="section-4.3.1.2-2.3.1">Actor identity. The CAI maps the authenticated actor to the IdP's
-canonical <code>act.iss</code> and <code>act.sub</code> using a trusted
-deployment-specific mapping (<a href="#client-identity" class="auto internal xref">Section 4.4.3</a>).<a href="#section-4.3.1.2-2.3.1" class="pilcrow">¶</a></p>
+                <p id="section-4.3.1.2-2.3.1">Actor identity. The CAI sets <code>act.iss</code> and <code>act.sub</code> using its
+trusted mapping from the authenticated actor to the IdP's canonical
+actor identity (<a href="#client-identity" class="auto internal xref">Section 4.4.3</a>).<a href="#section-4.3.1.2-2.3.1" class="pilcrow">¶</a></p>
 </li>
               <li id="section-4.3.1.2-2.4">
                 <p id="section-4.3.1.2-2.4.1">Authorization binding. The handle is bound to this request's RAS
@@ -2413,9 +2430,8 @@ hop cannot substitute.<a href="#section-4.3.1.2-2.5.1" class="pilcrow">¶</a></p
             </ol>
 <p id="section-4.3.1.2-3">Local restrictions on workload, target, or purpose govern issuance
 only. The assertion names the IdP in <code>aud</code> and carries no target
-restriction. The workload can request another target. Only chain
-authorization and current policy govern the IdP's decision. Hints or
-propagated context cannot expand that authority
+restriction. The workload can request another target. The IdP enforces
+target restrictions through chain authorization and current policy
 (<a href="#continuation-authorization" class="auto internal xref">Section 4.4.4.3</a>).<a href="#section-4.3.1.2-3" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -2445,25 +2461,26 @@ separately.<a href="#section-4.3.2-1" class="pilcrow">¶</a></p>
               <tr>
                 <td class="text-left" rowspan="1" colspan="1">Direct (<a href="#example-gateway" class="auto internal xref">Appendix B.1</a>)</td>
                 <td class="text-left" rowspan="1" colspan="1">Incoming access token</td>
-                <td class="text-left" rowspan="1" colspan="1">For sender-constrained tokens, the resource server first verifies the caller's proof.</td>
+                <td class="text-left" rowspan="1" colspan="1">If the token is sender-constrained, the resource server first verifies the caller's proof of possession.</td>
               </tr>
               <tr>
                 <td class="text-left" rowspan="1" colspan="1">Forwarded (<a href="#example-context" class="auto internal xref">Appendix B.2.1</a>)</td>
                 <td class="text-left" rowspan="1" colspan="1">Carrier derived from the call</td>
-                <td class="text-left" rowspan="1" colspan="1">The CAI verifies the actor assignment (<a href="#issuance-checks" class="auto internal xref">Section 4.3.1.2</a>).</td>
+                <td class="text-left" rowspan="1" colspan="1">The CAI verifies the actor's assignment to the request (<a href="#issuance-checks" class="auto internal xref">Section 4.3.1.2</a>).</td>
               </tr>
               <tr>
                 <td class="text-left" rowspan="1" colspan="1">Scheduled (<a href="#example-background" class="auto internal xref">Appendix B.3</a>)</td>
                 <td class="text-left" rowspan="1" colspan="1">Durable RAS task authorization</td>
-                <td class="text-left" rowspan="1" colspan="1">The authenticated actor names its assigned task. Each run requires a fresh assertion.</td>
+                <td class="text-left" rowspan="1" colspan="1">The authenticated actor names the task. The CAI verifies the assignment (<a href="#issuance-checks" class="auto internal xref">Section 4.3.1.2</a>).</td>
               </tr>
             </tbody>
           </table>
 <p id="section-4.3.2-3">A forwarded request can use a Transaction Token
 <span>[<a href="#I-D.ietf-oauth-transaction-tokens" class="cite xref">I-D.ietf-oauth-transaction-tokens</a>]</span>.<a href="#section-4.3.2-3" class="pilcrow">¶</a></p>
-<p id="section-4.3.2-4">For each scheduled run the CAI <span class="bcp14">MUST</span> resolve the handle afresh from the
-active, durable RAS authorization. A scheduler-supplied handle cannot
-establish the binding (<a href="#security-authorization" class="auto internal xref">Section 7.2</a>).<a href="#section-4.3.2-4" class="pilcrow">¶</a></p>
+<p id="section-4.3.2-4">Each scheduled run requires a fresh assertion. The CAI <span class="bcp14">MUST</span> resolve the
+handle afresh from the active, durable RAS authorization for that task.
+A scheduler-supplied handle cannot establish the binding
+(<a href="#security-authorization" class="auto internal xref">Section 7.2</a>).<a href="#section-4.3.2-4" class="pilcrow">¶</a></p>
 <p id="section-4.3.2-5">A RAS acting as CAI reads its own binding. If the tenant requires
 withdrawal of authorization or binding to stop issuance before token
 expiry, the CAI <span class="bcp14">SHOULD</span> check RAS state or use fresh introspection.<a href="#section-4.3.2-5" class="pilcrow">¶</a></p>
@@ -2724,21 +2741,28 @@ uses the issuer identifier as shown in <a href="#example-gateway-ica" class="aut
 <dt id="section-4.3.3.4-2.3">
 <code>invalid_request</code>:</dt>
               <dd style="margin-left: 1.5em" id="section-4.3.3.4-2.4">
-                <p id="section-4.3.3.4-2.4.1">The request or subject token is invalid (<a href="#assertion-request" class="auto internal xref">Section 4.3.3.1</a>,
-<a href="#subject-token-validation" class="auto internal xref">Section 4.3.3.2</a>), or authorization evidence fails
-<a href="#issuance-checks" class="auto internal xref">Section 4.3.1.2</a>.<a href="#section-4.3.3.4-2.4.1" class="pilcrow">¶</a></p>
+                <p id="section-4.3.3.4-2.4.1">The request, subject token, or authorization evidence is invalid.<a href="#section-4.3.3.4-2.4.1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-4.3.3.4-2.4.2.1">
-                    <p id="section-4.3.3.4-2.4.2.1.1">A parameter is prohibited or the token is unknown, expired,
-revoked, invalid for the client's resource, or of the wrong type.<a href="#section-4.3.3.4-2.4.2.1.1" class="pilcrow">¶</a></p>
+                    <p id="section-4.3.3.4-2.4.2.1.1">The request includes a prohibited parameter
+(<a href="#assertion-request" class="auto internal xref">Section 4.3.3.1</a>).<a href="#section-4.3.3.4-2.4.2.1.1" class="pilcrow">¶</a></p>
 </li>
                   <li class="normal" id="section-4.3.3.4-2.4.2.2">
-                    <p id="section-4.3.3.4-2.4.2.2.1">The CAI cannot establish handle integrity or binding, the token
-carries a different handle, or the authorization is inactive.<a href="#section-4.3.3.4-2.4.2.2.1" class="pilcrow">¶</a></p>
+                    <p id="section-4.3.3.4-2.4.2.2.1">The subject token fails <a href="#subject-token-validation" class="auto internal xref">Section 4.3.3.2</a>. For example,
+it is unknown, expired, revoked, invalid for the client's resource,
+or inconsistent with <code>subject_token_type</code>.<a href="#section-4.3.3.4-2.4.2.2.1" class="pilcrow">¶</a></p>
 </li>
                   <li class="normal" id="section-4.3.3.4-2.4.2.3">
-                    <p id="section-4.3.3.4-2.4.2.3.1">The CAI cannot identify the accepted ID-JAG's issuer
-(<a href="#separate-cai" class="auto internal xref">Section 4.3.2.1</a>).<a href="#section-4.3.3.4-2.4.2.3.1" class="pilcrow">¶</a></p>
+                    <p id="section-4.3.3.4-2.4.2.3.1">The CAI cannot establish handle integrity or binding to the
+authorization, or the token carries a different handle
+(<a href="#issuance-checks" class="auto internal xref">Section 4.3.1.2</a>).<a href="#section-4.3.3.4-2.4.2.3.1" class="pilcrow">¶</a></p>
+</li>
+                  <li class="normal" id="section-4.3.3.4-2.4.2.4">
+                    <p id="section-4.3.3.4-2.4.2.4.1">The CAI cannot identify the accepted ID-JAG's issuer
+(<a href="#separate-cai" class="auto internal xref">Section 4.3.2.1</a>).<a href="#section-4.3.3.4-2.4.2.4.1" class="pilcrow">¶</a></p>
+</li>
+                  <li class="normal" id="section-4.3.3.4-2.4.2.5">
+                    <p id="section-4.3.3.4-2.4.2.5.1">The authorization is inactive.<a href="#section-4.3.3.4-2.4.2.5.1" class="pilcrow">¶</a></p>
 </li>
                 </ul>
 </dd>
@@ -2751,7 +2775,9 @@ for this authorization. Reissuing the token cannot resolve these
 failures.<a href="#section-4.3.3.4-2.6.1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-4.3.3.4-2.6.2.1">
-                    <p id="section-4.3.3.4-2.6.2.1.1">The CAI lacks attestation authority or a trusted actor mapping.<a href="#section-4.3.3.4-2.6.2.1.1" class="pilcrow">¶</a></p>
+                    <p id="section-4.3.3.4-2.6.2.1.1">The CAI lacks authority to attest to the actor's association with
+the authorization or has no trusted mapping to a canonical actor
+identity.<a href="#section-4.3.3.4-2.6.2.1.1" class="pilcrow">¶</a></p>
 </li>
                   <li class="normal" id="section-4.3.3.4-2.6.2.2">
                     <p id="section-4.3.3.4-2.6.2.2.1">No authenticated state designates the actor for a forwarded request
@@ -2972,9 +2998,9 @@ in <code>unauthorized_client</code>.<a href="#section-4.4.4-4.1.2.7.1" class="pi
 </li>
               </ol>
 <p id="section-4.4.4-4.1.3">
-Check 7 evaluates the requested audience, resources, scope, and
-individual authorization details after the remaining validation
-checks.<a href="#section-4.4.4-4.1.3" class="pilcrow">¶</a></p>
+The authorization check evaluates the audience, resources, scope,
+and individual authorization details
+(<a href="#continuation-authorization" class="auto internal xref">Section 4.4.4.3</a>).<a href="#section-4.4.4-4.1.3" class="pilcrow">¶</a></p>
 </li>
             <li id="section-4.4.4-4.2">
               <p id="section-4.4.4-4.2.1">Assertion format and signature. The assertion passes the checks in
@@ -2982,8 +3008,8 @@ checks.<a href="#section-4.4.4-4.1.3" class="pilcrow">¶</a></p>
 </li>
             <li id="section-4.4.4-4.3">
               <p id="section-4.4.4-4.3.1">Issuer trust. The handle identifies a hop issued by this IdP. An
-unknown handle fails this check. For its recorded tenant and RAS
-audience (<code>aud</code>), verify all three conditions.<a href="#section-4.4.4-4.3.1" class="pilcrow">¶</a></p>
+unknown handle fails this check. For the hop's recorded tenant and
+RAS audience (<code>aud</code>), the IdP verifies all three conditions.<a href="#section-4.4.4-4.3.1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-4.4.4-4.3.2.1">
                   <p id="section-4.4.4-4.3.2.1.1">The issuer (<code>iss</code>) is the RAS named in that audience or a CAI
@@ -3010,9 +3036,9 @@ tenant (<a href="#client-identity" class="auto internal xref">Section 4.4.3</a>)
                 <li id="section-4.4.4-4.4.2.2">
                   <p id="section-4.4.4-4.4.2.2.1">A valid DPoP proof demonstrates possession of the <code>cnf</code> key. A
 missing, invalid, or wrong-key proof yields <code>invalid_dpop_proof</code>
-(Sections 4.3 and 5 of <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>). If only a required nonce is
-missing or incorrect and the key matches, return <code>use_dpop_nonce</code>
-(Section 8 of <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>).<a href="#section-4.4.4-4.4.2.2.1" class="pilcrow">¶</a></p>
+(Sections 4.3 and 5 of <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>). If the key matches and the
+only defect is a missing or incorrect required nonce, the IdP
+returns <code>use_dpop_nonce</code> (Section 8 of <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>).<a href="#section-4.4.4-4.4.2.2.1" class="pilcrow">¶</a></p>
 </li>
               </ol>
 </li>
@@ -3051,8 +3077,8 @@ and leaves the chain active.<a href="#section-4.4.4-4.6.2.2.1" class="pilcrow">�
               </ol>
 <p id="section-4.4.4-4.6.3">
 The IdP <span class="bcp14">MUST NOT</span> return <code>invalid_continuation</code> for any other
-failure. This error follows successful actor authentication and
-proof of possession.<a href="#section-4.4.4-4.6.3" class="pilcrow">¶</a></p>
+failure. It returns this error only after authenticating the actor
+and verifying possession of the <code>cnf</code> key.<a href="#section-4.4.4-4.6.3" class="pilcrow">¶</a></p>
 </li>
             <li id="section-4.4.4-4.7">
               <p id="section-4.4.4-4.7.1">Authorization. The actor may continue from this hop and the entire
@@ -3089,11 +3115,10 @@ allowlist (<a href="#security-alg" class="auto internal xref">Section 7.7</a>, <
 </li>
               <li class="normal" id="section-4.4.4.1-2.6">
                 <p id="section-4.4.4.1-2.6.1">The signature verifies against a key in the issuer's trusted
-configuration, regardless of the tenant or RAS for which the key is
-trusted (<a href="#issuer-trust" class="auto internal xref">Section 6.3</a>). Check 3 applies the specific tenant and
-RAS scope after hop lookup. The IdP <span class="bcp14">MAY</span> select a configured key by
-<code>kid</code>. It never obtains keys from <code>jku</code>, <code>x5u</code>, or embedded <code>jwk</code>
-headers.<a href="#section-4.4.4.1-2.6.1" class="pilcrow">¶</a></p>
+configuration, regardless of tenant or RAS (<a href="#issuer-trust" class="auto internal xref">Section 6.3</a>). The
+issuer trust check applies that scope after hop lookup. The IdP <span class="bcp14">MAY</span>
+select a configured key by <code>kid</code>. It never obtains keys from <code>jku</code>,
+<code>x5u</code>, or embedded <code>jwk</code> headers.<a href="#section-4.4.4.1-2.6.1" class="pilcrow">¶</a></p>
 </li>
             </ul>
 </section>
@@ -3109,12 +3134,13 @@ the grant. Including <code>iss</code> lets different issuers use the same <code>
 independently.<a href="#section-4.4.4.2-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-4.4.4.2-2.1">
-                <p id="section-4.4.4.2-2.1.1">A concurrent request losing the reservation fails check 5 with
-<code>invalid_request</code>. Failed validation leaves reservations unchanged.<a href="#section-4.4.4.2-2.1.1" class="pilcrow">¶</a></p>
+                <p id="section-4.4.4.2-2.1.1">A concurrent request that loses the reservation fails the freshness
+and replay check with <code>invalid_request</code>. Failed validation leaves
+reservations unchanged.<a href="#section-4.4.4.2-2.1.1" class="pilcrow">¶</a></p>
 </li>
               <li class="normal" id="section-4.4.4.2-2.2">
-                <p id="section-4.4.4.2-2.2.1">Use the same clock skew for <code>iat</code>, <code>exp</code>, <code>nbf</code>, and reservation
-retention. It <span class="bcp14">SHOULD NOT</span> exceed 60 seconds.<a href="#section-4.4.4.2-2.2.1" class="pilcrow">¶</a></p>
+                <p id="section-4.4.4.2-2.2.1">The IdP applies the same clock skew to <code>iat</code>, <code>exp</code>, <code>nbf</code>, and
+reservation retention. The skew <span class="bcp14">SHOULD NOT</span> exceed 60 seconds.<a href="#section-4.4.4.2-2.2.1" class="pilcrow">¶</a></p>
 </li>
               <li class="normal" id="section-4.4.4.2-2.3">
                 <p id="section-4.4.4.2-2.3.1">The IdP <span class="bcp14">MUST</span> retain reservations through <code>exp</code> plus clock skew.
@@ -3142,19 +3168,20 @@ It <span class="bcp14">MUST</span> reject the request if it cannot establish bot
 <ol start="1" type="1" class="normal type-1" id="section-4.4.4.3-3">
 <li id="section-4.4.4.3-3.1">
                 <p id="section-4.4.4.3-3.1.1">Actor. The client is enabled for the chain's tenant and the actor
-may continue from this hop. Otherwise return <code>access_denied</code>.<a href="#section-4.4.4.3-3.1.1" class="pilcrow">¶</a></p>
+may continue from this hop. Otherwise the IdP returns
+<code>access_denied</code>.<a href="#section-4.4.4.3-3.1.1" class="pilcrow">¶</a></p>
 </li>
               <li id="section-4.4.4.3-3.2">
                 <p id="section-4.4.4.3-3.2.1">Target trust and grant support. The IdP trusts the RAS identified by
 <code>audience</code> and confirms DPoP-bound JWT grant support through
 <code>grant_types_supported</code> or configuration (Section 7.1 of
-<span>[<a href="#I-D.parecki-oauth-jwt-dpop-grant" class="cite xref">I-D.parecki-oauth-jwt-dpop-grant</a>]</span>). Otherwise return
+<span>[<a href="#I-D.parecki-oauth-jwt-dpop-grant" class="cite xref">I-D.parecki-oauth-jwt-dpop-grant</a>]</span>). Otherwise the IdP returns
 <code>invalid_target</code>.<a href="#section-4.4.4.3-3.2.1" class="pilcrow">¶</a></p>
 </li>
               <li id="section-4.4.4.3-3.3">
                 <p id="section-4.4.4.3-3.3.1">Target authorization. The audience is permitted and policy allows
 disclosure of the entire proposed <code>act</code> to the client and target RAS
-(<a href="#onward-actor" class="auto internal xref">Section 4.4.5.2</a>). Otherwise return <code>access_denied</code>.<a href="#section-4.4.4.3-3.3.1" class="pilcrow">¶</a></p>
+(<a href="#onward-actor" class="auto internal xref">Section 4.4.5.2</a>). Otherwise the IdP returns <code>access_denied</code>.<a href="#section-4.4.4.3-3.3.1" class="pilcrow">¶</a></p>
 </li>
             </ol>
 <p id="section-4.4.4.3-4">This order hides target policy from unauthorized actors and rejects
@@ -3181,9 +3208,9 @@ yield <code>invalid_authorization_details</code> (Section 5 of <span>[<a href="#
 Policy can filter valid details.<a href="#section-4.4.4.3-6.3.1" class="pilcrow">¶</a></p>
 </li>
             </ul>
-<p id="section-4.4.4.3-7">Return the listed error if the minimum grant is unavailable or the
-granted combination is prohibited. The first row includes mixed
-requests.<a href="#section-4.4.4.3-7" class="pilcrow">¶</a></p>
+<p id="section-4.4.4.3-7">The IdP returns the listed error if it cannot meet the minimum grant or
+the granted combination is prohibited. The first row applies whenever
+<code>scope</code> is present, even with <code>authorization_details</code>.<a href="#section-4.4.4.3-7" class="pilcrow">¶</a></p>
 <table class="center" id="table-2">
               <caption><a href="#table-2" class="selfRef">Table 2</a></caption>
 <thead>
@@ -3293,10 +3320,10 @@ sources shown.<a href="#section-4.4.5-1" class="pilcrow">¶</a></p>
             <h5 id="name-subject-tenant-and-authenti">
 <a href="#section-4.4.5.1" class="section-number selfRef">4.4.5.1. </a><a href="#name-subject-tenant-and-authenti" class="section-name selfRef">Subject, Tenant, and Authentication Context</a>
             </h5>
-<p id="section-4.4.5.1-1">A multi-tenant IdP <span class="bcp14">MUST</span> take <code>tenant</code> from the user's recorded chain
-authorization (<a href="#chain-authorization" class="auto internal xref">Section 5.1</a>). This overrides the base
-profile's use of the subject token. The assertion defines no <code>tenant</code>
-claim.<a href="#section-4.4.5.1-1" class="pilcrow">¶</a></p>
+<p id="section-4.4.5.1-1">A multi-tenant IdP <span class="bcp14">MUST</span> set <code>tenant</code> in the onward ID-JAG to the user's
+tenant recorded in the chain authorization (<a href="#chain-authorization" class="auto internal xref">Section 5.1</a>).
+The base profile takes this value from the subject token. The assertion
+defines no <code>tenant</code> claim.<a href="#section-4.4.5.1-1" class="pilcrow">¶</a></p>
 <p id="section-4.4.5.1-2">The IdP <span class="bcp14">MUST</span> include any recorded root <code>auth_time</code>, <code>acr</code>, and <code>amr</code>
 unchanged. Continuation <span class="bcp14">MUST NOT</span> extend or strengthen authentication
 context.<a href="#section-4.4.5.1-2" class="pilcrow">¶</a></p>
@@ -3313,23 +3340,25 @@ context.<a href="#section-4.4.5.1-2" class="pilcrow">¶</a></p>
 handle. The assertion supplies no prior actors.<a href="#section-4.4.5.2-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-4.4.5.2-2.1">
-                <p id="section-4.4.5.2-2.1.1">No prior <code>act</code>. Create an object for the current actor.<a href="#section-4.4.5.2-2.1.1" class="pilcrow">¶</a></p>
+                <p id="section-4.4.5.2-2.1.1">Without a prior <code>act</code>, the IdP creates an object for the current
+actor.<a href="#section-4.4.5.2-2.1.1" class="pilcrow">¶</a></p>
 </li>
               <li class="normal" id="section-4.4.5.2-2.2">
-                <p id="section-4.4.5.2-2.2.1">Both outermost <code>iss</code> and <code>sub</code> exactly match the current actor's
-canonical pair (<a href="#client-identity" class="auto internal xref">Section 4.4.3</a>). Retain the entire <code>act</code>
-unchanged.<a href="#section-4.4.5.2-2.2.1" class="pilcrow">¶</a></p>
+                <p id="section-4.4.5.2-2.2.1">If the outermost <code>iss</code> and <code>sub</code> both exactly match the current
+actor's canonical pair (<a href="#client-identity" class="auto internal xref">Section 4.4.3</a>), the IdP retains the
+entire <code>act</code> unchanged.<a href="#section-4.4.5.2-2.2.1" class="pilcrow">¶</a></p>
 </li>
               <li class="normal" id="section-4.4.5.2-2.3">
-                <p id="section-4.4.5.2-2.3.1">Otherwise, nest the inherited <code>act</code> unchanged in a new current actor
-object's <code>act</code> member. This includes matching <code>sub</code> with absent
+                <p id="section-4.4.5.2-2.3.1">Otherwise, the IdP nests the inherited <code>act</code> unchanged in the new
+actor object's <code>act</code> member. This includes matching <code>sub</code> with absent
 <code>iss</code>.<a href="#section-4.4.5.2-2.3.1" class="pilcrow">¶</a></p>
 </li>
             </ul>
-<p id="section-4.4.5.2-3">Preserve all inherited JSON values, including nested actors and
-extensions. New objects <span class="bcp14">MUST</span> include canonical <code>iss</code> and <code>sub</code>. IdP
-policy can add members. The IdP <span class="bcp14">MUST NOT</span> copy other assertion <code>act</code>
-members unless another specification profiles their use.<a href="#section-4.4.5.2-3" class="pilcrow">¶</a></p>
+<p id="section-4.4.5.2-3">The IdP preserves all inherited JSON values, including nested actors
+and extensions. Each new object <span class="bcp14">MUST</span> include the current actor's
+canonical <code>iss</code> and <code>sub</code>. The IdP can add policy-defined members only
+to new objects. It <span class="bcp14">MUST NOT</span> copy other assertion <code>act</code> members unless
+another specification profiles their use.<a href="#section-4.4.5.2-3" class="pilcrow">¶</a></p>
 <p id="section-4.4.5.2-4">A grant without a nested <code>act</code> can still have earlier hops
 (<a href="#security-actor-chain" class="auto internal xref">Section 7.6</a>). Hop counts (<a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>) are
 independent of visible actor limits under Sections 3.1 and 3.6.1 of
@@ -3407,7 +3436,7 @@ record a child of the presented hop before returning the onward ID-JAG
 with the resolved target <code>sub</code> and fresh child handle. A successful
 retry returns the same grant without adding a hop or handle
 (<a href="#idempotent-retry" class="auto internal xref">Section 4.4.8</a>).<a href="#section-4.4.6-1" class="pilcrow">¶</a></p>
-<p id="section-4.4.6-2">Apply Section 4.3.4 of
+<p id="section-4.4.6-2">The IdP returns the response defined in Section 4.3.4 of
 <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>.<a href="#section-4.4.6-2" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-4.4.6-3.1">
@@ -3415,14 +3444,14 @@ retry returns the same grant without adding a hop or handle
 <code>token_type</code> is <code>N_A</code>.<a href="#section-4.4.6-3.1.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-4.4.6-3.2">
-              <p id="section-4.4.6-3.2.1">Report granted scope and authorization details under the base
-profile, including any default scope applied when <code>scope</code> was
+              <p id="section-4.4.6-3.2.1">The IdP reports granted scope and authorization details under the
+base profile, including any default scope applied when <code>scope</code> was
 omitted.<a href="#section-4.4.6-3.2.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-4.4.6-3.3">
-              <p id="section-4.4.6-3.3.1">If the client requested details and the IdP grants none, include
-<code>authorization_details</code> with value <code>[]</code> in the response. The ID-JAG
-can omit the claim in this case.<a href="#section-4.4.6-3.3.1" class="pilcrow">¶</a></p>
+              <p id="section-4.4.6-3.3.1">If the client requested details and the IdP grants none, the response
+includes <code>authorization_details</code> with value <code>[]</code>. The ID-JAG can omit
+the claim in this case.<a href="#section-4.4.6-3.3.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-4.4.6-3.4">
               <p id="section-4.4.6-3.4.1">The IdP <span class="bcp14">MUST NOT</span> include <code>refresh_token</code>. A renewable credential
@@ -3467,26 +3496,27 @@ for other errors.<a href="#section-4.4.7-3" class="pilcrow">¶</a></p>
           <h4 id="name-idempotent-retry-optional">
 <a href="#section-4.4.8" class="section-number selfRef">4.4.8. </a><a href="#name-idempotent-retry-optional" class="section-name selfRef">Idempotent Retry (Optional)</a>
           </h4>
-<p id="section-4.4.8-1">An IdP <span class="bcp14">MAY</span> support idempotent retry after a lost response. For reserved
-assertions, apply <a href="#validation" class="auto internal xref">Section 4.4.4</a> and <a href="#error-response" class="auto internal xref">Section 4.4.7</a> with two
+<p id="section-4.4.8-1">An IdP <span class="bcp14">MAY</span> offer idempotent retry. For reserved assertions, an IdP
+offering retry applies <a href="#validation" class="auto internal xref">Section 4.4.4</a> and <a href="#error-response" class="auto internal xref">Section 4.4.7</a> with two
 changes.<a href="#section-4.4.8-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-4.4.8-2.1">
-              <p id="section-4.4.8-2.1.1">The replay check passes if the request matches the original request
-and the issued grant is unexpired. If the IdP has not recorded the
-child hop, no grant has been issued and the check fails.<a href="#section-4.4.8-2.1.1" class="pilcrow">¶</a></p>
+              <p id="section-4.4.8-2.1.1">The replay check passes if the request matches the one that produced
+the grant and the grant is unexpired. Without a recorded child hop,
+no grant has been issued and the check fails.<a href="#section-4.4.8-2.1.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-4.4.8-2.2">
-              <p id="section-4.4.8-2.2.1">Skip check 7 and the limits in check 6. The IdP still checks the
-chain, presented hop, and ancestors under check 6a. A retry adds no
-hop and consumes no limit budget.<a href="#section-4.4.8-2.2.1" class="pilcrow">¶</a></p>
+              <p id="section-4.4.8-2.2.1">The IdP skips the authorization check and all continuation limits.
+It still verifies that the chain is active, the tenant permits
+continuation of the chain, and neither the presented hop nor any
+ancestor is revoked. A retry adds no hop and uses no limit budget.<a href="#section-4.4.8-2.2.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
 <p id="section-4.4.8-3">Matching requires all of the following.<a href="#section-4.4.8-3" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-4.4.8-4.1">
-              <p id="section-4.4.8-4.1.1">Same client identifier at the IdP. Another client mapped to the same
-actor cannot recover the grant.<a href="#section-4.4.8-4.1.1" class="pilcrow">¶</a></p>
+              <p id="section-4.4.8-4.1.1">Same OAuth client, identified by its client identifier at the IdP. A
+different client mapped to the same actor cannot recover the grant.<a href="#section-4.4.8-4.1.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-4.4.8-4.2">
               <p id="section-4.4.8-4.2.1">Identical <code>subject_token</code>, <code>audience</code>, and <code>authorization_details</code>
@@ -3502,9 +3532,10 @@ after form decoding.<a href="#section-4.4.8-4.2.1" class="pilcrow">¶</a></p>
 <p id="section-4.4.8-5">Each request uses fresh client authentication and a fresh DPoP proof.
 Authentication methods or credentials can change. The proof key stays
 the same.<a href="#section-4.4.8-5" class="pilcrow">¶</a></p>
-<p id="section-4.4.8-6">On success the IdP <span class="bcp14">MUST</span> return the original grant unchanged. Report its
-scope and authorization details per <a href="#success-response" class="auto internal xref">Section 4.4.6</a> and any
-<code>expires_in</code> as remaining lifetime.<a href="#section-4.4.8-6" class="pilcrow">¶</a></p>
+<p id="section-4.4.8-6">On success the IdP <span class="bcp14">MUST</span> return the original grant unchanged. It reports
+the grant's scope and authorization details as specified in
+<a href="#success-response" class="auto internal xref">Section 4.4.6</a>. Any <code>expires_in</code> gives the remaining grant
+lifetime.<a href="#section-4.4.8-6" class="pilcrow">¶</a></p>
 <p id="section-4.4.8-7">Revoking only the child hop still allows recovery of the original
 ID-JAG. The child remains revoked and cannot support continuation
 (<a href="#lifecycle-ending" class="auto internal xref">Section 5.3</a>).<a href="#section-4.4.8-7" class="pilcrow">¶</a></p>
@@ -3729,10 +3760,10 @@ obtains a fresh assertion.<a href="#section-4.6.3-3" class="pilcrow">¶</a></p>
           </tr>
         </tbody>
       </table>
-<p id="section-5-3">Chain or subtree revocation leaves issued ID-JAGs and access tokens
-valid. Late redemption can extend access by the token lifetime the RAS
-selects. Refresh tokens (discouraged by the base profile) can extend it
-further. Offline credentials can remain usable until expiry
+<p id="section-5-3">Revoking a chain or subtree does not invalidate issued ID-JAGs or
+access tokens. Late redemption can extend access by the token lifetime
+the RAS selects. Refresh tokens (discouraged by the base profile) can
+extend it further. Offline credentials can remain usable until expiry
 (<a href="#decision-rule" class="auto internal xref">Appendix A.7.1</a>). None extends the chain.<a href="#section-5-3" class="pilcrow">¶</a></p>
 <p id="section-5-4">In this example ExpenseRAS and TravelRAS permit continuation.<a href="#section-5-4" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="section-5-5">
@@ -3784,7 +3815,7 @@ targets (<a href="#security-authorization" class="auto internal xref">Section 7.
 <p id="section-5.1-4">Root audience and scope alone neither authorize nor limit later
 targets. RAS permissions and CAI attestation confer no onward access.<a href="#section-5.1-4" class="pilcrow">¶</a></p>
 <p id="section-5.1-5">Assertions cannot distinguish RAS authorizations sharing a hop and
-actor. Use separate chains for distinct IdP restrictions
+actor. Separate chains let the IdP enforce different restrictions
 (<a href="#example-background" class="auto internal xref">Appendix B.3</a>).<a href="#section-5.1-5" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -3809,7 +3840,7 @@ subjects under the base profile and omits the handle
 </li>
         </ul>
 <p id="section-5.2-3">The IdP <span class="bcp14">MUST NOT</span> root a chain from an unresolved anchor or access
-token. This profile covers only user-derived authority.<a href="#section-5.2-3" class="pilcrow">¶</a></p>
+token. This specification covers only user-derived authority.<a href="#section-5.2-3" class="pilcrow">¶</a></p>
 <p id="section-5.2-4">Root <code>sid</code> and <code>SessionIndex</code> serve only to resolve the anchor. They
 <span class="bcp14">MUST NOT</span> appear in assertions, access tokens conveying a handle, or
 other handle carriers (<a href="#handle-propagation" class="auto internal xref">Section 4.3.2</a>).<a href="#section-5.2-4" class="pilcrow">¶</a></p>
@@ -3865,25 +3896,25 @@ chains.<a href="#section-5.3-2" class="pilcrow">¶</a></p>
 produced the grant (<a href="#example-background" class="auto internal xref">Appendix B.3</a>).<a href="#section-5.3-4" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-5.3-5.1">
-            <p id="section-5.3-5.1.1"><strong>Chain withdrawal.</strong> A policy event or the next continuation reveals
-withdrawal of tenant permission. Once observed, withdrawal ends the
-chain permanently, even if permission returns. Ending a chain blocks
-continuation and idempotent retry (<a href="#idempotent-retry" class="auto internal xref">Section 4.4.8</a>). Changes to
-root exchange, actor, or target policy alone leave the chain active.<a href="#section-5.3-5.1.1" class="pilcrow">¶</a></p>
+            <p id="section-5.3-5.1.1">The IdP observes tenant withdrawal through a policy event or at the
+next continuation. Withdrawal then ends the chain permanently,
+blocking continuation and idempotent retry (<a href="#idempotent-retry" class="auto internal xref">Section 4.4.8</a>).
+Changes to root exchange, actor, or target policy alone leave the
+chain active.<a href="#section-5.3-5.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-5.3-5.2">
-            <p id="section-5.3-5.2.1"><strong>Subtree revocation.</strong> Subject to authorization, policy, and limits,
-another active hop can yield an equivalent grant. A fresh assertion
-for the parent can create a sibling. Chain revocation blocks grants
-through that chain. Blocking equivalent grants through other chains
-requires policy.<a href="#section-5.3-5.2.1" class="pilcrow">¶</a></p>
+            <p id="section-5.3-5.2.1">After subtree revocation, a fresh assertion for the parent can yield
+an equivalent grant on a sibling hop if authorization, policy, and
+limits permit. Revoking the chain blocks grants through that chain.
+Blocking equivalent grants through other chains requires policy.<a href="#section-5.3-5.2.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-5.3-5.3">
-            <p id="section-5.3-5.3.1"><strong>RAS withdrawal.</strong> Self-contained tokens (<a href="#handle-propagation" class="auto internal xref">Section 4.3.2</a>)
-and cached introspection (Section 4 of <span>[<a href="#RFC7662" class="cite xref">RFC7662</a>]</span>) can delay
-detection. Existing assertions remain subject to <a href="#validation" class="auto internal xref">Section 4.4.4</a>.
-Other authorizations on the hop and descendants at other RASes can
-still continue until the IdP revokes the subtree or ends the chain.<a href="#section-5.3-5.3.1" class="pilcrow">¶</a></p>
+            <p id="section-5.3-5.3.1">RAS withdrawal affects only that authorization. Self-contained tokens
+(<a href="#handle-propagation" class="auto internal xref">Section 4.3.2</a>) and cached introspection (Section 4 of
+<span>[<a href="#RFC7662" class="cite xref">RFC7662</a>]</span>) can delay detection. Existing assertions remain subject
+to <a href="#validation" class="auto internal xref">Section 4.4.4</a>. Other authorizations on the hop and descendants at
+other RASes can still continue unless the IdP revokes the subtree or
+ends the chain.<a href="#section-5.3-5.3.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 <p id="section-5.3-6">User and administrator review and revocation are deployment-specific
@@ -3928,8 +3959,9 @@ optional. The IdP <span class="bcp14">MAY</span> share hop-count or rate limits 
 under tenant policy, for example by grant or session.<a href="#section-5.4-2" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-5.4-3.1">
-            <p id="section-5.4-3.1.1">Count all branches and siblings regardless of actor or <code>act</code> depth
-(<a href="#onward-actor" class="auto internal xref">Section 4.4.5.2</a>). Each root consumes shared hop capacity.<a href="#section-5.4-3.1.1" class="pilcrow">¶</a></p>
+            <p id="section-5.4-3.1.1">The IdP counts all branches and siblings regardless of actor or <code>act</code>
+depth (<a href="#onward-actor" class="auto internal xref">Section 4.4.5.2</a>). Each root counts toward any shared
+hop-count limit.<a href="#section-5.4-3.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-5.4-3.2">
             <p id="section-5.4-3.2.1">Only successful continuations count toward rate limits.<a href="#section-5.4-3.2.1" class="pilcrow">¶</a></p>
@@ -4047,6 +4079,31 @@ assertions.<a href="#section-6.3-3" class="pilcrow">¶</a></p>
 <p id="section-7-1">This specification assumes TLS, correct subject mapping and
 authorization by the IdP, and the OAuth guidance in <span>[<a href="#RFC9700" class="cite xref">RFC9700</a>]</span>.
 <a href="#privacy" class="auto internal xref">Section 8</a> covers correlation and disclosure.<a href="#section-7-1" class="pilcrow">¶</a></p>
+<p id="section-7-2">This specification addresses the following threats.<a href="#section-7-2" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-7-3.1">
+          <p id="section-7-3.1.1">A stolen assertion or access token (<a href="#security-pop" class="auto internal xref">Section 7.1</a>).<a href="#section-7-3.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-7-3.2">
+          <p id="section-7-3.2.1">An exposed handle (<a href="#chain-id" class="auto internal xref">Section 4.1.3</a>).<a href="#section-7-3.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-7-3.3">
+          <p id="section-7-3.3.1">Compromised or misdirected workloads (<a href="#security-authorization" class="auto internal xref">Section 7.2</a>).<a href="#section-7-3.3.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-7-3.4">
+          <p id="section-7-3.4.1">Rogue or overly trusted identity authorities
+(<a href="#security-actor-issuers" class="auto internal xref">Section 7.3</a>, <a href="#security-trust-model" class="auto internal xref">Section 7.4</a>).<a href="#section-7-3.4.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-7-3.5">
+          <p id="section-7-3.5.1">Compromised RASes or CAIs (<a href="#security-topology" class="auto internal xref">Section 7.5</a>).<a href="#section-7-3.5.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-7-3.6">
+          <p id="section-7-3.6.1">Impersonation or fabricated delegation (<a href="#security-actor-chain" class="auto internal xref">Section 7.6</a>).<a href="#section-7-3.6.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-7-3.7">
+          <p id="section-7-3.7.1">Token, algorithm, or key substitution (<a href="#security-alg" class="auto internal xref">Section 7.7</a>).<a href="#section-7-3.7.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
 <div id="security-pop">
 <section id="section-7.1">
         <h3 id="name-sender-constraint-and-proof">
@@ -4061,37 +4118,37 @@ assertion to the workload's key without comparing it to the caller's.<a href="#s
 with the authorization (<a href="#issuance-checks" class="auto internal xref">Section 4.3.1.2</a>).<a href="#section-7.1-2" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-7.1-3.1">
-            <p id="section-7.1-3.1.1"><strong>Direct request.</strong> The resource server verifies any required caller
-proof (<a href="#handle-propagation" class="auto internal xref">Section 4.3.2</a>). That gives it no control over the
-caller's key. The CAI cannot tell from an access token alone whether
-a valid call occurred. A compromised operator can present any valid
+            <p id="section-7.1-3.1.1">For direct requests, the resource server verifies any required caller
+proof (<a href="#handle-propagation" class="auto internal xref">Section 4.3.2</a>) without gaining control of the
+caller's key. The CAI cannot tell from the token alone whether a
+valid call occurred. A compromised operator can present any valid
 token for its resource, subject to the remaining checks.<a href="#section-7.1-3.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-7.1-3.2">
-            <p id="section-7.1-3.2.1"><strong>Forwarded or scheduled request.</strong> The workload does not see the
-caller's proof. Authenticated state identifies the assigned actor.<a href="#section-7.1-3.2.1" class="pilcrow">¶</a></p>
+            <p id="section-7.1-3.2.1">For forwarded and scheduled requests, authenticated state identifies
+the assigned actor. The workload does not see the caller's proof.<a href="#section-7.1-3.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 <p id="section-7.1-4">The consequences of theft depend on the credential.<a href="#section-7.1-4" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-7.1-5.1">
-            <p id="section-7.1-5.1.1"><strong>Assertion.</strong> An attacker still needs client authentication and the
-bound key (<a href="#validation" class="auto internal xref">Section 4.4.4</a>).<a href="#section-7.1-5.1.1" class="pilcrow">¶</a></p>
+            <p id="section-7.1-5.1.1">With a stolen assertion, an attacker still needs client
+authentication and the bound key (<a href="#validation" class="auto internal xref">Section 4.4.4</a>).<a href="#section-7.1-5.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-7.1-5.2">
-            <p id="section-7.1-5.2.1"><strong>Bearer access token.</strong> The attacker can induce an honest workload
-to continue to any permitted target, even beyond the token's
-audience. The legitimate workload's proof succeeds. Binding the
-incoming token to the caller's key prevents this use of a stolen
-token alone. A RAS can issue bearer tokens for root grants without
-<code>cnf</code> or with certificate binding (Section 9.11.2 of
-<span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>).<a href="#section-7.1-5.2.1" class="pilcrow">¶</a></p>
+            <p id="section-7.1-5.2.1">With a stolen bearer access token, an attacker can induce an honest
+workload to continue to any permitted target, even beyond the token's
+audience. The legitimate workload's proof succeeds. Binding the token
+to the caller's key prevents this use of a stolen token alone.<a href="#section-7.1-5.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-7.1-6">After the CAI stops issuance, each outstanding assertion can still
+<p id="section-7.1-6">A RAS can issue bearer access tokens for root ID-JAGs without <code>cnf</code> or
+with certificate binding (Section 9.11.2 of
+<span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>).<a href="#section-7.1-6" class="pilcrow">¶</a></p>
+<p id="section-7.1-7">After the CAI stops issuance, each outstanding assertion can still
 yield one grant before expiry. Single use limits this exposure per
 assertion. Idempotent retries return the same grant
-(<a href="#idempotent-retry" class="auto internal xref">Section 4.4.8</a>).<a href="#section-7.1-6" class="pilcrow">¶</a></p>
+(<a href="#idempotent-retry" class="auto internal xref">Section 4.4.8</a>).<a href="#section-7.1-7" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="security-authorization">
@@ -4099,37 +4156,37 @@ assertion. Idempotent retries return the same grant
         <h3 id="name-authorization-enforcement">
 <a href="#section-7.2" class="section-number selfRef">7.2. </a><a href="#name-authorization-enforcement" class="section-name selfRef">Authorization Enforcement</a>
         </h3>
-<p id="section-7.2-1">A compromised workload is limited by this chain's authorization,
-regardless of access under other chains (<a href="#chain-authorization" class="auto internal xref">Section 5.1</a>).
-Policy changes can expand access only where the chain leaves actors or
-targets open. A looping workload can exhaust the hop count for
-everyone. Fan-out limits cap children per hop and rate limits slow
-exhaustion (<a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>).<a href="#section-7.2-1" class="pilcrow">¶</a></p>
-<p id="section-7.2-2">Handle substitution can continue the wrong user's chain. Three
-safeguards address distinct risks.<a href="#section-7.2-2" class="pilcrow">¶</a></p>
+<p id="section-7.2-1">Policy changes can expand access only within the chain authorization
+(<a href="#chain-authorization" class="auto internal xref">Section 5.1</a>). For example, adding a target to tenant
+policy cannot expand a fixed target list. The same holds for actors.<a href="#section-7.2-1" class="pilcrow">¶</a></p>
+<p id="section-7.2-2">A looping or compromised workload can exhaust the chain's hop count.
+Fan-out limits cap children per hop and rate limits slow exhaustion
+(<a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>).<a href="#section-7.2-2" class="pilcrow">¶</a></p>
+<p id="section-7.2-3">A substituted handle could continue the wrong user's chain. The CAI
+guards against this in three ways.<a href="#section-7.2-3" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-7.2-3.1">
-            <p id="section-7.2-3.1.1"><strong>Wrong authorization.</strong> The CAI checks its authority, the actor's
-association, and the handle against the specific authorization
-(<a href="#issuance-checks" class="auto internal xref">Section 4.3.1.2</a>). For scheduled work, a scheduler-supplied
-handle would bypass active task state (<a href="#handle-propagation" class="auto internal xref">Section 4.3.2</a>).<a href="#section-7.2-3.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-7.2-4.1">
+            <p id="section-7.2-4.1.1">It checks the handle against the specific authorization and verifies
+its authority to attest to the actor's association with that
+authorization (<a href="#issuance-checks" class="auto internal xref">Section 4.3.1.2</a>). A scheduler-supplied handle
+would bypass active task state (<a href="#handle-propagation" class="auto internal xref">Section 4.3.2</a>).<a href="#section-7.2-4.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-7.2-3.2">
-            <p id="section-7.2-3.2.1"><strong>Wrong IdP.</strong> A hostile IdP could insert another IdP's handle into
-its grant. The CAI addresses the assertion to the issuer of the grant
-the RAS accepted. Otherwise the other IdP could continue from a hop
-the RAS never accepted (<a href="#separate-cai" class="auto internal xref">Section 4.3.2.1</a>).<a href="#section-7.2-3.2.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-7.2-4.2">
+            <p id="section-7.2-4.2.1">It addresses the assertion to the issuer of the accepted ID-JAG.
+Otherwise a hostile IdP could insert another IdP's handle into its
+grant and cause continuation from a hop the RAS never accepted
+(<a href="#separate-cai" class="auto internal xref">Section 4.3.2.1</a>).<a href="#section-7.2-4.2.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-7.2-3.3">
-            <p id="section-7.2-3.3.1"><strong>Missing permission.</strong> A RAS might copy every handle into its tokens
-without applying policy. A separate CAI checks that the RAS followed
-the binding rules before relying on a handle (<a href="#separate-cai" class="auto internal xref">Section 4.3.2.1</a>).<a href="#section-7.2-3.3.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-7.2-4.3">
+            <p id="section-7.2-4.3.1">A separate CAI confirms that the RAS applied the binding rules before
+relying on a handle. Otherwise a RAS might permit continuation simply
+by copying every handle into its tokens (<a href="#separate-cai" class="auto internal xref">Section 4.3.2.1</a>).<a href="#section-7.2-4.3.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-7.2-4">Preserving root <code>acr</code> and <code>amr</code> prevents an actor from claiming
+<p id="section-7.2-5">Preserving root <code>acr</code> and <code>amr</code> prevents an actor from claiming
 stronger authentication to bypass step-up (<a href="#onward-subject" class="auto internal xref">Section 4.4.5.1</a>). Targets
 should also check <code>auth_time</code> because a grant-anchored chain can
-outlive logout (<a href="#lifecycle-anchors" class="auto internal xref">Section 5.2</a>).<a href="#section-7.2-4" class="pilcrow">¶</a></p>
+outlive logout (<a href="#lifecycle-anchors" class="auto internal xref">Section 5.2</a>).<a href="#section-7.2-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="security-actor-issuers">
@@ -4152,9 +4209,9 @@ name actors outside its domain. The IdP checks the tenant's permitted
 pairings and the CAI's authority for the accepting RAS
 (<a href="#issuer-trust" class="auto internal xref">Section 6.3</a>).<a href="#section-7.4-1" class="pilcrow">¶</a></p>
 <p id="section-7.4-2">Default identities share the IdP as their authority, so pairing cannot
-separate them by domain. Assign domain-specific identities or restrict
-which clients may continue (<a href="#client-identity" class="auto internal xref">Section 4.4.3</a>). Pairing still
-requires actor authentication, proof of possession, and authorization
+separate them by domain. The IdP can assign domain-specific identities
+or restrict which clients may continue (<a href="#client-identity" class="auto internal xref">Section 4.4.3</a>). Actor
+authentication, proof of possession, and authorization still apply
 (<a href="#validation" class="auto internal xref">Section 4.4.4</a>).<a href="#section-7.4-2" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -4182,8 +4239,8 @@ actor (<a href="#client-identity" class="auto internal xref">Section 4.4.3</a>),
 policy.<a href="#section-7.5-3" class="pilcrow">¶</a></p>
 <p id="section-7.5-4">Sharing a CAI issuer and key across RASes obscures which RAS supplied
 evidence. A compromised RAS could supply another's handle. For
-isolation, select a key per evidence source and restrict IdP trust in
-each key to that RAS (<a href="#issuer-trust" class="auto internal xref">Section 6.3</a>). For withdrawal delays see
+isolation, the CAI can select a key per RAS and the IdP can trust each
+key only for that RAS (<a href="#issuer-trust" class="auto internal xref">Section 6.3</a>). For withdrawal delays see
 <a href="#lifecycle-ending" class="auto internal xref">Section 5.3</a>.<a href="#section-7.5-4" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -4875,9 +4932,9 @@ outlive the user's session.<a href="#appendix-A.1-5" class="pilcrow">¶</a></p>
           </tbody>
         </table>
 <p id="appendix-A.2-3">Handle binding metadata identifies neither the CAI nor its issuance
-methods (<a href="#metadata-ras" class="auto internal xref">Section 6.2</a>). For prompt withdrawal, check live RAS state
-or use fresh introspection. A self-contained token such as a JWT
-<span>[<a href="#RFC9068" class="cite xref">RFC9068</a>]</span> or a cached response can outlast the binding.<a href="#appendix-A.2-3" class="pilcrow">¶</a></p>
+methods (<a href="#metadata-ras" class="auto internal xref">Section 6.2</a>). For prompt withdrawal, the CAI can check
+live RAS state or use fresh introspection. A self-contained token such
+as a JWT <span>[<a href="#RFC9068" class="cite xref">RFC9068</a>]</span> or a cached response can outlast the binding.<a href="#appendix-A.2-3" class="pilcrow">¶</a></p>
 <p id="appendix-A.2-4">Earlier drafts used the same profile identifier but recorded
 eligibility separately. If a RAS might follow those drafts, a separate
 CAI needs configuration to establish compliance with <a href="#ras-processing" class="auto internal xref">Section 4.2</a>
@@ -5165,10 +5222,11 @@ events, and each RAS can log its local subject.<a href="#appendix-A.5-5.4.1" cla
 <p id="appendix-A.7.1-1">Offline attenuation <span>[<a href="#I-D.li-oauth-delegated-authorization" class="cite xref">I-D.li-oauth-delegated-authorization</a>]</span> can narrow
 credentials within a domain that accepts their issuer and subject.
 Crossing domains can require a new subject identifier and policy
-decision. This profile relies on an available IdP trusted by both
-domains and typically costs three token requests per continuation.
-Reuse can avoid them (<a href="#token-reuse" class="auto internal xref">Appendix A.4</a>).<a href="#appendix-A.7.1-1" class="pilcrow">¶</a></p>
-<p id="appendix-A.7.1-2">Validation of attenuated credentials is outside this profile. For other
+decision. Continuation requires an available IdP trusted by both
+domains and typically costs three token requests. Token reuse can avoid
+them (<a href="#token-reuse" class="auto internal xref">Appendix A.4</a>).<a href="#appendix-A.7.1-1" class="pilcrow">¶</a></p>
+<p id="appendix-A.7.1-2">Validation of attenuated credentials is outside this specification. For
+other
 trust arrangements, see
 <span>[<a href="#I-D.fletcher-oauth-txn-token-chaining-profile" class="cite xref">I-D.fletcher-oauth-txn-token-chaining-profile</a>]</span>.<a href="#appendix-A.7.1-2" class="pilcrow">¶</a></p>
 </section>
@@ -5185,8 +5243,9 @@ establishing that authority and binding it to the workload and key
 workload association.<a href="#appendix-A.7.2-1" class="pilcrow">¶</a></p>
 <p id="appendix-A.7.2-2">The CAI supplies that evidence (<a href="#assertion-issuance" class="auto internal xref">Section 4.3</a>). Asymmetric
 signing avoids shared secrets. TLS protects transport, but the workload
-can read the assertion. The target RAS needs only ID-JAG redemption and
-no trust in the CAI.<a href="#appendix-A.7.2-2" class="pilcrow">¶</a></p>
+can read the assertion. The target RAS redeems the DPoP-bound ID-JAG
+without processing the assertion or trusting the CAI
+(<a href="#onward-redemption" class="auto internal xref">Section 4.5</a>).<a href="#appendix-A.7.2-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="rationale-handles">
@@ -5219,9 +5278,10 @@ establishes neither RAS acceptance nor the target subject.<a href="#appendix-A.7
           </h4>
 <p id="appendix-A.7.5-1">Scopes are audience-specific. Chain authorization and policy govern
 cross-target access (<a href="#chain-authorization" class="auto internal xref">Section 5.1</a>). Deployment policy
-determines purpose. This profile defines no purpose claim or agent
-authorization model. Assertion expiry bounds the presentation window
-and single use limits issuance to one grant (<a href="#validation-replay" class="auto internal xref">Section 4.4.4.2</a>).<a href="#appendix-A.7.5-1" class="pilcrow">¶</a></p>
+determines purpose. This specification defines no purpose claim or
+agent authorization model. Assertion expiry bounds the presentation
+window and single use limits issuance to one grant
+(<a href="#validation-replay" class="auto internal xref">Section 4.4.4.2</a>).<a href="#appendix-A.7.5-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -5912,43 +5972,44 @@ redemption with <code>invalid_grant</code>, even if it supports <code>jwt-dpop</
         <h3 id="name-scheduled-continuation">
 <a href="#appendix-B.3" class="section-number selfRef">B.3. </a><a href="#name-scheduled-continuation" class="section-name selfRef">Scheduled Continuation</a>
         </h3>
-<p id="appendix-B.3-1">Alice schedules a daily calendar summary. AssistantApp exchanges her
-refresh token for a root ID-JAG, redeems it at PlatformRAS, and uses
-the access token to create the task. Two records govern each run.<a href="#appendix-B.3-1" class="pilcrow">¶</a></p>
+<p id="appendix-B.3-1">Alice schedules a daily calendar summary. AssistantApp exchanges the
+refresh token it holds under Alice's grant for a root ID-JAG. It
+redeems the ID-JAG at PlatformRAS and uses the access token to create
+the task.<a href="#appendix-B.3-1" class="pilcrow">¶</a></p>
+<p id="appendix-B.3-2">Two records govern each run.<a href="#appendix-B.3-2" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="appendix-B.3-2.1">
-            <p id="appendix-B.3-2.1.1"><strong>IdP grant.</strong> The grant anchors the chain beyond logout
+<li class="normal" id="appendix-B.3-3.1">
+            <p id="appendix-B.3-3.1.1">Alice's grant anchors the chain beyond logout
 (<a href="#lifecycle-anchors" class="auto internal xref">Section 5.2</a>). The IdP records the tenant's restriction to
-<code>calendar.read</code> at CalendarRAS (<a href="#chain-authorization" class="auto internal xref">Section 5.1</a>). Grant
-revocation ends the chain regardless of task state
-(<a href="#lifecycle-ending" class="auto internal xref">Section 5.3</a>).<a href="#appendix-B.3-2.1.1" class="pilcrow">¶</a></p>
+<code>calendar.read</code> at CalendarRAS (<a href="#chain-authorization" class="auto internal xref">Section 5.1</a>). Revoking
+the grant ends the chain regardless of task state
+(<a href="#lifecycle-ending" class="auto internal xref">Section 5.3</a>).<a href="#appendix-B.3-3.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="appendix-B.3-2.2">
-            <p id="appendix-B.3-2.2.1"><strong>PlatformRAS task authorization.</strong> PlatformRAS binds H0 at
-redemption, retains the durable authorization with its own status and
-expiry, and assigns the task to BriefingAgent. Disabling the task
-stops assertion issuance even if the chain remains active
-(<a href="#issuance-checks" class="auto internal xref">Section 4.3.1.2</a>).<a href="#appendix-B.3-2.2.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="appendix-B.3-3.2">
+            <p id="appendix-B.3-3.2.1">PlatformRAS binds H0 at redemption, retains the task authorization
+with its own status and expiry, and assigns the task to
+BriefingAgent. Disabling the task stops assertion issuance even while
+the chain remains active (<a href="#issuance-checks" class="auto internal xref">Section 4.3.1.2</a>).<a href="#appendix-B.3-3.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="appendix-B.3-3">BriefingAgent has no credential from Alice's grant to start a chain.
-Each morning it continues from H0 using a Transaction Token Service
-(TTS).<a href="#appendix-B.3-3" class="pilcrow">¶</a></p>
-<ol start="1" type="1" class="normal type-1" id="appendix-B.3-4">
-<li id="appendix-B.3-4.1">
-            <p id="appendix-B.3-4.1.1">The scheduler holds only the task identifier (<code>task-123</code>) and sends
-it in an authenticated trigger.<a href="#appendix-B.3-4.1.1" class="pilcrow">¶</a></p>
+<p id="appendix-B.3-4">BriefingAgent holds no credential from Alice's grant. Each morning it
+continues from H0 using a fresh Transaction Token (TT) from the
+Platform Transaction Token Service (TTS).<a href="#appendix-B.3-4" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="normal type-1" id="appendix-B.3-5">
+<li id="appendix-B.3-5.1">
+            <p id="appendix-B.3-5.1.1">The scheduler holds only the task identifier (<code>task-123</code>) and sends
+it to BriefingAgent in an authenticated trigger.<a href="#appendix-B.3-5.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li id="appendix-B.3-4.2">
-            <p id="appendix-B.3-4.2.1">BriefingAgent authenticates to the Platform TTS and proves
-possession of its key.<a href="#appendix-B.3-4.2.1" class="pilcrow">¶</a></p>
+          <li id="appendix-B.3-5.2">
+            <p id="appendix-B.3-5.2.1">BriefingAgent authenticates to the Platform TTS and proves
+possession of its key.<a href="#appendix-B.3-5.2.1" class="pilcrow">¶</a></p>
 </li>
-          <li id="appendix-B.3-4.3">
-            <p id="appendix-B.3-4.3.1">The TTS verifies task status and assignment, resolves H0 from task
-state, and issues a fresh Transaction Token (TT).<a href="#appendix-B.3-4.3.1" class="pilcrow">¶</a></p>
+          <li id="appendix-B.3-5.3">
+            <p id="appendix-B.3-5.3.1">The TTS verifies that the task is active and assigned to
+BriefingAgent, derives H0 from task state, and issues a fresh TT.<a href="#appendix-B.3-5.3.1" class="pilcrow">¶</a></p>
 </li>
         </ol>
-<div class="alignLeft art-text artwork" id="appendix-B.3-5">
+<div class="alignLeft art-text artwork" id="appendix-B.3-6">
 <pre>
 Scheduler        BriefingAgent        Platform TTS
     |                   |                   |
@@ -5956,30 +6017,30 @@ Scheduler        BriefingAgent        Platform TTS
     |                   |-task-123 + proof-&gt;|
     |                   |                   | Read H0 from task state
     |                   |&lt;-- TT with H0 ----|
-</pre><a href="#appendix-B.3-5" class="pilcrow">¶</a>
+</pre><a href="#appendix-B.3-6" class="pilcrow">¶</a>
 </div>
-<p id="appendix-B.3-6">BriefingAgent exchanges the TT at the Platform CAI (<a href="#example-ica" class="auto internal xref">Appendix B.2.2</a>).
+<p id="appendix-B.3-7">BriefingAgent exchanges the TT at the Platform CAI (<a href="#example-ica" class="auto internal xref">Appendix B.2.2</a>).
 The CAI verifies assignment and confirms the active H0 binding with
-PlatformRAS before issuing a fresh assertion.<a href="#appendix-B.3-6" class="pilcrow">¶</a></p>
-<p id="appendix-B.3-7">BriefingAgent exchanges the assertion at the IdP and redeems the
+PlatformRAS before issuing a fresh assertion.<a href="#appendix-B.3-7" class="pilcrow">¶</a></p>
+<p id="appendix-B.3-8">BriefingAgent exchanges the assertion at the IdP and redeems the
 <code>calendar.read</code> ID-JAG at CalendarRAS. Each grant identifies
 BriefingAgent (<code>https://platform.example/</code>, <code>briefing-agent</code>) as
-current actor.<a href="#appendix-B.3-7" class="pilcrow">¶</a></p>
+current actor.<a href="#appendix-B.3-8" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="appendix-B.3-8.1">
-            <p id="appendix-B.3-8.1.1">Each day's hop is a child of H0. Siblings never inherit each other's
-<code>act</code> (<a href="#onward-actor" class="auto internal xref">Section 4.4.5.2</a>).<a href="#appendix-B.3-8.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="appendix-B.3-9.1">
+            <p id="appendix-B.3-9.1.1">Each day's hop is a child of H0. Siblings never inherit each other's
+<code>act</code> (<a href="#onward-actor" class="auto internal xref">Section 4.4.5.2</a>).<a href="#appendix-B.3-9.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="appendix-B.3-8.2">
-            <p id="appendix-B.3-8.2.1">The IdP cannot distinguish tasks sharing a hop and actor. Different
-IdP restrictions require separate chains (<a href="#chain-authorization" class="auto internal xref">Section 5.1</a>).<a href="#appendix-B.3-8.2.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="appendix-B.3-9.2">
+            <p id="appendix-B.3-9.2.1">The IdP cannot distinguish tasks sharing a hop and actor. Different
+IdP restrictions require separate chains (<a href="#chain-authorization" class="auto internal xref">Section 5.1</a>).<a href="#appendix-B.3-9.2.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="appendix-B.3-8.3">
-            <p id="appendix-B.3-8.3.1">At the hop-count limit an otherwise valid request fails with
+          <li class="normal" id="appendix-B.3-9.3">
+            <p id="appendix-B.3-9.3.1">At the hop-count limit an otherwise valid request fails with
 <code>invalid_grant</code>. Waiting overnight cannot reset it
 (<a href="#client-limits" class="auto internal xref">Section 4.6.2</a>). Further runs need a new chain, which an
 exhausted shared hop-count limit can also prevent
-(<a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>).<a href="#appendix-B.3-8.3.1" class="pilcrow">¶</a></p>
+(<a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>).<a href="#appendix-B.3-9.3.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 <div id="example-dynamic">
