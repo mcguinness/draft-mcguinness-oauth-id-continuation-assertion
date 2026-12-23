@@ -777,7 +777,7 @@ Unless a case says otherwise, assume:
 ### 39. CAI and IdP map the actor differently
 
 * State: ToolGateway's client identifier is `gateway-local-42` at
-  GatewayRAS and `tool-gateway` at the IdP. The IdP maps its
+  GatewayRAS and `idp-gateway-83` at the IdP. The IdP maps its
   registration to the canonical actor identity
   (`https://gateway.example/`, `tool-gateway`). GatewayRAS, acting as
   CAI, copies the `sub` of ToolGateway's client authentication into
