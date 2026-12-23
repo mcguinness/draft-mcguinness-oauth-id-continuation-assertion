@@ -725,10 +725,11 @@ expand the IdP's authority ({{continuation-authorization}}).
 
 Each request identifies exactly one RAS authorization, and the assertion
 carries the handle bound to it ({{issuance-checks}}). The CAI obtains
-that handle from RAS state or a carrier and includes it in the
-assertion unmodified ({{chain-id}}). The requester can select an
-intact context but cannot supply or override its handle separately. A
-subject or session alone cannot identify the authorization.
+that handle from RAS state or a carrier and includes it in the assertion
+unmodified ({{chain-id}}). Carriers are accepted only within the RAS's
+trust domain. The requester can select an intact context but cannot
+supply or override its handle separately. A subject or session alone
+cannot identify the authorization.
 
 | Request | Source of the authorization context |
 |:--------|:------------------------------------|
@@ -742,8 +743,7 @@ CAI check.
 * For a sender-constrained access token, the resource server first
   verifies the caller's proof of possession.
 * A forwarded request can use a Transaction Token
-  {{I-D.ietf-oauth-transaction-tokens}}. Carriers are accepted only
-  within the RAS's trust domain.
+  {{I-D.ietf-oauth-transaction-tokens}}.
 * For each scheduled run, the authenticated actor names its assigned
   task. The CAI MUST resolve the handle afresh from the active, durable
   RAS authorization for that task. A handle supplied by the scheduler
