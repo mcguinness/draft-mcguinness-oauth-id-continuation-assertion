@@ -3382,10 +3382,10 @@ JWT Authorization Grant specifications, on whose work this document builds.
   evidence is temporarily unavailable. Only grant-type restrictions
   trigger `unauthorized_client`.
 
-* Document: Rewrote the introduction and reorganized Section 4 by
-  protocol step. Added guidance for a minimal implementation and IdP
-  state, a partial grant example, and a scheduled example in which the
-  root client and workload differ.
+* Document: Rewrote the introduction, added a comparison with RFC 10092,
+  and reorganized Section 4 by protocol step. Added guidance for a
+  minimal implementation and IdP state, a partial grant example, and a
+  scheduled example in which the root client and workload differ.
 
 -02
 
