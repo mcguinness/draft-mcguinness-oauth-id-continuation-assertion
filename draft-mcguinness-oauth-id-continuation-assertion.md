@@ -2563,9 +2563,9 @@ and URI of that request ({{RFC9449}}).
   ToolGateway uses the `token_endpoint` in GatewayRAS metadata
   (Section 2 of {{RFC8414}}).
 * ToolGateway trusts the IdP `https://idp.example/` for continuation
-  from GatewayRAS. For `tenant-123`, the IdP trusts GatewayRAS to
-  attest to its hops and permits its
-  pairing with ToolGateway's identity authority,
+  from GatewayRAS.
+* For `tenant-123`, the IdP trusts GatewayRAS to attest to its hops and
+  permits its pairing with ToolGateway's identity authority,
   `https://gateway.example/` ({{issuer-trust}}). The IdP maps
   ToolGateway to client `wiki-gw-27` at WikiRAS.
 * ToolGateway maps the travel policy lookup to the audience
@@ -2616,10 +2616,10 @@ and GatewayRAS binds the token to that key. AgentApp needs no
 support for continuation.
 
 GatewayRAS's policy permits continuation, so it binds H0 to the
-authorization when it issues the access token. The following example shows local state at GatewayRAS.
-The `cnf` value records the access token's binding to AgentApp's
-DPoP key. ToolGateway proves possession of a different key when it
-requests an assertion ({{security-pop}}).
+authorization when it issues the access token. The following example
+shows local state at GatewayRAS. The `cnf` value records the access
+token's binding to AgentApp's DPoP key. ToolGateway proves possession of
+a different key when it requests an assertion ({{security-pop}}).
 
 ~~~ json
 {
@@ -2730,11 +2730,11 @@ In this exchange and the next, `token_type` is `N_A`. Neither
 the one it requested.
 
 ToolGateway checks that `identity_continuation_authorization_server`
-identifies an IdP it trusts for continuation from GatewayRAS.
-It retrieves the IdP's metadata and checks that `issuer` exactly
-matches that identifier before using
-`token_endpoint` ({{assertion-response}}). If either check fails,
-ToolGateway stops without sending the assertion or its credentials.
+identifies an IdP it trusts for continuation from GatewayRAS. It
+retrieves the IdP's metadata and checks that `issuer` exactly matches
+that identifier before using `token_endpoint` ({{assertion-response}}).
+If either check fails, ToolGateway stops without sending the assertion
+or its credentials.
 
 ### ToolGateway Requests an ID-JAG from the IdP {#example-gateway-continue}
 
@@ -2855,40 +2855,45 @@ access token. A second redemption of AgentApp's ID-JAG at GatewayRAS
 can create a different authorization for H0 that does not permit
 continuation ({{hop-activation}}).
 
-ToolGateway checks that the user, tenant, actor, key, and source
-hop match and that the cached wiki token is valid and covers the
-lookup ({{token-reuse}}). If no cached token qualifies, ToolGateway
-starts again at {{example-gateway-ica}}. It signs a fresh proof for
-each wiki API call.
+ToolGateway checks that the user, tenant, actor, key, and source hop
+match and that the cached wiki token is valid and covers the lookup
+({{token-reuse}}). If no cached token qualifies, ToolGateway starts
+again at {{example-gateway-ica}}. It signs a fresh proof for each wiki
+API call.
 
+ToolGateway responds to errors as follows.
+
+* After HTTP 503 from any token endpoint, ToolGateway tries again later.
+* After `use_dpop_nonce` with a `DPoP-Nonce` header field, ToolGateway
+  retries at that endpoint with a fresh proof containing the supplied
+  nonce (Section 8 of {{RFC9449}}).
 * If GatewayRAS returns `invalid_request`, ToolGateway stops this
   attempt. The access token might authorize the gateway call without
   permitting continuation ({{assertion-error-response}}).
-* If a token endpoint returns HTTP 503, ToolGateway tries again later.
-* If a token endpoint returns `use_dpop_nonce` with a `DPoP-Nonce`
-  header field, ToolGateway retries at that endpoint with a fresh
-  proof containing the supplied nonce (Section 8 of {{RFC9449}}).
-* If the IdP denies the wiki audience with `access_denied`, ToolGateway
-  cannot complete the lookup. Other targets can remain available.
-* At the IdP, `invalid_grant` indicates a continuation limit
-  ({{client-limits}}). At WikiRAS, it means WikiRAS rejected the
-  ID-JAG (Section 4.4.1 of
-  {{I-D.ietf-oauth-identity-assertion-authz-grant}}), for example
-  because ToolGateway authenticated as a client other than the one
-  in `client_id`.
-* If the IdP returns `invalid_continuation`, ToolGateway stops using
-  this hop for continuation. In this example it depends on AgentApp
-  to establish a new chain ({{permanent-failure}}).
-* Ending the chain does not invalidate a cached wiki token that still
-  qualifies for reuse ({{lifecycle}}). ToolGateway can use it without
-  contacting the IdP, but cannot obtain another ID-JAG from that chain.
-* If the IdP response is lost, ToolGateway can obtain a fresh
-  assertion, which can consume another hop. ToolGateway can instead
-  repeat the same exchange with the original assertion, renewed client
-  authentication, and a fresh proof from the same key
-  ({{lost-response}}). The IdP issues at most one grant per assertion
-  ({{validation-replay}}). If it offers idempotent retry, a successful
-  retry returns that grant.
+* ToolGateway handles failures at the IdP as follows.
+
+  * If the IdP denies the wiki audience with `access_denied`,
+    ToolGateway cannot complete the lookup. Other targets can remain
+    available.
+  * The error `invalid_grant` indicates a continuation limit
+    ({{client-limits}}).
+  * After `invalid_continuation`, ToolGateway stops using this hop for
+    continuation. In this example it depends on AgentApp to establish a
+    new chain ({{permanent-failure}}). Ending the chain does not
+    invalidate a cached wiki token that still qualifies for reuse
+    ({{lifecycle}}). ToolGateway can use it without contacting the IdP,
+    but cannot obtain another ID-JAG from that chain.
+  * If the response is lost, ToolGateway can obtain a fresh assertion,
+    which can consume another hop. It can instead repeat the same
+    exchange with the original assertion, renewed client authentication,
+    and a fresh proof from the same key ({{lost-response}}). The IdP
+    issues at most one grant per assertion ({{validation-replay}}). If
+    it offers idempotent retry, a successful retry returns that grant.
+
+* At WikiRAS, `invalid_grant` means WikiRAS rejected the ID-JAG (Section
+  4.4.1 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}), for
+  example because ToolGateway authenticated as a client other than the
+  one in `client_id`.
 
 A later request can receive a partial grant. Suppose AgentApp asks
 ToolGateway to update the travel policy, and ToolGateway requests
@@ -2908,14 +2913,14 @@ Compared with an ordinary ID-JAG deployment, the gateway domain adds
 the following.
 
 * When GatewayRAS redeems a continuation-capable ID-JAG and permits
-  continuation, it binds the handle to the authorization. It advertises
-  the continuation grant profile ({{ras-processing}}, {{metadata-ras}}). It places the handle in the
-  access token and, as the CAI, issues assertions at its token
-  endpoint ({{assertion-issuance}}).
+  continuation, it binds the handle to the authorization and places it
+  in the access token ({{ras-processing}}). It advertises the
+  continuation grant profile ({{metadata-ras}}). As the CAI, it issues
+  assertions at its token endpoint ({{assertion-issuance}}).
 * ToolGateway exchanges the incoming access token for an assertion,
-  presents the assertion to the IdP with its own credentials and
-  DPoP proof, and redeems the onward ID-JAG with the DPoP-bound JWT
-  grant ({{token-exchange}}, {{onward-redemption}}).
+  presents the assertion to the IdP with its own credentials and DPoP
+  proof, and redeems the onward ID-JAG with the DPoP-bound JWT grant
+  ({{token-exchange}}, {{onward-redemption}}).
 
 AgentApp uses the base profile unchanged. WikiRAS needs only the base
 profile and the DPoP-bound JWT grant ({{protocol-roles}}).
@@ -2989,11 +2994,11 @@ links ExpenseService to the specific ExpenseRAS authorization for AT1.
 The `req_wl` claim identifies ExpenseAPI, which requested the token.
 It does not establish the assignment to ExpenseService.
 
-The CAI confirms with ExpenseRAS that this authorization is active
-and bound to H0, and that `https://idp.example/` issued the ID-JAG that
-established it ({{separate-cai}}).
-It issues an assertion identifying the Expense CAI in `iss`
-(`https://cai.expenses.example/`) and ExpenseService in `act`.
+The CAI confirms with ExpenseRAS that this authorization is active and
+bound to H0, and that `https://idp.example/` issued the ID-JAG that
+established it ({{separate-cai}}). It issues an assertion identifying
+the Expense CAI in `iss` (`https://cai.expenses.example/`) and
+ExpenseService in `act`.
 
 ### ExpenseService and TravelService Continue {#example-third-hop}
 
@@ -3067,12 +3072,13 @@ BriefingAgent holds no refresh token or other credential from Alice's
 grant, so it cannot make a root exchange of its own. Each run
 continues the chain from H0 instead.
 
-Two records govern each run. Alice's grant anchors the chain, so
-revoking the grant ends the chain whatever the task state says
-({{lifecycle-ending}}). PlatformRAS's task authorization is local
-state with its own status and expiry. Disabling the task stops the
-CAI from issuing assertions, even while the chain remains active
-({{issuance-checks}}).
+Two records govern each run.
+
+* Alice's grant anchors the chain, so revoking the grant ends the chain
+  whatever the task state says ({{lifecycle-ending}}).
+* PlatformRAS's task authorization is local state with its own status
+  and expiry. Disabling the task stops the CAI from issuing assertions,
+  even while the chain remains active ({{issuance-checks}}).
 
 The scheduler holds only the task identifier (`task-123`) and sends
 it in an authenticated trigger. BriefingAgent authenticates to the
@@ -3090,9 +3096,9 @@ Scheduler        BriefingAgent        Platform TTS
 ~~~
 
 BriefingAgent exchanges the token at the Platform CAI ({{example-ica}}).
-The CAI verifies the assignment and confirms with PlatformRAS that
-H0 remains bound to the active task authorization. It
-issues a fresh assertion.
+The CAI verifies the assignment and confirms with PlatformRAS that H0
+remains bound to the active task authorization. It issues a fresh
+assertion.
 
 BriefingAgent exchanges the assertion at the IdP for an ID-JAG with
 scope `calendar.read` and redeems it at CalendarRAS. Each successful
