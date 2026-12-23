@@ -104,7 +104,8 @@ established by redeeming an earlier ID-JAG and attests that the
 authorization permits continuation. The service presents this evidence
 as a short-lived, sender-constrained JSON Web Token (JWT), the Identity
 Continuation Assertion, in OAuth 2.0 Token Exchange. The identity
-provider decides whether to issue the next ID-JAG.
+provider decides whether to issue the next ID-JAG. This process can
+repeat across services that support continuation.
 
 --- middle
 
@@ -135,7 +136,14 @@ workload obtain its own grant for the same user.
    Exchange {{RFC8693}} for an ID-JAG addressed to the next API's RAS.
 
 The workload then redeems its ID-JAG at that RAS for an access token
-under the base profile.
+under the base profile. If the RAS permits continuation from the
+resulting authorization, the API can repeat these steps to call
+another service.
+
+The IdP enables continuation according to tenant policy and decides
+whether to issue each ID-JAG. Each RAS decides what access to grant and,
+if it implements continuation, whether to permit continuation from the
+resulting authorization.
 
 An opaque handle in the assertion identifies the earlier ID-JAG to
 the IdP. The CAI attests to three facts the IdP cannot infer from
@@ -637,10 +645,11 @@ synchronization ({{security-topology}}).
 
 * If the RAS binds the handle, it MUST do so together with issuing the
   access token.
-* The RAS MUST associate all successful redemptions of that ID-JAG,
-  including retries, with one hop. The validated issuer, handle, and
-  `tenant` if present identify the grant. The RAS decides separately
-  for each resulting authorization whether to bind the handle.
+* The RAS MUST associate all successful redemptions of the same
+  continuation-capable ID-JAG, including retries, with the same hop. The
+  validated issuer, handle, and `tenant` claim, if present, identify the
+  grant. The RAS decides separately for each resulting authorization
+  whether to bind the handle.
 * The RAS exposes the binding only within its trust domain
   ({{handle-disclosure}}).
 
@@ -1070,7 +1079,9 @@ resolves to its canonical (`iss`, `sub`) pair.
   issuer configuration, regardless of authentication method. It MUST
   NOT accept a self-asserted mapping.
 * Unless registered otherwise, `iss` is the IdP issuer identifier and
-  `sub` is the `client_id`.
+  `sub` is the `client_id`. For example, this default applies to a
+  client registered without a workload identity that authenticates
+  with a client secret or mutual TLS.
 * The IdP MUST resolve the pair using a registration for the chain's
   tenant or all tenants. Without either registration, the request fails
   as an `act` mismatch even if both strings match. Whether that client
@@ -1710,8 +1721,8 @@ under tenant policy, for example by grant or session.
   chains and those created by retry or refresh token rotation.
 
 The IdP MUST enforce every applicable limit even under concurrency.
-Limit enforcement and assertion reservation ({{validation-replay}})
-have a single outcome.
+For a continuation, the IdP enforces the limits and reserves the
+assertion ({{validation-replay}}) as a single outcome.
 
 * Limit rejection leaves no reservation.
 * Losing the reservation race yields `invalid_request` even if a limit
@@ -1828,9 +1839,11 @@ assertion. Idempotent retries return the same grant
 
 ## Authorization Enforcement {#security-authorization}
 
-Policy changes can expand access only within the chain authorization
-({{chain-authorization}}). For example, adding a target to tenant
-policy cannot expand a fixed target list. The same holds for actors.
+The IdP applies the authorization for this chain even if the user or
+actor has broader access under another ({{chain-authorization}}).
+Policy changes can expand access only within those bounds. For example,
+adding a target to tenant policy cannot expand a fixed target list.
+The same holds for actors.
 
 A looping or compromised workload can exhaust the chain's hop count.
 Fan-out limits cap children per hop and rate limits slow exhaustion
