@@ -1385,8 +1385,8 @@ policy.
 The IdP constructs the onward ID-JAG under Section 3.1 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}. Sections 5.2, 6.2,
 and 6.4 of that profile govern subject resolution and target tenant
-selection. The following table gives the source of each claim that
-continuation determines, when that claim is present.
+selection. When present, the following claims take their values from the
+sources shown.
 
 | Claim | Source of the value |
 |:------|:--------------------|
