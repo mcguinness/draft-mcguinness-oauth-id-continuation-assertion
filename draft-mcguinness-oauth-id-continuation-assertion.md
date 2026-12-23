@@ -114,9 +114,10 @@ continuation.
 # Introduction
 
 A service that receives a request on a user's behalf often needs to call
-another service. For example, an application calls a gateway to retrieve
-a wiki page. The application's access token authorizes the call to the
-gateway. The gateway needs its own access token to call the wiki, which
+another service. For example, an application such as a coding assistant
+calls a gateway to read a ticket from an issue tracker. The
+application's access token authorizes the call to the gateway. The
+gateway needs its own access token to call the issue tracker, which
 relies on a different authorization server.
 
 The Identity Assertion JWT Authorization Grant (ID-JAG) profile
@@ -125,10 +126,10 @@ profile in this document, covers the first call. The application
 presents the user's identity assertion, such as an ID Token, to the IdP
 Authorization Server (IdP) and receives an ID-JAG. It redeems the ID-JAG
 at the gateway's Resource Authorization Server (RAS) for an access
-token. The gateway typically cannot do the same for the wiki, because it
-has neither the user's identity assertion nor a refresh token. It also
-cannot redeem the application's ID-JAG, which names the application as
-its client.
+token. The gateway typically cannot do the same for the issue tracker,
+because it has neither the user's identity assertion nor a refresh
+token. It also cannot redeem the application's ID-JAG, which names the
+application as its client.
 
 This specification lets a service such as the gateway obtain its own
 ID-JAG for the next service, for the same user. It applies equally to an
@@ -145,11 +146,12 @@ example, they are as follows.
    The gateway's RAS can act as the CAI.
 2. The gateway presents this JSON Web Token (JWT) {{RFC7519}} to the IdP
    as the subject token in OAuth 2.0 Token Exchange {{RFC8693}} and
-   receives an ID-JAG for the wiki.
+   receives an ID-JAG for the issue tracker.
 
-The gateway then redeems that ID-JAG at the wiki's RAS for an access
-token. If that RAS permits continuation from the resulting
-authorization, the wiki can repeat these steps to call another service.
+The gateway then redeems that ID-JAG at the issue tracker's RAS for an
+access token. If that RAS permits continuation from the resulting
+authorization, the issue tracker can repeat these steps to call another
+service.
 
 The IdP's issuance records do not show what happened to an ID-JAG
 afterward. The Identity Continuation Assertion attests to three facts
@@ -164,8 +166,8 @@ The assertion also carries an opaque handle that the IdP placed in the
 application's ID-JAG and the gateway's RAS bound to the authorization.
 The handle lets the IdP identify the user, the ID-JAG it issued to the
 application, and the restrictions on continuing from it. The IdP decides
-whether to issue the ID-JAG, and the wiki's RAS decides what access to
-grant. Both RASes trust the same IdP.
+whether to issue the ID-JAG, and the issue tracker's RAS decides what
+access to grant. Both RASes trust the same IdP.
 
 The IdP enables continuation according to tenant policy. A RAS that
 implements continuation decides whether to permit it from each
@@ -220,14 +222,15 @@ the preceding RAS or the CAI.
 
 ## Protocol Overview {#protocol-overview}
 
-In this example, AgentApp asks ToolGateway, a Model Context Protocol
-(MCP) gateway, to retrieve a travel policy from the wiki for Alice.
-GatewayRAS acts as the CAI. GatewayRAS and WikiRAS both trust Alice's
-IdP. For configuration, HTTP messages, and error handling, see
+In this example, Alice asks AgentApp, a coding assistant, to summarize a
+ticket. AgentApp asks ToolGateway, a Model Context Protocol (MCP)
+gateway, to read the ticket from an issue tracker. GatewayRAS acts as
+the CAI. GatewayRAS and TrackerRAS both trust Alice's IdP. For
+configuration, HTTP messages, and error handling, see
 {{example-gateway}}.
 
 ~~~
-  AgentApp        IdP    GatewayRAS        ToolGateway         WikiRAS
+  AgentApp        IdP    GatewayRAS        ToolGateway       TrackerRAS
 (root client)               (RAS)       (resource server)   (target RAS)
       |  ID Token  |          |                 |                 |
       |----------->|          |                 |                 |
@@ -251,7 +254,7 @@ IdP. For configuration, HTTP messages, and error handling, see
       |            |          |---------------->|                 |
       |            |   Continuation Assertion   |                 |
       |            |<---------------------------|                 |
-      |            |     ID-JAG for WikiRAS     |                 |
+      |            |   ID-JAG for TrackerRAS    |                 |
       |            |--------------------------->|                 |
       |            |          |                 |      ID-JAG     |
       |            |          |                 |---------------->|
@@ -271,7 +274,7 @@ handle, because the binding stays in GatewayRAS's authorization state
 If the ID-JAG omits the handle, AgentApp can still call ToolGateway, but
 ToolGateway cannot continue from that authorization.
 
-### ToolGateway Calls the Wiki API {#overview-continuation}
+### ToolGateway Calls the Issue Tracker API {#overview-continuation}
 
 ToolGateway validates AgentApp's call as a resource server, then makes
 three token requests as a client. For each request, it signs a fresh
@@ -281,13 +284,15 @@ key. The first two requests are the steps this specification adds.
 1. At GatewayRAS, ToolGateway exchanges the incoming access token for
    an assertion bound to its own key ({{assertion-token-exchange}}).
    It verifies the returned IdP issuer identifier ({{assertion-response}}).
-2. At the IdP, ToolGateway presents the assertion as `subject_token`
-   to obtain an ID-JAG for WikiRAS ({{request}}). The IdP resolves
-   Alice from the handle. Chain authorization and current policy permit
-   `wiki.read` even though the incoming token grants only `tools.invoke`.
-3. At WikiRAS, ToolGateway presents the ID-JAG in `assertion` using the
-   DPoP-bound JWT grant ({{onward-redemption}}). WikiRAS ignores the new
-   handle. Only the resulting access token authorizes the wiki API call.
+2. At the IdP, ToolGateway presents the assertion as `subject_token` to
+   obtain an ID-JAG for TrackerRAS ({{request}}). The IdP resolves Alice
+   from the handle. Chain authorization and current policy permit
+   `tickets.read` even though the incoming token grants only
+   `tools.invoke`.
+3. At TrackerRAS, ToolGateway presents the ID-JAG in `assertion` using
+   the DPoP-bound JWT grant ({{onward-redemption}}). TrackerRAS ignores
+   the new handle. Only the resulting access token authorizes the issue
+   tracker API call.
 
 ToolGateway can reuse that access token for later calls under the
 same incoming authorization while it remains valid ({{token-reuse}}).
@@ -299,8 +304,8 @@ The following table summarizes what each participant determines.
 | IdP, at the root exchange | Whether to start a chain and which restrictions apply to it |
 | GatewayRAS, as the RAS | Whether AgentApp's authorization permits continuation |
 | GatewayRAS, as the CAI | Whether GatewayRAS accepted the ID-JAG, the authorization is active and permits continuation, and ToolGateway is associated with it |
-| IdP, at the continuation exchange | Whether ToolGateway may obtain the requested ID-JAG for WikiRAS |
-| WikiRAS | What access to grant |
+| IdP, at the continuation exchange | Whether ToolGateway may obtain the requested ID-JAG for TrackerRAS |
+| TrackerRAS | What access to grant |
 
 # Conventions and Definitions {#terms}
 
@@ -1103,7 +1108,7 @@ The client MUST NOT include `actor_token` or `actor_token_type`. The
 assertion's `act` claim identifies the authenticated client as the actor
 ({{client-identity}}).
 
-ToolGateway requests `wiki.read` at the IdP. It presents the assertion
+ToolGateway requests `tickets.read` at the IdP. It presents the assertion
 from GatewayRAS as the `subject_token`, authenticates with a separate
 `client_assertion`, and signs a fresh proof with the same DPoP key.
 
@@ -1119,9 +1124,9 @@ grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Atoken-exchange
 &subject_token=<continuation-assertion>
 &subject_token_type=
   urn%3Aietf%3Aparams%3Aoauth%3Atoken-type%3Aidentity-continuation
-&audience=https%3A%2F%2Fras.wiki.example%2F
-&resource=https%3A%2F%2Fapi.wiki.example%2F
-&scope=wiki.read
+&audience=https%3A%2F%2Fras.tracker.example%2F
+&resource=https%3A%2F%2Fapi.tracker.example%2F
+&scope=tickets.read
 &client_assertion_type=
   urn%3Aietf%3Aparams%3Aoauth%3Aclient-assertion-type%3Ajwt-bearer
 &client_assertion=<gateway-client-jwt-for-idp>
@@ -1472,28 +1477,28 @@ The onward ID-JAG's `client_id` identifies the current actor's OAuth
 client at the target RAS. It can differ from the client identifier at
 the IdP.
 
-#### Example ID-JAG for WikiRAS {#onward-example}
+#### Example ID-JAG for TrackerRAS {#onward-example}
 
 The following ID-JAG is returned in {{example-gateway-continue}}.
 
-* The `client_id` is `wiki-gw-27`, ToolGateway's client identifier at
-  WikiRAS. It differs from the `sub` in the outer `act`, which keeps
+* The `client_id` is `tracker-gw-27`, ToolGateway's client identifier at
+  TrackerRAS. It differs from the `sub` in the outer `act`, which keeps
   ToolGateway's canonical identity, `tool-gateway`.
 * AgentApp's root ID-JAG has no `act`, so there is no nested `act`.
-* The `tenant` claim identifies Alice's tenant at the IdP. WikiRAS uses
-  `acme-wiki` for the same tenant (`aud_tenant`).
+* The `tenant` claim identifies Alice's tenant at the IdP. TrackerRAS
+  uses `acme-tracker` for the same tenant (`aud_tenant`).
 
 ~~~ json
 {
   "iss": "https://idp.example/",
-  "aud": "https://ras.wiki.example/",
-  "sub": "wiki-pairwise-subject",
+  "aud": "https://ras.tracker.example/",
+  "sub": "tracker-pairwise-subject",
   "tenant": "tenant-123",
-  "aud_tenant": "acme-wiki",
+  "aud_tenant": "acme-tracker",
 
-  "client_id": "wiki-gw-27",
-  "resource": "https://api.wiki.example/",
-  "scope": "wiki.read",
+  "client_id": "tracker-gw-27",
+  "resource": "https://api.tracker.example/",
+  "scope": "tickets.read",
 
   "auth_time": 1710000200,
   "acr": "urn:example:loa:2",
@@ -1512,7 +1517,7 @@ The following ID-JAG is returned in {{example-gateway-continue}}.
 
   "iat": 1710000235,
   "exp": 1710000535,
-  "jti": "idjag-wiki-01"
+  "jti": "idjag-tracker-01"
 }
 ~~~
 
@@ -2649,37 +2654,37 @@ lifetime limits how long the actor can present it for a new grant
 # Examples {#examples}
 
 These examples are non-normative. The gateway example follows one
-request from AgentApp to ToolGateway and then to the wiki API
-({{protocol-overview}}). The other examples show how the source of
-the continuation handle and the lifetime of the chain can vary.
+request from AgentApp to ToolGateway and then to the issue tracker API
+({{protocol-overview}}). The other examples show how the source of the
+continuation handle and the lifetime of the chain can vary.
 
 ## Gateway with a Co-located RAS and CAI {#example-gateway}
 
-AgentApp requests the travel policy on Alice's behalf. ToolGateway
-validates the request as a resource server, then acts as a client to
-obtain a token for the wiki API. It makes three token requests on the
-first call. Each response carries its result in `access_token`.
+AgentApp requests a ticket on Alice's behalf. ToolGateway validates the
+request as a resource server, then acts as a client to obtain a token
+for the issue tracker API. It makes three token requests on the first
+call. Each response carries its result in `access_token`.
 
 | Server | Request parameter | Value sent | Result |
 |:-------|:------------------|:-----------|:-------|
 | GatewayRAS | `subject_token` | Gateway token | Assertion |
 | IdP | `subject_token` | Assertion | ID-JAG |
-| WikiRAS | `assertion` | ID-JAG | Wiki token |
+| TrackerRAS | `assertion` | ID-JAG | Tracker token |
 
-Only the last token authorizes the wiki API call. ToolGateway can
-use the continuation assertion without decoding it. It never
+Only the last token authorizes the issue tracker API call. ToolGateway
+can use the continuation assertion without decoding it. It never
 receives Alice's ID Token.
 
 ### Gateway Configuration {#example-gateway-provisioning}
 
 ToolGateway has client registrations at GatewayRAS, the IdP, and
-WikiRAS, each with its own client identifier.
+TrackerRAS, each with its own client identifier.
 
 | Server | ToolGateway's client identifier |
 |:-------|:--------------------------------|
 | GatewayRAS | `gateway-local-42` |
 | IdP | `idp-gateway-83` |
-| WikiRAS | `wiki-gw-27` |
+| TrackerRAS | `tracker-gw-27` |
 
 ToolGateway uses a separate JWT client assertion addressed to each
 server. Each client assertion's `sub` is ToolGateway's client identifier
@@ -2691,8 +2696,8 @@ the client identifiers. GatewayRAS uses that pair in the assertion's
 authenticates ToolGateway ({{client-identity}}).
 
 ToolGateway also has a DPoP key. It signs a fresh proof with that key
-for each token request and each wiki API request, using the method
-and URI of that request ({{RFC9449}}).
+for each token request and each issue tracker API request, using the
+method and URI of that request ({{RFC9449}}).
 
 * GatewayRAS protects `https://gateway.example/` and acts as the CAI.
   GatewayRAS registers ToolGateway as the operator of that resource.
@@ -2703,27 +2708,27 @@ and URI of that request ({{RFC9449}}).
 * For `tenant-123`, the IdP trusts GatewayRAS to attest to its hops and
   permits its pairing with ToolGateway's identity authority,
   `https://gateway.example/` ({{issuer-trust}}). The IdP maps
-  ToolGateway to client `wiki-gw-27` at WikiRAS.
+  ToolGateway to client `tracker-gw-27` at TrackerRAS.
 * ToolGateway's registration at the IdP applies to every tenant, so
   ToolGateway does not select a registration by tenant. With a separate
   registration for each tenant, it would need trusted local context to
   select one, such as a tenant identifier in the access token from
   GatewayRAS. Neither the assertion nor the CAI response identifies the
   tenant.
-* ToolGateway maps the travel policy lookup to the audience
-  `https://ras.wiki.example/`, resource `https://api.wiki.example/`,
-  and scope `wiki.read`.
-* WikiRAS trusts the IdP as an ID-JAG issuer and supports `jwt-dpop`.
-  It does not implement continuation. The IdP trusts WikiRAS as a
-  target, and its configuration for WikiRAS records `jwt-dpop`
+* ToolGateway maps the ticket lookup to the audience
+  `https://ras.tracker.example/`, resource
+  `https://api.tracker.example/`, and scope `tickets.read`.
+* TrackerRAS trusts the IdP as an ID-JAG issuer and supports `jwt-dpop`.
+  It does not implement continuation. The IdP trusts TrackerRAS as a
+  target, and its configuration for TrackerRAS records `jwt-dpop`
   support ({{continuation-authorization}}).
 
 ### GatewayRAS Binds H0 and Issues an Access Token {#example-gateway-root}
 
 AgentApp exchanges Alice's ID Token for an ID-JAG addressed to
 GatewayRAS ({{overview-root}}). The IdP anchors the chain to Alice's
-session and permits ToolGateway to read from eligible productivity
-tools. The wiki is currently eligible.
+session and permits ToolGateway to read from eligible APIs. The issue
+tracker API is currently eligible.
 
 The decoded root ID-JAG carries the handle for the root hop (H0).
 
@@ -2822,9 +2827,8 @@ in the following steps in either case.
 
 ToolGateway sends the incoming access token as `subject_token`
 ({{assertion-token-exchange}}). It supplies its own credentials and
-proof. It neither forwards AgentApp's proof nor sends the handle as
-a parameter. The wiki target and scope appear only in the next
-exchange.
+proof. It neither forwards AgentApp's proof nor sends the handle as a
+parameter. The target and scope appear only in the next exchange.
 
 ~~~
 POST /token HTTP/1.1
@@ -2881,9 +2885,9 @@ or its credentials.
 ### ToolGateway Requests an ID-JAG from the IdP {#example-gateway-continue}
 
 ToolGateway uses the `access_token` value from GatewayRAS as the
-`subject_token`. It identifies WikiRAS in `audience` and the wiki API
-in `resource` ({{request}}). It authenticates to the IdP and signs a
-new proof with the same key it used at GatewayRAS.
+`subject_token`. It identifies TrackerRAS in `audience` and the issue
+tracker API in `resource` ({{request}}). It authenticates to the IdP and
+signs a new proof with the same key it used at GatewayRAS.
 
 ~~~
 POST /token HTTP/1.1
@@ -2897,18 +2901,19 @@ grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Atoken-exchange
 &subject_token=<continuation-assertion>
 &subject_token_type=
   urn%3Aietf%3Aparams%3Aoauth%3Atoken-type%3Aidentity-continuation
-&audience=https%3A%2F%2Fras.wiki.example%2F
-&resource=https%3A%2F%2Fapi.wiki.example%2F
-&scope=wiki.read
+&audience=https%3A%2F%2Fras.tracker.example%2F
+&resource=https%3A%2F%2Fapi.tracker.example%2F
+&scope=tickets.read
 &client_assertion_type=
   urn%3Aietf%3Aparams%3Aoauth%3Aclient-assertion-type%3Ajwt-bearer
 &client_assertion=<gateway-client-jwt-for-idp>
 ~~~
 
-The IdP verifies the assertion, ToolGateway's identity and key, and
-the authorization for `wiki.read` ({{validation}}). The incoming
-`tools.invoke` scope alone grants no wiki access. The IdP creates
-a child hop (H1) and returns the ID-JAG shown in {{onward-example}}.
+The IdP verifies the assertion, ToolGateway's identity and key, and the
+authorization for `tickets.read` ({{validation}}). The incoming
+`tools.invoke` scope alone grants no access to the issue tracker. The
+IdP creates a child hop (H1) and returns the ID-JAG shown in
+{{onward-example}}.
 
 ~~~
 HTTP/1.1 200 OK
@@ -2917,44 +2922,44 @@ Cache-Control: no-store
 Pragma: no-cache
 
 {
-  "access_token": "<wiki-id-jag>",
+  "access_token": "<tracker-id-jag>",
   "issued_token_type": "urn:ietf:params:oauth:token-type:id-jag",
   "token_type": "N_A",
   "expires_in": 300
 }
 ~~~
 
-The IdP omits `scope` because it granted the requested `wiki.read`
+The IdP omits `scope` because it granted the requested `tickets.read`
 scope ({{success-response}}). If the IdP grants less than requested,
 ToolGateway checks whether the grant covers the operation before
 redeeming the ID-JAG ({{example-gateway-checklist}}).
 
-### ToolGateway Redeems the ID-JAG at WikiRAS {#example-gateway-terminal}
+### ToolGateway Redeems the ID-JAG at TrackerRAS {#example-gateway-terminal}
 
 ToolGateway checks that the ID-JAG's `cnf` claim contains the `jkt`
-thumbprint of its DPoP key ({{onward-redemption}}). If the check
-fails, it stops before contacting WikiRAS. Otherwise, it sends the
-`access_token` value from the IdP unchanged in `assertion` and uses
-the DPoP-bound JWT grant at WikiRAS. The separate `client_assertion`
-authenticates ToolGateway to WikiRAS.
+thumbprint of its DPoP key ({{onward-redemption}}). If the check fails,
+it stops before contacting TrackerRAS. Otherwise, it sends the
+`access_token` value from the IdP unchanged in `assertion` and uses the
+DPoP-bound JWT grant at TrackerRAS. The separate `client_assertion`
+authenticates ToolGateway to TrackerRAS.
 
 ~~~
 POST /token HTTP/1.1
-Host: ras.wiki.example
+Host: ras.tracker.example
 Content-Type: application/x-www-form-urlencoded
-DPoP: <gateway-proof-for-wikiras>
+DPoP: <gateway-proof-for-trackerras>
 
 grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-dpop
-&assertion=<wiki-id-jag>
+&assertion=<tracker-id-jag>
 &client_assertion_type=
   urn%3Aietf%3Aparams%3Aoauth%3Aclient-assertion-type%3Ajwt-bearer
-&client_assertion=<gateway-client-jwt-for-wikiras>
+&client_assertion=<gateway-client-jwt-for-trackerras>
 ~~~
 
-WikiRAS checks that `client_id` in the ID-JAG identifies the
-authenticated client, `wiki-gw-27`. It verifies the proof against
-the ID-JAG's `cnf` claim and ignores the child handle. In this
-deployment, WikiRAS binds the wiki access token to ToolGateway's key.
+TrackerRAS checks that `client_id` in the ID-JAG identifies the
+authenticated client, `tracker-gw-27`. It verifies the proof against the
+ID-JAG's `cnf` claim and ignores the child handle. In this deployment,
+TrackerRAS binds the tracker access token to ToolGateway's key.
 
 ~~~
 HTTP/1.1 200 OK
@@ -2963,45 +2968,45 @@ Cache-Control: no-store
 Pragma: no-cache
 
 {
-  "access_token": "<wiki-access-token>",
+  "access_token": "<tracker-access-token>",
   "token_type": "DPoP",
   "expires_in": 600,
-  "scope": "wiki.read"
+  "scope": "tickets.read"
 }
 ~~~
 
-WikiRAS can narrow the grant, so ToolGateway checks that the access
+TrackerRAS can narrow the grant, so ToolGateway checks that the access
 token's scope covers the lookup. A RAS that does not implement
 continuation can return `Bearer` in `token_type` instead
 ({{onward-redemption}}). If ToolGateway requires DPoP protection, it
-discards such a response (Section 5 of {{RFC9449}}). Here
-`token_type` is `DPoP`, so ToolGateway signs a fresh proof for the
-GET request with `ath` set to the hash of the wiki access token
-(Section 7 of {{RFC9449}}).
+discards such a response (Section 5 of {{RFC9449}}). Here `token_type`
+is `DPoP`, so ToolGateway signs a fresh proof for the GET request with
+`ath` set to the hash of the tracker access token (Section 7 of
+{{RFC9449}}).
 
 ~~~
-GET /pages/travel-policy HTTP/1.1
-Host: api.wiki.example
-Authorization: DPoP <wiki-access-token>
-DPoP: <gateway-proof-for-wiki-api>
+GET /tickets/1234 HTTP/1.1
+Host: api.tracker.example
+Authorization: DPoP <tracker-access-token>
+DPoP: <gateway-proof-for-tracker-api>
 ~~~
 
-ToolGateway returns the travel policy to AgentApp.
+ToolGateway returns the ticket to AgentApp.
 
 ### Reuse and Error Handling {#example-gateway-checklist}
 
-ToolGateway validates each incoming call before checking its cache.
-In this example, it matches the incoming authorization by considering
-a cached wiki token only if AgentApp presents the same incoming
-access token. A second redemption of AgentApp's ID-JAG at GatewayRAS
-can create a different authorization for H0 that does not permit
-continuation ({{hop-activation}}).
+ToolGateway validates each incoming call before checking its cache. In
+this example, it matches the incoming authorization by considering a
+cached tracker token only if AgentApp presents the same incoming access
+token. A second redemption of AgentApp's ID-JAG at GatewayRAS can create
+a different authorization for H0 that does not permit continuation
+({{hop-activation}}).
 
 ToolGateway checks that the user, tenant, actor, key, and source hop
-match and that the cached wiki token is valid and covers the lookup
+match and that the cached tracker token is valid and covers the lookup
 ({{token-reuse}}). If no cached token qualifies, ToolGateway starts
-again at {{example-gateway-ica}}. It signs a fresh proof for each wiki
-API call.
+again at {{example-gateway-ica}}. It signs a fresh proof for each issue
+tracker API call.
 
 ToolGateway responds to errors as follows.
 
@@ -3014,7 +3019,7 @@ ToolGateway responds to errors as follows.
   permitting continuation ({{assertion-error-response}}).
 * ToolGateway handles failures at the IdP as follows.
 
-  * If the IdP denies the wiki audience with `access_denied`,
+  * If the IdP denies the TrackerRAS audience with `access_denied`,
     ToolGateway cannot complete the lookup. Other targets can remain
     available.
   * The error `invalid_grant` indicates a continuation limit
@@ -3022,7 +3027,7 @@ ToolGateway responds to errors as follows.
   * After `invalid_continuation`, ToolGateway stops using this hop for
     continuation. In this example it depends on AgentApp to establish a
     new chain ({{permanent-failure}}). Ending the chain does not
-    invalidate a cached wiki token that still qualifies for reuse
+    invalidate a cached tracker token that still qualifies for reuse
     ({{lifecycle}}). ToolGateway can use it without contacting the IdP,
     but cannot obtain another ID-JAG from that chain.
   * If the response is lost, ToolGateway can obtain a fresh assertion,
@@ -3032,30 +3037,31 @@ ToolGateway responds to errors as follows.
     issues at most one grant per assertion ({{validation-replay}}). If
     it offers idempotent retry, a successful retry returns that grant.
 
-* ToolGateway handles failures at WikiRAS as follows.
+* ToolGateway handles failures at TrackerRAS as follows.
 
-  * The error `invalid_grant` means WikiRAS rejected the ID-JAG (Section
-    4.4.1 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}), for
-    example because ToolGateway authenticated as a client other than the
-    one in `client_id`.
+  * The error `invalid_grant` means TrackerRAS rejected the ID-JAG
+    (Section 4.4.1 of
+    {{I-D.ietf-oauth-identity-assertion-authz-grant}}), for example
+    because ToolGateway authenticated as a client other than the one in
+    `client_id`.
   * If the response is lost, ToolGateway can present the same ID-JAG
     again before it expires, with renewed client authentication and a
-    fresh proof. If WikiRAS accepts each ID-JAG only once, it returns
+    fresh proof. If TrackerRAS accepts each ID-JAG only once, it returns
     `invalid_grant`. ToolGateway then needs a fresh assertion and a new
     ID-JAG, which consumes another hop ({{token-reuse}}). An idempotent
     retry at the IdP does not help, because it returns the same ID-JAG.
 
 A later request can receive a partial grant. Suppose AgentApp asks
-ToolGateway to update the travel policy, and ToolGateway requests
-`wiki.read wiki.write` with a fresh assertion. If current policy
-permits only `wiki.read`, the IdP can grant that scope alone. The
-response and the ID-JAG then carry `"scope": "wiki.read"`
-({{success-response}}). ToolGateway checks the granted scope before
-redeeming the ID-JAG. Since the update requires `wiki.write`,
-ToolGateway skips redemption and reports the missing permission to
-AgentApp instead of repeating the request. If ToolGateway had also
-requested authorization details, the IdP would report any changes in
-`authorization_details`, using `[]` if it granted none.
+ToolGateway to close the ticket, and ToolGateway requests `tickets.read
+tickets.write` with a fresh assertion. If current policy permits only
+`tickets.read`, the IdP can grant that scope alone. The response and the
+ID-JAG then carry `"scope": "tickets.read"` ({{success-response}}).
+ToolGateway checks the granted scope before redeeming the ID-JAG. Since
+closing the ticket requires `tickets.write`, ToolGateway skips redemption
+and reports the missing permission to AgentApp instead of repeating the
+request. If ToolGateway had also requested authorization details, the
+IdP would report any changes in `authorization_details`, using `[]` if
+it granted none.
 
 ### What the Gateway Domain Implements {#example-gateway-implements}
 
@@ -3072,7 +3078,7 @@ the following.
   proof, and redeems the onward ID-JAG with the DPoP-bound JWT grant
   ({{token-exchange}}, {{onward-redemption}}).
 
-AgentApp uses the base profile unchanged. WikiRAS needs only the base
+AgentApp uses the base profile unchanged. TrackerRAS needs only the base
 profile and the DPoP-bound JWT grant ({{protocol-roles}}).
 
 ## A Separate CAI and a Transaction Token {#example}
