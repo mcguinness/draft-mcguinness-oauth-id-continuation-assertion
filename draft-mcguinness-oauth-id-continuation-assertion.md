@@ -178,9 +178,8 @@ The IdP, the CAI, the continuing workload, and each RAS from which
 workloads continue implement this specification. In the gateway example,
 the parties have the following roles.
 
-* The application is the root client. It uses the base profile
-  unchanged. The exchange in which it obtains its ID-JAG is the root
-  exchange.
+* The application is the root client. The exchange in which it obtains
+  its ID-JAG is the root exchange.
 * The gateway, a workload acting on the user's behalf, is the continuing
   client. It serves the incoming request as a resource server and acts
   as a client when requesting access to the next service.
