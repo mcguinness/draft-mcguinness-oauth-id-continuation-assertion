@@ -772,8 +772,11 @@ before issuing the assertion.
 
 A domain can further restrict issuance by workload, target, or purpose.
 These restrictions apply only to issuance by the CAI. This specification
-does not convey them to the IdP. Hints and propagated context cannot
-expand the IdP's authority ({{continuation-authorization}}).
+does not convey them to the IdP, so a workload that obtains an assertion
+for one intended target can present it in a request for another. The IdP
+enforces target restrictions through the chain authorization and current
+policy. Hints and propagated context cannot expand the IdP's authority
+({{continuation-authorization}}).
 
 ### Authorization Evidence {#handle-propagation}
 
