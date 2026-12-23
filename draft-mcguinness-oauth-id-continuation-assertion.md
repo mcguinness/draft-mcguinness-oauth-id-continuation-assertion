@@ -167,9 +167,7 @@ whether to issue the ID-JAG, and the wiki's RAS decides what access to
 grant.
 
 Both RASes trust the same IdP. The application uses the base profile
-unchanged and need not know which services the gateway will call. If no
-service continues from the wiki, its RAS needs only the base profile,
-with support for key-bound ID-JAGs ({{protocol-roles}}).
+unchanged and need not know which services the gateway will call.
 
 This specification complements OAuth Identity and Authorization Chaining
 Across Domains {{RFC10092}} and defines no new access token format.
