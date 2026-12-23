@@ -765,10 +765,10 @@ before issuing the assertion.
      (Section 12.2 of {{I-D.ietf-oauth-transaction-tokens}}).
 
 5. Current authorization. The authorization for this request remains
-   active and the handle remains bound to it. A binding to another
-   authorization for the same hop does not satisfy this check. The CAI
-   relies on RAS authorization state or the other evidence that
-   {{handle-propagation}} and {{separate-cai}} permit.
+   active and the handle remains bound to it, as shown by RAS
+   authorization state or the other evidence that {{handle-propagation}}
+   and {{separate-cai}} permit. A binding to another authorization for
+   the same hop does not satisfy this check.
 
 A domain can further restrict issuance by workload, target, or purpose.
 These restrictions apply only to issuance by the CAI. This specification
