@@ -766,16 +766,22 @@ start a new continuation after the supporting evidence expires.
 
 A separate CAI MUST obtain the handle, and evidence that it remains
 bound to the active authorization, from a source authoritative for the
-RAS within its domain. The sources are RAS authorization state, an
-introspection response or a self-contained, short-lived token issued by
-the RAS. A Transaction Token alone is not sufficient. The CAI verifies
-its handle against one of these sources.
+RAS within its domain. The sources are as follows.
+
+* RAS authorization state.
+* An introspection response.
+* A self-contained, short-lived token issued by the RAS.
+
+A Transaction Token alone is not sufficient. The CAI verifies its handle
+against one of these sources.
 
 The CAI MUST determine from this evidence which IdP issued the accepted
-ID-JAG. The handle does not identify that IdP. Configuration is
-sufficient only if the same IdP issued every ID-JAG for which the CAI
-could still accept evidence. If the RAS accepts ID-JAGs from several
-IdPs, the RAS and CAI agree on how the evidence identifies the issuer.
+ID-JAG. The handle does not identify that IdP.
+
+* Configuration is sufficient only if the same IdP issued every ID-JAG
+  for which the CAI could still accept evidence.
+* If the RAS accepts ID-JAGs from several IdPs, the RAS and CAI agree on
+  how the evidence identifies the issuer.
 
 Before relying on a handle in a token or introspection response, the
 CAI MUST establish through the RAS's metadata ({{metadata-ras}}) or
