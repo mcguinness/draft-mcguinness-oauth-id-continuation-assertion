@@ -116,7 +116,7 @@ continuation.
 A service that receives a request on a user's behalf often needs to call
 another service. For example, an application such as a coding assistant
 calls a gateway to read a ticket from an issue tracker. The
-application's access token authorizes the call to the gateway. The
+application's access token authorizes the call to the gateway, but the
 gateway needs its own access token to call the issue tracker, which
 relies on a different authorization server.
 
@@ -137,8 +137,8 @@ API that calls another API, a workload that receives a forwarded
 request, and a workload that runs a scheduled task for the user
 ({{examples}}).
 
-This specification adds two steps to the base profile. In the gateway
-example, they are as follows.
+This specification adds two steps to the base profile, shown here for
+the gateway.
 
 1. The gateway presents the application's access token to a Continuation
    Assertion Issuer (CAI) that the IdP trusts and receives an Identity
@@ -155,7 +155,7 @@ service.
 
 The IdP's issuance records do not show what happened to an ID-JAG
 afterward. The Identity Continuation Assertion attests to three facts
-the IdP needs before it issues the ID-JAG.
+the IdP needs before it issues the next ID-JAG.
 
 * The gateway's RAS accepted the application's ID-JAG.
 * The resulting authorization is still active, and the RAS permits
@@ -165,13 +165,12 @@ the IdP needs before it issues the ID-JAG.
 The assertion also carries an opaque handle that the IdP placed in the
 application's ID-JAG and the gateway's RAS bound to the authorization.
 The handle lets the IdP identify the user, the ID-JAG it issued to the
-application, and the restrictions on continuing from it. The IdP decides
-whether to issue the ID-JAG, and the issue tracker's RAS decides what
-access to grant. Both RASes trust the same IdP.
+application, and the restrictions on continuing from it.
 
-The IdP enables continuation according to tenant policy. A RAS that
-implements continuation decides whether to permit it from each
-authorization.
+The IdP enables continuation according to tenant policy and decides
+whether to issue each ID-JAG. Each RAS decides what access to grant and,
+if it implements continuation, whether to permit continuation from the
+resulting authorization.
 
 The application uses the base profile unchanged and need not know which
 APIs the gateway will call. A RAS that does not implement continuation
