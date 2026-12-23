@@ -2623,6 +2623,12 @@ and URI of that request ({{RFC9449}}).
   permits its pairing with ToolGateway's identity authority,
   `https://gateway.example/` ({{issuer-trust}}). The IdP maps
   ToolGateway to client `wiki-gw-27` at WikiRAS.
+* ToolGateway's registration at the IdP applies to every tenant, so
+  ToolGateway does not select a registration by tenant. With a separate
+  registration for each tenant, it would need trusted local context to
+  select one, such as a tenant identifier in the access token from
+  GatewayRAS. Neither the assertion nor the CAI response identifies the
+  tenant.
 * ToolGateway maps the travel policy lookup to the audience
   `https://ras.wiki.example/`, resource `https://api.wiki.example/`,
   and scope `wiki.read`.
