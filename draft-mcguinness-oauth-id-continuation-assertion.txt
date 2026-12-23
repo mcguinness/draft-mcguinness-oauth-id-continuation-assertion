@@ -239,7 +239,7 @@ Table of Contents
    authorization, the wiki can repeat these steps to call another
    service.
 
-   The IdP knows which ID-JAGs it issued, but not what happened to them
+   The IdP's issuance records do not show what happened to an ID-JAG
    afterward.  The Identity Continuation Assertion attests to three
    facts the IdP needs before it issues the ID-JAG.
 
@@ -297,8 +297,10 @@ Table of Contents
     +=====================+==========================================+
     | Root client         | None                                     |
     +---------------------+------------------------------------------+
-    | IdP                 | Chains, handles, and assertion           |
-    |                     | validation (Section 4.1, Section 4.4)    |
+    | IdP                 | Chain and hop state, assertion           |
+    |                     | validation, continuation authorization,  |
+    |                     | replay prevention, and limits            |
+    |                     | (Section 4.1, Section 4.4, Section 5)    |
     +---------------------+------------------------------------------+
     | RAS that implements | Handle and access token binding          |
     | continuation (a     | (Section 4.2), continuation metadata     |
@@ -320,7 +322,11 @@ Table of Contents
     | implementing        |                                          |
     | continuation        |                                          |
     +---------------------+------------------------------------------+
-    | Any other RAS       | None                                     |
+    | RAS that accepts    | None                                     |
+    | only root ID-JAGs   |                                          |
+    | without             |                                          |
+    | implementing        |                                          |
+    | continuation        |                                          |
     +---------------------+------------------------------------------+
 
                                  Table 1
@@ -919,15 +925,19 @@ Table of Contents
           [I-D.ietf-oauth-transaction-tokens]).
 
    5.  Current authorization.  The authorization for this request
-       remains active and the handle remains bound to it.  A binding to
-       another authorization for the same hop does not satisfy this
-       check.  The CAI relies on RAS authorization state or the other
-       evidence that Section 4.3.2 and Section 4.3.2.1 permit.
+       remains active and the handle remains bound to it, as shown by
+       RAS authorization state or the other evidence that Section 4.3.2
+       and Section 4.3.2.1 permit.  A binding to another authorization
+       for the same hop does not satisfy this check.
 
    A domain can further restrict issuance by workload, target, or
-   purpose.  These restrictions apply only to issuance by the CAI.  This
-   specification does not convey them to the IdP.  Hints and propagated
-   context cannot expand the IdP's authority (Section 4.4.4.3).
+   purpose.  These restrictions apply only to issuance by the CAI.  The
+   assertion's aud identifies the IdP, and the assertion carries no
+   target restriction.  A workload that obtains an assertion for one
+   intended target can therefore present it in a request for another.
+   The IdP enforces target restrictions through the chain authorization
+   and current policy.  Hints and propagated context cannot expand the
+   IdP's authority (Section 4.4.4.3).
 
 4.3.2.  Authorization Evidence
 
@@ -2135,6 +2145,14 @@ Table of Contents
    tenant later restores permission.  Changes to policy on root
    exchanges, actors, or targets do not end a chain.  Ending a chain
    blocks both continuation and idempotent retry (Section 4.4.8).
+
+   Revoking a subtree does not stop an actor from obtaining an
+   equivalent grant through another active hop, if the chain
+   authorization, current policy, and continuation limits permit it.
+   For example, a fresh assertion for the revoked hop's parent can yield
+   a sibling hop.  Revoking the entire chain stops further grants
+   through that chain.  Preventing equivalent grants through other
+   chains requires a policy restriction.
 
    RAS withdrawal can take effect later if the CAI relies on a self-
    contained token (Section 4.3.2) or a cached introspection response
