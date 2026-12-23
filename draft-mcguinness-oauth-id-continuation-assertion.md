@@ -1151,7 +1151,7 @@ checks ({{idempotent-retry}}).
       and `subject_token_type`) have the specified values.
    3. Neither `actor_token` nor `actor_token_type` is present.
    4. If present, `authorization_details` is a JSON array of objects.
-   5. Any `resource` value conforms to Section 2 of {{RFC8707}}. Failure
+   5. Each `resource` value conforms to Section 2 of {{RFC8707}}. Failure
       results in `invalid_target`.
    6. Any `scope` value conforms to Section 3.3 of {{RFC6749}}. Failure
       results in `invalid_scope`.
