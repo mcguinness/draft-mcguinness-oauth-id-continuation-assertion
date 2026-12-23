@@ -308,8 +308,9 @@ with its own key.
    Identity Continuation Assertion bound to its key
    ({{assertion-token-exchange}}). GatewayRAS, acting as the CAI, first
    checks that the authorization is active, permits continuation, and is
-   associated with ToolGateway. ToolGateway verifies that it trusts the
-   IdP named in the response ({{assertion-response}}).
+   associated with ToolGateway. Before contacting the IdP named in the
+   response, ToolGateway verifies that it trusts that IdP for
+   continuation from GatewayRAS ({{assertion-response}}).
 5. At the IdP, ToolGateway presents the assertion to obtain an ID-JAG
    for TrackerRAS with the scope `tickets.read` ({{request}}). The IdP
    uses the handle to identify Alice and the chain. The chain
