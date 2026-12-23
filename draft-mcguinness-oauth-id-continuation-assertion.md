@@ -100,14 +100,14 @@ behalf can obtain its own ID-JAG to call another service. The service
 need not hold the user's identity assertion, and the user need not be
 present.
 
-The continuation profile defines the Identity Continuation Assertion,
-a short-lived, sender-constrained JSON Web Token (JWT). The assertion
-links the service to an authorization established by redeeming an
-earlier ID-JAG. A trusted issuer attests that the authorization is
-active and permits continuation. The service presents the assertion
-in OAuth 2.0 Token Exchange. The identity provider decides
-whether to issue the next ID-JAG. This process can repeat across
-services that support continuation.
+The continuation profile defines the Identity Continuation Assertion, a
+short-lived, sender-constrained JSON Web Token (JWT) that links the
+service to an authorization established by redeeming an earlier ID-JAG.
+A trusted issuer attests that the authorization is active and permits
+continuation. The service presents the assertion in OAuth 2.0 Token
+Exchange, and the identity provider decides whether to issue the next
+ID-JAG. This process can repeat across services that support
+continuation.
 
 --- middle
 
@@ -119,11 +119,10 @@ gateway. The gateway needs its own access token to call the wiki.
 
 Under the base Identity Assertion JWT Authorization Grant (ID-JAG)
 profile {{I-D.ietf-oauth-identity-assertion-authz-grant}}, a client
-obtains an ID-JAG from the IdP Authorization Server (IdP) and redeems
-it at a Resource Authorization Server (RAS) for an access token.
-
-The gateway typically has neither the user's identity assertion nor
-a refresh token. It may also lack the user's identifier at the wiki.
+obtains an ID-JAG from the IdP Authorization Server (IdP) and redeems it
+at a Resource Authorization Server (RAS) for an access token. The
+gateway typically has neither the user's identity assertion nor a
+refresh token. It may also lack the user's identifier at the wiki.
 
 The application's ID-JAG identifies the client that can redeem it, and
 the access token authorizes a call to the gateway. Neither credential
@@ -139,18 +138,19 @@ A Continuation Assertion Issuer (CAI) trusted by the IdP attests to
 these facts in an Identity Continuation Assertion ({{assertion}}) and
 binds it to the gateway's key. The gateway presents this JSON Web Token
 (JWT) {{RFC7519}} as the subject token in OAuth 2.0 Token Exchange
-{{RFC8693}}. The IdP decides whether to issue an ID-JAG for the wiki.
-The wiki's RAS decides what access to grant.
-The incoming token's scope alone neither grants nor limits access
-to the wiki ({{chain-authorization}}).
+{{RFC8693}}.
 
-This profile applies when the RASes trust a common IdP. When the
-application obtains its ID-JAG, it need not know which services
-the gateway will call.
+The IdP decides whether to issue an ID-JAG for the wiki, and the wiki's
+RAS decides what access to grant. The incoming token's scope alone
+neither grants nor limits access to the wiki ({{chain-authorization}}).
 
-This specification complements OAuth Identity and Authorization
-Chaining Across Domains {{RFC10092}} and defines no new access
-token format. For offline attenuation, see {{decision-rule}}.
+Continuation applies when the RASes trust a common IdP. When the
+application obtains its ID-JAG, it need not know which services the
+gateway will call.
+
+This specification complements OAuth Identity and Authorization Chaining
+Across Domains {{RFC10092}} and defines no new access token format. For
+offline attenuation, see {{decision-rule}}.
 
 ## Relationship to ID-JAG {#protocol-roles}
 
@@ -228,10 +228,10 @@ ToolGateway cannot continue from that authorization.
 
 ### ToolGateway Calls the Wiki API {#overview-continuation}
 
-ToolGateway validates AgentApp's call as a resource server. It then
-acts as a client using Demonstrating Proof of Possession (DPoP)
-{{RFC9449}}. ToolGateway signs a fresh proof with its own key for
-each of the three token requests.
+ToolGateway validates AgentApp's call as a resource server, then makes
+three token requests as a client. For each request, it signs a fresh
+Demonstrating Proof of Possession (DPoP) proof {{RFC9449}} with its own
+key.
 
 1. At GatewayRAS, ToolGateway exchanges the incoming access token for
    an assertion bound to its own key ({{assertion-token-exchange}}).
