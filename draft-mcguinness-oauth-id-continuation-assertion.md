@@ -1703,16 +1703,16 @@ the chain.
   ({{decision-rule}}).
 
 The following example chain has four hops, one for each ID-JAG the IdP
-issued.
+issued. ExpenseRAS and TravelRAS permit continuation.
 
 ~~~
-H0  GatewayRAS
+H0  ExpenseRAS
 |
-+-- H1  WikiRAS
++-- H1  TravelRAS
 |   |
-|   +-- H3  SearchRAS
+|   +-- H3  BookingRAS
 |
-+-- H2  CalendarRAS
++-- H2  ReceiptsRAS
 ~~~
 
 H0 is the root hop. H1 and H2 are siblings, so the fan-out of H0 is two.
