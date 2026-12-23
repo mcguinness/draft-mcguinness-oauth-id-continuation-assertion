@@ -168,7 +168,8 @@ whether to issue the ID-JAG, and the wiki's RAS decides what access to
 grant.
 
 Both RASes trust the same IdP. The application uses the base profile
-unchanged and need not know which services the gateway will call.
+unchanged and need not know which services the gateway will call. This
+specification defines no new access token format.
 
 ## Relationship to Other Specifications {#relationships}
 
@@ -196,14 +197,12 @@ the parties have the following roles.
 
 ### Identity and Authorization Chaining Across Domains {#relationship-chaining}
 
-This specification complements OAuth Identity and Authorization Chaining
-Across Domains {{RFC10092}}, which also supports access across several
-domains. There, the authorization server in the client's own domain
-issues the grant, and the authorization server in the next domain trusts
-it as an issuer. With continuation, the IdP issues every ID-JAG and
-relies on evidence from the client's domain for each onward ID-JAG. The
-target RAS need not trust the preceding RAS or the CAI. This
-specification defines no new access token format.
+In OAuth Identity and Authorization Chaining Across Domains
+{{RFC10092}}, the authorization server in the client's domain issues a
+grant that the authorization server in the next domain trusts.
+
+In the continuation profile, the IdP issues every ID-JAG. The target RAS
+trusts the IdP and need not trust the preceding RAS or the CAI.
 
 ## Protocol Overview {#protocol-overview}
 
