@@ -170,7 +170,9 @@ grant.
 Both RASes trust the same IdP. The application uses the base profile
 unchanged and need not know which services the gateway will call.
 
-## Relationship to ID-JAG and RFC 10092 {#protocol-roles}
+## Relationship to Other Specifications {#relationships}
+
+### Identity Assertion JWT Authorization Grant {#protocol-roles}
 
 The IdP, the CAI, the continuing workload, and each RAS from which
 workloads continue implement this specification. In the gateway example,
@@ -191,6 +193,8 @@ the parties have the following roles.
   the DPoP-bound JWT grant
   (`urn:ietf:params:oauth:grant-type:jwt-dpop`), used to redeem onward
   ID-JAGs ({{onward-redemption}}).
+
+### Identity and Authorization Chaining Across Domains {#relationship-chaining}
 
 This specification complements OAuth Identity and Authorization Chaining
 Across Domains {{RFC10092}}, which also supports access across several
