@@ -259,6 +259,7 @@ Table of Contents
 
    Both RASes trust the same IdP.  The application uses the base profile
    unchanged and need not know which services the gateway will call.
+   This specification defines no new access token format.
 
 1.1.  Relationship to Other Specifications
 
@@ -290,14 +291,13 @@ Table of Contents
 
 1.1.2.  Identity and Authorization Chaining Across Domains
 
-   This specification complements OAuth Identity and Authorization
-   Chaining Across Domains [RFC10092], which also supports access across
-   several domains.  There, the authorization server in the client's own
-   domain issues the grant, and the authorization server in the next
-   domain trusts it as an issuer.  With continuation, the IdP issues
-   every ID-JAG and relies on evidence from the client's domain for each
-   onward ID-JAG.  The target RAS need not trust the preceding RAS or
-   the CAI.  This specification defines no new access token format.
+   In OAuth Identity and Authorization Chaining Across Domains
+   [RFC10092], the authorization server in the client's domain issues a
+   grant that the authorization server in the next domain trusts.
+
+   In the continuation profile defined in this specification, the IdP
+   issues every ID-JAG.  The target RAS trusts the IdP and need not
+   trust the preceding RAS or the CAI.
 
 1.2.  Protocol Overview
 
@@ -589,8 +589,7 @@ Table of Contents
 
    The exchange and redemption procedures in Sections 4.3 and 4.4 of
    [I-D.ietf-oauth-identity-assertion-authz-grant] apply at each hop
-   except where the continuation profile defined in this specification
-   says otherwise.
+   except where the continuation profile specifies otherwise.
 
    The protocol has the following steps.  The IdP records a hop each
    time it issues an ID-JAG in a chain.
@@ -2022,9 +2021,9 @@ Table of Contents
    access.
 
    If several RAS authorizations share a hop and a continuing actor, the
-   IdP cannot tell from an assertion which of them it is based on.
+   assertion does not identify which authorization supports the request.
    Separate chains let the IdP enforce different restrictions for each
-   (Appendix B.3).
+   authorization (Appendix B.3).
 
 5.2.  Lifecycle Anchors
 
@@ -3107,9 +3106,10 @@ A.7.1.  IdP-Mediated Continuation
    [I-D.fletcher-oauth-txn-token-chaining-profile].
 
    Continuation depends on an available IdP trusted by both domains.
-   Each new continuation typically takes three token requests, one of
-   them to the IdP, and adds a hop.  A gateway that calls many services
-   for one request can reduce this by reusing access tokens
+   Each new continuation typically requires three token requests,
+   including one to the IdP, and adds one hop.  A gateway can avoid
+   additional continuations by reusing a valid access token that covers
+   subsequent requests under the same incoming authorization
    (Appendix A.4).
 
 A.7.2.  CAI Attestation and ID-JAG Redemption

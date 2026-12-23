@@ -1637,7 +1637,8 @@ application, and the restrictions on continuing from it. The IdP decides
 whether to issue the ID-JAG, and the wiki's RAS decides what access to
 grant.<a href="#section-1-9" class="pilcrow">¶</a></p>
 <p id="section-1-10">Both RASes trust the same IdP. The application uses the base profile
-unchanged and need not know which services the gateway will call.<a href="#section-1-10" class="pilcrow">¶</a></p>
+unchanged and need not know which services the gateway will call. This
+specification defines no new access token format.<a href="#section-1-10" class="pilcrow">¶</a></p>
 <div id="relationships">
 <section id="section-1.1">
         <h3 id="name-relationship-to-other-speci">
@@ -1685,14 +1686,12 @@ ID-JAGs (<a href="#onward-redemption" class="auto internal xref">Section 4.5</a>
           <h4 id="name-identity-and-authorization-">
 <a href="#section-1.1.2" class="section-number selfRef">1.1.2. </a><a href="#name-identity-and-authorization-" class="section-name selfRef">Identity and Authorization Chaining Across Domains</a>
           </h4>
-<p id="section-1.1.2-1">This specification complements OAuth Identity and Authorization Chaining
-Across Domains <span>[<a href="#RFC10092" class="cite xref">RFC10092</a>]</span>, which also supports access across several
-domains. There, the authorization server in the client's own domain
-issues the grant, and the authorization server in the next domain trusts
-it as an issuer. With continuation, the IdP issues every ID-JAG and
-relies on evidence from the client's domain for each onward ID-JAG. The
-target RAS need not trust the preceding RAS or the CAI. This
-specification defines no new access token format.<a href="#section-1.1.2-1" class="pilcrow">¶</a></p>
+<p id="section-1.1.2-1">In OAuth Identity and Authorization Chaining Across Domains
+<span>[<a href="#RFC10092" class="cite xref">RFC10092</a>]</span>, the authorization server in the client's domain issues a
+grant that the authorization server in the next domain trusts.<a href="#section-1.1.2-1" class="pilcrow">¶</a></p>
+<p id="section-1.1.2-2">In the continuation profile defined in this specification, the IdP
+issues every ID-JAG. The target RAS trusts the IdP and need not trust
+the preceding RAS or the CAI.<a href="#section-1.1.2-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -2113,8 +2112,7 @@ authorization, and issuance.<a href="#section-3.2-6" class="pilcrow">¶</a></p>
       </h2>
 <p id="section-4-1">The exchange and redemption procedures in Sections 4.3 and 4.4 of
 <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span> apply at each hop
-except where the continuation profile defined in this specification says
-otherwise.<a href="#section-4-1" class="pilcrow">¶</a></p>
+except where the continuation profile specifies otherwise.<a href="#section-4-1" class="pilcrow">¶</a></p>
 <p id="section-4-2">The protocol has the following steps. The IdP records a hop each time
 it issues an ID-JAG in a chain.<a href="#section-4-2" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="section-4-3">
@@ -4011,9 +4009,9 @@ to expand during the chain's lifetime (<a href="#security-authorization" class="
 <p id="section-5.1-4">The root audience and scope alone neither authorize nor limit later
 targets. RAS permissions and CAI attestation confer no onward access.<a href="#section-5.1-4" class="pilcrow">¶</a></p>
 <p id="section-5.1-5">If several RAS authorizations share a hop and a continuing actor, the
-IdP cannot tell from an assertion which of them it is based on. Separate
-chains let the IdP enforce different restrictions for each
-(<a href="#example-background" class="auto internal xref">Appendix B.3</a>).<a href="#section-5.1-5" class="pilcrow">¶</a></p>
+assertion does not identify which authorization supports the request.
+Separate chains let the IdP enforce different restrictions for each
+authorization (<a href="#example-background" class="auto internal xref">Appendix B.3</a>).<a href="#section-5.1-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="lifecycle-anchors">
@@ -5472,9 +5470,10 @@ crossing domains. This specification does not define how to validate an
 attenuated credential for continuation. For other trust arrangements,
 see <span>[<a href="#I-D.fletcher-oauth-txn-token-chaining-profile" class="cite xref">I-D.fletcher-oauth-txn-token-chaining-profile</a>]</span>.<a href="#appendix-A.7.1-1" class="pilcrow">¶</a></p>
 <p id="appendix-A.7.1-2">Continuation depends on an available IdP trusted by both domains. Each
-new continuation typically takes three token requests, one of them to
-the IdP, and adds a hop. A gateway that calls many services for one
-request can reduce this by reusing access tokens (<a href="#token-reuse" class="auto internal xref">Appendix A.4</a>).<a href="#appendix-A.7.1-2" class="pilcrow">¶</a></p>
+new continuation typically requires three token requests, including one
+to the IdP, and adds one hop. A gateway can avoid additional
+continuations by reusing a valid access token that covers subsequent
+requests under the same incoming authorization (<a href="#token-reuse" class="auto internal xref">Appendix A.4</a>).<a href="#appendix-A.7.1-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="rationale-grant-type">
