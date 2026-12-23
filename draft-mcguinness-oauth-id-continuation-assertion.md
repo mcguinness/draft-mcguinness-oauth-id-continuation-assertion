@@ -1794,12 +1794,12 @@ A chain MUST NOT outlive its anchor.
 Only grant-anchored chains can outlive logout ({{example-background}}),
 even if the session produced the grant.
 
-The IdP observes, through a policy event or at the next continuation,
-that the tenant has withdrawn permission to continue the chain.
-Withdrawing this permission is a decision to end that chain. Changes to
-policy on root exchanges, actors, or targets do not end it. Restoring
-permission cannot revive an ended chain. Ending a chain blocks both
-continuation and idempotent retry ({{idempotent-retry}}).
+If the tenant withdraws permission to continue a chain, the IdP observes
+this through a policy event or at the next continuation. Once observed,
+the withdrawal ends the chain permanently, even if the tenant later
+restores permission. Changes to policy on root exchanges, actors, or
+targets do not end a chain. Ending a chain blocks both continuation and
+idempotent retry ({{idempotent-retry}}).
 
 RAS withdrawal can take effect later if the CAI relies on a
 self-contained token ({{handle-propagation}}) or a cached introspection
