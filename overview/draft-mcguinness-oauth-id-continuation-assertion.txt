@@ -408,8 +408,9 @@ Table of Contents
        for an Identity Continuation Assertion bound to its key
        (Section 4.3.3).  GatewayRAS, acting as the CAI, first checks
        that the authorization is active, permits continuation, and is
-       associated with ToolGateway.  ToolGateway verifies that it trusts
-       the IdP named in the response (Section 4.3.3.3).
+       associated with ToolGateway.  Before contacting the IdP named in
+       the response, ToolGateway verifies that it trusts that IdP for
+       continuation from GatewayRAS (Section 4.3.3.3).
 
    5.  At the IdP, ToolGateway presents the assertion to obtain an ID-
        JAG for TrackerRAS with the scope tickets.read (Section 4.4.1).
@@ -633,30 +634,30 @@ Table of Contents
    [I-D.ietf-oauth-identity-assertion-authz-grant] apply at each hop
    except where the continuation profile specifies otherwise.
 
-   The protocol has the following steps.  The IdP records a hop each
-   time it issues an ID-JAG in a chain.
+   The protocol proceeds as follows.  The IdP records a hop each time it
+   issues an ID-JAG in a chain.
 
-   1.  The IdP establishes a chain and issues the root client an ID-JAG
-       that contains a handle (Section 4.1).
+   *  In the root exchange, the IdP establishes a chain and issues the
+      root client an ID-JAG that contains a handle (Section 4.1).
 
-   2.  A continuation-aware RAS accepts the ID-JAG.  If it permits
-       continuation, it binds the handle to the resulting authorization
-       (Section 4.2).
+   *  A continuation-aware RAS accepts the ID-JAG.  If it permits
+      continuation, it binds the handle to the resulting authorization
+      (Section 4.2).
 
-   3.  The CAI uses that binding to issue an assertion to the continuing
-       client (Section 4.3).
+   *  The CAI uses that binding to issue an assertion to the continuing
+      client (Section 4.3).
 
-   4.  The IdP validates the assertion and evaluates the client's
-       request under the chain authorization and current policy.  If
-       they permit the request, the IdP issues an onward ID-JAG that
-       contains a new handle (Section 4.4).
+   *  In the continuation exchange, the IdP validates the assertion and
+      evaluates the client's request under the chain authorization and
+      current policy.  If they permit the request, the IdP issues an
+      onward ID-JAG that contains a new handle (Section 4.4).
 
-   5.  The client redeems the onward ID-JAG at the target RAS
-       (Section 4.5).
+   *  The client redeems the onward ID-JAG at the target RAS
+      (Section 4.5).
 
-   At redemption, a continuation-aware target RAS performs step 2.  If
-   it permits continuation, a workload can repeat steps 3 through 5 from
-   the new hop.
+   A continuation-aware target RAS processes the onward ID-JAG under
+   Section 4.2.  If it permits continuation, a workload can obtain an
+   assertion for the new hop and continue from it.
 
    Section 4.6 describes how the client handles errors from the IdP.
    Section 5 specifies the authorization, lifetime, and limits of the

@@ -1819,8 +1819,9 @@ with its own key.<a href="#section-1.2.2-1" class="pilcrow">¶</a></p>
 Identity Continuation Assertion bound to its key
 (<a href="#assertion-token-exchange" class="auto internal xref">Section 4.3.3</a>). GatewayRAS, acting as the CAI, first
 checks that the authorization is active, permits continuation, and is
-associated with ToolGateway. ToolGateway verifies that it trusts the
-IdP named in the response (<a href="#assertion-response" class="auto internal xref">Section 4.3.3.3</a>).<a href="#section-1.2.2-2.1.1" class="pilcrow">¶</a></p>
+associated with ToolGateway. Before contacting the IdP named in the
+response, ToolGateway verifies that it trusts that IdP for
+continuation from GatewayRAS (<a href="#assertion-response" class="auto internal xref">Section 4.3.3.3</a>).<a href="#section-1.2.2-2.1.1" class="pilcrow">¶</a></p>
 </li>
             <li id="section-1.2.2-2.2">
               <p id="section-1.2.2-2.2.1">At the IdP, ToolGateway presents the assertion to obtain an ID-JAG
@@ -2167,36 +2168,36 @@ authorization, and issuance.<a href="#section-3.2-6" class="pilcrow">¶</a></p>
 <p id="section-4-1">The exchange and redemption procedures in Sections 4.3 and 4.4 of
 <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span> apply at each hop
 except where the continuation profile specifies otherwise.<a href="#section-4-1" class="pilcrow">¶</a></p>
-<p id="section-4-2">The protocol has the following steps. The IdP records a hop each time
-it issues an ID-JAG in a chain.<a href="#section-4-2" class="pilcrow">¶</a></p>
-<ol start="1" type="1" class="normal type-1" id="section-4-3">
-<li id="section-4-3.1">
-          <p id="section-4-3.1.1">The IdP establishes a chain and issues the root client an ID-JAG
-that contains a handle (<a href="#root-establishment" class="auto internal xref">Section 4.1</a>).<a href="#section-4-3.1.1" class="pilcrow">¶</a></p>
+<p id="section-4-2">The protocol proceeds as follows. The IdP records a hop each time it
+issues an ID-JAG in a chain.<a href="#section-4-2" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-4-3.1">
+          <p id="section-4-3.1.1">In the root exchange, the IdP establishes a chain and issues the root
+client an ID-JAG that contains a handle (<a href="#root-establishment" class="auto internal xref">Section 4.1</a>).<a href="#section-4-3.1.1" class="pilcrow">¶</a></p>
 </li>
-        <li id="section-4-3.2">
+        <li class="normal" id="section-4-3.2">
           <p id="section-4-3.2.1">A continuation-aware RAS accepts the ID-JAG. If it permits
 continuation, it binds the handle to the resulting authorization
 (<a href="#ras-processing" class="auto internal xref">Section 4.2</a>).<a href="#section-4-3.2.1" class="pilcrow">¶</a></p>
 </li>
-        <li id="section-4-3.3">
+        <li class="normal" id="section-4-3.3">
           <p id="section-4-3.3.1">The CAI uses that binding to issue an assertion to the continuing
 client (<a href="#assertion-issuance" class="auto internal xref">Section 4.3</a>).<a href="#section-4-3.3.1" class="pilcrow">¶</a></p>
 </li>
-        <li id="section-4-3.4">
-          <p id="section-4-3.4.1">The IdP validates the assertion and evaluates the client's request
-under the chain authorization and current policy. If they permit
-the request, the IdP issues an onward ID-JAG that contains a new
-handle (<a href="#token-exchange" class="auto internal xref">Section 4.4</a>).<a href="#section-4-3.4.1" class="pilcrow">¶</a></p>
+        <li class="normal" id="section-4-3.4">
+          <p id="section-4-3.4.1">In the continuation exchange, the IdP validates the assertion and
+evaluates the client's request under the chain authorization and
+current policy. If they permit the request, the IdP issues an onward
+ID-JAG that contains a new handle (<a href="#token-exchange" class="auto internal xref">Section 4.4</a>).<a href="#section-4-3.4.1" class="pilcrow">¶</a></p>
 </li>
-        <li id="section-4-3.5">
+        <li class="normal" id="section-4-3.5">
           <p id="section-4-3.5.1">The client redeems the onward ID-JAG at the target RAS
 (<a href="#onward-redemption" class="auto internal xref">Section 4.5</a>).<a href="#section-4-3.5.1" class="pilcrow">¶</a></p>
 </li>
-      </ol>
-<p id="section-4-4">At redemption, a continuation-aware target RAS performs step 2. If it
-permits continuation, a workload can repeat steps 3 through 5 from the
-new hop.<a href="#section-4-4" class="pilcrow">¶</a></p>
+      </ul>
+<p id="section-4-4">A continuation-aware target RAS processes the onward ID-JAG under
+<a href="#ras-processing" class="auto internal xref">Section 4.2</a>. If it permits continuation, a workload can obtain an
+assertion for the new hop and continue from it.<a href="#section-4-4" class="pilcrow">¶</a></p>
 <p id="section-4-5"><a href="#client-recovery" class="auto internal xref">Section 4.6</a> describes how the client handles errors from the
 IdP. <a href="#lifecycle" class="auto internal xref">Section 5</a> specifies the authorization, lifetime, and limits of
 the chain.<a href="#section-4-5" class="pilcrow">¶</a></p>
