@@ -154,23 +154,24 @@ token format. For offline attenuation, see {{decision-rule}}.
 
 ## Relationship to ID-JAG {#protocol-roles}
 
-The application, called the root client, follows the base profile.
-The gateway, a workload acting on the user's behalf, serves the
-incoming request as a resource server and acts as the continuing
-client when requesting access to the next service.
-
-The RAS can act as the CAI ({{deployment-topologies}}).
-
 The IdP, the CAI, the continuing workload, and each RAS from which
-workloads continue implement this specification. The root client
-uses the base profile unchanged. A RAS from which no workload
-continues needs only the base profile and the DPoP-bound JWT grant
-(`urn:ietf:params:oauth:grant-type:jwt-dpop`), used to redeem onward
-ID-JAGs ({{onward-redemption}}). The IdP enables
-continuation from a root exchange only if tenant policy permits it
-and the root subject token resolves to an active session or, where
-supported, a grant. Otherwise, it issues an ordinary ID-JAG
-({{chain-establishment}}).
+workloads continue implement this specification.
+
+* The application is the root client. It uses the base profile
+  unchanged.
+* The gateway, a workload acting on the user's behalf, is the continuing
+  client. It serves the incoming request as a resource server and acts
+  as a client when requesting access to the next service.
+* The CAI attests to the three facts listed above. The RAS
+  can act as the CAI ({{deployment-topologies}}).
+* The IdP enables continuation from a root exchange only if tenant
+  policy permits it and the root subject token resolves to an active
+  session or, where supported, a grant. Otherwise, it issues an ordinary
+  ID-JAG ({{chain-establishment}}).
+* A RAS from which no workload continues needs only the base profile and
+  the DPoP-bound JWT grant
+  (`urn:ietf:params:oauth:grant-type:jwt-dpop`), used to redeem onward
+  ID-JAGs ({{onward-redemption}}).
 
 ## Protocol Overview {#protocol-overview}
 
@@ -215,14 +216,15 @@ IdP. For configuration, HTTP messages, and error handling, see
 
 ### AgentApp Calls ToolGateway {#overview-root}
 
-Here the IdP starts a chain when it issues AgentApp's ID-JAG. It records
-the root hop and includes an opaque reference to that hop in the
-ID-JAG. GatewayRAS binds this continuation handle to the authorization
-and issues an access token. If the ID-JAG omits the handle, AgentApp
-can still call ToolGateway, but ToolGateway cannot continue from that
-authorization. The access
-token itself need not carry the handle, because the binding stays in
-GatewayRAS's authorization state ({{handle-disclosure}}).
+The IdP starts a chain when it issues AgentApp's ID-JAG. It records the
+root hop and includes an opaque reference to that hop, the continuation
+handle, in the ID-JAG. GatewayRAS binds the handle to the authorization
+and issues an access token. The access token itself need not carry the
+handle, because the binding stays in GatewayRAS's authorization state
+({{handle-disclosure}}).
+
+If the ID-JAG omits the handle, AgentApp can still call ToolGateway, but
+ToolGateway cannot continue from that authorization.
 
 ### ToolGateway Calls the Wiki API {#overview-continuation}
 
