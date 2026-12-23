@@ -3234,36 +3234,47 @@ JWT Authorization Grant specifications, on whose work this document builds.
 
 -03
 
-* Aligned continuation with ID-JAG -06, including partial grants.
-  Defined minimum grants and how to handle an omitted `resource`.
-* Each chain now has its own authorization. IdP policy controls shared
-  limits. New root ID-JAGs omit the handle when an applicable shared
-  hop-count limit is exhausted.
-* The RAS binds a handle only when it permits continuation. This
-  replaces the separate eligibility record of -02. A separate CAI
-  identifies the issuer of the accepted ID-JAG and verifies that the
-  RAS applied the binding rules when it produced the evidence.
-* Required authenticated actor assignment for forwarded and scheduled
-  work. Excluded `authorization_details` from CAI requests.
-* Root client authentication no longer implies delegation. Removed
-  the actor-depth limit. The IdP preserves inherited `act` objects
-  unchanged or denies issuance.
-* Required the IdP to verify target support for `jwt-dpop`. Multi-tenant
-  IdPs derive `tenant` from the chain authorization. Limited the access
-  token binding requirement to ID-JAGs whose `cnf` contains `jkt`.
-* Required clients to verify IdP trust independently of the CAI
+* Chains and grants at the IdP:
+
+  * Each chain now has its own authorization. IdP policy controls shared
+    limits. New root ID-JAGs omit the handle when an applicable shared
+    hop-count limit is exhausted.
+  * Aligned continuation with ID-JAG -06, including partial grants.
+    Defined minimum grants and how to handle an omitted `resource`.
+  * Root client authentication no longer implies delegation. Removed the
+    actor-depth limit. The IdP preserves inherited `act` objects
+    unchanged or denies issuance.
+  * Required the IdP to verify target support for `jwt-dpop`.
+    Multi-tenant IdPs derive `tenant` from the chain authorization.
+  * Optional idempotent retry now requires the same OAuth client and
+    follows ordinary validation except for limits and authorization.
+    This replaces the request fingerprint, reservation states, and retry
+    window of -02.
+
+* RAS and CAI:
+
+  * The RAS binds a handle only when it permits continuation. This
+    replaces the separate eligibility record of -02.
+  * A separate CAI identifies the issuer of the accepted ID-JAG and
+    verifies that the RAS applied the binding rules when it produced the
+    evidence.
+  * Required authenticated actor assignment for forwarded and scheduled
+    work. Excluded `authorization_details` from CAI requests.
+  * Limited the access token binding requirement to ID-JAGs whose `cnf`
+    contains `jkt`.
+
+* Clients: Required clients to verify IdP trust independently of the CAI
   response, check `issued_token_type`, and skip redemption on detecting
   a missing or mismatched key binding.
-* Optional idempotent retry now requires the same OAuth client and
-  follows ordinary validation except for limits and authorization. This
-  replaces the request fingerprint, reservation states, and retry
-  window of -02.
-* Revised error precedence. The CAI and IdP use `access_denied` for
-  authorization failures and HTTP 503 when required state or evidence
-  is temporarily unavailable. Only grant-type restrictions trigger
-  `unauthorized_client`.
-* Reorganized Section 4 by protocol step. Added a partial grant example
-  and a scheduled example in which the root client and workload differ.
+
+* Errors: Revised error precedence. The CAI and IdP use `access_denied`
+  for authorization failures and HTTP 503 when required state or
+  evidence is temporarily unavailable. Only grant-type restrictions
+  trigger `unauthorized_client`.
+
+* Document: Reorganized Section 4 by protocol step. Added guidance for a
+  minimal implementation, a partial grant example, and a scheduled
+  example in which the root client and workload differ.
 
 -02
 
