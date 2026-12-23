@@ -252,7 +252,7 @@ ToolGateway cannot continue from that authorization.
 ToolGateway validates AgentApp's call as a resource server, then makes
 three token requests as a client. For each request, it signs a fresh
 Demonstrating Proof of Possession (DPoP) proof {{RFC9449}} with its own
-key.
+key. The first two requests are the steps this specification adds.
 
 1. At GatewayRAS, ToolGateway exchanges the incoming access token for
    an assertion bound to its own key ({{assertion-token-exchange}}).
@@ -268,6 +268,16 @@ key.
 
 ToolGateway can reuse that access token for later calls under the
 same incoming authorization while it remains valid ({{token-reuse}}).
+
+The following table summarizes what each participant determines.
+
+| Participant | Determines |
+|:------------|:-----------|
+| IdP, at the root exchange | Whether to start a chain and which restrictions apply to it |
+| GatewayRAS, as the RAS | Whether AgentApp's authorization permits continuation |
+| GatewayRAS, as the CAI | Whether GatewayRAS accepted the ID-JAG, the authorization is active and permits continuation, and ToolGateway is associated with it |
+| IdP, at the continuation exchange | Whether ToolGateway may obtain the requested ID-JAG for WikiRAS |
+| WikiRAS | What access to grant |
 
 # Conventions and Definitions {#terms}
 
