@@ -122,8 +122,9 @@ gateway's Resource Authorization Server (RAS) for the access token. The
 gateway cannot redeem the assistant's grant and typically has neither
 the user's identity assertion nor a refresh token.
 
-This continuation profile lets the gateway obtain its own ID-JAG for
-the same user. The gateway makes three requests.
+The gateway makes three token requests for the same user. This
+continuation profile adds the first two. The third reuses ID-JAG
+redemption from the base profile.
 
 1. It exchanges the incoming access token for an Identity Continuation
    Assertion bound to its key. The gateway's RAS can act as the
@@ -746,14 +747,16 @@ if expiry is unknown. Assertion `exp` SHOULD NOT exceed token expiry
 
 #### Evidence Sources for a Separate CAI {#separate-cai}
 
-A separate CAI MUST obtain the handle and evidence of its continued
-binding to the active authorization from an authoritative source in the
-RAS's domain. It verifies any Transaction Token's handle against one of
-these sources.
+A separate CAI MUST obtain the handle and evidence that it remains
+bound to the active authorization from one of the following
+authoritative sources in the RAS's domain.
 
 * RAS authorization state.
 * An introspection response.
 * A short-lived, self-contained token from the RAS.
+
+A Transaction Token alone is insufficient. The CAI verifies its handle
+against one of these sources.
 
 The CAI MUST determine the accepted ID-JAG's issuer from that evidence.
 The handle alone cannot identify it. Configuration suffices only if one
@@ -1179,16 +1182,18 @@ The IdP verifies these properties of `subject_token`.
 
 #### Replay Prevention {#validation-replay}
 
-The IdP MUST issue at most one grant per assertion. After successful
-validation and before issuance it atomically reserves (`iss`, `jti`) so
-different issuers can use the same `jti` independently.
+The IdP MUST issue at most one grant per assertion by atomically
+reserving (`iss`, `jti`) after successful validation and before issuing
+the grant. Including `iss` lets different issuers use the same `jti`
+independently.
 
 * A concurrent request losing the reservation fails check 5 with
   `invalid_request`. Failed validation leaves reservations unchanged.
 * Use the same clock skew for `iat`, `exp`, `nbf`, and reservation
   retention. It SHOULD NOT exceed 60 seconds.
-* The IdP MUST retain reservations through `exp` plus skew. The pair
-  alone suffices without {{idempotent-retry}}.
+* The IdP MUST retain reservations through `exp` plus clock skew.
+  Without idempotent retry ({{idempotent-retry}}), the IdP only needs
+  to retain the reserved (`iss`, `jti`) pairs.
 * For unavailable state, see {{error-response}}.
 
 Single use establishes neither RAS acceptance nor evidence freshness
