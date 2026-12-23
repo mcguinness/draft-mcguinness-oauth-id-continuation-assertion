@@ -201,8 +201,9 @@ In OAuth Identity and Authorization Chaining Across Domains
 {{RFC10092}}, the authorization server in the client's domain issues a
 grant that the authorization server in the next domain trusts.
 
-In the continuation profile, the IdP issues every ID-JAG. The target RAS
-trusts the IdP and need not trust the preceding RAS or the CAI.
+In the continuation profile defined in this specification, the IdP
+issues every ID-JAG. The target RAS trusts the IdP and need not trust
+the preceding RAS or the CAI.
 
 ## Protocol Overview {#protocol-overview}
 
@@ -479,8 +480,7 @@ authorization, and issuance.
 
 The exchange and redemption procedures in Sections 4.3 and 4.4 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}} apply at each hop
-except where the continuation profile defined in this specification says
-otherwise.
+except where the continuation profile specifies otherwise.
 
 The protocol has the following steps. The IdP records a hop each time
 it issues an ID-JAG in a chain.
