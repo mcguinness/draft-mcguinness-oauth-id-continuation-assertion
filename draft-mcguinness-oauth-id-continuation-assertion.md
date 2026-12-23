@@ -538,26 +538,26 @@ The exchange and redemption procedures in Sections 4.3 and 4.4 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}} apply at each hop
 except where the continuation profile specifies otherwise.
 
-The protocol has the following steps. The IdP records a hop each time
-it issues an ID-JAG in a chain.
+The protocol proceeds as follows. The IdP records a hop each time it
+issues an ID-JAG in a chain.
 
-1. The IdP establishes a chain and issues the root client an ID-JAG
-   that contains a handle ({{root-establishment}}).
-2. A continuation-aware RAS accepts the ID-JAG. If it permits
-   continuation, it binds the handle to the resulting authorization
-   ({{ras-processing}}).
-3. The CAI uses that binding to issue an assertion to the continuing
-   client ({{assertion-issuance}}).
-4. The IdP validates the assertion and evaluates the client's request
-   under the chain authorization and current policy. If they permit
-   the request, the IdP issues an onward ID-JAG that contains a new
-   handle ({{token-exchange}}).
-5. The client redeems the onward ID-JAG at the target RAS
-   ({{onward-redemption}}).
+* In the root exchange, the IdP establishes a chain and issues the root
+  client an ID-JAG that contains a handle ({{root-establishment}}).
+* A continuation-aware RAS accepts the ID-JAG. If it permits
+  continuation, it binds the handle to the resulting authorization
+  ({{ras-processing}}).
+* The CAI uses that binding to issue an assertion to the continuing
+  client ({{assertion-issuance}}).
+* In the continuation exchange, the IdP validates the assertion and
+  evaluates the client's request under the chain authorization and
+  current policy. If they permit the request, the IdP issues an onward
+  ID-JAG that contains a new handle ({{token-exchange}}).
+* The client redeems the onward ID-JAG at the target RAS
+  ({{onward-redemption}}).
 
-At redemption, a continuation-aware target RAS performs step 2. If it
-permits continuation, a workload can repeat steps 3 through 5 from the
-new hop.
+A continuation-aware target RAS processes the onward ID-JAG under
+{{ras-processing}}. If it permits continuation, a workload can obtain an
+assertion for the new hop and continue from it.
 
 {{client-recovery}} describes how the client handles errors from the
 IdP. {{lifecycle}} specifies the authorization, lifetime, and limits of
