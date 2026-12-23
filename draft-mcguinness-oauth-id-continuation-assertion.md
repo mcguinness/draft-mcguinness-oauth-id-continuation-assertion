@@ -2527,6 +2527,10 @@ establishes both of the following. Otherwise, it requests a new token.
   are the same.
 * The token is valid and covers the request.
 
+Each run of a scheduled task requires a fresh assertion
+({{handle-propagation}}), so the client can reuse a token only within a
+run.
+
 Matching user and target alone could select a sibling hop with different
 delegation and revocation dependencies. The incoming authorization
 matters because the RAS can permit continuation from only some
