@@ -317,15 +317,22 @@ Workload:
 
 # The Identity Continuation Assertion {#assertion}
 
-The CAI issues the assertion ({{assertion-issuance}}). The IdP validates
-it ({{validation}}).
+The CAI issues the assertion ({{assertion-issuance}}), and the IdP
+validates it ({{validation}}). The assertion serves as a Token Exchange
+`subject_token` {{RFC8693}}. The JWT profile of {{RFC7523}} does not
+apply.
 
 ## Token Type and Media Type {#names}
 
-The Identity Continuation Assertion has token type
-`urn:ietf:params:oauth:token-type:identity-continuation` and media type
-`application/oauth-identity-continuation+jwt` ({{iana}}). It is a JWT
-{{RFC7519}} in JSON Web Signature (JWS) Compact Serialization.
+The Identity Continuation Assertion is a JWT {{RFC7519}} in JSON Web
+Signature (JWS) Compact Serialization. {{iana}} registers its token type
+and media type.
+
+Token type:
+: `urn:ietf:params:oauth:token-type:identity-continuation`
+
+Media type:
+: `application/oauth-identity-continuation+jwt`
 
 The CAI MUST set the JSON Object Signing and Encryption (JOSE) `typ`
 header parameter to `oauth-identity-continuation+jwt`. The CAI MUST sign
@@ -335,11 +342,11 @@ Encryption (JWE) or use nested signing.
 
 ## Claims {#assertion-claims}
 
-In {{protocol-overview}}, GatewayRAS issues the following Identity
-Continuation Assertion to ToolGateway. The `act` claim identifies
-ToolGateway, and `cnf` identifies its key. The IdP uses the handle to
-resolve Alice's identity. This non-normative example uses the key
-thumbprint from Section 6.1 of {{RFC9449}}.
+In {{protocol-overview}}, GatewayRAS issues the following assertion to
+ToolGateway. The `act` claim identifies ToolGateway, and `cnf`
+identifies its key. The IdP uses the handle to resolve Alice's identity.
+This non-normative example uses the key thumbprint from Section 6.1 of
+{{RFC9449}}.
 
 ~~~ json
 {
@@ -416,17 +423,14 @@ thumbprint from Section 6.1 of {{RFC9449}}.
   during the assertion validity window, with negligible probability of
   collision. It SHOULD contain at least 128 bits of entropy.
 
-The assertion MUST NOT contain any of the following.
+The IdP resolves the user from the hop. The assertion MUST NOT contain
+any of the following.
 
 * A top-level `sub`, `auth_time`, `acr`, `amr`, `sid`, or `SessionIndex`
   claim.
 * The Token Exchange parameters `audience`, `resource`, `scope`,
   `authorization_details`, or `requested_token_type`. These belong in
   the request.
-
-The IdP resolves the user from the hop. The assertion serves as a
-Token Exchange `subject_token` {{RFC8693}}. The JWT profile of
-{{RFC7523}} does not apply.
 
 Other top-level claims MAY appear but MUST be ignored for validation,
 authorization, and issuance.
