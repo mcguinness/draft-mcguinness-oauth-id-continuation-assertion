@@ -128,7 +128,7 @@ Authorization Server (IdP) and receives an ID-JAG. It redeems the ID-JAG
 at the gateway's Resource Authorization Server (RAS) for an access
 token. The gateway typically cannot do the same for the issue tracker,
 because it has neither the user's identity assertion nor a refresh
-token. Nor can it redeem the application's ID-JAG, which names the
+token. It also cannot redeem the application's ID-JAG, which names the
 application as its client.
 
 This specification lets a service such as the gateway obtain its own
