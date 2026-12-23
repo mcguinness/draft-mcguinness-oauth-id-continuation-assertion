@@ -470,7 +470,7 @@ authorization, and issuance.
 
 The exchange and redemption procedures in Sections 4.3 and 4.4 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}} apply at each hop
-except where this profile specifies otherwise.
+except where this specification says otherwise.
 
 The protocol has the following steps. The IdP records a hop each time
 it issues an ID-JAG in a chain.
@@ -507,10 +507,10 @@ when the IdP issues such an ID-JAG in a root exchange.
 
 The root client follows Section 4.3 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}, presenting an ID
-Token, a Security Assertion Markup Language (SAML) assertion or
-a refresh token where supported. The request has no continuation
+Token, a Security Assertion Markup Language (SAML) assertion or a
+refresh token where supported. The request has no continuation
 parameter. Processing an `actor_token` is outside the scope of both
-profiles. See {{example-gateway-root}} for AgentApp's ID-JAG.
+specifications. See {{example-gateway-root}} for AgentApp's ID-JAG.
 
 ### Chain Establishment {#chain-establishment}
 
@@ -591,9 +591,9 @@ extension can. For example, the OAuth Actor Profile for Delegation
 defines `actor_token` processing that places `act` in an ID-JAG
 (Sections 5.2 and 6.3 of {{I-D.ietf-oauth-actor-profile}}).
 
-The base profile's client authentication considerations apply
-(Section 9.1 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
-This profile adds no proof-of-possession requirement to the root
+The base profile's client authentication considerations apply (Section
+9.1 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}). This
+specification adds no proof-of-possession requirement to the root
 exchange ({{continuation-proof}}).
 
 ## ID-JAG Processing at the RAS {#ras-processing}
@@ -781,7 +781,7 @@ CAI check.
   cannot establish this binding ({{security-authorization}}). Each run
   requires a fresh assertion.
 
-A RAS acting as CAI reads its own binding. The CAI SHOULD check RAS
+A RAS acting as the CAI reads its own binding. The CAI SHOULD check RAS
 state or obtain a fresh introspection response if the tenant requires
 that withdrawing an authorization or its handle binding stop issuance
 before the RAS token expires.
@@ -835,9 +835,9 @@ token endpoint using OAuth 2.0 Token Exchange {{RFC8693}}. A RAS acting
 as its own CAI SHOULD support this method so that workloads in its domain
 can use a single request format to obtain assertions.
 
-When the RAS acts as CAI, the client uses the `token_endpoint` in
-the RAS's authorization server metadata (Section 2 of {{RFC8414}}).
-For a separate CAI, the client uses local configuration.
+When the RAS acts as the CAI, the client uses the `token_endpoint` in
+the RAS's authorization server metadata (Section 2 of {{RFC8414}}). For
+a separate CAI, the client uses local configuration.
 
 #### Assertion Request {#assertion-request}
 
@@ -904,8 +904,8 @@ Access token:
     client operates, as determined by the CAI's registration or
     configuration of that client.
 
-  The client acts as a resource server (Section 2.3 of {{RFC8693}}).
-  A RAS acting as CAI resolves its own token. For a separate CAI, see
+  The client acts as a resource server (Section 2.3 of {{RFC8693}}). A
+  RAS acting as the CAI resolves its own token. For a separate CAI, see
   {{separate-cai}}.
 
 Transaction Token:
@@ -1037,7 +1037,7 @@ field (Section 15.6.4 of {{RFC9110}}).
 ### Other Issuance Methods {#other-issuance}
 
 A deployment can use another issuance method. For example, a RAS acting
-as CAI can use authenticated task state without a subject token.
+as the CAI can use authenticated task state without a subject token.
 
 The method replaces only the Token Exchange request parameters, subject
 token types, response format, and error codes. All other requirements in
@@ -2057,9 +2057,9 @@ actor, verifying possession of the key, or authorizing the request
 
 ## Compromise of a RAS or CAI {#security-topology}
 
-Even when the RAS acts as CAI, its issuer identifier alone establishes
-no trust in its keys or issuer pairings. A separate CAI can isolate
-signing keys, but the IdP still receives only one attestation.
+Even when the RAS acts as the CAI, its issuer identifier alone
+establishes no trust in its keys or issuer pairings. A separate CAI can
+isolate signing keys, but the IdP still receives only one attestation.
 
 * A compromised RAS can fabricate acceptance because even a separate
   CAI relies on the RAS for authoritative evidence.
@@ -2260,8 +2260,8 @@ Published specification:
 : This document, {{names}}
 
 Applications that use this media type:
-: Applications using OAuth 2.0 Token Exchange {{RFC8693}} to perform identity
-  continuation across software-as-a-service (SaaS) boundaries.
+: Applications using OAuth 2.0 Token Exchange {{RFC8693}} to perform
+  identity continuation across domains.
 
 Fragment identifier considerations:
 : N/A
@@ -2376,7 +2376,7 @@ outlive the user's session.
 
 ## Deployment Topologies {#deployment-topologies}
 
-The RAS can act as CAI, or a separate CAI can attest to the RAS's
+The RAS can act as the CAI, or a separate CAI can attest to the RAS's
 hops. Both arrangements use the same client exchanges.
 
 | Property | Co-located CAI | Separate CAI |
