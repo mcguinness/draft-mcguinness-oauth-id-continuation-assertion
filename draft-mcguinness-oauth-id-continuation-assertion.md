@@ -170,10 +170,7 @@ grant.
 Both RASes trust the same IdP. The application uses the base profile
 unchanged and need not know which services the gateway will call.
 
-This specification complements OAuth Identity and Authorization Chaining
-Across Domains {{RFC10092}} and defines no new access token format.
-
-## Relationship to ID-JAG {#protocol-roles}
+## Relationship to ID-JAG and RFC 10092 {#protocol-roles}
 
 The IdP, the CAI, the continuing workload, and each RAS from which
 workloads continue implement this specification. In the gateway example,
@@ -194,6 +191,15 @@ the parties have the following roles.
   the DPoP-bound JWT grant
   (`urn:ietf:params:oauth:grant-type:jwt-dpop`), used to redeem onward
   ID-JAGs ({{onward-redemption}}).
+
+This specification complements OAuth Identity and Authorization Chaining
+Across Domains {{RFC10092}}, which also supports access across several
+domains. There, the authorization server in the client's own domain
+issues the grant, and the authorization server in the next domain trusts
+it as an issuer. With continuation, the IdP issues every ID-JAG and
+relies on evidence from the client's domain for each onward ID-JAG. The
+target RAS need not trust the preceding RAS or the CAI. This
+specification defines no new access token format.
 
 ## Protocol Overview {#protocol-overview}
 
