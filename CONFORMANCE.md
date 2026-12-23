@@ -911,3 +911,21 @@ Unless a case says otherwise, assume:
   can still obtain an equivalent grant through another chain that
   permits it.
 * Sections: 4.4.4 (checks 6 and 7), 4.4.4.3, 5.3, 5.4.
+
+### 45. Assertion obtained for a different target
+
+* State: the domain restricts issuance at the CAI to calls intended for
+  WikiRAS. From local context, the CAI determines that ToolGateway
+  intends to call WikiRAS and issues an assertion. The chain
+  authorization and current policy also permit ToolGateway to reach
+  CalendarRAS.
+* Request: ToolGateway presents the assertion to the IdP and requests an
+  ID-JAG for CalendarRAS.
+* Response: success. The assertion carries no target restriction, and
+  the IdP does not learn of the restriction at the CAI.
+* Resulting state: the IdP reserves the assertion and records a child
+  hop for CalendarRAS. The assertion cannot yield a second grant for
+  WikiRAS.
+* Contrast: the chain authorization excludes CalendarRAS. The response is
+  `access_denied`, and the assertion remains unreserved.
+* Sections: 3.2, 4.3.1.2, 4.4.4.2, 4.4.4.3.

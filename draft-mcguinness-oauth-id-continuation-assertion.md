@@ -771,9 +771,10 @@ before issuing the assertion.
    the same hop does not satisfy this check.
 
 A domain can further restrict issuance by workload, target, or purpose.
-These restrictions apply only to issuance by the CAI. This specification
-does not convey them to the IdP, so a workload that obtains an assertion
-for one intended target can present it in a request for another. The IdP
+These restrictions apply only to issuance by the CAI. The assertion's
+`aud` identifies the IdP, and the assertion carries no target
+restriction. A workload that obtains an assertion for one intended
+target can therefore present it in a request for another. The IdP
 enforces target restrictions through the chain authorization and current
 policy. Hints and propagated context cannot expand the IdP's authority
 ({{continuation-authorization}}).
