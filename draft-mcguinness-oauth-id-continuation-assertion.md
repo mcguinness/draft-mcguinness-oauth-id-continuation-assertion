@@ -1692,6 +1692,25 @@ the chain.
 * Offline attenuation can also leave a credential usable until expiry
   ({{decision-rule}}).
 
+The following example chain has four hops, one for each ID-JAG the IdP
+issued.
+
+~~~
+H0  GatewayRAS
+|
++-- H1  WikiRAS
+|   |
+|   +-- H3  SearchRAS
+|
++-- H2  CalendarRAS
+~~~
+
+H0 is the root hop. H1 and H2 are siblings, so the fan-out of H0 is two.
+The hop count is four, including the root ({{lifecycle-limits}}).
+Revoking the subtree at H1 stops continuation from H1 and H3, but not
+from H0 or H2. Revoking the chain stops continuation from every hop
+({{lifecycle-ending}}).
+
 ## Chain Authorization {#chain-authorization}
 
 When establishing a chain, the IdP MUST record the authorization
