@@ -236,8 +236,8 @@ trusts the IdP and need not trust the preceding RAS or the CAI.
 In this example, Alice asks AgentApp, a coding assistant, to summarize a
 ticket. AgentApp asks ToolGateway, a Model Context Protocol (MCP)
 gateway, to read the ticket from an issue tracker. GatewayRAS acts as
-the CAI, and both GatewayRAS and TrackerRAS trust Alice's IdP.
-TrackerRAS does not implement continuation.
+the Continuation Assertion Issuer (CAI). GatewayRAS and TrackerRAS both
+trust Alice's IdP. TrackerRAS does not implement continuation.
 
 Steps 4 and 5 in the figure are the two steps this specification adds.
 {{example-gateway}} shows the configuration, HTTP messages, and error
@@ -305,10 +305,11 @@ with its own key.
 
 {: start="4"}
 4. At GatewayRAS, ToolGateway exchanges the incoming access token for an
-   assertion bound to its key ({{assertion-token-exchange}}). GatewayRAS
-   first checks that the authorization is active, permits continuation,
-   and is associated with ToolGateway. ToolGateway verifies that it
-   trusts the IdP named in the response ({{assertion-response}}).
+   Identity Continuation Assertion bound to its key
+   ({{assertion-token-exchange}}). GatewayRAS, acting as the CAI, first
+   checks that the authorization is active, permits continuation, and is
+   associated with ToolGateway. ToolGateway verifies that it trusts the
+   IdP named in the response ({{assertion-response}}).
 5. At the IdP, ToolGateway presents the assertion to obtain an ID-JAG
    for TrackerRAS with the scope `tickets.read` ({{request}}). The IdP
    uses the handle to identify Alice and the chain. The chain
