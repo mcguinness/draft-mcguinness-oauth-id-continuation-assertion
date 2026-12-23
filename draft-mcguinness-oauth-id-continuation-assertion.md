@@ -113,10 +113,11 @@ continuation.
 
 # Introduction
 
-An application calls a gateway on a user's behalf to retrieve a wiki
-page. The application's access token authorizes the call to the gateway.
-The gateway needs its own access token to call the wiki, which relies on
-a different authorization server.
+A service that receives a request on a user's behalf often needs to call
+another service. For example, an application calls a gateway to retrieve
+a wiki page. The application's access token authorizes the call to the
+gateway. The gateway needs its own access token to call the wiki, which
+relies on a different authorization server.
 
 The Identity Assertion JWT Authorization Grant (ID-JAG) profile
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}, called the base
@@ -129,8 +130,14 @@ has neither the user's identity assertion nor a refresh token. It also
 cannot redeem the application's ID-JAG, which names the application as
 its client.
 
-This specification lets the gateway obtain its own ID-JAG for the wiki,
-for the same user. It adds two steps to the base profile.
+This specification lets a service such as the gateway obtain its own
+ID-JAG for the next service, for the same user. It applies equally to an
+API that calls another API, a workload that receives a forwarded
+request, and a workload that runs a scheduled task for the user
+({{examples}}).
+
+This specification adds two steps to the base profile. In the gateway
+example, they are as follows.
 
 1. The gateway presents the application's access token to a Continuation
    Assertion Issuer (CAI) that the IdP trusts and receives an Identity
@@ -169,7 +176,8 @@ Across Domains {{RFC10092}} and defines no new access token format.
 ## Relationship to ID-JAG {#protocol-roles}
 
 The IdP, the CAI, the continuing workload, and each RAS from which
-workloads continue implement this specification.
+workloads continue implement this specification. In the gateway example,
+the parties have the following roles.
 
 * The application is the root client. It uses the base profile
   unchanged. The exchange in which it obtains its ID-JAG is the root
