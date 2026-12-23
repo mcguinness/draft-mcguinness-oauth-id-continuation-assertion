@@ -1528,12 +1528,7 @@ like any other ({{validation}}, {{error-response}}), with two changes.
 * The hop-count, fan-out and rate limits and the authorization check do
   not apply. A retry adds no hop and uses no limit budget.
 
-If the checks pass, the IdP MUST return the original grant unchanged.
-The response reports the scope and authorization details of that grant
-as specified in {{success-response}}. Any `expires_in` value gives the
-grant's remaining lifetime.
-
-Two requests match if all of the following hold:
+Two requests match if all of the following hold.
 
 * The same OAuth client makes both requests, as identified by its
   client identifier at the IdP. A different client does not match,
@@ -1548,6 +1543,11 @@ Two requests match if all of the following hold:
 Client authentication and the DPoP proof are fresh on each request.
 The client can authenticate with a different method or credential, but
 it signs the proof with the same key.
+
+If the checks pass, the IdP MUST return the original grant unchanged.
+The response reports the scope and authorization details of that grant
+as specified in {{success-response}}. Any `expires_in` value gives the
+grant's remaining lifetime.
 
 ## Onward ID-JAG Redemption {#onward-redemption}
 
