@@ -983,10 +983,13 @@ The client checks the response as follows.
 
 * Before using the `access_token` value, the client MUST verify that
   `issued_token_type` matches the `requested_token_type` it sent.
-* Before sending the assertion or its credentials to the IdP, the client
-  MUST verify, independently of the CAI response, that it trusts that
-  IdP for continuation from this RAS. The client can use local
-  configuration or federation policy.
+* Before retrieving authorization server metadata using the returned
+  issuer identifier, or sending the assertion or its credentials to the
+  IdP, the client MUST verify, independently of the CAI response, that
+  it trusts that IdP for continuation from this RAS. The client can use
+  local configuration or federation policy. Without this check, a
+  compromised CAI could direct the client to a URL or token endpoint of
+  its choice.
 * If the IdP publishes metadata, the client retrieves it using the
   returned issuer identifier and the `oauth-authorization-server`
   well-known URI suffix (Section 3 of {{RFC8414}}). Before sending the
@@ -1922,8 +1925,8 @@ the following authorization server metadata parameter {{RFC8414}}.
   token type and issues continuation-capable ID-JAGs. This flag adds
   only the continuation capability, so an IdP that sets it also lists
   the ID-JAG token type `urn:ietf:params:oauth:token-type:id-jag` in
-  `identity_chaining_requested_token_types_supported` (Section 3 of
-  {{RFC10092}}).
+  `identity_chaining_requested_token_types_supported` (Section 7.1 of
+  {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 
 ## RAS Metadata {#metadata-ras}
 
@@ -3425,8 +3428,9 @@ JWT Authorization Grant specifications, on whose work this document builds.
     contains `jkt`.
 
 * Clients: Required clients to verify IdP trust independently of the CAI
-  response, check `issued_token_type`, and skip redemption on detecting
-  a missing or mismatched key binding.
+  response and before retrieving IdP metadata, check
+  `issued_token_type`, and skip redemption on detecting a missing or
+  mismatched key binding.
 
 * Errors: Revised error precedence. The CAI and IdP use `access_denied`
   for authorization failures and HTTP 503 when required state or
