@@ -892,3 +892,40 @@ Unless a case says otherwise, assume:
 * Contrast: the CAI reads RAS state and finds no bound handle. The
   response is `invalid_request`.
 * Sections: 4.3.1.2, 4.3.2, 4.3.2.1, 4.3.3.4.
+
+### 44. Equivalent grant after subtree revocation
+
+* State: the IdP issued H1 to an actor continuing from H0. An
+  administrator then revokes the subtree at H1. H0 and the chain remain
+  active, and policy is unchanged.
+* Request: the actor obtains a fresh assertion identifying H0 and
+  requests a grant equivalent to the one issued for H1.
+* Response: success, subject to the continuation limits. The IdP issues
+  an ID-JAG for a new hop H2, a sibling of H1.
+* Resulting state: H1 and its descendants remain revoked. A workload can
+  continue from H2 if the target RAS permits it.
+* Contrast: current policy no longer permits the actor to reach that
+  target. The response is `access_denied`, and no hop is created.
+* Contrast: the administrator revokes the entire chain, and the IdP
+  retains its state. The response is `invalid_continuation`. The actor
+  can still obtain an equivalent grant through another chain that
+  permits it.
+* Sections: 4.4.4 (checks 6 and 7), 4.4.4.3, 5.3, 5.4.
+
+### 45. Assertion obtained for a different target
+
+* State: the domain restricts issuance at the CAI to calls intended for
+  WikiRAS. From local context, the CAI determines that ToolGateway
+  intends to call WikiRAS and issues an assertion. The chain
+  authorization and current policy also permit ToolGateway to reach
+  CalendarRAS.
+* Request: ToolGateway presents the assertion to the IdP and requests an
+  ID-JAG for CalendarRAS.
+* Response: success. The assertion carries no target restriction, and
+  the IdP does not learn of the restriction at the CAI.
+* Resulting state: the IdP reserves the assertion and records a child
+  hop for CalendarRAS. The assertion cannot yield a second grant for
+  WikiRAS.
+* Contrast: the chain authorization excludes CalendarRAS. The response is
+  `access_denied`, and the assertion remains unreserved.
+* Sections: 3.2, 4.3.1.2, 4.4.4.2, 4.4.4.3.
