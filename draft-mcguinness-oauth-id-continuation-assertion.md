@@ -252,22 +252,24 @@ same incoming authorization while it remains valid ({{token-reuse}}).
 
 {::boilerplate bcp14-tagged}
 
-This specification uses "client", "authorization server", "resource server",
-"token endpoint", "access token", and "refresh token" as defined in
-{{RFC6749}}. It uses "subject token" as in {{RFC8693}} and "JWT" and "Claim"
-as defined in {{RFC7519}}.
+This specification uses "client", "authorization server", "resource
+server", "token endpoint", "access token", and "refresh token" as
+defined in {{RFC6749}}, "subject token" as in {{RFC8693}}, and "JWT" and
+"Claim" as defined in {{RFC7519}}. Section 2.1 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}} defines the IdP
+Authorization Server and Resource Authorization Server (RAS) roles.
+Section 3 of that specification defines the Identity Assertion JWT
+Authorization Grant (ID-JAG).
 
-Section 2.1 of {{I-D.ietf-oauth-identity-assertion-authz-grant}} defines
-the IdP Authorization Server and Resource Authorization Server (RAS)
-roles. Section 3 of that specification defines the Identity Assertion
-JWT Authorization Grant (ID-JAG).
+All requests use HTTPS. HTTP examples are non-normative and follow these
+conventions.
 
-HTTP examples are non-normative. All requests use HTTPS. Line
-breaks and indentation in form-encoded bodies are for display only.
-Values in angle brackets are placeholders for complete values.
-Repeated placeholders represent the same value. The examples omit
-HTTP message framing and show JWT claims without JOSE headers or
-signatures.
+* Line breaks and indentation in form-encoded bodies are for display
+  only.
+* Values in angle brackets are placeholders for complete values.
+  Repeated placeholders represent the same value.
+* The examples omit HTTP message framing and show JWT claims without
+  JOSE headers or signatures.
 
 The following additional terms apply.
 
