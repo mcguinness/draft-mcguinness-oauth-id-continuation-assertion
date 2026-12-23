@@ -148,8 +148,8 @@ example, they are as follows.
    receives an ID-JAG for the wiki.
 
 The gateway then redeems that ID-JAG at the wiki's RAS for an access
-token. If that RAS also supports continuation, the wiki can repeat these
-steps to call another service.
+token. If that RAS permits continuation from the resulting
+authorization, the wiki can repeat these steps to call another service.
 
 The Identity Continuation Assertion attests to three facts the IdP needs
 before it issues the ID-JAG.
