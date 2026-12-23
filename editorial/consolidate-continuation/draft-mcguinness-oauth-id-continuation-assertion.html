@@ -1581,8 +1581,9 @@ Authorization Server (IdP) for an ID-JAG. It redeems that grant at the
 gateway's Resource Authorization Server (RAS) for the access token. The
 gateway cannot redeem the assistant's grant and typically has neither
 the user's identity assertion nor a refresh token.<a href="#section-1-2" class="pilcrow">¶</a></p>
-<p id="section-1-3">This continuation profile lets the gateway obtain its own ID-JAG for
-the same user. The gateway makes three requests.<a href="#section-1-3" class="pilcrow">¶</a></p>
+<p id="section-1-3">The gateway makes three token requests for the same user. This
+continuation profile adds the first two. The third reuses ID-JAG
+redemption from the base profile.<a href="#section-1-3" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="section-1-4">
 <li id="section-1-4.1">
           <p id="section-1-4.1.1">It exchanges the incoming access token for an Identity Continuation
@@ -2475,10 +2476,9 @@ if expiry is unknown. Assertion <code>exp</code> <span class="bcp14">SHOULD NOT<
             <h5 id="name-evidence-sources-for-a-sepa">
 <a href="#section-4.3.2.1" class="section-number selfRef">4.3.2.1. </a><a href="#name-evidence-sources-for-a-sepa" class="section-name selfRef">Evidence Sources for a Separate CAI</a>
             </h5>
-<p id="section-4.3.2.1-1">A separate CAI <span class="bcp14">MUST</span> obtain the handle and evidence of its continued
-binding to the active authorization from an authoritative source in the
-RAS's domain. It verifies any Transaction Token's handle against one of
-these sources.<a href="#section-4.3.2.1-1" class="pilcrow">¶</a></p>
+<p id="section-4.3.2.1-1">A separate CAI <span class="bcp14">MUST</span> obtain the handle and evidence that it remains
+bound to the active authorization from one of the following
+authoritative sources in the RAS's domain.<a href="#section-4.3.2.1-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-4.3.2.1-2.1">
                 <p id="section-4.3.2.1-2.1.1">RAS authorization state.<a href="#section-4.3.2.1-2.1.1" class="pilcrow">¶</a></p>
@@ -2490,20 +2490,22 @@ these sources.<a href="#section-4.3.2.1-1" class="pilcrow">¶</a></p>
                 <p id="section-4.3.2.1-2.3.1">A short-lived, self-contained token from the RAS.<a href="#section-4.3.2.1-2.3.1" class="pilcrow">¶</a></p>
 </li>
             </ul>
-<p id="section-4.3.2.1-3">The CAI <span class="bcp14">MUST</span> determine the accepted ID-JAG's issuer from that evidence.
+<p id="section-4.3.2.1-3">A Transaction Token alone is insufficient. The CAI verifies its handle
+against one of these sources.<a href="#section-4.3.2.1-3" class="pilcrow">¶</a></p>
+<p id="section-4.3.2.1-4">The CAI <span class="bcp14">MUST</span> determine the accepted ID-JAG's issuer from that evidence.
 The handle alone cannot identify it. Configuration suffices only if one
 IdP issued every ID-JAG for which evidence remains acceptable. For
 multiple IdPs, the RAS and CAI agree how the evidence identifies the
-issuer.<a href="#section-4.3.2.1-3" class="pilcrow">¶</a></p>
-<p id="section-4.3.2.1-4">Before relying on a handle in a token or introspection response, the
+issuer.<a href="#section-4.3.2.1-4" class="pilcrow">¶</a></p>
+<p id="section-4.3.2.1-5">Before relying on a handle in a token or introspection response, the
 CAI <span class="bcp14">MUST</span> establish through metadata (<a href="#metadata-ras" class="auto internal xref">Section 6.2</a>) or configuration
 that the RAS followed <a href="#ras-processing" class="auto internal xref">Section 4.2</a> when producing that evidence.
 Advertising the profile suffices unless the RAS might have used an
-earlier draft (<a href="#deployment-topologies" class="auto internal xref">Appendix A.2</a>).<a href="#section-4.3.2.1-4" class="pilcrow">¶</a></p>
-<p id="section-4.3.2.1-5">A handle in a valid token or active response then establishes
+earlier draft (<a href="#deployment-topologies" class="auto internal xref">Appendix A.2</a>).<a href="#section-4.3.2.1-5" class="pilcrow">¶</a></p>
+<p id="section-4.3.2.1-6">A handle in a valid token or active response then establishes
 acceptance and permission. If evidence is incomplete, the CAI can check
 current RAS state for that authorization. Without sufficient evidence
-it issues no assertion.<a href="#section-4.3.2.1-5" class="pilcrow">¶</a></p>
+it issues no assertion.<a href="#section-4.3.2.1-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -3101,9 +3103,10 @@ headers.<a href="#section-4.4.4.1-2.6.1" class="pilcrow">¶</a></p>
             <h5 id="name-replay-prevention">
 <a href="#section-4.4.4.2" class="section-number selfRef">4.4.4.2. </a><a href="#name-replay-prevention" class="section-name selfRef">Replay Prevention</a>
             </h5>
-<p id="section-4.4.4.2-1">The IdP <span class="bcp14">MUST</span> issue at most one grant per assertion. After successful
-validation and before issuance it atomically reserves (<code>iss</code>, <code>jti</code>) so
-different issuers can use the same <code>jti</code> independently.<a href="#section-4.4.4.2-1" class="pilcrow">¶</a></p>
+<p id="section-4.4.4.2-1">The IdP <span class="bcp14">MUST</span> issue at most one grant per assertion by atomically
+reserving (<code>iss</code>, <code>jti</code>) after successful validation and before issuing
+the grant. Including <code>iss</code> lets different issuers use the same <code>jti</code>
+independently.<a href="#section-4.4.4.2-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-4.4.4.2-2.1">
                 <p id="section-4.4.4.2-2.1.1">A concurrent request losing the reservation fails check 5 with
@@ -3114,8 +3117,9 @@ different issuers can use the same <code>jti</code> independently.<a href="#sect
 retention. It <span class="bcp14">SHOULD NOT</span> exceed 60 seconds.<a href="#section-4.4.4.2-2.2.1" class="pilcrow">¶</a></p>
 </li>
               <li class="normal" id="section-4.4.4.2-2.3">
-                <p id="section-4.4.4.2-2.3.1">The IdP <span class="bcp14">MUST</span> retain reservations through <code>exp</code> plus skew. The pair
-alone suffices without <a href="#idempotent-retry" class="auto internal xref">Section 4.4.8</a>.<a href="#section-4.4.4.2-2.3.1" class="pilcrow">¶</a></p>
+                <p id="section-4.4.4.2-2.3.1">The IdP <span class="bcp14">MUST</span> retain reservations through <code>exp</code> plus clock skew.
+Without idempotent retry (<a href="#idempotent-retry" class="auto internal xref">Section 4.4.8</a>), the IdP only needs
+to retain the reserved (<code>iss</code>, <code>jti</code>) pairs.<a href="#section-4.4.4.2-2.3.1" class="pilcrow">¶</a></p>
 </li>
               <li class="normal" id="section-4.4.4.2-2.4">
                 <p id="section-4.4.4.2-2.4.1">For unavailable state, see <a href="#error-response" class="auto internal xref">Section 4.4.7</a>.<a href="#section-4.4.4.2-2.4.1" class="pilcrow">¶</a></p>
