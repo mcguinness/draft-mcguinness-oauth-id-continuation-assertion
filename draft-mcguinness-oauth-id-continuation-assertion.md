@@ -1756,6 +1756,11 @@ to expand during the chain's lifetime ({{security-authorization}}).
 The root audience and scope alone neither authorize nor limit later
 targets. RAS permissions and CAI attestation confer no onward access.
 
+If several RAS authorizations share a hop and a continuing actor, the
+IdP cannot tell from an assertion which of them it is based on. Separate
+chains let the IdP enforce different restrictions for each
+({{example-background}}).
+
 ## Lifecycle Anchors {#lifecycle-anchors}
 
 The IdP resolves the root subject token to a lifecycle anchor
@@ -3221,10 +3226,9 @@ continuation creates a child of H0. Each grant identifies BriefingAgent
 These grants are siblings. None inherits `act` from a previous day's
 grant ({{onward-actor}}).
 
-If two tasks share a hop and a continuing actor, the IdP cannot
-distinguish their local permissions from the assertions alone. Separate
-chains let it enforce different restrictions for each task
-({{chain-authorization}}).
+Two tasks that share a hop and a continuing actor look the same to the
+IdP. If each task needs different restrictions at the IdP, the
+deployment uses a separate chain for each ({{chain-authorization}}).
 
 At the hop-count limit, an otherwise valid request fails with
 `invalid_grant`. Waiting for the next run does not reset the limit
