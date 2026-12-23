@@ -236,38 +236,41 @@ trusts the IdP and need not trust the preceding RAS or the CAI.
 In this example, Alice asks AgentApp, a coding assistant, to summarize a
 ticket. AgentApp asks ToolGateway, a Model Context Protocol (MCP)
 gateway, to read the ticket from an issue tracker. GatewayRAS acts as
-the CAI. GatewayRAS and TrackerRAS both trust Alice's IdP. For
-configuration, HTTP messages, and error handling, see
-{{example-gateway}}.
+the CAI, and both GatewayRAS and TrackerRAS trust Alice's IdP.
+TrackerRAS does not implement continuation.
+
+Steps 4 and 5 in the figure are the two steps this specification adds.
+{{example-gateway}} shows the configuration, HTTP messages, and error
+handling.
 
 ~~~
   AgentApp        IdP    GatewayRAS        ToolGateway       TrackerRAS
 (root client)               (RAS)       (resource server)   (target RAS)
-      |  ID Token  |          |                 |                 |
+(1)   |  ID Token  |          |                 |                 |
       |----------->|          |                 |                 |
       | ID-JAG for |          |                 |                 |
       | GatewayRAS |          |                 |                 |
       |<-----------|          |                 |                 |
-      |         ID-JAG        |                 |                 |
+(2)   |         ID-JAG        |                 |                 |
       |---------------------->|                 |                 |
       |      Access token     |                 |                 |
       |<----------------------|                 |                 |
-      |      API request with access token      |                 |
+(3)   |      API request with access token      |                 |
       |---------------------------------------->|                 |
       |            |          |                 |                 |
       |            |  GatewayRAS (CAI)     ToolGateway            |
       |            |          |        (continuing client)        |
       |            |          |                 |                 |
-      |            |          |   Access token  |                 |
+(4)   |            |          |   Access token  |                 |
       |            |          |<----------------|                 |
       |            |          |   Continuation  |                 |
       |            |          |    Assertion    |                 |
       |            |          |---------------->|                 |
-      |            |   Continuation Assertion   |                 |
+(5)   |            |   Continuation Assertion   |                 |
       |            |<---------------------------|                 |
       |            |   ID-JAG for TrackerRAS    |                 |
       |            |--------------------------->|                 |
-      |            |          |                 |      ID-JAG     |
+(6)   |            |          |                 |      ID-JAG     |
       |            |          |                 |---------------->|
       |            |          |                 |   Access token  |
       |            |          |                 |<----------------|
@@ -275,48 +278,50 @@ configuration, HTTP messages, and error handling, see
 
 ### AgentApp Calls ToolGateway {#overview-root}
 
-The IdP starts a chain when it issues AgentApp's ID-JAG. It records the
-root hop and includes an opaque reference to that hop, the continuation
-handle, in the ID-JAG. GatewayRAS binds the handle to the authorization
-and issues an access token. The access token itself need not carry the
-handle, because the binding stays in GatewayRAS's authorization state
-({{handle-disclosure}}).
+AgentApp uses the base profile unchanged. The IdP and GatewayRAS record
+what they need for a later continuation.
 
-If the ID-JAG omits the handle, AgentApp can still call ToolGateway, but
-ToolGateway cannot continue from that authorization.
+1. AgentApp exchanges Alice's ID Token at the IdP for an ID-JAG for
+   GatewayRAS. If tenant policy permits continuation and the other
+   conditions in {{chain-establishment}} hold, the IdP starts a chain,
+   records the ID-JAG as its root hop, and includes a continuation
+   handle, an opaque reference to that hop.
+2. AgentApp redeems the ID-JAG at GatewayRAS for an access token. If
+   GatewayRAS permits continuation, it binds the handle to the resulting
+   authorization. The access token need not carry the handle
+   ({{handle-disclosure}}).
+3. AgentApp calls ToolGateway with the access token, and ToolGateway
+   validates the call as a resource server.
+
+If the ID-JAG has no handle or GatewayRAS does not bind it, AgentApp can
+still make this call, but ToolGateway cannot continue from the
+authorization.
 
 ### ToolGateway Calls the Issue Tracker API {#overview-continuation}
 
-ToolGateway validates AgentApp's call as a resource server, then makes
-three token requests as a client. For each request, it signs a fresh
-Demonstrating Proof of Possession (DPoP) proof {{RFC9449}} with its own
-key. The first two requests are the steps this specification adds.
+ToolGateway now acts as a client. For each of the following requests, it
+signs a fresh Demonstrating Proof of Possession (DPoP) proof {{RFC9449}}
+with its own key.
 
-1. At GatewayRAS, ToolGateway exchanges the incoming access token for
-   an assertion bound to its own key ({{assertion-token-exchange}}).
-   It verifies the returned IdP issuer identifier ({{assertion-response}}).
-2. At the IdP, ToolGateway presents the assertion as `subject_token` to
-   obtain an ID-JAG for TrackerRAS ({{request}}). The IdP resolves Alice
-   from the handle. Chain authorization and current policy permit
-   `tickets.read` even though the incoming token grants only
-   `tools.invoke`.
-3. At TrackerRAS, ToolGateway presents the ID-JAG in `assertion` using
-   the DPoP-bound JWT grant ({{onward-redemption}}). TrackerRAS ignores
-   the new handle. Only the resulting access token authorizes the issue
-   tracker API call.
+{: start="4"}
+4. At GatewayRAS, ToolGateway exchanges the incoming access token for an
+   assertion bound to its key ({{assertion-token-exchange}}). GatewayRAS
+   first checks that the authorization is active, permits continuation,
+   and is associated with ToolGateway. ToolGateway verifies that it
+   trusts the IdP named in the response ({{assertion-response}}).
+5. At the IdP, ToolGateway presents the assertion to obtain an ID-JAG
+   for TrackerRAS with the scope `tickets.read` ({{request}}). The IdP
+   uses the handle to identify Alice and the chain. The chain
+   authorization and current policy determine what ToolGateway can
+   obtain. The incoming access token's scope, `tools.invoke`, does not.
+6. At TrackerRAS, ToolGateway redeems the ID-JAG with the DPoP-bound JWT
+   grant ({{onward-redemption}}). TrackerRAS decides what access to
+   grant and issues an access token. It ignores the handle in the
+   ID-JAG.
 
-ToolGateway can reuse that access token for later calls under the
-same incoming authorization while it remains valid ({{token-reuse}}).
-
-The following table summarizes what each participant determines.
-
-| Participant | Determines |
-|:------------|:-----------|
-| IdP, at the root exchange | Whether to start a chain and which restrictions apply to it |
-| GatewayRAS, as the RAS | Whether AgentApp's authorization permits continuation |
-| GatewayRAS, as the CAI | Whether GatewayRAS accepted the ID-JAG, the authorization is active and permits continuation, and ToolGateway is associated with it |
-| IdP, at the continuation exchange | Whether ToolGateway may obtain the requested ID-JAG for TrackerRAS |
-| TrackerRAS | What access to grant |
+Only the access token from step 6 authorizes calls to the issue tracker
+API. ToolGateway can reuse it for later calls under the same incoming
+authorization while it remains valid ({{token-reuse}}).
 
 # Conventions and Definitions {#terms}
 
