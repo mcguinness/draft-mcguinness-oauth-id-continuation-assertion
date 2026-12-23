@@ -2521,9 +2521,10 @@ the same hop does not satisfy this check.<a href="#section-4.3.1.2-2.5.1" class=
 </li>
             </ol>
 <p id="section-4.3.1.2-3">A domain can further restrict issuance by workload, target, or purpose.
-These restrictions apply only to issuance by the CAI. This specification
-does not convey them to the IdP, so a workload that obtains an assertion
-for one intended target can present it in a request for another. The IdP
+These restrictions apply only to issuance by the CAI. The assertion's
+<code>aud</code> identifies the IdP, and the assertion carries no target
+restriction. A workload that obtains an assertion for one intended
+target can therefore present it in a request for another. The IdP
 enforces target restrictions through the chain authorization and current
 policy. Hints and propagated context cannot expand the IdP's authority
 (<a href="#continuation-authorization" class="auto internal xref">Section 4.4.4.3</a>).<a href="#section-4.3.1.2-3" class="pilcrow">¶</a></p>
@@ -4152,10 +4153,11 @@ restores permission. Changes to policy on root exchanges, actors, or
 targets do not end a chain. Ending a chain blocks both continuation and
 idempotent retry (<a href="#idempotent-retry" class="auto internal xref">Section 4.4.8</a>).<a href="#section-5.3-5" class="pilcrow">¶</a></p>
 <p id="section-5.3-6">Revoking a subtree does not stop an actor from obtaining an equivalent
-grant through another active hop, including the parent of the revoked
-hop, if the chain authorization and current policy permit it. To prevent
-this, the IdP can change the applicable policy or revoke the entire
-chain.<a href="#section-5.3-6" class="pilcrow">¶</a></p>
+grant through another active hop, if the chain authorization, current
+policy, and continuation limits permit it. For example, a fresh
+assertion for the revoked hop's parent can yield a sibling hop. Revoking
+the entire chain stops further grants through that chain. Preventing
+equivalent grants through other chains requires a policy restriction.<a href="#section-5.3-6" class="pilcrow">¶</a></p>
 <p id="section-5.3-7">RAS withdrawal can take effect later if the CAI relies on a
 self-contained token (<a href="#handle-propagation" class="auto internal xref">Section 4.3.2</a>) or a cached introspection
 response (Section 4 of <span>[<a href="#RFC7662" class="cite xref">RFC7662</a>]</span>). Existing assertions remain subject

@@ -931,12 +931,13 @@ Table of Contents
        for the same hop does not satisfy this check.
 
    A domain can further restrict issuance by workload, target, or
-   purpose.  These restrictions apply only to issuance by the CAI.  This
-   specification does not convey them to the IdP, so a workload that
-   obtains an assertion for one intended target can present it in a
-   request for another.  The IdP enforces target restrictions through
-   the chain authorization and current policy.  Hints and propagated
-   context cannot expand the IdP's authority (Section 4.4.4.3).
+   purpose.  These restrictions apply only to issuance by the CAI.  The
+   assertion's aud identifies the IdP, and the assertion carries no
+   target restriction.  A workload that obtains an assertion for one
+   intended target can therefore present it in a request for another.
+   The IdP enforces target restrictions through the chain authorization
+   and current policy.  Hints and propagated context cannot expand the
+   IdP's authority (Section 4.4.4.3).
 
 4.3.2.  Authorization Evidence
 
@@ -2146,10 +2147,12 @@ Table of Contents
    blocks both continuation and idempotent retry (Section 4.4.8).
 
    Revoking a subtree does not stop an actor from obtaining an
-   equivalent grant through another active hop, including the parent of
-   the revoked hop, if the chain authorization and current policy permit
-   it.  To prevent this, the IdP can change the applicable policy or
-   revoke the entire chain.
+   equivalent grant through another active hop, if the chain
+   authorization, current policy, and continuation limits permit it.
+   For example, a fresh assertion for the revoked hop's parent can yield
+   a sibling hop.  Revoking the entire chain stops further grants
+   through that chain.  Preventing equivalent grants through other
+   chains requires a policy restriction.
 
    RAS withdrawal can take effect later if the CAI relies on a self-
    contained token (Section 4.3.2) or a cached introspection response
