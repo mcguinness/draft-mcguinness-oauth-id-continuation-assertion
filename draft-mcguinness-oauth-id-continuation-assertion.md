@@ -167,13 +167,15 @@ application, and the restrictions on continuing from it. The IdP decides
 whether to issue the ID-JAG, and the wiki's RAS decides what access to
 grant. Both RASes trust the same IdP.
 
-Continuation is opt-in. The application uses the base profile unchanged
-and need not know which services the gateway will call. An existing RAS
-can ignore the handle and keep processing ID-JAGs under the base
-profile. Only the IdP, the CAI, a RAS that permits continuation, and the
-service that continues implement this specification
-({{protocol-roles}}). This specification defines no new access token
-format.
+The IdP enables continuation according to tenant policy. A RAS that
+implements continuation decides whether to permit it from each
+authorization.
+
+The application uses the base profile unchanged and need not know which
+services the gateway will call. A RAS that does not implement
+continuation ignores the handle and processes the ID-JAG under the base
+profile. {{protocol-roles}} lists what each party needs to support. This
+specification defines no new access token format.
 
 ## Relationship to Other Specifications {#relationships}
 
