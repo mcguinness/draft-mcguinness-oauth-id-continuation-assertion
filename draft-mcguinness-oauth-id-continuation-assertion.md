@@ -1834,6 +1834,12 @@ restores permission. Changes to policy on root exchanges, actors, or
 targets do not end a chain. Ending a chain blocks both continuation and
 idempotent retry ({{idempotent-retry}}).
 
+Revoking a subtree does not stop an actor from obtaining an equivalent
+grant through another active hop, including the parent of the revoked
+hop, if the chain authorization and current policy permit it. To prevent
+this, the IdP can change the applicable policy or revoke the entire
+chain.
+
 RAS withdrawal can take effect later if the CAI relies on a
 self-contained token ({{handle-propagation}}) or a cached introspection
 response (Section 4 of {{RFC7662}}). Existing assertions remain subject

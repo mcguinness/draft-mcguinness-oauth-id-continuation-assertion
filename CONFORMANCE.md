@@ -892,3 +892,20 @@ Unless a case says otherwise, assume:
 * Contrast: the CAI reads RAS state and finds no bound handle. The
   response is `invalid_request`.
 * Sections: 4.3.1.2, 4.3.2, 4.3.2.1, 4.3.3.4.
+
+### 44. Equivalent grant after subtree revocation
+
+* State: the IdP issued H1 to an actor continuing from H0. An
+  administrator then revokes the subtree at H1. H0 and the chain remain
+  active, and policy is unchanged.
+* Request: the actor obtains a fresh assertion identifying H0 and
+  requests a grant equivalent to the one issued for H1.
+* Response: success, subject to the continuation limits. The IdP issues
+  an ID-JAG for a new hop H2, a sibling of H1.
+* Resulting state: H1 and its descendants remain revoked. A workload can
+  continue from H2 if the target RAS permits it.
+* Contrast: current policy no longer permits the actor to reach that
+  target. The response is `access_denied`, and no hop is created.
+* Contrast: the administrator revokes the entire chain, and the IdP
+  retains its state. The response is `invalid_continuation`.
+* Sections: 4.4.4 (checks 6 and 7), 4.4.4.3, 5.3, 5.4.
