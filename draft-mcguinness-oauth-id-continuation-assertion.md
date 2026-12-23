@@ -2496,7 +2496,7 @@ this state.
 |:------|:------------|:----------|:---------|
 | A check fails | Unchanged | None added | The error for that check ({{validation}}) |
 | The continuation would exceed a limit | None created | None added | `invalid_grant` |
-| Another request reserved the assertion first | Held by that request | None added | `invalid_request` |
+| A concurrent request loses the reservation race | Held by the other request | None added | `invalid_request` |
 | The IdP issues a grant | Created | Added | The new ID-JAG |
 | A matching retry succeeds, if offered | Unchanged | None added | The original ID-JAG |
 | State becomes unavailable during processing | May exist | May exist | HTTP 503 ({{error-response}}) |
