@@ -2032,20 +2032,23 @@ supplied the evidence, and the IdP can trust each key only for that RAS
 ## Actor Chain Integrity {#security-actor-chain}
 
 An actor could try to hide itself, impersonate a prior actor, or
-fabricate a delegation. The IdP matches the assertion's sole actor
-to the authenticated client ({{validation}}). The assertion cannot
-carry a nested `act` ({{assertion-claims}}), so only the IdP's state
-for the referenced hop supplies prior actors ({{onward-actor}}).
+fabricate a delegation. Two rules address this.
 
-The IdP matches actors by `iss` and `sub` alone and preserves
-inherited objects unchanged ({{onward-actor}}). Even for the current
-actor, an inherited value such as a team name can be out of date.
+* The IdP matches the assertion's sole actor to the authenticated client
+  ({{validation}}).
+* The assertion cannot carry a nested `act` ({{assertion-claims}}), so
+  only the IdP's state for the referenced hop supplies prior actors
+  ({{onward-actor}}).
 
-Nested actors are informational (Section 4.1 of {{RFC8693}}).
-The `act` claim can omit a root client and does not record every
-hop or offline participant. The IdP's hop records are authoritative
-for ancestry and revocation. A rule such as "deny if a given actor
-ever participated" therefore cannot be enforced from `act` alone.
+Nested actors are informational (Section 4.1 of {{RFC8693}}). The IdP's
+hop records are authoritative for ancestry and revocation.
+
+* The `act` claim can omit a root client and does not record every hop
+  or offline participant. A rule such as "deny if a given actor ever
+  participated" therefore cannot be enforced from `act` alone.
+* The IdP matches actors by `iss` and `sub` alone and preserves
+  inherited objects unchanged ({{onward-actor}}). Even for the current
+  actor, an inherited value such as a team name can be out of date.
 
 ## Token Substitution and Signature Validation {#security-alg}
 
