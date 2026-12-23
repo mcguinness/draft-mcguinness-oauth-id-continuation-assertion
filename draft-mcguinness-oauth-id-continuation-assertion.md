@@ -2440,6 +2440,19 @@ This appendix is non-normative.
 
 ## Minimal Implementation {#minimal-implementation}
 
+The following table lists what each party needs to support in addition
+to the base profile.
+
+| Party | Additional support |
+|:------|:-------------------|
+| Root client | None |
+| IdP | Chain and hop state, assertion validation, continuation authorization, replay prevention, and limits ({{root-establishment}}, {{token-exchange}}, {{lifecycle}}) |
+| Continuation-aware RAS | Handle and access token binding ({{ras-processing}}), continuation metadata ({{metadata-ras}}), and the DPoP-bound JWT grant ({{onward-redemption}}). Assertion issuance if it acts as the CAI ({{assertion-issuance}}). |
+| Separate CAI, if used | Assertion issuance ({{assertion-issuance}}) |
+| Continuing client | Assertion requests, the continuation exchange, and the DPoP-bound JWT grant ({{assertion-request}}, {{request}}, {{onward-redemption}}) |
+| RAS that accepts onward ID-JAGs without implementing continuation | The DPoP-bound JWT grant ({{onward-redemption}}) |
+| RAS that accepts only root ID-JAGs without implementing continuation | None |
+
 The IdP and the RAS each keep their own authorization state and do not
 need to synchronize it ({{hop-activation}}). A minimal implementation
 provides the following.
