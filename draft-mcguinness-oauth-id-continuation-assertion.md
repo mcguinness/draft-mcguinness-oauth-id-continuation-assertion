@@ -176,49 +176,61 @@ authorization.
 The application uses the base profile unchanged and need not know which
 APIs the gateway will call. A RAS that does not implement continuation
 ignores the handle and processes the ID-JAG under the base profile.
-{{protocol-roles}} lists what each party needs to support. This
+{{minimal-implementation}} lists what each party needs to support. This
 specification defines no new access token format.
 
 ## Relationship to Other Specifications {#relationships}
 
 ### Identity Assertion JWT Authorization Grant {#protocol-roles}
 
-In the gateway example, the parties have the following roles.
+This specification defines a profile, called the continuation profile in
+this document, that is layered on the base profile. In the base profile,
+a client exchanges a user's identity assertion for an ID-JAG and redeems
+the ID-JAG for an access token. The continuation profile lets a workload
+that has no identity assertion for the user, called the continuing
+client, make the same two requests. The continuing client presents an
+Identity Continuation Assertion to the IdP instead.
 
-* The application is the root client. The exchange in which it obtains
-  its ID-JAG is the root exchange.
-* The gateway, a workload acting on the user's behalf, is the continuing
-  client. It serves the incoming request as a resource server and acts
-  as a client when requesting access to the next API.
-* The CAI attests to the three facts listed above. The RAS can act as
-  the CAI ({{deployment-topologies}}).
-* The IdP enables continuation from a root exchange only if tenant
-  policy permits it and the root subject token resolves to an active
-  session or, where supported, a grant. Otherwise, it issues an ordinary
-  ID-JAG ({{chain-establishment}}).
+The continuation profile reuses the following parts of the base profile.
 
-The following table lists what each party needs in addition to the base
-profile.
+* The IdP issues every ID-JAG, and each RAS trusts the IdP.
+* The client requests an ID-JAG with Token Exchange and uses the same
+  parameters to identify the target and the requested access.
+* Every ID-JAG has the same token type and format. The RAS validates it
+  and resolves the user in the same way.
+* Each RAS applies its own policy and issues its own access tokens.
 
-| Party | Additional support |
-|:------|:-------------------|
-| Root client | None |
-| IdP | Chain and hop state, assertion validation, continuation authorization, replay prevention, and limits ({{root-establishment}}, {{token-exchange}}, {{lifecycle}}) |
-| RAS that implements continuation (a continuation-aware RAS) | Handle and access token binding ({{ras-processing}}), continuation metadata ({{metadata-ras}}), and the DPoP-bound JWT grant ({{onward-redemption}}). Assertion issuance if it acts as the CAI ({{assertion-issuance}}). |
-| Separate CAI, if used | Assertion issuance ({{assertion-issuance}}) |
-| Continuing client | Assertion requests, the continuation exchange, and the DPoP-bound JWT grant ({{assertion-request}}, {{request}}, {{onward-redemption}}) |
-| RAS that accepts onward ID-JAGs without implementing continuation | The DPoP-bound JWT grant ({{onward-redemption}}) |
-| RAS that accepts only root ID-JAGs without implementing continuation | None |
+It adds the following to the base profile.
+
+* The IdP can include a continuation handle in an ID-JAG ({{chain-id}}).
+* A RAS that implements continuation, called a continuation-aware RAS,
+  binds the handle to the resulting authorization only if its policy
+  permits continuation ({{ras-processing}}).
+* The CAI issues an Identity Continuation Assertion for that
+  authorization, and the IdP accepts the assertion as a subject token
+  ({{assertion-issuance}}, {{token-exchange}}).
+* The ID-JAG that the IdP issues in return, called an onward ID-JAG, is
+  bound to the continuing client's DPoP key. The client redeems it with
+  the DPoP-bound JWT grant ({{onward-redemption}}).
+* The IdP records each ID-JAG in a chain as a hop, links each onward
+  ID-JAG to its parent hop, and enforces the chain authorization and
+  continuation limits ({{lifecycle}}).
+
+The client that obtains the first ID-JAG, called the root client, uses
+the base profile unchanged. A RAS that does not implement continuation
+needs the DPoP-bound JWT grant if it accepts onward ID-JAGs. Otherwise,
+it needs no changes. {{minimal-implementation}} lists what each party
+needs to support.
 
 ### Identity and Authorization Chaining Across Domains {#relationship-chaining}
 
-In OAuth Identity and Authorization Chaining Across Domains
-{{RFC10092}}, the authorization server in the client's domain issues a
-grant that the authorization server in the next domain trusts.
+The base profile is a profile of OAuth Identity and Authorization
+Chaining Across Domains {{RFC10092}}, in which the authorization server
+in the client's domain issues a grant that the authorization server in
+the next domain trusts.
 
-In the continuation profile defined in this specification, the IdP
-issues every ID-JAG. The target RAS trusts the IdP and need not trust
-the preceding RAS or the CAI.
+In the continuation profile, the IdP issues every ID-JAG. The target RAS
+trusts the IdP and need not trust the preceding RAS or the CAI.
 
 ## Protocol Overview {#protocol-overview}
 
@@ -340,13 +352,22 @@ Chain authorization:
   Together with current policy, they determine who may continue
   and what authority they may obtain ({{chain-authorization}}).
 
-Continuing client:
-: A workload acting as the OAuth client that requests an assertion and
-  an onward ID-JAG.
+Continuation Assertion Issuer (CAI):
+: An issuer the IdP trusts to issue Identity Continuation Assertions for
+  authorizations at a RAS. The RAS can act as the CAI
+  ({{deployment-topologies}}).
 
 Continuation handle (`identity_continuation_handle`):
 : An opaque, unguessable reference the IdP generates for one hop
   ({{chain-id}}).
+
+Continuation-aware RAS:
+: A RAS that implements continuation. It decides whether to permit
+  continuation from each authorization ({{ras-processing}}).
+
+Continuing client:
+: A workload acting as the OAuth client that requests an assertion and
+  an onward ID-JAG.
 
 Current actor:
 : The workload identified by `act` that presents the assertion.
@@ -361,6 +382,14 @@ Hop:
 Onward ID-JAG:
 : An ID-JAG the IdP issues in a continuation exchange
   ({{token-exchange}}).
+
+Root client:
+: The client that makes a root exchange ({{root-actor}}).
+
+Root exchange:
+: A Token Exchange under the base profile in which a client presents an
+  identity assertion, or a refresh token where supported, to obtain an
+  ID-JAG ({{root-request}}).
 
 Root ID-JAG:
 : An ID-JAG the IdP issues in a root exchange ({{root-establishment}}).
@@ -2410,6 +2439,19 @@ Specification Document(s):
 This appendix is non-normative.
 
 ## Minimal Implementation {#minimal-implementation}
+
+The following table lists what each party needs to support in addition
+to the base profile.
+
+| Party | Additional support |
+|:------|:-------------------|
+| Root client | None |
+| IdP | Chain and hop state, assertion validation, continuation authorization, replay prevention, and limits ({{root-establishment}}, {{token-exchange}}, {{lifecycle}}) |
+| Continuation-aware RAS | Handle and access token binding ({{ras-processing}}), continuation metadata ({{metadata-ras}}), and the DPoP-bound JWT grant ({{onward-redemption}}). Assertion issuance if it acts as the CAI ({{assertion-issuance}}). |
+| Separate CAI, if used | Assertion issuance ({{assertion-issuance}}) |
+| Continuing client | Assertion requests, the continuation exchange, and the DPoP-bound JWT grant ({{assertion-request}}, {{request}}, {{onward-redemption}}) |
+| RAS that accepts onward ID-JAGs without implementing continuation | The DPoP-bound JWT grant ({{onward-redemption}}) |
+| RAS that accepts only root ID-JAGs without implementing continuation | None |
 
 The IdP and the RAS each keep their own authorization state and do not
 need to synchronize it ({{hop-activation}}). A minimal implementation
