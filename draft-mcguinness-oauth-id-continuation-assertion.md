@@ -2084,14 +2084,12 @@ reduces the risk of a later denial under disclosure policy.
 # IANA Considerations {#iana}
 
 {{I-D.ietf-oauth-identity-assertion-authz-grant}} registers the token
-type URI `urn:ietf:params:oauth:token-type:id-jag`.
-
-{{I-D.ietf-oauth-identity-assertion-authz-grant}} also defines and
+type URI `urn:ietf:params:oauth:token-type:id-jag`. It also defines and
 registers the `authorization_grant_profiles_supported` metadata
 parameter and its base `urn:ietf:params:oauth:grant-profile:id-jag`
 value. This document registers only the additional
-`urn:ietf:params:oauth:grant-profile:id-jag-continuation` value for
-that parameter.
+`urn:ietf:params:oauth:grant-profile:id-jag-continuation` value for that
+parameter.
 
 ## OAuth Extensions Error Registration
 
