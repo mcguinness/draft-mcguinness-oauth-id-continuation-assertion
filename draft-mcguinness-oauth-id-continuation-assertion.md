@@ -1809,10 +1809,10 @@ the following authorization server metadata parameter {{RFC8414}}.
 : OPTIONAL. Boolean, default `false`. Indicates whether the IdP accepts
   the `urn:ietf:params:oauth:token-type:identity-continuation` subject
   token type and issues continuation-capable ID-JAGs. This flag adds
-  only the continuation capability. An IdP that sets it also lists the
-  ID-JAG token type `urn:ietf:params:oauth:token-type:id-jag` in
-  `identity_chaining_requested_token_types_supported`
-  (Section 3 of {{RFC10092}}).
+  only the continuation capability, so an IdP that sets it also lists
+  the ID-JAG token type `urn:ietf:params:oauth:token-type:id-jag` in
+  `identity_chaining_requested_token_types_supported` (Section 3 of
+  {{RFC10092}}).
 
 ## RAS Metadata {#metadata-ras}
 
@@ -1836,23 +1836,26 @@ onward ID-JAG it redeems carries the `cnf` claim ({{onward-redemption}}).
 
 ## Issuer Trust Configuration {#issuer-trust}
 
-The IdP MUST authorize pairings of CAIs and actor identity authorities
-per tenant. Trusting each separately is insufficient
-({{security-trust-model}}). The IdP MUST scope CAI trust by issuer,
-keys, tenant, and the RAS whose hops the CAI attests. The IdP MUST
-determine the tenant from authenticated material and never from
-requester-supplied input.
+The IdP configures trust as follows.
+
+* The IdP MUST authorize pairings of CAIs and actor identity authorities
+  per tenant. Trusting each separately is insufficient
+  ({{security-trust-model}}).
+* The IdP MUST scope CAI trust by issuer, keys, tenant, and the RAS
+  whose hops the CAI attests.
+* The IdP MUST determine the tenant from authenticated material and
+  never from requester-supplied input.
+* The IdP applies current issuer and key configuration to every
+  continuation request, including idempotent retries and requests on
+  existing chains.
 
 If the CAI uses the issuer identifier of an OAuth authorization server,
 the IdP obtains the CAI's signing keys from the `jwks_uri` in that
-server's metadata ({{RFC8414}}). For CAIs without such a `jwks_uri`,
-the IdP uses authenticated configuration. The IdP MUST refresh remotely
+server's metadata ({{RFC8414}}). For CAIs without such a `jwks_uri`, the
+IdP uses authenticated configuration. The IdP MUST refresh remotely
 obtained keys under a bounded cache policy. Once the refresh takes
-effect, a key removed from the JWK Set can no longer validate assertions.
-
-The IdP applies current issuer and key configuration to every
-continuation request, including idempotent retries and requests on
-existing chains.
+effect, a key removed from the JWK Set can no longer validate
+assertions.
 
 # Security Considerations {#security}
 
