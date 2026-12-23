@@ -18,7 +18,8 @@ established by redeeming an earlier ID-JAG and attests that the
 authorization permits continuation. The service presents this evidence
 as a short-lived, sender-constrained JSON Web Token (JWT), the Identity
 Continuation Assertion, in OAuth 2.0 Token Exchange. The identity
-provider decides whether to issue the next ID-JAG. 
+provider decides whether to issue the next ID-JAG. This process can
+repeat across services that support continuation. 
     " name="description">
 <meta content="xml2rfc 3.35.0" name="generator">
 <meta content="oauth" name="keyword">
@@ -1105,7 +1106,8 @@ established by redeeming an earlier ID-JAG and attests that the
 authorization permits continuation. The service presents this evidence
 as a short-lived, sender-constrained JSON Web Token (JWT), the Identity
 Continuation Assertion, in OAuth 2.0 Token Exchange. The identity
-provider decides whether to issue the next ID-JAG.<a href="#section-abstract-2" class="pilcrow">¶</a></p>
+provider decides whether to issue the next ID-JAG. This process can
+repeat across services that support continuation.<a href="#section-abstract-2" class="pilcrow">¶</a></p>
 </section>
 <section class="note rfcEditorRemove" id="section-note.1">
       <h2 id="name-about-this-document">
@@ -1598,29 +1600,35 @@ Exchange <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> for an 
 </li>
       </ol>
 <p id="section-1-5">The workload then redeems its ID-JAG at that RAS for an access token
-under the base profile.<a href="#section-1-5" class="pilcrow">¶</a></p>
-<p id="section-1-6">An opaque handle in the assertion identifies the earlier ID-JAG to
+under the base profile. If the RAS permits continuation from the
+resulting authorization, the API can repeat these steps to call
+another service.<a href="#section-1-5" class="pilcrow">¶</a></p>
+<p id="section-1-6">The IdP enables continuation according to tenant policy and decides
+whether to issue each ID-JAG. Each RAS decides what access to grant and,
+if it implements continuation, whether to permit continuation from the
+resulting authorization.<a href="#section-1-6" class="pilcrow">¶</a></p>
+<p id="section-1-7">An opaque handle in the assertion identifies the earlier ID-JAG to
 the IdP. The CAI attests to three facts the IdP cannot infer from
-issuance.<a href="#section-1-6" class="pilcrow">¶</a></p>
+issuance.<a href="#section-1-7" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-1-7.1">
-          <p id="section-1-7.1.1">The RAS accepted the earlier ID-JAG.<a href="#section-1-7.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-1-8.1">
+          <p id="section-1-8.1.1">The RAS accepted the earlier ID-JAG.<a href="#section-1-8.1.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="section-1-7.2">
-          <p id="section-1-7.2.1">The resulting authorization is active and permits continuation.<a href="#section-1-7.2.1" class="pilcrow">¶</a></p>
+        <li class="normal" id="section-1-8.2">
+          <p id="section-1-8.2.1">The resulting authorization is active and permits continuation.<a href="#section-1-8.2.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="section-1-7.3">
-          <p id="section-1-7.3.1">The workload is associated with that authorization.<a href="#section-1-7.3.1" class="pilcrow">¶</a></p>
+        <li class="normal" id="section-1-8.3">
+          <p id="section-1-8.3.1">The workload is associated with that authorization.<a href="#section-1-8.3.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
-<p id="section-1-8">The evidence for that association depends on the request or task
+<p id="section-1-9">The evidence for that association depends on the request or task
 (<a href="#handle-propagation" class="auto internal xref">Section 4.3.2</a>). For example, when a coding assistant calls
 a gateway to read a ticket, the gateway presents the incoming access
 token to the CAI. The assistant need not know which APIs the gateway
-calls.<a href="#section-1-8" class="pilcrow">¶</a></p>
-<p id="section-1-9"><a href="#protocol-overview" class="auto internal xref">Section 1.2</a> shows the gateway's three token requests to
+calls.<a href="#section-1-9" class="pilcrow">¶</a></p>
+<p id="section-1-10"><a href="#protocol-overview" class="auto internal xref">Section 1.2</a> shows the gateway's three token requests to
 access the issue tracker. <a href="#minimal-implementation" class="auto internal xref">Appendix A.1</a> lists each
-party's responsibilities.<a href="#section-1-9" class="pilcrow">¶</a></p>
+party's responsibilities.<a href="#section-1-10" class="pilcrow">¶</a></p>
 <div id="relationships">
 <section id="section-1.1">
         <h3 id="name-relationship-to-other-speci">
@@ -2300,10 +2308,11 @@ synchronization (<a href="#security-topology" class="auto internal xref">Section
 access token.<a href="#section-4.2.1-2.1.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-4.2.1-2.2">
-              <p id="section-4.2.1-2.2.1">The RAS <span class="bcp14">MUST</span> associate all successful redemptions of that ID-JAG,
-including retries, with one hop. The validated issuer, handle, and
-<code>tenant</code> if present identify the grant. The RAS decides separately
-for each resulting authorization whether to bind the handle.<a href="#section-4.2.1-2.2.1" class="pilcrow">¶</a></p>
+              <p id="section-4.2.1-2.2.1">The RAS <span class="bcp14">MUST</span> associate all successful redemptions of the same
+continuation-capable ID-JAG, including retries, with the same hop. The
+validated issuer, handle, and <code>tenant</code> claim, if present, identify the
+grant. The RAS decides separately for each resulting authorization
+whether to bind the handle.<a href="#section-4.2.1-2.2.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-4.2.1-2.3">
               <p id="section-4.2.1-2.3.1">The RAS exposes the binding only within its trust domain
@@ -2925,7 +2934,9 @@ issuer configuration, regardless of authentication method. It <span class="bcp14
 </li>
             <li class="normal" id="section-4.4.3-2.2">
               <p id="section-4.4.3-2.2.1">Unless registered otherwise, <code>iss</code> is the IdP issuer identifier and
-<code>sub</code> is the <code>client_id</code>.<a href="#section-4.4.3-2.2.1" class="pilcrow">¶</a></p>
+<code>sub</code> is the <code>client_id</code>. For example, this default applies to a
+client registered without a workload identity that authenticates
+with a client secret or mutual TLS.<a href="#section-4.4.3-2.2.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-4.4.3-2.3">
               <p id="section-4.4.3-2.3.1">The IdP <span class="bcp14">MUST</span> resolve the pair using a registration for the chain's
@@ -3975,8 +3986,8 @@ chains and those created by retry or refresh token rotation.<a href="#section-5.
 </li>
         </ul>
 <p id="section-5.4-4">The IdP <span class="bcp14">MUST</span> enforce every applicable limit even under concurrency.
-Limit enforcement and assertion reservation (<a href="#validation-replay" class="auto internal xref">Section 4.4.4.2</a>)
-have a single outcome.<a href="#section-5.4-4" class="pilcrow">¶</a></p>
+For a continuation, the IdP enforces the limits and reserves the
+assertion (<a href="#validation-replay" class="auto internal xref">Section 4.4.4.2</a>) as a single outcome.<a href="#section-5.4-4" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-5.4-5.1">
             <p id="section-5.4-5.1.1">Limit rejection leaves no reservation.<a href="#section-5.4-5.1.1" class="pilcrow">¶</a></p>
@@ -4159,9 +4170,11 @@ assertion. Idempotent retries return the same grant
         <h3 id="name-authorization-enforcement">
 <a href="#section-7.2" class="section-number selfRef">7.2. </a><a href="#name-authorization-enforcement" class="section-name selfRef">Authorization Enforcement</a>
         </h3>
-<p id="section-7.2-1">Policy changes can expand access only within the chain authorization
-(<a href="#chain-authorization" class="auto internal xref">Section 5.1</a>). For example, adding a target to tenant
-policy cannot expand a fixed target list. The same holds for actors.<a href="#section-7.2-1" class="pilcrow">¶</a></p>
+<p id="section-7.2-1">The IdP applies the authorization for this chain even if the user or
+actor has broader access under another (<a href="#chain-authorization" class="auto internal xref">Section 5.1</a>).
+Policy changes can expand access only within those bounds. For example,
+adding a target to tenant policy cannot expand a fixed target list.
+The same holds for actors.<a href="#section-7.2-1" class="pilcrow">¶</a></p>
 <p id="section-7.2-2">A looping or compromised workload can exhaust the chain's hop count.
 Fan-out limits cap children per hop and rate limits slow exhaustion
 (<a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>).<a href="#section-7.2-2" class="pilcrow">¶</a></p>
