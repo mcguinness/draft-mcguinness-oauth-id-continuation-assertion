@@ -113,44 +113,58 @@ continuation.
 
 # Introduction
 
-An application calls a gateway to retrieve a wiki page on a user's
-behalf. The application's access token authorizes the call to the
-gateway. The gateway needs its own access token to call the wiki.
+An application calls a gateway on a user's behalf to retrieve a wiki
+page. The application's access token authorizes the call to the gateway.
+The gateway needs its own access token to call the wiki, which relies on
+a different authorization server.
 
-Under the base Identity Assertion JWT Authorization Grant (ID-JAG)
-profile {{I-D.ietf-oauth-identity-assertion-authz-grant}}, a client
-obtains an ID-JAG from the IdP Authorization Server (IdP) and redeems it
-at a Resource Authorization Server (RAS) for an access token. The
-gateway typically has neither the user's identity assertion nor a
-refresh token. It may also lack the user's identifier at the wiki.
+The Identity Assertion JWT Authorization Grant (ID-JAG) profile
+{{I-D.ietf-oauth-identity-assertion-authz-grant}}, called the base
+profile in this document, covers the first call. The application
+presents the user's identity assertion, such as an ID Token, to the IdP
+Authorization Server (IdP) and receives an ID-JAG. It redeems the ID-JAG
+at the gateway's Resource Authorization Server (RAS) for an access
+token. The gateway typically cannot do the same for the wiki, because it
+has neither the user's identity assertion nor a refresh token. It also
+cannot redeem the application's ID-JAG, which names the application as
+its client.
 
-The application's ID-JAG identifies the client that can redeem it, and
-the access token authorizes a call to the gateway. Neither credential
-alone establishes all three facts the IdP needs to issue an ID-JAG to
-the gateway.
+This specification lets the gateway obtain its own ID-JAG for the wiki,
+for the same user. It adds two steps to the base profile.
+
+1. The gateway presents the application's access token to a Continuation
+   Assertion Issuer (CAI) that the IdP trusts and receives an Identity
+   Continuation Assertion ({{assertion}}) bound to the gateway's key.
+   The gateway's RAS can act as the CAI.
+2. The gateway presents this JSON Web Token (JWT) {{RFC7519}} to the IdP
+   as the subject token in OAuth 2.0 Token Exchange {{RFC8693}} and
+   receives an ID-JAG for the wiki.
+
+The gateway then redeems that ID-JAG at the wiki's RAS for an access
+token. If that RAS also supports continuation, the wiki can repeat these
+steps to call another service.
+
+The Identity Continuation Assertion attests to three facts the IdP needs
+before it issues the ID-JAG.
 
 * The gateway's RAS accepted the application's ID-JAG.
 * The resulting authorization is still active, and the RAS permits
   continuation from it.
 * The gateway is associated with that authorization.
 
-A Continuation Assertion Issuer (CAI) trusted by the IdP attests to
-these facts in an Identity Continuation Assertion ({{assertion}}) and
-binds it to the gateway's key. The gateway presents this JSON Web Token
-(JWT) {{RFC7519}} as the subject token in OAuth 2.0 Token Exchange
-{{RFC8693}}.
+The assertion also carries an opaque handle that the IdP placed in the
+application's ID-JAG and the gateway's RAS bound to the authorization.
+The handle lets the IdP identify the user and the authorization to
+continue. The IdP decides whether to issue the ID-JAG, and the wiki's
+RAS decides what access to grant.
 
-The IdP decides whether to issue an ID-JAG for the wiki, and the wiki's
-RAS decides what access to grant. The incoming token's scope alone
-neither grants nor limits access to the wiki ({{chain-authorization}}).
-
-Continuation applies when the RASes trust a common IdP. When the
-application obtains its ID-JAG, it need not know which services the
-gateway will call.
+Both RASes trust the same IdP. The application uses the base profile
+unchanged and need not know which services the gateway will call. If no
+service continues from the wiki, its RAS needs only the base profile,
+with support for key-bound ID-JAGs ({{protocol-roles}}).
 
 This specification complements OAuth Identity and Authorization Chaining
-Across Domains {{RFC10092}} and defines no new access token format. For
-offline attenuation, see {{decision-rule}}.
+Across Domains {{RFC10092}} and defines no new access token format.
 
 ## Relationship to ID-JAG {#protocol-roles}
 
