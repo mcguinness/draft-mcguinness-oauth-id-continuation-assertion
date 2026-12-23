@@ -228,8 +228,8 @@ Table of Contents
 
    1.  The gateway presents the application's access token to a
        Continuation Assertion Issuer (CAI) that the IdP trusts and
-       receives an Identity Continuation Assertion (Section 3) bound to
-       the gateway's key.  The gateway's RAS can act as the CAI.
+       receives an Identity Continuation Assertion (ICA) bound to the
+       gateway's key (Section 3).  The gateway's RAS can act as the CAI.
 
    2.  The gateway presents this JSON Web Token (JWT) [RFC7519] to the
        IdP as the subject token in OAuth 2.0 Token Exchange [RFC8693]
@@ -336,103 +336,96 @@ Table of Contents
    In this example, Alice asks AgentApp, a coding assistant, to
    summarize a ticket.  AgentApp asks ToolGateway, a Model Context
    Protocol (MCP) gateway, to read the ticket from an issue tracker.
-   GatewayRAS acts as the CAI.  GatewayRAS and TrackerRAS both trust
-   Alice's IdP.  For configuration, HTTP messages, and error handling,
-   see Appendix B.1.
+   GatewayRAS acts as the Continuation Assertion Issuer (CAI).
+   GatewayRAS and TrackerRAS both trust Alice's IdP.  TrackerRAS does
+   not implement continuation.
+
+   Steps 4 and 5 in the figure are the two steps this specification
+   adds.  Appendix B.1 shows the configuration, HTTP messages, and error
+   handling.
 
   AgentApp        IdP    GatewayRAS        ToolGateway       TrackerRAS
 (root client)               (RAS)       (resource server)   (target RAS)
-      |  ID Token  |          |                 |                 |
+(1)   |  ID Token  |          |                 |                 |
       |----------->|          |                 |                 |
       | ID-JAG for |          |                 |                 |
       | GatewayRAS |          |                 |                 |
       |<-----------|          |                 |                 |
-      |         ID-JAG        |                 |                 |
+(2)   |         ID-JAG        |                 |                 |
       |---------------------->|                 |                 |
       |      Access token     |                 |                 |
       |<----------------------|                 |                 |
-      |      API request with access token      |                 |
+(3)   |      API request with access token      |                 |
       |---------------------------------------->|                 |
       |            |          |                 |                 |
       |            |  GatewayRAS (CAI)     ToolGateway            |
       |            |          |        (continuing client)        |
       |            |          |                 |                 |
-      |            |          |   Access token  |                 |
+(4)   |            |          |   Access token  |                 |
       |            |          |<----------------|                 |
       |            |          |   Continuation  |                 |
       |            |          |    Assertion    |                 |
       |            |          |---------------->|                 |
-      |            |   Continuation Assertion   |                 |
+(5)   |            |   Continuation Assertion   |                 |
       |            |<---------------------------|                 |
       |            |   ID-JAG for TrackerRAS    |                 |
       |            |--------------------------->|                 |
-      |            |          |                 |      ID-JAG     |
+(6)   |            |          |                 |      ID-JAG     |
       |            |          |                 |---------------->|
       |            |          |                 |   Access token  |
       |            |          |                 |<----------------|
 
 1.2.1.  AgentApp Calls ToolGateway
 
-   The IdP starts a chain when it issues AgentApp's ID-JAG.  It records
-   the root hop and includes an opaque reference to that hop, the
-   continuation handle, in the ID-JAG.  GatewayRAS binds the handle to
-   the authorization and issues an access token.  The access token
-   itself need not carry the handle, because the binding stays in
-   GatewayRAS's authorization state (Section 4.2.2).
+   AgentApp uses the base profile unchanged.  The IdP and GatewayRAS
+   record what they need for a later continuation.
 
-   If the ID-JAG omits the handle, AgentApp can still call ToolGateway,
-   but ToolGateway cannot continue from that authorization.
+   1.  AgentApp exchanges Alice's ID Token at the IdP for an ID-JAG for
+       GatewayRAS.  If tenant policy permits continuation and the other
+       conditions in Section 4.1.2 hold, the IdP starts a chain, records
+       the ID-JAG as its root hop, and includes a continuation handle,
+       an opaque reference to that hop.
+
+   2.  AgentApp redeems the ID-JAG at GatewayRAS for an access token.
+       If GatewayRAS permits continuation, it binds the handle to the
+       resulting authorization.  The access token need not carry the
+       handle (Section 4.2.2).
+
+   3.  AgentApp calls ToolGateway with the access token, and ToolGateway
+       validates the call as a resource server.
+
+   If the ID-JAG has no handle or GatewayRAS does not bind it, AgentApp
+   can still make this call, but ToolGateway cannot continue from the
+   authorization.
 
 1.2.2.  ToolGateway Calls the Issue Tracker API
 
-   ToolGateway validates AgentApp's call as a resource server, then
-   makes three token requests as a client.  For each request, it signs a
-   fresh Demonstrating Proof of Possession (DPoP) proof [RFC9449] with
-   its own key.  The first two requests are the steps this specification
-   adds.
+   ToolGateway now acts as a client.  For each of the following
+   requests, it signs a fresh Demonstrating Proof of Possession (DPoP)
+   proof [RFC9449] with its own key.
 
-   1.  At GatewayRAS, ToolGateway exchanges the incoming access token
-       for an assertion bound to its own key (Section 4.3.3).  It
-       verifies the returned IdP issuer identifier (Section 4.3.3.3).
+   4.  At GatewayRAS, ToolGateway exchanges the incoming access token
+       for an Identity Continuation Assertion bound to its key
+       (Section 4.3.3).  GatewayRAS, acting as the CAI, first checks
+       that the authorization is active, permits continuation, and is
+       associated with ToolGateway.  Before contacting the IdP named in
+       the response, ToolGateway verifies that it trusts that IdP for
+       continuation from GatewayRAS (Section 4.3.3.3).
 
-   2.  At the IdP, ToolGateway presents the assertion as subject_token
-       to obtain an ID-JAG for TrackerRAS (Section 4.4.1).  The IdP
-       resolves Alice from the handle.  Chain authorization and current
-       policy permit tickets.read even though the incoming token grants
-       only tools.invoke.
+   5.  At the IdP, ToolGateway presents the assertion to obtain an ID-
+       JAG for TrackerRAS with the scope tickets.read (Section 4.4.1).
+       The IdP uses the handle to identify Alice and the chain.  The
+       chain authorization and current policy determine what ToolGateway
+       can obtain.  The incoming access token's scope, tools.invoke,
+       does not.
 
-   3.  At TrackerRAS, ToolGateway presents the ID-JAG in assertion using
-       the DPoP-bound JWT grant (Section 4.5).  TrackerRAS ignores the
-       new handle.  Only the resulting access token authorizes the issue
-       tracker API call.
+   6.  At TrackerRAS, ToolGateway redeems the ID-JAG with the DPoP-bound
+       JWT grant (Section 4.5).  TrackerRAS decides what access to grant
+       and issues an access token.  It ignores the handle in the ID-JAG.
 
-   ToolGateway can reuse that access token for later calls under the
-   same incoming authorization while it remains valid (Appendix A.4).
-
-   The following table summarizes what each participant determines.
-
-   +===============+===================================================+
-   | Participant   | Determines                                        |
-   +===============+===================================================+
-   | IdP, at the   | Whether to start a chain and which restrictions   |
-   | root          | apply to it                                       |
-   | exchange      |                                                   |
-   +---------------+---------------------------------------------------+
-   | GatewayRAS,   | Whether AgentApp's authorization permits          |
-   | as the RAS    | continuation                                      |
-   +---------------+---------------------------------------------------+
-   | GatewayRAS,   | Whether GatewayRAS accepted the ID-JAG, the       |
-   | as the CAI    | authorization is active and permits continuation, |
-   |               | and ToolGateway is associated with it             |
-   +---------------+---------------------------------------------------+
-   | IdP, at the   | Whether ToolGateway may obtain the requested ID-  |
-   | continuation  | JAG for TrackerRAS                                |
-   | exchange      |                                                   |
-   +---------------+---------------------------------------------------+
-   | TrackerRAS    | What access to grant                              |
-   +---------------+---------------------------------------------------+
-
-                                  Table 1
+   Only the access token from step 6 authorizes calls to the issue
+   tracker API.  ToolGateway can reuse it for later calls under the same
+   incoming authorization while it remains valid (Appendix A.4).
 
 2.  Conventions and Definitions
 
@@ -641,30 +634,30 @@ Table of Contents
    [I-D.ietf-oauth-identity-assertion-authz-grant] apply at each hop
    except where the continuation profile specifies otherwise.
 
-   The protocol has the following steps.  The IdP records a hop each
-   time it issues an ID-JAG in a chain.
+   The protocol proceeds as follows.  The IdP records a hop each time it
+   issues an ID-JAG in a chain.
 
-   1.  The IdP establishes a chain and issues the root client an ID-JAG
-       that contains a handle (Section 4.1).
+   *  In the root exchange, the IdP establishes a chain and issues the
+      root client an ID-JAG that contains a handle (Section 4.1).
 
-   2.  A continuation-aware RAS accepts the ID-JAG.  If it permits
-       continuation, it binds the handle to the resulting authorization
-       (Section 4.2).
+   *  A continuation-aware RAS accepts the ID-JAG.  If it permits
+      continuation, it binds the handle to the resulting authorization
+      (Section 4.2).
 
-   3.  The CAI uses that binding to issue an assertion to the continuing
-       client (Section 4.3).
+   *  The CAI uses that binding to issue an assertion to the continuing
+      client (Section 4.3).
 
-   4.  The IdP validates the assertion and evaluates the client's
-       request under the chain authorization and current policy.  If
-       they permit the request, the IdP issues an onward ID-JAG that
-       contains a new handle (Section 4.4).
+   *  In the continuation exchange, the IdP validates the assertion and
+      evaluates the client's request under the chain authorization and
+      current policy.  If they permit the request, the IdP issues an
+      onward ID-JAG that contains a new handle (Section 4.4).
 
-   5.  The client redeems the onward ID-JAG at the target RAS
-       (Section 4.5).
+   *  The client redeems the onward ID-JAG at the target RAS
+      (Section 4.5).
 
-   At redemption, a continuation-aware target RAS performs step 2.  If
-   it permits continuation, a workload can repeat steps 3 through 5 from
-   the new hop.
+   A continuation-aware target RAS processes the onward ID-JAG under
+   Section 4.2.  If it permits continuation, a workload can obtain an
+   assertion for the new hop and continue from it.
 
    Section 4.6 describes how the client handles errors from the IdP.
    Section 5 specifies the authorization, lifetime, and limits of the
@@ -969,7 +962,7 @@ Table of Contents
            |           | (Appendix B.3)                       |
            +-----------+--------------------------------------+
 
-                                 Table 2
+                                 Table 1
 
    The source of the context determines what the resource server and the
    CAI check.
@@ -1621,7 +1614,7 @@ Table of Contents
      |         | of [RFC6749])      |                               |
      +---------+--------------------+-------------------------------+
 
-                                 Table 3
+                                 Table 2
 
    If grant processing fails for more than one reason and an
    authorization detail has an unsupported type or violates its type
@@ -1667,7 +1660,7 @@ Table of Contents
     | identity_continuation_handle | Fresh handle for the child hop   |
     +------------------------------+----------------------------------+
 
-                                  Table 4
+                                  Table 3
 
 4.4.5.1.  Subject, Tenant, and Authentication Context
 
@@ -1926,7 +1919,7 @@ Table of Contents
       |                      | any (Section 4.6.3).                 |
       +----------------------+--------------------------------------+
 
-                                  Table 5
+                                  Table 4
 
 4.6.1.  Permanent Failure
 
@@ -2017,7 +2010,7 @@ Table of Contents
             | Chain      | No hop in the chain can continue. |
             +------------+-----------------------------------+
 
-                                 Table 6
+                                 Table 5
 
    Revoking a chain or subtree does not invalidate issued ID-JAGs or
    access tokens.  Access can continue in the following ways, none of
@@ -2146,7 +2139,7 @@ Table of Contents
      | or its handle binding           | observing it.               |
      +---------------------------------+-----------------------------+
 
-                                  Table 7
+                                  Table 6
 
    Only grant-anchored chains can outlive logout (Appendix B.3), even if
    the session produced the grant.
@@ -2195,7 +2188,7 @@ Table of Contents
    |         | in a policy-defined window | chains that share a limit |
    +---------+----------------------------+---------------------------+
 
-                                 Table 8
+                                 Table 7
 
    The IdP MUST enforce a finite hop-count limit on every chain, using
    the tenant's configured value or the IdP's default.  This prevents a
@@ -2934,7 +2927,7 @@ A.1.  Minimal Implementation
      | continuation       |                                          |
      +--------------------+------------------------------------------+
 
-                                  Table 9
+                                  Table 8
 
    The IdP and the RAS each keep their own authorization state and do
    not need to synchronize it (Section 4.2.1).  A minimal implementation
@@ -2987,7 +2980,7 @@ A.2.  Deployment Topologies
     | Example        | Appendix B.1      | Appendix B.2              |
     +----------------+-------------------+---------------------------+
 
-                                 Table 10
+                                 Table 9
 
    Advertising handle binding alone neither identifies the CAI nor
    indicates support for assertion issuance by Token Exchange
@@ -3125,7 +3118,7 @@ A.5.  Server State
     |             | for shared limits (Section 5.4)                  |
     +-------------+--------------------------------------------------+
 
-                                 Table 11
+                                 Table 10
 
    The following table shows how the presentation of an assertion
    affects this state.
@@ -3155,7 +3148,7 @@ A.5.  Server State
     | step is unavailable    |             |       |                 |
     +------------------------+-------------+-------+-----------------+
 
-                                 Table 12
+                                 Table 11
 
    *  The IdP retains hop records for the life of the chain.  It can
       defer building the tree if handles resolve to the same root and
@@ -3207,7 +3200,7 @@ A.6.  Deployment Tests
      |                            | yield one grant (Section 5.3).   |
      +----------------------------+----------------------------------+
 
-                                  Table 13
+                                  Table 12
 
 A.7.  Design Considerations
 
@@ -3307,7 +3300,7 @@ B.1.  Gateway with a Co-located RAS and CAI
     | TrackerRAS | assertion         | ID-JAG        | Tracker token |
     +------------+-------------------+---------------+---------------+
 
-                                 Table 14
+                                 Table 13
 
    Only the last token authorizes the issue tracker API call.
    ToolGateway can use the continuation assertion without decoding it.
@@ -3328,7 +3321,7 @@ B.1.1.  Gateway Configuration
              | TrackerRAS | tracker-gw-27                   |
              +------------+---------------------------------+
 
-                                 Table 15
+                                 Table 14
 
    ToolGateway uses a separate JWT client assertion addressed to each
    server.  Each client assertion's sub is ToolGateway's client

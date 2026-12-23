@@ -1604,8 +1604,8 @@ the gateway.<a href="#section-1-4" class="pilcrow">¶</a></p>
 <li id="section-1-5.1">
           <p id="section-1-5.1.1">The gateway presents the application's access token to a Continuation
 Assertion Issuer (CAI) that the IdP trusts and receives an Identity
-Continuation Assertion (<a href="#assertion" class="auto internal xref">Section 3</a>) bound to the gateway's key.
-The gateway's RAS can act as the CAI.<a href="#section-1-5.1.1" class="pilcrow">¶</a></p>
+Continuation Assertion (ICA) bound to the gateway's key
+(<a href="#assertion" class="auto internal xref">Section 3</a>). The gateway's RAS can act as the CAI.<a href="#section-1-5.1.1" class="pilcrow">¶</a></p>
 </li>
         <li id="section-1-5.2">
           <p id="section-1-5.2.1">The gateway presents this JSON Web Token (JWT) <span>[<a href="#RFC7519" class="cite xref">RFC7519</a>]</span> to the IdP
@@ -1735,56 +1735,74 @@ trusts the IdP and need not trust the preceding RAS or the CAI.<a href="#section
 <p id="section-1.2-1">In this example, Alice asks AgentApp, a coding assistant, to summarize a
 ticket. AgentApp asks ToolGateway, a Model Context Protocol (MCP)
 gateway, to read the ticket from an issue tracker. GatewayRAS acts as
-the CAI. GatewayRAS and TrackerRAS both trust Alice's IdP. For
-configuration, HTTP messages, and error handling, see
-<a href="#example-gateway" class="auto internal xref">Appendix B.1</a>.<a href="#section-1.2-1" class="pilcrow">¶</a></p>
-<div class="alignLeft art-text artwork" id="section-1.2-2">
+the Continuation Assertion Issuer (CAI). GatewayRAS and TrackerRAS both
+trust Alice's IdP. TrackerRAS does not implement continuation.<a href="#section-1.2-1" class="pilcrow">¶</a></p>
+<p id="section-1.2-2">Steps 4 and 5 in the figure are the two steps this specification adds.
+<a href="#example-gateway" class="auto internal xref">Appendix B.1</a> shows the configuration, HTTP messages, and error
+handling.<a href="#section-1.2-2" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="section-1.2-3">
 <pre>
   AgentApp        IdP    GatewayRAS        ToolGateway       TrackerRAS
 (root client)               (RAS)       (resource server)   (target RAS)
-      |  ID Token  |          |                 |                 |
+(1)   |  ID Token  |          |                 |                 |
       |-----------&gt;|          |                 |                 |
       | ID-JAG for |          |                 |                 |
       | GatewayRAS |          |                 |                 |
       |&lt;-----------|          |                 |                 |
-      |         ID-JAG        |                 |                 |
+(2)   |         ID-JAG        |                 |                 |
       |----------------------&gt;|                 |                 |
       |      Access token     |                 |                 |
       |&lt;----------------------|                 |                 |
-      |      API request with access token      |                 |
+(3)   |      API request with access token      |                 |
       |----------------------------------------&gt;|                 |
       |            |          |                 |                 |
       |            |  GatewayRAS (CAI)     ToolGateway            |
       |            |          |        (continuing client)        |
       |            |          |                 |                 |
-      |            |          |   Access token  |                 |
+(4)   |            |          |   Access token  |                 |
       |            |          |&lt;----------------|                 |
       |            |          |   Continuation  |                 |
       |            |          |    Assertion    |                 |
       |            |          |----------------&gt;|                 |
-      |            |   Continuation Assertion   |                 |
+(5)   |            |   Continuation Assertion   |                 |
       |            |&lt;---------------------------|                 |
       |            |   ID-JAG for TrackerRAS    |                 |
       |            |---------------------------&gt;|                 |
-      |            |          |                 |      ID-JAG     |
+(6)   |            |          |                 |      ID-JAG     |
       |            |          |                 |----------------&gt;|
       |            |          |                 |   Access token  |
       |            |          |                 |&lt;----------------|
-</pre><a href="#section-1.2-2" class="pilcrow">¶</a>
+</pre><a href="#section-1.2-3" class="pilcrow">¶</a>
 </div>
 <div id="overview-root">
 <section id="section-1.2.1">
           <h4 id="name-agentapp-calls-toolgateway">
 <a href="#section-1.2.1" class="section-number selfRef">1.2.1. </a><a href="#name-agentapp-calls-toolgateway" class="section-name selfRef">AgentApp Calls ToolGateway</a>
           </h4>
-<p id="section-1.2.1-1">The IdP starts a chain when it issues AgentApp's ID-JAG. It records the
-root hop and includes an opaque reference to that hop, the continuation
-handle, in the ID-JAG. GatewayRAS binds the handle to the authorization
-and issues an access token. The access token itself need not carry the
-handle, because the binding stays in GatewayRAS's authorization state
-(<a href="#handle-disclosure" class="auto internal xref">Section 4.2.2</a>).<a href="#section-1.2.1-1" class="pilcrow">¶</a></p>
-<p id="section-1.2.1-2">If the ID-JAG omits the handle, AgentApp can still call ToolGateway, but
-ToolGateway cannot continue from that authorization.<a href="#section-1.2.1-2" class="pilcrow">¶</a></p>
+<p id="section-1.2.1-1">AgentApp uses the base profile unchanged. The IdP and GatewayRAS record
+what they need for a later continuation.<a href="#section-1.2.1-1" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="normal type-1" id="section-1.2.1-2">
+<li id="section-1.2.1-2.1">
+              <p id="section-1.2.1-2.1.1">AgentApp exchanges Alice's ID Token at the IdP for an ID-JAG for
+GatewayRAS. If tenant policy permits continuation and the other
+conditions in <a href="#chain-establishment" class="auto internal xref">Section 4.1.2</a> hold, the IdP starts a chain,
+records the ID-JAG as its root hop, and includes a continuation
+handle, an opaque reference to that hop.<a href="#section-1.2.1-2.1.1" class="pilcrow">¶</a></p>
+</li>
+            <li id="section-1.2.1-2.2">
+              <p id="section-1.2.1-2.2.1">AgentApp redeems the ID-JAG at GatewayRAS for an access token. If
+GatewayRAS permits continuation, it binds the handle to the resulting
+authorization. The access token need not carry the handle
+(<a href="#handle-disclosure" class="auto internal xref">Section 4.2.2</a>).<a href="#section-1.2.1-2.2.1" class="pilcrow">¶</a></p>
+</li>
+            <li id="section-1.2.1-2.3">
+              <p id="section-1.2.1-2.3.1">AgentApp calls ToolGateway with the access token, and ToolGateway
+validates the call as a resource server.<a href="#section-1.2.1-2.3.1" class="pilcrow">¶</a></p>
+</li>
+          </ol>
+<p id="section-1.2.1-3">If the ID-JAG has no handle or GatewayRAS does not bind it, AgentApp can
+still make this call, but ToolGateway cannot continue from the
+authorization.<a href="#section-1.2.1-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="overview-continuation">
@@ -1792,64 +1810,36 @@ ToolGateway cannot continue from that authorization.<a href="#section-1.2.1-2" c
           <h4 id="name-toolgateway-calls-the-issue">
 <a href="#section-1.2.2" class="section-number selfRef">1.2.2. </a><a href="#name-toolgateway-calls-the-issue" class="section-name selfRef">ToolGateway Calls the Issue Tracker API</a>
           </h4>
-<p id="section-1.2.2-1">ToolGateway validates AgentApp's call as a resource server, then makes
-three token requests as a client. For each request, it signs a fresh
-Demonstrating Proof of Possession (DPoP) proof <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span> with its own
-key. The first two requests are the steps this specification adds.<a href="#section-1.2.2-1" class="pilcrow">¶</a></p>
-<ol start="1" type="1" class="normal type-1" id="section-1.2.2-2">
+<p id="section-1.2.2-1">ToolGateway now acts as a client. For each of the following requests, it
+signs a fresh Demonstrating Proof of Possession (DPoP) proof <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>
+with its own key.<a href="#section-1.2.2-1" class="pilcrow">¶</a></p>
+<ol start="4" type="1" class="normal type-1" id="section-1.2.2-2">
 <li id="section-1.2.2-2.1">
-              <p id="section-1.2.2-2.1.1">At GatewayRAS, ToolGateway exchanges the incoming access token for
-an assertion bound to its own key (<a href="#assertion-token-exchange" class="auto internal xref">Section 4.3.3</a>).
-It verifies the returned IdP issuer identifier (<a href="#assertion-response" class="auto internal xref">Section 4.3.3.3</a>).<a href="#section-1.2.2-2.1.1" class="pilcrow">¶</a></p>
+              <p id="section-1.2.2-2.1.1">At GatewayRAS, ToolGateway exchanges the incoming access token for an
+Identity Continuation Assertion bound to its key
+(<a href="#assertion-token-exchange" class="auto internal xref">Section 4.3.3</a>). GatewayRAS, acting as the CAI, first
+checks that the authorization is active, permits continuation, and is
+associated with ToolGateway. Before contacting the IdP named in the
+response, ToolGateway verifies that it trusts that IdP for
+continuation from GatewayRAS (<a href="#assertion-response" class="auto internal xref">Section 4.3.3.3</a>).<a href="#section-1.2.2-2.1.1" class="pilcrow">¶</a></p>
 </li>
             <li id="section-1.2.2-2.2">
-              <p id="section-1.2.2-2.2.1">At the IdP, ToolGateway presents the assertion as <code>subject_token</code> to
-obtain an ID-JAG for TrackerRAS (<a href="#request" class="auto internal xref">Section 4.4.1</a>). The IdP resolves Alice
-from the handle. Chain authorization and current policy permit
-<code>tickets.read</code> even though the incoming token grants only
-<code>tools.invoke</code>.<a href="#section-1.2.2-2.2.1" class="pilcrow">¶</a></p>
+              <p id="section-1.2.2-2.2.1">At the IdP, ToolGateway presents the assertion to obtain an ID-JAG
+for TrackerRAS with the scope <code>tickets.read</code> (<a href="#request" class="auto internal xref">Section 4.4.1</a>). The IdP
+uses the handle to identify Alice and the chain. The chain
+authorization and current policy determine what ToolGateway can
+obtain. The incoming access token's scope, <code>tools.invoke</code>, does not.<a href="#section-1.2.2-2.2.1" class="pilcrow">¶</a></p>
 </li>
             <li id="section-1.2.2-2.3">
-              <p id="section-1.2.2-2.3.1">At TrackerRAS, ToolGateway presents the ID-JAG in <code>assertion</code> using
-the DPoP-bound JWT grant (<a href="#onward-redemption" class="auto internal xref">Section 4.5</a>). TrackerRAS ignores
-the new handle. Only the resulting access token authorizes the issue
-tracker API call.<a href="#section-1.2.2-2.3.1" class="pilcrow">¶</a></p>
+              <p id="section-1.2.2-2.3.1">At TrackerRAS, ToolGateway redeems the ID-JAG with the DPoP-bound JWT
+grant (<a href="#onward-redemption" class="auto internal xref">Section 4.5</a>). TrackerRAS decides what access to
+grant and issues an access token. It ignores the handle in the
+ID-JAG.<a href="#section-1.2.2-2.3.1" class="pilcrow">¶</a></p>
 </li>
           </ol>
-<p id="section-1.2.2-3">ToolGateway can reuse that access token for later calls under the
-same incoming authorization while it remains valid (<a href="#token-reuse" class="auto internal xref">Appendix A.4</a>).<a href="#section-1.2.2-3" class="pilcrow">¶</a></p>
-<p id="section-1.2.2-4">The following table summarizes what each participant determines.<a href="#section-1.2.2-4" class="pilcrow">¶</a></p>
-<table class="center" id="table-1">
-            <caption><a href="#table-1" class="selfRef">Table 1</a></caption>
-<thead>
-              <tr>
-                <th class="text-left" rowspan="1" colspan="1">Participant</th>
-                <th class="text-left" rowspan="1" colspan="1">Determines</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td class="text-left" rowspan="1" colspan="1">IdP, at the root exchange</td>
-                <td class="text-left" rowspan="1" colspan="1">Whether to start a chain and which restrictions apply to it</td>
-              </tr>
-              <tr>
-                <td class="text-left" rowspan="1" colspan="1">GatewayRAS, as the RAS</td>
-                <td class="text-left" rowspan="1" colspan="1">Whether AgentApp's authorization permits continuation</td>
-              </tr>
-              <tr>
-                <td class="text-left" rowspan="1" colspan="1">GatewayRAS, as the CAI</td>
-                <td class="text-left" rowspan="1" colspan="1">Whether GatewayRAS accepted the ID-JAG, the authorization is active and permits continuation, and ToolGateway is associated with it</td>
-              </tr>
-              <tr>
-                <td class="text-left" rowspan="1" colspan="1">IdP, at the continuation exchange</td>
-                <td class="text-left" rowspan="1" colspan="1">Whether ToolGateway may obtain the requested ID-JAG for TrackerRAS</td>
-              </tr>
-              <tr>
-                <td class="text-left" rowspan="1" colspan="1">TrackerRAS</td>
-                <td class="text-left" rowspan="1" colspan="1">What access to grant</td>
-              </tr>
-            </tbody>
-          </table>
+<p id="section-1.2.2-3">Only the access token from step 6 authorizes calls to the issue tracker
+API. ToolGateway can reuse it for later calls under the same incoming
+authorization while it remains valid (<a href="#token-reuse" class="auto internal xref">Appendix A.4</a>).<a href="#section-1.2.2-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -2178,36 +2168,36 @@ authorization, and issuance.<a href="#section-3.2-6" class="pilcrow">¶</a></p>
 <p id="section-4-1">The exchange and redemption procedures in Sections 4.3 and 4.4 of
 <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span> apply at each hop
 except where the continuation profile specifies otherwise.<a href="#section-4-1" class="pilcrow">¶</a></p>
-<p id="section-4-2">The protocol has the following steps. The IdP records a hop each time
-it issues an ID-JAG in a chain.<a href="#section-4-2" class="pilcrow">¶</a></p>
-<ol start="1" type="1" class="normal type-1" id="section-4-3">
-<li id="section-4-3.1">
-          <p id="section-4-3.1.1">The IdP establishes a chain and issues the root client an ID-JAG
-that contains a handle (<a href="#root-establishment" class="auto internal xref">Section 4.1</a>).<a href="#section-4-3.1.1" class="pilcrow">¶</a></p>
+<p id="section-4-2">The protocol proceeds as follows. The IdP records a hop each time it
+issues an ID-JAG in a chain.<a href="#section-4-2" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-4-3.1">
+          <p id="section-4-3.1.1">In the root exchange, the IdP establishes a chain and issues the root
+client an ID-JAG that contains a handle (<a href="#root-establishment" class="auto internal xref">Section 4.1</a>).<a href="#section-4-3.1.1" class="pilcrow">¶</a></p>
 </li>
-        <li id="section-4-3.2">
+        <li class="normal" id="section-4-3.2">
           <p id="section-4-3.2.1">A continuation-aware RAS accepts the ID-JAG. If it permits
 continuation, it binds the handle to the resulting authorization
 (<a href="#ras-processing" class="auto internal xref">Section 4.2</a>).<a href="#section-4-3.2.1" class="pilcrow">¶</a></p>
 </li>
-        <li id="section-4-3.3">
+        <li class="normal" id="section-4-3.3">
           <p id="section-4-3.3.1">The CAI uses that binding to issue an assertion to the continuing
 client (<a href="#assertion-issuance" class="auto internal xref">Section 4.3</a>).<a href="#section-4-3.3.1" class="pilcrow">¶</a></p>
 </li>
-        <li id="section-4-3.4">
-          <p id="section-4-3.4.1">The IdP validates the assertion and evaluates the client's request
-under the chain authorization and current policy. If they permit
-the request, the IdP issues an onward ID-JAG that contains a new
-handle (<a href="#token-exchange" class="auto internal xref">Section 4.4</a>).<a href="#section-4-3.4.1" class="pilcrow">¶</a></p>
+        <li class="normal" id="section-4-3.4">
+          <p id="section-4-3.4.1">In the continuation exchange, the IdP validates the assertion and
+evaluates the client's request under the chain authorization and
+current policy. If they permit the request, the IdP issues an onward
+ID-JAG that contains a new handle (<a href="#token-exchange" class="auto internal xref">Section 4.4</a>).<a href="#section-4-3.4.1" class="pilcrow">¶</a></p>
 </li>
-        <li id="section-4-3.5">
+        <li class="normal" id="section-4-3.5">
           <p id="section-4-3.5.1">The client redeems the onward ID-JAG at the target RAS
 (<a href="#onward-redemption" class="auto internal xref">Section 4.5</a>).<a href="#section-4-3.5.1" class="pilcrow">¶</a></p>
 </li>
-      </ol>
-<p id="section-4-4">At redemption, a continuation-aware target RAS performs step 2. If it
-permits continuation, a workload can repeat steps 3 through 5 from the
-new hop.<a href="#section-4-4" class="pilcrow">¶</a></p>
+      </ul>
+<p id="section-4-4">A continuation-aware target RAS processes the onward ID-JAG under
+<a href="#ras-processing" class="auto internal xref">Section 4.2</a>. If it permits continuation, a workload can obtain an
+assertion for the new hop and continue from it.<a href="#section-4-4" class="pilcrow">¶</a></p>
 <p id="section-4-5"><a href="#client-recovery" class="auto internal xref">Section 4.6</a> describes how the client handles errors from the
 IdP. <a href="#lifecycle" class="auto internal xref">Section 5</a> specifies the authorization, lifetime, and limits of
 the chain.<a href="#section-4-5" class="pilcrow">¶</a></p>
@@ -2571,8 +2561,8 @@ unmodified (<a href="#chain-id" class="auto internal xref">Section 4.1.3</a>). C
 trust domain. The requester can select an intact context but cannot
 supply or override its handle separately. A subject or session alone
 cannot identify the authorization.<a href="#section-4.3.2-1" class="pilcrow">¶</a></p>
-<table class="center" id="table-2">
-            <caption><a href="#table-2" class="selfRef">Table 2</a></caption>
+<table class="center" id="table-1">
+            <caption><a href="#table-1" class="selfRef">Table 1</a></caption>
 <thead>
               <tr>
                 <th class="text-left" rowspan="1" colspan="1">Request</th>
@@ -3443,8 +3433,8 @@ The IdP returns the listed error if it cannot meet that minimum or if
 the granted values are not permitted in combination. A request that
 includes <code>scope</code> uses the first row even if it also includes
 <code>authorization_details</code>.<a href="#section-4.4.4.3-7" class="pilcrow">¶</a></p>
-<table class="center" id="table-3">
-              <caption><a href="#table-3" class="selfRef">Table 3</a></caption>
+<table class="center" id="table-2">
+              <caption><a href="#table-2" class="selfRef">Table 2</a></caption>
 <thead>
                 <tr>
                   <th class="text-left" rowspan="1" colspan="1">Request</th>
@@ -3503,8 +3493,8 @@ policy.<a href="#section-4.4.4.3-11" class="pilcrow">¶</a></p>
 and 6.4 of that profile govern subject resolution and target tenant
 selection. When present, the following claims take their values from the
 sources shown.<a href="#section-4.4.5-1" class="pilcrow">¶</a></p>
-<table class="center" id="table-4">
-            <caption><a href="#table-4" class="selfRef">Table 4</a></caption>
+<table class="center" id="table-3">
+            <caption><a href="#table-3" class="selfRef">Table 3</a></caption>
 <thead>
               <tr>
                 <th class="text-left" rowspan="1" colspan="1">Claim</th>
@@ -3825,8 +3815,8 @@ and may issue a bearer access token under the base profile.<a href="#section-4.5
         </h3>
 <p id="section-4.6-1">For common IdP errors (<a href="#validation" class="auto internal xref">Section 4.4.4</a>), the client can take
 the following actions.<a href="#section-4.6-1" class="pilcrow">¶</a></p>
-<table class="center" id="table-5">
-          <caption><a href="#table-5" class="selfRef">Table 5</a></caption>
+<table class="center" id="table-4">
+          <caption><a href="#table-4" class="selfRef">Table 4</a></caption>
 <thead>
             <tr>
               <th class="text-left" rowspan="1" colspan="1">Response</th>
@@ -3982,8 +3972,8 @@ obtains a fresh assertion.<a href="#section-4.6.3-3" class="pilcrow">¶</a></p>
       </h2>
 <p id="section-5-1">A chain is active only while its lifecycle anchor remains valid
 (<a href="#lifecycle-anchors" class="auto internal xref">Section 5.2</a>). Credential and chain lifetimes are independent.<a href="#section-5-1" class="pilcrow">¶</a></p>
-<table class="center" id="table-6">
-        <caption><a href="#table-6" class="selfRef">Table 6</a></caption>
+<table class="center" id="table-5">
+        <caption><a href="#table-5" class="selfRef">Table 5</a></caption>
 <thead>
           <tr>
             <th class="text-left" rowspan="1" colspan="1">Expiration</th>
@@ -4139,8 +4129,8 @@ Expiry ends the chain.<a href="#section-5.3-2.1.1" class="pilcrow">¶</a></p>
 chain.<a href="#section-5.3-2.3.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<table class="center" id="table-7">
-          <caption><a href="#table-7" class="selfRef">Table 7</a></caption>
+<table class="center" id="table-6">
+          <caption><a href="#table-6" class="selfRef">Table 6</a></caption>
 <thead>
             <tr>
               <th class="text-left" rowspan="1" colspan="1">Event</th>
@@ -4206,8 +4196,8 @@ management for this purpose.<a href="#section-5.3-9" class="pilcrow">¶</a></p>
         <h3 id="name-continuation-limits">
 <a href="#section-5.4" class="section-number selfRef">5.4. </a><a href="#name-continuation-limits" class="section-name selfRef">Continuation Limits</a>
         </h3>
-<table class="center" id="table-8">
-          <caption><a href="#table-8" class="selfRef">Table 8</a></caption>
+<table class="center" id="table-7">
+          <caption><a href="#table-7" class="selfRef">Table 7</a></caption>
 <thead>
             <tr>
               <th class="text-left" rowspan="1" colspan="1">Limit</th>
@@ -5174,8 +5164,8 @@ and continuation-capable ID-JAGs<a href="#section-9.7-2.4.1" class="pilcrow">¶<
         </h3>
 <p id="appendix-A.1-1">The following table lists what each party needs to support in addition
 to the base profile.<a href="#appendix-A.1-1" class="pilcrow">¶</a></p>
-<table class="center" id="table-9">
-          <caption><a href="#table-9" class="selfRef">Table 9</a></caption>
+<table class="center" id="table-8">
+          <caption><a href="#table-8" class="selfRef">Table 8</a></caption>
 <thead>
             <tr>
               <th class="text-left" rowspan="1" colspan="1">Party</th>
@@ -5250,8 +5240,8 @@ outlive the user's session.<a href="#appendix-A.1-5" class="pilcrow">¶</a></p>
         </h3>
 <p id="appendix-A.2-1">The RAS can act as the CAI, or a separate CAI can attest to the RAS's
 hops. Both arrangements use the same client exchanges.<a href="#appendix-A.2-1" class="pilcrow">¶</a></p>
-<table class="center" id="table-10">
-          <caption><a href="#table-10" class="selfRef">Table 10</a></caption>
+<table class="center" id="table-9">
+          <caption><a href="#table-9" class="selfRef">Table 9</a></caption>
 <thead>
             <tr>
               <th class="text-left" rowspan="1" colspan="1">Property</th>
@@ -5431,8 +5421,8 @@ unless the target RAS issued a refresh token.<a href="#appendix-A.4-5" class="pi
         </h3>
 <p id="appendix-A.5-1">The following table lists the state an IdP keeps, as logical records.
 How an IdP stores them is implementation-specific.<a href="#appendix-A.5-1" class="pilcrow">¶</a></p>
-<table class="center" id="table-11">
-          <caption><a href="#table-11" class="selfRef">Table 11</a></caption>
+<table class="center" id="table-10">
+          <caption><a href="#table-10" class="selfRef">Table 10</a></caption>
 <thead>
             <tr>
               <th class="text-left" rowspan="1" colspan="1">Record</th>
@@ -5464,8 +5454,8 @@ How an IdP stores them is implementation-specific.<a href="#appendix-A.5-1" clas
         </table>
 <p id="appendix-A.5-3">The following table shows how the presentation of an assertion affects
 this state.<a href="#appendix-A.5-3" class="pilcrow">¶</a></p>
-<table class="center" id="table-12">
-          <caption><a href="#table-12" class="selfRef">Table 12</a></caption>
+<table class="center" id="table-11">
+          <caption><a href="#table-11" class="selfRef">Table 11</a></caption>
 <thead>
             <tr>
               <th class="text-left" rowspan="1" colspan="1">Event</th>
@@ -5553,8 +5543,8 @@ events, and each RAS can log its local subject.<a href="#appendix-A.5-5.6.1" cla
 <a href="#appendix-A.6" class="section-number selfRef">A.6. </a><a href="#name-deployment-tests" class="section-name selfRef">Deployment Tests</a>
         </h3>
 <p id="appendix-A.6-1">Testing before deployment can cover the following cases.<a href="#appendix-A.6-1" class="pilcrow">¶</a></p>
-<table class="center" id="table-13">
-          <caption><a href="#table-13" class="selfRef">Table 13</a></caption>
+<table class="center" id="table-12">
+          <caption><a href="#table-12" class="selfRef">Table 12</a></caption>
 <thead>
             <tr>
               <th class="text-left" rowspan="1" colspan="1">Case</th>
@@ -5698,8 +5688,8 @@ continuation handle and the lifetime of the chain can vary.<a href="#appendix-B-
 request as a resource server, then acts as a client to obtain a token
 for the issue tracker API. It makes three token requests on the first
 call. Each response carries its result in <code>access_token</code>.<a href="#appendix-B.1-1" class="pilcrow">¶</a></p>
-<table class="center" id="table-14">
-          <caption><a href="#table-14" class="selfRef">Table 14</a></caption>
+<table class="center" id="table-13">
+          <caption><a href="#table-13" class="selfRef">Table 13</a></caption>
 <thead>
             <tr>
               <th class="text-left" rowspan="1" colspan="1">Server</th>
@@ -5745,8 +5735,8 @@ receives Alice's ID Token.<a href="#appendix-B.1-3" class="pilcrow">¶</a></p>
           </h4>
 <p id="appendix-B.1.1-1">ToolGateway has client registrations at GatewayRAS, the IdP, and
 TrackerRAS, each with its own client identifier.<a href="#appendix-B.1.1-1" class="pilcrow">¶</a></p>
-<table class="center" id="table-15">
-            <caption><a href="#table-15" class="selfRef">Table 15</a></caption>
+<table class="center" id="table-14">
+            <caption><a href="#table-14" class="selfRef">Table 14</a></caption>
 <thead>
               <tr>
                 <th class="text-left" rowspan="1" colspan="1">Server</th>
