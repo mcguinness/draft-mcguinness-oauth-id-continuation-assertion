@@ -3007,7 +3007,8 @@ Authorization: DPoP <tracker-access-token>
 DPoP: <gateway-proof-for-tracker-api>
 ~~~
 
-ToolGateway returns the ticket to AgentApp.
+ToolGateway returns the ticket to AgentApp, which summarizes it for
+Alice.
 
 ### Reuse and Error Handling {#example-gateway-checklist}
 
