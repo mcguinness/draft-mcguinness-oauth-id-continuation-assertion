@@ -577,7 +577,8 @@ Table of Contents
 
    The exchange and redemption procedures in Sections 4.3 and 4.4 of
    [I-D.ietf-oauth-identity-assertion-authz-grant] apply at each hop
-   except where this specification says otherwise.
+   except where the continuation profile defined in this specification
+   says otherwise.
 
    The protocol has the following steps.  The IdP records a hop each
    time it issues an ID-JAG in a chain.
@@ -621,7 +622,7 @@ Table of Contents
    Token, a Security Assertion Markup Language (SAML) assertion, or a
    refresh token where supported.  The request has no continuation
    parameter.  Processing an actor_token is outside the scope of both
-   specifications.  See Appendix B.1.2 for AgentApp's ID-JAG.
+   profiles.  See Appendix B.1.2 for AgentApp's ID-JAG.
 
 4.1.2.  Chain Establishment
 
@@ -707,8 +708,8 @@ Table of Contents
 
    The base profile's client authentication considerations apply
    (Section 9.1 of [I-D.ietf-oauth-identity-assertion-authz-grant]).
-   This specification adds no proof-of-possession requirement to the
-   root exchange (Section 4.4.2).
+   The continuation profile adds no proof-of-possession requirement to
+   the root exchange (Section 4.4.2).
 
 4.2.  ID-JAG Processing at the RAS
 
@@ -2469,7 +2470,7 @@ Table of Contents
    type URI urn:ietf:params:oauth:token-type:id-jag.  It also defines
    and registers the authorization_grant_profiles_supported metadata
    parameter and its base urn:ietf:params:oauth:grant-profile:id-jag
-   value.  This document registers only the additional
+   value.  This specification registers only the additional
    urn:ietf:params:oauth:grant-profile:id-jag-continuation value for
    that parameter.
 
