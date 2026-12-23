@@ -2441,8 +2441,11 @@ delegation and revocation dependencies. The incoming authorization
 matters because the RAS can permit continuation from only some
 authorizations for the same hop ({{hop-activation}}).
 
-After ID-JAG expiry, replacing the access token requires a new
-continuation unless the target RAS issued a refresh token.
+Until the ID-JAG expires, the gateway can present it again to replace
+the access token, unless the target RAS accepts each ID-JAG only once
+(Section 4.4.4 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
+After that, replacing the access token requires a new continuation
+unless the target RAS issued a refresh token.
 
 ## Server State {#implementation-state}
 
@@ -2951,10 +2954,18 @@ ToolGateway responds to errors as follows.
     issues at most one grant per assertion ({{validation-replay}}). If
     it offers idempotent retry, a successful retry returns that grant.
 
-* At WikiRAS, `invalid_grant` means WikiRAS rejected the ID-JAG (Section
-  4.4.1 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}), for
-  example because ToolGateway authenticated as a client other than the
-  one in `client_id`.
+* ToolGateway handles failures at WikiRAS as follows.
+
+  * The error `invalid_grant` means WikiRAS rejected the ID-JAG (Section
+    4.4.1 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}), for
+    example because ToolGateway authenticated as a client other than the
+    one in `client_id`.
+  * If the response is lost, ToolGateway can present the same ID-JAG
+    again before it expires, with renewed client authentication and a
+    fresh proof. If WikiRAS accepts each ID-JAG only once, it returns
+    `invalid_grant`. ToolGateway then needs a fresh assertion and a new
+    ID-JAG, which consumes another hop ({{token-reuse}}). An idempotent
+    retry at the IdP does not help, because it returns the same ID-JAG.
 
 A later request can receive a partial grant. Suppose AgentApp asks
 ToolGateway to update the travel policy, and ToolGateway requests
