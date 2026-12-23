@@ -2563,9 +2563,10 @@ attenuated credential for continuation. For other trust arrangements,
 see {{I-D.fletcher-oauth-txn-token-chaining-profile}}.
 
 Continuation depends on an available IdP trusted by both domains. Each
-new continuation typically takes three token requests, one of them to
-the IdP, and adds a hop. A gateway that calls many services for one
-request can reduce this by reusing access tokens ({{token-reuse}}).
+new continuation typically requires three token requests, including one
+to the IdP, and adds one hop. A gateway can avoid additional
+continuations by reusing a valid access token that covers subsequent
+requests under the same incoming authorization ({{token-reuse}}).
 
 ### CAI Attestation and ID-JAG Redemption {#rationale-grant-type}
 
