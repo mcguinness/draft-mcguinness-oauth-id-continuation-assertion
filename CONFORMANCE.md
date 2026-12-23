@@ -728,7 +728,7 @@ Unless a case says otherwise, assume:
 * Response: a successful response has `token_type` set to `N_A` but
   `issued_token_type` is missing or identifies a different token type.
 * Resulting state: ToolGateway does not forward the returned value
-  to the next endpoint. The gateway's check does not undo issuance.
+  to the next endpoint. ToolGateway's check does not undo issuance.
 * Sections: 4.3.3.3, 4.4.6, B.1.3, B.1.4.
 
 ### 36. Missing or mismatched ID-JAG binding

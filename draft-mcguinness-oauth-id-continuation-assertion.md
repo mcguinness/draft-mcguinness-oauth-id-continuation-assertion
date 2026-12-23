@@ -174,9 +174,9 @@ implements continuation decides whether to permit it from each
 authorization.
 
 The application uses the base profile unchanged and need not know which
-services the gateway will call. A RAS that does not implement
-continuation ignores the handle and processes the ID-JAG under the base
-profile. {{protocol-roles}} lists what each party needs to support. This
+APIs the gateway will call. A RAS that does not implement continuation
+ignores the handle and processes the ID-JAG under the base profile.
+{{protocol-roles}} lists what each party needs to support. This
 specification defines no new access token format.
 
 ## Relationship to Other Specifications {#relationships}
@@ -189,7 +189,7 @@ In the gateway example, the parties have the following roles.
   its ID-JAG is the root exchange.
 * The gateway, a workload acting on the user's behalf, is the continuing
   client. It serves the incoming request as a resource server and acts
-  as a client when requesting access to the next service.
+  as a client when requesting access to the next API.
 * The CAI attests to the three facts listed above. The RAS can act as
   the CAI ({{deployment-topologies}}).
 * The IdP enables continuation from a root exchange only if tenant
@@ -340,6 +340,10 @@ Chain authorization:
   Together with current policy, they determine who may continue
   and what authority they may obtain ({{chain-authorization}}).
 
+Continuing client:
+: A workload acting as the OAuth client that requests an assertion and
+  an onward ID-JAG.
+
 Continuation handle (`identity_continuation_handle`):
 : An opaque, unguessable reference the IdP generates for one hop
   ({{chain-id}}).
@@ -371,8 +375,8 @@ Trust domain:
   deployment-defined.
 
 Workload:
-: A service processing a request or performing an authorized task
-  on a user's behalf.
+: Software that processes a request or performs an authorized task on a
+  user's behalf.
 
 # The Identity Continuation Assertion {#assertion}
 
@@ -2046,8 +2050,8 @@ actor has broader access under another ({{chain-authorization}}).
 Broad permissions increase the damage a compromised workload can cause.
 
 * If the chain authorization fixes the permitted targets, adding a
-  service to tenant policy cannot expand that list.
-* If it leaves targets to current policy, adding the service can expand
+  target to tenant policy cannot expand that list.
+* If it leaves targets to current policy, adding the target can expand
   access while the chain is active.
 
 The same distinction applies to actors ({{validation}}).
@@ -2414,9 +2418,10 @@ provides the following.
   hop-count limit for each chain ({{lifecycle}}). It enforces that limit
   and single use even for concurrent requests ({{lifecycle-limits}},
   {{validation-replay}}).
-* The gateway uses the same DPoP key for all three token requests in a
-  continuation. If the IdP's response is lost, the gateway obtains a
-  fresh assertion, which can consume another hop ({{lost-response}}).
+* The continuing client uses the same DPoP key for all three token
+  requests in a continuation. If the IdP's response is lost, the client
+  obtains a fresh assertion, which can consume another hop
+  ({{lost-response}}).
 * The target RAS supports the DPoP-bound JWT grant
   ({{onward-redemption}}).
 
@@ -2433,7 +2438,7 @@ hops. Both arrangements use the same client exchanges.
 |:---------|:---------------|:-------------|
 | Assertion issuer | The accepting RAS | A CAI the tenant authorizes for the RAS's hops |
 | Authorization evidence | RAS state | RAS state, introspection, or a short-lived, self-contained RAS token ({{separate-cai}}) |
-| How the gateway locates the CAI | RAS token endpoint, if it issues assertions by Token Exchange | Local configuration |
+| How the continuing client locates the CAI | RAS token endpoint, if it issues assertions by Token Exchange | Local configuration |
 | Typical use | One operator runs the domain | A shared RAS or isolated signing keys |
 | Example | {{example-gateway}} | {{example}} |
 
@@ -2467,7 +2472,7 @@ in {{separate-cai}} are to be removed before publication as an RFC ]]
 Before deployment, check the configuration of each participant
 ({{example-gateway-provisioning}}).
 
-* The gateway needs all of the following.
+* The continuing client needs all of the following.
 
   * Credentials at each token endpoint and one DPoP key for the three
     requests in this continuation ({{overview-continuation}},
@@ -2481,18 +2486,19 @@ Before deployment, check the configuration of each participant
     selects the registration for the chain's tenant. The CAI response
     identifies only the IdP, and the assertion names no tenant.
 
-* The CAI needs the gateway's resource registration.
+* The CAI needs the continuing client's resource registration.
 
 * The IdP needs all of the following.
 
-  * The gateway's actor mapping and issuer pairing. The CAI and the IdP
-    need to map the gateway's registrations to the same canonical actor
-    identity ({{issuance-checks}}, {{client-identity}}). Otherwise every
-    continuation fails the `act` comparison with `invalid_request`.
-  * The gateway's client identifier at the target RAS
+  * The continuing client's actor mapping and issuer pairing. The CAI
+    and the IdP need to map the client's registrations to the same
+    canonical actor identity ({{issuance-checks}}, {{client-identity}}).
+    Otherwise every continuation fails the `act` comparison with
+    `invalid_request`.
+  * The continuing client's identifier at the target RAS
     ({{onward-actor}}).
-  * If its registrations are tenant-specific, a gateway registration
-    that applies to each tenant whose chains the gateway continues
+  * If its registrations are tenant-specific, a client registration that
+    applies to each tenant whose chains the client continues
     ({{client-identity}}).
 
 * Each RAS from which workloads continue lists the continuation grant
@@ -2507,8 +2513,8 @@ Before deployment, check the configuration of each participant
 
 ## Access Token Reuse {#token-reuse}
 
-A gateway can cache a target access token under the incoming RAS
-authorization that led to its issuance. It can reuse the token if it
+A continuing client can cache a target access token under the incoming
+RAS authorization that led to its issuance. It can reuse the token if it
 establishes both of the following. Otherwise, it requests a new token.
 
 * The incoming authorization, user, tenant, actor, key, and source hop
@@ -2520,8 +2526,8 @@ delegation and revocation dependencies. The incoming authorization
 matters because the RAS can permit continuation from only some
 authorizations for the same hop ({{hop-activation}}).
 
-Until the ID-JAG expires, the gateway can present it again to replace
-the access token, unless the target RAS accepts each ID-JAG only once
+Until the ID-JAG expires, the client can present it again to replace the
+access token, unless the target RAS accepts each ID-JAG only once
 (Section 4.4.4 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 After that, replacing the access token requires a new continuation
 unless the target RAS issued a refresh token.
@@ -2582,8 +2588,8 @@ Testing before deployment can cover the following cases.
 
 ### IdP-Mediated Continuation {#decision-rule}
 
-A workload can narrow a credential offline when the next service accepts
-its issuer and subject. This is offline attenuation
+A workload can narrow a credential offline when the next API accepts its
+issuer and subject. This is offline attenuation
 ({{I-D.li-oauth-delegated-authorization}}). Crossing domains can require
 a new subject identifier and a fresh policy decision. Deployments can
 use offline attenuation within a domain and return to the IdP when
@@ -2593,7 +2599,7 @@ see {{I-D.fletcher-oauth-txn-token-chaining-profile}}.
 
 Continuation depends on an available IdP trusted by both domains. Each
 new continuation typically requires three token requests, including one
-to the IdP, and adds one hop. A gateway can avoid additional
+to the IdP, and adds one hop. A continuing client can avoid additional
 continuations by reusing a valid access token that covers subsequent
 requests under the same incoming authorization ({{token-reuse}}).
 
@@ -3335,7 +3341,7 @@ importance.
    that support continuation be bound?
 
    * Should a RAS permit continuation from a bearer access token? A
-     thief can use one to induce an honest gateway to continue
+     thief can use one to induce an honest workload to continue
      ({{security-pop}}).
    * When accepting a DPoP-bound ID-JAG, should a continuation-aware RAS
      also be able to issue a certificate-bound access token {{RFC8705}}?
