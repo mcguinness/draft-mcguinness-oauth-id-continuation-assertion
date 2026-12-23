@@ -651,8 +651,6 @@ The CAI attests to three facts about its own domain.
   under the RAS's own authorization semantics.
 * The workload is associated with that authorization.
 
-The IdP decides whether to issue the next ID-JAG ({{validation}}).
-
 ### Issuance Requirements {#assertion-preconditions}
 
 For Token Exchange ({{assertion-token-exchange}}) and all other
@@ -672,9 +670,7 @@ endpoint (Section 2.3 of {{RFC6749}}) and sends a DPoP proof
 {{RFC9449}}. How the domain authenticates the actor is
 deployment-specific.
 
-The CAI MUST bind the assertion to the proven key in `cnf`. The IdP
-checks possession of the same key independently
-({{continuation-proof}}).
+The CAI MUST bind the assertion to the proven key in `cnf`.
 
 #### Issuance Checks {#issuance-checks}
 
@@ -691,11 +687,10 @@ before issuing the assertion.
    and proved possession of the key in `cnf`
    ({{assertion-client-auth}}).
 
-3. Actor identity. The `act` claim carries the canonical actor
-   identity that the IdP uses for the authenticated actor
-   ({{client-identity}}). The CAI derives `act.iss` and `act.sub`
-   from its trusted mapping of the actor to that identity. The mapping
-   is deployment-specific.
+3. Actor identity. The `act` claim carries the canonical actor identity
+   that the IdP uses for the authenticated actor ({{client-identity}}).
+   The CAI derives `act.iss` and `act.sub` from its trusted,
+   deployment-specific mapping of the actor to that identity.
 
 4. Authorization binding. The handle is bound to the RAS authorization
    for this request ({{hop-activation}}). The CAI has authority to
@@ -722,10 +717,9 @@ before issuing the assertion.
    {{handle-propagation}} and {{separate-cai}} permit.
 
 A domain can further restrict issuance by workload, target or purpose.
-These restrictions govern issuance by the CAI. This specification does
-not convey them to the IdP as constraints on the exchange. Hints and
-propagated context cannot expand the IdP's authority
-({{continuation-authorization}}).
+These restrictions apply only to issuance by the CAI. This specification
+does not convey them to the IdP. Hints and propagated context cannot
+expand the IdP's authority ({{continuation-authorization}}).
 
 ### Authorization Evidence {#handle-propagation}
 
@@ -742,22 +736,25 @@ subject or session alone cannot identify the authorization.
 | Forwarded | Carrier derived from the incoming call ({{example-context}}) |
 | Scheduled | Durable RAS task authorization ({{example-background}}) |
 
-For a sender-constrained access token, the resource server first
-verifies the caller's proof of possession. A forwarded request can
-use a Transaction Token {{I-D.ietf-oauth-transaction-tokens}}.
-Carriers are accepted only within the RAS's trust domain.
+The source of the context determines what the resource server and the
+CAI check.
 
-For each scheduled run, the authenticated actor names its assigned
-task. The CAI MUST resolve the handle afresh from the active, durable
-RAS authorization for that task. A handle supplied by the scheduler
-cannot establish this binding ({{security-authorization}}). Each run
-requires a fresh assertion.
+* For a sender-constrained access token, the resource server first
+  verifies the caller's proof of possession.
+* A forwarded request can use a Transaction Token
+  {{I-D.ietf-oauth-transaction-tokens}}. Carriers are accepted only
+  within the RAS's trust domain.
+* For each scheduled run, the authenticated actor names its assigned
+  task. The CAI MUST resolve the handle afresh from the active, durable
+  RAS authorization for that task. A handle supplied by the scheduler
+  cannot establish this binding ({{security-authorization}}). Each run
+  requires a fresh assertion.
 
-A RAS acting as CAI reads its own binding.
+A RAS acting as CAI reads its own binding. The CAI SHOULD check RAS
+state or obtain a fresh introspection response if the tenant requires
+that withdrawing an authorization or its handle binding stop issuance
+before the RAS token expires.
 
-The CAI SHOULD check RAS state or obtain a fresh introspection response
-if the tenant requires that withdrawing an authorization or its handle
-binding stop issuance before the RAS token expires.
 When relying on a self-contained token or a cached introspection
 response, the CAI stops issuing assertions when the token expires. If
 the CAI cannot determine the token's expiry, it cannot rely on a cached
@@ -890,36 +887,41 @@ not copy the token's subject into the assertion.
 
 #### Successful Response {#assertion-response}
 
-The CAI returns the assertion in `access_token` under Section 2.2.1
-of {{RFC8693}}. It sets `issued_token_type` to
-`urn:ietf:params:oauth:token-type:identity-continuation`,
-`token_type` to `N_A` and `expires_in` to the assertion's lifetime.
-The value `N_A` indicates that the assertion is not an OAuth access token.
-The response omits `refresh_token` ({{assertion-preconditions}}).
+The CAI returns a response under Section 2.2.1 of {{RFC8693}} with the
+following contents.
 
-Before using the `access_token` value, the client MUST verify that
-`issued_token_type` matches the `requested_token_type` it sent.
+* `access_token` contains the assertion.
+* `issued_token_type` is
+  `urn:ietf:params:oauth:token-type:identity-continuation`.
+* `token_type` is `N_A`, which indicates that the assertion is not an
+  OAuth access token.
+* `expires_in` is the assertion's lifetime.
+* The response omits `refresh_token` ({{assertion-preconditions}}).
 
 This document adds one response parameter.
 
 `identity_continuation_authorization_server`:
 : REQUIRED. A JSON string containing the IdP issuer identifier
-  ({{RFC8414}}). The CAI MUST set its value to the assertion's
-  `aud` claim. The client uses this parameter to identify the IdP
-  without decoding the assertion.
+  ({{RFC8414}}). The CAI MUST set its value to the assertion's `aud`
+  claim. The client uses this parameter to identify the IdP without
+  decoding the assertion.
 
-Before sending the assertion or its credentials to the IdP, the
-client MUST verify, independently of the CAI response, that it
-trusts that IdP for continuation from this RAS. The client can use
-local configuration or federation policy.
+The client checks the response as follows.
 
-If the IdP publishes metadata, the client retrieves it using the
-returned issuer identifier and the `oauth-authorization-server`
-well-known URI suffix (Section 3 of {{RFC8414}}). Before sending
-the assertion or its credentials to `token_endpoint`, the client
-MUST verify that the metadata's `issuer` exactly matches
-`identity_continuation_authorization_server`. If the IdP publishes no
-metadata, the client uses configuration bound to that identifier.
+* Before using the `access_token` value, the client MUST verify that
+  `issued_token_type` matches the `requested_token_type` it sent.
+* Before sending the assertion or its credentials to the IdP, the client
+  MUST verify, independently of the CAI response, that it trusts that
+  IdP for continuation from this RAS. The client can use local
+  configuration or federation policy.
+* If the IdP publishes metadata, the client retrieves it using the
+  returned issuer identifier and the `oauth-authorization-server`
+  well-known URI suffix (Section 3 of {{RFC8414}}). Before sending the
+  assertion or its credentials to `token_endpoint`, the client MUST
+  verify that the metadata's `issuer` exactly matches
+  `identity_continuation_authorization_server`.
+* If the IdP publishes no metadata, the client uses configuration bound
+  to that identifier.
 
 GatewayRAS returns the assertion and the IdP issuer identifier.
 
@@ -997,16 +999,15 @@ field (Section 15.6.4 of {{RFC9110}}).
 
 ### Other Issuance Methods {#other-issuance}
 
-A deployment can use another issuance method. For example, a RAS
-acting as CAI can use authenticated task state without a subject token.
+A deployment can use another issuance method. For example, a RAS acting
+as CAI can use authenticated task state without a subject token.
 
-An alternative method replaces only the Token Exchange request
-parameters, subject token types, response format, and error codes.
-All other requirements in {{assertion-issuance}} apply, including
-{{assertion-preconditions}} and {{handle-propagation}}.
-
-The method supplies the client with the IdP issuer identifier matching
-the assertion's `aud`. The client verifies it as in {{assertion-response}}.
+The method replaces only the Token Exchange request parameters, subject
+token types, response format, and error codes. All other requirements in
+{{assertion-issuance}} apply, including {{assertion-preconditions}} and
+{{handle-propagation}}. The method supplies the client with the IdP
+issuer identifier matching the assertion's `aud`, and the client
+verifies it as in {{assertion-response}}.
 
 ## Continuation Exchange at the IdP {#token-exchange}
 
