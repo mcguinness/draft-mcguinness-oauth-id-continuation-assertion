@@ -161,9 +161,10 @@ before it issues the ID-JAG.
 
 The assertion also carries an opaque handle that the IdP placed in the
 application's ID-JAG and the gateway's RAS bound to the authorization.
-The handle lets the IdP identify the user and the authorization to
-continue. The IdP decides whether to issue the ID-JAG, and the wiki's
-RAS decides what access to grant.
+The handle lets the IdP identify the user, the ID-JAG it issued to the
+application, and the restrictions on continuing from it. The IdP decides
+whether to issue the ID-JAG, and the wiki's RAS decides what access to
+grant.
 
 Both RASes trust the same IdP. The application uses the base profile
 unchanged and need not know which services the gateway will call. If no
