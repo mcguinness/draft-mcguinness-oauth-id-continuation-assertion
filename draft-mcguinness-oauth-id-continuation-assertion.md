@@ -2597,17 +2597,17 @@ WikiRAS, each with its own client identifier.
 | Server | ToolGateway's client identifier |
 |:-------|:--------------------------------|
 | GatewayRAS | `gateway-local-42` |
-| IdP | `tool-gateway` |
+| IdP | `idp-gateway-83` |
 | WikiRAS | `wiki-gw-27` |
 
 ToolGateway uses a separate JWT client assertion addressed to each
-server. Each client assertion's `sub` is ToolGateway's client
-identifier at that server (Section 3 of {{RFC7523}}). GatewayRAS and
-the IdP map their registrations to the same canonical actor identity,
-(`https://gateway.example/`, `tool-gateway`). GatewayRAS uses that
-pair in the assertion's `act` ({{issuance-checks}}). The IdP derives
-it independently when it authenticates ToolGateway
-({{client-identity}}).
+server. Each client assertion's `sub` is ToolGateway's client identifier
+at that server (Section 3 of {{RFC7523}}). GatewayRAS and the IdP map
+their registrations to the same canonical actor identity,
+(`https://gateway.example/`, `tool-gateway`). Its `sub` matches none of
+the client identifiers. GatewayRAS uses that pair in the assertion's
+`act` ({{issuance-checks}}). The IdP derives it independently when it
+authenticates ToolGateway ({{client-identity}}).
 
 ToolGateway also has a DPoP key. It signs a fresh proof with that key
 for each token request and each wiki API request, using the method
