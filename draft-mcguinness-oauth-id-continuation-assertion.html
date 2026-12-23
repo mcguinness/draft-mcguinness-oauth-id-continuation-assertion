@@ -1580,7 +1580,7 @@ continuation.<a href="#section-abstract-2" class="pilcrow">¶</a></p>
 <p id="section-1-1">A service that receives a request on a user's behalf often needs to call
 another service. For example, an application such as a coding assistant
 calls a gateway to read a ticket from an issue tracker. The
-application's access token authorizes the call to the gateway. The
+application's access token authorizes the call to the gateway, but the
 gateway needs its own access token to call the issue tracker, which
 relies on a different authorization server.<a href="#section-1-1" class="pilcrow">¶</a></p>
 <p id="section-1-2">The Identity Assertion JWT Authorization Grant (ID-JAG) profile
@@ -1598,8 +1598,8 @@ ID-JAG for the next service, for the same user. It applies equally to an
 API that calls another API, a workload that receives a forwarded
 request, and a workload that runs a scheduled task for the user
 (<a href="#examples" class="auto internal xref">Appendix B</a>).<a href="#section-1-3" class="pilcrow">¶</a></p>
-<p id="section-1-4">This specification adds two steps to the base profile. In the gateway
-example, they are as follows.<a href="#section-1-4" class="pilcrow">¶</a></p>
+<p id="section-1-4">This specification adds two steps to the base profile, shown here for
+the gateway.<a href="#section-1-4" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="section-1-5">
 <li id="section-1-5.1">
           <p id="section-1-5.1.1">The gateway presents the application's access token to a Continuation
@@ -1619,7 +1619,7 @@ authorization, the issue tracker can repeat these steps to call another
 service.<a href="#section-1-6" class="pilcrow">¶</a></p>
 <p id="section-1-7">The IdP's issuance records do not show what happened to an ID-JAG
 afterward. The Identity Continuation Assertion attests to three facts
-the IdP needs before it issues the ID-JAG.<a href="#section-1-7" class="pilcrow">¶</a></p>
+the IdP needs before it issues the next ID-JAG.<a href="#section-1-7" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-1-8.1">
           <p id="section-1-8.1.1">The gateway's RAS accepted the application's ID-JAG.<a href="#section-1-8.1.1" class="pilcrow">¶</a></p>
@@ -1635,12 +1635,11 @@ continuation from it.<a href="#section-1-8.2.1" class="pilcrow">¶</a></p>
 <p id="section-1-9">The assertion also carries an opaque handle that the IdP placed in the
 application's ID-JAG and the gateway's RAS bound to the authorization.
 The handle lets the IdP identify the user, the ID-JAG it issued to the
-application, and the restrictions on continuing from it. The IdP decides
-whether to issue the ID-JAG, and the issue tracker's RAS decides what
-access to grant. Both RASes trust the same IdP.<a href="#section-1-9" class="pilcrow">¶</a></p>
-<p id="section-1-10">The IdP enables continuation according to tenant policy. A RAS that
-implements continuation decides whether to permit it from each
-authorization.<a href="#section-1-10" class="pilcrow">¶</a></p>
+application, and the restrictions on continuing from it.<a href="#section-1-9" class="pilcrow">¶</a></p>
+<p id="section-1-10">The IdP enables continuation according to tenant policy and decides
+whether to issue each ID-JAG. Each RAS decides what access to grant and,
+if it implements continuation, whether to permit continuation from the
+resulting authorization.<a href="#section-1-10" class="pilcrow">¶</a></p>
 <p id="section-1-11">The application uses the base profile unchanged and need not know which
 APIs the gateway will call. A RAS that does not implement continuation
 ignores the handle and processes the ID-JAG under the base profile.
