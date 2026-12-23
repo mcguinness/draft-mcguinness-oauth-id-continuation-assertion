@@ -1585,31 +1585,32 @@ exchange with an active anchor ({{root-establishment}}). A client
 without a suitable subject token depends on the root client for
 that exchange. Old handles remain unusable.
 
-An IdP that has discarded an ended chain's hop records
-({{implementation-state}}) cannot resolve the handle and
-returns `invalid_request` ({{validation}}).
-
 If a well-formed request with a fresh assertion again fails with
-`invalid_request`, the chain may have ended or the CAI and the IdP
-may map the client to different actor identities ({{validation}},
-{{implementation-provisioning}}).
+`invalid_request`, possible causes include the following.
+
+* The chain has ended and the IdP has discarded its hop records
+  ({{implementation-state}}), so the IdP cannot resolve the handle
+  ({{validation}}).
+* The CAI and the IdP map the client to different actor identities
+  ({{validation}}, {{implementation-provisioning}}).
 
 ### Exceeded Limits {#client-limits}
 
 The `invalid_grant` error does not identify which limit the request
-would exceed ({{lifecycle-limits}}). If the client cannot identify
-the limit, it can retry with increasing delays for a bounded number
-of attempts.
+would exceed ({{lifecycle-limits}}). If the client cannot identify the
+limit, it can retry with increasing delays for a bounded number of
+attempts. The limit determines when continuation is possible again.
 
-For a rate limit, the client can wait for the policy window to end.
-Unless policy changes, a fan-out limit requires another eligible
-hop and a per-chain hop-count limit requires another eligible chain.
-An exhausted shared hop-count limit prevents continuation on every
-chain it covers ({{lifecycle-limits}}). If the limit also applies to
-a new root exchange, the new ID-JAG omits the handle
-({{chain-establishment}}), so a later request to the CAI fails with
-`invalid_request` ({{assertion-error-response}}). If the IdP instead
-returns the original ID-JAG on retry, that ID-JAG keeps its handle.
+* For a rate limit, the client can wait for the policy window to end.
+* Unless policy changes, a fan-out limit requires another eligible hop
+  and a per-chain hop-count limit requires another eligible chain.
+* An exhausted shared hop-count limit prevents continuation on every
+  chain it covers ({{lifecycle-limits}}). If the limit also applies to a
+  new root exchange, the new ID-JAG omits the handle
+  ({{chain-establishment}}), so a later request to the CAI fails with
+  `invalid_request` ({{assertion-error-response}}). If the IdP instead
+  returns the original ID-JAG when the client retries the root exchange,
+  that ID-JAG keeps its handle.
 
 After `invalid_grant`, the client can reuse the assertion only until
 expiry. A new assertion requires all applicable issuance checks
