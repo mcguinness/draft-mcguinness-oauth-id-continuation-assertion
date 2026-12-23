@@ -494,7 +494,7 @@ permits continuation, a workload can repeat steps 3 through 5 from the
 new hop.
 
 {{client-recovery}} describes how the client handles errors from the
-IdP. {{lifecycle}} specifies the authorization, lifetime and limits of
+IdP. {{lifecycle}} specifies the authorization, lifetime, and limits of
 the chain.
 
 ## Root Exchange at the IdP {#root-establishment}
@@ -507,7 +507,7 @@ when the IdP issues such an ID-JAG in a root exchange.
 
 The root client follows Section 4.3 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}, presenting an ID
-Token, a Security Assertion Markup Language (SAML) assertion or a
+Token, a Security Assertion Markup Language (SAML) assertion, or a
 refresh token where supported. The request has no continuation
 parameter. Processing an `actor_token` is outside the scope of both
 specifications. See {{example-gateway-root}} for AgentApp's ID-JAG.
@@ -606,11 +606,11 @@ an ID-JAG accepted by such a RAS.
 When accepting a continuation-capable ID-JAG, a continuation-aware RAS
 MUST do all of the following.
 
-1. Apply Section 4.4 of {{I-D.ietf-oauth-identity-assertion-authz-grant}},
-   including local authorization. Verify client authentication,
-   proof of possession or both, as that section requires. For a
-   multi-tenant IdP, validate `tenant` (Sections 4.4.1 and 6.1 of
-   that profile).
+1. Apply Section 4.4 of
+   {{I-D.ietf-oauth-identity-assertion-authz-grant}}, including local
+   authorization. Verify client authentication, proof of possession, or
+   both, as that section requires. For a multi-tenant IdP, validate
+   `tenant` (Sections 4.4.1 and 6.1 of that profile).
 2. If the RAS's own policy explicitly permits continuation from the
    resulting authorization, bind the `identity_continuation_handle`
    claim, the ID-JAG's issuer, its `tenant` claim if present, and any
@@ -643,10 +643,10 @@ so continuation from that hop fails closed.
 * If the RAS binds the handle, it MUST do so together with issuing the
   access token.
 * The RAS MUST associate all successful redemptions of the same
-  continuation-capable ID-JAG, including retries, with the same hop.
-  The validated issuer, handle and `tenant` claim, if present, identify
-  the grant. If the RAS establishes distinct authorizations for that
-  hop, it decides separately for each whether to bind the handle
+  continuation-capable ID-JAG, including retries, with the same hop. The
+  validated issuer, handle, and `tenant` claim, if present, identify the
+  grant. If the RAS establishes distinct authorizations for that hop, it
+  decides separately for each whether to bind the handle
   ({{ras-processing}}).
 * The RAS exposes the binding only within its trust domain. The handle
   can travel in an access token or other carrier ({{handle-disclosure}}).
@@ -747,7 +747,7 @@ before issuing the assertion.
    relies on RAS authorization state or the other evidence that
    {{handle-propagation}} and {{separate-cai}} permit.
 
-A domain can further restrict issuance by workload, target or purpose.
+A domain can further restrict issuance by workload, target, or purpose.
 These restrictions apply only to issuance by the CAI. This specification
 does not convey them to the IdP. Hints and propagated context cannot
 expand the IdP's authority ({{continuation-authorization}}).
@@ -1179,7 +1179,7 @@ checks ({{idempotent-retry}}).
    1. The request includes every required parameter in {{request}},
       including inherited parameters. Only `resource` may repeat among
       those listed.
-   2. The three type parameters (`grant_type`, `requested_token_type`
+   2. The three type parameters (`grant_type`, `requested_token_type`,
       and `subject_token_type`) have the specified values.
    3. Neither `actor_token` nor `actor_token_type` is present.
    4. If present, `authorization_details` is a JSON array of objects.
@@ -1191,8 +1191,8 @@ checks ({{idempotent-retry}}).
       in `unauthorized_client`.
    {: type="a"}
 
-   The authorization check evaluates `audience`, `resource`, `scope` and
-   individual authorization details. It also determines whether the
+   The authorization check evaluates `audience`, `resource`, `scope`,
+   and individual authorization details. It also determines whether the
    actor may continue from this hop.
 
 2. Assertion format and signature. The assertion meets the
@@ -1515,7 +1515,7 @@ The IdP returns the onward ID-JAG ({{onward-id-jag}}) in the
   grant. Either would bypass the hop's revocation dependencies.
 * The response has no separate parameter for the handle or chain expiry.
   Deployments can signal expiry through task or authorization state, an
-  optional ID-JAG claim or a management API.
+  optional ID-JAG claim, or a management API.
 
 Before using the `access_token` value, the client MUST verify that
 `issued_token_type` matches the `requested_token_type` it sent.
@@ -1557,7 +1557,7 @@ like any other ({{validation}}, {{error-response}}), with two changes.
   produced the grant and the grant has not expired. If no grant has
   been issued yet, the condition fails. A grant is issued only once the
   IdP has recorded its child hop.
-* The hop-count, fan-out and rate limits and the authorization check do
+* The hop-count, fan-out, and rate limits and the authorization check do
   not apply. A retry adds no hop and uses no limit budget.
 
 Two requests match if all of the following hold.
@@ -1779,7 +1779,8 @@ A chain MUST NOT outlive its anchor.
   Expiry ends the chain.
 * The IdP MUST support administrative revocation of an entire chain and
   MAY revoke a hop's subtree.
-* The IdP MUST reject continuation on a revoked, expired or ended chain.
+* The IdP MUST reject continuation on a revoked, expired, or ended
+  chain.
 
 | Event | Effect |
 |:------|:-------|
@@ -2127,7 +2128,7 @@ following ways.
   IdP sees the entire chain.
 * Even with different handles, similar timing and matching actors in the
   `act` claim can reveal a shared transaction.
-* The CAI, IdP and target RAS can link the three requests in a
+* The CAI, IdP, and target RAS can link the three requests in a
   continuation by their common DPoP key thumbprint. To limit correlation
   across continuations, clients should avoid reusing a key across
   unrelated users or sessions (Section 8 of
