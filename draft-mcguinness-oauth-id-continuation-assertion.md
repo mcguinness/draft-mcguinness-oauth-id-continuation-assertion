@@ -179,9 +179,7 @@ format.
 
 ### Identity Assertion JWT Authorization Grant {#protocol-roles}
 
-The IdP, the CAI, the continuing workload, and each RAS from which
-workloads continue implement this specification. In the gateway example,
-the parties have the following roles.
+In the gateway example, the parties have the following roles.
 
 * The application is the root client. The exchange in which it obtains
   its ID-JAG is the root exchange.
@@ -194,10 +192,19 @@ the parties have the following roles.
   policy permits it and the root subject token resolves to an active
   session or, where supported, a grant. Otherwise, it issues an ordinary
   ID-JAG ({{chain-establishment}}).
-* A RAS from which no workload continues needs only the base profile and
-  the DPoP-bound JWT grant
-  (`urn:ietf:params:oauth:grant-type:jwt-dpop`), used to redeem onward
-  ID-JAGs ({{onward-redemption}}).
+
+The following table lists what each party needs in addition to the base
+profile.
+
+| Party | Additional support |
+|:------|:-------------------|
+| Root client | None |
+| IdP | Chains, handles, and assertion validation ({{root-establishment}}, {{token-exchange}}) |
+| RAS that permits continuation | Handle binding ({{ras-processing}}), assertion issuance if it acts as the CAI, and the DPoP-bound JWT grant |
+| Separate CAI, if used | Assertion issuance ({{assertion-issuance}}) |
+| Continuing client | Assertion requests, the continuation exchange, and the DPoP-bound JWT grant ({{assertion-request}}, {{request}}, {{onward-redemption}}) |
+| RAS that accepts onward ID-JAGs without permitting continuation | The DPoP-bound JWT grant ({{onward-redemption}}) |
+| Any other RAS | None |
 
 ### Identity and Authorization Chaining Across Domains {#relationship-chaining}
 
