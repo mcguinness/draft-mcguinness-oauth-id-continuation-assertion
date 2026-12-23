@@ -200,10 +200,10 @@ profile.
 |:------|:-------------------|
 | Root client | None |
 | IdP | Chains, handles, and assertion validation ({{root-establishment}}, {{token-exchange}}) |
-| RAS that permits continuation | Handle binding ({{ras-processing}}), assertion issuance if it acts as the CAI, and the DPoP-bound JWT grant |
+| RAS that implements continuation (a continuation-aware RAS) | Handle and access token binding ({{ras-processing}}), continuation metadata ({{metadata-ras}}), and the DPoP-bound JWT grant ({{onward-redemption}}). Assertion issuance if it acts as the CAI ({{assertion-issuance}}). |
 | Separate CAI, if used | Assertion issuance ({{assertion-issuance}}) |
 | Continuing client | Assertion requests, the continuation exchange, and the DPoP-bound JWT grant ({{assertion-request}}, {{request}}, {{onward-redemption}}) |
-| RAS that accepts onward ID-JAGs without permitting continuation | The DPoP-bound JWT grant ({{onward-redemption}}) |
+| RAS that accepts onward ID-JAGs without implementing continuation | The DPoP-bound JWT grant ({{onward-redemption}}) |
 | Any other RAS | None |
 
 ### Identity and Authorization Chaining Across Domains {#relationship-chaining}
