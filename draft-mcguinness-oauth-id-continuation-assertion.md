@@ -1916,9 +1916,10 @@ control over the caller's key. The workload's proof alone cannot
 establish its association with the authorization ({{issuance-checks}}).
 
 A chain of proofs links each onward grant to the ID-JAG the RAS
-accepted. If that ID-JAG is DPoP-bound, its redeemer proves the bound
-key to the RAS, which binds the handle to the resulting authorization
-and the access token to that key ({{ras-processing}}). The next step
+accepted. If that ID-JAG is DPoP-bound, its redeemer proves possession
+of the bound key. A continuation-aware RAS binds the access token to
+that key, and binds the handle to the resulting authorization only if
+its policy permits continuation ({{ras-processing}}). The next step
 depends on the request.
 
 * For a direct request with a sender-constrained access token, the
