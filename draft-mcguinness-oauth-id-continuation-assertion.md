@@ -2350,49 +2350,61 @@ in {{separate-cai}} are to be removed before publication as an RFC ]]
 
 ## Client Registration and Provisioning {#implementation-provisioning}
 
-Before deployment, check the following
+Before deployment, check the configuration of each participant
 ({{example-gateway-provisioning}}).
 
-* The gateway's resource registration at the CAI.
-* Which IdPs the gateway trusts for continuation from each RAS,
-  independently of the CAI response ({{assertion-response}}).
-* The gateway's credentials at each token endpoint and one DPoP key
-  for the three requests in this continuation ({{overview-continuation}},
-  {{privacy}}). At each endpoint, the key needs to work with an algorithm
-  the server accepts. A server can list these algorithms in its
-  `dpop_signing_alg_values_supported` metadata (Section 5.1 of
-  {{RFC9449}}).
-* The gateway's actor mapping and issuer pairing at the IdP. The CAI
-  and the IdP need to map the gateway's registrations to the same
-  canonical actor identity ({{issuance-checks}}, {{client-identity}}).
-  Otherwise every continuation fails the `act` comparison with
-  `invalid_request`.
-* The gateway's client identifier at the target RAS.
-* The target RAS's support for the DPoP-bound JWT grant
+* The gateway needs all of the following.
+
+  * Credentials at each token endpoint and one DPoP key for the three
+    requests in this continuation ({{overview-continuation}},
+    {{privacy}}). At each endpoint, the key needs to work with an
+    algorithm the server accepts. A server can list these algorithms in
+    its `dpop_signing_alg_values_supported` metadata (Section 5.1 of
+    {{RFC9449}}).
+  * A record of which IdPs it trusts for continuation from each RAS,
+    independently of the CAI response ({{assertion-response}}).
+  * If the IdP's registrations are tenant-specific, configuration that
+    selects the registration for the chain's tenant. The CAI response
+    identifies only the IdP, and the assertion names no tenant.
+
+* The CAI needs the gateway's resource registration.
+
+* The IdP needs all of the following.
+
+  * The gateway's actor mapping and issuer pairing. The CAI and the IdP
+    need to map the gateway's registrations to the same canonical actor
+    identity ({{issuance-checks}}, {{client-identity}}). Otherwise every
+    continuation fails the `act` comparison with `invalid_request`.
+  * The gateway's client identifier at the target RAS
+    ({{onward-actor}}).
+  * If its registrations are tenant-specific, a gateway registration
+    that applies to each tenant whose chains the gateway continues
+    ({{client-identity}}).
+
+* Each RAS from which workloads continue lists the continuation grant
+  profile in its metadata ({{metadata-ras}}). As with the base profile,
+  the listing shows that the RAS implements the processing rules, not
+  that it accepts a particular request (Section 7.2 of
+  {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
+
+* The target RAS supports the DPoP-bound JWT grant
   ({{onward-redemption}}). For a target without it, the IdP returns
   `invalid_target` ({{continuation-authorization}}).
-* For an IdP with tenant-specific registrations, a gateway
-  registration that applies to each tenant whose chains the gateway
-  continues ({{client-identity}}). The CAI response identifies
-  only the IdP, and the assertion names no tenant, so the gateway
-  selects its registration from configuration.
-* The continuation grant profile in the metadata of each RAS from
-  which workloads continue ({{metadata-ras}}). As with the base
-  profile, the listing shows that the RAS implements the processing
-  rules, not that it accepts a particular request (Section 7.2 of
-  {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 
 ## Access Token Reuse {#token-reuse}
 
 A gateway can cache a target access token under the incoming RAS
-authorization that led to its issuance. Reuse requires the same
-incoming authorization, user, tenant, actor, key, and source hop.
-The gateway also checks that the token is valid and covers the request.
-The RAS can permit continuation from only some authorizations for the
-same hop ({{hop-activation}}). Matching user and target alone could
-select a sibling hop with different delegation and revocation
-dependencies. If the gateway cannot establish a match, it requests
-a new token.
+authorization that led to its issuance. It can reuse the token if it
+establishes both of the following. Otherwise, it requests a new token.
+
+* The incoming authorization, user, tenant, actor, key, and source hop
+  are the same.
+* The token is valid and covers the request.
+
+Matching user and target alone could select a sibling hop with different
+delegation and revocation dependencies. The incoming authorization
+matters because the RAS can permit continuation from only some
+authorizations for the same hop ({{hop-activation}}).
 
 After ID-JAG expiry, replacing the access token requires a new
 continuation unless the target RAS issued a refresh token.
@@ -2461,10 +2473,8 @@ A handle alone would not show that the RAS accepted the ID-JAG or that
 the client is associated with the authorization. Any registered client
 that saw the handle could try to continue.
 
-The IdP evaluates the CAI's evidence when deciding whether to issue
-the onward ID-JAG.
-The target RAS can use its existing ID-JAG redemption interface
-without processing the assertion or establishing trust in the CAI.
+The target RAS can use its existing ID-JAG redemption interface without
+processing the assertion or establishing trust in the CAI.
 
 Asymmetric signing avoids sharing secrets between the CAI and IdP.
 TLS protects transport. The workload can read the assertion.
