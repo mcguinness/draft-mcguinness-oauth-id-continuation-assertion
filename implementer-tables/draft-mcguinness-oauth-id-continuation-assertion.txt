@@ -1957,15 +1957,15 @@ Table of Contents
       expiry (Appendix A.7.1).
 
    The following example chain has four hops, one for each ID-JAG the
-   IdP issued.
+   IdP issued.  ExpenseRAS and TravelRAS permit continuation.
 
-   H0  GatewayRAS
+   H0  ExpenseRAS
    |
-   +-- H1  WikiRAS
+   +-- H1  TravelRAS
    |   |
-   |   +-- H3  SearchRAS
+   |   +-- H3  BookingRAS
    |
-   +-- H2  CalendarRAS
+   +-- H2  ReceiptsRAS
 
    H0 is the root hop.  H1 and H2 are siblings, so the fan-out of H0 is
    two.  The hop count is four, including the root (Section 5.4).
@@ -2989,34 +2989,32 @@ A.5.  Server State
    The following table shows how the presentation of an assertion
    affects this state.
 
-    +===================+=============+=======+=======================+
-    | Event             | Reservation | Child | Response              |
-    |                   |             | hop   |                       |
-    +===================+=============+=======+=======================+
-    | A check fails     | Unchanged   | None  | The error for that    |
-    |                   |             | added | check (Section 4.4.4) |
-    +-------------------+-------------+-------+-----------------------+
-    | The continuation  | None        | None  | invalid_grant         |
-    | would exceed a    | created     | added |                       |
-    | limit             |             |       |                       |
-    +-------------------+-------------+-------+-----------------------+
-    | Another request   | Held by     | None  | invalid_request       |
-    | reserved the      | that        | added |                       |
-    | assertion first   | request     |       |                       |
-    +-------------------+-------------+-------+-----------------------+
-    | The IdP issues a  | Created     | Added | The new ID-JAG        |
-    | grant             |             |       |                       |
-    +-------------------+-------------+-------+-----------------------+
-    | A matching retry  | Unchanged   | None  | The original ID-JAG   |
-    | succeeds, if      |             | added |                       |
-    | offered           |             |       |                       |
-    +-------------------+-------------+-------+-----------------------+
-    | State becomes     | May exist   | May   | HTTP 503              |
-    | unavailable       |             | exist | (Section 4.4.7)       |
-    | during processing |             |       |                       |
-    +-------------------+-------------+-------+-----------------------+
+    +========================+=============+=======+=================+
+    | Event                  | Reservation | Child | Response        |
+    |                        |             | hop   |                 |
+    +========================+=============+=======+=================+
+    | A check fails          | Unchanged   | None  | The error for   |
+    |                        |             | added | that check      |
+    |                        |             |       | (Section 4.4.4) |
+    +------------------------+-------------+-------+-----------------+
+    | The continuation would | None        | None  | invalid_grant   |
+    | exceed a limit         | created     | added |                 |
+    +------------------------+-------------+-------+-----------------+
+    | A concurrent request   | Held by the | None  | invalid_request |
+    | loses the reservation  | other       | added |                 |
+    | race                   | request     |       |                 |
+    +------------------------+-------------+-------+-----------------+
+    | The IdP issues a grant | Created     | Added | The new ID-JAG  |
+    +------------------------+-------------+-------+-----------------+
+    | A matching retry       | Unchanged   | None  | The original    |
+    | succeeds, if offered   |             | added | ID-JAG          |
+    +------------------------+-------------+-------+-----------------+
+    | State required for the | May exist   | May   | HTTP 503        |
+    | current processing     |             | exist | (Section 4.4.7) |
+    | step is unavailable    |             |       |                 |
+    +------------------------+-------------+-------+-----------------+
 
-                                  Table 11
+                                 Table 11
 
    *  The IdP retains hop records for the life of the chain.  It can
       defer building the tree if handles resolve to the same root and

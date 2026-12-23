@@ -3924,16 +3924,16 @@ recommends against issuing one.<a href="#section-5-4.2.1" class="pilcrow">¶</a>
 </li>
       </ul>
 <p id="section-5-5">The following example chain has four hops, one for each ID-JAG the IdP
-issued.<a href="#section-5-5" class="pilcrow">¶</a></p>
+issued. ExpenseRAS and TravelRAS permit continuation.<a href="#section-5-5" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="section-5-6">
 <pre>
-H0  GatewayRAS
+H0  ExpenseRAS
 |
-+-- H1  WikiRAS
++-- H1  TravelRAS
 |   |
-|   +-- H3  SearchRAS
+|   +-- H3  BookingRAS
 |
-+-- H2  CalendarRAS
++-- H2  ReceiptsRAS
 </pre><a href="#section-5-6" class="pilcrow">¶</a>
 </div>
 <p id="section-5-7">H0 is the root hop. H1 and H2 are siblings, so the fan-out of H0 is two.
@@ -5319,8 +5319,8 @@ this state.<a href="#appendix-A.5-3" class="pilcrow">¶</a></p>
 </td>
             </tr>
             <tr>
-              <td class="text-left" rowspan="1" colspan="1">Another request reserved the assertion first</td>
-              <td class="text-left" rowspan="1" colspan="1">Held by that request</td>
+              <td class="text-left" rowspan="1" colspan="1">A concurrent request loses the reservation race</td>
+              <td class="text-left" rowspan="1" colspan="1">Held by the other request</td>
               <td class="text-left" rowspan="1" colspan="1">None added</td>
               <td class="text-left" rowspan="1" colspan="1">
                 <code>invalid_request</code>
@@ -5339,7 +5339,7 @@ this state.<a href="#appendix-A.5-3" class="pilcrow">¶</a></p>
               <td class="text-left" rowspan="1" colspan="1">The original ID-JAG</td>
             </tr>
             <tr>
-              <td class="text-left" rowspan="1" colspan="1">State becomes unavailable during processing</td>
+              <td class="text-left" rowspan="1" colspan="1">State required for the current processing step is unavailable</td>
               <td class="text-left" rowspan="1" colspan="1">May exist</td>
               <td class="text-left" rowspan="1" colspan="1">May exist</td>
               <td class="text-left" rowspan="1" colspan="1">HTTP 503 (<a href="#error-response" class="auto internal xref">Section 4.4.7</a>)</td>
