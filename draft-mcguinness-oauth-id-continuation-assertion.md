@@ -1653,12 +1653,16 @@ and chain lifetimes are independent.
 | Access token | The client can no longer use it at the resource. |
 | Chain | No hop in the chain can continue. |
 
-Revoking a chain or subtree does not invalidate issued ID-JAGs or
-access tokens. Redemption just before expiry can extend access by
-the token lifetime the RAS selects. A refresh token can extend
-access further, though the base profile recommends against issuing
-one. Offline attenuation can also leave a credential usable until
-expiry ({{decision-rule}}). None of these extends the chain.
+Revoking a chain or subtree does not invalidate issued ID-JAGs or access
+tokens. Access can continue in the following ways, none of which extends
+the chain.
+
+* Redemption just before expiry can extend access by the token lifetime
+  the RAS selects.
+* A refresh token can extend access further, though the base profile
+  recommends against issuing one.
+* Offline attenuation can also leave a credential usable until expiry
+  ({{decision-rule}}).
 
 ## Chain Authorization {#chain-authorization}
 
@@ -1691,30 +1695,34 @@ The IdP resolves the root subject token to a lifecycle anchor
 * The `sid` claim of an ID Token {{OIDC.FrontChannelLogout}} or a SAML
   `SessionIndex` {{SAML2.Core}} resolves to an active IdP session for
   that user and client.
-* A refresh token's OAuth grant can serve as a lifecycle anchor.
-
-The IdP MUST NOT root a chain from an unresolved anchor or an access
-token. Authority that does not derive from a user is outside the scope
-of this document. The IdP uses `sid` and `SessionIndex` only to
-resolve the lifecycle anchor. These identifiers from the root subject
-token MUST NOT appear in Identity Continuation Assertions or in access
-tokens or other carriers that convey a handle ({{handle-propagation}}).
+* A refresh token's OAuth grant can serve as a lifecycle anchor. Refresh
+  token rotation does not affect the grant anchor.
 
 Support for grant anchors is OPTIONAL. Session anchors alone suffice.
 Without grant anchors, the IdP processes a refresh-token subject under
 the base profile and omits the continuation handle from any otherwise
-authorized ID-JAG ({{chain-establishment}}). Refresh token rotation
-does not affect the grant anchor.
+authorized ID-JAG ({{chain-establishment}}).
+
+The IdP MUST NOT root a chain from an unresolved anchor or an access
+token. Authority that does not derive from a user is outside the scope
+of this document.
+
+The IdP uses `sid` and `SessionIndex` only to resolve the lifecycle
+anchor. These identifiers from the root subject token MUST NOT appear in
+Identity Continuation Assertions or in access tokens or other carriers
+that convey a handle ({{handle-propagation}}).
 
 ## Chain Termination and Revocation {#lifecycle-ending}
 
-A chain MUST NOT outlive its anchor. The IdP MUST bound chain
-lifetime by the chain authorization. It MUST support administrative
-revocation of an entire chain and MAY revoke a hop's subtree.
-It MUST reject continuation on a revoked, expired or ended chain.
-If the chain authorization specifies a maximum lifetime, the chain
-expires when that interval has elapsed since the IdP established the
-chain. Expiry ends the chain.
+A chain MUST NOT outlive its anchor.
+
+* The IdP MUST bound chain lifetime by the chain authorization. If the
+  chain authorization specifies a maximum lifetime, the chain expires
+  when that interval has elapsed since the IdP established the chain.
+  Expiry ends the chain.
+* The IdP MUST support administrative revocation of an entire chain and
+  MAY revoke a hop's subtree.
+* The IdP MUST reject continuation on a revoked, expired or ended chain.
 
 | Event | Effect |
 |:------|:-------|
@@ -1726,18 +1734,20 @@ chain. Expiry ends the chain.
 | RAS withdraws the authorization or its handle binding | The CAI stops issuance on observing it. |
 
 Only grant-anchored chains can outlive logout ({{example-background}}),
-even if the session produced the grant. Through a policy event or at
-the next continuation, the IdP observes that the tenant has withdrawn
-permission to continue the chain. Withdrawing this permission is a
-decision to end that chain. Changes to policy on root exchanges, actors,
-or targets do not end it.
-Restoring permission cannot revive an ended chain. Ending a chain
-blocks both continuation and idempotent retry ({{idempotent-retry}}).
+even if the session produced the grant.
+
+Through a policy event or at the next continuation, the IdP observes
+that the tenant has withdrawn permission to continue the chain.
+Withdrawing this permission is a decision to end that chain. Changes to
+policy on root exchanges, actors, or targets do not end it. Restoring
+permission cannot revive an ended chain. Ending a chain blocks both
+continuation and idempotent retry ({{idempotent-retry}}).
 
 RAS withdrawal can take effect later if the CAI relies on a
 self-contained token ({{handle-propagation}}) or a cached introspection
-response (Section 4 of {{RFC7662}}). Existing assertions
-remain subject to {{validation}}.
+response (Section 4 of {{RFC7662}}). Existing assertions remain subject
+to {{validation}}.
+
 RAS withdrawal affects only that authorization. Other authorizations
 bound to the same hop, and descendants accepted at other RASes, can
 still continue. Ending the chain or revoking the subtree at the IdP
@@ -1755,30 +1765,35 @@ management for this purpose.
 | Hop count | Every hop, including the root | One chain, or several chains that share a limit |
 | Rate | New continuations issued in a policy-defined window | One chain, or several chains that share a limit |
 
-The hop count includes all branches and siblings, regardless of
-actor identity or `act` nesting depth ({{onward-actor}}).
-Only successful continuations count toward the rate limit.
+The IdP MUST enforce a finite hop-count limit on every chain, using the
+tenant's configured value or the IdP's default. This prevents a workload
+continuing as itself from extending a chain indefinitely. Fan-out and
+rate limits are optional tenant controls.
 
 The IdP MAY apply a hop-count or rate limit across several chains
 according to tenant policy. For example, a shared limit can cover all
-chains established from the same OAuth grant or IdP session. The count
-MUST include every chain the limit covers, including chains that have
-ended and chains established by a retry or with a rotated refresh token.
+chains established from the same OAuth grant or IdP session. A per-chain
+limit does not bound how many chains a root client can establish, which
+a shared limit can do.
 
-The IdP MUST enforce a finite hop-count limit on every chain, using
-the tenant's configured value or the IdP's default. This prevents a
-workload continuing as itself from extending a chain indefinitely.
-A per-chain limit does not bound how many chains a root client can
-establish, which a shared limit can do.
-Fan-out and rate limits are optional tenant controls.
+The following rules determine what counts toward each limit.
 
-The IdP MUST enforce all applicable limits, including shared limits,
-so even concurrent exchanges cannot exceed them. For a continuation,
-the IdP enforces the limits and reserves the assertion
-({{validation-replay}}) as a single outcome. A request rejected
-because it would exceed a limit leaves no reservation. A
-request that fails because another request reserved the assertion gets
-`invalid_request`, even if it would also exceed a limit.
+* The hop count includes all branches and siblings, regardless of actor
+  identity or `act` nesting depth ({{onward-actor}}).
+* Only successful continuations count toward the rate limit.
+* The count for a shared limit MUST include every chain the limit
+  covers, including chains that have ended and chains established by a
+  retry or with a rotated refresh token.
+
+The IdP MUST enforce all applicable limits, including shared limits, so
+even concurrent exchanges cannot exceed them. For a continuation, the
+IdP enforces the limits and reserves the assertion
+({{validation-replay}}) as a single outcome.
+
+* A request rejected because it would exceed a limit leaves no
+  reservation.
+* A request that fails because another request reserved the assertion
+  gets `invalid_request`, even if it would also exceed a limit.
 
 # Metadata and Trust Configuration {#metadata}
 
