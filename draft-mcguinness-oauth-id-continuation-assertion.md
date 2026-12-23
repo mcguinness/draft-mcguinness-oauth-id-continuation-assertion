@@ -2486,7 +2486,13 @@ Before deployment, check the configuration of each participant
     selects the registration for the chain's tenant. The CAI response
     identifies only the IdP, and the assertion names no tenant.
 
-* The CAI needs the continuing client's resource registration.
+* The CAI needs a way to associate the continuing client with the RAS
+  authorization ({{issuance-checks}}).
+
+  * For a direct request, its registration or configuration of the
+    client identifies the protected resources the client operates.
+  * For a forwarded request or a scheduled run, authenticated state
+    identifies the assigned workload.
 
 * The IdP needs all of the following.
 
