@@ -713,8 +713,9 @@ Unless a case says otherwise, assume:
 * Response: GatewayRAS returns an assertion and the issuer identifier
   of an IdP that ToolGateway trusts for another RAS but not for
   continuation from GatewayRAS.
-* Resulting state: ToolGateway sends neither the assertion nor client
-  credentials to that IdP, even if its metadata names the same issuer.
+* Resulting state: ToolGateway does not use that identifier to retrieve
+  authorization server metadata. It sends neither the assertion nor
+  client credentials to that IdP.
 * Contrast: if the IdP is trusted but the metadata's `issuer` differs
   from the returned identifier, ToolGateway stops. If a trusted IdP
   publishes no metadata, ToolGateway uses the endpoint configured
