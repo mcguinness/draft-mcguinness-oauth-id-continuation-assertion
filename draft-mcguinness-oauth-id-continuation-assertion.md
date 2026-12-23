@@ -596,18 +596,18 @@ the binding, even if the authorization remains active for other uses.
 The DPoP-bound JWT grant applies to every onward ID-JAG and to
 DPoP-bound root ID-JAGs ({{onward-redemption}}). For certificate-bound
 root ID-JAGs, see Section 9.11.2 of
-{{I-D.ietf-oauth-identity-assertion-authz-grant}}. Without `cnf` on
-a root ID-JAG, local policy determines access token binding.
+{{I-D.ietf-oauth-identity-assertion-authz-grant}}. Without `cnf` on a
+root ID-JAG, local policy determines access token binding.
 
 ### Hop Acceptance {#hop-activation}
 
-The IdP records issuance. The RAS records acceptance. Continuation
-requires acceptance and a handle binding. A valid assertion from a
-CAI trusted for the hop's RAS attests to acceptance. The IdP needs
-no separate acceptance claim or state synchronization with the RAS.
-If the RAS never accepted the ID-JAG, an uncompromised RAS and CAI
-cannot supply the evidence that continuation requires
-({{security-topology}}), so continuation from that hop fails closed.
+Continuation requires both acceptance and a handle binding. The IdP
+records issuance, and the RAS records acceptance. A valid assertion from
+a CAI trusted for the hop's RAS attests to acceptance, so the IdP needs
+no separate acceptance claim or state synchronization with the RAS. If
+the RAS never accepted the ID-JAG, an uncompromised RAS and CAI cannot
+supply the evidence that continuation requires ({{security-topology}}),
+so continuation from that hop fails closed.
 
 * If the RAS binds the handle, it MUST do so together with issuing the
   access token.
@@ -623,25 +623,24 @@ cannot supply the evidence that continuation requires
 ### Handle Disclosure {#handle-disclosure}
 
 The handle rules in {{chain-id}} also apply to RASes, resource servers,
-and CAIs.
+and CAIs. The following rules govern disclosure.
 
-A RAS can include the handle in an access token. An introspection
-response {{RFC7662}} MAY include the handle in
-`identity_continuation_handle`. The RAS MUST NOT include a handle in
-either unless the handle is bound to that token's authorization. It
-MUST NOT include the introspection response member unless `active` is
-`true`.
-
-A resource server that does not participate in continuation need not
-recognize or process the handle. A carrier, including an introspection
-response, SHOULD NOT expose the handle to a party unless that party
-needs to receive, forward, or process the carrier for continuation.
-
-The RAS decides whether an introspection caller needs the handle.
-
-Deployments keep handles out of logs and traces. They exclude handles
-from all responses except those that deliver an ID-JAG, an Identity
-Continuation Assertion, or a carrier.
+* A RAS can include the handle in an access token. An introspection
+  response {{RFC7662}} MAY include the handle in
+  `identity_continuation_handle`.
+* The RAS MUST NOT include a handle in an access token or introspection
+  response unless the handle is bound to that token's authorization. It
+  MUST NOT include the introspection response member unless `active` is
+  `true`.
+* A carrier, including an introspection response, SHOULD NOT expose the
+  handle to a party unless that party needs to receive, forward, or
+  process the carrier for continuation. The RAS decides whether an
+  introspection caller needs the handle.
+* A resource server that does not participate in continuation need not
+  recognize or process the handle.
+* Deployments keep handles out of logs and traces. They exclude handles
+  from all responses except those that deliver an ID-JAG, an Identity
+  Continuation Assertion, or a carrier.
 
 ## Assertion Issuance at the CAI {#assertion-issuance}
 
