@@ -2499,7 +2499,7 @@ this state.
 | A concurrent request loses the reservation race | Held by the other request | None added | `invalid_request` |
 | The IdP issues a grant | Created | Added | The new ID-JAG |
 | A matching retry succeeds, if offered | Unchanged | None added | The original ID-JAG |
-| State becomes unavailable during processing | May exist | May exist | HTTP 503 ({{error-response}}) |
+| State required for the current processing step is unavailable | May exist | May exist | HTTP 503 ({{error-response}}) |
 
 * The IdP retains hop records for the life of the chain. It can defer
   building the tree if handles resolve to the same root and chain
