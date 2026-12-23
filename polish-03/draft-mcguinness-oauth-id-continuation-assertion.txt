@@ -1573,8 +1573,8 @@ Table of Contents
    The IdP constructs the onward ID-JAG under Section 3.1 of
    [I-D.ietf-oauth-identity-assertion-authz-grant].  Sections 5.2, 6.2,
    and 6.4 of that profile govern subject resolution and target tenant
-   selection.  The following table gives the source of each claim that
-   continuation determines, when that claim is present.
+   selection.  When present, the following claims take their values from
+   the sources shown.
 
     +==============================+==================================+
     | Claim                        | Source of the value              |
@@ -1767,8 +1767,8 @@ Table of Contents
       been issued yet, the condition fails.  A grant is issued only once
       the IdP has recorded its child hop.
 
-   *  The hop-count, fan-out, and rate limits and the authorization
-      check do not apply.  A retry adds no hop and uses no limit budget.
+   *  The IdP skips the authorization check and all continuation limits.
+      A retry adds no hop and uses no limit budget.
 
    Two requests match if all of the following hold.
 
@@ -2072,11 +2072,11 @@ Table of Contents
    Only grant-anchored chains can outlive logout (Appendix B.3), even if
    the session produced the grant.
 
-   The IdP observes, through a policy event or at the next continuation,
-   that the tenant has withdrawn permission to continue the chain.
-   Withdrawing this permission is a decision to end that chain.  Changes
-   to policy on root exchanges, actors, or targets do not end it.
-   Restoring permission cannot revive an ended chain.  Ending a chain
+   If the tenant withdraws permission to continue a chain, the IdP
+   observes this through a policy event or at the next continuation.
+   Once observed, the withdrawal ends the chain permanently, even if the
+   tenant later restores permission.  Changes to policy on root
+   exchanges, actors, or targets do not end a chain.  Ending a chain
    blocks both continuation and idempotent retry (Section 4.4.8).
 
    RAS withdrawal can take effect later if the CAI relies on a self-
@@ -2118,8 +2118,8 @@ Table of Contents
    The IdP MAY apply a hop-count or rate limit across several chains
    according to tenant policy.  For example, a shared limit can cover
    all chains established from the same OAuth grant or IdP session.  A
-   shared limit can also bound how many chains a root client can
-   establish.  A per-chain limit cannot.
+   shared hop-count limit also bounds how many chains a root client can
+   establish under it, because each root counts as a hop.
 
    The following rules determine what counts toward each limit.
 
