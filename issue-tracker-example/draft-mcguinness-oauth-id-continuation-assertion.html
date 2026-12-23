@@ -5284,7 +5284,18 @@ identifies only the IdP, and the assertion names no tenant.<a href="#appendix-A.
             </ul>
 </li>
           <li class="normal" id="appendix-A.3-2.2">
-            <p id="appendix-A.3-2.2.1">The CAI needs the continuing client's resource registration.<a href="#appendix-A.3-2.2.1" class="pilcrow">¶</a></p>
+            <p id="appendix-A.3-2.2.1">The CAI needs a way to associate the continuing client with the RAS
+authorization (<a href="#issuance-checks" class="auto internal xref">Section 4.3.1.2</a>).<a href="#appendix-A.3-2.2.1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="appendix-A.3-2.2.2.1">
+                <p id="appendix-A.3-2.2.2.1.1">For a direct request, its registration or configuration of the
+client identifies the protected resources the client operates.<a href="#appendix-A.3-2.2.2.1.1" class="pilcrow">¶</a></p>
+</li>
+              <li class="normal" id="appendix-A.3-2.2.2.2">
+                <p id="appendix-A.3-2.2.2.2.1">For a forwarded request or a scheduled run, authenticated state
+identifies the assigned workload.<a href="#appendix-A.3-2.2.2.2.1" class="pilcrow">¶</a></p>
+</li>
+            </ul>
 </li>
           <li class="normal" id="appendix-A.3-2.3">
             <p id="appendix-A.3-2.3.1">The IdP needs all of the following.<a href="#appendix-A.3-2.3.1" class="pilcrow">¶</a></p>
@@ -5339,15 +5350,18 @@ are the same.<a href="#appendix-A.4-2.1.1" class="pilcrow">¶</a></p>
             <p id="appendix-A.4-2.2.1">The token is valid and covers the request.<a href="#appendix-A.4-2.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="appendix-A.4-3">Matching user and target alone could select a sibling hop with different
+<p id="appendix-A.4-3">Each run of a scheduled task requires a fresh assertion
+(<a href="#handle-propagation" class="auto internal xref">Section 4.3.2</a>), so the client can reuse a token only within a
+run.<a href="#appendix-A.4-3" class="pilcrow">¶</a></p>
+<p id="appendix-A.4-4">Matching user and target alone could select a sibling hop with different
 delegation and revocation dependencies. The incoming authorization
 matters because the RAS can permit continuation from only some
-authorizations for the same hop (<a href="#hop-activation" class="auto internal xref">Section 4.2.1</a>).<a href="#appendix-A.4-3" class="pilcrow">¶</a></p>
-<p id="appendix-A.4-4">Until the ID-JAG expires, the client can present it again to replace the
+authorizations for the same hop (<a href="#hop-activation" class="auto internal xref">Section 4.2.1</a>).<a href="#appendix-A.4-4" class="pilcrow">¶</a></p>
+<p id="appendix-A.4-5">Until the ID-JAG expires, the client can present it again to replace the
 access token, unless the target RAS accepts each ID-JAG only once
 (Section 4.4.4 of <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>).
 After that, replacing the access token requires a new continuation
-unless the target RAS issued a refresh token.<a href="#appendix-A.4-4" class="pilcrow">¶</a></p>
+unless the target RAS issued a refresh token.<a href="#appendix-A.4-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="implementation-state">
@@ -6029,7 +6043,8 @@ Authorization: DPoP &lt;tracker-access-token&gt;
 DPoP: &lt;gateway-proof-for-tracker-api&gt;
 </pre><a href="#appendix-B.1.5-6" class="pilcrow">¶</a>
 </div>
-<p id="appendix-B.1.5-7">ToolGateway returns the ticket to AgentApp.<a href="#appendix-B.1.5-7" class="pilcrow">¶</a></p>
+<p id="appendix-B.1.5-7">ToolGateway returns the ticket to AgentApp, which summarizes it for
+Alice.<a href="#appendix-B.1.5-7" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="example-gateway-checklist">
