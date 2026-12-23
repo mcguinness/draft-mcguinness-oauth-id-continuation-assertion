@@ -3423,9 +3423,10 @@ JWT Authorization Grant specifications, on whose work this document builds.
   trigger `unauthorized_client`.
 
 * Document: Rewrote the introduction, added a comparison with RFC 10092,
-  and reorganized Section 4 by protocol step. Added guidance for a
-  minimal implementation and IdP state, a partial grant example, and a
-  scheduled example in which the root client and workload differ.
+  reorganized Section 4 by protocol step, and changed the gateway
+  example to an issue tracker. Added guidance for a minimal
+  implementation and IdP state, a partial grant example, and a scheduled
+  example in which the root client and workload differ.
 
 -02
 
