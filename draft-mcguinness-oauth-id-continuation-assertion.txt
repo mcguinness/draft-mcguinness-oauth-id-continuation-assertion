@@ -255,19 +255,23 @@ Table of Contents
    authorization.  The handle lets the IdP identify the user, the ID-JAG
    it issued to the application, and the restrictions on continuing from
    it.  The IdP decides whether to issue the ID-JAG, and the wiki's RAS
-   decides what access to grant.
+   decides what access to grant.  Both RASes trust the same IdP.
 
-   Both RASes trust the same IdP.  The application uses the base profile
-   unchanged and need not know which services the gateway will call.
+   The IdP enables continuation according to tenant policy.  A RAS that
+   implements continuation decides whether to permit it from each
+   authorization.
+
+   The application uses the base profile unchanged and need not know
+   which services the gateway will call.  A RAS that does not implement
+   continuation ignores the handle and processes the ID-JAG under the
+   base profile.  Section 1.1.1 lists what each party needs to support.
    This specification defines no new access token format.
 
 1.1.  Relationship to Other Specifications
 
 1.1.1.  Identity Assertion JWT Authorization Grant
 
-   The IdP, the CAI, the continuing workload, and each RAS from which
-   workloads continue implement this specification.  In the gateway
-   example, the parties have the following roles.
+   In the gateway example, the parties have the following roles.
 
    *  The application is the root client.  The exchange in which it
       obtains its ID-JAG is the root exchange.
@@ -285,9 +289,41 @@ Table of Contents
       session or, where supported, a grant.  Otherwise, it issues an
       ordinary ID-JAG (Section 4.1.2).
 
-   *  A RAS from which no workload continues needs only the base profile
-      and the DPoP-bound JWT grant (urn:ietf:params:oauth:grant-
-      type:jwt-dpop), used to redeem onward ID-JAGs (Section 4.5).
+   The following table lists what each party needs in addition to the
+   base profile.
+
+    +=====================+==========================================+
+    | Party               | Additional support                       |
+    +=====================+==========================================+
+    | Root client         | None                                     |
+    +---------------------+------------------------------------------+
+    | IdP                 | Chains, handles, and assertion           |
+    |                     | validation (Section 4.1, Section 4.4)    |
+    +---------------------+------------------------------------------+
+    | RAS that implements | Handle and access token binding          |
+    | continuation (a     | (Section 4.2), continuation metadata     |
+    | continuation-aware  | (Section 6.2), and the DPoP-bound JWT    |
+    | RAS)                | grant (Section 4.5).  Assertion issuance |
+    |                     | if it acts as the CAI (Section 4.3).     |
+    +---------------------+------------------------------------------+
+    | Separate CAI, if    | Assertion issuance (Section 4.3)         |
+    | used                |                                          |
+    +---------------------+------------------------------------------+
+    | Continuing client   | Assertion requests, the continuation     |
+    |                     | exchange, and the DPoP-bound JWT grant   |
+    |                     | (Section 4.3.3.1, Section 4.4.1,         |
+    |                     | Section 4.5)                             |
+    +---------------------+------------------------------------------+
+    | RAS that accepts    | The DPoP-bound JWT grant (Section 4.5)   |
+    | onward ID-JAGs      |                                          |
+    | without             |                                          |
+    | implementing        |                                          |
+    | continuation        |                                          |
+    +---------------------+------------------------------------------+
+    | Any other RAS       | None                                     |
+    +---------------------+------------------------------------------+
+
+                                 Table 1
 
 1.1.2.  Identity and Authorization Chaining Across Domains
 
@@ -399,7 +435,7 @@ Table of Contents
    | WikiRAS       | What access to grant                              |
    +---------------+---------------------------------------------------+
 
-                                  Table 1
+                                  Table 2
 
 2.  Conventions and Definitions
 
@@ -915,7 +951,7 @@ Table of Contents
            |           | (Appendix B.3)                       |
            +-----------+--------------------------------------+
 
-                                 Table 2
+                                 Table 3
 
    The source of the context determines what the resource server and the
    CAI check.
@@ -1563,7 +1599,7 @@ Table of Contents
      |         | of [RFC6749])      |                               |
      +---------+--------------------+-------------------------------+
 
-                                 Table 3
+                                 Table 4
 
    If grant processing fails for more than one reason and an
    authorization detail has an unsupported type or violates its type
@@ -1609,7 +1645,7 @@ Table of Contents
     | identity_continuation_handle | Fresh handle for the child hop   |
     +------------------------------+----------------------------------+
 
-                                  Table 4
+                                  Table 5
 
 4.4.5.1.  Subject, Tenant, and Authentication Context
 
@@ -1868,7 +1904,7 @@ Table of Contents
       |                      | any (Section 4.6.3).                 |
       +----------------------+--------------------------------------+
 
-                                  Table 5
+                                  Table 6
 
 4.6.1.  Permanent Failure
 
@@ -1959,7 +1995,7 @@ Table of Contents
             | Chain      | No hop in the chain can continue. |
             +------------+-----------------------------------+
 
-                                 Table 6
+                                 Table 7
 
    Revoking a chain or subtree does not invalidate issued ID-JAGs or
    access tokens.  Access can continue in the following ways, none of
@@ -2088,7 +2124,7 @@ Table of Contents
      | or its handle binding           | observing it.               |
      +---------------------------------+-----------------------------+
 
-                                  Table 7
+                                  Table 8
 
    Only grant-anchored chains can outlive logout (Appendix B.3), even if
    the session produced the grant.
@@ -2129,7 +2165,7 @@ Table of Contents
    |         | in a policy-defined window | chains that share a limit |
    +---------+----------------------------+---------------------------+
 
-                                 Table 8
+                                 Table 9
 
    The IdP MUST enforce a finite hop-count limit on every chain, using
    the tenant's configured value or the IdP's default.  This prevents a
@@ -2879,7 +2915,7 @@ A.2.  Deployment Topologies
    | Example       | Appendix B.1      | Appendix B.2                  |
    +---------------+-------------------+-------------------------------+
 
-                                  Table 9
+                                  Table 10
 
    Advertising handle binding alone neither identifies the CAI nor
    indicates support for assertion issuance by Token Exchange
@@ -3007,7 +3043,7 @@ A.5.  Server State
     |             | for shared limits (Section 5.4)                  |
     +-------------+--------------------------------------------------+
 
-                                 Table 10
+                                 Table 11
 
    The following table shows how the presentation of an assertion
    affects this state.
@@ -3037,7 +3073,7 @@ A.5.  Server State
     | step is unavailable    |             |       |                 |
     +------------------------+-------------+-------+-----------------+
 
-                                 Table 11
+                                 Table 12
 
    *  The IdP retains hop records for the life of the chain.  It can
       defer building the tree if handles resolve to the same root and
@@ -3089,7 +3125,7 @@ A.6.  Deployment Tests
      |                            | yield one grant (Section 5.3).   |
      +----------------------------+----------------------------------+
 
-                                  Table 12
+                                  Table 13
 
 A.7.  Design Considerations
 
@@ -3189,7 +3225,7 @@ B.1.  Gateway with a Co-located RAS and CAI
       | WikiRAS    | assertion         | ID-JAG        | Wiki token |
       +------------+-------------------+---------------+------------+
 
-                                  Table 13
+                                  Table 14
 
    Only the last token authorizes the wiki API call.  ToolGateway can
    use the continuation assertion without decoding it.  It never
@@ -3210,7 +3246,7 @@ B.1.1.  Gateway Configuration
              | WikiRAS    | wiki-gw-27                      |
              +------------+---------------------------------+
 
-                                 Table 14
+                                 Table 15
 
    ToolGateway uses a separate JWT client assertion addressed to each
    server.  Each client assertion's sub is ToolGateway's client
