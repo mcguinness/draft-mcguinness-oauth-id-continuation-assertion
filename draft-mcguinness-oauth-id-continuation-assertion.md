@@ -1880,26 +1880,27 @@ The security considerations address the following adversaries.
 
 ## Sender Constraint and Proof of Possession {#security-pop}
 
-The workload proves possession of its own key at the CAI and IdP.
-The CAI binds the assertion to that key ({{assertion-client-auth}}).
-The access token is the caller's credential and the assertion is the
+The workload proves possession of its own key at the CAI and IdP. The
+CAI binds the assertion to that key ({{assertion-client-auth}}). The
+access token is the caller's credential and the assertion is the
 workload's, so the CAI does not compare the caller's key with the
-workload's key. Verifying the
-caller's proof gives the workload no control over the caller's key.
-The workload's proof alone cannot establish its association with
-the authorization ({{issuance-checks}}).
+workload's key. Verifying the caller's proof gives the workload no
+control over the caller's key. The workload's proof alone cannot
+establish its association with the authorization ({{issuance-checks}}).
 
 A chain of proofs links each onward grant to the ID-JAG the RAS
 accepted. If that ID-JAG is DPoP-bound, its redeemer proves the bound
 key to the RAS, which binds the handle to the resulting authorization
-and the access token to that key ({{ras-processing}}). For a direct
-request with a sender-constrained access token, the workload verifies
-the caller's proof as a resource server ({{handle-propagation}}). It
-then authenticates to the CAI and proves its own key, which the CAI
-places in `cnf`. For a forwarded request or a scheduled run, the
-workload does not see the caller's proof. Authenticated state that
-designates the actor takes the place of that verification
-({{issuance-checks}}).
+and the access token to that key ({{ras-processing}}). The next step
+depends on the request.
+
+* For a direct request with a sender-constrained access token, the
+  workload verifies the caller's proof as a resource server
+  ({{handle-propagation}}). It then authenticates to the CAI and proves
+  its own key, which the CAI places in `cnf`.
+* For a forwarded request or a scheduled run, the workload does not see
+  the caller's proof. Authenticated state that designates the actor
+  takes the place of that verification ({{issuance-checks}}).
 
 For a direct request, the access token alone cannot prove to the CAI
 that the actor received a valid call. A compromised resource operator
@@ -1910,17 +1911,15 @@ A stolen assertion alone satisfies neither client authentication nor
 proof of possession. Even an attacker with the workload's client
 credential still needs the key bound to the assertion ({{validation}}).
 
-A RAS can issue a bearer access token if the root ID-JAG omits `cnf`
-or is bound to a certificate. The base profile does not require a
+A RAS can issue a bearer access token if the root ID-JAG omits `cnf` or
+is bound to a certificate. The base profile does not require a
 certificate-bound access token in the latter case (Section 9.11.2 of
-{{I-D.ietf-oauth-identity-assertion-authz-grant}}).
-
-An attacker can use a stolen bearer token to induce an honest workload
-to continue. The workload's proof succeeds because it is the
-legitimate actor. Access can reach any target the chain authorization
-and current policy permit, even beyond the root token's audience.
-Binding the incoming token to the caller's key prevents this use of a
-stolen token alone.
+{{I-D.ietf-oauth-identity-assertion-authz-grant}}). An attacker can use
+a stolen bearer token to induce an honest workload to continue. The
+workload's proof succeeds because it is the legitimate actor. Access can
+reach any target the chain authorization and current policy permit, even
+beyond the root token's audience. Binding the incoming token to the
+caller's key prevents this use of a stolen token alone.
 
 A previously issued assertion can remain usable after the CAI stops
 issuing assertions for that authorization. Without single use, an
@@ -1964,8 +1963,8 @@ the assertion to the issuer of the accepted ID-JAG ({{separate-cai}}).
 
 A RAS that copies the handle from every ID-JAG into its tokens, instead
 of applying its policy, would permit continuation from every
-authorization. A RAS that does not implement this profile might also
-copy the claim, so a separate CAI checks for that support before it
+authorization. A RAS that does not implement this specification might
+also copy the claim, so a separate CAI checks for that support before it
 relies on the handle ({{separate-cai}}).
 
 Copying root authentication context unchanged prevents an actor from raising
