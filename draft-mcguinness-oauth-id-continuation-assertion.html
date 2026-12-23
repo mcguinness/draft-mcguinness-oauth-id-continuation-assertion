@@ -2835,10 +2835,13 @@ decoding the assertion.<a href="#section-4.3.3.3-4.2.1" class="pilcrow">¶</a></
 <code>issued_token_type</code> matches the <code>requested_token_type</code> it sent.<a href="#section-4.3.3.3-6.1.1" class="pilcrow">¶</a></p>
 </li>
               <li class="normal" id="section-4.3.3.3-6.2">
-                <p id="section-4.3.3.3-6.2.1">Before sending the assertion or its credentials to the IdP, the client
-<span class="bcp14">MUST</span> verify, independently of the CAI response, that it trusts that
-IdP for continuation from this RAS. The client can use local
-configuration or federation policy.<a href="#section-4.3.3.3-6.2.1" class="pilcrow">¶</a></p>
+                <p id="section-4.3.3.3-6.2.1">Before retrieving authorization server metadata using the returned
+issuer identifier, or sending the assertion or its credentials to the
+IdP, the client <span class="bcp14">MUST</span> verify, independently of the CAI response, that
+it trusts that IdP for continuation from this RAS. The client can use
+local configuration or federation policy. Without this check, a
+compromised CAI could direct the client to a URL or token endpoint of
+its choice.<a href="#section-4.3.3.3-6.2.1" class="pilcrow">¶</a></p>
 </li>
               <li class="normal" id="section-4.3.3.3-6.3">
                 <p id="section-4.3.3.3-6.3.1">If the IdP publishes metadata, the client retrieves it using the
@@ -4279,8 +4282,8 @@ the <code>urn:ietf:params:oauth:token-type:identity-continuation</code> subject
 token type and issues continuation-capable ID-JAGs. This flag adds
 only the continuation capability, so an IdP that sets it also lists
 the ID-JAG token type <code>urn:ietf:params:oauth:token-type:id-jag</code> in
-<code>identity_chaining_requested_token_types_supported</code> (Section 3 of
-<span>[<a href="#RFC10092" class="cite xref">RFC10092</a>]</span>).<a href="#section-6.1-2.2.1" class="pilcrow">¶</a></p>
+<code>identity_chaining_requested_token_types_supported</code> (Section 7.1 of
+<span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>).<a href="#section-6.1-2.2.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 </dl>
@@ -6569,8 +6572,9 @@ contains <code>jkt</code>.<a href="#appendix-E-3.2.2.4.1" class="pilcrow">¶</a>
 </li>
         <li class="normal" id="appendix-E-3.3">
           <p id="appendix-E-3.3.1">Clients: Required clients to verify IdP trust independently of the CAI
-response, check <code>issued_token_type</code>, and skip redemption on detecting
-a missing or mismatched key binding.<a href="#appendix-E-3.3.1" class="pilcrow">¶</a></p>
+response and before retrieving IdP metadata, check
+<code>issued_token_type</code>, and skip redemption on detecting a missing or
+mismatched key binding.<a href="#appendix-E-3.3.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-E-3.4">
           <p id="appendix-E-3.4.1">Errors: Revised error precedence. The CAI and IdP use <code>access_denied</code>
