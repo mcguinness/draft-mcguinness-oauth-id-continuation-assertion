@@ -1063,7 +1063,7 @@ svg {
 </tr></thead>
 <tfoot><tr>
 <td class="left">McGuinness &amp; Parecki</td>
-<td class="center">Expires 25 June 2027</td>
+<td class="center">Expires 26 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1076,12 +1076,12 @@ svg {
 <dd class="internet-draft">draft-mcguinness-oauth-id-continuation-assertion-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-12-22" class="published">22 December 2026</time>
+<time datetime="2026-12-23" class="published">23 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Standards Track</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-06-25">25 June 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-26">26 June 2027</time></dd>
 <dt class="label-authors">Authors:</dt>
 <dd class="authors">
 <div class="author">
@@ -1148,7 +1148,7 @@ services that support continuation.<a href="#section-abstract-2" class="pilcrow"
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 25 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 26 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -2540,22 +2540,43 @@ satisfies the conditions for its type.<a href="#section-4.3.3.2-1" class="pilcro
 <span class="break"></span><dl class="dlParallel" id="section-4.3.3.2-2">
               <dt id="section-4.3.3.2-2.1">Access token:</dt>
               <dd style="margin-left: 1.5em" id="section-4.3.3.2-2.2">
-                <p id="section-4.3.3.2-2.2.1">The accepting RAS issued the token and the CAI attests that RAS's
-hops. The token is unexpired and valid for a protected resource that
-the authenticated client operates, as determined by the CAI's
-registration or configuration of that client.<a href="#section-4.3.3.2-2.2.1" class="pilcrow">¶</a></p>
-<p id="section-4.3.3.2-2.2.2">The client acts as a resource server (Section 2.3 of <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>).
+                <p id="section-4.3.3.2-2.2.1">All of the following hold.<a href="#section-4.3.3.2-2.2.1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-4.3.3.2-2.2.2.1">
+                    <p id="section-4.3.3.2-2.2.2.1.1">The accepting RAS issued the token and the CAI attests that RAS's
+hops.<a href="#section-4.3.3.2-2.2.2.1.1" class="pilcrow">¶</a></p>
+</li>
+                  <li class="normal" id="section-4.3.3.2-2.2.2.2">
+                    <p id="section-4.3.3.2-2.2.2.2.1">The token is unexpired.<a href="#section-4.3.3.2-2.2.2.2.1" class="pilcrow">¶</a></p>
+</li>
+                  <li class="normal" id="section-4.3.3.2-2.2.2.3">
+                    <p id="section-4.3.3.2-2.2.2.3.1">The token is valid for a protected resource that the authenticated
+client operates, as determined by the CAI's registration or
+configuration of that client.<a href="#section-4.3.3.2-2.2.2.3.1" class="pilcrow">¶</a></p>
+</li>
+                </ul>
+<p id="section-4.3.3.2-2.2.3">The client acts as a resource server (Section 2.3 of <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>).
 A RAS acting as CAI resolves its own token. For a separate CAI, see
-<a href="#separate-cai" class="auto internal xref">Section 4.3.2.1</a>.<a href="#section-4.3.3.2-2.2.2" class="pilcrow">¶</a></p>
+<a href="#separate-cai" class="auto internal xref">Section 4.3.2.1</a>.<a href="#section-4.3.3.2-2.2.3" class="pilcrow">¶</a></p>
 </dd>
               <dd class="break"></dd>
 <dt id="section-4.3.3.2-2.3">Transaction Token:</dt>
               <dd style="margin-left: 1.5em" id="section-4.3.3.2-2.4">
-                <p id="section-4.3.3.2-2.4.1">The token is valid for the CAI's trust domain under Section 12.2 of
-<span>[<a href="#I-D.ietf-oauth-transaction-tokens" class="cite xref">I-D.ietf-oauth-transaction-tokens</a>]</span> and has the <code>typ</code> value specified
-in Section 9.1 of that specification. It was issued by the domain's
-Transaction Token Service and carries the hop's handle in a
-deployment-specific encoding (<a href="#handle-propagation" class="auto internal xref">Section 4.3.2</a>, <a href="#separate-cai" class="auto internal xref">Section 4.3.2.1</a>).<a href="#section-4.3.3.2-2.4.1" class="pilcrow">¶</a></p>
+                <p id="section-4.3.3.2-2.4.1">All of the following hold.<a href="#section-4.3.3.2-2.4.1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-4.3.3.2-2.4.2.1">
+                    <p id="section-4.3.3.2-2.4.2.1.1">The domain's Transaction Token Service issued the token.<a href="#section-4.3.3.2-2.4.2.1.1" class="pilcrow">¶</a></p>
+</li>
+                  <li class="normal" id="section-4.3.3.2-2.4.2.2">
+                    <p id="section-4.3.3.2-2.4.2.2.1">The token is valid for the CAI's trust domain under Section 12.2 of
+<span>[<a href="#I-D.ietf-oauth-transaction-tokens" class="cite xref">I-D.ietf-oauth-transaction-tokens</a>]</span> and has the <code>typ</code> value
+specified in Section 9.1 of that specification.<a href="#section-4.3.3.2-2.4.2.2.1" class="pilcrow">¶</a></p>
+</li>
+                  <li class="normal" id="section-4.3.3.2-2.4.2.3">
+                    <p id="section-4.3.3.2-2.4.2.3.1">The token carries the hop's handle in a deployment-specific
+encoding (<a href="#handle-propagation" class="auto internal xref">Section 4.3.2</a>, <a href="#separate-cai" class="auto internal xref">Section 4.3.2.1</a>).<a href="#section-4.3.3.2-2.4.2.3.1" class="pilcrow">¶</a></p>
+</li>
+                </ul>
 </dd>
             <dd class="break"></dd>
 </dl>
@@ -3076,14 +3097,21 @@ authorization for the referenced hop and current policy. If the IdP
 cannot resolve the user's subject identifier or the actor's client
 identifier at the target RAS (<a href="#onward-id-jag" class="auto internal xref">Section 4.4.5</a>), the error is
 <code>access_denied</code>.<a href="#section-4.4.4.3-5" class="pilcrow">¶</a></p>
-<p id="section-4.4.4.3-6">An unsupported detail type or an object that violates its type
+<p id="section-4.4.4.3-6">When the client omits <code>resource</code>, the IdP can issue a grant without
+a resource restriction only if both the chain authorization and
+current policy permit it. If a restriction is necessary, the IdP
+either selects one or more permitted default resources or requires
+an explicit <code>resource</code>. In the latter case, the omission results in
+<code>invalid_target</code> (Section 4.3.3 of
+<span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>).<a href="#section-4.4.4.3-6" class="pilcrow">¶</a></p>
+<p id="section-4.4.4.3-7">An unsupported detail type or an object that violates its type
 definition results in <code>invalid_authorization_details</code> (Section 5 of
-<span>[<a href="#RFC9396" class="cite xref">RFC9396</a>]</span>). Policy can filter valid details.<a href="#section-4.4.4.3-6" class="pilcrow">¶</a></p>
-<p id="section-4.4.4.3-7">The following table gives the minimum grant for each form of request.
+<span>[<a href="#RFC9396" class="cite xref">RFC9396</a>]</span>). Policy can filter valid details.<a href="#section-4.4.4.3-7" class="pilcrow">¶</a></p>
+<p id="section-4.4.4.3-8">The following table gives the minimum grant for each form of request.
 The IdP returns the listed error if it cannot meet that minimum or if
 the granted values are not permitted in combination. A request that
 includes <code>scope</code> uses the first row even if it also includes
-<code>authorization_details</code>.<a href="#section-4.4.4.3-7" class="pilcrow">¶</a></p>
+<code>authorization_details</code>.<a href="#section-4.4.4.3-8" class="pilcrow">¶</a></p>
 <table class="center" id="table-2">
               <caption><a href="#table-2" class="selfRef">Table 2</a></caption>
 <thead>
@@ -3118,18 +3146,11 @@ includes <code>scope</code> uses the first row even if it also includes
                 </tr>
               </tbody>
             </table>
-<p id="section-4.4.4.3-9">If grant processing fails for more than one reason and an
+<p id="section-4.4.4.3-10">If grant processing fails for more than one reason and an
 authorization detail has an unsupported type or violates its type
 definition, the error is <code>invalid_authorization_details</code>
 (Section 5 of <span>[<a href="#RFC9396" class="cite xref">RFC9396</a>]</span>). Otherwise, the IdP <span class="bcp14">MAY</span> return any one of
-the corresponding errors.<a href="#section-4.4.4.3-9" class="pilcrow">¶</a></p>
-<p id="section-4.4.4.3-10">When the client omits <code>resource</code>, the IdP can issue a grant without
-a resource restriction only if both the chain authorization and
-current policy permit it. If a restriction is necessary, the IdP
-either selects one or more permitted default resources or requires
-an explicit <code>resource</code>. In the latter case, the omission results in
-<code>invalid_target</code> (Section 4.3.3 of
-<span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>).<a href="#section-4.4.4.3-10" class="pilcrow">¶</a></p>
+the corresponding errors.<a href="#section-4.4.4.3-10" class="pilcrow">¶</a></p>
 <p id="section-4.4.4.3-11">A request with <code>authorization_details</code> can omit <code>scope</code> even
 when no default exists. This lets an API use a single form of
 authorization requirement, as Section 3.1 of <span>[<a href="#RFC9396" class="cite xref">RFC9396</a>]</span> recommends.<a href="#section-4.4.4.3-11" class="pilcrow">¶</a></p>
@@ -4886,23 +4907,37 @@ events, and each RAS can log its local subject.<a href="#appendix-A.5-1.7.1" cla
 <a href="#appendix-A.6" class="section-number selfRef">A.6. </a><a href="#name-deployment-tests" class="section-name selfRef">Deployment Tests</a>
         </h3>
 <p id="appendix-A.6-1">Testing before deployment can cover the following cases.<a href="#appendix-A.6-1" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="appendix-A.6-2.1">
-            <p id="appendix-A.6-2.1.1">Concurrent redemption of one ID-JAG.<a href="#appendix-A.6-2.1.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="appendix-A.6-2.2">
-            <p id="appendix-A.6-2.2.1">A crash between signing an ID-JAG and recording its hop.<a href="#appendix-A.6-2.2.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="appendix-A.6-2.3">
-            <p id="appendix-A.6-2.3.1">A policy change between continuations.<a href="#appendix-A.6-2.3.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="appendix-A.6-2.4">
-            <p id="appendix-A.6-2.4.1">A credential from the wrong tenant.<a href="#appendix-A.6-2.4.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="appendix-A.6-2.5">
-            <p id="appendix-A.6-2.5.1">Local revocation after assertion issuance.<a href="#appendix-A.6-2.5.1" class="pilcrow">¶</a></p>
-</li>
-        </ul>
+<table class="center" id="table-9">
+          <caption><a href="#table-9" class="selfRef">Table 9</a></caption>
+<thead>
+            <tr>
+              <th class="text-left" rowspan="1" colspan="1">Case</th>
+              <th class="text-left" rowspan="1" colspan="1">Expected result</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Concurrent redemption of one ID-JAG</td>
+              <td class="text-left" rowspan="1" colspan="1">Every successful redemption refers to the same hop (<a href="#hop-activation" class="auto internal xref">Section 4.2.1</a>).</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">A crash between signing an ID-JAG and recording its hop</td>
+              <td class="text-left" rowspan="1" colspan="1">The IdP does not return that ID-JAG, even for a retry (<a href="#idempotent-retry" class="auto internal xref">Section 4.4.8</a>).</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">A policy change between continuations</td>
+              <td class="text-left" rowspan="1" colspan="1">The next continuation follows the new policy within the chain authorization (<a href="#chain-authorization" class="auto internal xref">Section 5.1</a>).</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">An authenticated client that may use Token Exchange but is registered only in another tenant</td>
+              <td class="text-left" rowspan="1" colspan="1">The IdP returns <code>invalid_request</code>, because the client does not map to the actor in the chain's tenant (<a href="#validation" class="auto internal xref">Section 4.4.4</a>).</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">RAS withdrawal after assertion issuance</td>
+              <td class="text-left" rowspan="1" colspan="1">The CAI stops issuing assertions when it observes the withdrawal. An issued assertion can still yield one grant (<a href="#lifecycle-ending" class="auto internal xref">Section 5.3</a>).</td>
+            </tr>
+          </tbody>
+        </table>
 </section>
 </div>
 <div id="rationale">
@@ -5016,8 +5051,8 @@ the continuation handle and the lifetime of the chain can vary.<a href="#appendi
 validates the request as a resource server, then acts as a client to
 obtain a token for the wiki API. It makes three token requests on the
 first call. Each response carries its result in <code>access_token</code>.<a href="#appendix-B.1-1" class="pilcrow">¶</a></p>
-<table class="center" id="table-9">
-          <caption><a href="#table-9" class="selfRef">Table 9</a></caption>
+<table class="center" id="table-10">
+          <caption><a href="#table-10" class="selfRef">Table 10</a></caption>
 <thead>
             <tr>
               <th class="text-left" rowspan="1" colspan="1">Server</th>
@@ -5063,8 +5098,8 @@ receives Alice's ID Token.<a href="#appendix-B.1-3" class="pilcrow">¶</a></p>
           </h4>
 <p id="appendix-B.1.1-1">ToolGateway has client registrations at GatewayRAS, the IdP, and
 WikiRAS, each with its own client identifier.<a href="#appendix-B.1.1-1" class="pilcrow">¶</a></p>
-<table class="center" id="table-10">
-            <caption><a href="#table-10" class="selfRef">Table 10</a></caption>
+<table class="center" id="table-11">
+            <caption><a href="#table-11" class="selfRef">Table 11</a></caption>
 <thead>
               <tr>
                 <th class="text-left" rowspan="1" colspan="1">Server</th>
