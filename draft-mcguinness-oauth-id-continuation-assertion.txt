@@ -343,7 +343,8 @@ Table of Contents
    ToolGateway validates AgentApp's call as a resource server, then
    makes three token requests as a client.  For each request, it signs a
    fresh Demonstrating Proof of Possession (DPoP) proof [RFC9449] with
-   its own key.
+   its own key.  The first two requests are the steps this specification
+   adds.
 
    1.  At GatewayRAS, ToolGateway exchanges the incoming access token
        for an assertion bound to its own key (Section 4.3.3).  It
@@ -362,6 +363,31 @@ Table of Contents
 
    ToolGateway can reuse that access token for later calls under the
    same incoming authorization while it remains valid (Appendix A.4).
+
+   The following table summarizes what each participant determines.
+
+   +===============+===================================================+
+   | Participant   | Determines                                        |
+   +===============+===================================================+
+   | IdP, at the   | Whether to start a chain and which restrictions   |
+   | root          | apply to it                                       |
+   | exchange      |                                                   |
+   +---------------+---------------------------------------------------+
+   | GatewayRAS,   | Whether AgentApp's authorization permits          |
+   | as the RAS    | continuation                                      |
+   +---------------+---------------------------------------------------+
+   | GatewayRAS,   | Whether GatewayRAS accepted the ID-JAG, the       |
+   | as the CAI    | authorization is active and permits continuation, |
+   |               | and ToolGateway is associated with it             |
+   +---------------+---------------------------------------------------+
+   | IdP, at the   | Whether ToolGateway may obtain the requested ID-  |
+   | continuation  | JAG for WikiRAS                                   |
+   | exchange      |                                                   |
+   +---------------+---------------------------------------------------+
+   | WikiRAS       | What access to grant                              |
+   +---------------+---------------------------------------------------+
+
+                                  Table 1
 
 2.  Conventions and Definitions
 
@@ -877,7 +903,7 @@ Table of Contents
            |           | (Appendix B.3)                       |
            +-----------+--------------------------------------+
 
-                                 Table 1
+                                 Table 2
 
    The source of the context determines what the resource server and the
    CAI check.
@@ -1291,7 +1317,8 @@ Table of Contents
 
    The IdP then applies the following checks in the order listed and
    MUST reject the request if any of them fails.  The first failure
-   determines the error, both across checks and within a check.  The
+   determines the error, both across checks and within a check, except
+   where Section 4.4.4.3 lets the IdP choose among grant errors.  The
    error is invalid_request unless another is specified for that
    failure.  The IdP can evaluate the checks in another order if the
    outcome, including any error, is the same.
@@ -1523,7 +1550,7 @@ Table of Contents
      |         | of [RFC6749])      |                               |
      +---------+--------------------+-------------------------------+
 
-                                 Table 2
+                                 Table 3
 
    If grant processing fails for more than one reason and an
    authorization detail has an unsupported type or violates its type
@@ -1569,7 +1596,7 @@ Table of Contents
     | identity_continuation_handle | Fresh handle for the child hop   |
     +------------------------------+----------------------------------+
 
-                                  Table 3
+                                  Table 4
 
 4.4.5.1.  Subject, Tenant, and Authentication Context
 
@@ -1823,7 +1850,7 @@ Table of Contents
       |                      | any (Section 4.6.3).                 |
       +----------------------+--------------------------------------+
 
-                                  Table 4
+                                  Table 5
 
 4.6.1.  Permanent Failure
 
@@ -1914,7 +1941,7 @@ Table of Contents
             | Chain      | No hop in the chain can continue. |
             +------------+-----------------------------------+
 
-                                 Table 5
+                                 Table 6
 
    Revoking a chain or subtree does not invalidate issued ID-JAGs or
    access tokens.  Access can continue in the following ways, none of
@@ -1928,6 +1955,23 @@ Table of Contents
 
    *  Offline attenuation can also leave a credential usable until
       expiry (Appendix A.7.1).
+
+   The following example chain has four hops, one for each ID-JAG the
+   IdP issued.  ExpenseRAS and TravelRAS permit continuation.
+
+   H0  ExpenseRAS
+   |
+   +-- H1  TravelRAS
+   |   |
+   |   +-- H3  BookingRAS
+   |
+   +-- H2  ReceiptsRAS
+
+   H0 is the root hop.  H1 and H2 are siblings, so the fan-out of H0 is
+   two.  The hop count is four, including the root (Section 5.4).
+   Revoking the subtree at H1 stops continuation from H1 and H3, but not
+   from H0 or H2.  Revoking the chain stops continuation from every hop
+   (Section 5.3).
 
 5.1.  Chain Authorization
 
@@ -2021,7 +2065,7 @@ Table of Contents
      | or its handle binding           | observing it.               |
      +---------------------------------+-----------------------------+
 
-                                  Table 6
+                                  Table 7
 
    Only grant-anchored chains can outlive logout (Appendix B.3), even if
    the session produced the grant.
@@ -2062,7 +2106,7 @@ Table of Contents
    |         | in a policy-defined window | chains that share a limit |
    +---------+----------------------------+---------------------------+
 
-                                 Table 7
+                                 Table 8
 
    The IdP MUST enforce a finite hop-count limit on every chain, using
    the tenant's configured value or the IdP's default.  This prevents a
@@ -2199,10 +2243,11 @@ Table of Contents
    establish its association with the authorization (Section 4.3.1.2).
 
    A chain of proofs links each onward grant to the ID-JAG the RAS
-   accepted.  If that ID-JAG is DPoP-bound, its redeemer proves the
-   bound key to the RAS, which binds the handle to the resulting
-   authorization and the access token to that key (Section 4.2).  The
-   next step depends on the request.
+   accepted.  If that ID-JAG is DPoP-bound, its redeemer proves
+   possession of the bound key.  A continuation-aware RAS binds the
+   access token to that key, and binds the handle to the resulting
+   authorization only if its policy permits continuation (Section 4.2).
+   The next step depends on the request.
 
    *  For a direct request with a sender-constrained access token, the
       workload verifies the caller's proof as a resource server
@@ -2811,7 +2856,7 @@ A.2.  Deployment Topologies
    | Example       | Appendix B.1      | Appendix B.2                  |
    +---------------+-------------------+-------------------------------+
 
-                                  Table 8
+                                  Table 9
 
    Advertising handle binding alone neither identifies the CAI nor
    indicates support for assertion issuance by Token Exchange
@@ -2906,10 +2951,70 @@ A.4.  Access Token Reuse
    authorization matters because the RAS can permit continuation from
    only some authorizations for the same hop (Section 4.2.1).
 
-   After ID-JAG expiry, replacing the access token requires a new
-   continuation unless the target RAS issued a refresh token.
+   Until the ID-JAG expires, the gateway can present it again to replace
+   the access token, unless the target RAS accepts each ID-JAG only once
+   (Section 4.4.4 of [I-D.ietf-oauth-identity-assertion-authz-grant]).
+   After that, replacing the access token requires a new continuation
+   unless the target RAS issued a refresh token.
 
 A.5.  Server State
+
+   The following table lists the state an IdP keeps, as logical records.
+   How an IdP stores them is implementation-specific.
+
+    +=============+==================================================+
+    | Record      | Contents                                         |
+    +=============+==================================================+
+    | Chain       | User, tenant, root client, authentication        |
+    |             | context, lifecycle anchor, restrictions, maximum |
+    |             | lifetime if any, and status (Section 5.1)        |
+    +-------------+--------------------------------------------------+
+    | Hop         | Handle, chain, parent hop, RAS audience, issued  |
+    |             | act if any, and revocation status                |
+    +-------------+--------------------------------------------------+
+    | Reservation | Assertion iss and jti, kept through exp plus     |
+    |             | clock skew (Section 4.4.4.2)                     |
+    +-------------+--------------------------------------------------+
+    | Retry, if   | Issued grant, the client that obtained it, and   |
+    | offered     | the request parameters, kept with the            |
+    |             | reservation (Section 4.4.8)                      |
+    +-------------+--------------------------------------------------+
+    | Limits      | Hops in each chain, child hops of each hop,      |
+    |             | continuations in each rate window, and totals    |
+    |             | for shared limits (Section 5.4)                  |
+    +-------------+--------------------------------------------------+
+
+                                 Table 10
+
+   The following table shows how the presentation of an assertion
+   affects this state.
+
+    +========================+=============+=======+=================+
+    | Event                  | Reservation | Child | Response        |
+    |                        |             | hop   |                 |
+    +========================+=============+=======+=================+
+    | A check fails          | Unchanged   | None  | The error for   |
+    |                        |             | added | that check      |
+    |                        |             |       | (Section 4.4.4) |
+    +------------------------+-------------+-------+-----------------+
+    | The continuation would | None        | None  | invalid_grant   |
+    | exceed a limit         | created     | added |                 |
+    +------------------------+-------------+-------+-----------------+
+    | A concurrent request   | Held by the | None  | invalid_request |
+    | loses the reservation  | other       | added |                 |
+    | race                   | request     |       |                 |
+    +------------------------+-------------+-------+-----------------+
+    | The IdP issues a grant | Created     | Added | The new ID-JAG  |
+    +------------------------+-------------+-------+-----------------+
+    | A matching retry       | Unchanged   | None  | The original    |
+    | succeeds, if offered   |             | added | ID-JAG          |
+    +------------------------+-------------+-------+-----------------+
+    | State required for the | May exist   | May   | HTTP 503        |
+    | current processing     |             | exist | (Section 4.4.7) |
+    | step is unavailable    |             |       |                 |
+    +------------------------+-------------+-------+-----------------+
+
+                                 Table 11
 
    *  The IdP retains hop records for the life of the chain.  It can
       defer building the tree if handles resolve to the same root and
@@ -2917,10 +3022,6 @@ A.5.  Server State
 
    *  After a chain ends, the IdP keeps the chain's contribution to any
       shared limit, even if it discards the hop records (Section 5.4).
-
-   *  An IdP that offers idempotent retry stores the issued grant, the
-      client that obtained it, and the request parameters with the
-      reservation (Section 4.4.8).
 
    *  Storing each hop's issued act value, if any, lets the IdP carry
       delegation forward without traversing the tree (Section 4.4.5.2).
@@ -2965,7 +3066,7 @@ A.6.  Deployment Tests
      |                            | yield one grant (Section 5.3).   |
      +----------------------------+----------------------------------+
 
-                                  Table 9
+                                  Table 12
 
 A.7.  Design Considerations
 
@@ -3059,7 +3160,7 @@ B.1.  Gateway with a Co-located RAS and CAI
       | WikiRAS    | assertion         | ID-JAG        | Wiki token |
       +------------+-------------------+---------------+------------+
 
-                                  Table 10
+                                  Table 13
 
    Only the last token authorizes the wiki API call.  ToolGateway can
    use the continuation assertion without decoding it.  It never
@@ -3075,20 +3176,21 @@ B.1.1.  Gateway Configuration
              +============+=================================+
              | GatewayRAS | gateway-local-42                |
              +------------+---------------------------------+
-             | IdP        | tool-gateway                    |
+             | IdP        | idp-gateway-83                  |
              +------------+---------------------------------+
              | WikiRAS    | wiki-gw-27                      |
              +------------+---------------------------------+
 
-                                 Table 11
+                                 Table 14
 
    ToolGateway uses a separate JWT client assertion addressed to each
    server.  Each client assertion's sub is ToolGateway's client
    identifier at that server (Section 3 of [RFC7523]).  GatewayRAS and
    the IdP map their registrations to the same canonical actor identity,
-   (https://gateway.example/, tool-gateway).  GatewayRAS uses that pair
-   in the assertion's act (Section 4.3.1.2).  The IdP derives it
-   independently when it authenticates ToolGateway (Section 4.4.3).
+   (https://gateway.example/, tool-gateway).  Its sub matches none of
+   the client identifiers.  GatewayRAS uses that pair in the assertion's
+   act (Section 4.3.1.2).  The IdP derives it independently when it
+   authenticates ToolGateway (Section 4.4.3).
 
    ToolGateway also has a DPoP key.  It signs a fresh proof with that
    key for each token request and each wiki API request, using the
@@ -3106,6 +3208,13 @@ B.1.1.  Gateway Configuration
       and permits its pairing with ToolGateway's identity authority,
       https://gateway.example/ (Section 6.3).  The IdP maps ToolGateway
       to client wiki-gw-27 at WikiRAS.
+
+   *  ToolGateway's registration at the IdP applies to every tenant, so
+      ToolGateway does not select a registration by tenant.  With a
+      separate registration for each tenant, it would need trusted local
+      context to select one, such as a tenant identifier in the access
+      token from GatewayRAS.  Neither the assertion nor the CAI response
+      identifies the tenant.
 
    *  ToolGateway maps the travel policy lookup to the audience
       https://ras.wiki.example/, resource https://api.wiki.example/, and
@@ -3417,11 +3526,21 @@ B.1.6.  Reuse and Error Handling
          assertion (Section 4.4.4.2).  If it offers idempotent retry, a
          successful retry returns that grant.
 
-   *  At WikiRAS, invalid_grant means WikiRAS rejected the ID-JAG
-      (Section 4.4.1 of
-      [I-D.ietf-oauth-identity-assertion-authz-grant]), for example
-      because ToolGateway authenticated as a client other than the one
-      in client_id.
+   *  ToolGateway handles failures at WikiRAS as follows.
+
+      -  The error invalid_grant means WikiRAS rejected the ID-JAG
+         (Section 4.4.1 of
+         [I-D.ietf-oauth-identity-assertion-authz-grant]), for example
+         because ToolGateway authenticated as a client other than the
+         one in client_id.
+
+      -  If the response is lost, ToolGateway can present the same ID-
+         JAG again before it expires, with renewed client authentication
+         and a fresh proof.  If WikiRAS accepts each ID-JAG only once,
+         it returns invalid_grant.  ToolGateway then needs a fresh
+         assertion and a new ID-JAG, which consumes another hop
+         (Appendix A.4).  An idempotent retry at the IdP does not help,
+         because it returns the same ID-JAG.
 
    A later request can receive a partial grant.  Suppose AgentApp asks
    ToolGateway to update the travel policy, and ToolGateway requests
@@ -3792,8 +3911,9 @@ Document History
       grant-type restrictions trigger unauthorized_client.
 
    *  Document: Reorganized Section 4 by protocol step.  Added guidance
-      for a minimal implementation, a partial grant example, and a
-      scheduled example in which the root client and workload differ.
+      for a minimal implementation and IdP state, a partial grant
+      example, and a scheduled example in which the root client and
+      workload differ.
 
    -02
 

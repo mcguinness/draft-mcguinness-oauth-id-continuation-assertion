@@ -1735,7 +1735,7 @@ ToolGateway cannot continue from that authorization.<a href="#section-1.2.1-2" c
 <p id="section-1.2.2-1">ToolGateway validates AgentApp's call as a resource server, then makes
 three token requests as a client. For each request, it signs a fresh
 Demonstrating Proof of Possession (DPoP) proof <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span> with its own
-key.<a href="#section-1.2.2-1" class="pilcrow">¶</a></p>
+key. The first two requests are the steps this specification adds.<a href="#section-1.2.2-1" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="section-1.2.2-2">
 <li id="section-1.2.2-2.1">
               <p id="section-1.2.2-2.1.1">At GatewayRAS, ToolGateway exchanges the incoming access token for
@@ -1757,6 +1757,38 @@ authorizes the wiki API call.<a href="#section-1.2.2-2.3.1" class="pilcrow">¶</
           </ol>
 <p id="section-1.2.2-3">ToolGateway can reuse that access token for later calls under the
 same incoming authorization while it remains valid (<a href="#token-reuse" class="auto internal xref">Appendix A.4</a>).<a href="#section-1.2.2-3" class="pilcrow">¶</a></p>
+<p id="section-1.2.2-4">The following table summarizes what each participant determines.<a href="#section-1.2.2-4" class="pilcrow">¶</a></p>
+<table class="center" id="table-1">
+            <caption><a href="#table-1" class="selfRef">Table 1</a></caption>
+<thead>
+              <tr>
+                <th class="text-left" rowspan="1" colspan="1">Participant</th>
+                <th class="text-left" rowspan="1" colspan="1">Determines</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">IdP, at the root exchange</td>
+                <td class="text-left" rowspan="1" colspan="1">Whether to start a chain and which restrictions apply to it</td>
+              </tr>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">GatewayRAS, as the RAS</td>
+                <td class="text-left" rowspan="1" colspan="1">Whether AgentApp's authorization permits continuation</td>
+              </tr>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">GatewayRAS, as the CAI</td>
+                <td class="text-left" rowspan="1" colspan="1">Whether GatewayRAS accepted the ID-JAG, the authorization is active and permits continuation, and ToolGateway is associated with it</td>
+              </tr>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">IdP, at the continuation exchange</td>
+                <td class="text-left" rowspan="1" colspan="1">Whether ToolGateway may obtain the requested ID-JAG for WikiRAS</td>
+              </tr>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">WikiRAS</td>
+                <td class="text-left" rowspan="1" colspan="1">What access to grant</td>
+              </tr>
+            </tbody>
+          </table>
 </section>
 </div>
 </section>
@@ -2443,8 +2475,8 @@ unmodified (<a href="#chain-id" class="auto internal xref">Section 4.1.3</a>). C
 trust domain. The requester can select an intact context but cannot
 supply or override its handle separately. A subject or session alone
 cannot identify the authorization.<a href="#section-4.3.2-1" class="pilcrow">¶</a></p>
-<table class="center" id="table-1">
-            <caption><a href="#table-1" class="selfRef">Table 1</a></caption>
+<table class="center" id="table-2">
+            <caption><a href="#table-2" class="selfRef">Table 2</a></caption>
 <thead>
               <tr>
                 <th class="text-left" rowspan="1" colspan="1">Request</th>
@@ -3030,10 +3062,11 @@ validation in Section 4.3.3 of
 <code>invalid_client</code> (Section 5.2 of <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>).<a href="#section-4.4.4-2" class="pilcrow">¶</a></p>
 <p id="section-4.4.4-3">The IdP then applies the following checks in the order listed and <span class="bcp14">MUST</span>
 reject the request if any of them fails. The first failure determines
-the error, both across checks and within a check. The error is
-<code>invalid_request</code> unless another is specified for that failure. The IdP
-can evaluate the checks in another order if the outcome, including any
-error, is the same.<a href="#section-4.4.4-3" class="pilcrow">¶</a></p>
+the error, both across checks and within a check, except where
+<a href="#continuation-authorization" class="auto internal xref">Section 4.4.4.3</a> lets the IdP choose among grant errors.
+The error is <code>invalid_request</code> unless another is specified for that
+failure. The IdP can evaluate the checks in another order if the
+outcome, including any error, is the same.<a href="#section-4.4.4-3" class="pilcrow">¶</a></p>
 <p id="section-4.4.4-4">The authorization check has its own order
 (<a href="#continuation-authorization" class="auto internal xref">Section 4.4.4.3</a>). An idempotent retry skips some of the
 checks (<a href="#idempotent-retry" class="auto internal xref">Section 4.4.8</a>).<a href="#section-4.4.4-4" class="pilcrow">¶</a></p>
@@ -3311,8 +3344,8 @@ The IdP returns the listed error if it cannot meet that minimum or if
 the granted values are not permitted in combination. A request that
 includes <code>scope</code> uses the first row even if it also includes
 <code>authorization_details</code>.<a href="#section-4.4.4.3-7" class="pilcrow">¶</a></p>
-<table class="center" id="table-2">
-              <caption><a href="#table-2" class="selfRef">Table 2</a></caption>
+<table class="center" id="table-3">
+              <caption><a href="#table-3" class="selfRef">Table 3</a></caption>
 <thead>
                 <tr>
                   <th class="text-left" rowspan="1" colspan="1">Request</th>
@@ -3371,8 +3404,8 @@ policy.<a href="#section-4.4.4.3-11" class="pilcrow">¶</a></p>
 and 6.4 of that profile govern subject resolution and target tenant
 selection. The table shows how continuation determines the following
 claims when present.<a href="#section-4.4.5-1" class="pilcrow">¶</a></p>
-<table class="center" id="table-3">
-            <caption><a href="#table-3" class="selfRef">Table 3</a></caption>
+<table class="center" id="table-4">
+            <caption><a href="#table-4" class="selfRef">Table 4</a></caption>
 <thead>
               <tr>
                 <th class="text-left" rowspan="1" colspan="1">Claim</th>
@@ -3689,8 +3722,8 @@ and may issue a bearer access token under the base profile.<a href="#section-4.5
         </h3>
 <p id="section-4.6-1">For common IdP errors (<a href="#validation" class="auto internal xref">Section 4.4.4</a>), the client can take
 the following actions.<a href="#section-4.6-1" class="pilcrow">¶</a></p>
-<table class="center" id="table-4">
-          <caption><a href="#table-4" class="selfRef">Table 4</a></caption>
+<table class="center" id="table-5">
+          <caption><a href="#table-5" class="selfRef">Table 5</a></caption>
 <thead>
             <tr>
               <th class="text-left" rowspan="1" colspan="1">Response</th>
@@ -3846,8 +3879,8 @@ obtains a fresh assertion.<a href="#section-4.6.3-3" class="pilcrow">¶</a></p>
       </h2>
 <p id="section-5-1">A chain is active only while its anchor remains valid. Credential
 and chain lifetimes are independent.<a href="#section-5-1" class="pilcrow">¶</a></p>
-<table class="center" id="table-5">
-        <caption><a href="#table-5" class="selfRef">Table 5</a></caption>
+<table class="center" id="table-6">
+        <caption><a href="#table-6" class="selfRef">Table 6</a></caption>
 <thead>
           <tr>
             <th class="text-left" rowspan="1" colspan="1">Expiration</th>
@@ -3890,6 +3923,24 @@ recommends against issuing one.<a href="#section-5-4.2.1" class="pilcrow">¶</a>
 (<a href="#decision-rule" class="auto internal xref">Appendix A.7.1</a>).<a href="#section-5-4.3.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
+<p id="section-5-5">The following example chain has four hops, one for each ID-JAG the IdP
+issued. ExpenseRAS and TravelRAS permit continuation.<a href="#section-5-5" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="section-5-6">
+<pre>
+H0  ExpenseRAS
+|
++-- H1  TravelRAS
+|   |
+|   +-- H3  BookingRAS
+|
++-- H2  ReceiptsRAS
+</pre><a href="#section-5-6" class="pilcrow">¶</a>
+</div>
+<p id="section-5-7">H0 is the root hop. H1 and H2 are siblings, so the fan-out of H0 is two.
+The hop count is four, including the root (<a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>).
+Revoking the subtree at H1 stops continuation from H1 and H3, but not
+from H0 or H2. Revoking the chain stops continuation from every hop
+(<a href="#lifecycle-ending" class="auto internal xref">Section 5.3</a>).<a href="#section-5-7" class="pilcrow">¶</a></p>
 <div id="chain-authorization">
 <section id="section-5.1">
         <h3 id="name-chain-authorization">
@@ -3980,8 +4031,8 @@ Expiry ends the chain.<a href="#section-5.3-2.1.1" class="pilcrow">¶</a></p>
             <p id="section-5.3-2.3.1">The IdP <span class="bcp14">MUST</span> reject continuation on a revoked, expired or ended chain.<a href="#section-5.3-2.3.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<table class="center" id="table-6">
-          <caption><a href="#table-6" class="selfRef">Table 6</a></caption>
+<table class="center" id="table-7">
+          <caption><a href="#table-7" class="selfRef">Table 7</a></caption>
 <thead>
             <tr>
               <th class="text-left" rowspan="1" colspan="1">Event</th>
@@ -4041,8 +4092,8 @@ management for this purpose.<a href="#section-5.3-8" class="pilcrow">¶</a></p>
         <h3 id="name-continuation-limits">
 <a href="#section-5.4" class="section-number selfRef">5.4. </a><a href="#name-continuation-limits" class="section-name selfRef">Continuation Limits</a>
         </h3>
-<table class="center" id="table-7">
-          <caption><a href="#table-7" class="selfRef">Table 7</a></caption>
+<table class="center" id="table-8">
+          <caption><a href="#table-8" class="selfRef">Table 8</a></caption>
 <thead>
             <tr>
               <th class="text-left" rowspan="1" colspan="1">Limit</th>
@@ -4250,9 +4301,10 @@ workload's key. Verifying the caller's proof gives the workload no
 control over the caller's key. The workload's proof alone cannot
 establish its association with the authorization (<a href="#issuance-checks" class="auto internal xref">Section 4.3.1.2</a>).<a href="#section-7.1-1" class="pilcrow">¶</a></p>
 <p id="section-7.1-2">A chain of proofs links each onward grant to the ID-JAG the RAS
-accepted. If that ID-JAG is DPoP-bound, its redeemer proves the bound
-key to the RAS, which binds the handle to the resulting authorization
-and the access token to that key (<a href="#ras-processing" class="auto internal xref">Section 4.2</a>). The next step
+accepted. If that ID-JAG is DPoP-bound, its redeemer proves possession
+of the bound key. A continuation-aware RAS binds the access token to
+that key, and binds the handle to the resulting authorization only if
+its policy permits continuation (<a href="#ras-processing" class="auto internal xref">Section 4.2</a>). The next step
 depends on the request.<a href="#section-7.1-2" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-7.1-3.1">
@@ -5042,8 +5094,8 @@ outlive the user's session.<a href="#appendix-A.1-3" class="pilcrow">¶</a></p>
         </h3>
 <p id="appendix-A.2-1">The RAS can act as CAI, or a separate CAI can attest to the RAS's
 hops. Both arrangements use the same client exchanges.<a href="#appendix-A.2-1" class="pilcrow">¶</a></p>
-<table class="center" id="table-8">
-          <caption><a href="#table-8" class="selfRef">Table 8</a></caption>
+<table class="center" id="table-9">
+          <caption><a href="#table-9" class="selfRef">Table 9</a></caption>
 <thead>
             <tr>
               <th class="text-left" rowspan="1" colspan="1">Property</th>
@@ -5194,8 +5246,11 @@ are the same.<a href="#appendix-A.4-2.1.1" class="pilcrow">¶</a></p>
 delegation and revocation dependencies. The incoming authorization
 matters because the RAS can permit continuation from only some
 authorizations for the same hop (<a href="#hop-activation" class="auto internal xref">Section 4.2.1</a>).<a href="#appendix-A.4-3" class="pilcrow">¶</a></p>
-<p id="appendix-A.4-4">After ID-JAG expiry, replacing the access token requires a new
-continuation unless the target RAS issued a refresh token.<a href="#appendix-A.4-4" class="pilcrow">¶</a></p>
+<p id="appendix-A.4-4">Until the ID-JAG expires, the gateway can present it again to replace
+the access token, unless the target RAS accepts each ID-JAG only once
+(Section 4.4.4 of <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>).
+After that, replacing the access token requires a new continuation
+unless the target RAS issued a refresh token.<a href="#appendix-A.4-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="implementation-state">
@@ -5203,37 +5258,120 @@ continuation unless the target RAS issued a refresh token.<a href="#appendix-A.4
         <h3 id="name-server-state">
 <a href="#appendix-A.5" class="section-number selfRef">A.5. </a><a href="#name-server-state" class="section-name selfRef">Server State</a>
         </h3>
+<p id="appendix-A.5-1">The following table lists the state an IdP keeps, as logical records.
+How an IdP stores them is implementation-specific.<a href="#appendix-A.5-1" class="pilcrow">¶</a></p>
+<table class="center" id="table-10">
+          <caption><a href="#table-10" class="selfRef">Table 10</a></caption>
+<thead>
+            <tr>
+              <th class="text-left" rowspan="1" colspan="1">Record</th>
+              <th class="text-left" rowspan="1" colspan="1">Contents</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Chain</td>
+              <td class="text-left" rowspan="1" colspan="1">User, tenant, root client, authentication context, lifecycle anchor, restrictions, maximum lifetime if any, and status (<a href="#chain-authorization" class="auto internal xref">Section 5.1</a>)</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Hop</td>
+              <td class="text-left" rowspan="1" colspan="1">Handle, chain, parent hop, RAS audience, issued <code>act</code> if any, and revocation status</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Reservation</td>
+              <td class="text-left" rowspan="1" colspan="1">Assertion <code>iss</code> and <code>jti</code>, kept through <code>exp</code> plus clock skew (<a href="#validation-replay" class="auto internal xref">Section 4.4.4.2</a>)</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Retry, if offered</td>
+              <td class="text-left" rowspan="1" colspan="1">Issued grant, the client that obtained it, and the request parameters, kept with the reservation (<a href="#idempotent-retry" class="auto internal xref">Section 4.4.8</a>)</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Limits</td>
+              <td class="text-left" rowspan="1" colspan="1">Hops in each chain, child hops of each hop, continuations in each rate window, and totals for shared limits (<a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>)</td>
+            </tr>
+          </tbody>
+        </table>
+<p id="appendix-A.5-3">The following table shows how the presentation of an assertion affects
+this state.<a href="#appendix-A.5-3" class="pilcrow">¶</a></p>
+<table class="center" id="table-11">
+          <caption><a href="#table-11" class="selfRef">Table 11</a></caption>
+<thead>
+            <tr>
+              <th class="text-left" rowspan="1" colspan="1">Event</th>
+              <th class="text-left" rowspan="1" colspan="1">Reservation</th>
+              <th class="text-left" rowspan="1" colspan="1">Child hop</th>
+              <th class="text-left" rowspan="1" colspan="1">Response</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">A check fails</td>
+              <td class="text-left" rowspan="1" colspan="1">Unchanged</td>
+              <td class="text-left" rowspan="1" colspan="1">None added</td>
+              <td class="text-left" rowspan="1" colspan="1">The error for that check (<a href="#validation" class="auto internal xref">Section 4.4.4</a>)</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">The continuation would exceed a limit</td>
+              <td class="text-left" rowspan="1" colspan="1">None created</td>
+              <td class="text-left" rowspan="1" colspan="1">None added</td>
+              <td class="text-left" rowspan="1" colspan="1">
+                <code>invalid_grant</code>
+</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">A concurrent request loses the reservation race</td>
+              <td class="text-left" rowspan="1" colspan="1">Held by the other request</td>
+              <td class="text-left" rowspan="1" colspan="1">None added</td>
+              <td class="text-left" rowspan="1" colspan="1">
+                <code>invalid_request</code>
+</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">The IdP issues a grant</td>
+              <td class="text-left" rowspan="1" colspan="1">Created</td>
+              <td class="text-left" rowspan="1" colspan="1">Added</td>
+              <td class="text-left" rowspan="1" colspan="1">The new ID-JAG</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">A matching retry succeeds, if offered</td>
+              <td class="text-left" rowspan="1" colspan="1">Unchanged</td>
+              <td class="text-left" rowspan="1" colspan="1">None added</td>
+              <td class="text-left" rowspan="1" colspan="1">The original ID-JAG</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">State required for the current processing step is unavailable</td>
+              <td class="text-left" rowspan="1" colspan="1">May exist</td>
+              <td class="text-left" rowspan="1" colspan="1">May exist</td>
+              <td class="text-left" rowspan="1" colspan="1">HTTP 503 (<a href="#error-response" class="auto internal xref">Section 4.4.7</a>)</td>
+            </tr>
+          </tbody>
+        </table>
 <ul class="normal">
-<li class="normal" id="appendix-A.5-1.1">
-            <p id="appendix-A.5-1.1.1">The IdP retains hop records for the life of the chain. It can defer
+<li class="normal" id="appendix-A.5-5.1">
+            <p id="appendix-A.5-5.1.1">The IdP retains hop records for the life of the chain. It can defer
 building the tree if handles resolve to the same root and chain
-authorization and replay reservations remain in force.<a href="#appendix-A.5-1.1.1" class="pilcrow">¶</a></p>
+authorization and replay reservations remain in force.<a href="#appendix-A.5-5.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="appendix-A.5-1.2">
-            <p id="appendix-A.5-1.2.1">After a chain ends, the IdP keeps the chain's contribution to any
+          <li class="normal" id="appendix-A.5-5.2">
+            <p id="appendix-A.5-5.2.1">After a chain ends, the IdP keeps the chain's contribution to any
 shared limit, even if it discards the hop records
-(<a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>).<a href="#appendix-A.5-1.2.1" class="pilcrow">¶</a></p>
+(<a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>).<a href="#appendix-A.5-5.2.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="appendix-A.5-1.3">
-            <p id="appendix-A.5-1.3.1">An IdP that offers idempotent retry stores the issued grant, the
-client that obtained it, and the request parameters with the
-reservation (<a href="#idempotent-retry" class="auto internal xref">Section 4.4.8</a>).<a href="#appendix-A.5-1.3.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="appendix-A.5-1.4">
-            <p id="appendix-A.5-1.4.1">Storing each hop's issued <code>act</code> value, if any, lets the IdP carry
+          <li class="normal" id="appendix-A.5-5.3">
+            <p id="appendix-A.5-5.3.1">Storing each hop's issued <code>act</code> value, if any, lets the IdP carry
 delegation forward without traversing the tree (<a href="#onward-actor" class="auto internal xref">Section 4.4.5.2</a>).
-Subtree revocation still needs each hop's ancestry.<a href="#appendix-A.5-1.4.1" class="pilcrow">¶</a></p>
+Subtree revocation still needs each hop's ancestry.<a href="#appendix-A.5-5.3.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="appendix-A.5-1.5">
-            <p id="appendix-A.5-1.5.1">The IdP can derive unlinkable handles with a keyed one-way function
-subject to <a href="#chain-id" class="auto internal xref">Section 4.1.3</a>.<a href="#appendix-A.5-1.5.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="appendix-A.5-5.4">
+            <p id="appendix-A.5-5.4.1">The IdP can derive unlinkable handles with a keyed one-way function
+subject to <a href="#chain-id" class="auto internal xref">Section 4.1.3</a>.<a href="#appendix-A.5-5.4.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="appendix-A.5-1.6">
-            <p id="appendix-A.5-1.6.1">The RAS can commit the binding and access token in one transaction.<a href="#appendix-A.5-1.6.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="appendix-A.5-5.5">
+            <p id="appendix-A.5-5.5.1">The RAS can commit the binding and access token in one transaction.<a href="#appendix-A.5-5.5.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="appendix-A.5-1.7">
-            <p id="appendix-A.5-1.7.1">For audit, the CAI can log issuance, the IdP can correlate chain
-events, and each RAS can log its local subject.<a href="#appendix-A.5-1.7.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="appendix-A.5-5.6">
+            <p id="appendix-A.5-5.6.1">For audit, the CAI can log issuance, the IdP can correlate chain
+events, and each RAS can log its local subject.<a href="#appendix-A.5-5.6.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 </section>
@@ -5244,8 +5382,8 @@ events, and each RAS can log its local subject.<a href="#appendix-A.5-1.7.1" cla
 <a href="#appendix-A.6" class="section-number selfRef">A.6. </a><a href="#name-deployment-tests" class="section-name selfRef">Deployment Tests</a>
         </h3>
 <p id="appendix-A.6-1">Testing before deployment can cover the following cases.<a href="#appendix-A.6-1" class="pilcrow">¶</a></p>
-<table class="center" id="table-9">
-          <caption><a href="#table-9" class="selfRef">Table 9</a></caption>
+<table class="center" id="table-12">
+          <caption><a href="#table-12" class="selfRef">Table 12</a></caption>
 <thead>
             <tr>
               <th class="text-left" rowspan="1" colspan="1">Case</th>
@@ -5386,8 +5524,8 @@ the continuation handle and the lifetime of the chain can vary.<a href="#appendi
 validates the request as a resource server, then acts as a client to
 obtain a token for the wiki API. It makes three token requests on the
 first call. Each response carries its result in <code>access_token</code>.<a href="#appendix-B.1-1" class="pilcrow">¶</a></p>
-<table class="center" id="table-10">
-          <caption><a href="#table-10" class="selfRef">Table 10</a></caption>
+<table class="center" id="table-13">
+          <caption><a href="#table-13" class="selfRef">Table 13</a></caption>
 <thead>
             <tr>
               <th class="text-left" rowspan="1" colspan="1">Server</th>
@@ -5433,8 +5571,8 @@ receives Alice's ID Token.<a href="#appendix-B.1-3" class="pilcrow">¶</a></p>
           </h4>
 <p id="appendix-B.1.1-1">ToolGateway has client registrations at GatewayRAS, the IdP, and
 WikiRAS, each with its own client identifier.<a href="#appendix-B.1.1-1" class="pilcrow">¶</a></p>
-<table class="center" id="table-11">
-            <caption><a href="#table-11" class="selfRef">Table 11</a></caption>
+<table class="center" id="table-14">
+            <caption><a href="#table-14" class="selfRef">Table 14</a></caption>
 <thead>
               <tr>
                 <th class="text-left" rowspan="1" colspan="1">Server</th>
@@ -5451,7 +5589,7 @@ WikiRAS, each with its own client identifier.<a href="#appendix-B.1.1-1" class="
               <tr>
                 <td class="text-left" rowspan="1" colspan="1">IdP</td>
                 <td class="text-left" rowspan="1" colspan="1">
-                  <code>tool-gateway</code>
+                  <code>idp-gateway-83</code>
 </td>
               </tr>
               <tr>
@@ -5463,13 +5601,13 @@ WikiRAS, each with its own client identifier.<a href="#appendix-B.1.1-1" class="
             </tbody>
           </table>
 <p id="appendix-B.1.1-3">ToolGateway uses a separate JWT client assertion addressed to each
-server. Each client assertion's <code>sub</code> is ToolGateway's client
-identifier at that server (Section 3 of <span>[<a href="#RFC7523" class="cite xref">RFC7523</a>]</span>). GatewayRAS and
-the IdP map their registrations to the same canonical actor identity,
-(<code>https://gateway.example/</code>, <code>tool-gateway</code>). GatewayRAS uses that
-pair in the assertion's <code>act</code> (<a href="#issuance-checks" class="auto internal xref">Section 4.3.1.2</a>). The IdP derives
-it independently when it authenticates ToolGateway
-(<a href="#client-identity" class="auto internal xref">Section 4.4.3</a>).<a href="#appendix-B.1.1-3" class="pilcrow">¶</a></p>
+server. Each client assertion's <code>sub</code> is ToolGateway's client identifier
+at that server (Section 3 of <span>[<a href="#RFC7523" class="cite xref">RFC7523</a>]</span>). GatewayRAS and the IdP map
+their registrations to the same canonical actor identity,
+(<code>https://gateway.example/</code>, <code>tool-gateway</code>). Its <code>sub</code> matches none of
+the client identifiers. GatewayRAS uses that pair in the assertion's
+<code>act</code> (<a href="#issuance-checks" class="auto internal xref">Section 4.3.1.2</a>). The IdP derives it independently when it
+authenticates ToolGateway (<a href="#client-identity" class="auto internal xref">Section 4.4.3</a>).<a href="#appendix-B.1.1-3" class="pilcrow">¶</a></p>
 <p id="appendix-B.1.1-4">ToolGateway also has a DPoP key. It signs a fresh proof with that key
 for each token request and each wiki API request, using the method
 and URI of that request (<span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>).<a href="#appendix-B.1.1-4" class="pilcrow">¶</a></p>
@@ -5491,15 +5629,23 @@ permits its pairing with ToolGateway's identity authority,
 ToolGateway to client <code>wiki-gw-27</code> at WikiRAS.<a href="#appendix-B.1.1-5.3.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="appendix-B.1.1-5.4">
-              <p id="appendix-B.1.1-5.4.1">ToolGateway maps the travel policy lookup to the audience
-<code>https://ras.wiki.example/</code>, resource <code>https://api.wiki.example/</code>,
-and scope <code>wiki.read</code>.<a href="#appendix-B.1.1-5.4.1" class="pilcrow">¶</a></p>
+              <p id="appendix-B.1.1-5.4.1">ToolGateway's registration at the IdP applies to every tenant, so
+ToolGateway does not select a registration by tenant. With a separate
+registration for each tenant, it would need trusted local context to
+select one, such as a tenant identifier in the access token from
+GatewayRAS. Neither the assertion nor the CAI response identifies the
+tenant.<a href="#appendix-B.1.1-5.4.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="appendix-B.1.1-5.5">
-              <p id="appendix-B.1.1-5.5.1">WikiRAS trusts the IdP as an ID-JAG issuer and supports <code>jwt-dpop</code>.
+              <p id="appendix-B.1.1-5.5.1">ToolGateway maps the travel policy lookup to the audience
+<code>https://ras.wiki.example/</code>, resource <code>https://api.wiki.example/</code>,
+and scope <code>wiki.read</code>.<a href="#appendix-B.1.1-5.5.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.1.1-5.6">
+              <p id="appendix-B.1.1-5.6.1">WikiRAS trusts the IdP as an ID-JAG issuer and supports <code>jwt-dpop</code>.
 It does not implement continuation. The IdP trusts WikiRAS as a
 target, and its configuration for WikiRAS records <code>jwt-dpop</code>
-support (<a href="#continuation-authorization" class="auto internal xref">Section 4.4.4.3</a>).<a href="#appendix-B.1.1-5.5.1" class="pilcrow">¶</a></p>
+support (<a href="#continuation-authorization" class="auto internal xref">Section 4.4.4.3</a>).<a href="#appendix-B.1.1-5.6.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
 </section>
@@ -5848,10 +5994,23 @@ it offers idempotent retry, a successful retry returns that grant.<a href="#appe
               </ul>
 </li>
             <li class="normal" id="appendix-B.1.6-4.5">
-              <p id="appendix-B.1.6-4.5.1">At WikiRAS, <code>invalid_grant</code> means WikiRAS rejected the ID-JAG (Section
+              <p id="appendix-B.1.6-4.5.1">ToolGateway handles failures at WikiRAS as follows.<a href="#appendix-B.1.6-4.5.1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="appendix-B.1.6-4.5.2.1">
+                  <p id="appendix-B.1.6-4.5.2.1.1">The error <code>invalid_grant</code> means WikiRAS rejected the ID-JAG (Section
 4.4.1 of <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>), for
 example because ToolGateway authenticated as a client other than the
-one in <code>client_id</code>.<a href="#appendix-B.1.6-4.5.1" class="pilcrow">¶</a></p>
+one in <code>client_id</code>.<a href="#appendix-B.1.6-4.5.2.1.1" class="pilcrow">¶</a></p>
+</li>
+                <li class="normal" id="appendix-B.1.6-4.5.2.2">
+                  <p id="appendix-B.1.6-4.5.2.2.1">If the response is lost, ToolGateway can present the same ID-JAG
+again before it expires, with renewed client authentication and a
+fresh proof. If WikiRAS accepts each ID-JAG only once, it returns
+<code>invalid_grant</code>. ToolGateway then needs a fresh assertion and a new
+ID-JAG, which consumes another hop (<a href="#token-reuse" class="auto internal xref">Appendix A.4</a>). An idempotent
+retry at the IdP does not help, because it returns the same ID-JAG.<a href="#appendix-B.1.6-4.5.2.2.1" class="pilcrow">¶</a></p>
+</li>
+              </ul>
 </li>
           </ul>
 <p id="appendix-B.1.6-5">A later request can receive a partial grant. Suppose AgentApp asks
@@ -6305,8 +6464,8 @@ trigger <code>unauthorized_client</code>.<a href="#appendix-E-3.4.1" class="pilc
 </li>
         <li class="normal" id="appendix-E-3.5">
           <p id="appendix-E-3.5.1">Document: Reorganized Section 4 by protocol step. Added guidance for a
-minimal implementation, a partial grant example, and a scheduled
-example in which the root client and workload differ.<a href="#appendix-E-3.5.1" class="pilcrow">¶</a></p>
+minimal implementation and IdP state, a partial grant example, and a
+scheduled example in which the root client and workload differ.<a href="#appendix-E-3.5.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <p id="appendix-E-4">-02<a href="#appendix-E-4" class="pilcrow">¶</a></p>
