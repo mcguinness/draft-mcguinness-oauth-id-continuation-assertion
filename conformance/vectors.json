@@ -1,0 +1,609 @@
+{
+  "configuration": {
+    "tenant": "tenant-123",
+    "source_ras": "https://ras.gateway.example/",
+    "trusted_idp": "https://idp.example/",
+    "actor": {
+      "iss": "https://gateway.example/",
+      "sub": "tool-gateway"
+    },
+    "client_ids": {
+      "https://ras.gateway.example/": "gateway-local-42",
+      "https://idp.example/": "idp-gateway-83",
+      "https://ras.tracker.example/": "tracker-gw-27"
+    },
+    "workload_key": "gateway-key",
+    "hop": "H0",
+    "authorization": "A",
+    "source_profile": "urn:ietf:params:oauth:grant-profile:id-jag-bound-handle"
+  },
+  "requests": {
+    "cai": {
+      "grant_type": "urn:ietf:params:oauth:grant-type:token-exchange",
+      "requested_token_type": "urn:ietf:params:oauth:token-type:identity-continuation",
+      "subject_token": "<gateway-access-token>",
+      "subject_token_type": "urn:ietf:params:oauth:token-type:access_token"
+    },
+    "idp": {
+      "grant_type": "urn:ietf:params:oauth:grant-type:token-exchange",
+      "requested_token_type": "urn:ietf:params:oauth:token-type:id-jag",
+      "subject_token": "<continuation-assertion>",
+      "subject_token_type": "urn:ietf:params:oauth:token-type:identity-continuation",
+      "audience": "https://ras.tracker.example/",
+      "resource": "https://api.tracker.example/",
+      "scope": "tickets.read"
+    }
+  },
+  "cases": [
+    {
+      "id": "root-without-act",
+      "reference": 30,
+      "initial": {
+        "root_act": null
+      },
+      "request": {
+        "endpoint": "idp",
+        "mode": "single",
+        "parameters": {}
+      },
+      "expect": {
+        "responses": [
+          {
+            "status": 200,
+            "token_type": "N_A",
+            "issued_token_type": "urn:ietf:params:oauth:token-type:id-jag",
+            "claims": {
+              "act": {
+                "iss": "https://gateway.example/",
+                "sub": "tool-gateway"
+              },
+              "client_id": "tracker-gw-27"
+            },
+            "nested_act": false
+          }
+        ],
+        "state": {
+          "new_hops": 1,
+          "new_reservations": 1
+        }
+      }
+    },
+    {
+      "id": "different-client-ids",
+      "reference": 39,
+      "initial": {
+        "cai_actor": {
+          "iss": "https://gateway.example/",
+          "sub": "tool-gateway"
+        },
+        "idp_actor": {
+          "iss": "https://gateway.example/",
+          "sub": "tool-gateway"
+        }
+      },
+      "request": {
+        "endpoint": "idp",
+        "mode": "single",
+        "parameters": {}
+      },
+      "expect": {
+        "responses": [
+          {
+            "status": 200,
+            "token_type": "N_A",
+            "issued_token_type": "urn:ietf:params:oauth:token-type:id-jag",
+            "claims": {
+              "act": {
+                "iss": "https://gateway.example/",
+                "sub": "tool-gateway"
+              },
+              "client_id": "tracker-gw-27"
+            }
+          }
+        ],
+        "state": {
+          "new_hops": 1,
+          "new_reservations": 1
+        }
+      }
+    },
+    {
+      "id": "mismatched-actor",
+      "reference": 39,
+      "initial": {
+        "cai_actor": {
+          "iss": "https://gateway.example/",
+          "sub": "tool-gateway"
+        },
+        "idp_actor": {
+          "iss": "https://gateway.example/",
+          "sub": "other-gateway"
+        }
+      },
+      "request": {
+        "endpoint": "idp",
+        "mode": "single",
+        "parameters": {}
+      },
+      "expect": {
+        "responses": [
+          {
+            "status": 400,
+            "error": "invalid_request"
+          }
+        ],
+        "state": {
+          "new_hops": 0,
+          "new_reservations": 0
+        }
+      }
+    },
+    {
+      "id": "active-without-binding",
+      "reference": 41,
+      "initial": {
+        "active": true,
+        "bound": false
+      },
+      "request": {
+        "endpoint": "cai",
+        "mode": "single",
+        "parameters": {}
+      },
+      "expect": {
+        "responses": [
+          {
+            "status": 400,
+            "error": "invalid_request"
+          }
+        ],
+        "state": {
+          "new_hops": 0,
+          "new_reservations": 0,
+          "assertions_issued": 0
+        }
+      }
+    },
+    {
+      "id": "state-unavailable",
+      "reference": 43,
+      "initial": {
+        "ras_state": "unavailable",
+        "alternative_evidence": false
+      },
+      "request": {
+        "endpoint": "cai",
+        "mode": "single",
+        "parameters": {}
+      },
+      "expect": {
+        "responses": [
+          {
+            "status": 503
+          }
+        ],
+        "state": {
+          "new_hops": 0,
+          "new_reservations": 0,
+          "assertions_issued": 0
+        }
+      }
+    },
+    {
+      "id": "distinct-proof-keys",
+      "reference": "4.3.1.1",
+      "initial": {
+        "incoming_key": "caller-key",
+        "caller_proof_verified": true
+      },
+      "request": {
+        "endpoint": "cai",
+        "mode": "single",
+        "parameters": {}
+      },
+      "expect": {
+        "responses": [
+          {
+            "status": 200,
+            "token_type": "N_A",
+            "issued_token_type": "urn:ietf:params:oauth:token-type:identity-continuation",
+            "identity_continuation_authorization_server": "https://idp.example/",
+            "binding_key": "gateway-key"
+          }
+        ],
+        "state": {
+          "new_hops": 0,
+          "new_reservations": 0,
+          "assertions_issued": 1
+        }
+      }
+    },
+    {
+      "id": "partial-scope",
+      "reference": 1,
+      "initial": {
+        "allowed_scope": "tickets.read",
+        "filter_scope": true
+      },
+      "request": {
+        "endpoint": "idp",
+        "mode": "single",
+        "parameters": {
+          "scope": "tickets.read tickets.write"
+        }
+      },
+      "expect": {
+        "responses": [
+          {
+            "status": 200,
+            "token_type": "N_A",
+            "issued_token_type": "urn:ietf:params:oauth:token-type:id-jag",
+            "scope": "tickets.read",
+            "claims": {
+              "scope": "tickets.read"
+            }
+          }
+        ],
+        "state": {
+          "new_hops": 1,
+          "new_reservations": 1
+        }
+      }
+    },
+    {
+      "id": "empty-granted-details",
+      "reference": 3,
+      "initial": {
+        "supported_detail_type": "ticket",
+        "grant_details": false
+      },
+      "request": {
+        "endpoint": "idp",
+        "mode": "single",
+        "parameters": {
+          "authorization_details": [
+            {
+              "type": "ticket",
+              "actions": [
+                "update"
+              ]
+            }
+          ]
+        }
+      },
+      "expect": {
+        "responses": [
+          {
+            "status": 200,
+            "token_type": "N_A",
+            "issued_token_type": "urn:ietf:params:oauth:token-type:id-jag",
+            "authorization_details": [],
+            "claims": {
+              "scope": "tickets.read"
+            }
+          }
+        ],
+        "state": {
+          "new_hops": 1,
+          "new_reservations": 1
+        }
+      }
+    },
+    {
+      "id": "concurrent-first-use",
+      "reference": 19,
+      "initial": {
+        "idempotent_retry": false
+      },
+      "request": {
+        "endpoint": "idp",
+        "mode": "concurrent_pair",
+        "parameters": {}
+      },
+      "expect": {
+        "responses": [
+          {
+            "status": 200,
+            "token_type": "N_A",
+            "issued_token_type": "urn:ietf:params:oauth:token-type:id-jag"
+          },
+          {
+            "status": 400,
+            "error": "invalid_request"
+          }
+        ],
+        "state": {
+          "new_hops": 1,
+          "new_reservations": 1,
+          "distinct_grants": 1
+        }
+      }
+    },
+    {
+      "id": "recover-original-grant",
+      "reference": 19,
+      "initial": {
+        "idempotent_retry": true,
+        "prior_matching_grant": "unexpired",
+        "child_recorded": true
+      },
+      "request": {
+        "endpoint": "idp",
+        "mode": "single",
+        "parameters": {}
+      },
+      "expect": {
+        "responses": [
+          {
+            "status": 200,
+            "token_type": "N_A",
+            "issued_token_type": "urn:ietf:params:oauth:token-type:id-jag",
+            "same_grant": true
+          }
+        ],
+        "state": {
+          "new_hops": 0,
+          "new_reservations": 0
+        }
+      }
+    },
+    {
+      "id": "separate-authorizations",
+      "reference": 33,
+      "initial": {
+        "bound_authorizations": [
+          "B"
+        ],
+        "active_authorizations": [
+          "A",
+          "B"
+        ]
+      },
+      "request": {
+        "endpoint": "cai",
+        "mode": "single",
+        "parameters": {}
+      },
+      "expect": {
+        "responses": [
+          {
+            "status": 400,
+            "error": "invalid_request"
+          }
+        ],
+        "state": {
+          "new_hops": 0,
+          "new_reservations": 0,
+          "assertions_issued": 0
+        }
+      }
+    },
+    {
+      "id": "old-profile-only",
+      "reference": 41,
+      "initial": {
+        "separate_cai": true,
+        "source_profile": "urn:ietf:params:oauth:grant-profile:id-jag-continuation",
+        "token_has_handle": true,
+        "binding_established": false
+      },
+      "request": {
+        "endpoint": "cai",
+        "mode": "single",
+        "parameters": {}
+      },
+      "expect": {
+        "responses": [
+          {
+            "status": 400,
+            "error": "invalid_request"
+          }
+        ],
+        "state": {
+          "new_hops": 0,
+          "new_reservations": 0,
+          "assertions_issued": 0
+        }
+      }
+    },
+    {
+      "id": "pre-upgrade-token-unbound",
+      "reference": 41,
+      "initial": {
+        "separate_cai": true,
+        "token_has_handle": true,
+        "predates_upgrade": true,
+        "fresh_introspection": {
+          "active": true,
+          "bound": false
+        }
+      },
+      "request": {
+        "endpoint": "cai",
+        "mode": "single",
+        "parameters": {}
+      },
+      "expect": {
+        "responses": [
+          {
+            "status": 400,
+            "error": "invalid_request"
+          }
+        ],
+        "state": {
+          "new_hops": 0,
+          "new_reservations": 0,
+          "assertions_issued": 0
+        }
+      }
+    },
+    {
+      "id": "pre-upgrade-token-bound",
+      "reference": 41,
+      "initial": {
+        "separate_cai": true,
+        "token_has_handle": true,
+        "predates_upgrade": true,
+        "fresh_introspection": {
+          "active": true,
+          "bound": true
+        }
+      },
+      "request": {
+        "endpoint": "cai",
+        "mode": "single",
+        "parameters": {}
+      },
+      "expect": {
+        "responses": [
+          {
+            "status": 200,
+            "token_type": "N_A",
+            "issued_token_type": "urn:ietf:params:oauth:token-type:identity-continuation",
+            "identity_continuation_authorization_server": "https://idp.example/"
+          }
+        ],
+        "state": {
+          "new_hops": 0,
+          "new_reservations": 0,
+          "assertions_issued": 1
+        }
+      }
+    },
+    {
+      "id": "target-lacks-jwt-dpop",
+      "reference": 37,
+      "initial": {
+        "target_grant_types": [
+          "urn:ietf:params:oauth:grant-type:jwt-bearer"
+        ]
+      },
+      "request": {
+        "endpoint": "idp",
+        "mode": "single",
+        "parameters": {}
+      },
+      "expect": {
+        "responses": [
+          {
+            "status": 400,
+            "error": "invalid_target"
+          }
+        ],
+        "state": {
+          "new_hops": 0,
+          "new_reservations": 0
+        }
+      }
+    },
+    {
+      "id": "added-target-fixed",
+      "reference": "5.1",
+      "initial": {
+        "recorded_targets": [
+          "https://ras.tracker.example/"
+        ],
+        "policy_targets_at_root": [
+          "https://ras.tracker.example/"
+        ],
+        "policy_targets_now": [
+          "https://ras.tracker.example/",
+          "https://ras.mail.example/"
+        ],
+        "mail_client_id": "mail-gw"
+      },
+      "request": {
+        "endpoint": "idp",
+        "mode": "single",
+        "parameters": {
+          "audience": "https://ras.mail.example/",
+          "resource": "https://api.mail.example/",
+          "scope": "mail.read"
+        }
+      },
+      "expect": {
+        "responses": [
+          {
+            "status": 400,
+            "error": "access_denied"
+          }
+        ],
+        "state": {
+          "new_hops": 0,
+          "new_reservations": 0
+        }
+      }
+    },
+    {
+      "id": "added-target-dynamic",
+      "reference": "5.1",
+      "initial": {
+        "recorded_targets": "current_policy",
+        "policy_targets_at_root": [
+          "https://ras.tracker.example/"
+        ],
+        "policy_targets_now": [
+          "https://ras.tracker.example/",
+          "https://ras.mail.example/"
+        ],
+        "mail_client_id": "mail-gw"
+      },
+      "request": {
+        "endpoint": "idp",
+        "mode": "single",
+        "parameters": {
+          "audience": "https://ras.mail.example/",
+          "resource": "https://api.mail.example/",
+          "scope": "mail.read"
+        }
+      },
+      "expect": {
+        "responses": [
+          {
+            "status": 200,
+            "token_type": "N_A",
+            "issued_token_type": "urn:ietf:params:oauth:token-type:id-jag"
+          }
+        ],
+        "state": {
+          "new_hops": 1,
+          "new_reservations": 1
+        }
+      }
+    },
+    {
+      "id": "removed-target",
+      "reference": "5.1",
+      "initial": {
+        "recorded_targets": [
+          "https://ras.tracker.example/",
+          "https://ras.mail.example/"
+        ],
+        "policy_targets_at_root": [
+          "https://ras.tracker.example/",
+          "https://ras.mail.example/"
+        ],
+        "policy_targets_now": [
+          "https://ras.mail.example/"
+        ]
+      },
+      "request": {
+        "endpoint": "idp",
+        "mode": "single",
+        "parameters": {}
+      },
+      "expect": {
+        "responses": [
+          {
+            "status": 400,
+            "error": "access_denied"
+          }
+        ],
+        "state": {
+          "new_hops": 0,
+          "new_reservations": 0
+        }
+      }
+    }
+  ]
+}
