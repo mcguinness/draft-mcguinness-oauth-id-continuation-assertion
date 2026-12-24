@@ -1623,9 +1623,11 @@ whether to issue each ID-JAG. Each RAS decides what access to grant and,
 if it implements continuation, whether to permit continuation from the
 resulting authorization.<a href="#section-1-8" class="pilcrow">¶</a></p>
 <p id="section-1-9">The evidence linking a workload to an authorization depends on the
-request or task (<a href="#handle-propagation" class="auto internal xref">Section 4.3.2</a>). For example, when a coding
-assistant calls a gateway to read a ticket, the gateway presents the
-incoming access token to the CAI. The assistant need not know which
+request or task (<a href="#handle-propagation" class="auto internal xref">Section 4.3.2</a>). For example, a coding
+assistant asks a gateway to read a ticket. The assistant's access
+token authorizes the call to the gateway. The gateway needs its own
+access token to call the issue tracker, so it starts by presenting
+the assistant's token to the CAI. The assistant need not know which
 APIs the gateway calls.<a href="#section-1-9" class="pilcrow">¶</a></p>
 <p id="section-1-10"><a href="#protocol-overview" class="auto internal xref">Section 1.2</a> shows the gateway's three token requests to
 access the issue tracker. <a href="#minimal-implementation" class="auto internal xref">Appendix A.1</a> lists each
@@ -2413,8 +2415,9 @@ handle, its integrity protection and the authenticated request
 satisfy this condition.<a href="#section-4.3.1.2-2.1.1" class="pilcrow">¶</a></p>
 </li>
               <li id="section-4.3.1.2-2.2">
-                <p id="section-4.3.1.2-2.2.1">Authentication and proof of possession. The actor satisfies
-<a href="#assertion-client-auth" class="auto internal xref">Section 4.3.1.1</a>.<a href="#section-4.3.1.2-2.2.1" class="pilcrow">¶</a></p>
+                <p id="section-4.3.1.2-2.2.1">Authentication and proof of possession. The actor has authenticated
+to the CAI and proved possession of the key identified by <code>cnf</code>
+(<a href="#assertion-client-auth" class="auto internal xref">Section 4.3.1.1</a>).<a href="#section-4.3.1.2-2.2.1" class="pilcrow">¶</a></p>
 </li>
               <li id="section-4.3.1.2-2.3">
                 <p id="section-4.3.1.2-2.3.1">Actor identity. The CAI sets <code>act.iss</code> and <code>act.sub</code> using its
@@ -4217,38 +4220,47 @@ assertion. Idempotent retries return the same grant
 <a href="#section-7.2" class="section-number selfRef">7.2. </a><a href="#name-authorization-enforcement" class="section-name selfRef">Authorization Enforcement</a>
         </h3>
 <p id="section-7.2-1">The IdP applies the authorization for this chain even if the user or
-actor has broader access under another (<a href="#chain-authorization" class="auto internal xref">Section 5.1</a>).
-Policy changes can expand access only within those bounds. For example,
-adding a target to tenant policy cannot expand a fixed target list.
-The same holds for actors.<a href="#section-7.2-1" class="pilcrow">¶</a></p>
-<p id="section-7.2-2">A looping or compromised workload can exhaust the chain's hop count.
-Fan-out limits cap children per hop and rate limits slow exhaustion
-(<a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>).<a href="#section-7.2-2" class="pilcrow">¶</a></p>
-<p id="section-7.2-3">A substituted handle could continue the wrong user's chain. The CAI
-guards against this in three ways.<a href="#section-7.2-3" class="pilcrow">¶</a></p>
+actor has broader access under another (<a href="#chain-authorization" class="auto internal xref">Section 5.1</a>).<a href="#section-7.2-1" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-7.2-4.1">
-            <p id="section-7.2-4.1.1">It checks the handle against the specific authorization and verifies
-its authority to attest to the actor's association with that
-authorization (<a href="#issuance-checks" class="auto internal xref">Section 4.3.1.2</a>). A scheduler-supplied handle
-would bypass active task state (<a href="#handle-propagation" class="auto internal xref">Section 4.3.2</a>).<a href="#section-7.2-4.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-7.2-2.1">
+            <p id="section-7.2-2.1.1">If the chain authorization fixes the permitted targets, adding a
+target to tenant policy cannot expand that list.<a href="#section-7.2-2.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-7.2-4.2">
-            <p id="section-7.2-4.2.1">It addresses the assertion to the issuer of the accepted ID-JAG.
-Otherwise a hostile IdP could insert another IdP's handle into its
-grant and cause continuation from a hop the RAS never accepted
-(<a href="#separate-cai" class="auto internal xref">Section 4.3.2.1</a>).<a href="#section-7.2-4.2.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="section-7.2-4.3">
-            <p id="section-7.2-4.3.1">A separate CAI confirms that the RAS applied the binding rules before
-relying on a handle. Otherwise a RAS might permit continuation simply
-by copying every handle into its tokens (<a href="#separate-cai" class="auto internal xref">Section 4.3.2.1</a>).<a href="#section-7.2-4.3.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-7.2-2.2">
+            <p id="section-7.2-2.2.1">If the chain authorization leaves target selection to current
+policy, adding a target to tenant policy can expand access while
+the chain is active.<a href="#section-7.2-2.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-7.2-5">Preserving root <code>acr</code> and <code>amr</code> prevents an actor from claiming
+<p id="section-7.2-3">The same distinction applies to actors (<a href="#continuation-authorization" class="auto internal xref">Section 4.4.4.3</a>).<a href="#section-7.2-3" class="pilcrow">¶</a></p>
+<p id="section-7.2-4">A looping or compromised workload can exhaust the chain's hop count.
+Fan-out limits cap children per hop and rate limits slow exhaustion
+(<a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>).<a href="#section-7.2-4" class="pilcrow">¶</a></p>
+<p id="section-7.2-5">A substituted handle could continue the wrong user's chain. The CAI
+guards against this in three ways.<a href="#section-7.2-5" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-7.2-6.1">
+            <p id="section-7.2-6.1.1">It checks the handle against the specific authorization and verifies
+its authority to attest to the actor's association with that
+authorization (<a href="#issuance-checks" class="auto internal xref">Section 4.3.1.2</a>). A scheduler-supplied handle
+would bypass active task state (<a href="#handle-propagation" class="auto internal xref">Section 4.3.2</a>).<a href="#section-7.2-6.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-7.2-6.2">
+            <p id="section-7.2-6.2.1">It addresses the assertion to the issuer of the accepted ID-JAG.
+Otherwise a hostile IdP could insert another IdP's handle into its
+grant and cause continuation from a hop the RAS never accepted
+(<a href="#separate-cai" class="auto internal xref">Section 4.3.2.1</a>).<a href="#section-7.2-6.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-7.2-6.3">
+            <p id="section-7.2-6.3.1">A separate CAI confirms that the RAS applied the binding rules before
+relying on a handle. Otherwise a RAS might permit continuation simply
+by copying every handle into its tokens (<a href="#separate-cai" class="auto internal xref">Section 4.3.2.1</a>).<a href="#section-7.2-6.3.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="section-7.2-7">Preserving root <code>acr</code> and <code>amr</code> prevents an actor from claiming
 stronger authentication to bypass step-up (<a href="#onward-subject" class="auto internal xref">Section 4.4.5.1</a>). Targets
 should also check <code>auth_time</code> because a grant-anchored chain can
-outlive logout (<a href="#lifecycle-anchors" class="auto internal xref">Section 5.2</a>).<a href="#section-7.2-5" class="pilcrow">¶</a></p>
+outlive logout (<a href="#lifecycle-anchors" class="auto internal xref">Section 5.2</a>).<a href="#section-7.2-7" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="security-actor-issuers">
@@ -5987,9 +5999,10 @@ subject_token=&lt;expense-transaction-token&gt;
 ExpenseService's assignment to AT1's authorization
 (<a href="#issuance-checks" class="auto internal xref">Section 4.3.1.2</a>). <code>req_wl</code> identifies the requester, ExpenseAPI,
 without establishing that assignment.<a href="#appendix-B.2.2-3" class="pilcrow">¶</a></p>
-<p id="appendix-B.2.2-4">ExpenseRAS confirms the active authorization, H0 binding, and original
-issuer <code>https://idp.example/</code> (<a href="#separate-cai" class="auto internal xref">Section 4.3.2.1</a>). The assertion names
-<code>https://cai.expenses.example/</code> in <code>iss</code> and ExpenseService in <code>act</code>.<a href="#appendix-B.2.2-4" class="pilcrow">¶</a></p>
+<p id="appendix-B.2.2-4">ExpenseRAS confirms that the authorization is active and bound to H0,
+and that <code>https://idp.example/</code> issued the ID-JAG that established it
+(<a href="#separate-cai" class="auto internal xref">Section 4.3.2.1</a>). The assertion names <code>https://cai.expenses.example/</code>
+in <code>iss</code> and ExpenseService in <code>act</code>.<a href="#appendix-B.2.2-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="example-third-hop">

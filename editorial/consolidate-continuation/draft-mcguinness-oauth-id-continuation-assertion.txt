@@ -244,10 +244,12 @@ Table of Contents
    from the resulting authorization.
 
    The evidence linking a workload to an authorization depends on the
-   request or task (Section 4.3.2).  For example, when a coding
-   assistant calls a gateway to read a ticket, the gateway presents the
-   incoming access token to the CAI.  The assistant need not know which
-   APIs the gateway calls.
+   request or task (Section 4.3.2).  For example, a coding assistant
+   asks a gateway to read a ticket.  The assistant's access token
+   authorizes the call to the gateway.  The gateway needs its own access
+   token to call the issue tracker, so it starts by presenting the
+   assistant's token to the CAI.  The assistant need not know which APIs
+   the gateway calls.
 
    Section 1.2 shows the gateway's three token requests to access the
    issue tracker.  Appendix A.1 lists each party's responsibilities.
@@ -804,8 +806,9 @@ Table of Contents
        the handle, its integrity protection and the authenticated
        request satisfy this condition.
 
-   2.  Authentication and proof of possession.  The actor satisfies
-       Section 4.3.1.1.
+   2.  Authentication and proof of possession.  The actor has
+       authenticated to the CAI and proved possession of the key
+       identified by cnf (Section 4.3.1.1).
 
    3.  Actor identity.  The CAI sets act.iss and act.sub using its
        trusted mapping from the authenticated actor to the IdP's
@@ -2132,10 +2135,16 @@ Table of Contents
 7.2.  Authorization Enforcement
 
    The IdP applies the authorization for this chain even if the user or
-   actor has broader access under another (Section 5.1).  Policy changes
-   can expand access only within those bounds.  For example, adding a
-   target to tenant policy cannot expand a fixed target list.  The same
-   holds for actors.
+   actor has broader access under another (Section 5.1).
+
+   *  If the chain authorization fixes the permitted targets, adding a
+      target to tenant policy cannot expand that list.
+
+   *  If the chain authorization leaves target selection to current
+      policy, adding a target to tenant policy can expand access while
+      the chain is active.
+
+   The same distinction applies to actors (Section 4.4.4.3).
 
    A looping or compromised workload can exhaust the chain's hop count.
    Fan-out limits cap children per hop and rate limits slow exhaustion
@@ -3458,10 +3467,10 @@ B.2.2.  ExpenseService Exchanges the Transaction Token
    req_wl identifies the requester, ExpenseAPI, without establishing
    that assignment.
 
-   ExpenseRAS confirms the active authorization, H0 binding, and
-   original issuer https://idp.example/ (Section 4.3.2.1).  The
-   assertion names https://cai.expenses.example/ in iss and
-   ExpenseService in act.
+   ExpenseRAS confirms that the authorization is active and bound to H0,
+   and that https://idp.example/ issued the ID-JAG that established it
+   (Section 4.3.2.1).  The assertion names https://cai.expenses.example/
+   in iss and ExpenseService in act.
 
 B.2.3.  ExpenseService and TravelService Continue
 
