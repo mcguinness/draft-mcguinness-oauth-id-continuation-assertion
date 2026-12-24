@@ -1,11 +1,14 @@
 # Conformance Cases
 
-These cases are informative. The draft governs; if a case disagrees with it,
-the case is wrong. Each case gives the initial state, the request, the
-expected response, and the resulting state, and cites the sections that
-decide it. Section numbers refer to the editor's copy.
+These cases are informative. The draft takes precedence. Each case gives
+the initial state, request, expected response and resulting state.
+Section numbers refer to the editor's copy.
 
-Unless a case says otherwise, assume:
+[Machine-readable examples](conformance/vectors.json) cover a subset of
+these cases and the policy changes in Section 5.1. See the
+[fixture instructions](conformance/README.md) for comparing results.
+
+Unless a case says otherwise, assume the following.
 
 * The chain is active, its anchor is live, and the presented hop and its
   ancestors are unrevoked.
@@ -838,10 +841,16 @@ Unless a case says otherwise, assume:
   cannot establish from metadata or configuration that the RAS follows
   the binding rules in 4.2. It does not rely on the handle and returns
   `invalid_request`.
-* Contrast: the RAS advertises the profile but might implement an earlier
-  version of the draft, which bound handles without permitting
-  continuation. Its metadata is not sufficient. The result is the same
-  unless configuration establishes that the RAS follows 4.2 (A.2).
+* Contrast: the RAS advertises only the -02 continuation profile,
+  `urn:ietf:params:oauth:grant-profile:id-jag-continuation`. It can
+  bind a handle without permitting continuation. With no other evidence
+  of permission, the CAI returns `invalid_request`.
+* Current profile: the RAS advertises
+  `urn:ietf:params:oauth:grant-profile:id-jag-bound-handle`. A handle
+  in an active introspection response produced under those rules
+  establishes acceptance and permission for that authorization. Other
+  issuance checks still apply. The profile does not identify the CAI
+  or establish baseline support (1.2).
 * Upgrade variant: under an earlier version, the RAS issued a
   self-contained access token that carries the handle for an
   authorization that does not permit continuation. The RAS then upgrades
