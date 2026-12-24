@@ -128,8 +128,8 @@ to another client. It may have neither the user's identity assertion
 nor a refresh token. This specification adds two steps that let the
 workload obtain its own grant for the same user.
 
-1. The workload requests an Identity Continuation Assertion from a
-   Continuation Assertion Issuer (CAI) trusted by the IdP. The CAI
+1. The workload requests an Identity Continuation Assertion (ICA) from
+   a Continuation Assertion Issuer (CAI) trusted by the IdP. The CAI
    binds the assertion to the workload's key. The RAS that accepted
    the earlier ID-JAG can act as the CAI.
 2. The workload presents the assertion to the IdP in OAuth 2.0 Token
@@ -916,13 +916,18 @@ The client checks the response as follows.
 
 * Before using the `access_token` value, the client MUST verify that
   `issued_token_type` matches the `requested_token_type` it sent.
-* The client MUST verify independently of the CAI response that it
-  trusts the identified IdP for continuation from this RAS. It does so
-  before retrieving metadata using the returned issuer identifier or
-  sending the assertion or client credentials to the IdP. The client
-  can use local configuration or federation policy. Without this check, a
-  compromised CAI could direct the client to a URL or token endpoint of
-  its choice.
+* The client MUST verify, independently of the CAI response, that it
+  trusts the identified IdP for continuation from this RAS before
+  doing either of the following.
+
+  * Retrieving authorization server metadata using the returned issuer
+    identifier.
+  * Sending the assertion or client credentials to the IdP.
+
+  The client can use local configuration or federation policy to
+  establish trust. Without this check, a compromised CAI could direct
+  the client to a URL or token endpoint of its choice.
+
 * If the IdP publishes metadata, the client retrieves it using the
   returned issuer identifier and the `oauth-authorization-server`
   well-known URI suffix (Section 3 of {{RFC8414}}). Before sending the
@@ -2223,9 +2228,10 @@ provides the following.
   requests in a continuation. It checks the CAI response
   ({{assertion-response}}) and the IdP response ({{success-response}})
   before using each result. If the IdP's response is lost, the client
-  obtains a fresh assertion, which can consume another hop
-  ({{lost-response}}). For a complete example, including error handling
-  ({{client-recovery}}), see {{example-gateway}}.
+  can retry with the same assertion or obtain a fresh one. Exchanging
+  a fresh assertion can consume another hop ({{lost-response}}). For a
+  complete example, including error handling ({{client-recovery}}),
+  see {{example-gateway}}.
 * The target RAS supports the DPoP-bound JWT grant
   ({{onward-redemption}}).
 
@@ -2360,12 +2366,15 @@ Each presentation has the following effects.
 | A matching retry succeeds, if offered | Unchanged | None added | The original ID-JAG |
 | State required for the current processing step is unavailable | May exist | May exist | HTTP 503 ({{error-response}}) |
 
+If a request loses the reservation race and would also exceed a limit,
+the IdP returns `invalid_request` ({{lifecycle-limits}}).
+
 * The IdP retains hops for the chain's lifetime. It can defer
   constructing the tree if handles resolve to the same root and chain
   authorization and reservations remain effective.
-* After a chain ends, the IdP keeps its contribution to shared hop
-  counts. Its contribution to a shared rate limit still counts until
-  the rate window ends ({{lifecycle-limits}}).
+* After a chain ends, the IdP keeps that chain's contribution to shared
+  hop counts. The chain's contribution to a shared rate limit counts
+  until the rate window ends ({{lifecycle-limits}}).
 * Storing `act` per hop avoids traversing the tree for delegation.
   Subtree revocation still requires ancestry.
 * A keyed one-way function can derive unlinkable handles
@@ -2424,7 +2433,7 @@ siblings. Repeated use of a handle is observable ({{privacy}}).
 Several registrations can identify one actor ({{client-identity}}).
 Client authentication alone cannot establish actor identity (Section
 9.10 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}). The onward
-grant separates delegation (`act`) from redemption (`client_id`)
+ID-JAG separates delegation (`act`) from redemption (`client_id`)
 ({{onward-actor}}).
 
 `may_act` (Section 4.4 of {{RFC8693}}) can inform authorization but
@@ -2445,6 +2454,10 @@ These examples are non-normative. The gateway example follows one
 request from AgentApp to ToolGateway and then to the issue tracker API
 ({{protocol-overview}}). The other examples show how the source of the
 continuation handle and the lifetime of the chain can vary.
+
+The examples label hops H0, H1, and so on. For example, "TT with H0"
+means a Transaction Token that carries the continuation handle for
+hop H0.
 
 ## Gateway with a Co-located RAS and CAI {#example-gateway}
 
@@ -2819,12 +2832,13 @@ ToolGateway responds to errors as follows.
     invalidate a cached tracker token that still qualifies for reuse
     ({{lifecycle}}). ToolGateway can use it without contacting the IdP,
     but cannot obtain another ID-JAG from that chain.
-  * If the response is lost, ToolGateway can obtain a fresh assertion,
-    which can consume another hop. It can instead repeat the same
-    exchange with the original assertion, renewed client authentication,
-    and a fresh proof from the same key ({{lost-response}}). The IdP
-    issues at most one grant per assertion ({{validation-replay}}). If
-    it offers idempotent retry, a successful retry returns that grant.
+  * If the response is lost, ToolGateway can repeat the exchange with
+    the original assertion, renewed client authentication, and a fresh
+    proof from the same key ({{lost-response}}). The IdP issues at most
+    one ID-JAG per assertion ({{validation-replay}}). If it offers
+    idempotent retry, a successful retry returns that ID-JAG.
+    ToolGateway can also obtain a fresh assertion. Exchanging it for
+    a new ID-JAG consumes another hop.
 
 * ToolGateway handles failures at TrackerRAS as follows.
 
