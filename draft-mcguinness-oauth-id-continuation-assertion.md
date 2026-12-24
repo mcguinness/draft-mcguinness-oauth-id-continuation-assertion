@@ -155,9 +155,11 @@ if it implements continuation, whether to permit continuation from the
 resulting authorization.
 
 The evidence linking a workload to an authorization depends on the
-request or task ({{handle-propagation}}). For example, when a coding
-assistant calls a gateway to read a ticket, the gateway presents the
-incoming access token to the CAI. The assistant need not know which
+request or task ({{handle-propagation}}). For example, a coding
+assistant asks a gateway to read a ticket. The assistant's access
+token authorizes the call to the gateway. The gateway needs its own
+access token to call the issue tracker, so it starts by presenting
+the assistant's token to the CAI. The assistant need not know which
 APIs the gateway calls.
 
 {{protocol-overview}} shows the gateway's three token requests to
@@ -713,8 +715,9 @@ Before issuance the CAI MUST establish all five conditions.
    handle, its integrity protection and the authenticated request
    satisfy this condition.
 
-2. Authentication and proof of possession. The actor satisfies
-   {{assertion-client-auth}}.
+2. Authentication and proof of possession. The actor has authenticated
+   to the CAI and proved possession of the key identified by `cnf`
+   ({{assertion-client-auth}}).
 
 3. Actor identity. The CAI sets `act.iss` and `act.sub` using its
    trusted mapping from the authenticated actor to the IdP's canonical
@@ -1877,9 +1880,14 @@ assertion. Idempotent retries return the same grant
 
 The IdP applies the authorization for this chain even if the user or
 actor has broader access under another ({{chain-authorization}}).
-Policy changes can expand access only within those bounds. For example,
-adding a target to tenant policy cannot expand a fixed target list.
-The same holds for actors.
+
+* If the chain authorization fixes the permitted targets, adding a
+  target to tenant policy cannot expand that list.
+* If the chain authorization leaves target selection to current
+  policy, adding a target to tenant policy can expand access while
+  the chain is active.
+
+The same distinction applies to actors ({{continuation-authorization}}).
 
 A looping or compromised workload can exhaust the chain's hop count.
 Fan-out limits cap children per hop and rate limits slow exhaustion
@@ -2948,9 +2956,10 @@ ExpenseService's assignment to AT1's authorization
 ({{issuance-checks}}). `req_wl` identifies the requester, ExpenseAPI,
 without establishing that assignment.
 
-ExpenseRAS confirms the active authorization, H0 binding, and original
-issuer `https://idp.example/` ({{separate-cai}}). The assertion names
-`https://cai.expenses.example/` in `iss` and ExpenseService in `act`.
+ExpenseRAS confirms that the authorization is active and bound to H0,
+and that `https://idp.example/` issued the ID-JAG that established it
+({{separate-cai}}). The assertion names `https://cai.expenses.example/`
+in `iss` and ExpenseService in `act`.
 
 ### ExpenseService and TravelService Continue {#example-third-hop}
 
