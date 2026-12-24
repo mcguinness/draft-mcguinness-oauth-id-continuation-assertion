@@ -1138,6 +1138,27 @@ assertion's issuer for that client or return `invalid_client`. The
 configured mapping still determines actor identity
 ({{rationale-client-id}}).
 
+For example, ToolGateway has a different client identifier at each
+server ({{example-gateway-provisioning}}). GatewayRAS and the IdP map
+their own registrations to the same actor. The IdP then looks up that
+actor's client identifier at TrackerRAS for the onward ID-JAG
+({{onward-actor}}).
+
+~~~
+  Client at GatewayRAS          Client at the IdP
+    gateway-local-42              idp-gateway-83
+           |                            |
+           | mapped by GatewayRAS       | mapped by the IdP
+           v                            v
+      Actor: iss = https://gateway.example/
+             sub = tool-gateway
+                         |
+                         | looked up by the IdP
+                         v
+               Client at TrackerRAS
+                  tracker-gw-27
+~~~
+
 ### Request Validation {#validation}
 
 Assertion validation and issuer trust replace the subject token
