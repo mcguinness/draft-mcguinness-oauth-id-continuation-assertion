@@ -135,9 +135,10 @@ workload obtain its own grant for the same user.
 2. The workload presents the assertion to the IdP in OAuth 2.0 Token
    Exchange {{RFC8693}} for an ID-JAG addressed to the next API's RAS.
 
-The workload then redeems its ID-JAG at that RAS for an access token
-under the base profile. If that RAS permits continuation, another
-workload can repeat these steps from the new authorization.
+The workload then uses the DPoP-bound JWT grant ({{onward-redemption}})
+to redeem its ID-JAG at that RAS for an access token. If that RAS
+permits continuation, another workload can repeat these steps from
+the new authorization.
 
 An opaque handle in the assertion identifies the earlier ID-JAG to
 the IdP. The CAI attests to three facts the IdP cannot infer from
@@ -169,8 +170,8 @@ party's responsibilities.
 The continuation profile builds on the base profile. The client that
 obtains the first ID-JAG (the root client) uses the base profile
 unchanged. The workload requesting the next ID-JAG (the continuing
-client) uses the same target and access parameters with a different
-subject token.
+client) uses the base profile's parameters to identify the next RAS
+and the requested access, but presents a different subject token.
 
 Each RAS still trusts the IdP, validates ID-JAGs, resolves users, and
 applies local policy. The ID-JAG format and token type remain
@@ -384,9 +385,10 @@ Workload:
 
 # The Identity Continuation Assertion {#assertion}
 
-The IdP validates the CAI's assertion as a Token Exchange
-`subject_token` {{RFC8693}} ({{validation}}). The JWT profile of
-{{RFC7523}} does not apply.
+The CAI issues the assertion ({{assertion-issuance}}), and the IdP
+validates it ({{validation}}). The assertion serves as a Token Exchange
+`subject_token` {{RFC8693}}. The JWT profile of {{RFC7523}} does not
+apply.
 
 ## Token Type and Media Type {#names}
 
@@ -792,8 +794,8 @@ issuer.
 Before relying on a handle in a token or introspection response, the
 CAI MUST establish through metadata ({{metadata-ras}}) or configuration
 that the RAS followed {{ras-processing}} when producing that evidence.
-Advertising the profile suffices unless the RAS might have used an
-earlier draft ({{deployment-topologies}}).
+Advertising the continuation grant profile suffices unless the RAS
+might have used an earlier draft ({{deployment-topologies}}).
 
 A handle in a valid token or active response then establishes
 acceptance and permission. If evidence is incomplete, the CAI can check
@@ -1062,8 +1064,8 @@ grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Atoken-exchange
 
 Client authentication ({{client-identity}}) can use a separate
 credential. The client MUST prove possession of the assertion's `cnf`
-key with one DPoP proof {{RFC9449}}. The IdP never accepts bearer
-assertions ({{RFC7800}}).
+key with one DPoP proof {{RFC9449}}. The IdP never accepts the
+Identity Continuation Assertion as a bearer token ({{RFC7800}}).
 
 The IdP MUST bind the onward ID-JAG to the key identified by `cnf.jkt`.
 The target RAS verifies that binding ({{onward-redemption}}). To rotate
@@ -1449,9 +1451,12 @@ for other errors.
 
 ### Idempotent Retry (Optional) {#idempotent-retry}
 
-An IdP MAY offer idempotent retry. For reserved assertions, an IdP
-offering retry applies {{validation}} and {{error-response}} with two
-changes.
+If the IdP's response is lost, the client can send the same request
+again. An IdP MAY offer idempotent retry, which returns the original
+grant instead of rejecting the reserved assertion.
+
+For reserved assertions, an IdP offering retry applies {{validation}}
+and {{error-response}} with two changes.
 
 * The replay check passes if the request matches the one that produced
   the grant and the grant is unexpired. Without a recorded child hop,
@@ -1463,8 +1468,10 @@ changes.
 
 Matching requires all of the following.
 
-* Same OAuth client, identified by its client identifier at the IdP. A
-  different client mapped to the same actor cannot recover the grant.
+* Same OAuth client, identified by its client identifier at the IdP.
+  A different client mapped to the same actor cannot recover the grant
+  because the IdP authorized the grant and its disclosures for the
+  original client.
 * Identical `subject_token`, `audience`, and `authorization_details`
   after form decoding.
 * Equal `resource` and `scope` sets.
@@ -1710,9 +1717,12 @@ User and administrator review and revocation are deployment-specific
 | Rate | New continuations issued in a policy-defined window | One chain, or several chains that share a limit |
 
 The IdP MUST enforce a finite hop-count limit per chain using the
-tenant's setting or the IdP default. Fan-out and rate limits are
-optional. The IdP MAY share hop-count or rate limits across chains
-under tenant policy, for example by grant or session.
+tenant's setting or the IdP default. This prevents a workload from
+extending a chain indefinitely by continuing as itself.
+
+Fan-out and rate limits are optional. The IdP MAY share hop-count or
+rate limits across chains under tenant policy, for example by grant
+or session.
 
 * The IdP counts all branches and siblings regardless of actor or `act`
   depth ({{onward-actor}}). Each root counts toward any shared
