@@ -533,8 +533,8 @@ If the target RAS permits continuation, it binds the new handle to
 the resulting authorization. A workload can then obtain an assertion
 for the new hop and continue from it.
 
-{{client-recovery}} covers IdP errors. {{lifecycle}} defines chain
-authorization, lifetime, and limits.
+{{client-recovery}} covers errors and lost responses. {{lifecycle}}
+defines chain authorization, lifetime, and limits.
 
 ## Root Exchange at the IdP {#root-establishment}
 
@@ -1547,21 +1547,31 @@ of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 * A continuation-aware RAS follows the binding requirements in
   {{ras-processing}} even if no further continuation occurs.
 
-## Handling Errors from the IdP {#client-recovery}
+## Handling Errors and Lost Responses {#client-recovery}
 
-For common IdP errors ({{validation}}), the client can take
-the following actions.
+The meaning of an error can depend on which token endpoint returned it.
+The client can take the following actions.
 
-| Response | Client action |
-|:---------|:--------------|
-| `invalid_request` | Correct a malformed request; otherwise obtain a fresh assertion or stop. If a fresh assertion fails the same way, stop ({{permanent-failure}}). See {{lost-response}} for retries. |
-| `access_denied` | Stop this attempt. Another actor may have permission. |
-| `invalid_target` | Check the audience, resource requirements, and target support for `jwt-dpop`. Correct the request or stop ({{continuation-authorization}}). |
-| `invalid_grant` | Check continuation limits ({{client-limits}}). |
-| `invalid_continuation` | Stop using this hop ({{permanent-failure}}). |
-| `invalid_dpop_proof` | Correct the proof and sign it with the key bound to the assertion. If that key is unavailable, obtain a fresh assertion. |
-| `use_dpop_nonce` | Sign a fresh proof with the supplied nonce ({{RFC9449}}). |
-| HTTP 503 | Retry after the indicated delay, if any ({{lost-response}}). |
+| Endpoint | Response | Client action |
+|:---------|:---------|:--------------|
+| CAI | `invalid_request` | Check the request and the subject token. If both are valid, the authorization might not permit continuation. In that case, stop ({{assertion-error-response}}). |
+| CAI | `access_denied` | Stop this attempt. Another subject token for the same authorization does not help. |
+| IdP | `invalid_request` | Correct a malformed request. Otherwise, obtain a fresh assertion or stop. If a fresh assertion fails the same way, stop ({{permanent-failure}}). See {{lost-response}} for retries. |
+| IdP | `access_denied` | Stop this attempt. Another actor or target may be permitted. |
+| IdP | `invalid_target` | Check the audience, resource requirements, and target support for `jwt-dpop`. Correct the request or stop ({{continuation-authorization}}). |
+| IdP | `invalid_scope` | Correct the requested access or request other access that serves the operation. Otherwise, stop. The same applies to `invalid_authorization_details`. |
+| IdP | `invalid_grant` | Check continuation limits ({{client-limits}}). |
+| IdP | `invalid_continuation` | Stop using this hop ({{permanent-failure}}). |
+| Target RAS | `invalid_grant` | Check that the client authenticated as the client in the ID-JAG's `client_id` and signed the DPoP proof with the key in its `cnf`. If the ID-JAG has expired or cannot be used again, exchange a fresh assertion for a new one ({{lost-response}}). |
+| Target RAS | `access_denied` | Stop. A new ID-JAG does not help. |
+| Any | `invalid_dpop_proof` | Correct the proof and sign it with the key bound to the assertion or ID-JAG, if any. If that key is unavailable, obtain a fresh assertion. |
+| Any | `use_dpop_nonce` | Sign a fresh proof with the supplied nonce ({{RFC9449}}). |
+| Any | HTTP 503 | Retry after the indicated delay, if any ({{lost-response}}). |
+
+The IdP can also grant less than the client requested
+({{success-response}}). The client can check whether the grant covers
+the operation before redeeming the ID-JAG. For an example, see
+{{example-gateway-checklist}}.
 
 ### Permanent Failure {#permanent-failure}
 
@@ -1604,26 +1614,37 @@ expiry. A new assertion requires all applicable issuance checks
 
 ### Lost Responses {#lost-response}
 
-After a lost response, the client MAY retry the same assertion or
-obtain a fresh one. The client does not need to know whether the IdP
-offers idempotent retry ({{idempotent-retry}}).
+After a lost response from the IdP, the client MAY retry the same
+assertion or obtain a fresh one. The client does not need to know
+whether the IdP offers idempotent retry ({{idempotent-retry}}).
 
-* To retry, the client sends a matching request
-  ({{idempotent-retry}}), authenticates again, and signs a fresh DPoP
-  proof with the same key. If the IdP issued a grant and offers
-  idempotent retry, it can return that grant until the assertion or
-  the grant expires.
+The following table shows how the client can recover at each endpoint.
+For each new request, the client authenticates again and signs a fresh
+DPoP proof. When it presents the same assertion or ID-JAG again, it
+uses the same key.
+
+| Lost response from | Recovery | Hops added |
+|:-------------------|:---------|:-----------|
+| CAI | Request another assertion. | None |
+| IdP | Send a matching request with the same assertion ({{idempotent-retry}}). | At most one for both requests |
+| IdP | Exchange a fresh assertion. | One, in addition to any hop from the first request |
+| Target RAS | Present the same ID-JAG again before it expires ({{token-reuse}}). | None |
+| Target RAS that accepts each ID-JAG only once | Exchange a fresh assertion for a new ID-JAG. | One |
+
+* If the IdP issued a grant and offers idempotent retry, it can return
+  that grant until the assertion or the grant expires, whichever is
+  first.
 * A fresh assertion can yield an equivalent grant and a sibling hop.
   Issuance still depends on fresh acceptance evidence and applicable
   limits ({{lifecycle-limits}}). If the original grant consumed the
   last available hop, a fresh assertion cannot replace it while that
   limit applies.
 
-On retry, `invalid_request` does not indicate which check failed or
-whether the IdP offers idempotent retry. Repeating the original request
-can still succeed if the IdP had not finished processing the first one
-or the failed retry differed from the original. Otherwise, the client
-obtains a fresh assertion.
+On retry at the IdP, `invalid_request` does not indicate which check
+failed or whether the IdP offers idempotent retry. Repeating the
+original request can still succeed if the IdP had not finished
+processing the first one or the failed retry differed from the original.
+Otherwise, the client obtains a fresh assertion.
 
 Retrying the exchange does not make a later API call idempotent.
 
@@ -3233,7 +3254,8 @@ JWT Authorization Grant specifications, on whose work this document builds.
 * Clients: Required clients to verify IdP trust independently of the CAI
   response and before retrieving IdP metadata, check
   `issued_token_type`, and skip redemption on detecting a missing or
-  mismatched key binding.
+  mismatched key binding. Added recovery guidance for each token
+  endpoint.
 
 * Errors: Revised error precedence. The CAI and IdP use `access_denied`
   for authorization failures and HTTP 503 when required state or
