@@ -2470,16 +2470,6 @@ the IdP returns `invalid_request` ({{lifecycle-limits}}).
 * For audit, the CAI can log issuance, the IdP can correlate chain
   events, and each RAS can log its local subject.
 
-## Deployment Tests {#deployment-tests}
-
-| Case | Expected result |
-|:-----|:----------------|
-| Concurrent redemption of one ID-JAG | Every successful redemption refers to the same hop ({{hop-activation}}). |
-| A crash between signing an ID-JAG and recording its hop | The IdP does not return that ID-JAG, even for a retry ({{idempotent-retry}}). |
-| A policy change between continuations | The next continuation follows the new policy within the chain authorization ({{chain-authorization}}). |
-| An authenticated client that may use Token Exchange but is registered only in another tenant | The IdP returns `invalid_request`, because the client does not map to the actor in the chain's tenant ({{validation}}). |
-| RAS withdrawal after assertion issuance | The CAI stops issuing assertions when it observes the withdrawal. An issued assertion can still yield one grant ({{lifecycle-ending}}). |
-
 ## Design Considerations {#rationale}
 
 ### IdP-Mediated Continuation {#decision-rule}
@@ -2900,79 +2890,46 @@ match and that the cached tracker token is valid and covers the lookup
 again at {{example-gateway-ica}}. It signs a fresh proof for each issue
 tracker API call.
 
-ToolGateway responds to errors as follows.
+ToolGateway handles errors and lost responses as described in
+{{client-recovery}}. In this deployment, some errors have the following
+effects.
 
-* After HTTP 503 from any token endpoint, ToolGateway tries again later.
-* After `use_dpop_nonce` with a `DPoP-Nonce` header field, ToolGateway
-  retries at that endpoint with a fresh proof containing the supplied
-  nonce (Section 8 of {{RFC9449}}).
-* If GatewayRAS returns `invalid_request`, ToolGateway stops this
-  attempt. The access token might authorize the gateway call without
+* If GatewayRAS returns `invalid_request` for a well-formed request
+  with a valid access token, ToolGateway stops this attempt. The access token might authorize the gateway call without
   permitting continuation ({{assertion-error-response}}).
-* ToolGateway handles failures at the IdP as follows.
-
-  * If the IdP denies the TrackerRAS audience with `access_denied`,
-    ToolGateway cannot complete the lookup. Other targets can remain
-    available.
-  * The error `invalid_grant` indicates a continuation limit
-    ({{client-limits}}).
-  * After `invalid_continuation`, ToolGateway stops using this hop for
-    continuation. In this example it depends on AgentApp to establish a
-    new chain ({{permanent-failure}}). Ending the chain does not
-    invalidate a cached tracker token that still qualifies for reuse
-    ({{lifecycle}}). ToolGateway can use it without contacting the IdP,
-    but cannot obtain another ID-JAG from that chain.
-  * If the response is lost, ToolGateway can repeat the exchange with
-    the original assertion, renewed client authentication, and a fresh
-    proof from the same key ({{lost-response}}). The IdP issues at most
-    one ID-JAG per assertion ({{validation-replay}}). If it offers
-    idempotent retry, a successful retry returns that ID-JAG.
-    ToolGateway can also obtain a fresh assertion. Exchanging it for
-    a new ID-JAG consumes another hop.
-
-* ToolGateway handles failures at TrackerRAS as follows.
-
-  * The error `invalid_grant` means TrackerRAS rejected the ID-JAG
-    (Section 4.4.1 of
-    {{I-D.ietf-oauth-identity-assertion-authz-grant}}), for example
-    because ToolGateway authenticated as a client other than the one in
-    `client_id`.
-  * If the response is lost, ToolGateway can present the same ID-JAG
-    again before it expires, with renewed client authentication and a
-    fresh proof. If TrackerRAS accepts each ID-JAG only once, it returns
-    `invalid_grant`. ToolGateway then needs a fresh assertion and a new
-    ID-JAG, which consumes another hop ({{token-reuse}}). An idempotent
-    retry at the IdP does not help, because it returns the same ID-JAG.
+* If the IdP returns `access_denied`, ToolGateway cannot complete the
+  lookup. A request for another target might still succeed.
+* After `invalid_continuation`, ToolGateway depends on AgentApp to
+  establish a new chain ({{permanent-failure}}). Ending the chain does
+  not invalidate a cached tracker token that still qualifies for reuse
+  ({{lifecycle}}).
 
 A later request can receive a partial grant. Suppose AgentApp asks
-ToolGateway to close the ticket, and ToolGateway requests `tickets.read
-tickets.write` with a fresh assertion. If current policy permits only
-`tickets.read`, the IdP can grant that scope alone. The response and the
-ID-JAG then carry `"scope": "tickets.read"` ({{success-response}}).
-ToolGateway checks the granted scope before redeeming the ID-JAG. Since
-closing the ticket requires `tickets.write`, ToolGateway skips redemption
-and reports the missing permission to AgentApp instead of repeating the
-request. If ToolGateway had also requested authorization details, the
-IdP would report any changes in `authorization_details`, using `[]` if
-it granted none.
+ToolGateway to close the ticket. With a fresh assertion, ToolGateway
+requests `tickets.read tickets.write` and authorization details for the
+update. Current policy permits only `tickets.read`, so the IdP grants
+that scope and none of the requested details.
 
-### What the Gateway Domain Implements {#example-gateway-implements}
+~~~
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: no-store
+Pragma: no-cache
 
-Compared with an ordinary ID-JAG deployment, the gateway domain adds
-the following.
+{
+  "access_token": "<read-only-id-jag>",
+  "issued_token_type": "urn:ietf:params:oauth:token-type:id-jag",
+  "token_type": "N_A",
+  "expires_in": 300,
+  "scope": "tickets.read",
+  "authorization_details": []
+}
+~~~
 
-* When GatewayRAS redeems a continuation-capable ID-JAG and permits
-  continuation, it binds the handle to the authorization and places it
-  in the access token ({{ras-processing}}). It advertises the
-  continuation grant profile ({{metadata-ras}}). As the CAI, it issues
-  assertions at its token endpoint ({{assertion-issuance}}).
-* ToolGateway exchanges the incoming access token for an assertion,
-  presents the assertion to the IdP with its own credentials and DPoP
-  proof, and redeems the onward ID-JAG with the DPoP-bound JWT grant
-  ({{token-exchange}}, {{onward-redemption}}).
-
-AgentApp uses the base profile unchanged. TrackerRAS needs only the base
-profile and the DPoP-bound JWT grant ({{protocol-roles}}).
+The ID-JAG carries the same scope and can omit `authorization_details`
+({{success-response}}). Closing the ticket requires `tickets.write`, so
+ToolGateway skips redemption and reports the missing permission to
+AgentApp instead of repeating the request.
 
 ## A Separate CAI and a Transaction Token {#example}
 
