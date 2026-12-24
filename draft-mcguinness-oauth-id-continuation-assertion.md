@@ -123,6 +123,10 @@ a client exchanges the user's identity assertion at the IdP
 Authorization Server (IdP) for an ID-JAG. It redeems that grant at
 the first API's Resource Authorization Server (RAS) for an access token.
 
+This specification assumes that the RAS for each API trusts the same
+IdP. It also assumes that the IdP can identify the user to each RAS,
+even when the APIs use different subject identifiers.
+
 The workload that makes the next call cannot redeem a grant issued
 to another client. It may have neither the user's identity assertion
 nor a refresh token. This specification adds two steps that let the
