@@ -538,6 +538,29 @@ Unless a case says otherwise, assume:
   for both RASes, the key passes this check.
 * Sections: 4.4.4 (checks 2, 3 and 4), 4.4.4.1, 6.3, 7.5.
 
+### 46. Signing algorithm not allowed for the CAI
+
+* State: the IdP supports `ES384` and `PS256` but allows only `ES384` for
+  this CAI.
+* Request: a continuation exchange with an assertion that the CAI signed
+  with `PS256`.
+* Response: `invalid_request`. The assertion fails check 2 (format and
+  signature).
+* Resulting state: no reservation, and no hop is recorded.
+* Contrast: the IdP allows `PS256` for this CAI, and the CAI signs with a
+  3072-bit RSA key from its trusted configuration. The assertion passes
+  check 2.
+* Contrast: the CAI supports only `ES384` and signs with it. The assertion
+  passes check 2. The CAI does not also need to support `PS256`.
+* Contrast: the IdP allows `PS256`, but the CAI signs with a 2048-bit RSA
+  key. The response is `invalid_request`.
+* Variant: the IdP issues a grant for an assertion signed with `PS256`,
+  then stops allowing `PS256` for this CAI. The client sends the first
+  request again. The response is `invalid_request`, because a retry also
+  has to pass check 2. The reservation and the issued grant are
+  unchanged.
+* Sections: 3.1, 4.4.4 (check 2), 4.4.4.1, 4.4.8, 6.3, 7.7.
+
 ## Authorization Error Choice
 
 ### 28. Resource and scope both rejected
@@ -720,6 +743,15 @@ Unless a case says otherwise, assume:
   from the returned identifier, ToolGateway stops. If a trusted IdP
   publishes no metadata, ToolGateway uses the endpoint configured
   for that issuer.
+* Variant: the issuer identifier of a trusted IdP is
+  `https://idp.example/tenant1`, and the IdP publishes its metadata only
+  at the OpenID Connect Discovery location. ToolGateway first tries
+  `https://idp.example/.well-known/oauth-authorization-server/tenant1`.
+  After that retrieval fails, it can try
+  `https://idp.example/tenant1/.well-known/openid-configuration`. The
+  same `issuer` check applies.
+* Contrast: the first location returns metadata with a different
+  `issuer`. ToolGateway stops and does not try the second location.
 * Sections: 4.3.3.3, 4.3.4, B.1.3.
 
 ### 35. Unexpected token type
