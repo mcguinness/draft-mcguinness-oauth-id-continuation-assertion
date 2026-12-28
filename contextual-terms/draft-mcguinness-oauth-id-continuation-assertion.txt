@@ -1551,8 +1551,8 @@ Table of Contents
     | act                          | Current actor and any inherited |
     |                              | act (Section 4.4.5.2)           |
     +------------------------------+---------------------------------+
-    | cnf                          | jkt containing the thumbprint   |
-    |                              | of the client's DPoP key        |
+    | cnf                          | jkt from the assertion's cnf    |
+    |                              | claim                           |
     +------------------------------+---------------------------------+
     | identity_continuation_handle | Fresh handle for the child hop  |
     +------------------------------+---------------------------------+
@@ -1776,8 +1776,8 @@ Table of Contents
    To redeem the ID-JAG, the client uses the DPoP-bound JWT grant
    (urn:ietf:params:oauth:grant-type:jwt-dpop) and a fresh proof of the
    bound key ([I-D.parecki-oauth-jwt-dpop-grant], Section 9.11.1.2.1 of
-   [I-D.ietf-oauth-identity-assertion-authz-grant]).  The rest of this
-   document uses jwt-dpop as a short name for this grant.
+   [I-D.ietf-oauth-identity-assertion-authz-grant]).  This document
+   abbreviates the grant type as jwt-dpop.
 
    *  A RAS that does not implement continuation can accept this grant
       and may issue a bearer access token under the base profile.
