@@ -2578,8 +2578,8 @@ A continuing client can cache a target access token under the incoming
 RAS authorization that led to its issuance. It can reuse the token if it
 establishes both of the following. Otherwise, it requests a new token.
 
-* The incoming authorization, user, tenant, actor, key, and source hop
-  are the same.
+* The incoming authorization, user, tenant, OAuth client, actor, DPoP
+  key, and source hop are the same.
 * The token is valid and covers the request.
 
 Each run of a scheduled task requires a fresh assertion
@@ -2589,7 +2589,9 @@ run.
 Matching user and target alone could select a sibling hop with different
 delegation and revocation dependencies. The incoming authorization
 matters because the RAS can permit continuation from only some
-authorizations for the same hop ({{hop-activation}}).
+authorizations for the same hop ({{hop-activation}}). The client matters
+because several clients can map to one actor ({{onward-actor}}), and the
+target RAS issued the token to only one of them.
 
 Until the ID-JAG expires, the client can present it again to replace the
 access token, unless the target RAS accepts each ID-JAG only once
@@ -3051,11 +3053,11 @@ presents the same incoming access token. A second redemption of
 AgentApp's ID-JAG at GatewayRAS can create a different authorization for
 H0 that does not permit continuation ({{hop-activation}}).
 
-ToolGateway checks that the user, tenant, actor, key, and source hop
-match and that the cached tracker token is valid and covers the lookup
-({{token-reuse}}). If no cached token qualifies, ToolGateway starts
-again at {{example-gateway-ica}}. It signs a fresh proof for each issue
-tracker API call.
+ToolGateway checks that the user, tenant, OAuth client, actor, DPoP key,
+and source hop match and that the cached tracker token is valid and
+covers the lookup ({{token-reuse}}). If no cached token qualifies,
+ToolGateway starts again at {{example-gateway-ica}}. It signs a fresh
+proof for each issue tracker API call.
 
 ToolGateway handles errors and lost responses as described in
 {{client-recovery}}. After `invalid_continuation`, it depends on

@@ -763,7 +763,7 @@ Unless a case says otherwise, assume:
   Exchange for the task with `invalid_request`.
 * Cache variant: ToolGateway has a valid tracker token obtained under
   the first authorization. It covers the new lookup. The user, tenant,
-  actor, key, and source hop all match. The incoming call uses the
+  client, actor, key, and source hop all match. The incoming call uses the
   second authorization, so ToolGateway skips the cached token. It
   requests a new assertion and receives `invalid_request` from
   GatewayRAS. It does not call the issue tracker API.
@@ -929,7 +929,11 @@ Unless a case says otherwise, assume:
 * Contrast: `idp-gateway-84` has no client identifier at TrackerRAS. The
   response is `access_denied`. The IdP does not use the other client's
   identifier.
-* Sections: 4.4.3, 4.4.4.3, 4.4.5, 4.4.5.2.
+* Cache variant: both clients share a token cache and a DPoP key. A
+  request that `idp-gateway-84` handles does not reuse a tracker token
+  that `idp-gateway-83` obtained, because TrackerRAS issued it to
+  `tracker-gw-27`.
+* Sections: 4.4.3, 4.4.4.3, 4.4.5, 4.4.5.2, A.4.
 
 ## Resource Restrictions
 
