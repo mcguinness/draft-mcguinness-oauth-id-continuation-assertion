@@ -1433,7 +1433,7 @@ it MAY return any corresponding error.
 
 If the only reason the IdP cannot permit the audience or issue the
 minimum grant is that the chain's authentication context (`auth_time`,
-`acr`, `amr`) is insufficient, the IdP MAY return
+`acr`, `amr`) is missing or insufficient, the IdP MAY return
 `insufficient_user_authentication` instead of the error specified above.
 Section 9.3 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}
 describes this error for the initial token exchange.
@@ -1880,7 +1880,8 @@ When establishing a chain, the IdP MUST record the following.
 
 * The authenticated user and tenant.
 * The authenticated root client ({{root-actor}}).
-* The authentication context (`auth_time`, `acr`, `amr`).
+* The authentication context available at the root exchange (`auth_time`,
+  `acr`, `amr`).
 * The lifecycle anchor.
 * Restrictions on which actors may continue and what authority they
   may obtain.
