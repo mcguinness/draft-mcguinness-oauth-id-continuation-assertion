@@ -1958,8 +1958,8 @@ profile of <span>[<a href="#RFC7523" class="cite xref">RFC7523</a>]</span> does 
         <h3 id="name-jwt-header">
 <a href="#section-3.1" class="section-number selfRef">3.1. </a><a href="#name-jwt-header" class="section-name selfRef">JWT Header</a>
         </h3>
-<p id="section-3.1-1">The Identity Continuation Assertion is a JWT <span>[<a href="#RFC7519" class="cite xref">RFC7519</a>]</span> in JSON Web
-Signature (JWS) Compact Serialization. Its media type is
+<p id="section-3.1-1">The assertion is a JWT <span>[<a href="#RFC7519" class="cite xref">RFC7519</a>]</span> in JSON Web Signature (JWS) Compact
+Serialization. Its media type is
 <code>application/oauth-identity-continuation+jwt</code> (<a href="#iana" class="auto internal xref">Section 9</a>).<a href="#section-3.1-1" class="pilcrow">¶</a></p>
 <p id="section-3.1-2">The CAI <span class="bcp14">MUST</span> set the JSON Object Signing and Encryption (JOSE) <code>typ</code>
 header parameter to <code>oauth-identity-continuation+jwt</code>. The CAI <span class="bcp14">MUST</span> sign
@@ -2901,8 +2901,8 @@ verification under <a href="#assertion-response" class="auto internal xref">Sect
         </h3>
 <p id="section-4.4-1">The continuing client exchanges the CAI's assertion for an ID-JAG.
 It specifies the target RAS and requested access only in this
-exchange and needs a resolvable client identity at the target RAS
-(<a href="#onward-actor" class="auto internal xref">Section 4.4.5.2</a>).<a href="#section-4.4-1" class="pilcrow">¶</a></p>
+exchange. The IdP needs a way to resolve the client's identifier at that
+RAS (<a href="#onward-actor" class="auto internal xref">Section 4.4.5.2</a>).<a href="#section-4.4-1" class="pilcrow">¶</a></p>
 <div id="request">
 <section id="section-4.4.1">
           <h4 id="name-continuation-request">
@@ -3291,8 +3291,8 @@ unusable targets before grant processing.<a href="#section-4.4.4.3-4" class="pil
 rules.<a href="#section-4.4.4.3-5" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-4.4.4.3-6.1">
-                <p id="section-4.4.4.3-6.1.1">Failure to resolve the user's subject identifier or the continuing
-client's identifier at the target RAS (<a href="#onward-id-jag" class="auto internal xref">Section 4.4.5</a>) yields
+                <p id="section-4.4.4.3-6.1.1">Failure to resolve the user's subject identifier or the client's
+identifier at the target RAS (<a href="#onward-id-jag" class="auto internal xref">Section 4.4.5</a>) yields
 <code>access_denied</code>.<a href="#section-4.4.4.3-6.1.1" class="pilcrow">¶</a></p>
 </li>
               <li class="normal" id="section-4.4.4.3-6.2">
@@ -3378,7 +3378,7 @@ sources shown.<a href="#section-4.4.5-1" class="pilcrow">¶</a></p>
                 <td class="text-left" rowspan="1" colspan="1">
                   <code>client_id</code>
 </td>
-                <td class="text-left" rowspan="1" colspan="1">Continuing client's identifier at the target RAS (<a href="#onward-actor" class="auto internal xref">Section 4.4.5.2</a>)</td>
+                <td class="text-left" rowspan="1" colspan="1">Client's identifier at the target RAS (<a href="#onward-actor" class="auto internal xref">Section 4.4.5.2</a>)</td>
               </tr>
               <tr>
                 <td class="text-left" rowspan="1" colspan="1">
@@ -3403,7 +3403,7 @@ sources shown.<a href="#section-4.4.5-1" class="pilcrow">¶</a></p>
                   <code>cnf</code>
 </td>
                 <td class="text-left" rowspan="1" colspan="1">
-                  <code>jkt</code> containing the thumbprint of the continuing client's DPoP key</td>
+                  <code>jkt</code> from the assertion's <code>cnf</code> claim</td>
               </tr>
               <tr>
                 <td class="text-left" rowspan="1" colspan="1">
@@ -3474,7 +3474,7 @@ it, because several clients can map to one actor.<a href="#section-4.4.5.2-5" cl
             <h5 id="name-example-id-jag-for-trackerr">
 <a href="#section-4.4.5.3" class="section-number selfRef">4.4.5.3. </a><a href="#name-example-id-jag-for-trackerr" class="section-name selfRef">Example ID-JAG for TrackerRAS</a>
             </h5>
-<p id="section-4.4.5.3-1">The following ID-JAG is returned in <a href="#example-gateway-continue" class="auto internal xref">Appendix B.1.4</a>.<a href="#section-4.4.5.3-1" class="pilcrow">¶</a></p>
+<p id="section-4.4.5.3-1">The IdP returns the following ID-JAG in <a href="#example-gateway-continue" class="auto internal xref">Appendix B.1.4</a>.<a href="#section-4.4.5.3-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-4.4.5.3-2.1">
                 <p id="section-4.4.5.3-2.1.1">The <code>client_id</code> is <code>tracker-gw-27</code>, ToolGateway's client identifier at
@@ -3571,9 +3571,9 @@ ID-JAG claim, or a management API.<a href="#section-4.4.6-3.5.1" class="pilcrow"
 <p id="section-4.4.6-5">Before redeeming the ID-JAG, the client can also check whether the
 granted access is sufficient for the intended operation
 (<a href="#example-gateway-checklist" class="auto internal xref">Appendix B.1.6</a>).<a href="#section-4.4.6-5" class="pilcrow">¶</a></p>
-<p id="section-4.4.6-6">For the response to ToolGateway, see <a href="#example-gateway-continue" class="auto internal xref">Appendix B.1.4</a>.
-For the decoded ID-JAG and its redemption, see <a href="#onward-example" class="auto internal xref">Section 4.4.5.3</a>
-and <a href="#example-gateway-terminal" class="auto internal xref">Appendix B.1.5</a>.<a href="#section-4.4.6-6" class="pilcrow">¶</a></p>
+<p id="section-4.4.6-6">See <a href="#example-gateway-continue" class="auto internal xref">Appendix B.1.4</a> for the response to ToolGateway,
+<a href="#onward-example" class="auto internal xref">Section 4.4.5.3</a> for the decoded ID-JAG, and
+<a href="#example-gateway-terminal" class="auto internal xref">Appendix B.1.5</a> for its redemption.<a href="#section-4.4.6-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="error-response">
@@ -3682,7 +3682,8 @@ present the grant to the target RAS.<a href="#section-4.5-1" class="pilcrow">¶<
 <p id="section-4.5-2">To redeem the ID-JAG, the client uses the DPoP-bound JWT grant
 (<code>urn:ietf:params:oauth:grant-type:jwt-dpop</code>) and a fresh proof of
 the bound key (<span>[<a href="#I-D.parecki-oauth-jwt-dpop-grant" class="cite xref">I-D.parecki-oauth-jwt-dpop-grant</a>]</span>, Section 9.11.1.2.1
-of <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>).<a href="#section-4.5-2" class="pilcrow">¶</a></p>
+of <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>). This document
+abbreviates the grant type as <code>jwt-dpop</code>.<a href="#section-4.5-2" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-4.5-3.1">
             <p id="section-4.5-3.1.1">A RAS that does not implement continuation can accept this grant
@@ -3745,8 +3746,8 @@ permitted.<a href="#section-4.6-5.4.1" class="pilcrow">¶</a></p>
 <code>invalid_target</code>:</dt>
           <dd style="margin-left: 1.5em" id="section-4.6-5.6">
             <p id="section-4.6-5.6.1">The client checks the audience, the resource requirements, and whether
-the target RAS supports the DPoP-bound JWT grant
-(<a href="#continuation-authorization" class="auto internal xref">Section 4.4.4.3</a>). It corrects the request or stops.<a href="#section-4.6-5.6.1" class="pilcrow">¶</a></p>
+the target RAS supports <code>jwt-dpop</code> (<a href="#continuation-authorization" class="auto internal xref">Section 4.4.4.3</a>). It
+corrects the request or stops.<a href="#section-4.6-5.6.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 <dt id="section-4.6-5.7">
@@ -3779,8 +3780,8 @@ is sufficient for the operation. Otherwise, it stops.<a href="#section-4.6-5.8.1
 <code>cnf</code> claim and that any client authentication matches its
 <code>client_id</code>. If the ID-JAG has expired or cannot be used again, the
 client exchanges a fresh assertion for a new one (<a href="#lost-response" class="auto internal xref">Section 4.6.3</a>).
-If the target RAS also rejects the new ID-JAG with <code>invalid_grant</code>,
-the client stops.<a href="#section-4.6-7.2.1" class="pilcrow">¶</a></p>
+If the RAS also rejects the new ID-JAG with <code>invalid_grant</code>, the
+client stops.<a href="#section-4.6-7.2.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 <dt id="section-4.6-7.3">
@@ -3980,8 +3981,7 @@ H1 and H3 only (<a href="#lifecycle-ending" class="auto internal xref">Section 5
         <h3 id="name-chain-authorization">
 <a href="#section-5.1" class="section-number selfRef">5.1. </a><a href="#name-chain-authorization" class="section-name selfRef">Chain Authorization</a>
         </h3>
-<p id="section-5.1-1">At chain establishment the IdP <span class="bcp14">MUST</span> record the following chain
-authorization.<a href="#section-5.1-1" class="pilcrow">¶</a></p>
+<p id="section-5.1-1">When establishing a chain, the IdP <span class="bcp14">MUST</span> record the following.<a href="#section-5.1-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-5.1-2.1">
             <p id="section-5.1-2.1.1">The authenticated user and tenant.<a href="#section-5.1-2.1.1" class="pilcrow">¶</a></p>
@@ -5098,7 +5098,7 @@ to the base profile.<a href="#appendix-A.1-1" class="pilcrow">¶</a></p>
             </tr>
             <tr>
               <td class="text-left" rowspan="1" colspan="1">Continuation-aware RAS</td>
-              <td class="text-left" rowspan="1" colspan="1">Handle and access token binding (<a href="#ras-processing" class="auto internal xref">Section 4.2</a>), continuation metadata (<a href="#metadata-ras" class="auto internal xref">Section 6.2</a>), and the DPoP-bound JWT grant (<a href="#onward-redemption" class="auto internal xref">Section 4.5</a>). Assertion issuance if it acts as the CAI (<a href="#assertion-issuance" class="auto internal xref">Section 4.3</a>).</td>
+              <td class="text-left" rowspan="1" colspan="1">Handle and access token binding (<a href="#ras-processing" class="auto internal xref">Section 4.2</a>), continuation metadata (<a href="#metadata-ras" class="auto internal xref">Section 6.2</a>), and the <code>jwt-dpop</code> grant (<a href="#onward-redemption" class="auto internal xref">Section 4.5</a>). Assertion issuance if it acts as the CAI (<a href="#assertion-issuance" class="auto internal xref">Section 4.3</a>).</td>
             </tr>
             <tr>
               <td class="text-left" rowspan="1" colspan="1">Separate CAI, if used</td>
@@ -5106,11 +5106,11 @@ to the base profile.<a href="#appendix-A.1-1" class="pilcrow">¶</a></p>
             </tr>
             <tr>
               <td class="text-left" rowspan="1" colspan="1">Continuing client</td>
-              <td class="text-left" rowspan="1" colspan="1">Assertion requests, the continuation exchange, and the DPoP-bound JWT grant (<a href="#assertion-request" class="auto internal xref">Section 4.3.3.1</a>, <a href="#request" class="auto internal xref">Section 4.4.1</a>, <a href="#onward-redemption" class="auto internal xref">Section 4.5</a>)</td>
+              <td class="text-left" rowspan="1" colspan="1">Assertion requests, the continuation exchange, and the <code>jwt-dpop</code> grant (<a href="#assertion-request" class="auto internal xref">Section 4.3.3.1</a>, <a href="#request" class="auto internal xref">Section 4.4.1</a>, <a href="#onward-redemption" class="auto internal xref">Section 4.5</a>)</td>
             </tr>
             <tr>
               <td class="text-left" rowspan="1" colspan="1">RAS that accepts onward ID-JAGs without implementing continuation</td>
-              <td class="text-left" rowspan="1" colspan="1">The DPoP-bound JWT grant (<a href="#onward-redemption" class="auto internal xref">Section 4.5</a>)</td>
+              <td class="text-left" rowspan="1" colspan="1">The <code>jwt-dpop</code> grant (<a href="#onward-redemption" class="auto internal xref">Section 4.5</a>)</td>
             </tr>
             <tr>
               <td class="text-left" rowspan="1" colspan="1">RAS that accepts only root ID-JAGs without implementing continuation</td>
@@ -5145,8 +5145,7 @@ complete example, including error handling (<a href="#client-recovery" class="au
 see <a href="#example-gateway" class="auto internal xref">Appendix B.1</a>.<a href="#appendix-A.1-4.3.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="appendix-A.1-4.4">
-            <p id="appendix-A.1-4.4.1">The target RAS supports the DPoP-bound JWT grant
-(<a href="#onward-redemption" class="auto internal xref">Section 4.5</a>).<a href="#appendix-A.1-4.4.1" class="pilcrow">¶</a></p>
+            <p id="appendix-A.1-4.4.1">The target RAS supports <code>jwt-dpop</code> (<a href="#onward-redemption" class="auto internal xref">Section 4.5</a>).<a href="#appendix-A.1-4.4.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 <p id="appendix-A.1-5">Grant anchors, subtree revocation, shared limits, idempotent retry, and
@@ -5228,7 +5227,7 @@ in <a href="#separate-cai" class="auto internal xref">Section 4.3.2.1</a> are to
 (<a href="#example-gateway-provisioning" class="auto internal xref">Appendix B.1.1</a>).<a href="#appendix-A.3-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="appendix-A.3-2.1">
-            <p id="appendix-A.3-2.1.1">The continuing client needs all of the following.<a href="#appendix-A.3-2.1.1" class="pilcrow">¶</a></p>
+            <p id="appendix-A.3-2.1.1">The continuing client needs the following.<a href="#appendix-A.3-2.1.1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="appendix-A.3-2.1.2.1">
                 <p id="appendix-A.3-2.1.2.1.1">Credentials at the CAI and the IdP, any credentials the target RAS
@@ -5265,7 +5264,7 @@ identifies the assigned workload.<a href="#appendix-A.3-2.2.2.2.1" class="pilcro
             </ul>
 </li>
           <li class="normal" id="appendix-A.3-2.3">
-            <p id="appendix-A.3-2.3.1">The IdP needs all of the following.<a href="#appendix-A.3-2.3.1" class="pilcrow">¶</a></p>
+            <p id="appendix-A.3-2.3.1">The IdP needs the following.<a href="#appendix-A.3-2.3.1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="appendix-A.3-2.3.2.1">
                 <p id="appendix-A.3-2.3.2.1.1">The continuing client's actor mapping and issuer pairing. The CAI
@@ -5275,8 +5274,7 @@ Otherwise every continuation fails the <code>act</code> comparison with
 <code>invalid_request</code>.<a href="#appendix-A.3-2.3.2.1.1" class="pilcrow">¶</a></p>
 </li>
               <li class="normal" id="appendix-A.3-2.3.2.2">
-                <p id="appendix-A.3-2.3.2.2.1">The continuing client's identifier at the target RAS
-(<a href="#onward-actor" class="auto internal xref">Section 4.4.5.2</a>).<a href="#appendix-A.3-2.3.2.2.1" class="pilcrow">¶</a></p>
+                <p id="appendix-A.3-2.3.2.2.1">The client's identifier at the target RAS (<a href="#onward-actor" class="auto internal xref">Section 4.4.5.2</a>).<a href="#appendix-A.3-2.3.2.2.1" class="pilcrow">¶</a></p>
 </li>
               <li class="normal" id="appendix-A.3-2.3.2.3">
                 <p id="appendix-A.3-2.3.2.3.1">If its registrations are tenant-specific, a client registration that
@@ -5306,9 +5304,8 @@ that it accepts a particular request (Section 7.2 of
 <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>).<a href="#appendix-A.3-2.4.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="appendix-A.3-2.5">
-            <p id="appendix-A.3-2.5.1">The target RAS supports the DPoP-bound JWT grant
-(<a href="#onward-redemption" class="auto internal xref">Section 4.5</a>). For a target without it, the IdP returns
-<code>invalid_target</code> (<a href="#continuation-authorization" class="auto internal xref">Section 4.4.4.3</a>).<a href="#appendix-A.3-2.5.1" class="pilcrow">¶</a></p>
+            <p id="appendix-A.3-2.5.1">The target RAS supports <code>jwt-dpop</code> (<a href="#onward-redemption" class="auto internal xref">Section 4.5</a>). Otherwise,
+the IdP returns <code>invalid_target</code> (<a href="#continuation-authorization" class="auto internal xref">Section 4.4.4.3</a>).<a href="#appendix-A.3-2.5.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 </section>
@@ -5341,7 +5338,7 @@ authorizations for the same hop (<a href="#hop-activation" class="auto internal 
 access token, unless the target RAS accepts each ID-JAG only once
 (Section 4.4.4 of <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>).
 After that, replacing the access token requires a new continuation
-unless the target RAS issued a refresh token.<a href="#appendix-A.4-5" class="pilcrow">¶</a></p>
+unless that RAS issued a refresh token.<a href="#appendix-A.4-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="implementation-state">
@@ -5555,8 +5552,7 @@ request from AgentApp to ToolGateway and then to the issue tracker API
 (<a href="#protocol-overview" class="auto internal xref">Section 1.2</a>). The other examples show how the source of the
 continuation handle and the lifetime of the chain can vary.<a href="#appendix-B-1" class="pilcrow">¶</a></p>
 <p id="appendix-B-2">The examples label hops H0, H1, and so on. For example, "TT with H0"
-means a Transaction Token that carries the continuation handle for
-hop H0.<a href="#appendix-B-2" class="pilcrow">¶</a></p>
+means a Transaction Token that carries the handle for hop H0.<a href="#appendix-B-2" class="pilcrow">¶</a></p>
 <div id="example-gateway">
 <section id="appendix-B.1">
         <h3 id="name-gateway-with-a-co-located-r">
@@ -5921,7 +5917,7 @@ redeeming the ID-JAG (<a href="#example-gateway-checklist" class="auto internal 
 thumbprint of its DPoP key (<a href="#onward-redemption" class="auto internal xref">Section 4.5</a>). If the check fails,
 it stops before contacting TrackerRAS. Otherwise, it sends the
 <code>access_token</code> value from the IdP unchanged in <code>assertion</code> and uses the
-DPoP-bound JWT grant at TrackerRAS. The separate <code>client_assertion</code>
+<code>jwt-dpop</code> grant at TrackerRAS. The separate <code>client_assertion</code>
 authenticates ToolGateway to TrackerRAS.<a href="#appendix-B.1.5-1" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="appendix-B.1.5-2">
 <pre>

@@ -491,9 +491,9 @@ Table of Contents
 
 3.1.  JWT Header
 
-   The Identity Continuation Assertion is a JWT [RFC7519] in JSON Web
-   Signature (JWS) Compact Serialization.  Its media type is
-   application/oauth-identity-continuation+jwt (Section 9).
+   The assertion is a JWT [RFC7519] in JSON Web Signature (JWS) Compact
+   Serialization.  Its media type is application/oauth-identity-
+   continuation+jwt (Section 9).
 
    The CAI MUST set the JSON Object Signing and Encryption (JOSE) typ
    header parameter to oauth-identity-continuation+jwt.  The CAI MUST
@@ -1184,8 +1184,8 @@ Table of Contents
 
    The continuing client exchanges the CAI's assertion for an ID-JAG.
    It specifies the target RAS and requested access only in this
-   exchange and needs a resolvable client identity at the target RAS
-   (Section 4.4.5.2).
+   exchange.  The IdP needs a way to resolve the client's identifier at
+   that RAS (Section 4.4.5.2).
 
 4.4.1.  Continuation Request
 
@@ -1487,9 +1487,8 @@ Table of Contents
    [I-D.ietf-oauth-identity-assertion-authz-grant] with these additional
    rules.
 
-   *  Failure to resolve the user's subject identifier or the continuing
-      client's identifier at the target RAS (Section 4.4.5) yields
-      access_denied.
+   *  Failure to resolve the user's subject identifier or the client's
+      identifier at the target RAS (Section 4.4.5) yields access_denied.
 
    *  When the client omits resource, the IdP can issue a grant without
       resource restrictions only if both chain authorization and current
@@ -1537,26 +1536,26 @@ Table of Contents
    selection.  When present, the following claims take their values from
    the sources shown.
 
-   +==============================+===================================+
-   | Claim                        | Source of the value               |
-   +==============================+===================================+
-   | client_id                    | Continuing client's identifier at |
-   |                              | the target RAS (Section 4.4.5.2)  |
-   +------------------------------+-----------------------------------+
-   | tenant                       | User's tenant in the chain        |
-   |                              | authorization                     |
-   +------------------------------+-----------------------------------+
-   | auth_time, acr, amr          | Recorded root authentication      |
-   |                              | context                           |
-   +------------------------------+-----------------------------------+
-   | act                          | Current actor and any inherited   |
-   |                              | act (Section 4.4.5.2)             |
-   +------------------------------+-----------------------------------+
-   | cnf                          | jkt containing the thumbprint of  |
-   |                              | the continuing client's DPoP key  |
-   +------------------------------+-----------------------------------+
-   | identity_continuation_handle | Fresh handle for the child hop    |
-   +------------------------------+-----------------------------------+
+    +==============================+=================================+
+    | Claim                        | Source of the value             |
+    +==============================+=================================+
+    | client_id                    | Client's identifier at the      |
+    |                              | target RAS (Section 4.4.5.2)    |
+    +------------------------------+---------------------------------+
+    | tenant                       | User's tenant in the chain      |
+    |                              | authorization                   |
+    +------------------------------+---------------------------------+
+    | auth_time, acr, amr          | Recorded root authentication    |
+    |                              | context                         |
+    +------------------------------+---------------------------------+
+    | act                          | Current actor and any inherited |
+    |                              | act (Section 4.4.5.2)           |
+    +------------------------------+---------------------------------+
+    | cnf                          | jkt from the assertion's cnf    |
+    |                              | claim                           |
+    +------------------------------+---------------------------------+
+    | identity_continuation_handle | Fresh handle for the child hop  |
+    +------------------------------+---------------------------------+
 
                                  Table 3
 
@@ -1609,7 +1608,7 @@ Table of Contents
 
 4.4.5.3.  Example ID-JAG for TrackerRAS
 
-   The following ID-JAG is returned in Appendix B.1.4.
+   The IdP returns the following ID-JAG in Appendix B.1.4.
 
    *  The client_id is tracker-gw-27, ToolGateway's client identifier at
       TrackerRAS.  It differs from the sub in the outer act, which keeps
@@ -1689,8 +1688,8 @@ Table of Contents
    granted access is sufficient for the intended operation
    (Appendix B.1.6).
 
-   For the response to ToolGateway, see Appendix B.1.4.  For the decoded
-   ID-JAG and its redemption, see Section 4.4.5.3 and Appendix B.1.5.
+   See Appendix B.1.4 for the response to ToolGateway, Section 4.4.5.3
+   for the decoded ID-JAG, and Appendix B.1.5 for its redemption.
 
 4.4.7.  Error Response
 
@@ -1777,7 +1776,8 @@ Table of Contents
    To redeem the ID-JAG, the client uses the DPoP-bound JWT grant
    (urn:ietf:params:oauth:grant-type:jwt-dpop) and a fresh proof of the
    bound key ([I-D.parecki-oauth-jwt-dpop-grant], Section 9.11.1.2.1 of
-   [I-D.ietf-oauth-identity-assertion-authz-grant]).
+   [I-D.ietf-oauth-identity-assertion-authz-grant]).  This document
+   abbreviates the grant type as jwt-dpop.
 
    *  A RAS that does not implement continuation can accept this grant
       and may issue a bearer access token under the base profile.
@@ -1812,8 +1812,8 @@ Table of Contents
       target might be permitted.
 
    invalid_target:  The client checks the audience, the resource
-      requirements, and whether the target RAS supports the DPoP-bound
-      JWT grant (Section 4.4.4.3).  It corrects the request or stops.
+      requirements, and whether the target RAS supports jwt-dpop
+      (Section 4.4.4.3).  It corrects the request or stops.
 
    invalid_scope, invalid_authorization_details:  The client corrects
       the requested access or requests other access that is sufficient
@@ -1832,8 +1832,8 @@ Table of Contents
       the ID-JAG's cnf claim and that any client authentication matches
       its client_id.  If the ID-JAG has expired or cannot be used again,
       the client exchanges a fresh assertion for a new one
-      (Section 4.6.3).  If the target RAS also rejects the new ID-JAG
-      with invalid_grant, the client stops.
+      (Section 4.6.3).  If the RAS also rejects the new ID-JAG with
+      invalid_grant, the client stops.
 
    access_denied:  The client stops.  A new ID-JAG does not resolve the
       error.
@@ -1985,8 +1985,7 @@ Table of Contents
 
 5.1.  Chain Authorization
 
-   At chain establishment the IdP MUST record the following chain
-   authorization.
+   When establishing a chain, the IdP MUST record the following.
 
    *  The authenticated user and tenant.
 
@@ -2805,44 +2804,44 @@ A.1.  Minimal Implementation
    The following table lists what each party needs to support in
    addition to the base profile.
 
-     +====================+==========================================+
-     | Party              | Additional support                       |
-     +====================+==========================================+
-     | Root client        | None                                     |
-     +--------------------+------------------------------------------+
-     | IdP                | Chain and hop state, assertion           |
-     |                    | validation, continuation authorization,  |
-     |                    | replay prevention, and limits            |
-     |                    | (Section 4.1, Section 4.4, Section 5)    |
-     +--------------------+------------------------------------------+
-     | Continuation-aware | Handle and access token binding          |
-     | RAS                | (Section 4.2), continuation metadata     |
-     |                    | (Section 6.2), and the DPoP-bound JWT    |
-     |                    | grant (Section 4.5).  Assertion issuance |
-     |                    | if it acts as the CAI (Section 4.3).     |
-     +--------------------+------------------------------------------+
-     | Separate CAI, if   | Assertion issuance (Section 4.3)         |
-     | used               |                                          |
-     +--------------------+------------------------------------------+
-     | Continuing client  | Assertion requests, the continuation     |
-     |                    | exchange, and the DPoP-bound JWT grant   |
-     |                    | (Section 4.3.3.1, Section 4.4.1,         |
-     |                    | Section 4.5)                             |
-     +--------------------+------------------------------------------+
-     | RAS that accepts   | The DPoP-bound JWT grant (Section 4.5)   |
-     | onward ID-JAGs     |                                          |
-     | without            |                                          |
-     | implementing       |                                          |
-     | continuation       |                                          |
-     +--------------------+------------------------------------------+
-     | RAS that accepts   | None                                     |
-     | only root ID-JAGs  |                                          |
-     | without            |                                          |
-     | implementing       |                                          |
-     | continuation       |                                          |
-     +--------------------+------------------------------------------+
+     +====================+=========================================+
+     | Party              | Additional support                      |
+     +====================+=========================================+
+     | Root client        | None                                    |
+     +--------------------+-----------------------------------------+
+     | IdP                | Chain and hop state, assertion          |
+     |                    | validation, continuation authorization, |
+     |                    | replay prevention, and limits           |
+     |                    | (Section 4.1, Section 4.4, Section 5)   |
+     +--------------------+-----------------------------------------+
+     | Continuation-aware | Handle and access token binding         |
+     | RAS                | (Section 4.2), continuation metadata    |
+     |                    | (Section 6.2), and the jwt-dpop grant   |
+     |                    | (Section 4.5).  Assertion issuance if   |
+     |                    | it acts as the CAI (Section 4.3).       |
+     +--------------------+-----------------------------------------+
+     | Separate CAI, if   | Assertion issuance (Section 4.3)        |
+     | used               |                                         |
+     +--------------------+-----------------------------------------+
+     | Continuing client  | Assertion requests, the continuation    |
+     |                    | exchange, and the jwt-dpop grant        |
+     |                    | (Section 4.3.3.1, Section 4.4.1,        |
+     |                    | Section 4.5)                            |
+     +--------------------+-----------------------------------------+
+     | RAS that accepts   | The jwt-dpop grant (Section 4.5)        |
+     | onward ID-JAGs     |                                         |
+     | without            |                                         |
+     | implementing       |                                         |
+     | continuation       |                                         |
+     +--------------------+-----------------------------------------+
+     | RAS that accepts   | None                                    |
+     | only root ID-JAGs  |                                         |
+     | without            |                                         |
+     | implementing       |                                         |
+     | continuation       |                                         |
+     +--------------------+-----------------------------------------+
 
-                                  Table 7
+                                 Table 7
 
    The IdP and the RAS each keep their own authorization state and do
    not need to synchronize it (Section 4.2.1).  A minimal implementation
@@ -2867,7 +2866,7 @@ A.1.  Minimal Implementation
       complete example, including error handling (Section 4.6), see
       Appendix B.1.
 
-   *  The target RAS supports the DPoP-bound JWT grant (Section 4.5).
+   *  The target RAS supports jwt-dpop (Section 4.5).
 
    Grant anchors, subtree revocation, shared limits, idempotent retry,
    and a separate CAI can be added later.  Without grant anchors, a
@@ -2928,7 +2927,7 @@ A.3.  Client Registration and Provisioning
    Before deployment, check the configuration of each participant
    (Appendix B.1.1).
 
-   *  The continuing client needs all of the following.
+   *  The continuing client needs the following.
 
       -  Credentials at the CAI and the IdP, any credentials the target
          RAS requires, and one DPoP key for the three requests in this
@@ -2955,7 +2954,7 @@ A.3.  Client Registration and Provisioning
       -  For a forwarded request or a scheduled run, authenticated state
          identifies the assigned workload.
 
-   *  The IdP needs all of the following.
+   *  The IdP needs the following.
 
       -  The continuing client's actor mapping and issuer pairing.  The
          CAI and the IdP need to map the client's registrations to the
@@ -2963,8 +2962,7 @@ A.3.  Client Registration and Provisioning
          Otherwise every continuation fails the act comparison with
          invalid_request.
 
-      -  The continuing client's identifier at the target RAS
-         (Section 4.4.5.2).
+      -  The client's identifier at the target RAS (Section 4.4.5.2).
 
       -  If its registrations are tenant-specific, a client registration
          that applies to each tenant whose chains the client continues
@@ -2987,9 +2985,8 @@ A.3.  Client Registration and Provisioning
       rules, not that it accepts a particular request (Section 7.2 of
       [I-D.ietf-oauth-identity-assertion-authz-grant]).
 
-   *  The target RAS supports the DPoP-bound JWT grant (Section 4.5).
-      For a target without it, the IdP returns invalid_target
-      (Section 4.4.4.3).
+   *  The target RAS supports jwt-dpop (Section 4.5).  Otherwise, the
+      IdP returns invalid_target (Section 4.4.4.3).
 
 A.4.  Access Token Reuse
 
@@ -3015,7 +3012,7 @@ A.4.  Access Token Reuse
    the access token, unless the target RAS accepts each ID-JAG only once
    (Section 4.4.4 of [I-D.ietf-oauth-identity-assertion-authz-grant]).
    After that, replacing the access token requires a new continuation
-   unless the target RAS issued a refresh token.
+   unless that RAS issued a refresh token.
 
 A.5.  Server State
 
@@ -3159,8 +3156,7 @@ Appendix B.  Examples
    continuation handle and the lifetime of the chain can vary.
 
    The examples label hops H0, H1, and so on.  For example, "TT with H0"
-   means a Transaction Token that carries the continuation handle for
-   hop H0.
+   means a Transaction Token that carries the handle for hop H0.
 
 B.1.  Gateway with a Co-located RAS and CAI
 
@@ -3448,7 +3444,7 @@ B.1.5.  ToolGateway Redeems the ID-JAG at TrackerRAS
    thumbprint of its DPoP key (Section 4.5).  If the check fails, it
    stops before contacting TrackerRAS.  Otherwise, it sends the
    access_token value from the IdP unchanged in assertion and uses the
-   DPoP-bound JWT grant at TrackerRAS.  The separate client_assertion
+   jwt-dpop grant at TrackerRAS.  The separate client_assertion
    authenticates ToolGateway to TrackerRAS.
 
    POST /token HTTP/1.1
