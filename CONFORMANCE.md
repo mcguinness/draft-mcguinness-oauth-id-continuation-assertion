@@ -130,6 +130,9 @@ Unless a case says otherwise, assume:
   active, but no assertion for it can satisfy the policy.
 * Contrast: with `scope=tickets.read tickets.write`, the IdP can grant
   `tickets.read` alone.
+* Contrast: the request also contains an authorization detail of an
+  unsupported type. The response is `invalid_authorization_details`,
+  because stronger authentication alone would not resolve the failure.
 * Sections: 4.4.4.3, 4.4.5.1, 4.6.
 
 ## Tenant and Trust Changes

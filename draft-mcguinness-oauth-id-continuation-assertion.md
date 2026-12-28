@@ -1431,12 +1431,12 @@ If grant processing fails for several reasons, the IdP returns
 or violates its type definition (Section 5 of {{RFC9396}}). Otherwise
 it MAY return any corresponding error.
 
-If the audience or the grant is not permitted because the chain's
-authentication context (`auth_time`, `acr`, `amr`) is insufficient, the
-IdP MAY return `insufficient_user_authentication` instead of the error
-specified above. Section 9.3 of
-{{I-D.ietf-oauth-identity-assertion-authz-grant}} describes this error
-for the initial token exchange.
+If the only reason the IdP cannot permit the audience or issue the
+minimum grant is that the chain's authentication context (`auth_time`,
+`acr`, `amr`) is insufficient, the IdP MAY return
+`insufficient_user_authentication` instead of the error specified above.
+Section 9.3 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}
+describes this error for the initial token exchange.
 
 ### ID-JAG Construction {#onward-id-jag}
 
