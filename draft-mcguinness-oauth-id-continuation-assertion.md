@@ -2515,7 +2515,9 @@ Before deployment, check the configuration of each participant
     that CAI, and the CAI's verification key for that algorithm
     ({{names}}, {{issuer-trust}}). The protocol does not negotiate the
     algorithm, so the IdP and the CAI agree on it before the CAI issues
-    assertions.
+    assertions. The algorithms the IdP advertises for ID Tokens,
+    ID-JAGs, and DPoP proofs do not show which ones it accepts from a
+    CAI.
   * For `ML-DSA-65`, a token endpoint that accepts larger requests. The
     signature alone takes 4,412 characters in the assertion.
 
