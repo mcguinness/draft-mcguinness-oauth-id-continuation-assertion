@@ -1557,10 +1557,11 @@ Table of Contents
    or violates its type definition (Section 5 of [RFC9396]).  Otherwise
    it MAY return any corresponding error.
 
-   If the audience or the grant is not permitted because the chain's
-   authentication context (auth_time, acr, amr) is insufficient, the IdP
-   MAY return insufficient_user_authentication instead of the error
-   specified above.  Section 9.3 of
+   If the only reason the IdP cannot permit the audience or issue the
+   minimum grant is that the chain's authentication context (auth_time,
+   acr, amr) is insufficient, the IdP MAY return
+   insufficient_user_authentication instead of the error specified
+   above.  Section 9.3 of
    [I-D.ietf-oauth-identity-assertion-authz-grant] describes this error
    for the initial token exchange.
 
@@ -2464,10 +2465,11 @@ Table of Contents
    In both cases, the IdP still authenticates the client, matches the
    actor (Section 4.4.3), and enforces chain authorization and policy.
 
-   The exposure covers every active chain with a hop at a compromised
-   RAS, or at any RAS whose hops a compromised CAI attests, and every
-   target those chains permit.  If the attacker also controls a
-   permitted client, only chain authorization, policy, and limits
+   The exposure is limited to hops whose handles the attacker knows,
+   that can still continue, and for which the IdP trusts the CAI.  From
+   such a hop, continuation can reach any target that chain
+   authorization and current policy permit.  If the attacker also
+   controls a permitted client, only those, revocation, and limits
    restrict its access.
 
    This specification gives the IdP no way to detect a false
