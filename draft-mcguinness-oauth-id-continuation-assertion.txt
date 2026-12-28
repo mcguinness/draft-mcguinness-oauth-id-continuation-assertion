@@ -125,7 +125,7 @@ Table of Contents
        4.4.5.  ID-JAG Construction
          4.4.5.1.  Tenant and Authentication Context
          4.4.5.2.  Actor and Client Identifier
-         4.4.5.3.  Example ID-JAG for TrackerRAS
+         4.4.5.3.  Example ID-JAG
        4.4.6.  Successful Response
        4.4.7.  Error Response
        4.4.8.  Idempotent Retry (Optional)
@@ -490,6 +490,9 @@ Table of Contents
    urn:ietf:params:oauth:token-type:identity-continuation.  The JWT
    profile of [RFC7523] does not apply.
 
+   The examples in this section and Section 4 use the scenario in
+   Section 1.2.
+
 3.1.  JWT Header
 
    The assertion is a JWT [RFC7519] in JSON Web Signature (JWS) Compact
@@ -510,9 +513,9 @@ Table of Contents
 
 3.2.  Claims
 
-   In this example (Section 1.2), act identifies ToolGateway, cnf
-   identifies its key (Section 6.1 of [RFC9449]), and the handle lets
-   the IdP identify Alice.
+   In the following example, act identifies the current actor, cnf
+   identifies the continuing client's key (Section 6.1 of [RFC9449]),
+   and the handle lets the IdP identify the user.
 
    {
      "iss": "https://ras.gateway.example/",
@@ -642,8 +645,8 @@ Table of Contents
    subject token is an ID Token, a Security Assertion Markup Language
    (SAML) assertion, or a refresh token where supported.  This
    specification adds no request parameter.  Processing an actor_token
-   is outside the scope of both profiles.  See Appendix B.1.2 for
-   AgentApp's ID-JAG.
+   is outside the scope of both profiles.  See Appendix B.1.2 for an
+   example root ID-JAG.
 
 4.1.2.  Chain Establishment
 
@@ -993,9 +996,10 @@ Table of Contents
    requests access at the IdP (Section 4.4.1).  The CAI identifies the
    actor from client authentication (Section 4.3.1.1).
 
-   ToolGateway presents AgentApp's access token as the subject token.
-   It authenticates with its own client assertion and signs the DPoP
-   proof with its own key.  For a Transaction Token, see Appendix B.2.2.
+   In the following example, the client presents the access token it
+   received from its caller as the subject token.  It authenticates with
+   its own client assertion and signs the DPoP proof with its own key.
+   For a Transaction Token, see Appendix B.2.2.
 
    POST /token HTTP/1.1
    Host: ras.gateway.example
@@ -1070,7 +1074,7 @@ Table of Contents
    issued_token_type matches the requested_token_type it sent.  It then
    validates the IdP issuer identifier (Section 4.3.5).
 
-   GatewayRAS returns the assertion and the IdP issuer identifier.
+   The following is an example of a successful response.
 
    HTTP/1.1 200 OK
    Content-Type: application/json
@@ -1087,8 +1091,8 @@ Table of Contents
      "expires_in": 120
    }
 
-   For the decoded assertion, see Section 3.2.  ToolGateway uses the
-   issuer identifier as shown in Appendix B.1.3.
+   See Section 3.2 for the decoded assertion and Appendix B.1.3 for the
+   client's use of the issuer identifier.
 
 4.3.3.4.  Error Response
 
@@ -1214,10 +1218,10 @@ Table of Contents
    assertion's act claim identifies the authenticated client as the
    actor (Section 4.4.3).
 
-   ToolGateway requests tickets.read at the IdP.  It presents the
-   assertion from GatewayRAS as the subject_token, authenticates with a
-   separate client_assertion, and signs a fresh proof with the same DPoP
-   key.
+   In the following example, the client requests an ID-JAG with the
+   scope tickets.read.  It presents the assertion as the subject_token,
+   authenticates with a separate client_assertion, and signs a fresh
+   proof with the DPoP key it used at the CAI.
 
    POST /token HTTP/1.1
    Host: idp.example
@@ -1281,21 +1285,20 @@ Table of Contents
    assertion's issuer for that client or return invalid_client.  The
    configured mapping still determines actor identity (Appendix A.6.4).
 
-   For example, ToolGateway has a different client identifier at each
-   server (Appendix B.1.1).  GatewayRAS and the IdP map their own
-   registrations to the same actor.  When issuing the ID-JAG, the IdP
-   uses ToolGateway's registration, not the actor, to look up its client
-   identifier at TrackerRAS (Section 4.4.5.2), as shown in the following
-   figure.
+   A client can have a different client identifier at each server
+   (Appendix B.1.1).  The CAI and the IdP map their own registrations to
+   the same actor.  When issuing the ID-JAG, the IdP uses the client's
+   registration, not the actor, to look up its client identifier at the
+   target RAS (Section 4.4.5.2).  The following figure shows an example.
 
-     Client at GatewayRAS              Client at the IdP
-       gateway-local-42                  idp-gateway-83
-              |                          |            |
-              | mapped by GatewayRAS     | mapped by  | looked up by
-              |                          | the IdP    | the IdP
-              v                          v            v
-         Actor: iss = https://gateway.example/    Client at TrackerRAS
-                sub = tool-gateway                  tracker-gw-27
+   Client at the CAI                 Client at the IdP
+     gateway-local-42                  idp-gateway-83
+            |                          |            |
+            | mapped by the CAI        | mapped by  | looked up by
+            |                          | the IdP    | the IdP
+            v                          v            v
+       Actor: iss = https://gateway.example/    Client at the target RAS
+              sub = tool-gateway                  tracker-gw-27
 
 4.4.4.  Request Validation
 
@@ -1611,18 +1614,19 @@ Table of Contents
    that client's identifier at the IdP.  The actor alone does not
    determine it, because several clients can map to one actor.
 
-4.4.5.3.  Example ID-JAG for TrackerRAS
+4.4.5.3.  Example ID-JAG
 
-   The IdP returns the following ID-JAG in Appendix B.1.4.
+   The following is an example of an ID-JAG that the IdP returns in a
+   continuation exchange (Appendix B.1.4).
 
-   *  The client_id is tracker-gw-27, ToolGateway's client identifier at
-      TrackerRAS.  It differs from the sub in the outer act, which keeps
-      ToolGateway's canonical identity, tool-gateway.
+   *  The client_id is tracker-gw-27, the client's identifier at the
+      target RAS.  The outermost act identifies the current actor by its
+      canonical iss and sub, https://gateway.example/ and tool-gateway.
 
-   *  AgentApp's root ID-JAG has no act, so there is no nested act.
+   *  The root ID-JAG has no act, so there is no nested act.
 
-   *  The tenant claim identifies Alice's tenant at the IdP.  TrackerRAS
-      uses acme-tracker for the same tenant (aud_tenant).
+   *  The tenant claim identifies the user's tenant at the IdP.  The
+      target RAS uses acme-tracker for the same tenant (aud_tenant).
 
    {
      "iss": "https://idp.example/",
@@ -1693,8 +1697,8 @@ Table of Contents
    granted access is sufficient for the intended operation
    (Appendix B.1.6).
 
-   See Appendix B.1.4 for the response to ToolGateway, Section 4.4.5.3
-   for the decoded ID-JAG, and Appendix B.1.5 for its redemption.
+   See Appendix B.1.4 for an example response, Section 4.4.5.3 for the
+   decoded ID-JAG, and Appendix B.1.5 for its redemption.
 
 4.4.7.  Error Response
 
@@ -1975,15 +1979,16 @@ Table of Contents
 
    None of these extends the chain's lifetime.
 
-   In this example ExpenseRAS and TravelRAS permit continuation.
+   The following figure shows an example chain in which RAS A and RAS B
+   permit continuation.
 
-   H0  ExpenseRAS
+   H0  RAS A
    |
-   +-- H1  TravelRAS
+   +-- H1  RAS B
    |   |
-   |   +-- H3  BookingRAS
+   |   +-- H3  RAS D
    |
-   +-- H2  ReceiptsRAS
+   +-- H2  RAS C
 
    The chain has four hops.  Root H0 has two children, H1 and H2
    (Section 5.4).  Revoking the H1 subtree stops continuation from H1
@@ -2014,10 +2019,10 @@ Table of Contents
    policy change can expand access while the chain is active
    (Section 7.2).
 
-   For example, suppose that tenant policy changes to permit MailRAS.
-   If the chain authorization permits only CalendarRAS, MailRAS remains
-   excluded from that chain.  If the chain authorization leaves the
-   choice of targets to current policy, MailRAS becomes eligible.
+   For example, suppose that tenant policy changes to permit RAS E.  If
+   the chain authorization permits only RAS B, RAS C, and RAS D, RAS E
+   remains excluded from that chain.  If the chain authorization leaves
+   the choice of targets to current policy, RAS E becomes eligible.
 
    Root audience and scope alone neither authorize nor limit later
    targets.  RAS permissions and CAI attestation confer no onward
