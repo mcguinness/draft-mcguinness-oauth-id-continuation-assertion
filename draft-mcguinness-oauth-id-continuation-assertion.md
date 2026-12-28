@@ -1879,11 +1879,16 @@ When establishing a chain, the IdP MUST record the following.
 * The maximum chain lifetime, if any ({{lifecycle-ending}}).
 
 The recorded values remain fixed for the chain's lifetime. Their
-representation is implementation-specific. By default, current policy
-can deny actors or targets that the chain authorization permits but
-cannot add any. A recorded restriction can instead leave the choice of
-actors or targets to current policy. In that case, a policy change can
-expand access while the chain is active ({{security-authorization}}).
+representation is implementation-specific. The chain authorization
+determines the permitted actors and targets in one of two ways.
+
+* It records which ones are permitted. Current policy can deny any of
+  them but cannot add others.
+* It records that current policy determines which ones are permitted. A
+  policy change can then expand access while the chain is active
+  ({{security-authorization}}).
+
+The first applies unless the chain authorization records the second.
 
 For example, suppose that tenant policy changes to permit RAS E. If the
 chain authorization permits only RAS B, RAS C, and RAS D, RAS E remains
