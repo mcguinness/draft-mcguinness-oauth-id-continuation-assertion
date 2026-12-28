@@ -81,6 +81,7 @@ normative:
 informative:
   RFC6755:
   RFC6838:
+  RFC8017:
   RFC8417:
   RFC8705:
   RFC9068:
@@ -2133,6 +2134,11 @@ In {{assertion-validation}}, explicit typing prevents substitution of
 another JWT such as an ID-JAG. The algorithm allowlist excludes
 unsigned and symmetric alternatives. Trusted issuer configuration
 prevents attacker-selected verification keys.
+
+The required algorithms differ from those of the base profile (Section 3
+of {{I-D.ietf-oauth-identity-assertion-authz-grant}}). `PS256` replaces
+`RS256` because Section 8 of {{RFC8017}} requires RSASSA-PSS in new
+applications. `ES384` replaces `ES256` for its larger security margin.
 
 `ES384` and `PS256` rely on different mathematical problems, so an
 issuer can change algorithms if only one is weakened. A sufficiently
