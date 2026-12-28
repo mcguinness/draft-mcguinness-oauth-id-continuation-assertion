@@ -1657,6 +1657,10 @@ Table of Contents
    Before using the access_token value, the client MUST verify that
    issued_token_type matches the requested_token_type it sent.
 
+   Before redeeming the ID-JAG, the client can also check whether the
+   granted access is sufficient for the intended operation
+   (Appendix B.1.6).
+
    For the response to ToolGateway, see Appendix B.1.4.  For the decoded
    ID-JAG and its redemption, see Section 4.4.5.3 and Appendix B.1.5.
 
@@ -1788,7 +1792,8 @@ Table of Contents
       the ID-JAG's cnf claim and that any client authentication matches
       its client_id.  If the ID-JAG has expired or cannot be used again,
       the client exchanges a fresh assertion for a new one
-      (Section 4.6.3).
+      (Section 4.6.3).  If the target RAS also rejects the new ID-JAG
+      with invalid_grant, the client stops.
 
    access_denied:  The client stops.  A new ID-JAG does not resolve the
       error.
@@ -1839,8 +1844,8 @@ Table of Contents
       root exchange, the new ID-JAG omits the handle (Section 4.1.2), so
       a later request to the CAI fails with invalid_request
       (Section 4.3.3.4).  If the IdP instead returns the original ID-JAG
-      when the client retries the root exchange, that ID-JAG keeps its
-      handle.
+      when the root client retries the root exchange, that ID-JAG keeps
+      its handle.
 
    After the IdP returns invalid_grant, the client can reuse the
    assertion only until expiry.  A new assertion requires all applicable
@@ -1849,9 +1854,9 @@ Table of Contents
 4.6.3.  Lost Responses
 
    After a lost response, the client can recover as follows.  Each new
-   request uses a fresh DPoP proof and repeats any client
-   authentication.  A request that presents the same assertion or ID-JAG
-   again uses the same key.
+   request uses a fresh DPoP proof and, if the client authenticates,
+   fresh client authentication.  A request that presents the same
+   assertion or ID-JAG again uses the same key.
 
    *  If the response from the CAI is lost, the client requests another
       assertion.  This adds no hop.
@@ -1875,9 +1880,10 @@ Table of Contents
 
    *  If the response from the target RAS is lost, the client presents
       the same ID-JAG again before it expires (Appendix A.4).  This adds
-      no hop.  If the RAS rejects the repeated ID-JAG, the client needs
-      a fresh assertion and a new ID-JAG, which adds a hop.  Idempotent
-      retry at the IdP does not help because it returns the same ID-JAG.
+      no hop.  If the RAS rejects the repeated ID-JAG with
+      invalid_grant, the client needs a fresh assertion and a new ID-
+      JAG, which adds a hop.  Idempotent retry at the IdP does not help
+      because it returns the same ID-JAG.
 
    On retry at the IdP, invalid_request does not indicate which check
    failed or whether the IdP offers idempotent retry.  Repeating the
@@ -3397,8 +3403,9 @@ B.1.6.  Reuse and Error Handling
    A later request can receive a partial grant.  Suppose AgentApp asks
    ToolGateway to close the ticket.  With a fresh assertion, ToolGateway
    requests tickets.read tickets.write and authorization details for the
-   update.  Current policy permits only tickets.read, so the IdP grants
-   that scope and none of the requested details.
+   update.  The chain authorization permits only read access
+   (Appendix B.1.2), so the IdP grants tickets.read and none of the
+   requested details.
 
    HTTP/1.1 200 OK
    Content-Type: application/json
