@@ -5,8 +5,8 @@
 Web Authorization Protocol                                 K. McGuinness
 Internet-Draft                                               Independent
 Intended status: Standards Track                              A. Parecki
-Expires: 27 June 2027                                               Okta
-                                                        24 December 2026
+Expires: 1 July 2027                                                Okta
+                                                        28 December 2026
 
 
       Identity Continuation Assertion for OAuth 2.0 Token Exchange
@@ -63,7 +63,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 27 June 2027.
+   This Internet-Draft will expire on 1 July 2027.
 
 Copyright Notice
 
@@ -1746,75 +1746,101 @@ Table of Contents
    The meaning of an error can depend on which token endpoint returned
    it.  The client can take the following actions.
 
-   +==========+======================+================================+
-   | Endpoint | Response             | Client action                  |
-   +==========+======================+================================+
-   | CAI      | invalid_request      | Check the request and the      |
-   |          |                      | subject token.  If both are    |
-   |          |                      | valid, the authorization might |
-   |          |                      | not permit continuation.  In   |
-   |          |                      | that case, stop                |
-   |          |                      | (Section 4.3.3.4).             |
-   +----------+----------------------+--------------------------------+
-   | CAI      | access_denied        | Stop this attempt.  Another    |
-   |          |                      | subject token for the same     |
-   |          |                      | authorization does not help.   |
-   +----------+----------------------+--------------------------------+
-   | IdP      | invalid_request      | Correct a malformed request.   |
-   |          |                      | Otherwise, obtain a fresh      |
-   |          |                      | assertion or stop.  If a fresh |
-   |          |                      | assertion fails the same way,  |
-   |          |                      | stop (Section 4.6.1).  See     |
-   |          |                      | Section 4.6.3 for retries.     |
-   +----------+----------------------+--------------------------------+
-   | IdP      | access_denied        | Stop this attempt.  Another    |
-   |          |                      | actor or target may be         |
-   |          |                      | permitted.                     |
-   +----------+----------------------+--------------------------------+
-   | IdP      | invalid_target       | Check the audience, resource   |
-   |          |                      | requirements, and target       |
-   |          |                      | support for jwt-dpop.  Correct |
-   |          |                      | the request or stop            |
-   |          |                      | (Section 4.4.4.3).             |
-   +----------+----------------------+--------------------------------+
-   | IdP      | invalid_scope        | Correct the requested access   |
-   |          |                      | or request other access that   |
-   |          |                      | serves the operation.          |
-   |          |                      | Otherwise, stop.  The same     |
-   |          |                      | applies to                     |
-   |          |                      | invalid_authorization_details. |
-   +----------+----------------------+--------------------------------+
-   | IdP      | invalid_grant        | Check continuation limits      |
-   |          |                      | (Section 4.6.2).               |
-   +----------+----------------------+--------------------------------+
-   | IdP      | invalid_continuation | Stop using this hop            |
-   |          |                      | (Section 4.6.1).               |
-   +----------+----------------------+--------------------------------+
-   | Target   | invalid_grant        | Check that the client          |
-   | RAS      |                      | authenticated as the client in |
-   |          |                      | the ID-JAG's client_id and     |
-   |          |                      | signed the DPoP proof with the |
-   |          |                      | key in its cnf.  If the ID-JAG |
-   |          |                      | has expired or cannot be used  |
-   |          |                      | again, exchange a fresh        |
-   |          |                      | assertion for a new one        |
-   |          |                      | (Section 4.6.3).               |
-   +----------+----------------------+--------------------------------+
-   | Target   | access_denied        | Stop.  A new ID-JAG does not   |
-   | RAS      |                      | help.                          |
-   +----------+----------------------+--------------------------------+
-   | Any      | invalid_dpop_proof   | Correct the proof and sign it  |
-   |          |                      | with the key bound to the      |
-   |          |                      | assertion or ID-JAG, if any.   |
-   |          |                      | If that key is unavailable,    |
-   |          |                      | obtain a fresh assertion.      |
-   +----------+----------------------+--------------------------------+
-   | Any      | use_dpop_nonce       | Sign a fresh proof with the    |
-   |          |                      | supplied nonce ([RFC9449]).    |
-   +----------+----------------------+--------------------------------+
-   | Any      | HTTP 503             | Retry after the indicated      |
-   |          |                      | delay, if any (Section 4.6.3). |
-   +----------+----------------------+--------------------------------+
+   +==========+===============================+=======================+
+   | Endpoint | Response                      | Client action         |
+   +==========+===============================+=======================+
+   | CAI      | invalid_request               | Check the request and |
+   |          |                               | the subject token.    |
+   |          |                               | If both are valid,    |
+   |          |                               | the authorization     |
+   |          |                               | might not permit      |
+   |          |                               | continuation.  In     |
+   |          |                               | that case, stop       |
+   |          |                               | (Section 4.3.3.4).    |
+   +----------+-------------------------------+-----------------------+
+   | CAI      | access_denied                 | Stop this attempt.    |
+   |          |                               | Another subject token |
+   |          |                               | for the same          |
+   |          |                               | authorization does    |
+   |          |                               | not help.             |
+   +----------+-------------------------------+-----------------------+
+   | IdP      | invalid_request               | Correct a malformed   |
+   |          |                               | request.  Otherwise,  |
+   |          |                               | obtain a fresh        |
+   |          |                               | assertion or stop.    |
+   |          |                               | If a fresh assertion  |
+   |          |                               | fails the same way,   |
+   |          |                               | stop (Section 4.6.1). |
+   |          |                               | See Section 4.6.3 for |
+   |          |                               | retries.              |
+   +----------+-------------------------------+-----------------------+
+   | IdP      | access_denied                 | Stop this attempt.    |
+   |          |                               | Another actor or      |
+   |          |                               | target may be         |
+   |          |                               | permitted.            |
+   +----------+-------------------------------+-----------------------+
+   | IdP      | invalid_target                | Check the audience,   |
+   |          |                               | resource              |
+   |          |                               | requirements, and     |
+   |          |                               | target support for    |
+   |          |                               | jwt-dpop.  Correct    |
+   |          |                               | the request or stop   |
+   |          |                               | (Section 4.4.4.3).    |
+   +----------+-------------------------------+-----------------------+
+   | IdP      | invalid_scope,                | Correct the requested |
+   |          | invalid_authorization_details | access or request     |
+   |          |                               | other access that     |
+   |          |                               | serves the operation. |
+   |          |                               | Otherwise, stop.      |
+   +----------+-------------------------------+-----------------------+
+   | IdP      | invalid_grant                 | Check continuation    |
+   |          |                               | limits                |
+   |          |                               | (Section 4.6.2).      |
+   +----------+-------------------------------+-----------------------+
+   | IdP      | invalid_continuation          | Stop using this hop   |
+   |          |                               | (Section 4.6.1).      |
+   +----------+-------------------------------+-----------------------+
+   | Target   | invalid_grant                 | Check that the DPoP   |
+   | RAS      |                               | proof uses the key in |
+   |          |                               | the ID-JAG's cnf.  If |
+   |          |                               | the client            |
+   |          |                               | authenticated, check  |
+   |          |                               | that it did so as the |
+   |          |                               | client in client_id.  |
+   |          |                               | If the ID-JAG has     |
+   |          |                               | expired or cannot be  |
+   |          |                               | used again, exchange  |
+   |          |                               | a fresh assertion for |
+   |          |                               | a new one             |
+   |          |                               | (Section 4.6.3).      |
+   +----------+-------------------------------+-----------------------+
+   | Target   | access_denied                 | Stop.  A new ID-JAG   |
+   | RAS      |                               | does not help.        |
+   +----------+-------------------------------+-----------------------+
+   | Any      | invalid_client                | Correct the client    |
+   |          |                               | authentication.       |
+   +----------+-------------------------------+-----------------------+
+   | Any      | unauthorized_client           | Stop.  The client is  |
+   |          |                               | not permitted to use  |
+   |          |                               | this grant type.      |
+   +----------+-------------------------------+-----------------------+
+   | Any      | invalid_dpop_proof            | Correct the proof and |
+   |          |                               | sign it with the key  |
+   |          |                               | bound to the          |
+   |          |                               | assertion or ID-JAG,  |
+   |          |                               | if any.  If that key  |
+   |          |                               | is unavailable,       |
+   |          |                               | obtain a fresh        |
+   |          |                               | assertion.            |
+   +----------+-------------------------------+-----------------------+
+   | Any      | use_dpop_nonce                | Sign a fresh proof    |
+   |          |                               | with the supplied     |
+   |          |                               | nonce ([RFC9449]).    |
+   +----------+-------------------------------+-----------------------+
+   | Any      | HTTP 503                      | Retry after the       |
+   |          |                               | indicated delay, if   |
+   |          |                               | any (Section 4.6.3).  |
+   +----------+-------------------------------+-----------------------+
 
                                  Table 4
 
@@ -1874,39 +1900,43 @@ Table of Contents
    whether the IdP offers idempotent retry (Section 4.4.8).
 
    The following table shows how the client can recover at each
-   endpoint.  For each new request, the client authenticates again and
-   signs a fresh DPoP proof.  When it presents the same assertion or ID-
-   JAG again, it uses the same key.
+   endpoint.  For each new request, the client signs a fresh DPoP proof
+   and repeats any client authentication.  When it presents the same
+   assertion or ID-JAG again, it uses the same key.
 
-    +==================+=========================+===================+
-    | Lost response    | Recovery                | Hops added        |
-    | from             |                         |                   |
-    +==================+=========================+===================+
-    | CAI              | Request another         | None              |
-    |                  | assertion.              |                   |
-    +------------------+-------------------------+-------------------+
-    | IdP              | Send a matching request | At most one for   |
-    |                  | with the same assertion | both requests     |
-    |                  | (Section 4.4.8).        |                   |
-    +------------------+-------------------------+-------------------+
-    | IdP              | Exchange a fresh        | One, in addition  |
-    |                  | assertion.              | to any hop from   |
-    |                  |                         | the first request |
-    +------------------+-------------------------+-------------------+
-    | Target RAS       | Present the same ID-JAG | None              |
-    |                  | again before it expires |                   |
-    |                  | (Appendix A.4).         |                   |
-    +------------------+-------------------------+-------------------+
-    | Target RAS that  | Exchange a fresh        | One               |
-    | accepts each ID- | assertion for a new ID- |                   |
-    | JAG only once    | JAG.                    |                   |
-    +------------------+-------------------------+-------------------+
+    +=============+=========================+========================+
+    | Lost        | Recovery                | Hops added             |
+    | response    |                         |                        |
+    | from        |                         |                        |
+    +=============+=========================+========================+
+    | CAI         | Request another         | None                   |
+    |             | assertion.              |                        |
+    +-------------+-------------------------+------------------------+
+    | IdP         | Send a matching request | At most one for both   |
+    |             | with the same assertion | requests               |
+    |             | (Section 4.4.8).        |                        |
+    +-------------+-------------------------+------------------------+
+    | IdP         | Exchange a fresh        | One if successful, in  |
+    |             | assertion.              | addition to any hop    |
+    |             |                         | from the first request |
+    +-------------+-------------------------+------------------------+
+    | Target RAS  | Present the same ID-JAG | None                   |
+    |             | again before it expires |                        |
+    |             | (Appendix A.4).         |                        |
+    +-------------+-------------------------+------------------------+
+    | Target RAS, | Exchange a fresh        | One if successful      |
+    | if it then  | assertion for a new ID- |                        |
+    | rejects the | JAG.                    |                        |
+    | same ID-JAG |                         |                        |
+    +-------------+-------------------------+------------------------+
 
                                  Table 5
 
    *  If the IdP issued a grant and offers idempotent retry, it can
       return that grant until the assertion or the grant expires,
-      whichever is first.
+      whichever is first.  This does not help when the target RAS
+      rejects a repeated ID-JAG, because the retry returns the same ID-
+      JAG.
 
    *  A fresh assertion can yield an equivalent grant and a sibling hop.
       Issuance still depends on fresh acceptance evidence and applicable
@@ -2005,11 +2035,11 @@ Table of Contents
     +==================+==================+===========================+
     | CalendarRAS      | MailRAS is added | MailRAS remains excluded. |
     +------------------+------------------+---------------------------+
-    | Left to current  | MailRAS is added | MailRAS becomes           |
-    | policy           |                  | available.                |
+    | Left to current  | MailRAS is added | MailRAS becomes eligible. |
+    | policy           |                  |                           |
     +------------------+------------------+---------------------------+
-    | CalendarRAS and  | MailRAS is       | MailRAS becomes           |
-    | MailRAS          | removed          | unavailable.              |
+    | CalendarRAS and  | MailRAS is       | MailRAS is no longer      |
+    | MailRAS          | removed          | eligible.                 |
     +------------------+------------------+---------------------------+
 
                                   Table 7
@@ -3476,7 +3506,8 @@ B.1.6.  Reuse and Error Handling
    The ID-JAG carries the same scope and can omit authorization_details
    (Section 4.4.6).  Closing the ticket requires tickets.write, so
    ToolGateway skips redemption and reports the missing permission to
-   AgentApp instead of repeating the request.
+   AgentApp instead of repeating the request.  Issuing the ID-JAG added
+   a hop even though ToolGateway does not redeem it.
 
 B.2.  A Separate CAI and a Transaction Token
 
