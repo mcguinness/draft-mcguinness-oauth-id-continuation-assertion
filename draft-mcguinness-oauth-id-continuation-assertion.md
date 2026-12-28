@@ -742,58 +742,56 @@ use a different key. The CAI does not compare the two keys
 
 #### Issuance Checks {#issuance-checks}
 
-Before issuance the CAI MUST establish all five conditions.
+Before issuing an assertion, the CAI MUST establish that all of the
+following conditions are met.
 
-1. Handle integrity. The CAI obtained the handle through an
-   authenticated, confidential, integrity-protected channel or
-   equivalent authenticated state. When the subject token carries the
-   handle, its integrity protection and the authenticated request
-   satisfy this condition.
+1. The CAI obtained the handle through an authenticated, confidential,
+   integrity-protected channel or equivalent authenticated state. When
+   the subject token carries the handle, its integrity protection and the
+   authenticated request satisfy this condition.
 
-2. Authentication and proof of possession. The actor has authenticated
-   to the CAI and proved possession of the key identified by `cnf`
-   ({{assertion-client-auth}}).
+2. The actor has authenticated to the CAI and proved possession of the
+   key identified by `cnf` ({{assertion-client-auth}}).
 
-3. Actor identity. The CAI sets `act.iss` and `act.sub` using its
-   trusted mapping from the authenticated actor to the IdP's canonical
-   actor identity ({{client-identity}}). If that identity differs by
-   tenant, the CAI uses the mapping for the tenant in the RAS binding
-   ({{ras-processing}}, {{separate-cai}}).
+3. The CAI has a trusted mapping from the authenticated actor to the
+   IdP's canonical actor identity ({{client-identity}}) and sets `act.iss`
+   and `act.sub` from it. If that identity differs by tenant, the CAI uses
+   the mapping for the tenant in the RAS binding ({{ras-processing}},
+   {{separate-cai}}).
 
-4. Authorization binding. The handle is bound to this request's RAS
-   authorization ({{hop-activation}}). The CAI has authority to attest
-   to the actor's association with that authorization and verifies the
-   applicable condition below.
+4. The handle is bound to this request's RAS authorization
+   ({{hop-activation}}). The CAI has authority to attest to the actor's
+   association with that authorization and verifies the association
+   according to the type of request.
 
-   * Direct request. The actor received the access token at a resource
-     it operates ({{subject-token-validation}}). The CAI trusts the
-     authenticated actor to have received and validated the call,
+   * For a direct request, the actor received the access token at a
+     resource it operates ({{subject-token-validation}}). The CAI trusts
+     the authenticated actor to have received and validated the call,
      including any required proof of possession ({{security-pop}}).
-   * Forwarded request or scheduled run. Authenticated domain state
+   * For a forwarded request or scheduled run, authenticated domain state
      designates the actor for the request or task. A carrier alone
      cannot establish assignment because a Transaction Token passes
      unchanged to downstream workloads (Section 12.2 of
      {{I-D.ietf-oauth-transaction-tokens}}).
 
-5. Current authorization. Permitted evidence ({{handle-propagation}},
-   {{separate-cai}}) shows that this authorization remains active and
-   the handle remains bound to it. Another authorization for the same
-   hop cannot substitute.
+5. Permitted evidence ({{handle-propagation}}, {{separate-cai}}) shows
+   that this authorization remains active and the handle remains bound to
+   it. Another authorization for the same hop cannot substitute.
 
-Local restrictions on workload, target, or purpose govern issuance
-only. The assertion names the IdP in `aud` and carries no target
-restriction. The workload can request another target. The IdP enforces
-target restrictions through chain authorization and current policy
-({{continuation-authorization}}).
+Local restrictions on workload, target, or purpose govern issuance only.
+The assertion carries no target restriction, so the workload can request
+another target. The IdP enforces target restrictions through chain
+authorization and current policy ({{continuation-authorization}}).
 
 ### Authorization Evidence {#handle-propagation}
 
-Each request identifies exactly one RAS authorization. The CAI accepts
-carriers only within the RAS's trust domain. A subject or session alone
-is insufficient. The CAI obtains the bound handle from RAS state or a
-carrier and copies it unchanged ({{chain-id}}). The requester can
-select an intact context but cannot supply or override its handle
-separately.
+Each request identifies exactly one RAS authorization. A subject or
+session alone is insufficient. The CAI obtains the bound handle from RAS
+state or a carrier and copies it unchanged ({{chain-id}}). It accepts
+carriers only within the RAS's trust domain. The requester can select
+which authorization to continue but cannot supply or override its handle
+separately. The following table lists the evidence for each type of
+request.
 
 | Request | Evidence | Processing |
 |:--------|:---------|:-----------|
@@ -861,7 +859,7 @@ of {{RFC8414}}) or local configuration for a separate CAI.
 #### Assertion Request {#assertion-request}
 
 The client sends a Token Exchange request to the CAI's token
-endpoint (Section 2.1 of {{RFC8693}}) with each of these parameters
+endpoint (Section 2.1 of {{RFC8693}}) with the following parameters, each
 exactly once.
 
 `grant_type`:
