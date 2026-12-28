@@ -1314,9 +1314,9 @@ The IdP verifies the following properties of the assertion.
 The IdP MAY select a configured key by `kid`. It never obtains keys from
 `jku`, `x5u`, or embedded `jwk` headers.
 
-Any key configured for the issuer can verify the signature. Once the
-handle identifies the hop, the IdP checks that it trusts the issuer and
-key for that hop's tenant and RAS ({{validation}}).
+The IdP can use any verification key configured for the issuer at this
+step. Once the handle identifies the hop, the IdP checks that it trusts
+the issuer and key for that hop's tenant and RAS ({{validation}}).
 
 #### Replay Prevention {#validation-replay}
 
