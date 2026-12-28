@@ -1151,27 +1151,27 @@ authentication credential does not require a new assertion
 ### Actor Identity {#client-identity}
 
 The actor MUST authenticate as an OAuth client whose credential
-resolves to its canonical (`iss`, `sub`) pair.
+resolves to its canonical (`iss`, `sub`) pair. The canonical `iss`
+identifies the actor's identity authority for issuer pairing
+({{validation}}, {{security-trust-model}}).
 
-* The IdP MUST derive the pair from client registration or credential
-  issuer configuration, regardless of authentication method. It MUST
-  NOT accept a self-asserted mapping.
-* Unless registered otherwise, `iss` is the IdP issuer identifier and
-  `sub` is the `client_id`. For example, this default applies to a
-  client registered without a workload identity that authenticates
-  with a client secret or mutual TLS.
-* The IdP MUST resolve the pair using a registration for the chain's
-  tenant or all tenants. Without either registration, the request fails
-  as an `act` mismatch even if both strings match. Whether that client
-  is enabled for the tenant is a separate authorization decision
-  ({{continuation-authorization}}). An idempotent retry skips that
-  decision ({{idempotent-retry}}).
-* The IdP MUST match the mapped pair to (`act.iss`, `act.sub`). It MUST
-  compare case-sensitive strings without transformation or
-  canonicalization ({{RFC7519}}). It never compares `act` directly to a
-  client identifier.
-* Canonical `iss` identifies the actor's identity authority for issuer
-  pairing ({{validation}}, {{security-trust-model}}).
+The IdP MUST derive the pair from client registration or credential
+issuer configuration, regardless of authentication method. It MUST NOT
+accept a self-asserted mapping. Unless registered otherwise, `iss` is the
+IdP issuer identifier and `sub` is the `client_id`. For example, this
+default applies to a client registered without a workload identity that
+authenticates with a client secret or mutual TLS.
+
+The IdP MUST resolve the pair using a registration for the chain's tenant
+or all tenants. Without either registration, the request fails as an
+`act` mismatch even if both strings match. Whether that client is enabled
+for the tenant is a separate authorization decision
+({{continuation-authorization}}). An idempotent retry skips that decision
+({{idempotent-retry}}).
+
+The IdP MUST match the mapped pair to (`act.iss`, `act.sub`). It MUST
+compare case-sensitive strings without transformation or canonicalization
+({{RFC7519}}). It never compares `act` directly to a client identifier.
 
 For {{RFC7523}} authentication the IdP MUST authorize the client
 assertion's issuer for that client or return `invalid_client`. The
@@ -1437,8 +1437,8 @@ handle. The assertion supplies no prior actors.
   match the current actor's canonical pair ({{client-identity}}), the
   IdP retains the entire `act` unchanged.
 * Otherwise, the IdP nests the inherited `act` unchanged in the new
-  actor object's `act` member. This includes matching `sub` with absent
-  `iss`.
+  actor object's `act` member. This includes an inherited `act` whose
+  `sub` matches but that has no `iss`.
 
 The IdP preserves all inherited JSON values, including nested actors
 and extensions. Each new object MUST include the current actor's
@@ -1511,23 +1511,27 @@ returns the same grant without adding a hop or handle
 ({{idempotent-retry}}).
 
 The IdP returns the response defined in Section 4.3.4 of
-{{I-D.ietf-oauth-identity-assertion-authz-grant}}.
+{{I-D.ietf-oauth-identity-assertion-authz-grant}}. `access_token`
+contains the ID-JAG ({{onward-id-jag}}), and `token_type` is `N_A`. The
+following parameters have additional rules.
 
-* `access_token` contains the ID-JAG ({{onward-id-jag}}).
-  `token_type` is `N_A`.
-* The IdP reports granted scope and authorization details under the
-  base profile, including any default scope applied when `scope` was
-  omitted.
-* If the client requested details and the IdP grants none, the response
-  includes `authorization_details` with value `[]`. The ID-JAG can omit
-  the claim in this case.
-* The IdP MUST NOT include `refresh_token`. A renewable credential
-  could bypass fresh CAI attestation or start another chain anchored to
-  the refresh token's grant, bypassing the hop's revocation
-  dependencies.
-* No separate parameter conveys the handle or chain expiry. Deployments
-  can signal expiry through task or authorization state, an optional
-  ID-JAG claim, or a management API.
+`scope`:
+: Reports the granted scope under the base profile, including any default
+  scope applied when the request omitted `scope`.
+
+`authorization_details`:
+: Reports the granted details under the base profile. If the client
+  requested details and the IdP grants none, the value is `[]`. The
+  ID-JAG can omit the claim in this case.
+
+`refresh_token`:
+: The IdP MUST NOT include this parameter. A renewable credential could
+  bypass fresh CAI attestation or start another chain anchored to the
+  refresh token's grant, bypassing the hop's revocation dependencies.
+
+No separate parameter conveys the handle or chain expiry. Deployments can
+signal expiry through task or authorization state, an optional ID-JAG
+claim, or a management API.
 
 Before using the `access_token` value, the client MUST verify that
 `issued_token_type` matches the `requested_token_type` it sent.
@@ -1579,21 +1583,21 @@ and {{error-response}} with two changes.
   the grant and the grant is unexpired. Without a recorded child hop,
   no grant has been issued and the check fails.
 * The IdP skips the authorization check ({{continuation-authorization}})
-  and all continuation limits.
-  It still verifies that the chain is active, the tenant permits
-  continuation of the chain, and neither the presented hop nor any
-  ancestor is revoked. A retry adds no hop and uses no limit budget.
+  and all continuation limits. It still verifies that the chain is
+  active, the tenant permits continuation of the chain, and neither the
+  presented hop nor any ancestor is revoked. A retry adds no hop and uses
+  no limit budget.
 
-Matching requires all of the following.
+A request matches the original if all of the following are true.
 
-* Same OAuth client, identified by its client identifier at the IdP.
-  A different client mapped to the same actor cannot recover the grant
-  because the IdP authorized the grant and its disclosures for the
-  original client.
-* Identical `subject_token`, `audience`, and `authorization_details`
+* It comes from the same OAuth client, identified by its client
+  identifier at the IdP. A different client mapped to the same actor
+  cannot recover the grant because the IdP authorized the grant and its
+  disclosures for the original client.
+* `subject_token`, `audience`, and `authorization_details` are identical
   after form decoding.
-* Equal `resource` and `scope` sets.
-* Identical omissions among these parameters.
+* `resource` and `scope` contain the same sets of values.
+* It omits the same parameters among these as the original.
 
 Each request uses fresh client authentication and a fresh DPoP proof.
 Authentication methods or credentials can change. The proof key stays
