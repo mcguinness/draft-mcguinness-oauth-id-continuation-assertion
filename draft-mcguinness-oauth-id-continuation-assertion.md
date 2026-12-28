@@ -2124,7 +2124,8 @@ issuer changes algorithms, removing the old one from the IdP's allowlist
 for that issuer prevents a downgrade. The IdP then also rejects
 unexpired assertions signed with the old algorithm, including on
 idempotent retry ({{issuer-trust}}). In a planned transition, it can
-wait for those assertions to expire first.
+wait until those assertions have expired, allowing for clock skew
+({{validation-replay}}).
 
 This transition protects only the assertion. ID-JAGs, DPoP proofs, and
 client authentication use separately chosen algorithms.
