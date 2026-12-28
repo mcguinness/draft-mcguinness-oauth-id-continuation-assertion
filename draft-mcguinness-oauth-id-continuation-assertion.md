@@ -1587,7 +1587,7 @@ The client can take the following actions.
 | IdP | `invalid_scope` | Correct the requested access or request other access that serves the operation. Otherwise, stop. The same applies to `invalid_authorization_details`. |
 | IdP | `invalid_grant` | Check continuation limits ({{client-limits}}). |
 | IdP | `invalid_continuation` | Stop using this hop ({{permanent-failure}}). |
-| Target RAS | `invalid_grant` | Check that the client authenticated as the client in the ID-JAG's `client_id` and signed the DPoP proof with the key in its `cnf`. If the ID-JAG has expired or cannot be used again, exchange a fresh assertion for a new one ({{lost-response}}). |
+| Target RAS | `invalid_grant` | Check that the DPoP proof uses the key in the ID-JAG's `cnf`. If the client authenticated, check that it did so as the client in `client_id`. If the ID-JAG has expired or cannot be used again, exchange a fresh assertion for a new one ({{lost-response}}). |
 | Target RAS | `access_denied` | Stop. A new ID-JAG does not help. |
 | Any | `invalid_dpop_proof` | Correct the proof and sign it with the key bound to the assertion or ID-JAG, if any. If that key is unavailable, obtain a fresh assertion. |
 | Any | `use_dpop_nonce` | Sign a fresh proof with the supplied nonce ({{RFC9449}}). |
@@ -1644,9 +1644,9 @@ assertion or obtain a fresh one. The client does not need to know
 whether the IdP offers idempotent retry ({{idempotent-retry}}).
 
 The following table shows how the client can recover at each endpoint.
-For each new request, the client authenticates again and signs a fresh
-DPoP proof. When it presents the same assertion or ID-JAG again, it
-uses the same key.
+For each new request, the client signs a fresh DPoP proof and repeats
+any client authentication. When it presents the same assertion or ID-JAG
+again, it uses the same key.
 
 | Lost response from | Recovery | Hops added |
 |:-------------------|:---------|:-----------|
