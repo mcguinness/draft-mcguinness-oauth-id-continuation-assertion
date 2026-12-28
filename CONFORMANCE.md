@@ -580,7 +580,12 @@ Unless a case says otherwise, assume:
   request again. The response is `invalid_request`, because a retry also
   has to pass check 2. The reservation and the issued grant are
   unchanged.
-* Sections: 3.1, 4.4.4 (check 2), 4.4.4.1, 4.4.8, 6.3, 7.7.
+* Variant: during a planned transition, the IdP allows both `PS256` and
+  `ES384` for this CAI. Assertions signed with either one pass check 2.
+* Contrast: the IdP advertises `RS256` for signing ID-JAGs, and the CAI
+  signs the assertion with `RS256`, which the IdP does not allow for this
+  CAI. The response is `invalid_request`.
+* Sections: 3.1, 4.4.4 (check 2), 4.4.4.1, 4.4.8, 6.3, 7.7, A.3.
 
 ## Authorization Error Choice
 
