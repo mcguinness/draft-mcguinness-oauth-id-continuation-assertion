@@ -3485,6 +3485,8 @@ JWT Authorization Grant specifications, on whose work this document builds.
   * Root client authentication no longer implies delegation. Removed the
     actor-depth limit. The IdP preserves inherited `act` objects
     unchanged or denies issuance.
+  * Added `insufficient_user_authentication` for access that requires
+    stronger or more recent authentication.
   * Required the IdP to verify target support for `jwt-dpop`.
     Multi-tenant IdPs derive `tenant` from the chain authorization.
   * Allowed the IdP to resolve a session anchor from its own records.
@@ -3498,7 +3500,8 @@ JWT Authorization Grant specifications, on whose work this document builds.
 * RAS and CAI:
 
   * The RAS binds a handle only when it permits continuation. This
-    replaces the separate eligibility record of -02.
+    replaces the separate eligibility record of -02. Accepting another
+    ID-JAG does not change an existing binding.
   * A separate CAI identifies the issuer of the accepted ID-JAG and
     verifies that the RAS applied the binding rules when it produced the
     evidence.
@@ -3517,7 +3520,8 @@ JWT Authorization Grant specifications, on whose work this document builds.
 
 * Signing: Required IdPs to support `ES384` and `PS256`, and CAIs to
   support at least one of them. Recommended `ML-DSA-65` and set a minimum
-  RSA key size of 3072 bits.
+  RSA key size of 3072 bits. Recommended `kid` and a key refresh when the
+  IdP does not recognize it.
 
 * Errors: Revised error precedence. The CAI and IdP use `access_denied`
   for authorization failures and HTTP 503 when required information is
@@ -3528,8 +3532,9 @@ JWT Authorization Grant specifications, on whose work this document builds.
 * Document: Rewrote the introduction, added a comparison with RFC 10092,
   reorganized Section 4 by protocol step, and changed the gateway
   example to an issue tracker. Added guidance for a minimal
-  implementation and IdP state, a partial grant example, and a scheduled
-  example in which the root client and workload differ.
+  implementation and IdP state, metadata examples, a partial grant
+  example, and a scheduled example in which the root client and workload
+  differ.
 
 -02
 
