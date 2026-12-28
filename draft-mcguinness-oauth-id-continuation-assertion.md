@@ -154,6 +154,10 @@ JWT grant ({{onward-redemption}}) to redeem the ID-JAG at the next
 API's RAS for an access token. If that RAS permits continuation,
 another workload can repeat these steps from the new authorization.
 
+Each credential has a different purpose. The assertion is evidence for
+the IdP, the ID-JAG is a grant for a RAS, and only the access token
+authorizes calls to the API.
+
 The assertion carries the opaque handle that the IdP placed in the
 earlier ID-JAG. The IdP uses the handle to identify the user and the
 restrictions on continuation. The CAI attests to three facts the IdP
