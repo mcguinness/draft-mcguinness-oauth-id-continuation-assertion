@@ -1710,7 +1710,10 @@ The client handles errors from the target RAS (Section 4.4.3 of
   `client_id`. If the ID-JAG has expired or cannot be used again, the
   client exchanges a fresh assertion for a new one ({{lost-response}}).
   If the RAS also rejects the new ID-JAG with `invalid_grant`, the
-  client stops.
+  client stops. For a valid proof that uses the wrong key, the target
+  RAS returns this error (Section 5 of
+  {{I-D.parecki-oauth-jwt-dpop-grant}}), while the IdP returns
+  `invalid_dpop_proof` ({{validation}}).
 
 `access_denied`:
 : The client stops. A new ID-JAG does not resolve the error.
