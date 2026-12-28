@@ -118,6 +118,22 @@ Unless a case says otherwise, assume:
   presented again until it expires.
 * Sections: 4.4.4 (check 7), 4.4.4.2, 4.4.4.3.
 
+### 51. Authentication context too weak for the target
+
+* State: the chain records an `acr` that meets policy for
+  `tickets.read`. Policy requires a stronger `acr` for `tickets.write`
+  and otherwise permits it.
+* Request: a continuation exchange with `scope=tickets.write`.
+* Response: `insufficient_user_authentication`. Only the authentication
+  context prevents the minimum grant.
+* Resulting state: no reservation or hop is created. The chain stays
+  active, but no assertion for it can satisfy the policy.
+* Contrast: with `scope=tickets.read tickets.write`, the IdP can grant
+  `tickets.read` alone.
+* Contrast: the chain authorization also excludes `tickets.write`. The
+  response is `invalid_scope`.
+* Sections: 4.4.4.3, 4.4.5.1, 4.6.
+
 ## Tenant and Trust Changes
 
 ### 6. Tenant disables the actor after issuance

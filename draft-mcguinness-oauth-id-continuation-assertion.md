@@ -1401,6 +1401,10 @@ rules.
 * Unsupported detail types or objects violating their type definition
   result in `invalid_authorization_details` (Section 5 of {{RFC9396}}).
   Policy can filter valid details.
+* If only the chain's authentication context (`auth_time`, `acr`, `amr`)
+  prevents the IdP from permitting the audience or the minimum grant
+  below, the error is `insufficient_user_authentication` (Section 9.3 of
+  {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 
 The following table gives the minimum grant for each form of request.
 The IdP returns the listed error if it cannot meet that minimum or if
@@ -1700,6 +1704,12 @@ The client handles errors from the IdP ({{validation}}) as follows.
 `invalid_scope`, `invalid_authorization_details`:
 : The client corrects the requested access or requests other access that
   is sufficient for the operation. Otherwise, it stops.
+
+`insufficient_user_authentication`:
+: The client stops this attempt. Continuation cannot strengthen or renew
+  the user's authentication ({{onward-subject}}). After the user
+  authenticates again, a new root exchange can establish a chain with the
+  new authentication context ({{root-establishment}}).
 
 `invalid_grant`:
 : The request would exceed a continuation limit ({{client-limits}}).
