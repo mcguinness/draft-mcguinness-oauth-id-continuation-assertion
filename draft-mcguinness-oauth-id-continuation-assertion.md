@@ -1652,13 +1652,14 @@ again, it uses the same key.
 |:-------------------|:---------|:-----------|
 | CAI | Request another assertion. | None |
 | IdP | Send a matching request with the same assertion ({{idempotent-retry}}). | At most one for both requests |
-| IdP | Exchange a fresh assertion. | One, in addition to any hop from the first request |
+| IdP | Exchange a fresh assertion. | One if successful, in addition to any hop from the first request |
 | Target RAS | Present the same ID-JAG again before it expires ({{token-reuse}}). | None |
-| Target RAS that accepts each ID-JAG only once | Exchange a fresh assertion for a new ID-JAG. | One |
+| Target RAS, if it then rejects the same ID-JAG | Exchange a fresh assertion for a new ID-JAG. | One if successful |
 
 * If the IdP issued a grant and offers idempotent retry, it can return
   that grant until the assertion or the grant expires, whichever is
-  first.
+  first. This does not help when the target RAS rejects a repeated
+  ID-JAG, because the retry returns the same ID-JAG.
 * A fresh assertion can yield an equivalent grant and a sibling hop.
   Issuance still depends on fresh acceptance evidence and applicable
   limits ({{lifecycle-limits}}). If the original grant consumed the
