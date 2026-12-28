@@ -1825,9 +1825,10 @@ authorization ({{example-background}}).
 The IdP resolves the root subject token to one of two anchors
 ({{root-establishment}}).
 
-* Session. ID Token `sid` {{OIDC.FrontChannelLogout}} or SAML
-  `SessionIndex` {{SAML2.Core}} identifies an active IdP session for
-  the user and client.
+* Session. The identity assertion resolves to an active IdP session for
+  the user and client. The IdP can use the ID Token's `sid`
+  {{OIDC.FrontChannelLogout}}, the SAML `SessionIndex` {{SAML2.Core}},
+  or its own record of the assertion it issued.
 * OAuth grant. Support for this anchor is OPTIONAL. Refresh token
   rotation preserves the OAuth grant. If the IdP does not support
   this anchor, it processes refresh-token subjects under the base

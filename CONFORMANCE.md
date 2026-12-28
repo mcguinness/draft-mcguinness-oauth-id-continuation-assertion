@@ -818,6 +818,18 @@ Unless a case says otherwise, assume:
 * Resulting state: no reservation and no new hop.
 * Sections: 3.2, 4.4.4 (check 2), 4.4.4.1, 4.4.4.2, 5.2.
 
+### 48. Identity assertion without a session identifier
+
+* State: tenant policy permits continuation, and no shared hop-count
+  limit applies. The IdP records the session in which it issued each ID
+  Token.
+* Request: a root exchange with an ID Token that has no `sid`.
+* Response: if the recorded session is active, an ID-JAG with a handle.
+* Resulting state: a chain anchored to that session.
+* Contrast: the IdP keeps no such record. The subject token resolves to no
+  anchor, so the ID-JAG has no handle and the IdP establishes no chain.
+* Sections: 4.1.2, 5.2.
+
 ## Actor Mapping
 
 ### 39. CAI and IdP map the actor differently
