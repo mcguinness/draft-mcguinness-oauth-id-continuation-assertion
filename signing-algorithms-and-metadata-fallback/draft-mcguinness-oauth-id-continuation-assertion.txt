@@ -90,7 +90,7 @@ Table of Contents
        1.2.2.  ToolGateway Calls the Issue Tracker API
    2.  Conventions and Definitions
    3.  The Identity Continuation Assertion
-     3.1.  Token Type and Media Type
+     3.1.  Token Type, Media Type, and Signing Algorithms
      3.2.  Claims
    4.  Multi-Hop Cross-Domain Access
      4.1.  Root Exchange at the IdP
@@ -488,7 +488,7 @@ Table of Contents
    subject_token [RFC8693].  The JWT profile of [RFC7523] does not
    apply.
 
-3.1.  Token Type and Media Type
+3.1.  Token Type, Media Type, and Signing Algorithms
 
    The Identity Continuation Assertion is a JWT [RFC7519] in JSON Web
    Signature (JWS) Compact Serialization.  Section 9 registers its token
@@ -1072,13 +1072,15 @@ Table of Contents
 
    *  If the IdP publishes metadata, the client retrieves it using the
       returned issuer identifier and the oauth-authorization-server
-      well-known URI suffix (Section 3 of [RFC8414]).  If the client
-      cannot retrieve metadata from that location, it MAY fall back to
-      Section 4 of [OIDC.Discovery], as described in Section 5 of
-      [RFC8414].  Before sending the assertion or its credentials to
+      well-known URI suffix (Section 3 of [RFC8414]).  If that retrieval
+      fails, the client MAY retrieve the metadata from the location
+      defined in Section 4 of [OIDC.Discovery] instead.
+
+   *  Before sending the assertion or its credentials to the metadata's
       token_endpoint, the client MUST verify that the metadata's issuer
       exactly matches identity_continuation_authorization_server,
-      whichever location provided the metadata.
+      whichever location provided the metadata.  If the values differ,
+      the client stops and does not try the other location.
 
    *  If the IdP publishes no metadata, the client uses configuration
       bound to that identifier.
@@ -2345,7 +2347,10 @@ Table of Contents
    capable quantum computer could break both.  Deployments need to plan
    a transition to ML-DSA-65 or another post-quantum algorithm.  After
    an issuer changes algorithms, removing the old one from the IdP's
-   allowlist for that issuer prevents a downgrade.
+   allowlist for that issuer prevents a downgrade.  The IdP then also
+   rejects unexpired assertions signed with the old algorithm, including
+   on idempotent retry (Section 6.3).  In a planned transition, it can
+   wait for those assertions to expire first.
 
    This transition protects only the assertion.  ID-JAGs, DPoP proofs,
    and client authentication use separately chosen algorithms.
@@ -2900,6 +2905,15 @@ A.3.  Client Registration and Provisioning
       -  If its registrations are tenant-specific, a client registration
          that applies to each tenant whose chains the client continues
          (Section 4.4.3).
+
+      -  A signing algorithm that it and the CAI both support, allowed
+         for that CAI, and the CAI's verification key for that algorithm
+         (Section 3.1, Section 6.3).  The protocol does not negotiate
+         the algorithm, so the IdP and the CAI agree on it before the
+         CAI issues assertions.
+
+      -  For ML-DSA-65, a token endpoint that accepts larger requests.
+         The signature alone takes 4,412 characters in the assertion.
 
    *  Each RAS from which workloads continue lists the continuation
       grant profile in its metadata (Section 6.2).  As with the base
