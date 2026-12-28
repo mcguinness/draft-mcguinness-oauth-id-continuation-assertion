@@ -2602,6 +2602,12 @@ Grant anchors, subtree revocation, shared limits, idempotent retry, and
 a separate CAI can be added later. Without grant anchors, a chain cannot
 outlive the user's session.
 
+\[\[ The document repository has informative
+[conformance cases](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/blob/main/CONFORMANCE.md)
+for validation, concurrent requests, retries, revocation, and response
+processing at the gateway. Their section numbers follow the editor's copy.
+This paragraph is to be removed before publication as an RFC ]]
+
 ## Deployment Topologies {#deployment-topologies}
 
 Both topologies use the same client exchanges.
