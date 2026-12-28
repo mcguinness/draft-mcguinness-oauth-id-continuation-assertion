@@ -1249,9 +1249,9 @@ the error, which is `invalid_request` unless the check specifies another.
 
 5. The assertion is within its validity period and has not been used.
 
-   * Allowing for clock skew ({{validation-replay}}), `iat` is not in
-     the future, `exp` has not passed, and any `nbf` has passed (Section
-     4.1.5 of {{RFC7519}}).
+   * Allowing for clock skew ({{validation-replay}}), `iat` and any `nbf`
+     are at or before the current time, and `exp` is after it (Sections
+     4.1.4 and 4.1.5 of {{RFC7519}}).
    * `exp` follows `iat`, and the lifetime is within the IdP's maximum
      ({{assertion-claims}}).
    * The pair (`iss`, `jti`) is not reserved, unless {{idempotent-retry}}
