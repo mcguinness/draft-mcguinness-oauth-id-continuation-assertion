@@ -1610,8 +1610,8 @@ present the grant to the target RAS.
 To redeem the ID-JAG, the client uses the DPoP-bound JWT grant
 (`urn:ietf:params:oauth:grant-type:jwt-dpop`) and a fresh proof of
 the bound key ({{I-D.parecki-oauth-jwt-dpop-grant}}, Section 9.11.1.2.1
-of {{I-D.ietf-oauth-identity-assertion-authz-grant}}). The rest of this
-document uses `jwt-dpop` as a short name for this grant.
+of {{I-D.ietf-oauth-identity-assertion-authz-grant}}). This document
+abbreviates the grant type as `jwt-dpop`.
 
 * A RAS that does not implement continuation can accept this grant
   and may issue a bearer access token under the base profile.
