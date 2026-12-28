@@ -540,7 +540,7 @@ one hop for each ID-JAG it issues in a chain.
    evaluates the client's request under the chain authorization and
    current policy. If both permit the request, the IdP issues an onward
    ID-JAG containing a new handle ({{token-exchange}}).
-5. The client redeems the onward ID-JAG at the target RAS
+5. The client redeems that ID-JAG at the target RAS
    ({{onward-redemption}}).
 
 If the target RAS permits continuation, it binds the new handle to
@@ -1132,11 +1132,12 @@ credential. The client MUST prove possession of the assertion's `cnf`
 key with one DPoP proof {{RFC9449}}. The IdP never accepts the
 Identity Continuation Assertion as a bearer token ({{RFC7800}}).
 
-The IdP MUST bind the onward ID-JAG to the key identified by `cnf.jkt`.
-The target RAS verifies that binding ({{onward-redemption}}). To rotate
-the DPoP key, the client obtains a new assertion bound to the new key.
-Rotating a separate client authentication credential does not require
-a new assertion ({{idempotent-retry}}).
+The IdP MUST bind the ID-JAG it issues to the key identified by
+`cnf.jkt`. The target RAS verifies that binding
+({{onward-redemption}}). To rotate the DPoP key, the client obtains a
+new assertion bound to the new key. Rotating a separate client
+authentication credential does not require a new assertion
+({{idempotent-retry}}).
 
 ### Actor Identity {#client-identity}
 
@@ -1170,10 +1171,10 @@ configured mapping still determines actor identity
 
 For example, ToolGateway has a different client identifier at each
 server ({{example-gateway-provisioning}}). GatewayRAS and the IdP map
-their own registrations to the same actor. For the onward ID-JAG, the
-IdP uses ToolGateway's registration, not the actor, to look up its client
-identifier at TrackerRAS ({{onward-actor}}), as shown in the following
-figure.
+their own registrations to the same actor. When issuing the
+ID-JAG, the IdP uses ToolGateway's registration, not the actor, to look
+up its client identifier at TrackerRAS ({{onward-actor}}), as shown in
+the following figure.
 
 ~~~
   Client at GatewayRAS              Client at the IdP
@@ -1406,7 +1407,7 @@ sources shown.
 
 #### Tenant and Authentication Context {#onward-subject}
 
-A multi-tenant IdP MUST set `tenant` in the onward ID-JAG to the user's
+A multi-tenant IdP MUST set `tenant` in the ID-JAG to the user's
 tenant recorded in the chain authorization ({{chain-authorization}}).
 The base profile takes this value from the subject token. The assertion
 defines no `tenant` claim.
@@ -1418,7 +1419,7 @@ context.
 #### Actor and Client Identifier {#onward-actor}
 
 The outermost `act` identifies the current actor (Section 4.1 of
-{{RFC8693}}). The IdP MUST construct the onward ID-JAG's `act` from the
+{{RFC8693}}). The IdP MUST construct the new ID-JAG's `act` from the
 `act`, if any, in the ID-JAG it issued for the hop identified by the
 handle. The assertion supplies no prior actors.
 
@@ -1496,15 +1497,15 @@ The following ID-JAG is returned in {{example-gateway-continue}}.
 ### Successful Response {#success-response}
 
 After reserving the assertion ({{validation-replay}}), the IdP MUST
-record a child of the presented hop before returning the onward ID-JAG
-with the resolved target `sub` and fresh child handle. A successful
-retry returns the same grant without adding a hop or handle
+record a child of the presented hop before returning the ID-JAG with
+the resolved target `sub` and fresh child handle. A successful retry
+returns the same grant without adding a hop or handle
 ({{idempotent-retry}}).
 
 The IdP returns the response defined in Section 4.3.4 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}.
 
-* `access_token` contains the onward ID-JAG ({{onward-id-jag}}).
+* `access_token` contains the ID-JAG ({{onward-id-jag}}).
   `token_type` is `N_A`.
 * The IdP reports granted scope and authorization details under the
   base profile, including any default scope applied when `scope` was
@@ -3224,7 +3225,7 @@ TTS record. It confirms with PlatformRAS that the authorization is active
 and bound to H0 before issuing a fresh assertion.
 
 BriefingAgent exchanges the assertion at the IdP and redeems the
-`calendar.read` ID-JAG at CalendarRAS. Each onward ID-JAG identifies
+`calendar.read` ID-JAG at CalendarRAS. Each day's ID-JAG identifies
 BriefingAgent (`https://platform.example/`, `briefing-agent`) as
 current actor.
 
