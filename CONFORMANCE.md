@@ -24,7 +24,7 @@ Unless a case says otherwise, assume:
 * The client may use this grant type. The IdP trusts the RAS identified
   by `audience` and has established its support for the DPoP-bound JWT
   grant. The IdP can resolve the user's subject identifier and the
-  actor's client identifier there.
+  client's identifier there.
 * The chain authorization and current policy permit the actor, the
   `audience`, the requested `resource`, and the granted scope or
   authorization details, alone and in combination, and the continuation is
@@ -827,6 +827,20 @@ Unless a case says otherwise, assume:
   reaches the IdP.
 * Sections: 4.3.1.2 (check 3), 4.3.3.4, 4.4.3, 4.4.4 (check 4), A.3,
   B.1.1.
+
+### 47. Two clients map to one actor
+
+* State: two clients at the IdP, `idp-gateway-83` and `idp-gateway-84`,
+  map to the same canonical actor identity. At TrackerRAS they are
+  registered as `tracker-gw-27` and `tracker-gw-28`.
+* Request: a first presentation by `idp-gateway-84`.
+* Response: an onward ID-JAG whose `client_id` is `tracker-gw-28`. The
+  IdP looks up the identifier from the authenticated client. With
+  `tracker-gw-27`, redemption by the requesting client would fail.
+* Contrast: `idp-gateway-84` has no client identifier at TrackerRAS. The
+  response is `access_denied`. The IdP does not use the other client's
+  identifier.
+* Sections: 4.4.3, 4.4.4.3, 4.4.5, 4.4.5.2.
 
 ## Resource Restrictions
 

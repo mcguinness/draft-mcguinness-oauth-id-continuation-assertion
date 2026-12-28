@@ -1162,23 +1162,20 @@ configured mapping still determines actor identity
 
 For example, ToolGateway has a different client identifier at each
 server ({{example-gateway-provisioning}}). GatewayRAS and the IdP map
-their own registrations to the same actor. The IdP then looks up that
-actor's client identifier at TrackerRAS for the onward ID-JAG
-({{onward-actor}}), as shown in the following figure.
+their own registrations to the same actor. For the onward ID-JAG, the
+IdP also looks up the client identifier at TrackerRAS that corresponds to
+ToolGateway's client at the IdP ({{onward-actor}}). The following figure
+shows both.
 
 ~~~
-  Client at GatewayRAS          Client at the IdP
-    gateway-local-42              idp-gateway-83
-           |                            |
-           | mapped by GatewayRAS       | mapped by the IdP
-           v                            v
-      Actor: iss = https://gateway.example/
-             sub = tool-gateway
-                         |
-                         | looked up by the IdP
-                         v
-               Client at TrackerRAS
-                  tracker-gw-27
+  Client at GatewayRAS              Client at the IdP
+    gateway-local-42                  idp-gateway-83
+           |                          |            |
+           | mapped by GatewayRAS     | mapped by  | looked up by
+           |                          | the IdP    | the IdP
+           v                          v            v
+      Actor: iss = https://gateway.example/    Client at TrackerRAS
+             sub = tool-gateway                  tracker-gw-27
 ~~~
 
 ### Request Validation {#validation}
@@ -1345,8 +1342,8 @@ The IdP then applies Section 4.3.3 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}} with these additional
 rules.
 
-* Failure to resolve the user's subject identifier or the actor's
-  client identifier at the target RAS ({{onward-id-jag}}) yields
+* Failure to resolve the user's subject identifier or the continuing
+  client's identifier at the target RAS ({{onward-id-jag}}) yields
   `access_denied`.
 * When the client omits `resource`, the IdP can issue a grant without
   resource restrictions only if both chain authorization and current
@@ -1388,7 +1385,7 @@ sources shown.
 
 | Claim | Source of the value |
 |:------|:--------------------|
-| `client_id` | Current actor's client identifier at the target RAS |
+| `client_id` | Continuing client's identifier at the target RAS ({{onward-actor}}) |
 | `tenant` | User's tenant in the chain authorization |
 | `auth_time`, `acr`, `amr` | Recorded root authentication context |
 | `act` | Current actor and any inherited `act` ({{onward-actor}}) |
@@ -1434,8 +1431,12 @@ independent of visible actor limits under Sections 3.1 and 3.6.1 of
 {{I-D.ietf-oauth-actor-profile}}. These rules alone do not require that
 profile.
 
-`client_id` identifies the current actor's client at the target RAS and
-can differ from its identifier at the IdP.
+`client_id` is the target RAS's identifier for the client that
+authenticated to the IdP (Section 5.1 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}}). It can differ from
+that client's identifier at the IdP. Several clients can map to one
+actor, so the IdP looks up `client_id` from the authenticated client and
+not from the actor alone.
 
 #### Example ID-JAG for TrackerRAS {#onward-example}
 
