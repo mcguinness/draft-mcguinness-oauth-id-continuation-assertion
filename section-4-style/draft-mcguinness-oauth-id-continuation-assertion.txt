@@ -781,23 +781,28 @@ Table of Contents
 
 4.2.2.  Handle Disclosure
 
-   A RAS can include the handle in an access token.  An introspection
-   response [RFC7662] MAY include the handle in the
-   identity_continuation_handle member.  The RAS MUST NOT include a
-   handle in an access token or introspection response unless the handle
-   is bound to that token's authorization.  It MUST NOT include the
-   introspection response member unless active is true.
+   The following rules govern disclosure of the handle.
 
-   A carrier, including an introspection response, SHOULD NOT expose the
-   handle to a party unless that party needs to receive, forward, or
-   process the carrier for continuation.  The RAS decides whether an
-   introspection caller needs the handle.  A resource server that does
-   not participate in continuation need not recognize or process the
-   handle.
+   *  A RAS can include the handle in an access token.  An introspection
+      response [RFC7662] MAY include the handle in the
+      identity_continuation_handle member.
 
-   Deployments keep handles out of logs and traces.  They exclude
-   handles from all responses except those that deliver an ID-JAG, an
-   Identity Continuation Assertion, or a carrier.
+   *  The RAS MUST NOT include a handle in an access token or
+      introspection response unless the handle is bound to that token's
+      authorization.  It MUST NOT include the introspection response
+      member unless active is true.
+
+   *  A carrier, including an introspection response, SHOULD NOT expose
+      the handle to a party unless that party needs to receive, forward,
+      or process the carrier for continuation.  The RAS decides whether
+      an introspection caller needs the handle.
+
+   *  A resource server that does not participate in continuation need
+      not recognize or process the handle.
+
+   *  Deployments keep handles out of logs and traces.  They exclude
+      handles from all responses except those that deliver an ID-JAG, an
+      Identity Continuation Assertion, or a carrier.
 
 4.3.  Assertion Issuance at the CAI
 
