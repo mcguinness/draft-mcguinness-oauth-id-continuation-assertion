@@ -2172,7 +2172,7 @@ Error Name:
 : invalid_continuation
 
 Error Usage Location:
-: token endpoint response
+: token error response
 
 Related Protocol Extension:
 : Identity Continuation Assertion for OAuth 2.0 Token Exchange
