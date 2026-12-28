@@ -2488,8 +2488,8 @@ Before deployment, check the configuration of each participant
   * A record of which IdPs it trusts for continuation from each RAS,
     independently of the CAI response ({{assertion-response}}).
   * If the IdP's registrations are tenant-specific, configuration that
-    selects the registration for the chain's tenant. The CAI response
-    identifies only the IdP, and the assertion names no tenant.
+    selects the registration for the chain's tenant. This specification
+    defines no tenant identifier in the assertion or the CAI response.
 
 * The CAI needs a way to associate the continuing client with the RAS
   authorization ({{issuance-checks}}).
@@ -2720,8 +2720,7 @@ method and URI of that request ({{RFC9449}}).
   ToolGateway does not select a registration by tenant. With a separate
   registration for each tenant, it would need trusted local context to
   select one, such as a tenant identifier in the access token from
-  GatewayRAS. Neither the assertion nor the CAI response identifies the
-  tenant.
+  GatewayRAS.
 * ToolGateway maps the ticket lookup to the audience
   `https://ras.tracker.example/`, resource
   `https://api.tracker.example/`, and scope `tickets.read`.
