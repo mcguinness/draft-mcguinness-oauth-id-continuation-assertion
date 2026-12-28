@@ -414,8 +414,8 @@ profile of {{RFC7523}} does not apply.
 
 ## JWT Header {#names}
 
-The Identity Continuation Assertion is a JWT {{RFC7519}} in JSON Web
-Signature (JWS) Compact Serialization. Its media type is
+The assertion is a JWT {{RFC7519}} in JSON Web Signature (JWS) Compact
+Serialization. Its media type is
 `application/oauth-identity-continuation+jwt` ({{iana}}).
 
 The CAI MUST set the JSON Object Signing and Encryption (JOSE) `typ`
@@ -1075,8 +1075,8 @@ verification under {{assertion-response}}.
 
 The continuing client exchanges the CAI's assertion for an ID-JAG.
 It specifies the target RAS and requested access only in this
-exchange and needs a resolvable client identity at the target RAS
-({{onward-actor}}).
+exchange. The IdP needs a way to resolve the client's identifier at that
+RAS ({{onward-actor}}).
 
 ### Continuation Request {#request}
 
@@ -1359,8 +1359,8 @@ The IdP then applies Section 4.3.3 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}} with these additional
 rules.
 
-* Failure to resolve the user's subject identifier or the continuing
-  client's identifier at the target RAS ({{onward-id-jag}}) yields
+* Failure to resolve the user's subject identifier or the client's
+  identifier at the target RAS ({{onward-id-jag}}) yields
   `access_denied`.
 * When the client omits `resource`, the IdP can issue a grant without
   resource restrictions only if both chain authorization and current
@@ -1398,11 +1398,11 @@ sources shown.
 
 | Claim | Source of the value |
 |:------|:--------------------|
-| `client_id` | Continuing client's identifier at the target RAS ({{onward-actor}}) |
+| `client_id` | Client's identifier at the target RAS ({{onward-actor}}) |
 | `tenant` | User's tenant in the chain authorization |
 | `auth_time`, `acr`, `amr` | Recorded root authentication context |
 | `act` | Current actor and any inherited `act` ({{onward-actor}}) |
-| `cnf` | `jkt` containing the thumbprint of the continuing client's DPoP key |
+| `cnf` | `jkt` containing the thumbprint of the client's DPoP key |
 | `identity_continuation_handle` | Fresh handle for the child hop |
 
 #### Tenant and Authentication Context {#onward-subject}
@@ -1671,8 +1671,8 @@ The client handles errors from the target RAS (Section 4.4.3 of
   `cnf` claim and that any client authentication matches its
   `client_id`. If the ID-JAG has expired or cannot be used again, the
   client exchanges a fresh assertion for a new one ({{lost-response}}).
-  If the target RAS also rejects the new ID-JAG with `invalid_grant`,
-  the client stops.
+  If the RAS also rejects the new ID-JAG with `invalid_grant`, the
+  client stops.
 
 `access_denied`:
 : The client stops. A new ID-JAG does not resolve the error.
@@ -2516,8 +2516,7 @@ Before deployment, check the configuration of each participant
     canonical actor identity ({{issuance-checks}}, {{client-identity}}).
     Otherwise every continuation fails the `act` comparison with
     `invalid_request`.
-  * The continuing client's identifier at the target RAS
-    ({{onward-actor}}).
+  * The client's identifier at the target RAS ({{onward-actor}}).
   * If its registrations are tenant-specific, a client registration that
     applies to each tenant whose chains the client continues
     ({{client-identity}}).
@@ -2564,7 +2563,7 @@ Until the ID-JAG expires, the client can present it again to replace the
 access token, unless the target RAS accepts each ID-JAG only once
 (Section 4.4.4 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 After that, replacing the access token requires a new continuation
-unless the target RAS issued a refresh token.
+unless that RAS issued a refresh token.
 
 ## Server State {#implementation-state}
 
@@ -2672,8 +2671,7 @@ request from AgentApp to ToolGateway and then to the issue tracker API
 continuation handle and the lifetime of the chain can vary.
 
 The examples label hops H0, H1, and so on. For example, "TT with H0"
-means a Transaction Token that carries the continuation handle for
-hop H0.
+means a Transaction Token that carries the handle for hop H0.
 
 ## Gateway with a Co-located RAS and CAI {#example-gateway}
 
