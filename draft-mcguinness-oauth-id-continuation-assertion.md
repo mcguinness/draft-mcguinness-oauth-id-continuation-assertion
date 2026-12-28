@@ -1452,7 +1452,7 @@ it, because several clients can map to one actor.
 
 #### Example ID-JAG for TrackerRAS {#onward-example}
 
-The following ID-JAG is returned in {{example-gateway-continue}}.
+The IdP returns the following ID-JAG in {{example-gateway-continue}}.
 
 * The `client_id` is `tracker-gw-27`, ToolGateway's client identifier at
   TrackerRAS. It differs from the `sub` in the outer `act`, which keeps
@@ -1528,9 +1528,9 @@ Before redeeming the ID-JAG, the client can also check whether the
 granted access is sufficient for the intended operation
 ({{example-gateway-checklist}}).
 
-For the response to ToolGateway, see {{example-gateway-continue}}.
-For the decoded ID-JAG and its redemption, see {{onward-example}}
-and {{example-gateway-terminal}}.
+See {{example-gateway-continue}} for the response to ToolGateway,
+{{onward-example}} for the decoded ID-JAG, and
+{{example-gateway-terminal}} for its redemption.
 
 ### Error Response {#error-response}
 
@@ -1805,8 +1805,7 @@ H1 and H3 only ({{lifecycle-ending}}).
 
 ## Chain Authorization {#chain-authorization}
 
-At chain establishment the IdP MUST record the following chain
-authorization.
+When establishing a chain, the IdP MUST record the following.
 
 * The authenticated user and tenant.
 * The authenticated root client ({{root-actor}}).
@@ -2486,7 +2485,7 @@ in {{separate-cai}} are to be removed before publication as an RFC ]]
 Before deployment, check the configuration of each participant
 ({{example-gateway-provisioning}}).
 
-* The continuing client needs all of the following.
+* The continuing client needs the following.
 
   * Credentials at the CAI and the IdP, any credentials the target RAS
     requires, and one DPoP key for the three requests in this
@@ -2509,7 +2508,7 @@ Before deployment, check the configuration of each participant
   * For a forwarded request or a scheduled run, authenticated state
     identifies the assigned workload.
 
-* The IdP needs all of the following.
+* The IdP needs the following.
 
   * The continuing client's actor mapping and issuer pairing. The CAI
     and the IdP need to map the client's registrations to the same
