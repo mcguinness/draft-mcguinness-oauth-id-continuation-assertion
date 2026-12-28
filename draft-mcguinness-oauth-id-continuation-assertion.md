@@ -699,10 +699,10 @@ If the RAS binds the handle, it MUST do so together with issuing the
 access token. It exposes the binding only within its trust domain
 ({{handle-disclosure}}).
 
-When the RAS accepts a different ID-JAG, it MUST NOT add that ID-JAG's
-handle to an existing authorization or replace the handle bound to one.
-Otherwise, an access token issued earlier could be used to continue from
-the newer hop, avoiding the revocation and restrictions of its own chain.
+Access tokens obtained with one ID-JAG, including by refresh, MUST NOT
+support continuation from the hop of a different ID-JAG. Otherwise, a
+token could be used to avoid the revocation and restrictions of its own
+chain.
 
 The RAS MUST associate all successful redemptions of the same
 continuation-capable ID-JAG, including retries, with the same hop. The
@@ -3506,8 +3506,9 @@ JWT Authorization Grant specifications, on whose work this document builds.
 * RAS and CAI:
 
   * The RAS binds a handle only when it permits continuation. This
-    replaces the separate eligibility record of -02. Accepting another
-    ID-JAG does not change an existing binding.
+    replaces the separate eligibility record of -02. An access token
+    supports continuation only from the hop of the ID-JAG used to obtain
+    it.
   * A separate CAI identifies the issuer of the accepted ID-JAG and
     verifies that the RAS applied the binding rules when it produced the
     evidence.

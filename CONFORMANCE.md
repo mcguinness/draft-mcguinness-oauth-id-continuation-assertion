@@ -811,9 +811,9 @@ Unless a case says otherwise, assume:
   chain for the same user, and GatewayRAS permits continuation.
 * Request: ToolGateway presents the access token issued for ID-JAG A to
   GatewayRAS, acting as the CAI.
-* Response: `invalid_request`. GatewayRAS binds B's handle only to the
-  authorization that results from B, so the token for A has no bound
-  handle.
+* Response: `invalid_request`. The token for A cannot support
+  continuation from B's hop, even if GatewayRAS keeps one record for the
+  user and client.
 * Variant: GatewayRAS bound A's handle, and A's chain has ended. The CAI
   can issue an assertion for A's hop. The IdP rejects it with
   `invalid_continuation`. The token for A cannot continue on B's chain.
