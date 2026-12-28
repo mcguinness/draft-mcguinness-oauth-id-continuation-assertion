@@ -1409,7 +1409,7 @@ sources shown.
 | `cnf` | `jkt` containing the thumbprint of the continuing client's DPoP key |
 | `identity_continuation_handle` | Fresh handle for the child hop |
 
-#### Subject, Tenant, and Authentication Context {#onward-subject}
+#### Tenant and Authentication Context {#onward-subject}
 
 A multi-tenant IdP MUST set `tenant` in the onward ID-JAG to the user's
 tenant recorded in the chain authorization ({{chain-authorization}}).
