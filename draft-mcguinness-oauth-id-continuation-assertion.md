@@ -1626,6 +1626,8 @@ The client handles errors from the target RAS (Section 4.4.3 of
   `cnf` claim and that any client authentication matches its
   `client_id`. If the ID-JAG has expired or cannot be used again, the
   client exchanges a fresh assertion for a new one ({{lost-response}}).
+  If the target RAS also rejects the new ID-JAG with `invalid_grant`,
+  the client stops.
 
 `access_denied`:
 : The client stops. A new ID-JAG does not resolve the error.
@@ -1704,9 +1706,10 @@ key.
 
 * If the response from the target RAS is lost, the client presents the
   same ID-JAG again before it expires ({{token-reuse}}). This adds no
-  hop. If the RAS rejects the repeated ID-JAG, the client needs a fresh
-  assertion and a new ID-JAG, which adds a hop. Idempotent retry at the
-  IdP does not help because it returns the same ID-JAG.
+  hop. If the RAS rejects the repeated ID-JAG with `invalid_grant`, the
+  client needs a fresh assertion and a new ID-JAG, which adds a hop.
+  Idempotent retry at the IdP does not help because it returns the same
+  ID-JAG.
 
 On retry at the IdP, `invalid_request` does not indicate which check
 failed or whether the IdP offers idempotent retry. Repeating the
