@@ -462,6 +462,9 @@ Unless a case says otherwise, assume:
 * Contrast: the IdP retrieves the CAI's JWK Set, but the set does not
   contain the key that signed the assertion. The response is
   `invalid_request` (check 2), because nothing is unavailable.
+* Contrast: the CAI starts signing with a new key, and the IdP's cached
+  JWK Set does not contain the assertion's `kid`. The IdP refreshes the
+  set, finds the key, and continues with validation (6.3).
 * Contrast: the IdP knows that the user's account is disabled or that the
   client has no identifier at the target RAS. A first presentation
   results in `access_denied` (check 7).

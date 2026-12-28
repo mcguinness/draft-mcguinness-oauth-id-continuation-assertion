@@ -425,7 +425,8 @@ The CAI MUST set the JSON Object Signing and Encryption (JOSE) `typ`
 header parameter to `oauth-identity-continuation+jwt`. The CAI MUST sign
 the assertion with an asymmetric algorithm the IdP accepts
 ({{security-alg}}). The assertion MUST NOT be encrypted with JSON Web
-Encryption (JWE) or use nested signing.
+Encryption (JWE) or use nested signing. The CAI SHOULD identify the
+signing key in the `kid` header parameter.
 
 The IdP MUST support both `ES384` and `PS256` {{RFC7518}}, and the CAI
 MUST support at least one of them. The CAI and the IdP SHOULD also
@@ -2088,6 +2089,12 @@ IdP uses authenticated configuration. The IdP MUST refresh remotely
 obtained keys under a bounded cache policy. Once the refresh takes
 effect, a key removed from the JWK Set can no longer validate
 assertions.
+
+If no cached key matches an assertion's `kid`, the IdP SHOULD refresh
+remotely obtained keys before rejecting the assertion. Otherwise, a
+client could treat a routine key change at the CAI as a permanent
+failure ({{permanent-failure}}). The IdP can limit how often assertions
+cause a refresh.
 
 # Security Considerations {#security}
 
