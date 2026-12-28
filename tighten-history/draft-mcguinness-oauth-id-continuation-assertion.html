@@ -6458,9 +6458,10 @@ limit is exhausted.<a href="#appendix-E-3.1.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-E-3.2">
           <p id="appendix-E-3.2.1">Aligned the continuation exchange with ID-JAG -06, including partial
-grants, an omitted <code>resource</code>, and <code>tenant</code>. The IdP verifies that the
-target RAS supports <code>jwt-dpop</code> and denies continuation while the user's
-account is disabled.<a href="#appendix-E-3.2.1" class="pilcrow">¶</a></p>
+grants and an omitted <code>resource</code>. A multi-tenant IdP takes <code>tenant</code>
+from the chain authorization. The IdP verifies that the target RAS
+supports <code>jwt-dpop</code> and denies continuation while the user's account is
+disabled.<a href="#appendix-E-3.2.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-E-3.3">
           <p id="appendix-E-3.3.1">Stopped treating root client authentication as delegation, removed the
@@ -6484,10 +6485,10 @@ separate CAI identifies the issuer of the accepted ID-JAG and verifies
 that the RAS applied the binding rules.<a href="#appendix-E-3.6.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-E-3.7">
-          <p id="appendix-E-3.7.1">Required clients to verify trust in the IdP independently of the CAI,
-check <code>issued_token_type</code>, and not redeem an ID-JAG that they detect
-has a missing or mismatched key binding. Allowed OpenID Connect
-Discovery as a fallback for IdP metadata.<a href="#appendix-E-3.7.1" class="pilcrow">¶</a></p>
+          <p id="appendix-E-3.7.1">Required clients to verify trust in the IdP independently of the CAI
+before retrieving its metadata, to check <code>issued_token_type</code>, and to
+skip redemption on detecting a missing or mismatched key binding.
+Allowed OpenID Connect Discovery as a fallback for IdP metadata.<a href="#appendix-E-3.7.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-E-3.8">
           <p id="appendix-E-3.8.1">Required <code>ES384</code> and <code>PS256</code> at the IdP and at least one of them at the
@@ -6495,10 +6496,13 @@ CAI. Recommended <code>ML-DSA-65</code> and <code>kid</code>, and set a minimum 
 of 3072 bits.<a href="#appendix-E-3.8.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-E-3.9">
-          <p id="appendix-E-3.9.1">Revised error codes and precedence. Authorization failures now result
-in <code>access_denied</code> instead of <code>unauthorized_client</code>, and temporarily
-unavailable information results in HTTP 503. Added optional
-<code>insufficient_user_authentication</code> and client recovery guidance.<a href="#appendix-E-3.9.1" class="pilcrow">¶</a></p>
+          <p id="appendix-E-3.9.1">Revised error codes and precedence. The IdP now returns
+<code>access_denied</code>, instead of <code>unauthorized_client</code> or <code>invalid_target</code>,
+when the actor may not continue or the audience is not permitted.
+<code>unauthorized_client</code> now reports only grant type restrictions. Added
+<code>access_denied</code> at the CAI, HTTP 503 for temporarily unavailable
+information, optional <code>insufficient_user_authentication</code>, and client
+recovery guidance.<a href="#appendix-E-3.9.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-E-3.10">
           <p id="appendix-E-3.10.1">Rewrote the introduction, reorganized Section 4 by protocol step, and
