@@ -2157,11 +2157,12 @@ another JWT such as an ID-JAG. The algorithm allowlist excludes
 unsigned and symmetric alternatives. Trusted issuer configuration
 prevents attacker-selected verification keys.
 
-This specification requires `PS256` instead of the base profile's `RS256`
-(Section 3 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}) because
-Section 8 of {{RFC8017}} requires RSASSA-PSS in new applications. The
-base profile recommends `ES256` for RASes. This specification requires
-`ES384` instead because it has a larger security margin.
+The mandatory-to-implement algorithms ({{names}}) differ from those of the
+base profile (Section 3 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}}). This specification
+selects `PS256` because Section 8 of {{RFC8017}} requires RSASSA-PSS in
+new applications, and `ES384` because it has a larger security margin than
+`ES256`.
 
 `ES384` and `PS256` rely on different mathematical problems, so an
 issuer can change algorithms if only one is weakened. A sufficiently
