@@ -927,6 +927,10 @@ Transaction Token:
   hop's handle in a deployment-specific encoding
   ({{handle-propagation}}, {{separate-cai}}).
 
+  The token or authenticated state associated with it also identifies
+  the RAS authorization being continued. The handle alone does not,
+  because several authorizations can share a hop ({{hop-activation}}).
+
 Other token types, including ID-JAGs and Identity Continuation
 Assertions, fail this check ({{assertion-error-response}}). The CAI does
 not copy the token's subject into the assertion.
@@ -3033,8 +3037,8 @@ token (AT1) without the handle.
 
 ExpenseAPI verifies AT1 and the caller's proof, then requests a
 Transaction Token (TT). The Expense Transaction Token Service (TTS)
-resolves AT1 at ExpenseRAS to obtain H0 and records assignment to
-ExpenseService.
+resolves AT1 at ExpenseRAS to obtain H0. It records that the TT
+represents AT1's authorization and that ExpenseService is assigned to it.
 
 ~~~
 ExpenseAPI       Expense TTS        ExpenseRAS        ExpenseService

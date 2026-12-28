@@ -485,6 +485,11 @@ Unless a case says otherwise, assume:
 * Variant: the Transaction Token is valid, but its handle differs from
   the handle bound to the task authorization. The CAI returns
   `invalid_request` and issues no assertion.
+* Variant: two authorizations are bound to H0, and the RAS has revoked the
+  one the Transaction Token represents. The CAI returns
+  `invalid_request`, because the other authorization cannot substitute.
+  The response is the same if neither the token nor authenticated state
+  identifies the authorization.
 * Sections: 4.3, 4.3.1, 4.3.1.1, 4.3.1.2, 4.3.2, 4.3.2.1, 4.3.3.1,
   4.3.3.2, 4.3.3.3, 4.3.3.4, 4.3.4, 4.4.4.2, 7.2, B.3.
 
