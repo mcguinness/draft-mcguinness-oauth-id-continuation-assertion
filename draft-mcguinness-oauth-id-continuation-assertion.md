@@ -1380,10 +1380,6 @@ or violates its type definition (Section 5 of {{RFC9396}}). Otherwise
 it MAY return any corresponding error. Details-only requests need no
 default scope (Section 3.1 of {{RFC9396}}).
 
-Target or purpose hints at the CAI ({{issuance-checks}}) MUST NOT
-control the IdP's target decision. Propagated context MUST NOT expand
-authority beyond chain authorization and current policy.
-
 ### Onward ID-JAG Construction {#onward-id-jag}
 
 The IdP constructs the onward ID-JAG under Section 3.1 of
