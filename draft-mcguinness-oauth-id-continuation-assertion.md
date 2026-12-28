@@ -1857,11 +1857,10 @@ cannot add any. A recorded restriction can instead leave the choice of
 actors or targets to current policy. In that case, a policy change can
 expand access while the chain is active ({{security-authorization}}).
 
-For example, suppose that tenant policy changes to permit an additional
-target RAS. If the chain authorization permits only specific RASes that
-do not include it, the additional RAS remains excluded from that chain.
-If the chain authorization leaves the choice of targets to current
-policy, the additional RAS becomes eligible.
+For example, suppose that tenant policy changes to permit RAS E. If the
+chain authorization permits only RAS B, RAS C, and RAS D, RAS E remains
+excluded from that chain. If the chain authorization leaves the choice
+of targets to current policy, RAS E becomes eligible.
 
 Root audience and scope alone neither authorize nor limit later
 targets. RAS permissions and CAI attestation confer no onward access.
