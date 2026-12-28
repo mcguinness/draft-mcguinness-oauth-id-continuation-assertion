@@ -411,7 +411,7 @@ validates it ({{validation}}). The assertion serves as a Token Exchange
 `subject_token` {{RFC8693}}. The JWT profile of {{RFC7523}} does not
 apply.
 
-## Token Type, Media Type, and Signing Algorithms {#names}
+## Format and Signature {#names}
 
 The Identity Continuation Assertion is a JWT {{RFC7519}} in JSON Web
 Signature (JWS) Compact Serialization. {{iana}} registers its token type
