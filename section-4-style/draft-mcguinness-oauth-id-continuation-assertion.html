@@ -2393,27 +2393,29 @@ use a different key. The CAI does not compare the two keys
 following conditions are met.<a href="#section-4.3.1.2-1" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="section-4.3.1.2-2">
 <li id="section-4.3.1.2-2.1">
-                <p id="section-4.3.1.2-2.1.1">The CAI obtained the handle through an authenticated, confidential,
-integrity-protected channel or equivalent authenticated state. When
-the subject token carries the handle, its integrity protection and the
-authenticated request satisfy this condition.<a href="#section-4.3.1.2-2.1.1" class="pilcrow">¶</a></p>
+                <p id="section-4.3.1.2-2.1.1">Handle integrity. The CAI obtained the handle through an
+authenticated, confidential, integrity-protected channel or equivalent
+authenticated state. When the subject token carries the handle, its
+integrity protection and the authenticated request satisfy this
+condition.<a href="#section-4.3.1.2-2.1.1" class="pilcrow">¶</a></p>
 </li>
               <li id="section-4.3.1.2-2.2">
-                <p id="section-4.3.1.2-2.2.1">The actor has authenticated to the CAI and proved possession of the
-key identified by <code>cnf</code> (<a href="#assertion-client-auth" class="auto internal xref">Section 4.3.1.1</a>).<a href="#section-4.3.1.2-2.2.1" class="pilcrow">¶</a></p>
+                <p id="section-4.3.1.2-2.2.1">Authentication and proof of possession. The actor has authenticated to
+the CAI and proved possession of the key identified by <code>cnf</code>
+(<a href="#assertion-client-auth" class="auto internal xref">Section 4.3.1.1</a>).<a href="#section-4.3.1.2-2.2.1" class="pilcrow">¶</a></p>
 </li>
               <li id="section-4.3.1.2-2.3">
-                <p id="section-4.3.1.2-2.3.1">The CAI has a trusted mapping from the authenticated actor to the
-IdP's canonical actor identity (<a href="#client-identity" class="auto internal xref">Section 4.4.3</a>) and sets <code>act.iss</code>
-and <code>act.sub</code> from it. If that identity differs by tenant, the CAI uses
-the mapping for the tenant in the RAS binding (<a href="#ras-processing" class="auto internal xref">Section 4.2</a>,
-<a href="#separate-cai" class="auto internal xref">Section 4.3.2.1</a>).<a href="#section-4.3.1.2-2.3.1" class="pilcrow">¶</a></p>
+                <p id="section-4.3.1.2-2.3.1">Actor identity. The CAI has a trusted mapping from the authenticated
+actor to the IdP's canonical actor identity (<a href="#client-identity" class="auto internal xref">Section 4.4.3</a>) and
+sets <code>act.iss</code> and <code>act.sub</code> from it. If that identity differs by
+tenant, the CAI uses the mapping for the tenant in the RAS binding
+(<a href="#ras-processing" class="auto internal xref">Section 4.2</a>, <a href="#separate-cai" class="auto internal xref">Section 4.3.2.1</a>).<a href="#section-4.3.1.2-2.3.1" class="pilcrow">¶</a></p>
 </li>
               <li id="section-4.3.1.2-2.4">
-                <p id="section-4.3.1.2-2.4.1">The handle is bound to this request's RAS authorization
-(<a href="#hop-activation" class="auto internal xref">Section 4.2.1</a>). The CAI has authority to attest to the actor's
-association with that authorization and verifies the condition below
-that applies to the request.<a href="#section-4.3.1.2-2.4.1" class="pilcrow">¶</a></p>
+                <p id="section-4.3.1.2-2.4.1">Authorization binding. The handle is bound to this request's RAS
+authorization (<a href="#hop-activation" class="auto internal xref">Section 4.2.1</a>). The CAI has authority to attest
+to the actor's association with that authorization and verifies the
+condition below that applies to the request.<a href="#section-4.3.1.2-2.4.1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-4.3.1.2-2.4.2.1">
                     <p id="section-4.3.1.2-2.4.2.1.1">For a direct request, the actor received the access token at a
@@ -2431,9 +2433,10 @@ unchanged to downstream workloads (Section 12.2 of
                 </ul>
 </li>
               <li id="section-4.3.1.2-2.5">
-                <p id="section-4.3.1.2-2.5.1">Permitted evidence (<a href="#handle-propagation" class="auto internal xref">Section 4.3.2</a>, <a href="#separate-cai" class="auto internal xref">Section 4.3.2.1</a>) shows
-that this authorization remains active and the handle remains bound to
-it. Another authorization for the same hop cannot substitute.<a href="#section-4.3.1.2-2.5.1" class="pilcrow">¶</a></p>
+                <p id="section-4.3.1.2-2.5.1">Current authorization. Permitted evidence (<a href="#handle-propagation" class="auto internal xref">Section 4.3.2</a>,
+<a href="#separate-cai" class="auto internal xref">Section 4.3.2.1</a>) shows that this authorization remains active and
+the handle remains bound to it. Another authorization for the same
+hop cannot substitute.<a href="#section-4.3.1.2-2.5.1" class="pilcrow">¶</a></p>
 </li>
             </ol>
 <p id="section-4.3.1.2-3">Local restrictions on workload, target, or purpose govern issuance only.
@@ -2965,8 +2968,8 @@ default applies to a client registered without a workload identity that
 authenticates with a client secret or mutual TLS.<a href="#section-4.4.3-2" class="pilcrow">¶</a></p>
 <p id="section-4.4.3-3">The IdP <span class="bcp14">MUST</span> resolve the pair using a registration for the chain's tenant
 or all tenants. Without either registration, the request fails as an
-<code>act</code> mismatch even if the client's <code>iss</code> and <code>sub</code> values equal those in
-<code>act</code>. Whether that client is enabled
+<code>act</code> mismatch even if a registration in another tenant maps the client
+to the same canonical actor identity. Whether that client is enabled
 for the tenant is a separate authorization decision
 (<a href="#continuation-authorization" class="auto internal xref">Section 4.4.4.3</a>). An idempotent retry skips that decision
 (<a href="#idempotent-retry" class="auto internal xref">Section 4.4.8</a>).<a href="#section-4.4.3-3" class="pilcrow">¶</a></p>
@@ -3581,7 +3584,8 @@ presented hop nor any ancestor is revoked. A retry adds no hop and uses
 no limit budget.<a href="#section-4.4.8-3.2.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
-<p id="section-4.4.8-4">A request matches the original if all of the following are true.<a href="#section-4.4.8-4" class="pilcrow">¶</a></p>
+<p id="section-4.4.8-4">A request matches the original only if all of the following conditions
+are met.<a href="#section-4.4.8-4" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-4.4.8-5.1">
               <p id="section-4.4.8-5.1.1">It comes from the same OAuth client, identified by its client
@@ -3598,7 +3602,7 @@ identical to the original value after form decoding.<a href="#section-4.4.8-5.2.
 original request.<a href="#section-4.4.8-5.3.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-4.4.8-5.4">
-              <p id="section-4.4.8-5.4.1">It omits the same parameters among these as the original request.<a href="#section-4.4.8-5.4.1" class="pilcrow">¶</a></p>
+              <p id="section-4.4.8-5.4.1">Both requests omit the same parameters from this list.<a href="#section-4.4.8-5.4.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
 <p id="section-4.4.8-6">Each request uses fresh client authentication and a fresh DPoP proof.

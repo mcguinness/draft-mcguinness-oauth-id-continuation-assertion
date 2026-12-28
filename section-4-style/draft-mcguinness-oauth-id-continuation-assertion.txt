@@ -830,25 +830,26 @@ Table of Contents
    Before issuing an assertion, the CAI MUST establish that all of the
    following conditions are met.
 
-   1.  The CAI obtained the handle through an authenticated,
-       confidential, integrity-protected channel or equivalent
-       authenticated state.  When the subject token carries the handle,
-       its integrity protection and the authenticated request satisfy
-       this condition.
+   1.  Handle integrity.  The CAI obtained the handle through an
+       authenticated, confidential, integrity-protected channel or
+       equivalent authenticated state.  When the subject token carries
+       the handle, its integrity protection and the authenticated
+       request satisfy this condition.
 
-   2.  The actor has authenticated to the CAI and proved possession of
-       the key identified by cnf (Section 4.3.1.1).
+   2.  Authentication and proof of possession.  The actor has
+       authenticated to the CAI and proved possession of the key
+       identified by cnf (Section 4.3.1.1).
 
-   3.  The CAI has a trusted mapping from the authenticated actor to the
-       IdP's canonical actor identity (Section 4.4.3) and sets act.iss
-       and act.sub from it.  If that identity differs by tenant, the CAI
-       uses the mapping for the tenant in the RAS binding (Section 4.2,
-       Section 4.3.2.1).
+   3.  Actor identity.  The CAI has a trusted mapping from the
+       authenticated actor to the IdP's canonical actor identity
+       (Section 4.4.3) and sets act.iss and act.sub from it.  If that
+       identity differs by tenant, the CAI uses the mapping for the
+       tenant in the RAS binding (Section 4.2, Section 4.3.2.1).
 
-   4.  The handle is bound to this request's RAS authorization
-       (Section 4.2.1).  The CAI has authority to attest to the actor's
-       association with that authorization and verifies the condition
-       below that applies to the request.
+   4.  Authorization binding.  The handle is bound to this request's RAS
+       authorization (Section 4.2.1).  The CAI has authority to attest
+       to the actor's association with that authorization and verifies
+       the condition below that applies to the request.
 
        *  For a direct request, the actor received the access token at a
           resource it operates (Section 4.3.3.2).  The CAI trusts the
@@ -861,9 +862,10 @@ Table of Contents
           passes unchanged to downstream workloads (Section 12.2 of
           [I-D.ietf-oauth-transaction-tokens]).
 
-   5.  Permitted evidence (Section 4.3.2, Section 4.3.2.1) shows that
-       this authorization remains active and the handle remains bound to
-       it.  Another authorization for the same hop cannot substitute.
+   5.  Current authorization.  Permitted evidence (Section 4.3.2,
+       Section 4.3.2.1) shows that this authorization remains active and
+       the handle remains bound to it.  Another authorization for the
+       same hop cannot substitute.
 
    Local restrictions on workload, target, or purpose govern issuance
    only.  The assertion names the IdP in aud and carries no target
@@ -1259,10 +1261,11 @@ Table of Contents
 
    The IdP MUST resolve the pair using a registration for the chain's
    tenant or all tenants.  Without either registration, the request
-   fails as an act mismatch even if the client's iss and sub values
-   equal those in act.  Whether that client is enabled for the tenant is
-   a separate authorization decision (Section 4.4.4.3).  An idempotent
-   retry skips that decision (Section 4.4.8).
+   fails as an act mismatch even if a registration in another tenant
+   maps the client to the same canonical actor identity.  Whether that
+   client is enabled for the tenant is a separate authorization decision
+   (Section 4.4.4.3).  An idempotent retry skips that decision
+   (Section 4.4.8).
 
    The IdP MUST match the mapped pair to (act.iss, act.sub).  It MUST
    compare case-sensitive strings without transformation or
@@ -1736,7 +1739,8 @@ Table of Contents
       presented hop nor any ancestor is revoked.  A retry adds no hop
       and uses no limit budget.
 
-   A request matches the original if all of the following are true.
+   A request matches the original only if all of the following
+   conditions are met.
 
    *  It comes from the same OAuth client, identified by its client
       identifier at the IdP.  A different client mapped to the same
@@ -1749,7 +1753,7 @@ Table of Contents
    *  resource and scope each contain the same set of values as in the
       original request.
 
-   *  It omits the same parameters among these as the original request.
+   *  Both requests omit the same parameters from this list.
 
    Each request uses fresh client authentication and a fresh DPoP proof.
    Authentication methods or credentials can change.  The proof key
