@@ -296,7 +296,7 @@ signs a fresh DPoP proof {{RFC9449}} with its own key.
    checks that the authorization is active, permits continuation, and is
    associated with ToolGateway. Before contacting the IdP named in the
    response, ToolGateway verifies that it trusts that IdP for
-   continuation from GatewayRAS ({{assertion-response}}).
+   continuation from GatewayRAS ({{idp-issuer-validation}}).
 5. At the IdP, ToolGateway presents the assertion to obtain an ID-JAG
    for TrackerRAS with the scope `tickets.read` ({{request}}). The IdP
    uses the handle to identify Alice and the chain. The chain
@@ -937,18 +937,23 @@ not copy the token's subject into the assertion.
 
 #### Successful Response {#assertion-response}
 
-The CAI returns a response under Section 2.2.1 of {{RFC8693}} with the
-following contents.
+The CAI returns a Token Exchange response (Section 2.2.1 of {{RFC8693}})
+with the following parameters. This specification adds
+`identity_continuation_authorization_server`.
 
-* `access_token` contains the assertion.
-* `issued_token_type` is
+`access_token`:
+: REQUIRED. The Identity Continuation Assertion ({{assertion}}).
+
+`issued_token_type`:
+: REQUIRED. The value
   `urn:ietf:params:oauth:token-type:identity-continuation`.
-* `token_type` is `N_A`, which indicates that the assertion is not an
-  OAuth access token.
-* `expires_in` is the assertion's lifetime.
-* The response omits `refresh_token` ({{assertion-preconditions}}).
 
-This specification adds one response parameter.
+`token_type`:
+: REQUIRED. The value `N_A`, because the assertion is not an OAuth access
+  token.
+
+`expires_in`:
+: RECOMMENDED. The lifetime of the assertion in seconds.
 
 `identity_continuation_authorization_server`:
 : REQUIRED. A JSON string containing the IdP issuer identifier
@@ -956,38 +961,12 @@ This specification adds one response parameter.
   claim. The client uses this parameter to identify the IdP without
   decoding the assertion.
 
-The client checks the response as follows.
+The response does not include `refresh_token`
+({{assertion-preconditions}}).
 
-* Before using the `access_token` value, the client MUST verify that
-  `issued_token_type` matches the `requested_token_type` it sent.
-* The client MUST verify, independently of the CAI response, that it
-  trusts the identified IdP for continuation from this RAS before
-  doing either of the following.
-
-  * Retrieving authorization server metadata using the returned issuer
-    identifier.
-  * Sending the assertion or client credentials to the IdP.
-
-  The client can use local configuration or federation policy to
-  establish trust. Without this check, a compromised CAI could direct
-  the client to a URL or token endpoint of its choice.
-
-* If the IdP publishes metadata, the client retrieves it using the
-  returned issuer identifier and the `oauth-authorization-server`
-  well-known URI suffix (Section 3 of {{RFC8414}}). If that location
-  does not return status code 200 with content type `application/json`,
-  the client MAY retrieve the metadata from the location defined in
-  Section 4 of {{OIDC.Discovery}} instead.
-* Before sending the assertion or its credentials to the metadata's
-  `token_endpoint`, the client MUST verify that the metadata's `issuer`
-  exactly matches `identity_continuation_authorization_server`,
-  whichever location provided the metadata. If the document is malformed
-  or its `issuer` is missing or different, the client stops and does not
-  try the other location.
-* If the IdP publishes no metadata, the client uses configuration bound
-  to that identifier.
-* Before sending the assertion, the client establishes that the IdP
-  supports continuation ({{metadata-idp}}).
+Before using the `access_token` value, the client MUST verify that
+`issued_token_type` matches the `requested_token_type` it sent. It then
+validates the IdP issuer identifier ({{idp-issuer-validation}}).
 
 GatewayRAS returns the assertion and the IdP issuer identifier.
 
@@ -1069,7 +1048,37 @@ token.
 
 All other requirements in {{assertion-issuance}} apply. The method
 supplies the IdP issuer identifier matching `aud` for client
-verification under {{assertion-response}}.
+verification under {{idp-issuer-validation}}.
+
+### Validating the IdP Issuer Identifier {#idp-issuer-validation}
+
+The client MUST verify, independently of the CAI response, that it trusts
+the identified IdP for continuation from the accepting RAS before doing
+either of the following.
+
+* Retrieving authorization server metadata using the returned issuer
+  identifier.
+* Sending the assertion or client credentials to the IdP.
+
+The client can use local configuration or federation policy to establish
+trust. Without this check, a compromised CAI could direct the client to a
+URL or token endpoint of its choice.
+
+If the IdP publishes metadata, the client retrieves it using the issuer
+identifier and the `oauth-authorization-server` well-known URI suffix
+(Section 3 of {{RFC8414}}). If that location does not return status code
+200 with content type `application/json`, the client MAY use the location
+defined in Section 4 of {{OIDC.Discovery}} instead.
+
+Before sending the assertion or client credentials to the metadata's
+`token_endpoint`, the client MUST verify that the metadata's `issuer`
+exactly matches the issuer identifier. If the document from either
+location is malformed or its `issuer` is missing or different, the client
+stops and does not try the other location.
+
+If the IdP publishes no metadata, the client uses configuration bound to
+the issuer identifier. In either case, it establishes that the IdP
+supports continuation before sending the assertion ({{metadata-idp}}).
 
 ## Continuation Exchange at the IdP {#token-exchange}
 
@@ -1189,38 +1198,26 @@ the following figure.
 
 ### Request Validation {#validation}
 
-Assertion validation and issuer trust replace the subject token
-validation in Section 4.3.3 of
-{{I-D.ietf-oauth-identity-assertion-authz-grant}}. {{implementation-state}}
-summarizes the state the IdP maintains and how validation, issuance,
-and retries affect it.
-
 The IdP MUST first authenticate the client. Failure results in
 `invalid_client` (Section 5.2 of {{RFC6749}}).
 
-The IdP MUST reject a request that fails any check below. The first
-failure in the listed order determines the error, both across checks
-and within a check, except where {{continuation-authorization}} lets
-the IdP choose among grant errors. The default is `invalid_request`.
-Evaluation order can vary only if the outcome, including the error, is
-identical. For retry exceptions see {{idempotent-retry}}.
+The assertion and issuer checks below replace the subject token
+validation in Section 4.3.3 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}}.
 
-As an exception, once the request parameters and grant type pass, the IdP
-MAY validate the DPoP proof before the assertion. It returns
-`use_dpop_nonce` if a missing or incorrect required nonce is the only
-defect it finds, and `invalid_dpop_proof` for a missing proof or any other
-defect. The IdP still compares the proof's key with the assertion's
-`cnf.jkt` in the listed order.
+The IdP MUST reject the request if any of the following checks fails. The
+first failure in the listed order, across and within checks, determines
+the error, which is `invalid_request` unless the check specifies another.
 
-1. Request parameters and grant type, in order.
+1. The request is well formed, and the client is permitted to make it.
 
-   1. The request includes every required parameter in {{request}},
-      including inherited parameters. Only `resource` may repeat among
-      those listed.
-   2. The three type parameters (`grant_type`, `requested_token_type`,
-      and `subject_token_type`) have the specified values.
-   3. Neither `actor_token` nor `actor_token_type` is present.
-   4. If present, `authorization_details` is a JSON array of objects.
+   1. The request includes every parameter that {{request}} requires,
+      including inherited parameters. Of the parameters listed there,
+      only `resource` may occur more than once.
+   2. `grant_type`, `requested_token_type`, and `subject_token_type` have
+      the specified values.
+   3. `actor_token` and `actor_token_type` are absent.
+   4. Any `authorization_details` value is a JSON array of objects.
    5. Each `resource` value conforms to Section 2 of {{RFC8707}}. Failure
       results in `invalid_target`.
    6. Any `scope` value conforms to Section 3.3 of {{RFC6749}}. Failure
@@ -1229,87 +1226,97 @@ defect. The IdP still compares the proof's key with the assertion's
       in `unauthorized_client`.
    {: type="a"}
 
-   The authorization check evaluates the audience, resources, scope,
-   and individual authorization details
-   ({{continuation-authorization}}).
+2. The assertion has the required format and a valid signature
+   ({{assertion-validation}}).
 
-2. Assertion format and signature. The assertion passes the checks in
-   {{assertion-validation}}.
+3. The handle identifies a hop issued by this IdP. For that
+   hop's recorded tenant and RAS audience (`aud`), the following are true.
 
-3. Issuer trust. The handle identifies a hop issued by this IdP. An
-   unknown handle fails this check. For the hop's recorded tenant and
-   RAS audience (`aud`), the IdP verifies all three conditions.
-
-   * The issuer (`iss`) is the RAS named in that audience or a CAI
-     the tenant authorizes for that RAS's hops ({{issuer-trust}}).
-   * The IdP trusts the issuer and signing key for that tenant and
-     RAS ({{issuer-trust}}).
+   * The assertion's issuer (`iss`) is that RAS or a CAI the tenant
+     authorizes for that RAS's hops ({{issuer-trust}}).
+   * The IdP trusts the issuer and signing key for that tenant and RAS
+     ({{issuer-trust}}).
    * The IdP permits the issuer's pairing with the actor's identity
      authority for that tenant ({{client-identity}}).
 
-4. Current actor and binding. Both of the following hold, in this order.
+4. The client is the current actor and possesses the bound key.
 
    1. The `act` claim conforms to {{assertion-claims}} and matches the
       authenticated client's canonical actor identity in the chain's
       tenant ({{client-identity}}).
-   2. A valid DPoP proof demonstrates possession of the `cnf` key. A
-      missing, invalid, or wrong-key proof yields `invalid_dpop_proof`
-      (Sections 4.3 and 5 of {{RFC9449}}). If the key matches and the
-      only defect is a missing or incorrect required nonce, the IdP
-      returns `use_dpop_nonce` (Section 8 of {{RFC9449}}). An IdP that
-      validated the proof earlier checks only the key here.
+   2. A valid DPoP proof demonstrates possession of the `cnf` key
+      (Section 4.3 of {{RFC9449}}). A missing, invalid, or wrong-key
+      proof results in `invalid_dpop_proof` (Section 5 of {{RFC9449}}).
+      If the key matches and the only defect is a missing or incorrect
+      required nonce, the error is `use_dpop_nonce` (Section 8 of
+      {{RFC9449}}). An IdP that validated the proof earlier checks only
+      the key here.
    {: type="a"}
 
-5. Freshness and replay.
+5. The assertion is within its validity period and has not been used.
 
-   * Allowing for clock skew ({{validation-replay}}), `iat` is not in
-     the future, the assertion is unexpired, and any `nbf` has passed
-     (Section 4.1.5 of {{RFC7519}}).
-   * `exp` follows `iat` and lifetime is within the IdP's maximum
+   * Allowing for clock skew ({{validation-replay}}), `iat` and any `nbf`
+     are at or before the current time, and `exp` is after it (Sections
+     4.1.4 and 4.1.5 of {{RFC7519}}).
+   * `exp` follows `iat`, and the lifetime is within the IdP's maximum
      ({{assertion-claims}}).
-   * (`iss`, `jti`) is unreserved unless {{idempotent-retry}} permits a
-     matching retry.
+   * The pair (`iss`, `jti`) is not reserved, unless {{idempotent-retry}}
+     permits a matching retry.
 
-6. Chain state, in order.
+6. The chain is active and within its limits.
 
-   1. The chain is active (neither expired nor ended), the tenant still
-      permits its continuation, and neither the hop nor any ancestor is
-      revoked. Failure yields `invalid_continuation`
-      ({{lifecycle-ending}}).
+   1. The chain has neither expired nor ended, the tenant still permits
+      its continuation, and neither the hop nor any ancestor is revoked.
+      Failure results in `invalid_continuation` ({{lifecycle-ending}}).
+      The IdP MUST NOT return this error for any other failure.
    2. The continuation respects all hop-count, fan-out, and rate limits
-      ({{lifecycle-limits}}). Exceeding a limit yields `invalid_grant`
-      and leaves the chain active.
+      ({{lifecycle-limits}}). Failure results in `invalid_grant` and
+      leaves the chain active.
    {: type="a"}
 
-   The IdP MUST NOT return `invalid_continuation` for any other
-   failure. It returns this error only after authenticating the actor
-   and verifying possession of the `cnf` key.
+7. The actor may continue from this hop, and the entire grant is
+   authorized ({{continuation-authorization}}).
 
-7. Authorization. The actor may continue from this hop and the entire
-   grant is authorized ({{continuation-authorization}}).
+This order reveals the state of a chain only to an authenticated actor
+that possesses the `cnf` key. The IdP can use another order only if the
+outcome, including the error, is identical.
+{{continuation-authorization}} lets the IdP choose among some grant
+errors, and {{idempotent-retry}} defines exceptions for retry.
+
+As an exception, once the IdP establishes that the request is well formed
+and that the client is permitted to make it, the IdP MAY validate the
+DPoP proof before the assertion. It then returns `use_dpop_nonce` if the
+only defect it finds is a missing or incorrect required nonce, and
+`invalid_dpop_proof` for a missing proof or any other defect. It still
+compares the proof's key with `cnf.jkt` in the listed order.
+
+{{implementation-state}} summarizes the IdP's state and how validation,
+issuance, and retries affect it.
 
 #### Assertion Format and Signature {#assertion-validation}
 
-The IdP verifies these properties of `subject_token`.
+The IdP verifies the following properties of the assertion.
 
-* Format and `typ` conform to {{names}}. Each required claim has
-  exactly one value and prohibited claims are absent
-  ({{assertion-claims}}).
+* The format and `typ` conform to {{names}}.
+* Each required claim has exactly one value, and prohibited claims are
+  absent ({{assertion-claims}}).
 * `iss`, `aud`, `identity_continuation_handle`, and `jti` are non-empty
   strings. `aud` exactly matches the IdP issuer identifier.
 * `iat`, `exp`, and any `nbf` are NumericDate values.
-* `act` and `cnf` are JSON objects without prohibited members.
-  `cnf.jkt` is a base64url-encoded SHA-256 thumbprint. Malformed `cnf`
-  fails here.
+* `act` and `cnf` are JSON objects without prohibited members, and
+  `cnf.jkt` is a base64url-encoded SHA-256 thumbprint.
 * `alg` specifies an asymmetric signature algorithm on the IdP's
   allowlist for that issuer ({{security-alg}}, {{RFC8725}}). An RSA
   signing key meets the minimum size in {{names}}.
 * The signature verifies with a key from the issuer's trusted
-  configuration ({{issuer-trust}}), whatever tenant or RAS that key is
-  trusted for. Once the handle identifies the hop, the IdP checks that
-  it trusts the issuer and key for that hop's tenant and RAS
-  ({{validation}}). The IdP MAY select a configured key by `kid`. It
-  never obtains keys from `jku`, `x5u`, or embedded `jwk` headers.
+  configuration ({{issuer-trust}}).
+
+The IdP MAY select a configured key by `kid`. It never obtains keys from
+`jku`, `x5u`, or embedded `jwk` headers.
+
+The IdP can use any verification key configured for the issuer at this
+step. Once the handle identifies the hop, the IdP checks that it trusts
+the issuer and key for that hop's tenant and RAS ({{validation}}).
 
 #### Replay Prevention {#validation-replay}
 
@@ -1318,15 +1325,14 @@ reserving (`iss`, `jti`) after successful validation and before issuing
 the grant. Including `iss` lets different issuers use the same `jti`
 independently.
 
-* A concurrent request that loses the reservation fails the freshness
-  and replay check with `invalid_request`. Failed validation leaves
-  reservations unchanged.
-* The IdP applies the same clock skew to `iat`, `exp`, `nbf`, and
-  reservation retention. The skew SHOULD NOT exceed 60 seconds.
-* The IdP MUST retain reservations through `exp` plus clock skew.
-  Without idempotent retry ({{idempotent-retry}}), the IdP only needs
-  to retain the reserved (`iss`, `jti`) pairs.
-* For unavailable state, see {{error-response}}.
+A concurrent request that loses the reservation fails with
+`invalid_request`. A request that fails validation leaves reservations
+unchanged. For unavailable reservation state, see {{error-response}}.
+
+The IdP MUST retain reservations through `exp` plus clock skew. The same
+skew applies to `iat`, `exp`, and `nbf` and SHOULD NOT exceed 60 seconds.
+Without idempotent retry ({{idempotent-retry}}), the IdP needs to retain
+only the reserved (`iss`, `jti`) pairs.
 
 Single use establishes neither RAS acceptance nor evidence freshness
 ({{handle-propagation}}).
@@ -1338,19 +1344,19 @@ The IdP MUST issue a grant only if both chain authorization
 continue from this hop and permit the entire grant, including defaults.
 It MUST reject the request if it cannot establish both.
 
-The IdP first checks the following in order.
+The IdP first performs the following checks in order.
 
-1. User and actor. The user's account at the IdP is enabled, the client
-   is enabled for the chain's tenant, and the actor may continue from
-   this hop. Otherwise the IdP returns `access_denied`.
-2. Target trust and grant support. The IdP trusts the RAS identified by
-   `audience` and confirms DPoP-bound JWT grant support through
-   `grant_types_supported` or configuration (Section 7.1 of
-   {{I-D.parecki-oauth-jwt-dpop-grant}}). Otherwise the IdP returns
+1. The user's account at the IdP is enabled, the client is enabled for
+   the chain's tenant, and the actor may continue from this hop. Failure
+   results in `access_denied`.
+2. The IdP trusts the RAS identified by `audience` and confirms through
+   `grant_types_supported` or configuration that the RAS supports the
+   DPoP-bound JWT grant (Section 7.1 of
+   {{I-D.parecki-oauth-jwt-dpop-grant}}). Failure results in
    `invalid_target`.
-3. Target authorization. The audience is permitted and policy allows
-   disclosure of the entire proposed `act` to the client and target RAS
-   ({{onward-actor}}). Otherwise the IdP returns `access_denied`.
+3. The audience is permitted, and policy allows disclosure of the entire
+   proposed `act` to the client and target RAS ({{onward-actor}}).
+   Failure results in `access_denied`.
 
 This order hides target policy from unauthorized actors and rejects
 unusable targets before grant processing.
@@ -1360,15 +1366,15 @@ The IdP then applies Section 4.3.3 of
 rules.
 
 * Failure to resolve the user's subject identifier or the client's
-  identifier at the target RAS ({{onward-id-jag}}) yields
+  identifier at the target RAS ({{onward-id-jag}}) results in
   `access_denied`.
 * When the client omits `resource`, the IdP can issue a grant without
   resource restrictions only if both chain authorization and current
   policy permit it. If a restriction is necessary, the IdP selects one
   or more permitted default resources or requires an explicit
-  `resource`. In the latter case, omission yields `invalid_target`.
+  `resource`. In the latter case, omission results in `invalid_target`.
 * Unsupported detail types or objects violating their type definition
-  yield `invalid_authorization_details` (Section 5 of {{RFC9396}}).
+  result in `invalid_authorization_details` (Section 5 of {{RFC9396}}).
   Policy can filter valid details.
 
 The following table gives the minimum grant for each form of request.
@@ -1382,11 +1388,13 @@ applies whenever `scope` is present, even with `authorization_details`.
 | Details only | At least one detail derived from the request | `invalid_authorization_details` |
 | Neither | A policy default scope (Section 3.3 of {{RFC6749}}) | `invalid_scope` |
 
+Details-only requests need no default scope (Section 3.1 of
+{{RFC9396}}).
+
 If grant processing fails for several reasons, the IdP returns
 `invalid_authorization_details` when any detail has an unsupported type
 or violates its type definition (Section 5 of {{RFC9396}}). Otherwise
-it MAY return any corresponding error. Details-only requests need no
-default scope (Section 3.1 of {{RFC9396}}).
+it MAY return any corresponding error.
 
 ### ID-JAG Construction {#onward-id-jag}
 
@@ -1570,7 +1578,8 @@ and {{error-response}} with two changes.
 * The replay check passes if the request matches the one that produced
   the grant and the grant is unexpired. Without a recorded child hop,
   no grant has been issued and the check fails.
-* The IdP skips the authorization check and all continuation limits.
+* The IdP skips the authorization check ({{continuation-authorization}})
+  and all continuation limits.
   It still verifies that the chain is active, the tenant permits
   continuation of the chain, and neither the presented hop nor any
   ancestor is revoked. A retry adds no hop and uses no limit budget.
@@ -1956,7 +1965,7 @@ A client can establish that the IdP supports continuation through this
 metadata or trusted configuration. If `identity_continuation_supported`
 is absent or `false`, the client can proceed only if trusted
 configuration establishes support. Support does not establish trust in
-the IdP ({{assertion-response}}).
+the IdP ({{idp-issuer-validation}}).
 
 ## RAS Metadata {#metadata-ras}
 
@@ -2436,12 +2445,12 @@ provides the following.
   required state and how it changes.
 * The continuing client uses the same DPoP key for all three token
   requests in a continuation. It checks the CAI response
-  ({{assertion-response}}) and the IdP response ({{success-response}})
-  before using each result. If the IdP's response is lost, the client
-  can retry with the same assertion or obtain a fresh one. Exchanging
-  a fresh assertion can consume another hop ({{lost-response}}). For a
-  complete example, including error handling ({{client-recovery}}),
-  see {{example-gateway}}.
+  ({{assertion-response}}, {{idp-issuer-validation}}) and the IdP
+  response ({{success-response}}) before using each result. If the IdP's
+  response is lost, the client can retry with the same assertion or
+  obtain a fresh one. Exchanging a fresh assertion can consume another
+  hop ({{lost-response}}). For a complete example, including error
+  handling ({{client-recovery}}), see {{example-gateway}}.
 * The target RAS supports `jwt-dpop` ({{onward-redemption}}).
 
 Grant anchors, subtree revocation, shared limits, idempotent retry, and
@@ -2495,7 +2504,7 @@ Before deployment, check the configuration of each participant
     `dpop_signing_alg_values_supported` metadata (Section 5.1 of
     {{RFC9449}}).
   * A record of which IdPs it trusts for continuation from each RAS,
-    independently of the CAI response ({{assertion-response}}).
+    independently of the CAI response ({{idp-issuer-validation}}).
   * If the IdP's registrations are tenant-specific, configuration that
     selects the registration for the chain's tenant. This specification
     defines no tenant identifier in the assertion or the CAI response.
@@ -2890,7 +2899,8 @@ the one it requested.
 ToolGateway checks that `identity_continuation_authorization_server`
 identifies an IdP it trusts for continuation from GatewayRAS. It
 retrieves the IdP's metadata and checks that `issuer` exactly matches
-that identifier before using `token_endpoint` ({{assertion-response}}).
+that identifier before using `token_endpoint`
+({{idp-issuer-validation}}).
 The metadata sets `identity_continuation_supported` to `true`, which
 establishes that the IdP supports continuation ({{metadata-idp}}). If any
 of these checks fails, ToolGateway stops without sending the assertion or
