@@ -1683,9 +1683,9 @@ issuance checks ({{assertion-issuance}}).
 ### Lost Responses {#lost-response}
 
 After a lost response, the client can recover as follows. Each new
-request uses a fresh DPoP proof and repeats any client authentication. A
-request that presents the same assertion or ID-JAG again uses the same
-key.
+request uses a fresh DPoP proof and, if the client authenticates, fresh
+client authentication. A request that presents the same assertion or
+ID-JAG again uses the same key.
 
 * If the response from the CAI is lost, the client requests another
   assertion. This adds no hop.
