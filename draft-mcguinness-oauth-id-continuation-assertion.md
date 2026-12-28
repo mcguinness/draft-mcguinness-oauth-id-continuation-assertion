@@ -1820,16 +1820,17 @@ access tokens. Access can outlast the chain in several ways.
 
 None of these extends the chain's lifetime.
 
-In this example ExpenseRAS and TravelRAS permit continuation.
+The following figure shows an example chain in which RAS A and RAS B
+permit continuation.
 
 ~~~
-H0  ExpenseRAS
+H0  RAS A
 |
-+-- H1  TravelRAS
++-- H1  RAS B
 |   |
-|   +-- H3  BookingRAS
+|   +-- H3  RAS D
 |
-+-- H2  ReceiptsRAS
++-- H2  RAS C
 ~~~
 
 The chain has four hops. Root H0 has two children, H1 and H2
