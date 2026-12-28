@@ -1124,8 +1124,8 @@ Of the parameters above, only `resource` may occur more than once.
 The IdP treats its values as an order-independent set.
 
 The client MUST NOT include `actor_token` or `actor_token_type`. The
-assertion's `act` claim identifies the authenticated client as the actor
-({{client-identity}}).
+assertion's `act` claim identifies the actor to which the authenticated
+client maps ({{client-identity}}).
 
 In the following example, the client requests an ID-JAG with the scope
 `tickets.read`. It presents the assertion as the `subject_token`,
