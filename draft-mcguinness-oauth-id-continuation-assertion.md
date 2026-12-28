@@ -979,14 +979,16 @@ The client checks the response as follows.
 
 * If the IdP publishes metadata, the client retrieves it using the
   returned issuer identifier and the `oauth-authorization-server`
-  well-known URI suffix (Section 3 of {{RFC8414}}). If that retrieval
-  fails, the client MAY retrieve the metadata from the location defined
-  in Section 4 of {{OIDC.Discovery}} instead.
+  well-known URI suffix (Section 3 of {{RFC8414}}). If that location
+  does not return status code 200 with content type `application/json`,
+  the client MAY retrieve the metadata from the location defined in
+  Section 4 of {{OIDC.Discovery}} instead.
 * Before sending the assertion or its credentials to the metadata's
   `token_endpoint`, the client MUST verify that the metadata's `issuer`
   exactly matches `identity_continuation_authorization_server`,
-  whichever location provided the metadata. If the values differ, the
-  client stops and does not try the other location.
+  whichever location provided the metadata. If the document is malformed
+  or its `issuer` is missing or different, the client stops and does not
+  try the other location.
 * If the IdP publishes no metadata, the client uses configuration bound
   to that identifier.
 

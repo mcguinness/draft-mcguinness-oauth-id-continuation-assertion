@@ -771,8 +771,9 @@ Unless a case says otherwise, assume:
   After that retrieval fails, it can try
   `https://idp.example/tenant1/.well-known/openid-configuration`. The
   same `issuer` check applies.
-* Contrast: the first location returns metadata with a different
-  `issuer`. ToolGateway stops and does not try the second location.
+* Contrast: the first location returns status code 200 with content type
+  `application/json`, but the JSON is malformed or its `issuer` is missing
+  or different. ToolGateway stops and does not try the second location.
 * Variant: the metadata of the IdP that ToolGateway is configured to use
   for continuation from GatewayRAS omits
   `identity_continuation_supported` or sets it to `false`. ToolGateway
