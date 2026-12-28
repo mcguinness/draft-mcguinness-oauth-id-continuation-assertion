@@ -296,7 +296,7 @@ signs a fresh DPoP proof {{RFC9449}} with its own key.
    checks that the authorization is active, permits continuation, and is
    associated with ToolGateway. Before contacting the IdP named in the
    response, ToolGateway verifies that it trusts that IdP for
-   continuation from GatewayRAS ({{assertion-response}}).
+   continuation from GatewayRAS ({{idp-issuer-validation}}).
 5. At the IdP, ToolGateway presents the assertion to obtain an ID-JAG
    for TrackerRAS with the scope `tickets.read` ({{request}}). The IdP
    uses the handle to identify Alice and the chain. The chain
@@ -937,18 +937,23 @@ not copy the token's subject into the assertion.
 
 #### Successful Response {#assertion-response}
 
-The CAI returns a response under Section 2.2.1 of {{RFC8693}} with the
-following contents.
+The CAI returns a Token Exchange response (Section 2.2.1 of {{RFC8693}})
+with the following parameters. This specification adds
+`identity_continuation_authorization_server`.
 
-* `access_token` contains the assertion.
-* `issued_token_type` is
+`access_token`:
+: REQUIRED. The Identity Continuation Assertion ({{assertion}}).
+
+`issued_token_type`:
+: REQUIRED. The value
   `urn:ietf:params:oauth:token-type:identity-continuation`.
-* `token_type` is `N_A`, which indicates that the assertion is not an
-  OAuth access token.
-* `expires_in` is the assertion's lifetime.
-* The response omits `refresh_token` ({{assertion-preconditions}}).
 
-This specification adds one response parameter.
+`token_type`:
+: REQUIRED. The value `N_A`, because the assertion is not an OAuth access
+  token.
+
+`expires_in`:
+: RECOMMENDED. The lifetime of the assertion in seconds.
 
 `identity_continuation_authorization_server`:
 : REQUIRED. A JSON string containing the IdP issuer identifier
@@ -956,38 +961,12 @@ This specification adds one response parameter.
   claim. The client uses this parameter to identify the IdP without
   decoding the assertion.
 
-The client checks the response as follows.
+The response does not include `refresh_token`
+({{assertion-preconditions}}).
 
-* Before using the `access_token` value, the client MUST verify that
-  `issued_token_type` matches the `requested_token_type` it sent.
-* The client MUST verify, independently of the CAI response, that it
-  trusts the identified IdP for continuation from this RAS before
-  doing either of the following.
-
-  * Retrieving authorization server metadata using the returned issuer
-    identifier.
-  * Sending the assertion or client credentials to the IdP.
-
-  The client can use local configuration or federation policy to
-  establish trust. Without this check, a compromised CAI could direct
-  the client to a URL or token endpoint of its choice.
-
-* If the IdP publishes metadata, the client retrieves it using the
-  returned issuer identifier and the `oauth-authorization-server`
-  well-known URI suffix (Section 3 of {{RFC8414}}). If that location
-  does not return status code 200 with content type `application/json`,
-  the client MAY retrieve the metadata from the location defined in
-  Section 4 of {{OIDC.Discovery}} instead.
-* Before sending the assertion or its credentials to the metadata's
-  `token_endpoint`, the client MUST verify that the metadata's `issuer`
-  exactly matches `identity_continuation_authorization_server`,
-  whichever location provided the metadata. If the document is malformed
-  or its `issuer` is missing or different, the client stops and does not
-  try the other location.
-* If the IdP publishes no metadata, the client uses configuration bound
-  to that identifier.
-* Before sending the assertion, the client establishes that the IdP
-  supports continuation ({{metadata-idp}}).
+Before using the `access_token` value, the client MUST verify that
+`issued_token_type` matches the `requested_token_type` it sent. It then
+validates the IdP issuer identifier ({{idp-issuer-validation}}).
 
 GatewayRAS returns the assertion and the IdP issuer identifier.
 
@@ -1069,7 +1048,36 @@ token.
 
 All other requirements in {{assertion-issuance}} apply. The method
 supplies the IdP issuer identifier matching `aud` for client
-verification under {{assertion-response}}.
+verification under {{idp-issuer-validation}}.
+
+### Validating the IdP Issuer Identifier {#idp-issuer-validation}
+
+The client receives the IdP issuer identifier with the assertion. Before
+using that identifier to retrieve authorization server metadata, or
+sending the assertion or client credentials to the IdP, the client MUST
+verify, independently of the CAI response, that it trusts the IdP for
+continuation from the accepting RAS. It can use local configuration or
+federation policy to establish trust. Without this check, a compromised
+CAI could direct the client to a URL or token endpoint of its choice.
+
+If the IdP publishes metadata, the client retrieves it using the issuer
+identifier and the `oauth-authorization-server` well-known URI suffix
+(Section 3 of {{RFC8414}}). If that location does not return status code
+200 with content type `application/json`, the client MAY retrieve the
+metadata from the location defined in Section 4 of {{OIDC.Discovery}}
+instead.
+
+Before sending the assertion or client credentials to the metadata's
+`token_endpoint`, the client MUST verify that the metadata's `issuer`
+exactly matches the issuer identifier it received, whichever location
+provided the metadata. If the document is malformed or its `issuer` is
+missing or different, the client stops and does not try the other
+location.
+
+If the IdP publishes no metadata, the client uses configuration bound to
+the issuer identifier. In either case, the client establishes that the
+IdP supports continuation before sending the assertion
+({{metadata-idp}}).
 
 ## Continuation Exchange at the IdP {#token-exchange}
 
@@ -1956,7 +1964,7 @@ A client can establish that the IdP supports continuation through this
 metadata or trusted configuration. If `identity_continuation_supported`
 is absent or `false`, the client can proceed only if trusted
 configuration establishes support. Support does not establish trust in
-the IdP ({{assertion-response}}).
+the IdP ({{idp-issuer-validation}}).
 
 ## RAS Metadata {#metadata-ras}
 
@@ -2436,12 +2444,12 @@ provides the following.
   required state and how it changes.
 * The continuing client uses the same DPoP key for all three token
   requests in a continuation. It checks the CAI response
-  ({{assertion-response}}) and the IdP response ({{success-response}})
-  before using each result. If the IdP's response is lost, the client
-  can retry with the same assertion or obtain a fresh one. Exchanging
-  a fresh assertion can consume another hop ({{lost-response}}). For a
-  complete example, including error handling ({{client-recovery}}),
-  see {{example-gateway}}.
+  ({{assertion-response}}, {{idp-issuer-validation}}) and the IdP
+  response ({{success-response}}) before using each result. If the IdP's
+  response is lost, the client can retry with the same assertion or
+  obtain a fresh one. Exchanging a fresh assertion can consume another
+  hop ({{lost-response}}). For a complete example, including error
+  handling ({{client-recovery}}), see {{example-gateway}}.
 * The target RAS supports `jwt-dpop` ({{onward-redemption}}).
 
 Grant anchors, subtree revocation, shared limits, idempotent retry, and
@@ -2495,7 +2503,7 @@ Before deployment, check the configuration of each participant
     `dpop_signing_alg_values_supported` metadata (Section 5.1 of
     {{RFC9449}}).
   * A record of which IdPs it trusts for continuation from each RAS,
-    independently of the CAI response ({{assertion-response}}).
+    independently of the CAI response ({{idp-issuer-validation}}).
   * If the IdP's registrations are tenant-specific, configuration that
     selects the registration for the chain's tenant. This specification
     defines no tenant identifier in the assertion or the CAI response.
@@ -2890,7 +2898,8 @@ the one it requested.
 ToolGateway checks that `identity_continuation_authorization_server`
 identifies an IdP it trusts for continuation from GatewayRAS. It
 retrieves the IdP's metadata and checks that `issuer` exactly matches
-that identifier before using `token_endpoint` ({{assertion-response}}).
+that identifier before using `token_endpoint`
+({{idp-issuer-validation}}).
 The metadata sets `identity_continuation_supported` to `true`, which
 establishes that the IdP supports continuation ({{metadata-idp}}). If any
 of these checks fails, ToolGateway stops without sending the assertion or

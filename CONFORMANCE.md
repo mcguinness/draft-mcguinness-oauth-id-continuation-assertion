@@ -507,7 +507,7 @@ Unless a case says otherwise, assume:
   (4.3.4). That method replaces the request parameters, subject token
   types, response format, and error codes. Actor authentication, proof of
   possession of the key in `cnf`, the conditions of 4.3.1.2, the ban on
-  renewable credentials, and the issuer check of 4.3.3.3 still apply.
+  renewable credentials, and the issuer check of 4.3.5 still apply.
 * Variant: the Transaction Token is valid, but its handle differs from
   the handle bound to the task authorization. The CAI returns
   `invalid_request` and issues no assertion.
@@ -517,7 +517,7 @@ Unless a case says otherwise, assume:
   The response is the same if neither the token nor authenticated state
   identifies the authorization.
 * Sections: 4.3, 4.3.1, 4.3.1.1, 4.3.1.2, 4.3.2, 4.3.2.1, 4.3.3.1,
-  4.3.3.2, 4.3.3.3, 4.3.3.4, 4.3.4, 4.4.4.2, 7.2, B.3.
+  4.3.3.2, 4.3.3.3, 4.3.3.4, 4.3.4, 4.3.5, 4.4.4.2, 7.2, B.3.
 
 ### 24. Authorization details in the assertion issuance request
 
@@ -810,7 +810,7 @@ Unless a case says otherwise, assume:
   the same in both cases. ToolGateway proceeds if its trusted
   configuration establishes that the IdP supports continuation.
   Otherwise, it stops.
-* Sections: 4.3.3.3, 4.3.4, 6.1, B.1.3.
+* Sections: 4.3.3.3, 4.3.4, 4.3.5, 6.1, B.1.3.
 
 ### 35. Unexpected token type
 
