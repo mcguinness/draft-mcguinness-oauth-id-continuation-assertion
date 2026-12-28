@@ -2235,6 +2235,18 @@ In both cases, the IdP still authenticates the client, matches the
 actor ({{client-identity}}), and enforces chain authorization and
 policy.
 
+The exposure covers every active chain with a hop at a compromised RAS,
+or at any RAS whose hops a compromised CAI attests, and every target
+those chains permit. If the attacker also controls a permitted client,
+only chain authorization, policy, and limits restrict its access.
+
+This specification gives the IdP no way to detect a false attestation.
+In response to a compromise, the tenant can withdraw trust in the CAI
+for the affected RASes, which takes effect at the next continuation
+request ({{issuer-trust}}), or the IdP can revoke the affected chains
+({{lifecycle-ending}}). Neither invalidates ID-JAGs or access tokens
+already issued.
+
 Sharing a CAI issuer and key across RASes obscures which RAS supplied
 evidence. A compromised RAS could supply another's handle. For
 isolation, the CAI can select a key per RAS and the IdP can trust each
