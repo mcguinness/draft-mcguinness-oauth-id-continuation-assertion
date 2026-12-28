@@ -3207,7 +3207,8 @@ Platform Transaction Token Service (TTS).
 2. BriefingAgent authenticates to the Platform TTS and proves
    possession of its key.
 3. The TTS verifies that the task is active and assigned to
-   BriefingAgent, derives H0 from task state, and issues a fresh TT.
+   BriefingAgent, derives H0 from task state, and issues a fresh TT. It
+   records that the TT represents the authorization for `task-123`.
 
 ~~~
 Scheduler        BriefingAgent        Platform TTS
@@ -3219,8 +3220,9 @@ Scheduler        BriefingAgent        Platform TTS
 ~~~
 
 BriefingAgent exchanges the TT at the Platform CAI ({{example-ica}}).
-The CAI verifies assignment and confirms the active H0 binding with
-PlatformRAS before issuing a fresh assertion.
+The CAI uses the TTS record to identify the task authorization. It
+verifies assignment and confirms with PlatformRAS that this authorization
+is active and bound to H0 before issuing a fresh assertion.
 
 BriefingAgent exchanges the assertion at the IdP and redeems the
 `calendar.read` ID-JAG at CalendarRAS. Each onward ID-JAG identifies
