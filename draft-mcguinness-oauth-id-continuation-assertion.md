@@ -2642,6 +2642,10 @@ Before deployment, check the configuration of each participant
     A server can list these algorithms in its
     `dpop_signing_alg_values_supported` metadata (Section 5.1 of
     {{RFC9449}}).
+  * Configuration that identifies the CAI for each RAS and how it issues
+    assertions, because RAS metadata shows neither ({{metadata-ras}}). If
+    the RAS acts as the CAI and issues assertions by Token Exchange, the
+    client can use the `token_endpoint` in the RAS's metadata.
   * A record of which IdPs it trusts for continuation from each RAS,
     independently of the CAI response ({{idp-issuer-validation}}).
   * If the IdP's registrations are tenant-specific, configuration that
