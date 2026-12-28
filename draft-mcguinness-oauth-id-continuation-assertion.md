@@ -1748,9 +1748,9 @@ The client handles errors from the target RAS (Section 4.4.3 of
 : The client stops. A new ID-JAG does not resolve the error.
 
 If an endpoint returns `invalid_dpop_proof`, the client corrects the
-proof. At the IdP and the target RAS, the proof has to use the key bound
-to the assertion or ID-JAG. If that key is unavailable, the client
-starts again with a fresh assertion.
+proof. At the IdP, the proof also has to use the key bound to the
+assertion. If the key bound to the assertion or ID-JAG is unavailable,
+the client starts again with a fresh assertion.
 
 After an HTTP 503 response from any endpoint, the client retries after
 the indicated delay, if any ({{lost-response}}).
