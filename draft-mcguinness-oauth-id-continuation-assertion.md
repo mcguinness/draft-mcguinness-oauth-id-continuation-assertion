@@ -1972,6 +1972,8 @@ produced the grant ({{example-background}}).
   blocking continuation and idempotent retry ({{idempotent-retry}}).
   Changes to root exchange, actor, or target policy alone leave the
   chain active.
+* Revoking one chain does not revoke other chains that share its
+  lifecycle anchor or limits.
 * Revoking a subtree does not prevent an actor from obtaining an
   equivalent ID-JAG through another active hop. For example, a fresh
   assertion for the parent can yield an equivalent ID-JAG on a sibling
