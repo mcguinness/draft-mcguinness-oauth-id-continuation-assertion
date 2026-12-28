@@ -1951,10 +1951,11 @@ the following authorization server metadata parameter {{RFC8414}}.
   `identity_chaining_requested_token_types_supported` (Section 7.1 of
   {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 
-A client can also establish support through trusted configuration. An
-absent or `false` value does not show support, but it does not prevent a
-client from sending a continuation request to an IdP it is configured to
-use for continuation ({{assertion-response}}).
+A client can establish that the IdP supports continuation through this
+metadata or trusted configuration. If `identity_continuation_supported`
+is absent or `false`, the client can proceed only if trusted
+configuration establishes support. In either case, the client separately
+verifies that it trusts the IdP ({{assertion-response}}).
 
 ## RAS Metadata {#metadata-ras}
 

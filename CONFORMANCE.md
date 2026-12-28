@@ -801,11 +801,11 @@ Unless a case says otherwise, assume:
 * Contrast: the first location returns status code 200 with content type
   `application/json`, but the JSON is malformed or its `issuer` is missing
   or different. ToolGateway stops and does not try the second location.
-* Variant: the metadata of the IdP that ToolGateway is configured to use
-  for continuation from GatewayRAS omits
-  `identity_continuation_supported` or sets it to `false`. ToolGateway
-  can still send the continuation request. Without that configuration,
-  the metadata does not show support.
+* Variant: a trusted IdP's metadata omits
+  `identity_continuation_supported` or sets it to `false`. The result is
+  the same in both cases. ToolGateway proceeds if its trusted
+  configuration establishes that the IdP supports continuation.
+  Otherwise, it stops.
 * Sections: 4.3.3.3, 4.3.4, 6.1, B.1.3.
 
 ### 35. Unexpected token type
