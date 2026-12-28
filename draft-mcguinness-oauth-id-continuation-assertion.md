@@ -1207,16 +1207,17 @@ the error, which is `invalid_request` unless the check specifies another.
 1. The request is well formed, and the client is permitted to make it.
 
    1. The request includes every parameter that {{request}} requires,
-      including inherited parameters. Only `resource` may repeat among
-      those listed there. `grant_type`, `requested_token_type`, and
-      `subject_token_type` have the specified values. Any
-      `authorization_details` value is a JSON array of objects.
-      `actor_token` and `actor_token_type` are absent.
-   2. Each `resource` value conforms to Section 2 of {{RFC8707}}. Failure
+      including inherited parameters. Of the parameters listed there,
+      only `resource` may occur more than once.
+   2. `grant_type`, `requested_token_type`, and `subject_token_type` have
+      the specified values.
+   3. `actor_token` and `actor_token_type` are absent.
+   4. Any `authorization_details` value is a JSON array of objects.
+   5. Each `resource` value conforms to Section 2 of {{RFC8707}}. Failure
       results in `invalid_target`.
-   3. Any `scope` value conforms to Section 3.3 of {{RFC6749}}. Failure
+   6. Any `scope` value conforms to Section 3.3 of {{RFC6749}}. Failure
       results in `invalid_scope`.
-   4. The client may use the Token Exchange grant type. Failure results
+   7. The client may use the Token Exchange grant type. Failure results
       in `unauthorized_client`.
    {: type="a"}
 
