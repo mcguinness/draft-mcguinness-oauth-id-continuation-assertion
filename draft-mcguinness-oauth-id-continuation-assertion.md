@@ -746,24 +746,26 @@ use a different key. The CAI does not compare the two keys
 Before issuing an assertion, the CAI MUST establish that all of the
 following conditions are met.
 
-1. The CAI obtained the handle through an authenticated, confidential,
-   integrity-protected channel or equivalent authenticated state. When
-   the subject token carries the handle, its integrity protection and the
-   authenticated request satisfy this condition.
+1. Handle integrity. The CAI obtained the handle through an
+   authenticated, confidential, integrity-protected channel or equivalent
+   authenticated state. When the subject token carries the handle, its
+   integrity protection and the authenticated request satisfy this
+   condition.
 
-2. The actor has authenticated to the CAI and proved possession of the
-   key identified by `cnf` ({{assertion-client-auth}}).
+2. Authentication and proof of possession. The actor has authenticated to
+   the CAI and proved possession of the key identified by `cnf`
+   ({{assertion-client-auth}}).
 
-3. The CAI has a trusted mapping from the authenticated actor to the
-   IdP's canonical actor identity ({{client-identity}}) and sets `act.iss`
-   and `act.sub` from it. If that identity differs by tenant, the CAI uses
-   the mapping for the tenant in the RAS binding ({{ras-processing}},
-   {{separate-cai}}).
+3. Actor identity. The CAI has a trusted mapping from the authenticated
+   actor to the IdP's canonical actor identity ({{client-identity}}) and
+   sets `act.iss` and `act.sub` from it. If that identity differs by
+   tenant, the CAI uses the mapping for the tenant in the RAS binding
+   ({{ras-processing}}, {{separate-cai}}).
 
-4. The handle is bound to this request's RAS authorization
-   ({{hop-activation}}). The CAI has authority to attest to the actor's
-   association with that authorization and verifies the condition below
-   that applies to the request.
+4. Authorization binding. The handle is bound to this request's RAS
+   authorization ({{hop-activation}}). The CAI has authority to attest
+   to the actor's association with that authorization and verifies the
+   condition below that applies to the request.
 
    * For a direct request, the actor received the access token at a
      resource it operates ({{subject-token-validation}}). The CAI trusts
@@ -775,9 +777,10 @@ following conditions are met.
      unchanged to downstream workloads (Section 12.2 of
      {{I-D.ietf-oauth-transaction-tokens}}).
 
-5. Permitted evidence ({{handle-propagation}}, {{separate-cai}}) shows
-   that this authorization remains active and the handle remains bound to
-   it. Another authorization for the same hop cannot substitute.
+5. Current authorization. Permitted evidence ({{handle-propagation}},
+   {{separate-cai}}) shows that this authorization remains active and
+   the handle remains bound to it. Another authorization for the same
+   hop cannot substitute.
 
 Local restrictions on workload, target, or purpose govern issuance only.
 The assertion names the IdP in `aud` and carries no target restriction,
