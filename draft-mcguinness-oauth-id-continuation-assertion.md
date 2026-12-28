@@ -1584,11 +1584,13 @@ The client can take the following actions.
 | IdP | `invalid_request` | Correct a malformed request. Otherwise, obtain a fresh assertion or stop. If a fresh assertion fails the same way, stop ({{permanent-failure}}). See {{lost-response}} for retries. |
 | IdP | `access_denied` | Stop this attempt. Another actor or target may be permitted. |
 | IdP | `invalid_target` | Check the audience, resource requirements, and target support for `jwt-dpop`. Correct the request or stop ({{continuation-authorization}}). |
-| IdP | `invalid_scope` | Correct the requested access or request other access that serves the operation. Otherwise, stop. The same applies to `invalid_authorization_details`. |
+| IdP | `invalid_scope`, `invalid_authorization_details` | Correct the requested access or request other access that serves the operation. Otherwise, stop. |
 | IdP | `invalid_grant` | Check continuation limits ({{client-limits}}). |
 | IdP | `invalid_continuation` | Stop using this hop ({{permanent-failure}}). |
 | Target RAS | `invalid_grant` | Check that the DPoP proof uses the key in the ID-JAG's `cnf`. If the client authenticated, check that it did so as the client in `client_id`. If the ID-JAG has expired or cannot be used again, exchange a fresh assertion for a new one ({{lost-response}}). |
 | Target RAS | `access_denied` | Stop. A new ID-JAG does not help. |
+| Any | `invalid_client` | Correct the client authentication. |
+| Any | `unauthorized_client` | Stop. The client is not permitted to use this grant type. |
 | Any | `invalid_dpop_proof` | Correct the proof and sign it with the key bound to the assertion or ID-JAG, if any. If that key is unavailable, obtain a fresh assertion. |
 | Any | `use_dpop_nonce` | Sign a fresh proof with the supplied nonce ({{RFC9449}}). |
 | Any | HTTP 503 | Retry after the indicated delay, if any ({{lost-response}}). |
@@ -1739,8 +1741,8 @@ targets. The same rules apply to actors.
 | Recorded targets | Policy change | Effect on the chain |
 |:-----------------|:--------------|:--------------------|
 | CalendarRAS | MailRAS is added | MailRAS remains excluded. |
-| Left to current policy | MailRAS is added | MailRAS becomes available. |
-| CalendarRAS and MailRAS | MailRAS is removed | MailRAS becomes unavailable. |
+| Left to current policy | MailRAS is added | MailRAS becomes eligible. |
+| CalendarRAS and MailRAS | MailRAS is removed | MailRAS is no longer eligible. |
 
 Root audience and scope alone neither authorize nor limit later
 targets. RAS permissions and CAI attestation confer no onward access.
@@ -2930,7 +2932,8 @@ Pragma: no-cache
 The ID-JAG carries the same scope and can omit `authorization_details`
 ({{success-response}}). Closing the ticket requires `tickets.write`, so
 ToolGateway skips redemption and reports the missing permission to
-AgentApp instead of repeating the request.
+AgentApp instead of repeating the request. Issuing the ID-JAG added a
+hop even though ToolGateway does not redeem it.
 
 ## A Separate CAI and a Transaction Token {#example}
 
