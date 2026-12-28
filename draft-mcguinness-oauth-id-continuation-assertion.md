@@ -1146,7 +1146,7 @@ For example, ToolGateway has a different client identifier at each
 server ({{example-gateway-provisioning}}). GatewayRAS and the IdP map
 their own registrations to the same actor. The IdP then looks up that
 actor's client identifier at TrackerRAS for the onward ID-JAG
-({{onward-actor}}).
+({{onward-actor}}), as shown in the following figure.
 
 ~~~
   Client at GatewayRAS          Client at the IdP
@@ -2917,11 +2917,10 @@ Alice.
 ### Reuse and Error Handling {#example-gateway-checklist}
 
 ToolGateway validates each incoming call before checking its cache. In
-this example, it matches the incoming authorization by considering a
-cached tracker token only if AgentApp presents the same incoming access
-token. A second redemption of AgentApp's ID-JAG at GatewayRAS can create
-a different authorization for H0 that does not permit continuation
-({{hop-activation}}).
+this example, it reuses a cached tracker token only when AgentApp
+presents the same incoming access token. A second redemption of
+AgentApp's ID-JAG at GatewayRAS can create a different authorization for
+H0 that does not permit continuation ({{hop-activation}}).
 
 ToolGateway checks that the user, tenant, actor, key, and source hop
 match and that the cached tracker token is valid and covers the lookup
@@ -2930,18 +2929,10 @@ again at {{example-gateway-ica}}. It signs a fresh proof for each issue
 tracker API call.
 
 ToolGateway handles errors and lost responses as described in
-{{client-recovery}}. In this deployment, some errors have the following
-effects.
-
-* If GatewayRAS returns `invalid_request` for a well-formed request
-  with a valid access token, ToolGateway stops this attempt. The access token might authorize the gateway call without
-  permitting continuation ({{assertion-error-response}}).
-* If the IdP returns `access_denied`, ToolGateway cannot complete the
-  lookup. A request for another target might still succeed.
-* After `invalid_continuation`, ToolGateway depends on AgentApp to
-  establish a new chain ({{permanent-failure}}). Ending the chain does
-  not invalidate a cached tracker token that still qualifies for reuse
-  ({{lifecycle}}).
+{{client-recovery}}. After `invalid_continuation`, it depends on
+AgentApp to establish a new chain ({{permanent-failure}}). Ending the
+chain does not invalidate a cached tracker token that still qualifies
+for reuse ({{lifecycle}}).
 
 A later request can receive a partial grant. Suppose AgentApp asks
 ToolGateway to close the ticket. With a fresh assertion, ToolGateway
