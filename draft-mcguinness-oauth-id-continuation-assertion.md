@@ -385,6 +385,12 @@ Onward ID-JAG:
 : An ID-JAG the IdP issues in a continuation exchange
   ({{token-exchange}}).
 
+RAS authorization:
+: The authorization a RAS establishes when it accepts an ID-JAG. If a RAS
+  accepts the same ID-JAG more than once, it can establish several
+  authorizations for one hop and decides separately whether each permits
+  continuation ({{hop-activation}}).
+
 Root client:
 : The client that makes a root exchange ({{root-actor}}).
 
