@@ -554,7 +554,12 @@ Unless a case says otherwise, assume:
   passes check 2. The CAI does not also need to support `PS256`.
 * Contrast: the IdP allows `PS256`, but the CAI signs with a 2048-bit RSA
   key. The response is `invalid_request`.
-* Sections: 3.1, 4.4.4 (check 2), 4.4.4.1, 7.7.
+* Variant: the IdP issues a grant for an assertion signed with `PS256`,
+  then stops allowing `PS256` for this CAI. The client sends the first
+  request again. The response is `invalid_request`, because a retry also
+  has to pass check 2. The reservation and the issued grant are
+  unchanged.
+* Sections: 3.1, 4.4.4 (check 2), 4.4.4.1, 4.4.8, 6.3, 7.7.
 
 ## Authorization Error Choice
 
