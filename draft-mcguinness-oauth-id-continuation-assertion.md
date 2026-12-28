@@ -1033,8 +1033,8 @@ The CAI follows Section 5.2 of {{RFC6749}} and Section 2.2.2 of
   * The CAI cannot establish handle integrity or binding to the
     authorization, or the token carries a different handle
     ({{issuance-checks}}).
-  * The CAI cannot identify the accepted ID-JAG's issuer
-    ({{separate-cai}}).
+  * The CAI cannot identify the accepted ID-JAG's issuer or, if the actor
+    mapping depends on it, the chain's tenant ({{separate-cai}}).
   * The authorization is inactive.
 
 `access_denied`:
