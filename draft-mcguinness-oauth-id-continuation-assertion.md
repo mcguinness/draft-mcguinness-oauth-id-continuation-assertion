@@ -558,17 +558,17 @@ continuation-capable.
 
 ### Root Exchange Request {#root-request}
 
-The root client follows Section 4.3 of
-{{I-D.ietf-oauth-identity-assertion-authz-grant}}, presenting an ID
-Token, a Security Assertion Markup Language (SAML) assertion, or a
-refresh token where supported. The request has no continuation
+The root client sends the Token Exchange request defined in Section 4.3
+of {{I-D.ietf-oauth-identity-assertion-authz-grant}}. The subject token
+is an ID Token, a Security Assertion Markup Language (SAML) assertion, or
+a refresh token where supported. This specification adds no request
 parameter. Processing an `actor_token` is outside the scope of both
 profiles. See {{example-gateway-root}} for AgentApp's ID-JAG.
 
 ### Chain Establishment {#chain-establishment}
 
-For a new root ID-JAG, the IdP MUST establish a chain when all three
-conditions hold.
+For a new root ID-JAG, the IdP MUST establish a chain if all of the
+following conditions are met.
 
 * Tenant policy permits continuation for the root exchange. Policy can
   restrict continuation to particular clients, grants, or targets. IdP
@@ -587,11 +587,12 @@ handle. It issues any otherwise authorized ID-JAG under the base
 profile. The missing handle signals the outcome without identifying the
 failed condition.
 
-Policy denial or lack of an anchor requires no chain state. A session
-that has ended, or that the IdP has no record of, provides no anchor. If
-session, grant, chain, hop, or limit state that the IdP needs is
-temporarily unavailable, the IdP rejects the exchange with HTTP 503
-instead of issuing an ID-JAG without a handle ({{error-response}}).
+A session that has ended, or that the IdP has no record of, provides no
+anchor. If session, grant, chain, hop, or limit state that the IdP needs
+is temporarily unavailable, the IdP rejects the exchange with HTTP 503
+instead of issuing an ID-JAG without a handle ({{error-response}}). The
+IdP needs no chain state when policy does not permit continuation or no
+anchor exists.
 
 For every root or child hop the IdP MUST record the RAS audience
 (`aud`). Current tenant configuration determines trusted issuers for
@@ -606,23 +607,23 @@ Every onward ID-JAG carries a handle because the target RAS decides
 whether to permit continuation ({{ras-processing}}). Handles are
 non-secret but sensitive ({{handle-disclosure}}, {{privacy}}).
 
-1. The IdP MUST include a fresh `identity_continuation_handle` claim in
-   the ID-JAG for each root hop ({{chain-establishment}}) and child hop
-   ({{token-exchange}}). It MUST NOT reuse a handle across hops.
+The IdP MUST include a fresh `identity_continuation_handle` claim in the
+ID-JAG for each root hop ({{chain-establishment}}) and child hop
+({{token-exchange}}). It MUST NOT reuse a handle across hops.
 
-2. The handle MUST provide at least 128 bits of unpredictability and
-   MUST NOT contain user-identifying information. It MUST use only
-   characters from the base64url alphabet (`A`-`Z`, `a`-`z`, `0`-`9`,
-   `-`, `_`). It SHOULD NOT exceed 256 characters.
+The handle MUST provide at least 128 bits of unpredictability and MUST
+NOT contain user-identifying information. It MUST use only characters
+from the base64url alphabet (`A`-`Z`, `a`-`z`, `0`-`9`, `-`, `_`). It
+SHOULD NOT exceed 256 characters.
 
-3. Across a trust boundary, the RAS accepts the handle only in an
-   ID-JAG and the IdP only in an Identity Continuation Assertion.
-   Neither accepts a standalone handle. The CAI obtains the handle
-   within the RAS's domain ({{handle-propagation}}).
+Across a trust boundary, the RAS accepts the handle only in an ID-JAG and
+the IdP only in an Identity Continuation Assertion. Neither accepts a
+standalone handle. The CAI obtains the handle within the RAS's domain
+({{handle-propagation}}).
 
-4. RASes, resource servers, and CAIs MUST NOT modify the handle.
-   The IdP MUST use it only to resolve hop state, subject, and policy,
-   never as authority.
+RASes, resource servers, and CAIs MUST NOT modify the handle. The IdP
+MUST use it only to resolve hop state, subject, and policy, never as
+authority.
 
 ### Root Client {#root-actor}
 
