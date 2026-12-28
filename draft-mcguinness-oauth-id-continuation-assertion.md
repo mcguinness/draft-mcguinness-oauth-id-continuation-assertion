@@ -3209,6 +3209,11 @@ ToolGateway skips redemption and reports the missing permission to
 AgentApp instead of repeating the request. Issuing the ID-JAG added a
 hop even though ToolGateway does not redeem it.
 
+AgentApp's access token still authorizes the call to ToolGateway, so
+ToolGateway reports the missing permission as the result of the
+operation, not as insufficient scope for the gateway. A broader gateway
+scope would not change the chain authorization.
+
 ## A Separate CAI and a Transaction Token {#example}
 
 ExpenseApp calls ExpenseAPI, which forwards the request to
