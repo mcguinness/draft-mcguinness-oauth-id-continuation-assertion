@@ -400,7 +400,8 @@ Unless a case says otherwise, assume:
 
 ### 21. Shared state unavailable
 
-* State: some IdP state is temporarily unavailable, as each row shows.
+* State: information the IdP needs is temporarily unavailable, as each
+  row shows.
   The client authenticates successfully.
 * Request: an otherwise valid first presentation, or, at an IdP that
   offers idempotent retry, an otherwise valid retry of a request that
@@ -413,10 +414,13 @@ Unless a case says otherwise, assume:
   | Hop or ancestor state | HTTP 503 | HTTP 503 |
   | Chain state | HTTP 503 | HTTP 503 |
   | Limit state only | HTTP 503 | the original grant |
+  | CAI signing keys, none cached | HTTP 503 | HTTP 503 |
+  | Target RAS metadata, grant support not otherwise known | HTTP 503 | the original grant |
   | Any, request malformed | request-parameter error | the same error |
 
   A 503 response may include a `Retry-After` header field. A retry
-  does not check limits, so it does not need limit state. It still
+  does not check limits or authorization, so it does not need limit
+  state or target metadata. It still
   needs chain and hop state, because check 6 rejects a retry on a
   revoked or expired chain (5.3).
 * Resulting state: for the failures during validation shown above, a
@@ -428,13 +432,16 @@ Unless a case says otherwise, assume:
   response is HTTP 503 and the reservation remains. A later
   presentation of the assertion gets `invalid_request` while no grant
   exists (check 5). The client obtains a fresh assertion.
+* Contrast: the IdP retrieves the CAI's JWK Set, but the set does not
+  contain the key that signed the assertion. The response is
+  `invalid_request` (check 2), because nothing is unavailable.
 * Variant: a root exchange that would establish a chain while chain,
   hop, or limit state it needs is unavailable gets 503. The IdP
   does not issue an ID-JAG without a handle instead. A root exchange
   that tenant policy does not permit to continue, or whose subject
   token resolves to no lifecycle anchor, gets an ordinary ID-JAG
   without that state.
-* Sections: 4.1.2, 4.4.4, 4.4.4.2, 4.4.7, 4.4.8, 5.3, 5.4.
+* Sections: 4.1.2, 4.4.4, 4.4.4.2, 4.4.4.3, 4.4.7, 4.4.8, 5.3, 5.4, 6.3.
 
 ### 22. Client authentication fails and shared state is unavailable
 

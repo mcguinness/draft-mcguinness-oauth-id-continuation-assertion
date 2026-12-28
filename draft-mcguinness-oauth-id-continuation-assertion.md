@@ -1526,11 +1526,16 @@ Except for HTTP 503, errors follow Section 5.2 of {{RFC6749}} and
 Section 2.2.2 of {{RFC8693}}. {{validation}} specifies the error for
 each failure.
 
-If a step requires temporarily unavailable reservation, chain, hop, or
-limit state, the IdP MUST return HTTP 503 and MAY include `Retry-After`
-(Section 15.6.4 of {{RFC9110}}). This includes root exchanges that
-would establish a chain ({{chain-establishment}}). Earlier failures
-retain their own errors.
+If a step requires information that is temporarily unavailable, the IdP
+MUST return HTTP 503 and MAY include `Retry-After` (Section 15.6.4 of
+{{RFC9110}}). Earlier failures retain their own errors. This rule
+applies to the following information.
+
+* Reservation, chain, hop, and limit state, including for root exchanges
+  that would establish a chain ({{chain-establishment}}).
+* The CAI's signing keys ({{issuer-trust}}).
+* The target RAS's metadata, if the IdP uses it to confirm support for
+  the DPoP-bound JWT grant ({{continuation-authorization}}).
 
 State can become unavailable after reservation, so a 503 does not tell
 the client whether the IdP reserved the assertion. The client can retry
@@ -2539,7 +2544,7 @@ Each presentation has the following effects.
 | A concurrent request loses the reservation race | Held by the other request | None added | `invalid_request` |
 | The IdP issues a grant | Created | Added | The new ID-JAG |
 | A matching retry succeeds, if offered | Unchanged | None added | The original ID-JAG |
-| State required for the current processing step is unavailable | May exist | May exist | HTTP 503 ({{error-response}}) |
+| Information required for the current processing step is unavailable | May exist | May exist | HTTP 503 ({{error-response}}) |
 
 If a request loses the reservation race and would also exceed a limit,
 the IdP returns `invalid_request` ({{lifecycle-limits}}).
@@ -3331,8 +3336,8 @@ JWT Authorization Grant specifications, on whose work this document builds.
   RSA key size of 3072 bits.
 
 * Errors: Revised error precedence. The CAI and IdP use `access_denied`
-  for authorization failures and HTTP 503 when required state or
-  evidence is temporarily unavailable. Only grant-type restrictions
+  for authorization failures and HTTP 503 when required state, keys, or
+  evidence are temporarily unavailable. Only grant-type restrictions
   trigger `unauthorized_client`.
 
 * Document: Rewrote the introduction, added a comparison with RFC 10092,
