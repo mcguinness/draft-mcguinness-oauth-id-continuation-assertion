@@ -720,10 +720,15 @@ Unless a case says otherwise, assume:
   from the returned identifier, ToolGateway stops. If a trusted IdP
   publishes no metadata, ToolGateway uses the endpoint configured
   for that issuer.
-* Variant: a trusted IdP publishes its metadata only at the OpenID
-  Connect Discovery location. After failing to retrieve metadata from
-  the RFC 8414 location, ToolGateway can use the OpenID Connect Discovery
-  location. The same `issuer` check applies.
+* Variant: the issuer identifier of a trusted IdP is
+  `https://idp.example/tenant1`, and the IdP publishes its metadata only
+  at the OpenID Connect Discovery location. ToolGateway first tries
+  `https://idp.example/.well-known/oauth-authorization-server/tenant1`.
+  After that retrieval fails, it can try
+  `https://idp.example/tenant1/.well-known/openid-configuration`. The
+  same `issuer` check applies.
+* Contrast: the first location returns metadata with a different
+  `issuer`. ToolGateway stops and does not try the second location.
 * Sections: 4.3.3.3, 4.3.4, B.1.3.
 
 ### 35. Unexpected token type
