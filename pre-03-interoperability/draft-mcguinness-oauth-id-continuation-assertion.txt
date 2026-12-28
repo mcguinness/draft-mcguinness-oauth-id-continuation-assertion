@@ -670,10 +670,12 @@ Table of Contents
    profile.  The missing handle signals the outcome without identifying
    the failed condition.
 
-   Policy denial or lack of an anchor requires no chain state.  If
-   required chain, hop, or limit state is temporarily unavailable, the
-   IdP rejects the exchange with HTTP 503 instead of issuing an ID-JAG
-   without a handle (Section 4.4.7).
+   Policy denial or lack of an anchor requires no chain state.  A
+   session that has ended, or that the IdP has no record of, provides no
+   anchor.  If session, grant, chain, hop, or limit state that the IdP
+   needs is temporarily unavailable, the IdP rejects the exchange with
+   HTTP 503 instead of issuing an ID-JAG without a handle
+   (Section 4.4.7).
 
    For every root or child hop the IdP MUST record the RAS audience
    (aud).  Current tenant configuration determines trusted issuers for
@@ -1094,6 +1096,9 @@ Table of Contents
 
    *  If the IdP publishes no metadata, the client uses configuration
       bound to that identifier.
+
+   *  Before sending the assertion, the client establishes that the IdP
+      supports continuation (Section 6.1).
 
    GatewayRAS returns the assertion and the IdP issuer identifier.
 
@@ -1702,7 +1707,8 @@ Table of Contents
    of [RFC9110]).  Earlier failures retain their own errors.  Such
    information includes the following.
 
-   *  Reservation, chain, hop, and limit state, including for root
+   *  Reservation, chain, hop, and limit state, and the state of the
+      session or grant that anchors the chain.  This includes root
       exchanges that would establish a chain (Section 4.1.2).
 
    *  The CAI's signing keys (Section 6.3).
@@ -2387,12 +2393,12 @@ Table of Contents
    symmetric alternatives.  Trusted issuer configuration prevents
    attacker-selected verification keys.
 
-   This specification requires PS256 instead of the base profile's RS256
-   (Section 3 of [I-D.ietf-oauth-identity-assertion-authz-grant])
-   because Section 8 of [RFC8017] requires RSASSA-PSS in new
-   applications.  The base profile recommends ES256 for RASes.  This
-   specification requires ES384 instead because it has a larger security
-   margin.
+   The mandatory-to-implement algorithms (Section 3.1) differ from those
+   of the base profile (Section 3 of
+   [I-D.ietf-oauth-identity-assertion-authz-grant]).  This specification
+   selects PS256 because Section 8 of [RFC8017] requires RSASSA-PSS in
+   new applications, and ES384 because it has a larger security margin
+   than ES256.
 
    ES384 and PS256 rely on different mathematical problems, so an issuer
    can change algorithms if only one is weakened.  A sufficiently
@@ -3386,9 +3392,11 @@ B.1.3.  ToolGateway Requests an Assertion from GatewayRAS
    ToolGateway checks that identity_continuation_authorization_server
    identifies an IdP it trusts for continuation from GatewayRAS.  It
    retrieves the IdP's metadata and checks that issuer exactly matches
-   that identifier before using token_endpoint (Section 4.3.3.3).  If
-   either check fails, ToolGateway stops without sending the assertion
-   or its credentials.
+   that identifier before using token_endpoint (Section 4.3.3.3).  The
+   metadata sets identity_continuation_supported to true, which
+   establishes that the IdP supports continuation (Section 6.1).  If any
+   of these checks fails, ToolGateway stops without sending the
+   assertion or its credentials.
 
 B.1.4.  ToolGateway Requests an ID-JAG from the IdP
 
