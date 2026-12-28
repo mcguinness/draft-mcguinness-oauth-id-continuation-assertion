@@ -2002,6 +2002,24 @@ is absent or `false`, the client can proceed only if trusted
 configuration establishes support. Support does not establish trust in
 the IdP ({{idp-issuer-validation}}).
 
+The following is an excerpt from the metadata of an IdP that supports
+continuation.
+
+~~~ json
+{
+  "issuer": "https://idp.example/",
+  "token_endpoint": "https://idp.example/token",
+  "grant_types_supported": [
+    "authorization_code",
+    "urn:ietf:params:oauth:grant-type:token-exchange"
+  ],
+  "identity_chaining_requested_token_types_supported": [
+    "urn:ietf:params:oauth:token-type:id-jag"
+  ],
+  "identity_continuation_supported": true
+}
+~~~
+
 ## RAS Metadata {#metadata-ras}
 
 A RAS that binds handles MUST list
@@ -2017,6 +2035,31 @@ A RAS listing the continuation profile MUST also advertise the base
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}). It MUST also
 advertise `urn:ietf:params:oauth:grant-type:jwt-dpop` because every
 onward ID-JAG it redeems carries the `cnf` claim ({{onward-redemption}}).
+
+The following is an excerpt from the metadata of a continuation-aware
+RAS. It lists the Token Exchange grant type because it also acts as the
+CAI. The IdP obtains the keys that verify its assertions from `jwks_uri`
+({{issuer-trust}}).
+
+~~~ json
+{
+  "issuer": "https://ras.gateway.example/",
+  "token_endpoint": "https://ras.gateway.example/token",
+  "jwks_uri": "https://ras.gateway.example/jwks.json",
+  "grant_types_supported": [
+    "urn:ietf:params:oauth:grant-type:jwt-bearer",
+    "urn:ietf:params:oauth:grant-type:jwt-dpop",
+    "urn:ietf:params:oauth:grant-type:token-exchange"
+  ],
+  "authorization_grant_profiles_supported": [
+    "urn:ietf:params:oauth:grant-profile:id-jag",
+    "urn:ietf:params:oauth:grant-profile:id-jag-continuation"
+  ]
+}
+~~~
+
+A RAS that redeems onward ID-JAGs without implementing continuation
+lists `jwt-dpop` but omits the continuation grant profile.
 
 ## Issuer Trust Configuration {#issuer-trust}
 
