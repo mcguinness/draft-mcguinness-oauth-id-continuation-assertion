@@ -773,7 +773,12 @@ Unless a case says otherwise, assume:
   same `issuer` check applies.
 * Contrast: the first location returns metadata with a different
   `issuer`. ToolGateway stops and does not try the second location.
-* Sections: 4.3.3.3, 4.3.4, B.1.3.
+* Variant: the metadata of the IdP that ToolGateway is configured to use
+  for continuation from GatewayRAS omits
+  `identity_continuation_supported` or sets it to `false`. ToolGateway
+  can still send the continuation request. Without that configuration,
+  the metadata does not show support.
+* Sections: 4.3.3.3, 4.3.4, 6.1, B.1.3.
 
 ### 35. Unexpected token type
 
