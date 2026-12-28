@@ -1283,7 +1283,8 @@ outcome, including the error, is identical.
 {{continuation-authorization}} lets the IdP choose among some grant
 errors, and {{idempotent-retry}} defines exceptions for retry.
 
-As an exception, once the first check passes, the IdP MAY validate the
+As an exception, once the IdP establishes that the request is well formed
+and that the client is permitted to make it, the IdP MAY validate the
 DPoP proof before the assertion. It then returns `use_dpop_nonce` if the
 only defect it finds is a missing or incorrect required nonce, and
 `invalid_dpop_proof` for a missing proof or any other defect. It still
