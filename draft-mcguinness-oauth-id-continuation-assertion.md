@@ -2115,8 +2115,9 @@ assertions.
 If no cached key matches an assertion's `kid`, the IdP SHOULD refresh
 remotely obtained keys before rejecting the assertion. Otherwise, a
 client could treat a routine key change at the CAI as a permanent
-failure ({{permanent-failure}}). The IdP can limit how often assertions
-cause a refresh.
+failure ({{permanent-failure}}). If the refresh fails, the keys are
+temporarily unavailable ({{error-response}}). The IdP can limit how
+often assertions cause a refresh.
 
 # Security Considerations {#security}
 
