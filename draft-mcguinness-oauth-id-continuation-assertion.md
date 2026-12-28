@@ -184,11 +184,11 @@ party's responsibilities.
 
 ### Identity Assertion JWT Authorization Grant {#protocol-roles}
 
-The base profile does not allow an ID-JAG to be reused at a different
-downstream RAS. It allows the IdP to issue a new one for each subsequent
-hop (Section 9.4 of
-{{I-D.ietf-oauth-identity-assertion-authz-grant}}). The continuation
-profile defines how the workload at that hop obtains it.
+The continuation profile builds on the base profile. The base profile
+does not allow an ID-JAG to be reused at a different downstream RAS, but
+it allows the IdP to issue a new one for each subsequent hop (Section 9.4
+of {{I-D.ietf-oauth-identity-assertion-authz-grant}}). The continuation
+profile defines how the workload making the next call obtains it.
 
 The client that obtains the first ID-JAG (the root client) uses the base profile
 unchanged. The workload requesting the next ID-JAG (the continuing
