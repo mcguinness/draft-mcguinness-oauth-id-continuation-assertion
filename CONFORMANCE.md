@@ -852,6 +852,11 @@ Unless a case says otherwise, assume:
 * Resulting state: no reservation and no hop. Presenting the same
   assertion again fails the same way. A fresh assertion from a CAI
   that uses the IdP's mapping succeeds.
+* Contrast: ToolGateway has a separate registration at the IdP for each
+  tenant, and its canonical actor identity differs between them.
+  GatewayRAS uses the mapping for the tenant in its binding, and the
+  assertion passes this check. With the mapping for another tenant, the
+  response is `invalid_request`.
 * Contrast: GatewayRAS has no trusted mapping for ToolGateway. It
   returns `access_denied` and issues no assertion, so no request
   reaches the IdP.
