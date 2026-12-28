@@ -915,7 +915,8 @@ Unless a case says otherwise, assume:
 * Request: a first presentation by `idp-gateway-84`.
 * Response: an onward ID-JAG whose `client_id` is `tracker-gw-28`. The
   IdP looks up the identifier from the authenticated client. With
-  `tracker-gw-27`, redemption by the requesting client would fail.
+  `tracker-gw-27`, redemption fails if the client authenticates at
+  TrackerRAS. If it does not, TrackerRAS identifies the wrong client.
 * Contrast: `idp-gateway-84` has no client identifier at TrackerRAS. The
   response is `access_denied`. The IdP does not use the other client's
   identifier.
