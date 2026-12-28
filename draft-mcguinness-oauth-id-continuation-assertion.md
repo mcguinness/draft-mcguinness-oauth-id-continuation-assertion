@@ -2468,6 +2468,13 @@ Before deployment, check the configuration of each participant
   * If its registrations are tenant-specific, a client registration that
     applies to each tenant whose chains the client continues
     ({{client-identity}}).
+  * A signing algorithm that it and the CAI both support, allowed for
+    that CAI, and the CAI's verification key for that algorithm
+    ({{names}}, {{issuer-trust}}). The protocol does not negotiate the
+    algorithm, so the IdP and the CAI agree on it before the CAI issues
+    assertions.
+  * For `ML-DSA-65`, a token endpoint that accepts larger requests. The
+    signature alone takes 4,412 characters in the assertion.
 
 * Each RAS from which workloads continue lists the continuation grant
   profile in its metadata ({{metadata-ras}}). As with the base profile,
