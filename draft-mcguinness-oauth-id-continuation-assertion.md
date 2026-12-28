@@ -810,7 +810,11 @@ request.
 | Scheduled ({{example-background}}) | Durable RAS task authorization | The authenticated actor names the task. The CAI verifies the assignment ({{issuance-checks}}). |
 
 A forwarded request can use a Transaction Token
-{{I-D.ietf-oauth-transaction-tokens}}.
+{{I-D.ietf-oauth-transaction-tokens}}. For a scheduled run using Token
+Exchange, the actor names the task to the domain's Transaction Token
+Service and presents the resulting Transaction Token to the CAI
+({{example-background}}). With another issuance method, the actor can
+name the task to the CAI directly ({{other-issuance}}).
 
 Each scheduled run requires a fresh assertion. The CAI MUST resolve the
 handle afresh from the active, durable RAS authorization for that task.
