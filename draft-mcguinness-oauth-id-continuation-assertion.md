@@ -1205,14 +1205,15 @@ token validation in Section 4.3.3 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}.
 
 The IdP performs the following checks and MUST reject the request if any
-of them fails. The first failure in the listed order determines the
-error, which is `invalid_request` unless the check specifies another.
+of them fails. The first failure in the listed order, both across checks
+and within a check, determines the error. The error is `invalid_request`
+unless the check specifies another.
 
 1. The request is well formed, and the client is permitted to make it.
 
    1. The request includes every parameter that {{request}} requires,
       including inherited parameters. Of the parameters listed there,
-      only `resource` occurs more than once. `grant_type`,
+      only `resource` may occur more than once. `grant_type`,
       `requested_token_type`, and `subject_token_type` have the specified
       values, and any `authorization_details` value is a JSON array of
       objects. The request contains neither `actor_token` nor
@@ -1283,12 +1284,12 @@ order only if the outcome, including the error, is identical.
 {{continuation-authorization}} lets the IdP choose among some grant
 errors, and {{idempotent-retry}} defines exceptions for retry.
 
-As an exception, once the request parameters and grant type pass, the IdP
-MAY validate the DPoP proof before the assertion. It then returns
-`use_dpop_nonce` if a missing or incorrect required nonce is the
-only defect it finds, and `invalid_dpop_proof` for a missing proof or any
-other defect. The IdP still compares the proof's key with the assertion's
-`cnf.jkt` in the listed order.
+As an exception, once the first check passes, the IdP MAY validate the
+DPoP proof before the assertion. It then returns `use_dpop_nonce` if a
+missing or incorrect required nonce is the only defect it finds, and
+`invalid_dpop_proof` for a missing proof or any other defect. The IdP
+still compares the proof's key with the assertion's `cnf.jkt` in the
+listed order but does not validate the proof again.
 
 {{implementation-state}} summarizes the state the IdP maintains and how
 validation, issuance, and retries affect it.
@@ -1298,11 +1299,6 @@ validation, issuance, and retries affect it.
 The IdP verifies the following properties of the assertion.
 
 * The format and `typ` conform to {{names}}.
-* `alg` specifies an asymmetric signature algorithm on the IdP's
-  allowlist for that issuer ({{security-alg}}, {{RFC8725}}). An RSA
-  signing key meets the minimum size in {{names}}.
-* The signature verifies with a key from the issuer's trusted
-  configuration ({{issuer-trust}}).
 * Each required claim has exactly one value, and prohibited claims are
   absent ({{assertion-claims}}).
 * `iss`, `aud`, `identity_continuation_handle`, and `jti` are non-empty
@@ -1310,6 +1306,11 @@ The IdP verifies the following properties of the assertion.
 * `iat`, `exp`, and any `nbf` are NumericDate values.
 * `act` and `cnf` are JSON objects without prohibited members, and
   `cnf.jkt` is a base64url-encoded SHA-256 thumbprint.
+* `alg` specifies an asymmetric signature algorithm on the IdP's
+  allowlist for that issuer ({{security-alg}}, {{RFC8725}}). An RSA
+  signing key meets the minimum size in {{names}}.
+* The signature verifies with a key from the issuer's trusted
+  configuration ({{issuer-trust}}).
 
 The IdP MAY select a configured key by `kid`. It never obtains keys from
 `jku`, `x5u`, or embedded `jwk` headers.
