@@ -1492,6 +1492,10 @@ The IdP returns the response defined in Section 4.3.4 of
 Before using the `access_token` value, the client MUST verify that
 `issued_token_type` matches the `requested_token_type` it sent.
 
+Before redeeming the ID-JAG, the client can also check whether the
+granted access is sufficient for the intended operation
+({{example-gateway-checklist}}).
+
 For the response to ToolGateway, see {{example-gateway-continue}}.
 For the decoded ID-JAG and its redemption, see {{onward-example}}
 and {{example-gateway-terminal}}.
