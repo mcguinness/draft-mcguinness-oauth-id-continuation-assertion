@@ -1240,7 +1240,8 @@ The IdP MUST reject the request if any of the following checks fails. The
 first failure in the listed order, across and within checks, determines
 the error, which is `invalid_request` unless the check specifies another.
 
-1. The request is well formed, and the client is permitted to make it.
+1. Request and grant type. The request is well formed, and the client is
+   permitted to make it.
 
    1. The request includes every parameter that {{request}} requires,
       including inherited parameters. Of the parameters listed there,
@@ -1257,11 +1258,12 @@ the error, which is `invalid_request` unless the check specifies another.
       in `unauthorized_client`.
    {: type="a"}
 
-2. The assertion has the required format and a valid signature
-   ({{assertion-validation}}).
+2. Assertion format and signature. The assertion has the required format
+   and a valid signature ({{assertion-validation}}).
 
-3. The handle identifies a hop issued by this IdP. For that
-   hop's recorded tenant and RAS audience (`aud`), the following are true.
+3. Hop and issuer trust. The handle identifies a hop issued by this IdP.
+   For that hop's recorded tenant and RAS audience (`aud`), the following
+   are true.
 
    * The assertion's issuer (`iss`) is that RAS or a CAI the tenant
      authorizes for that RAS's hops ({{issuer-trust}}).
@@ -1270,7 +1272,8 @@ the error, which is `invalid_request` unless the check specifies another.
    * The IdP permits the issuer's pairing with the actor's identity
      authority for that tenant ({{client-identity}}).
 
-4. The client is the current actor and possesses the bound key.
+4. Actor and key. The client is the current actor and possesses the
+   bound key.
 
    1. The `act` claim conforms to {{assertion-claims}} and matches the
       authenticated client's canonical actor identity in the chain's
@@ -1284,7 +1287,8 @@ the error, which is `invalid_request` unless the check specifies another.
       the key here.
    {: type="a"}
 
-5. The assertion is within its validity period and has not been used.
+5. Validity period and replay. The assertion is within its validity
+   period and has not been used.
 
    * Allowing for clock skew ({{validation-replay}}), `iat` and any `nbf`
      are at or before the current time, and `exp` is after it (Sections
@@ -1294,7 +1298,7 @@ the error, which is `invalid_request` unless the check specifies another.
    * The pair (`iss`, `jti`) is not reserved, unless {{idempotent-retry}}
      permits a matching retry.
 
-6. The chain is active and within its limits.
+6. Chain state and limits. The chain is active and within its limits.
 
    1. The chain has neither expired nor ended, the tenant still permits
       its continuation, and neither the hop nor any ancestor is revoked.
@@ -1305,8 +1309,8 @@ the error, which is `invalid_request` unless the check specifies another.
       leaves the chain active.
    {: type="a"}
 
-7. The actor may continue from this hop, and the entire grant is
-   authorized ({{continuation-authorization}}).
+7. Authorization. The actor may continue from this hop, and the entire
+   grant is authorized ({{continuation-authorization}}).
 
 This order reveals the state of a chain only to an authenticated actor
 that possesses the `cnf` key. The IdP can use another order only if the
