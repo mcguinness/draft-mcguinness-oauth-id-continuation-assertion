@@ -3331,6 +3331,9 @@ JWT Authorization Grant specifications, on whose work this document builds.
     unchanged or denies issuance.
   * Required the IdP to verify target support for `jwt-dpop`.
     Multi-tenant IdPs derive `tenant` from the chain authorization.
+  * Allowed the IdP to resolve a session anchor from its own records.
+    Required it to deny continuation while the user's account is disabled
+    and to look up the target client from the authenticated client.
   * Optional idempotent retry now requires the same OAuth client and
     follows ordinary validation except for limits and authorization.
     This replaces the request fingerprint, reservation states, and retry
@@ -3343,6 +3346,8 @@ JWT Authorization Grant specifications, on whose work this document builds.
   * A separate CAI identifies the issuer of the accepted ID-JAG and
     verifies that the RAS applied the binding rules when it produced the
     evidence.
+  * Required a Transaction Token to identify the RAS authorization, and
+    the actor mapping to match the chain's tenant where mappings differ.
   * Required authenticated actor assignment for forwarded and scheduled
     work. Excluded `authorization_details` from CAI requests.
   * Limited the access token binding requirement to ID-JAGs whose `cnf`
@@ -3361,7 +3366,8 @@ JWT Authorization Grant specifications, on whose work this document builds.
 * Errors: Revised error precedence. The CAI and IdP use `access_denied`
   for authorization failures and HTTP 503 when required state, keys, or
   evidence are temporarily unavailable. Only grant-type restrictions
-  trigger `unauthorized_client`.
+  trigger `unauthorized_client`. The IdP can validate the DPoP proof
+  before the other checks.
 
 * Document: Rewrote the introduction, added a comparison with RFC 10092,
   reorganized Section 4 by protocol step, and changed the gateway
