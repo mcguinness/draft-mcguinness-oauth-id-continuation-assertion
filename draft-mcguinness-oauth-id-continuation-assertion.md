@@ -2767,15 +2767,9 @@ crossing domains.
 
 Continuation requires an available IdP trusted by both domains and
 typically costs three token requests. Reusing a valid access token can
-avoid those requests ({{token-reuse}}).
-
-This specification defines no subject token type for attenuated
-credentials and does not define how to validate them for continuation.
-Another issuance method could support them ({{other-issuance}}), but the
-CAI would still need the evidence described in {{handle-propagation}}.
-
-For other trust arrangements, see
-{{I-D.fletcher-oauth-txn-token-chaining-profile}}.
+avoid those requests ({{token-reuse}}). For domains that do not share a
+trusted IdP, {{I-D.fletcher-oauth-txn-token-chaining-profile}} describes
+an alternative based on Transaction Tokens.
 
 ### CAI Attestation and ID-JAG Redemption {#rationale-grant-type}
 
