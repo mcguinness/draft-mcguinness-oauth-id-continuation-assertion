@@ -834,9 +834,9 @@ Unless a case says otherwise, assume:
 
 ### 37. Target grant support and access token binding
 
-* State: TrackerRAS supports the DPoP-bound JWT grant but does not
-  implement continuation. The IdP knows of this support from prior
-  configuration. TrackerRAS publishes no metadata.
+* State: TrackerRAS supports `jwt-dpop` but does not implement
+  continuation. The IdP knows of this support from prior configuration.
+  TrackerRAS publishes no metadata.
 * Request: ToolGateway redeems a correctly bound ID-JAG with a fresh
   DPoP proof for the bound key.
 * Response: TrackerRAS issues a bearer access token as permitted by the
