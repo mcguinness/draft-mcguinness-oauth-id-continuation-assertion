@@ -901,6 +901,40 @@ Unless a case says otherwise, assume:
   same applies if the IdP has no information about grant support.
 * Sections: 4.2, 4.4.4.2, 4.4.4.3, 4.5, 6.2, B.1.5.
 
+### 52. DPoP nonce required at the target RAS
+
+* State: ToolGateway has an unexpired ID-JAG for TrackerRAS.
+* Request: ToolGateway redeems it with a valid proof that has no nonce.
+* Response: `use_dpop_nonce` with a nonce from TrackerRAS.
+* Resulting state: ToolGateway repeats the redemption with the same
+  ID-JAG and a fresh proof containing that nonce. It requests neither a
+  new assertion nor a new ID-JAG, so no hop is added. It does not use the
+  nonce at another server.
+* Sections: 4.5, 4.6, B.1.6.
+
+### 53. Cached token for another API at the same RAS
+
+* State: the ticket and search APIs share TrackerRAS and the scope
+  `tickets.read`. ToolGateway has a cached token obtained for the ticket
+  API.
+* Request: an incoming call under the same authorization requires the
+  search API.
+* Resulting state: ToolGateway does not reuse the cached token unless it
+  can establish that the token covers the search API. Otherwise, it
+  requests a new token.
+* Sections: A.4.
+
+### 54. Downstream permission missing
+
+* State: AgentApp's access token is valid at ToolGateway. The chain
+  authorization permits only read access to the issue tracker.
+* Request: AgentApp asks ToolGateway to close a ticket. The IdP grants
+  only `tickets.read`.
+* Resulting state: ToolGateway does not call the issue tracker API to
+  close the ticket. It reports the missing permission to AgentApp and
+  does not ask for a broader gateway scope.
+* Sections: 4.4.6, B.1.6.
+
 ## Session Identifiers
 
 ### 38. Session identifier in the assertion

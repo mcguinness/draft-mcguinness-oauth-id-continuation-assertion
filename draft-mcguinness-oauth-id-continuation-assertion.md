@@ -2713,6 +2713,11 @@ authorizations for the same hop ({{hop-activation}}). The client matters
 because several clients can map to one actor ({{onward-actor}}), and the
 target RAS issued the token to only one of them.
 
+APIs that share a RAS can use the same scope names, and the RAS can grant
+access to fewer resources than the ID-JAG lists. The client therefore
+reuses a token at an API only if it can establish that the token covers
+that API's resource.
+
 Until the ID-JAG expires, the client can present it again to replace the
 access token, unless the target RAS accepts each ID-JAG only once
 (Section 4.4.4 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
