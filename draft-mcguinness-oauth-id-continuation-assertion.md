@@ -1952,6 +1952,9 @@ management for this purpose.
 | Hop count | Every hop, including the root | One chain, or several chains that share a limit |
 | Rate | New continuations issued in a policy-defined window | One chain, or several chains that share a limit |
 
+In the example chain in {{lifecycle}}, the hop count is four. H0 has a
+fan-out of two, and H1 has a fan-out of one.
+
 The IdP MUST enforce a finite hop-count limit per chain using the
 tenant's setting or the IdP default. The limit bounds how many ID-JAGs
 can result from one root exchange. Without it, a workload could extend a
