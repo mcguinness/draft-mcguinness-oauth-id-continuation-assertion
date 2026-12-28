@@ -1901,8 +1901,9 @@ management for this purpose.
 | Rate | New continuations issued in a policy-defined window | One chain, or several chains that share a limit |
 
 The IdP MUST enforce a finite hop-count limit per chain using the
-tenant's setting or the IdP default. This prevents a workload from
-extending a chain indefinitely by continuing as itself.
+tenant's setting or the IdP default. The limit bounds how many ID-JAGs
+can result from one root exchange. Without it, a workload could extend a
+chain indefinitely by continuing as itself.
 
 Fan-out and rate limits are optional. The IdP MAY share hop-count or
 rate limits across chains under tenant policy, for example by grant
