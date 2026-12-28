@@ -2637,23 +2637,8 @@ The CAI cannot rely on handles in tokens or cached introspection
 responses produced before the upgrade. It can check current RAS state
 or obtain a fresh introspection response instead.
 
-When an IdP upgrades from one of those drafts, its existing chains keep
-their status, restrictions, and shared limits.
-
-* Several chains could share one chain authorization. If it was revoked
-  before the upgrade, all of those chains remain revoked.
-* To continue from an existing hop, the IdP needs the `act` it issued for
-  that hop, if any ({{onward-actor}}). The hop's ancestry is not a
-  substitute because the ID-JAG could omit earlier actors. If the IdP did
-  not keep the issued `act`, it can revoke the chain. A root client can
-  then start a new one.
-* Earlier retry records did not have to identify the OAuth client. If the
-  IdP cannot establish which client made the original request, it rejects
-  the retry ({{idempotent-retry}}).
-
-\[\[ The text above from "Earlier drafts used" onward and the exception
-for earlier versions in {{separate-cai}} are to be removed before
-publication as an RFC ]]
+\[\[ The two preceding paragraphs and the exception for earlier versions
+in {{separate-cai}} are to be removed before publication as an RFC ]]
 
 ## Client Registration and Provisioning {#implementation-provisioning}
 

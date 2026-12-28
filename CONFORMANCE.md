@@ -269,11 +269,7 @@ Unless a case says otherwise, assume:
 * Contrast: a proof with a different key results in
   `invalid_dpop_proof` (check 4), whether the original client or another
   client that maps to the same canonical actor makes the request.
-* Upgrade variant: the IdP issued the grant under an earlier draft. Its
-  retry record identifies the actor and the key, and the IdP cannot
-  establish which client made the request. The first request again
-  results in `invalid_request` (check 5).
-* Sections: 4.4.3, 4.4.4 (checks 4, 5 and 6), 4.4.4.2, 4.4.8, 4.6, A.2.
+* Sections: 4.4.3, 4.4.4 (checks 4, 5 and 6), 4.4.4.2, 4.4.8, 4.6.
 
 ## Simultaneous Failures
 
@@ -745,15 +741,11 @@ Unless a case says otherwise, assume:
   unreserved.
 * Contrast: if the IdP temporarily cannot read hop state for H1,
   the response is HTTP 503. There is no reservation or new hop.
-* Upgrade variant: the IdP issued the ID-JAG for H1 under an earlier
-  draft, and policy omitted an earlier actor from its `act`. The new
-  ID-JAG nests the `act` issued for H1 unchanged. It does not add the
-  omitted actor from the recorded ancestry.
 * Redemption variant: the target RAS supports `jwt-dpop` and applies
   the OAuth Actor Profile for Delegation but refuses pre-chained
   assertions. It rejects the nested ID-JAG with `invalid_grant`.
   The child hop remains issued. The RAS issues no access token.
-* Sections: 4.4.4.2, 4.4.4.3, 4.4.5.2, 4.4.7, 4.4.8, 4.5, 8, A.2, B.2.3.
+* Sections: 4.4.4.2, 4.4.4.3, 4.4.5.2, 4.4.7, 4.4.8, 4.5, 8, B.2.3.
 
 ### 32. Same actor at the last available hop
 
