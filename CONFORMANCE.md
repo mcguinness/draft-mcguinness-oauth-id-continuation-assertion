@@ -426,8 +426,7 @@ Unless a case says otherwise, assume:
 ### 21. Shared state unavailable
 
 * State: information the IdP needs is temporarily unavailable, as each
-  row shows.
-  The client authenticates successfully.
+  row shows. The client authenticates successfully.
 * Request: an otherwise valid first presentation, or, at an IdP that
   offers idempotent retry, an otherwise valid retry of a request that
   produced a grant.
@@ -441,13 +440,13 @@ Unless a case says otherwise, assume:
   | Limit state only | HTTP 503 | the original grant |
   | CAI signing keys, none cached | HTTP 503 | HTTP 503 |
   | Target RAS metadata, grant support not otherwise known | HTTP 503 | the original grant |
+  | User account status, or an identifier at the target RAS | HTTP 503 | the original grant |
   | Any, request malformed | request-parameter error | the same error |
 
   A 503 response may include a `Retry-After` header field. A retry
-  does not check limits or authorization, so it does not need limit
-  state or target metadata. It still
-  needs chain and hop state, because check 6 rejects a retry on a
-  revoked or expired chain (5.3).
+  does not check limits or authorization, so it does not need the
+  information for those checks. It still needs chain and hop state,
+  because check 6 rejects a retry on a revoked or expired chain (5.3).
 * Resulting state: for the failures during validation shown above, a
   503 or request-parameter error creates or modifies no reservation and
   records no hop. A successful retry returns the grant unchanged and
@@ -460,6 +459,9 @@ Unless a case says otherwise, assume:
 * Contrast: the IdP retrieves the CAI's JWK Set, but the set does not
   contain the key that signed the assertion. The response is
   `invalid_request` (check 2), because nothing is unavailable.
+* Contrast: the IdP knows that the user's account is disabled or that the
+  client has no identifier at the target RAS. A first presentation
+  results in `access_denied` (check 7).
 * Variant: a root exchange that would establish a chain while chain,
   hop, or limit state it needs is unavailable gets 503. The IdP
   does not issue an ID-JAG without a handle instead. A root exchange

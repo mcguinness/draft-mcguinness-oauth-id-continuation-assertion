@@ -1544,14 +1544,18 @@ each failure.
 
 If a step requires information that is temporarily unavailable, the IdP
 MUST return HTTP 503 and MAY include `Retry-After` (Section 15.6.4 of
-{{RFC9110}}). Earlier failures retain their own errors. This rule
-applies to the following information.
+{{RFC9110}}). Earlier failures retain their own errors. Such information
+includes the following.
 
 * Reservation, chain, hop, and limit state, including for root exchanges
   that would establish a chain ({{chain-establishment}}).
 * The CAI's signing keys ({{issuer-trust}}).
 * The target RAS's metadata, if the IdP uses it to confirm support for
   the DPoP-bound JWT grant ({{continuation-authorization}}).
+* The status of the user's account and the user's and client's
+  identifiers at the target RAS ({{continuation-authorization}}). If the
+  IdP knows that the account is disabled or that no identifier exists, it
+  returns `access_denied` instead.
 
 State can become unavailable after reservation, so a 503 does not tell
 the client whether the IdP reserved the assertion. The client can retry
@@ -3381,8 +3385,8 @@ JWT Authorization Grant specifications, on whose work this document builds.
   RSA key size of 3072 bits.
 
 * Errors: Revised error precedence. The CAI and IdP use `access_denied`
-  for authorization failures and HTTP 503 when required state, keys, or
-  evidence are temporarily unavailable. Only grant-type restrictions
+  for authorization failures and HTTP 503 when required information is
+  temporarily unavailable. Only grant-type restrictions
   trigger `unauthorized_client`. The IdP can validate the DPoP proof
   before the assertion.
 
