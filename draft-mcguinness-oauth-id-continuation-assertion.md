@@ -641,7 +641,8 @@ The IdP records the authenticated root client ({{chain-authorization}}).
 Authentication alone does not make that client a prior actor. Only the
 root ID-JAG's `act` claim supplies delegation from the root exchange
 ({{onward-actor}}). The root client can later become an actor by
-continuing the chain itself ({{token-exchange}}).
+continuing the chain itself ({{token-exchange}}), but only if it meets
+the same issuance checks as any other client ({{issuance-checks}}).
 
 An extension can supply the root ID-JAG's `act` claim, for example
 through `actor_token` (Sections 5.2 and 6.3 of
