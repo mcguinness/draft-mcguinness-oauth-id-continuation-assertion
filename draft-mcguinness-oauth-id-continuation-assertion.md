@@ -154,6 +154,10 @@ JWT grant ({{onward-redemption}}) to redeem the ID-JAG at the next
 API's RAS for an access token. If that RAS permits continuation,
 another workload can repeat these steps from the new authorization.
 
+Each credential has a different purpose. The assertion is evidence for
+the IdP, the ID-JAG is a grant for a RAS, and only the access token
+authorizes calls to the API.
+
 The assertion carries the opaque handle that the IdP placed in the
 earlier ID-JAG. The IdP uses the handle to identify the user and the
 restrictions on continuation. The CAI attests to three facts the IdP
@@ -384,6 +388,12 @@ Hop:
 Onward ID-JAG:
 : An ID-JAG the IdP issues in a continuation exchange
   ({{token-exchange}}).
+
+RAS authorization:
+: The authorization a RAS establishes when it accepts an ID-JAG. If a RAS
+  accepts the same ID-JAG more than once, it can establish several
+  authorizations for one hop and decides separately whether each permits
+  continuation ({{hop-activation}}).
 
 Root client:
 : The client that makes a root exchange ({{root-actor}}).
@@ -1433,7 +1443,7 @@ it MAY return any corresponding error.
 
 If the only reason the IdP cannot permit the audience or issue the
 minimum grant is that the chain's authentication context (`auth_time`,
-`acr`, `amr`) is insufficient, the IdP MAY return
+`acr`, `amr`) is missing or insufficient, the IdP MAY return
 `insufficient_user_authentication` instead of the error specified above.
 Section 9.3 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}
 describes this error for the initial token exchange.
@@ -1880,7 +1890,8 @@ When establishing a chain, the IdP MUST record the following.
 
 * The authenticated user and tenant.
 * The authenticated root client ({{root-actor}}).
-* The authentication context (`auth_time`, `acr`, `amr`).
+* The authentication context available at the root exchange (`auth_time`,
+  `acr`, `amr`).
 * The lifecycle anchor.
 * Restrictions on which actors may continue and what authority they
   may obtain.
@@ -2254,11 +2265,11 @@ In both cases, the IdP still authenticates the client, matches the
 actor ({{client-identity}}), and enforces chain authorization and
 policy.
 
-The exposure is limited to hops whose handles the attacker knows, that
-can still continue, and for which the IdP trusts the CAI. From such a
-hop, continuation can reach any target that chain authorization and
-current policy permit. If the attacker also controls a permitted client,
-only those, revocation, and limits restrict its access.
+The attacker can falsely attest only to a hop whose handle it knows and
+for which the IdP trusts the CAI. The IdP still rejects continuation from
+revoked hops and ended chains. From any other such hop, an attacker that
+also controls a permitted client can reach every target that chain
+authorization and current policy permit, within the chain's limits.
 
 This specification gives the IdP no way to detect a false attestation.
 In response to a compromise, the tenant can withdraw trust in the CAI
@@ -2635,6 +2646,10 @@ Before deployment, check the configuration of each participant
     A server can list these algorithms in its
     `dpop_signing_alg_values_supported` metadata (Section 5.1 of
     {{RFC9449}}).
+  * Configuration that identifies the CAI for each RAS and how it issues
+    assertions, because RAS metadata shows neither ({{metadata-ras}}). If
+    the RAS acts as the CAI and issues assertions by Token Exchange, the
+    client can use the `token_endpoint` in the RAS's metadata.
   * A record of which IdPs it trusts for continuation from each RAS,
     independently of the CAI response ({{idp-issuer-validation}}).
   * If the IdP's registrations are tenant-specific, configuration that
@@ -2701,6 +2716,11 @@ matters because the RAS can permit continuation from only some
 authorizations for the same hop ({{hop-activation}}). The client matters
 because several clients can map to one actor ({{onward-actor}}), and the
 target RAS issued the token to only one of them.
+
+APIs that share a RAS can use the same scope names, and the RAS can grant
+access to fewer resources than the ID-JAG lists. The client therefore
+reuses a token at an API only if it can establish that the token covers
+that API's resource.
 
 Until the ID-JAG expires, the client can present it again to replace the
 access token, unless the target RAS accepts each ID-JAG only once
@@ -2833,6 +2853,12 @@ Only the last token authorizes the issue tracker API call. ToolGateway
 can use the continuation assertion without decoding it. It never
 receives Alice's ID Token.
 
+This example requires an access token, original or refreshed, for an
+authorization that GatewayRAS established by accepting an ID-JAG and to
+which it bound the ID-JAG's handle. An authorization established another
+way, such as through an authorization code grant at GatewayRAS, cannot
+support continuation.
+
 ### Gateway Configuration {#example-gateway-provisioning}
 
 ToolGateway has client registrations at GatewayRAS, the IdP, and
@@ -2959,8 +2985,9 @@ The signed JWT access token carries the same handle and key binding.
 }
 ~~~
 
-AgentApp calls ToolGateway with this access token and a fresh proof.
-The following excerpt shows the request headers.
+In this deployment, AgentApp and ToolGateway both support DPoP, so
+AgentApp calls ToolGateway with this access token and a fresh proof. The
+following excerpt shows the request headers.
 
 ~~~
 POST /mcp HTTP/1.1
@@ -2986,6 +3013,8 @@ ToolGateway sends the incoming access token as `subject_token`
 ({{assertion-token-exchange}}). It supplies its own credentials and
 proof. It neither forwards AgentApp's proof nor sends the handle as a
 parameter. The target and scope appear only in the next exchange.
+ToolGateway sends the incoming token only to GatewayRAS, which issued it,
+and never to the issue tracker API.
 
 ~~~
 POST /token HTTP/1.1
@@ -3174,6 +3203,12 @@ AgentApp to establish a new chain ({{permanent-failure}}). Ending the
 chain does not invalidate a cached tracker token that still qualifies
 for reuse ({{lifecycle}}).
 
+If TrackerRAS returns `use_dpop_nonce`, ToolGateway repeats only the
+redemption request. It sends the same ID-JAG and a fresh proof that
+contains the nonce from the `DPoP-Nonce` response header (Section 5.1 of
+{{I-D.parecki-oauth-jwt-dpop-grant}}). It uses each nonce only at the
+server that issued it (Section 9 of {{RFC9449}}).
+
 A later request can receive a partial grant. Suppose AgentApp asks
 ToolGateway to close the ticket. With a fresh assertion, ToolGateway
 requests `tickets.read tickets.write` and authorization details for the
@@ -3199,9 +3234,13 @@ Pragma: no-cache
 
 The ID-JAG carries the same scope and can omit `authorization_details`
 ({{success-response}}). Closing the ticket requires `tickets.write`, so
-ToolGateway skips redemption and reports the missing permission to
-AgentApp instead of repeating the request. Issuing the ID-JAG added a
-hop even though ToolGateway does not redeem it.
+ToolGateway skips redemption and does not repeat the request. Issuing the
+ID-JAG added a hop even though ToolGateway does not redeem it.
+
+AgentApp's access token still authorizes the call to ToolGateway.
+ToolGateway therefore reports the missing permission as the result of the
+operation, not as insufficient scope for the gateway. A broader gateway
+scope would not change the chain authorization.
 
 ## A Separate CAI and a Transaction Token {#example}
 
