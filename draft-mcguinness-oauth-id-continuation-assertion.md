@@ -759,9 +759,8 @@ Before issuance the CAI MUST establish all five conditions.
 3. Actor identity. The CAI sets `act.iss` and `act.sub` using its
    trusted mapping from the authenticated actor to the IdP's canonical
    actor identity ({{client-identity}}). If that identity differs by
-   tenant, the CAI uses the mapping for the chain's tenant, which it
-   obtains from the RAS binding ({{ras-processing}}) or evidence of that
-   binding ({{separate-cai}}).
+   tenant, the CAI uses the mapping for the tenant in the RAS binding
+   ({{ras-processing}}, {{separate-cai}}).
 
 4. Authorization binding. The handle is bound to this request's RAS
    authorization ({{hop-activation}}). The CAI has authority to attest
@@ -839,9 +838,9 @@ against one of these sources.
 The CAI MUST determine the accepted ID-JAG's issuer from that evidence.
 The handle alone cannot identify it. Configuration suffices only if
 the same IdP issued every ID-JAG for which the CAI could still accept
-evidence. For multiple IdPs, the RAS and CAI agree how the evidence
-identifies the issuer. They also agree how it identifies the chain's
-tenant if the actor mapping depends on the tenant ({{issuance-checks}}).
+evidence. The RAS and CAI agree how the evidence identifies the issuer if
+there are several IdPs, and the chain's tenant if the actor mapping
+depends on it ({{issuance-checks}}).
 
 Before relying on a handle in a token or introspection response, the
 CAI MUST establish through metadata ({{metadata-ras}}) or configuration
