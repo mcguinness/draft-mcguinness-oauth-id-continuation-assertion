@@ -1411,11 +1411,6 @@ rules.
 * Unsupported detail types or objects violating their type definition
   result in `invalid_authorization_details` (Section 5 of {{RFC9396}}).
   Policy can filter valid details.
-* If only the chain's authentication context (`auth_time`, `acr`, `amr`)
-  prevents the IdP from permitting the audience or the minimum grant
-  below, the error is `insufficient_user_authentication` (Section 9.3 of
-  {{I-D.ietf-oauth-identity-assertion-authz-grant}}) instead of the one
-  otherwise specified.
 
 The following table gives the minimum grant for each form of request.
 The IdP returns the listed error if it cannot meet that minimum or if
@@ -1435,6 +1430,13 @@ If grant processing fails for several reasons, the IdP returns
 `invalid_authorization_details` when any detail has an unsupported type
 or violates its type definition (Section 5 of {{RFC9396}}). Otherwise
 it MAY return any corresponding error.
+
+If the audience or the grant is not permitted because the chain's
+authentication context (`auth_time`, `acr`, `amr`) is insufficient, the
+IdP MAY return `insufficient_user_authentication` instead of the error
+specified above. Section 9.3 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}} describes this error
+for the initial token exchange.
 
 ### ID-JAG Construction {#onward-id-jag}
 
@@ -3491,8 +3493,8 @@ JWT Authorization Grant specifications, on whose work this document builds.
   * Root client authentication no longer implies delegation. Removed the
     actor-depth limit. The IdP preserves inherited `act` objects
     unchanged or denies issuance.
-  * Added `insufficient_user_authentication` for access that requires
-    stronger or more recent authentication.
+  * Allowed the IdP to return `insufficient_user_authentication` when
+    access requires stronger or more recent authentication.
   * Required the IdP to verify target support for `jwt-dpop`.
     Multi-tenant IdPs derive `tenant` from the chain authorization.
   * Allowed the IdP to resolve a session anchor from its own records.
