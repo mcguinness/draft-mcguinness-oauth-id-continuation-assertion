@@ -2940,8 +2940,9 @@ for reuse ({{lifecycle}}).
 A later request can receive a partial grant. Suppose AgentApp asks
 ToolGateway to close the ticket. With a fresh assertion, ToolGateway
 requests `tickets.read tickets.write` and authorization details for the
-update. Current policy permits only `tickets.read`, so the IdP grants
-that scope and none of the requested details.
+update. The chain authorization permits only read access
+({{example-gateway-root}}), so the IdP grants `tickets.read` and none of
+the requested details.
 
 ~~~
 HTTP/1.1 200 OK
