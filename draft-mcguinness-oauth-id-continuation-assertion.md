@@ -653,7 +653,7 @@ MUST process it as follows.
 1. The RAS applies Section 4.4 of
    {{I-D.ietf-oauth-identity-assertion-authz-grant}}, including local
    authorization. It verifies client authentication, proof of possession,
-   or both, as that section requires. For a multi-tenant IdP, it
+   or both, as that section requires. For a multi-tenant IdP, the RAS
    validates `tenant` (Sections 4.4.1 and 6.1 of that profile).
 2. If the RAS's own policy explicitly permits continuation from the
    resulting authorization, the RAS binds the
@@ -761,8 +761,8 @@ following conditions are met.
 
 4. The handle is bound to this request's RAS authorization
    ({{hop-activation}}). The CAI has authority to attest to the actor's
-   association with that authorization and verifies the association
-   according to the type of request.
+   association with that authorization and verifies the condition below
+   that applies to the request.
 
    * For a direct request, the actor received the access token at a
      resource it operates ({{subject-token-validation}}). The CAI trusts
@@ -779,9 +779,10 @@ following conditions are met.
    it. Another authorization for the same hop cannot substitute.
 
 Local restrictions on workload, target, or purpose govern issuance only.
-The assertion carries no target restriction, so the workload can request
-another target. The IdP enforces target restrictions through chain
-authorization and current policy ({{continuation-authorization}}).
+The assertion names the IdP in `aud` and carries no target restriction,
+so the workload can request another target. The IdP enforces target
+restrictions through chain authorization and current policy
+({{continuation-authorization}}).
 
 ### Authorization Evidence {#handle-propagation}
 
@@ -1516,18 +1517,19 @@ contains the ID-JAG ({{onward-id-jag}}), and `token_type` is `N_A`. The
 following parameters have additional rules.
 
 `scope`:
-: Reports the granted scope under the base profile, including any default
-  scope applied when the request omitted `scope`.
+: The granted scope, reported as the base profile requires. This includes
+  any default scope applied when the request omitted `scope`.
 
 `authorization_details`:
-: Reports the granted details under the base profile. If the client
-  requested details and the IdP grants none, the value is `[]`. The
-  ID-JAG can omit the claim in this case.
+: The granted details, reported as the base profile requires. If the
+  client requested details and the IdP grants none, the response includes
+  this parameter with the value `[]`. The ID-JAG can omit the claim in
+  this case.
 
-`refresh_token`:
-: The IdP MUST NOT include this parameter. A renewable credential could
-  bypass fresh CAI attestation or start another chain anchored to the
-  refresh token's grant, bypassing the hop's revocation dependencies.
+The IdP MUST NOT include `refresh_token` in the response. A renewable
+credential could bypass fresh CAI attestation or start another chain
+anchored to the refresh token's grant, bypassing the hop's revocation
+dependencies.
 
 No separate parameter conveys the handle or chain expiry. Deployments can
 signal expiry through task or authorization state, an optional ID-JAG
@@ -1594,10 +1596,11 @@ A request matches the original if all of the following are true.
   identifier at the IdP. A different client mapped to the same actor
   cannot recover the grant because the IdP authorized the grant and its
   disclosures for the original client.
-* `subject_token`, `audience`, and `authorization_details` are identical
-  after form decoding.
-* `resource` and `scope` contain the same sets of values.
-* It omits the same parameters among these as the original.
+* `subject_token`, `audience`, and `authorization_details` are each
+  identical to the original value after form decoding.
+* `resource` and `scope` each contain the same set of values as in the
+  original request.
+* It omits the same parameters among these as the original request.
 
 Each request uses fresh client authentication and a fresh DPoP proof.
 Authentication methods or credentials can change. The proof key stays
