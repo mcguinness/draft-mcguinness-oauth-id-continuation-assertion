@@ -1208,11 +1208,12 @@ Evaluation order can vary only if the outcome, including the error, is
 identical. For retry exceptions see {{idempotent-retry}}.
 
 As an exception, once the request parameters and grant type pass, the IdP
-MAY validate the DPoP proof before it validates the assertion. It can
-then return `invalid_dpop_proof` for a missing or invalid proof, or
-`use_dpop_nonce` for a missing or incorrect required nonce. The exception
-covers only checks that do not depend on the assertion. The IdP compares
-the proof's key with the assertion's `cnf.jkt` in the listed order.
+MAY validate the DPoP proof before it validates the assertion. This
+covers only checks that do not depend on the assertion. If the proof
+passes all of them except for a missing or incorrect required nonce, the
+IdP returns `use_dpop_nonce`. It returns `invalid_dpop_proof` for a
+missing proof or any other defect. The IdP compares the proof's key with
+the assertion's `cnf.jkt` in the listed order.
 
 1. Request parameters and grant type, in order.
 

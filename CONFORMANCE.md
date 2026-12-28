@@ -317,6 +317,9 @@ Unless a case says otherwise, assume:
 * Response: `use_dpop_nonce`. When the client repeats the request with the
   nonce, the response is `invalid_request` (check 2).
 * Resulting state: no reservation and no hop.
+* Contrast: the proof lacks the nonce, and its own signature does not
+  verify. The response is `invalid_dpop_proof`, because the nonce is not
+  the only defect.
 * Contrast: the proof is valid, including its nonce, but uses a key other
   than the one in `cnf`. The response is `invalid_request` (check 2),
   because the IdP compares the key with `cnf` only in check 4.
