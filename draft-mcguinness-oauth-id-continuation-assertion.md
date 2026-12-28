@@ -3484,67 +3484,52 @@ JWT Authorization Grant specifications, on whose work this document builds.
 
 -03
 
-* Chains and grants at the IdP:
+* Gave each chain its own authorization and left shared limits to IdP
+  policy. A new root ID-JAG omits the handle when a shared hop-count
+  limit is exhausted.
 
-  * Each chain now has its own authorization. IdP policy controls shared
-    limits. New root ID-JAGs omit the handle when an applicable shared
-    hop-count limit is exhausted.
-  * Aligned continuation with ID-JAG -06, including partial grants.
-    Defined minimum grants and how to handle an omitted `resource`.
-  * Root client authentication no longer implies delegation. Removed the
-    actor-depth limit. The IdP preserves inherited `act` objects
-    unchanged or denies issuance.
-  * Allowed the IdP to return `insufficient_user_authentication` when
-    access requires stronger or more recent authentication.
-  * Required the IdP to verify target support for `jwt-dpop`.
-    Multi-tenant IdPs derive `tenant` from the chain authorization.
-  * Allowed the IdP to resolve a session anchor from its own records.
-    Required it to deny continuation while the user's account is disabled
-    and to look up the target client from the authenticated client.
-  * Optional idempotent retry now requires the same OAuth client and
-    follows ordinary validation except for limits and authorization.
-    This replaces the request fingerprint, reservation states, and retry
-    window of -02.
+* Aligned the continuation exchange with ID-JAG -06, including partial
+  grants and an omitted `resource`. A multi-tenant IdP takes `tenant`
+  from the chain authorization. The IdP verifies that the target RAS
+  supports `jwt-dpop` and denies continuation while the user's account is
+  disabled.
 
-* RAS and CAI:
+* Stopped treating root client authentication as delegation, removed the
+  actor-depth limit, and required inherited `act` objects to be preserved
+  unchanged.
 
-  * The RAS binds a handle only when it permits continuation. This
-    replaces the separate eligibility record of -02. An access token
-    supports continuation only from the hop of the ID-JAG used to obtain
-    it.
-  * A separate CAI identifies the issuer of the accepted ID-JAG and
-    verifies that the RAS applied the binding rules when it produced the
-    evidence.
-  * Required a Transaction Token to identify the RAS authorization, and
-    the actor mapping to match the chain's tenant where mappings differ.
-  * Required authenticated actor assignment for forwarded and scheduled
-    work. Excluded `authorization_details` from CAI requests.
-  * Limited the access token binding requirement to ID-JAGs whose `cnf`
-    contains `jkt`.
+* Simplified optional idempotent retry. A retry comes from the same OAuth
+  client and skips only limits and authorization. Removed the request
+  fingerprint, reservation states, and retry window.
 
-* Clients: Required clients to verify IdP trust independently of the CAI
-  response and before retrieving IdP metadata, check
-  `issued_token_type`, and skip redemption on detecting a missing or
-  mismatched key binding. Allowed OpenID Connect Discovery as a fallback
-  for IdP metadata. Added recovery guidance for each token endpoint.
+* Made a bound handle mean that the RAS permits continuation, replacing
+  the eligibility record. An access token supports continuation only from
+  the hop of the ID-JAG used to obtain it.
 
-* Signing: Required IdPs to support `ES384` and `PS256`, and CAIs to
-  support at least one of them. Recommended `ML-DSA-65` and set a minimum
-  RSA key size of 3072 bits. Recommended `kid` and a key refresh when the
-  IdP does not recognize it.
+* Required authenticated actor assignment for forwarded and scheduled
+  requests and excluded `authorization_details` from CAI requests. A
+  separate CAI identifies the issuer of the accepted ID-JAG and verifies
+  that the RAS applied the binding rules.
 
-* Errors: Revised error precedence. The CAI and IdP use `access_denied`
-  for authorization failures and HTTP 503 when required information is
-  temporarily unavailable. Only grant-type restrictions
-  trigger `unauthorized_client`. The IdP can validate the DPoP proof
-  before the assertion.
+* Required clients to verify trust in the IdP independently of the CAI
+  before retrieving its metadata, to check `issued_token_type`, and to
+  skip redemption on detecting a missing or mismatched key binding.
+  Allowed OpenID Connect Discovery as a fallback for IdP metadata.
 
-* Document: Rewrote the introduction, added a comparison with RFC 10092,
-  reorganized Section 4 by protocol step, and changed the gateway
-  example to an issue tracker. Added guidance for a minimal
-  implementation and IdP state, metadata examples, a partial grant
-  example, and a scheduled example in which the root client and workload
-  differ.
+* Required `ES384` and `PS256` at the IdP and at least one of them at the
+  CAI. Recommended `ML-DSA-65` and `kid`, and set a minimum RSA key size
+  of 3072 bits.
+
+* Revised error codes and precedence. The IdP now returns
+  `access_denied`, instead of `unauthorized_client` or `invalid_target`,
+  when the actor may not continue or the audience is not permitted.
+  `unauthorized_client` now reports only grant type restrictions. Added
+  `access_denied` at the CAI, HTTP 503 for temporarily unavailable
+  information, optional `insufficient_user_authentication`, and client
+  recovery guidance.
+
+* Rewrote the introduction, reorganized Section 4 by protocol step, and
+  revised the examples and implementation guidance.
 
 -02
 
