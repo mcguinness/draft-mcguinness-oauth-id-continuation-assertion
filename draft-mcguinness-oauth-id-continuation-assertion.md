@@ -2489,10 +2489,10 @@ Before deployment, check the configuration of each participant
 
   * Credentials at the CAI and the IdP, any credentials the target RAS
     requires, and one DPoP key for the three requests in this
-    continuation ({{overview-continuation}},
-    {{privacy}}). At each endpoint, the key needs to work with an
-    algorithm the server accepts. A server can list these algorithms in
-    its `dpop_signing_alg_values_supported` metadata (Section 5.1 of
+    continuation ({{overview-continuation}}, {{privacy}}). At each
+    endpoint, the key needs to work with an algorithm the server accepts.
+    A server can list these algorithms in its
+    `dpop_signing_alg_values_supported` metadata (Section 5.1 of
     {{RFC9449}}).
   * A record of which IdPs it trusts for continuation from each RAS,
     independently of the CAI response ({{assertion-response}}).
@@ -3217,9 +3217,9 @@ Scheduler        BriefingAgent        Platform TTS
 ~~~
 
 BriefingAgent exchanges the TT at the Platform CAI ({{example-ica}}).
-The CAI uses the TTS record to identify the task authorization. It
-verifies assignment and confirms with PlatformRAS that this authorization
-is active and bound to H0 before issuing a fresh assertion.
+The CAI identifies the task authorization and verifies assignment from the
+TTS record. It confirms with PlatformRAS that the authorization is active
+and bound to H0 before issuing a fresh assertion.
 
 BriefingAgent exchanges the assertion at the IdP and redeems the
 `calendar.read` ID-JAG at CalendarRAS. Each onward ID-JAG identifies

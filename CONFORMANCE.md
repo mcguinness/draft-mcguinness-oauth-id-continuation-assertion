@@ -28,8 +28,7 @@ Unless a case says otherwise, assume:
 * The client may use this grant type. The IdP trusts the RAS identified
   by `audience` and has established its support for the DPoP-bound JWT
   grant. The user's account at the IdP is enabled. The IdP can resolve
-  the user's subject identifier and the
-  client's identifier there.
+  the user's subject identifier and the client's identifier there.
 * The chain authorization and current policy permit the actor, the
   `audience`, the requested `resource`, and the granted scope or
   authorization details, alone and in combination, and the continuation is
