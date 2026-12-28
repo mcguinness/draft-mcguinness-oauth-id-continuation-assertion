@@ -3328,12 +3328,11 @@ B.1.  Gateway with a Co-located RAS and CAI
    ToolGateway can use the continuation assertion without decoding it.
    It never receives Alice's ID Token.
 
-   This example requires that AgentApp obtained its access token by
-   redeeming an ID-JAG that contains a continuation handle, and that
-   GatewayRAS permitted continuation.  ToolGateway cannot continue from
-   an access token issued through another OAuth flow, such as an
-   authorization code grant at GatewayRAS, because no hop is bound to
-   its authorization.
+   This example requires an access token, original or refreshed, for an
+   authorization that GatewayRAS established by accepting an ID-JAG and
+   to which it bound the ID-JAG's handle.  An authorization established
+   another way, such as through an authorization code grant at
+   GatewayRAS, cannot support continuation.
 
 B.1.1.  Gateway Configuration
 
@@ -3670,9 +3669,10 @@ B.1.6.  Reuse and Error Handling
    (Section 5).
 
    If TrackerRAS returns use_dpop_nonce, ToolGateway repeats only the
-   redemption request, with a fresh proof that contains the nonce from
-   TrackerRAS.  It uses each nonce only at the server that issued it
-   (Section 9 of [RFC9449]).
+   redemption request.  It sends the same ID-JAG and a fresh proof that
+   contains the nonce from the DPoP-Nonce response header (Section 5.1
+   of [I-D.parecki-oauth-jwt-dpop-grant]).  It uses each nonce only at
+   the server that issued it (Section 9 of [RFC9449]).
 
    A later request can receive a partial grant.  Suppose AgentApp asks
    ToolGateway to close the ticket.  With a fresh assertion, ToolGateway
@@ -3697,13 +3697,13 @@ B.1.6.  Reuse and Error Handling
 
    The ID-JAG carries the same scope and can omit authorization_details
    (Section 4.4.6).  Closing the ticket requires tickets.write, so
-   ToolGateway skips redemption and reports the missing permission to
-   AgentApp instead of repeating the request.  Issuing the ID-JAG added
-   a hop even though ToolGateway does not redeem it.
+   ToolGateway skips redemption and does not repeat the request.
+   Issuing the ID-JAG added a hop even though ToolGateway does not
+   redeem it.
 
-   AgentApp's access token still authorizes the call to ToolGateway, so
-   ToolGateway reports the missing permission as the result of the
-   operation, not as insufficient scope for the gateway.  A broader
+   AgentApp's access token still authorizes the call to ToolGateway.
+   ToolGateway therefore reports the missing permission as the result of
+   the operation, not as insufficient scope for the gateway.  A broader
    gateway scope would not change the chain authorization.
 
 B.2.  A Separate CAI and a Transaction Token

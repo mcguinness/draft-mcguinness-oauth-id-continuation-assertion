@@ -5702,11 +5702,11 @@ call. Each response carries its result in <code>access_token</code>.<a href="#ap
 <p id="appendix-B.1-3">Only the last token authorizes the issue tracker API call. ToolGateway
 can use the continuation assertion without decoding it. It never
 receives Alice's ID Token.<a href="#appendix-B.1-3" class="pilcrow">¶</a></p>
-<p id="appendix-B.1-4">This example requires that AgentApp obtained its access token by
-redeeming an ID-JAG that contains a continuation handle, and that
-GatewayRAS permitted continuation. ToolGateway cannot continue from an
-access token issued through another OAuth flow, such as an authorization
-code grant at GatewayRAS, because no hop is bound to its authorization.<a href="#appendix-B.1-4" class="pilcrow">¶</a></p>
+<p id="appendix-B.1-4">This example requires an access token, original or refreshed, for an
+authorization that GatewayRAS established by accepting an ID-JAG and to
+which it bound the ID-JAG's handle. An authorization established another
+way, such as through an authorization code grant at GatewayRAS, cannot
+support continuation.<a href="#appendix-B.1-4" class="pilcrow">¶</a></p>
 <div id="example-gateway-provisioning">
 <section id="appendix-B.1.1">
           <h4 id="name-gateway-configuration">
@@ -6102,9 +6102,10 @@ AgentApp to establish a new chain (<a href="#permanent-failure" class="auto inte
 chain does not invalidate a cached tracker token that still qualifies
 for reuse (<a href="#lifecycle" class="auto internal xref">Section 5</a>).<a href="#appendix-B.1.6-3" class="pilcrow">¶</a></p>
 <p id="appendix-B.1.6-4">If TrackerRAS returns <code>use_dpop_nonce</code>, ToolGateway repeats only the
-redemption request, with a fresh proof that contains the nonce from
-TrackerRAS. It uses each nonce only at the server that issued it (Section
-9 of <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>).<a href="#appendix-B.1.6-4" class="pilcrow">¶</a></p>
+redemption request. It sends the same ID-JAG and a fresh proof that
+contains the nonce from the <code>DPoP-Nonce</code> response header (Section 5.1 of
+<span>[<a href="#I-D.parecki-oauth-jwt-dpop-grant" class="cite xref">I-D.parecki-oauth-jwt-dpop-grant</a>]</span>). It uses each nonce only at the
+server that issued it (Section 9 of <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>).<a href="#appendix-B.1.6-4" class="pilcrow">¶</a></p>
 <p id="appendix-B.1.6-5">A later request can receive a partial grant. Suppose AgentApp asks
 ToolGateway to close the ticket. With a fresh assertion, ToolGateway
 requests <code>tickets.read tickets.write</code> and authorization details for the
@@ -6130,11 +6131,10 @@ Pragma: no-cache
 </div>
 <p id="appendix-B.1.6-7">The ID-JAG carries the same scope and can omit <code>authorization_details</code>
 (<a href="#success-response" class="auto internal xref">Section 4.4.6</a>). Closing the ticket requires <code>tickets.write</code>, so
-ToolGateway skips redemption and reports the missing permission to
-AgentApp instead of repeating the request. Issuing the ID-JAG added a
-hop even though ToolGateway does not redeem it.<a href="#appendix-B.1.6-7" class="pilcrow">¶</a></p>
-<p id="appendix-B.1.6-8">AgentApp's access token still authorizes the call to ToolGateway, so
-ToolGateway reports the missing permission as the result of the
+ToolGateway skips redemption and does not repeat the request. Issuing the
+ID-JAG added a hop even though ToolGateway does not redeem it.<a href="#appendix-B.1.6-7" class="pilcrow">¶</a></p>
+<p id="appendix-B.1.6-8">AgentApp's access token still authorizes the call to ToolGateway.
+ToolGateway therefore reports the missing permission as the result of the
 operation, not as insufficient scope for the gateway. A broader gateway
 scope would not change the chain authorization.<a href="#appendix-B.1.6-8" class="pilcrow">¶</a></p>
 </section>
