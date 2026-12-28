@@ -1769,20 +1769,16 @@ authorization.
 * The maximum chain lifetime, if any ({{lifecycle-ending}}).
 
 The recorded values remain fixed for the chain's lifetime. Their
-representation is implementation-specific.
+representation is implementation-specific. By default, current policy
+can deny actors or targets that the chain authorization permits but
+cannot add any. A recorded restriction can instead leave the choice of
+actors or targets to current policy. In that case, a policy change can
+expand access while the chain is active ({{security-authorization}}).
 
-By default, current policy can deny actors or targets that the chain
-authorization permits but cannot add any. A recorded restriction can instead leave
-the choice of actors or targets to current policy. In that case, a
-policy change can expand access while the chain is active
-({{security-authorization}}). The following table shows the effect on
-targets. The same rules apply to actors.
-
-| Recorded targets | Policy change | Effect on the chain |
-|:-----------------|:--------------|:--------------------|
-| CalendarRAS | MailRAS is added | MailRAS remains excluded. |
-| Left to current policy | MailRAS is added | MailRAS becomes eligible. |
-| CalendarRAS and MailRAS | MailRAS is removed | MailRAS is no longer eligible. |
+For example, suppose that tenant policy changes to permit MailRAS. If
+the chain authorization permits only CalendarRAS, MailRAS remains
+excluded from that chain. If the chain authorization leaves the choice
+of targets to current policy, MailRAS becomes eligible.
 
 Root audience and scope alone neither authorize nor limit later
 targets. RAS permissions and CAI attestation confer no onward access.
@@ -2004,9 +2000,9 @@ The IdP applies the authorization for this chain even if the user or
 actor has broader access under another chain ({{chain-authorization}}).
 
 If the chain authorization leaves the choice of actors or targets to
-current policy, a later policy change can expand the access of an
-existing chain, including one that outlives logout. If the IdP records
-fixed actors and targets, policy cannot add others.
+current policy ({{chain-authorization}}), a later policy change can
+expand the access of an existing chain, including one that outlives
+logout.
 
 A looping or compromised workload can exhaust the chain's hop count.
 Fan-out limits cap children per hop and rate limits slow exhaustion
