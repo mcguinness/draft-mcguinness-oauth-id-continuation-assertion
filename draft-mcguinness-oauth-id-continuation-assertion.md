@@ -1168,8 +1168,8 @@ authenticates with a client secret or mutual TLS.
 
 The IdP MUST resolve the pair using a registration for the chain's tenant
 or all tenants. Without either registration, the request fails as an
-`act` mismatch even if the client's `iss` and `sub` values equal those in
-`act`. Whether that client is enabled
+`act` mismatch even if a registration in another tenant maps the client
+to the same canonical actor identity. Whether that client is enabled
 for the tenant is a separate authorization decision
 ({{continuation-authorization}}). An idempotent retry skips that decision
 ({{idempotent-retry}}).
