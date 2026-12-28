@@ -121,14 +121,14 @@ Table of Contents
          4.4.4.1.  Assertion Format and Signature
          4.4.4.2.  Replay Prevention
          4.4.4.3.  Authorization of the Continuation
-       4.4.5.  Onward ID-JAG Construction
+       4.4.5.  ID-JAG Construction
          4.4.5.1.  Tenant and Authentication Context
          4.4.5.2.  Actor and Client Identifier
          4.4.5.3.  Example ID-JAG for TrackerRAS
        4.4.6.  Successful Response
        4.4.7.  Error Response
        4.4.8.  Idempotent Retry (Optional)
-     4.5.  Onward ID-JAG Redemption
+     4.5.  ID-JAG Redemption at the Target RAS
      4.6.  Handling Errors and Lost Responses
        4.6.1.  Permanent Failure
        4.6.2.  Exceeded Limits
@@ -619,8 +619,7 @@ Table of Contents
        current policy.  If both permit the request, the IdP issues an
        onward ID-JAG containing a new handle (Section 4.4).
 
-   5.  The client redeems the onward ID-JAG at the target RAS
-       (Section 4.5).
+   5.  The client redeems that ID-JAG at the target RAS (Section 4.5).
 
    If the target RAS permits continuation, it binds the new handle to
    the resulting authorization.  A workload can then obtain an assertion
@@ -1240,11 +1239,11 @@ Table of Contents
    DPoP proof [RFC9449].  The IdP never accepts the Identity
    Continuation Assertion as a bearer token ([RFC7800]).
 
-   The IdP MUST bind the onward ID-JAG to the key identified by cnf.jkt.
-   The target RAS verifies that binding (Section 4.5).  To rotate the
-   DPoP key, the client obtains a new assertion bound to the new key.
-   Rotating a separate client authentication credential does not require
-   a new assertion (Section 4.4.8).
+   The IdP MUST bind the ID-JAG it issues to the key identified by
+   cnf.jkt.  The target RAS verifies that binding (Section 4.5).  To
+   rotate the DPoP key, the client obtains a new assertion bound to the
+   new key.  Rotating a separate client authentication credential does
+   not require a new assertion (Section 4.4.8).
 
 4.4.3.  Actor Identity
 
@@ -1281,8 +1280,8 @@ Table of Contents
 
    For example, ToolGateway has a different client identifier at each
    server (Appendix B.1.1).  GatewayRAS and the IdP map their own
-   registrations to the same actor.  For the onward ID-JAG, the IdP uses
-   ToolGateway's registration, not the actor, to look up its client
+   registrations to the same actor.  When issuing the ID-JAG, the IdP
+   uses ToolGateway's registration, not the actor, to look up its client
    identifier at TrackerRAS (Section 4.4.5.2), as shown in the following
    figure.
 
@@ -1530,9 +1529,9 @@ Table of Contents
    it MAY return any corresponding error.  Details-only requests need no
    default scope (Section 3.1 of [RFC9396]).
 
-4.4.5.  Onward ID-JAG Construction
+4.4.5.  ID-JAG Construction
 
-   The IdP constructs the onward ID-JAG under Section 3.1 of
+   The IdP constructs the ID-JAG under Section 3.1 of
    [I-D.ietf-oauth-identity-assertion-authz-grant].  Sections 5.2, 6.2,
    and 6.4 of that profile govern subject resolution and target tenant
    selection.  When present, the following claims take their values from
@@ -1563,10 +1562,10 @@ Table of Contents
 
 4.4.5.1.  Tenant and Authentication Context
 
-   A multi-tenant IdP MUST set tenant in the onward ID-JAG to the user's
-   tenant recorded in the chain authorization (Section 5.1).  The base
-   profile takes this value from the subject token.  The assertion
-   defines no tenant claim.
+   A multi-tenant IdP MUST set tenant in the ID-JAG to the user's tenant
+   recorded in the chain authorization (Section 5.1).  The base profile
+   takes this value from the subject token.  The assertion defines no
+   tenant claim.
 
    The IdP MUST include any recorded root auth_time, acr, and amr
    unchanged.  Continuation MUST NOT extend or strengthen authentication
@@ -1575,7 +1574,7 @@ Table of Contents
 4.4.5.2.  Actor and Client Identifier
 
    The outermost act identifies the current actor (Section 4.1 of
-   [RFC8693]).  The IdP MUST construct the onward ID-JAG's act from the
+   [RFC8693]).  The IdP MUST construct the new ID-JAG's act from the
    act, if any, in the ID-JAG it issued for the hop identified by the
    handle.  The assertion supplies no prior actors.
 
@@ -1655,16 +1654,16 @@ Table of Contents
 4.4.6.  Successful Response
 
    After reserving the assertion (Section 4.4.4.2), the IdP MUST record
-   a child of the presented hop before returning the onward ID-JAG with
-   the resolved target sub and fresh child handle.  A successful retry
+   a child of the presented hop before returning the ID-JAG with the
+   resolved target sub and fresh child handle.  A successful retry
    returns the same grant without adding a hop or handle
    (Section 4.4.8).
 
    The IdP returns the response defined in Section 4.3.4 of
    [I-D.ietf-oauth-identity-assertion-authz-grant].
 
-   *  access_token contains the onward ID-JAG (Section 4.4.5).
-      token_type is N_A.
+   *  access_token contains the ID-JAG (Section 4.4.5). token_type is
+      N_A.
 
    *  The IdP reports granted scope and authorization details under the
       base profile, including any default scope applied when scope was
@@ -1767,9 +1766,9 @@ Table of Contents
    JAG.  The child remains revoked and cannot support continuation
    (Section 5.3).
 
-4.5.  Onward ID-JAG Redemption
+4.5.  ID-JAG Redemption at the Target RAS
 
-   The onward ID-JAG carries cnf.  Section 9.11.1.1 of
+   An onward ID-JAG carries cnf.  Section 9.11.1.1 of
    [I-D.ietf-oauth-identity-assertion-authz-grant] recommends that the
    client check the binding against its DPoP key.  If the client detects
    that cnf.jkt is missing or does not match that key, it MUST NOT
@@ -3699,7 +3698,7 @@ B.3.  Scheduled Continuation
    assertion.
 
    BriefingAgent exchanges the assertion at the IdP and redeems the
-   calendar.read ID-JAG at CalendarRAS.  Each onward ID-JAG identifies
+   calendar.read ID-JAG at CalendarRAS.  Each day's ID-JAG identifies
    BriefingAgent (https://platform.example/, briefing-agent) as current
    actor.
 

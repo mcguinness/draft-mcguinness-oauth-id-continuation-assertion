@@ -1316,7 +1316,7 @@ repeat across services that support continuation.<a href="#section-abstract-2" c
                     </ul>
 </li>
                   <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.4.2.5">
-                    <p id="section-toc.1-1.4.2.4.2.5.1"><a href="#section-4.4.5" class="auto internal xref">4.4.5</a>.  <a href="#name-onward-id-jag-construction" class="internal xref">Onward ID-JAG Construction</a></p>
+                    <p id="section-toc.1-1.4.2.4.2.5.1"><a href="#section-4.4.5" class="auto internal xref">4.4.5</a>.  <a href="#name-id-jag-construction" class="internal xref">ID-JAG Construction</a></p>
 <ul class="compact toc ulBare ulEmpty">
 <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.4.2.5.2.1">
                         <p id="section-toc.1-1.4.2.4.2.5.2.1.1"><a href="#section-4.4.5.1" class="auto internal xref">4.4.5.1</a>.  <a href="#name-tenant-and-authentication-c" class="internal xref">Tenant and Authentication Context</a></p>
@@ -1341,7 +1341,7 @@ repeat across services that support continuation.<a href="#section-abstract-2" c
                 </ul>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.5">
-                <p id="section-toc.1-1.4.2.5.1"><a href="#section-4.5" class="auto internal xref">4.5</a>.  <a href="#name-onward-id-jag-redemption" class="internal xref">Onward ID-JAG Redemption</a></p>
+                <p id="section-toc.1-1.4.2.5.1"><a href="#section-4.5" class="auto internal xref">4.5</a>.  <a href="#name-id-jag-redemption-at-the-ta" class="internal xref">ID-JAG Redemption at the Target RAS</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.6">
                 <p id="section-toc.1-1.4.2.6.1"><a href="#section-4.6" class="auto internal xref">4.6</a>.  <a href="#name-handling-errors-and-lost-re" class="internal xref">Handling Errors and Lost Responses</a></p>
@@ -2147,7 +2147,7 @@ current policy. If both permit the request, the IdP issues an onward
 ID-JAG containing a new handle (<a href="#token-exchange" class="auto internal xref">Section 4.4</a>).<a href="#section-4-2.4.1" class="pilcrow">¶</a></p>
 </li>
         <li id="section-4-2.5">
-          <p id="section-4-2.5.1">The client redeems the onward ID-JAG at the target RAS
+          <p id="section-4-2.5.1">The client redeems that ID-JAG at the target RAS
 (<a href="#onward-redemption" class="auto internal xref">Section 4.5</a>).<a href="#section-4-2.5.1" class="pilcrow">¶</a></p>
 </li>
       </ol>
@@ -2969,11 +2969,12 @@ grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Atoken-exchange
 credential. The client <span class="bcp14">MUST</span> prove possession of the assertion's <code>cnf</code>
 key with one DPoP proof <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>. The IdP never accepts the
 Identity Continuation Assertion as a bearer token (<span>[<a href="#RFC7800" class="cite xref">RFC7800</a>]</span>).<a href="#section-4.4.2-1" class="pilcrow">¶</a></p>
-<p id="section-4.4.2-2">The IdP <span class="bcp14">MUST</span> bind the onward ID-JAG to the key identified by <code>cnf.jkt</code>.
-The target RAS verifies that binding (<a href="#onward-redemption" class="auto internal xref">Section 4.5</a>). To rotate
-the DPoP key, the client obtains a new assertion bound to the new key.
-Rotating a separate client authentication credential does not require
-a new assertion (<a href="#idempotent-retry" class="auto internal xref">Section 4.4.8</a>).<a href="#section-4.4.2-2" class="pilcrow">¶</a></p>
+<p id="section-4.4.2-2">The IdP <span class="bcp14">MUST</span> bind the ID-JAG it issues to the key identified by
+<code>cnf.jkt</code>. The target RAS verifies that binding
+(<a href="#onward-redemption" class="auto internal xref">Section 4.5</a>). To rotate the DPoP key, the client obtains a
+new assertion bound to the new key. Rotating a separate client
+authentication credential does not require a new assertion
+(<a href="#idempotent-retry" class="auto internal xref">Section 4.4.8</a>).<a href="#section-4.4.2-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="client-identity">
@@ -3019,10 +3020,10 @@ configured mapping still determines actor identity
 (<a href="#rationale-client-id" class="auto internal xref">Appendix A.6.4</a>).<a href="#section-4.4.3-3" class="pilcrow">¶</a></p>
 <p id="section-4.4.3-4">For example, ToolGateway has a different client identifier at each
 server (<a href="#example-gateway-provisioning" class="auto internal xref">Appendix B.1.1</a>). GatewayRAS and the IdP map
-their own registrations to the same actor. For the onward ID-JAG, the
-IdP uses ToolGateway's registration, not the actor, to look up its client
-identifier at TrackerRAS (<a href="#onward-actor" class="auto internal xref">Section 4.4.5.2</a>), as shown in the following
-figure.<a href="#section-4.4.3-4" class="pilcrow">¶</a></p>
+their own registrations to the same actor. When issuing the
+ID-JAG, the IdP uses ToolGateway's registration, not the actor, to look
+up its client identifier at TrackerRAS (<a href="#onward-actor" class="auto internal xref">Section 4.4.5.2</a>), as shown in
+the following figure.<a href="#section-4.4.3-4" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="section-4.4.3-5">
 <pre>
   Client at GatewayRAS              Client at the IdP
@@ -3356,10 +3357,10 @@ default scope (Section 3.1 of <span>[<a href="#RFC9396" class="cite xref">RFC939
 </div>
 <div id="onward-id-jag">
 <section id="section-4.4.5">
-          <h4 id="name-onward-id-jag-construction">
-<a href="#section-4.4.5" class="section-number selfRef">4.4.5. </a><a href="#name-onward-id-jag-construction" class="section-name selfRef">Onward ID-JAG Construction</a>
+          <h4 id="name-id-jag-construction">
+<a href="#section-4.4.5" class="section-number selfRef">4.4.5. </a><a href="#name-id-jag-construction" class="section-name selfRef">ID-JAG Construction</a>
           </h4>
-<p id="section-4.4.5-1">The IdP constructs the onward ID-JAG under Section 3.1 of
+<p id="section-4.4.5-1">The IdP constructs the ID-JAG under Section 3.1 of
 <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>. Sections 5.2, 6.2,
 and 6.4 of that profile govern subject resolution and target tenant
 selection. When present, the following claims take their values from the
@@ -3417,7 +3418,7 @@ sources shown.<a href="#section-4.4.5-1" class="pilcrow">¶</a></p>
             <h5 id="name-tenant-and-authentication-c">
 <a href="#section-4.4.5.1" class="section-number selfRef">4.4.5.1. </a><a href="#name-tenant-and-authentication-c" class="section-name selfRef">Tenant and Authentication Context</a>
             </h5>
-<p id="section-4.4.5.1-1">A multi-tenant IdP <span class="bcp14">MUST</span> set <code>tenant</code> in the onward ID-JAG to the user's
+<p id="section-4.4.5.1-1">A multi-tenant IdP <span class="bcp14">MUST</span> set <code>tenant</code> in the ID-JAG to the user's
 tenant recorded in the chain authorization (<a href="#chain-authorization" class="auto internal xref">Section 5.1</a>).
 The base profile takes this value from the subject token. The assertion
 defines no <code>tenant</code> claim.<a href="#section-4.4.5.1-1" class="pilcrow">¶</a></p>
@@ -3432,7 +3433,7 @@ context.<a href="#section-4.4.5.1-2" class="pilcrow">¶</a></p>
 <a href="#section-4.4.5.2" class="section-number selfRef">4.4.5.2. </a><a href="#name-actor-and-client-identifier" class="section-name selfRef">Actor and Client Identifier</a>
             </h5>
 <p id="section-4.4.5.2-1">The outermost <code>act</code> identifies the current actor (Section 4.1 of
-<span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>). The IdP <span class="bcp14">MUST</span> construct the onward ID-JAG's <code>act</code> from the
+<span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>). The IdP <span class="bcp14">MUST</span> construct the new ID-JAG's <code>act</code> from the
 <code>act</code>, if any, in the ID-JAG it issued for the hop identified by the
 handle. The assertion supplies no prior actors.<a href="#section-4.4.5.2-1" class="pilcrow">¶</a></p>
 <ul class="normal">
@@ -3532,15 +3533,15 @@ uses <code>acme-tracker</code> for the same tenant (<code>aud_tenant</code>).<a 
 <a href="#section-4.4.6" class="section-number selfRef">4.4.6. </a><a href="#name-successful-response-2" class="section-name selfRef">Successful Response</a>
           </h4>
 <p id="section-4.4.6-1">After reserving the assertion (<a href="#validation-replay" class="auto internal xref">Section 4.4.4.2</a>), the IdP <span class="bcp14">MUST</span>
-record a child of the presented hop before returning the onward ID-JAG
-with the resolved target <code>sub</code> and fresh child handle. A successful
-retry returns the same grant without adding a hop or handle
+record a child of the presented hop before returning the ID-JAG with
+the resolved target <code>sub</code> and fresh child handle. A successful retry
+returns the same grant without adding a hop or handle
 (<a href="#idempotent-retry" class="auto internal xref">Section 4.4.8</a>).<a href="#section-4.4.6-1" class="pilcrow">¶</a></p>
 <p id="section-4.4.6-2">The IdP returns the response defined in Section 4.3.4 of
 <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>.<a href="#section-4.4.6-2" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-4.4.6-3.1">
-              <p id="section-4.4.6-3.1.1"><code>access_token</code> contains the onward ID-JAG (<a href="#onward-id-jag" class="auto internal xref">Section 4.4.5</a>).
+              <p id="section-4.4.6-3.1.1"><code>access_token</code> contains the ID-JAG (<a href="#onward-id-jag" class="auto internal xref">Section 4.4.5</a>).
 <code>token_type</code> is <code>N_A</code>.<a href="#section-4.4.6-3.1.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-4.4.6-3.2">
@@ -3670,10 +3671,10 @@ ID-JAG. The child remains revoked and cannot support continuation
 </div>
 <div id="onward-redemption">
 <section id="section-4.5">
-        <h3 id="name-onward-id-jag-redemption">
-<a href="#section-4.5" class="section-number selfRef">4.5. </a><a href="#name-onward-id-jag-redemption" class="section-name selfRef">Onward ID-JAG Redemption</a>
+        <h3 id="name-id-jag-redemption-at-the-ta">
+<a href="#section-4.5" class="section-number selfRef">4.5. </a><a href="#name-id-jag-redemption-at-the-ta" class="section-name selfRef">ID-JAG Redemption at the Target RAS</a>
         </h3>
-<p id="section-4.5-1">The onward ID-JAG carries <code>cnf</code>. Section 9.11.1.1 of
+<p id="section-4.5-1">An onward ID-JAG carries <code>cnf</code>. Section 9.11.1.1 of
 <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span> recommends that the
 client check the binding against its DPoP key. If the client detects
 that <code>cnf.jkt</code> is missing or does not match that key, it <span class="bcp14">MUST NOT</span>
@@ -6216,7 +6217,7 @@ The CAI identifies the task authorization and verifies assignment from the
 TTS record. It confirms with PlatformRAS that the authorization is active
 and bound to H0 before issuing a fresh assertion.<a href="#appendix-B.3-7" class="pilcrow">¶</a></p>
 <p id="appendix-B.3-8">BriefingAgent exchanges the assertion at the IdP and redeems the
-<code>calendar.read</code> ID-JAG at CalendarRAS. Each onward ID-JAG identifies
+<code>calendar.read</code> ID-JAG at CalendarRAS. Each day's ID-JAG identifies
 BriefingAgent (<code>https://platform.example/</code>, <code>briefing-agent</code>) as
 current actor.<a href="#appendix-B.3-8" class="pilcrow">¶</a></p>
 <ul class="normal">
