@@ -21,10 +21,14 @@ Unless a case says otherwise, assume:
   DPoP proof is valid for the `cnf` key.
 * An invalid DPoP proof has a defect other than its nonce, so
   `use_dpop_nonce` does not apply (4.4.4).
+* The IdP checks the DPoP proof in the listed order. An IdP that validates
+  the proof before the assertion (4.4.4) returns `invalid_dpop_proof` for
+  an invalid proof after check 1 and before any error from check 2,
+  check 3, or the `act` comparison in check 4.
 * The client may use this grant type. The IdP trusts the RAS identified
   by `audience` and has established its support for the DPoP-bound JWT
-  grant. The IdP can resolve the user's subject identifier and the
-  actor's client identifier there.
+  grant. The user's account at the IdP is enabled. The IdP can resolve
+  the user's subject identifier and the client's identifier there.
 * The chain authorization and current policy permit the actor, the
   `audience`, the requested `resource`, and the granted scope or
   authorization details, alone and in combination, and the continuation is
@@ -137,7 +141,12 @@ Unless a case says otherwise, assume:
   | Retry of the first request | the original grant, unchanged | `invalid_request` (check 4) |
   | Fresh assertion, chain also revoked | `invalid_continuation` (check 6 precedes check 7) | `invalid_request` (check 4 precedes check 6) |
 
-* Sections: 4.4.3, 4.4.4 (checks 1, 4, 6 and 7), 4.4.4.3, 4.4.8.
+* Contrast: the IdP disables the user's account but leaves the chain's
+  anchor active. A fresh assertion results in `access_denied` (check 7),
+  and a retry of the first request returns the original grant. If
+  disabling the account also ends the anchor, both result in
+  `invalid_continuation` (check 6).
+* Sections: 4.4.3, 4.4.4 (checks 1, 4, 6 and 7), 4.4.4.3, 4.4.8, 5.3.
 
 ### 7. Tenant withdraws permission to continue the chain
 
@@ -299,6 +308,27 @@ Unless a case says otherwise, assume:
   replay check, so the response does not reveal the reservation.
 * Sections: 4.4.4 (checks 1, 5, 6 and 7), 4.4.4.2, 4.4.4.3, 4.4.8.
 
+### 49. Early DPoP validation
+
+* State: the IdP validates the DPoP proof before the assertion (4.4.4) and
+  requires a nonce. The assertion's signature does not verify.
+* Request: a first presentation whose DPoP proof lacks the nonce.
+* Response: `use_dpop_nonce`. When the client repeats the request with the
+  nonce, the response is `invalid_request` (check 2).
+* Resulting state: no reservation and no hop.
+* Contrast: the proof lacks the nonce, and its own signature does not
+  verify. The response is `invalid_dpop_proof`, because the nonce is not
+  the only defect.
+* Contrast: the proof is valid, including its nonce, but uses a key other
+  than the one in `cnf`. The response is `invalid_request` (check 2),
+  because the IdP compares the key with `cnf` only in check 4.
+* Contrast: the assertion is valid, its chain is revoked, and the proof is
+  valid but uses the wrong key. The response is `invalid_dpop_proof`
+  (check 4), which does not reveal the state of the chain.
+* Contrast: a required request parameter is missing and the proof lacks
+  the nonce. The response is `invalid_request` (check 1).
+* Sections: 4.4.4 (checks 1, 2, 4 and 6), 4.4.4.1.
+
 ## Replay
 
 ### 17. Replay at an IdP without retry
@@ -394,8 +424,8 @@ Unless a case says otherwise, assume:
 
 ### 21. Shared state unavailable
 
-* State: some IdP state is temporarily unavailable, as each row shows.
-  The client authenticates successfully.
+* State: information the IdP needs is temporarily unavailable, as each
+  row shows. The client authenticates successfully.
 * Request: an otherwise valid first presentation, or, at an IdP that
   offers idempotent retry, an otherwise valid retry of a request that
   produced a grant.
@@ -407,12 +437,15 @@ Unless a case says otherwise, assume:
   | Hop or ancestor state | HTTP 503 | HTTP 503 |
   | Chain state | HTTP 503 | HTTP 503 |
   | Limit state only | HTTP 503 | the original grant |
+  | CAI signing keys, none cached | HTTP 503 | HTTP 503 |
+  | Target RAS metadata, grant support not otherwise known | HTTP 503 | the original grant |
+  | User account status, or an identifier at the target RAS | HTTP 503 | the original grant |
   | Any, request malformed | request-parameter error | the same error |
 
   A 503 response may include a `Retry-After` header field. A retry
-  does not check limits, so it does not need limit state. It still
-  needs chain and hop state, because check 6 rejects a retry on a
-  revoked or expired chain (5.3).
+  does not check limits or authorization, so it does not need the
+  information for those checks. It still needs chain and hop state,
+  because check 6 rejects a retry on a revoked or expired chain (5.3).
 * Resulting state: for the failures during validation shown above, a
   503 or request-parameter error creates or modifies no reservation and
   records no hop. A successful retry returns the grant unchanged and
@@ -422,13 +455,19 @@ Unless a case says otherwise, assume:
   response is HTTP 503 and the reservation remains. A later
   presentation of the assertion gets `invalid_request` while no grant
   exists (check 5). The client obtains a fresh assertion.
+* Contrast: the IdP retrieves the CAI's JWK Set, but the set does not
+  contain the key that signed the assertion. The response is
+  `invalid_request` (check 2), because nothing is unavailable.
+* Contrast: the IdP knows that the user's account is disabled or that the
+  client has no identifier at the target RAS. A first presentation
+  results in `access_denied` (check 7).
 * Variant: a root exchange that would establish a chain while chain,
   hop, or limit state it needs is unavailable gets 503. The IdP
   does not issue an ID-JAG without a handle instead. A root exchange
   that tenant policy does not permit to continue, or whose subject
   token resolves to no lifecycle anchor, gets an ordinary ID-JAG
   without that state.
-* Sections: 4.1.2, 4.4.4, 4.4.4.2, 4.4.7, 4.4.8, 5.3, 5.4.
+* Sections: 4.1.2, 4.4.4, 4.4.4.2, 4.4.4.3, 4.4.7, 4.4.8, 5.3, 5.4, 6.3.
 
 ### 22. Client authentication fails and shared state is unavailable
 
@@ -472,6 +511,11 @@ Unless a case says otherwise, assume:
 * Variant: the Transaction Token is valid, but its handle differs from
   the handle bound to the task authorization. The CAI returns
   `invalid_request` and issues no assertion.
+* Variant: two authorizations are bound to H0, and the RAS has revoked the
+  one the Transaction Token represents. The CAI returns
+  `invalid_request`, because the other authorization cannot substitute.
+  The response is the same if neither the token nor authenticated state
+  identifies the authorization.
 * Sections: 4.3, 4.3.1, 4.3.1.1, 4.3.1.2, 4.3.2, 4.3.2.1, 4.3.3.1,
   4.3.3.2, 4.3.3.3, 4.3.3.4, 4.3.4, 4.4.4.2, 7.2, B.3.
 
@@ -512,7 +556,8 @@ Unless a case says otherwise, assume:
 * Contrast: the response is the same if `cnf` contains `jwk`, `jwe`,
   `kid`, `jku`, or `osc` instead of `x5t#S256`, or contains no `jkt`, and
   also if the DPoP proof is invalid. Check 2 precedes the DPoP proof
-  check (check 4).
+  check (check 4). If the proof is invalid, an IdP that validates it before
+  the assertion returns `invalid_dpop_proof` instead.
 * Sections: 3.2, 4.4.4 (checks 2 and 4), 4.4.4.1.
 
 ## Signing Keys
@@ -529,7 +574,9 @@ Unless a case says otherwise, assume:
   key for the hop's tenant and RAS (check 3).
 * Resulting state: no reservation, and no hop is recorded.
 * Contrast: the response is the same if the DPoP proof is also invalid,
-  because issuer trust (check 3) precedes the DPoP check (check 4).
+  because issuer trust (check 3) precedes the DPoP check (check 4). An IdP
+  that validates the proof before the assertion returns
+  `invalid_dpop_proof` instead.
 * Variant: the CAI serves two RASes in the same tenant and signs with a
   separate key for each. The IdP trusts each key only for its own RAS.
   The assertion is signed with the key for one RAS, but its handle
@@ -559,7 +606,12 @@ Unless a case says otherwise, assume:
   request again. The response is `invalid_request`, because a retry also
   has to pass check 2. The reservation and the issued grant are
   unchanged.
-* Sections: 3.1, 4.4.4 (check 2), 4.4.4.1, 4.4.8, 6.3, 7.7.
+* Variant: during a planned transition, the IdP allows both `PS256` and
+  `ES384` for this CAI. Assertions signed with either one pass check 2.
+* Contrast: the IdP advertises `RS256` for signing ID-JAGs, and the CAI
+  signs the assertion with `RS256`, which the IdP does not allow for this
+  CAI. The response is `invalid_request`.
+* Sections: 3.1, 4.4.4 (check 2), 4.4.4.1, 4.4.8, 6.3, 7.7, A.3.
 
 ## Authorization Error Choice
 
@@ -750,9 +802,15 @@ Unless a case says otherwise, assume:
   After that retrieval fails, it can try
   `https://idp.example/tenant1/.well-known/openid-configuration`. The
   same `issuer` check applies.
-* Contrast: the first location returns metadata with a different
-  `issuer`. ToolGateway stops and does not try the second location.
-* Sections: 4.3.3.3, 4.3.4, B.1.3.
+* Contrast: the first location returns status code 200 with content type
+  `application/json`, but the JSON is malformed or its `issuer` is missing
+  or different. ToolGateway stops and does not try the second location.
+* Variant: a trusted IdP's metadata omits
+  `identity_continuation_supported` or sets it to `false`. The result is
+  the same in both cases. ToolGateway proceeds if its trusted
+  configuration establishes that the IdP supports continuation.
+  Otherwise, it stops.
+* Sections: 4.3.3.3, 4.3.4, 6.1, B.1.3.
 
 ### 35. Unexpected token type
 
@@ -785,6 +843,9 @@ Unless a case says otherwise, assume:
   base profile.
 * Resulting state: the access token can authorize an issue tracker API
   call under local policy. TrackerRAS ignores the handle.
+* Variant: TrackerRAS does not require client authentication. ToolGateway
+  redeems the ID-JAG without it. The DPoP proof for the key in `cnf` takes
+  the place of the client check, and the redemption succeeds.
 * Contrast: a continuation-aware RAS accepting the same grant must
   bind the access token to the same key and return `token_type` of
   `DPoP`, even if it does not permit continuation.
@@ -805,6 +866,23 @@ Unless a case says otherwise, assume:
 * Resulting state: no reservation and no new hop.
 * Sections: 3.2, 4.4.4 (check 2), 4.4.4.1, 4.4.4.2, 5.2.
 
+### 48. Identity assertion without a session identifier
+
+* State: tenant policy permits continuation, and no shared hop-count
+  limit applies. The IdP records the session in which it issued each ID
+  Token.
+* Request: a root exchange with an ID Token that has no `sid`.
+* Response: if the recorded session is active, an ID-JAG with a handle.
+* Resulting state: a chain anchored to that session.
+* Contrast: the IdP keeps no such record, or the recorded session has
+  ended. The subject token resolves to no anchor, so the IdP establishes
+  no chain. Any otherwise authorized ID-JAG has no handle.
+* Contrast: the IdP needs the record but its lookup is temporarily
+  unavailable. The response is HTTP 503, not an ID-JAG without a handle.
+* Contrast: tenant policy does not permit continuation. The IdP does not
+  need the record, so an outage does not affect the response.
+* Sections: 4.1.2, 4.4.7, 5.2.
+
 ## Actor Mapping
 
 ### 39. CAI and IdP map the actor differently
@@ -822,11 +900,31 @@ Unless a case says otherwise, assume:
 * Resulting state: no reservation and no hop. Presenting the same
   assertion again fails the same way. A fresh assertion from a CAI
   that uses the IdP's mapping succeeds.
+* Contrast: ToolGateway has a separate registration at the IdP for each
+  tenant, and its canonical actor identity differs between them.
+  GatewayRAS uses the mapping for the tenant in its binding, and the
+  assertion passes this check. With the mapping for another tenant, the
+  response is `invalid_request`.
 * Contrast: GatewayRAS has no trusted mapping for ToolGateway. It
   returns `access_denied` and issues no assertion, so no request
   reaches the IdP.
 * Sections: 4.3.1.2 (check 3), 4.3.3.4, 4.4.3, 4.4.4 (check 4), A.3,
   B.1.1.
+
+### 47. Two clients map to one actor
+
+* State: two clients at the IdP, `idp-gateway-83` and `idp-gateway-84`,
+  map to the same canonical actor identity. At TrackerRAS they are
+  registered as `tracker-gw-27` and `tracker-gw-28`.
+* Request: a first presentation by `idp-gateway-84`.
+* Response: an onward ID-JAG whose `client_id` is `tracker-gw-28`. The
+  IdP looks up the identifier from the authenticated client. With
+  `tracker-gw-27`, redemption fails if the client authenticates at
+  TrackerRAS. If it does not, TrackerRAS identifies the wrong client.
+* Contrast: `idp-gateway-84` has no client identifier at TrackerRAS. The
+  response is `access_denied`. The IdP does not use the other client's
+  identifier.
+* Sections: 4.4.3, 4.4.4.3, 4.4.5, 4.4.5.2.
 
 ## Resource Restrictions
 
