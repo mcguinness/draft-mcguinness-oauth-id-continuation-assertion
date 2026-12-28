@@ -598,8 +598,9 @@ For every root or child hop the IdP MUST record the RAS audience
 (`aud`). Current tenant configuration determines trusted issuers for
 that RAS at each exchange ({{issuer-trust}}).
 
-On retry after a lost response the IdP MAY start another chain under
-the same conditions. Returning the original grant adds no hop.
+If the root client repeats the exchange after a lost response, the IdP
+MAY establish another chain under the same conditions. If the IdP instead
+returns the original ID-JAG, it adds no hop.
 
 ### Continuation Handles {#chain-id}
 
@@ -808,9 +809,10 @@ handle afresh from the active, durable RAS authorization for that task.
 A scheduler-supplied handle cannot establish the binding
 ({{security-authorization}}).
 
-A RAS acting as CAI reads its own binding. If the tenant requires
-withdrawal of authorization or binding to stop issuance before token
-expiry, the CAI SHOULD check RAS state or use fresh introspection.
+A RAS acting as CAI reads its own binding. The RAS can withdraw the
+authorization or remove the binding before the token expires. If the
+tenant requires issuance to stop at that point, the CAI SHOULD check RAS
+state or use fresh introspection.
 
 When the CAI relies on a self-contained token or a cached introspection
 response, it stops issuing assertions when the token expires. The CAI
@@ -832,12 +834,13 @@ authoritative sources in the RAS's domain.
 A Transaction Token alone is insufficient. The CAI verifies its handle
 against one of these sources.
 
-The CAI MUST determine the accepted ID-JAG's issuer from that evidence.
-The handle alone cannot identify it. Configuration suffices only if
-the same IdP issued every ID-JAG for which the CAI could still accept
-evidence. The RAS and CAI agree how the evidence identifies the issuer if
-there are several IdPs, and the chain's tenant if the actor mapping
-depends on it ({{issuance-checks}}).
+The CAI MUST determine the accepted ID-JAG's issuer from that evidence,
+because the handle alone cannot identify it. The CAI can use a configured
+issuer instead only if the same IdP issued every ID-JAG for which the CAI
+could still accept evidence. If there are several IdPs, the RAS and CAI
+agree how the evidence identifies the issuer. If the actor mapping
+depends on the chain's tenant, they also agree how the evidence
+identifies that tenant ({{issuance-checks}}).
 
 Before relying on a handle in a token or introspection response, the
 CAI MUST establish through metadata ({{metadata-ras}}) or configuration
@@ -1165,7 +1168,8 @@ authenticates with a client secret or mutual TLS.
 
 The IdP MUST resolve the pair using a registration for the chain's tenant
 or all tenants. Without either registration, the request fails as an
-`act` mismatch even if both strings match. Whether that client is enabled
+`act` mismatch even if the client's `iss` and `sub` values equal those in
+`act`. Whether that client is enabled
 for the tenant is a separate authorization decision
 ({{continuation-authorization}}). An idempotent retry skips that decision
 ({{idempotent-retry}}).
@@ -1450,8 +1454,8 @@ another specification profiles their use.
 A grant without a nested `act` can still have earlier hops
 ({{security-actor-chain}}). Hop counts ({{lifecycle-limits}}) are
 independent of visible actor limits under Sections 3.1 and 3.6.1 of
-{{I-D.ietf-oauth-actor-profile}}. These rules alone do not require that
-profile.
+{{I-D.ietf-oauth-actor-profile}}. Implementing these rules does not by
+itself require support for that profile.
 
 `client_id` is the target RAS's identifier for the client that
 authenticated to the IdP (Section 5.1 of
