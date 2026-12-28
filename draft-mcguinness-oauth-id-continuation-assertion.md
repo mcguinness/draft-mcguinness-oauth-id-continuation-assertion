@@ -1387,9 +1387,9 @@ or violates its type definition (Section 5 of {{RFC9396}}). Otherwise
 it MAY return any corresponding error. Details-only requests need no
 default scope (Section 3.1 of {{RFC9396}}).
 
-### Onward ID-JAG Construction {#onward-id-jag}
+### ID-JAG Construction {#onward-id-jag}
 
-The IdP constructs the onward ID-JAG under Section 3.1 of
+The IdP constructs the ID-JAG under Section 3.1 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}. Sections 5.2, 6.2,
 and 6.4 of that profile govern subject resolution and target tenant
 selection. When present, the following claims take their values from the
@@ -1598,9 +1598,9 @@ Revoking only the child hop still allows recovery of the original
 ID-JAG. The child remains revoked and cannot support continuation
 ({{lifecycle-ending}}).
 
-## Onward ID-JAG Redemption {#onward-redemption}
+## ID-JAG Redemption {#onward-redemption}
 
-The onward ID-JAG carries `cnf`. Section 9.11.1.1 of
+An onward ID-JAG carries `cnf`. Section 9.11.1.1 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}} recommends that the
 client check the binding against its DPoP key. If the client detects
 that `cnf.jkt` is missing or does not match that key, it MUST NOT
