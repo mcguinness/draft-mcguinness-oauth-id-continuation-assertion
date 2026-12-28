@@ -1323,9 +1323,9 @@ It MUST reject the request if it cannot establish both.
 
 The IdP first checks the following in order.
 
-1. Actor. The client is enabled for the chain's tenant and the actor
-   may continue from this hop. Otherwise the IdP returns
-   `access_denied`.
+1. User and actor. The user's account at the IdP is enabled, the client
+   is enabled for the chain's tenant, and the actor may continue from
+   this hop. Otherwise the IdP returns `access_denied`.
 2. Target trust and grant support. The IdP trusts the RAS identified by
    `audience` and confirms DPoP-bound JWT grant support through
    `grant_types_supported` or configuration (Section 7.1 of
@@ -1850,6 +1850,7 @@ chains.
 |:------|:-------|
 | Session ends | Chains anchored to that session end. |
 | OAuth grant expires or is revoked | Chains anchored to that grant end. |
+| User's account at the IdP is disabled | The IdP issues no new ID-JAGs in the user's chains while the account is disabled. This alone does not end the chains. |
 | Tenant withdraws permission to continue the chain | The chain ends when the IdP observes it. |
 | IdP revokes a chain | No hop in that chain can support further continuation. |
 | IdP revokes a subtree | The hop and its descendants cannot continue. |

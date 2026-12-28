@@ -23,7 +23,8 @@ Unless a case says otherwise, assume:
   `use_dpop_nonce` does not apply (4.4.4).
 * The client may use this grant type. The IdP trusts the RAS identified
   by `audience` and has established its support for the DPoP-bound JWT
-  grant. The IdP can resolve the user's subject identifier and the
+  grant. The user's account at the IdP is enabled. The IdP can resolve
+  the user's subject identifier and the
   client's identifier there.
 * The chain authorization and current policy permit the actor, the
   `audience`, the requested `resource`, and the granted scope or
@@ -137,7 +138,12 @@ Unless a case says otherwise, assume:
   | Retry of the first request | the original grant, unchanged | `invalid_request` (check 4) |
   | Fresh assertion, chain also revoked | `invalid_continuation` (check 6 precedes check 7) | `invalid_request` (check 4 precedes check 6) |
 
-* Sections: 4.4.3, 4.4.4 (checks 1, 4, 6 and 7), 4.4.4.3, 4.4.8.
+* Contrast: the IdP disables the user's account but leaves the chain's
+  anchor active. A fresh assertion results in `access_denied` (check 7),
+  and a retry of the first request returns the original grant. If
+  disabling the account also ends the anchor, both result in
+  `invalid_continuation` (check 6).
+* Sections: 4.4.3, 4.4.4 (checks 1, 4, 6 and 7), 4.4.4.3, 4.4.8, 5.3.
 
 ### 7. Tenant withdraws permission to continue the chain
 
