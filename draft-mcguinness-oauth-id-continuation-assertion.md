@@ -1599,7 +1599,7 @@ Revoking only the child hop still allows recovery of the original
 ID-JAG. The child remains revoked and cannot support continuation
 ({{lifecycle-ending}}).
 
-## ID-JAG Redemption {#onward-redemption}
+## ID-JAG Redemption at the Target RAS {#onward-redemption}
 
 An onward ID-JAG carries `cnf`. Section 9.11.1.1 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}} recommends that the
