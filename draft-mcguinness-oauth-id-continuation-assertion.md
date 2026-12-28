@@ -1052,12 +1052,17 @@ verification under {{idp-issuer-validation}}.
 
 ### Validating the IdP Issuer Identifier {#idp-issuer-validation}
 
-Before using the issuer identifier received with the assertion to
-retrieve metadata, or sending the assertion or client credentials to the
-IdP, the client MUST verify, independently of the CAI response, that it
-trusts the IdP for continuation from the accepting RAS. It can use local
-configuration or federation policy. Without this check, a compromised CAI
-could direct the client to a URL or token endpoint of its choice.
+The client MUST verify, independently of the CAI response, that it trusts
+the identified IdP for continuation from the accepting RAS before doing
+either of the following.
+
+* Retrieving authorization server metadata using the returned issuer
+  identifier.
+* Sending the assertion or client credentials to the IdP.
+
+The client can use local configuration or federation policy to establish
+trust. Without this check, a compromised CAI could direct the client to a
+URL or token endpoint of its choice.
 
 If the IdP publishes metadata, the client retrieves it using the issuer
 identifier and the `oauth-authorization-server` well-known URI suffix
