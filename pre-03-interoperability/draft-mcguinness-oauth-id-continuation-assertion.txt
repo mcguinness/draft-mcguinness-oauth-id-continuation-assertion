@@ -845,9 +845,8 @@ Table of Contents
    3.  Actor identity.  The CAI sets act.iss and act.sub using its
        trusted mapping from the authenticated actor to the IdP's
        canonical actor identity (Section 4.4.3).  If that identity
-       differs by tenant, the CAI uses the mapping for the chain's
-       tenant, which it obtains from the RAS binding (Section 4.2) or
-       evidence of that binding (Section 4.3.2.1).
+       differs by tenant, the CAI uses the mapping for the tenant in the
+       RAS binding (Section 4.2, Section 4.3.2.1).
 
    4.  Authorization binding.  The handle is bound to this request's RAS
        authorization (Section 4.2.1).  The CAI has authority to attest
@@ -940,10 +939,9 @@ Table of Contents
    The CAI MUST determine the accepted ID-JAG's issuer from that
    evidence.  The handle alone cannot identify it.  Configuration
    suffices only if the same IdP issued every ID-JAG for which the CAI
-   could still accept evidence.  For multiple IdPs, the RAS and CAI
-   agree how the evidence identifies the issuer.  They also agree how it
-   identifies the chain's tenant if the actor mapping depends on the
-   tenant (Section 4.3.1.2).
+   could still accept evidence.  The RAS and CAI agree how the evidence
+   identifies the issuer if there are several IdPs, and the chain's
+   tenant if the actor mapping depends on it (Section 4.3.1.2).
 
    Before relying on a handle in a token or introspection response, the
    CAI MUST establish through metadata (Section 6.2) or configuration
@@ -1281,10 +1279,10 @@ Table of Contents
 
    For example, ToolGateway has a different client identifier at each
    server (Appendix B.1.1).  GatewayRAS and the IdP map their own
-   registrations to the same actor.  For the onward ID-JAG, the IdP also
-   looks up the client identifier at TrackerRAS that corresponds to
-   ToolGateway's client at the IdP (Section 4.4.5.2).  The following
-   figure shows both.
+   registrations to the same actor.  For the onward ID-JAG, the IdP uses
+   ToolGateway's registration, not the actor, to look up its client
+   identifier at TrackerRAS (Section 4.4.5.2), as shown in the following
+   figure.
 
      Client at GatewayRAS              Client at the IdP
        gateway-local-42                  idp-gateway-83
@@ -1314,12 +1312,11 @@ Table of Contents
    identical.  For retry exceptions see Section 4.4.8.
 
    As an exception, once the request parameters and grant type pass, the
-   IdP MAY validate the DPoP proof before it validates the assertion.
-   This covers only checks that do not depend on the assertion.  If the
-   proof passes all of them except for a missing or incorrect required
-   nonce, the IdP returns use_dpop_nonce.  It returns invalid_dpop_proof
-   for a missing proof or any other defect.  The IdP compares the
-   proof's key with the assertion's cnf.jkt in the listed order.
+   IdP MAY validate the DPoP proof before the assertion.  It returns
+   use_dpop_nonce if a missing or incorrect required nonce is the only
+   defect it finds, and invalid_dpop_proof for a missing proof or any
+   other defect.  The IdP still compares the proof's key with the
+   assertion's cnf.jkt in the listed order.
 
    1.  Request parameters and grant type, in order.
 
@@ -1606,9 +1603,8 @@ Table of Contents
    client_id is the target RAS's identifier for the client that
    authenticated to the IdP (Section 5.1 of
    [I-D.ietf-oauth-identity-assertion-authz-grant]).  It can differ from
-   that client's identifier at the IdP.  Several clients can map to one
-   actor, so the IdP looks up client_id from the authenticated client
-   and not from the actor alone.
+   that client's identifier at the IdP.  The actor alone does not
+   determine it, because several clients can map to one actor.
 
 4.4.5.3.  Example ID-JAG for TrackerRAS
 
@@ -1714,10 +1710,9 @@ Table of Contents
    *  The target RAS's metadata, if the IdP uses it to confirm support
       for the DPoP-bound JWT grant (Section 4.4.4.3).
 
-   *  The status of the user's account and the user's and client's
-      identifiers at the target RAS (Section 4.4.4.3).  If the IdP knows
-      that the account is disabled or that no identifier exists, it
-      returns access_denied instead.
+   *  The user's account status, and the user's and client's identifiers
+      at the target RAS.  A known disabled account or missing identifier
+      results in access_denied instead (Section 4.4.4.3).
 
    State can become unavailable after reservation, so a 503 does not
    tell the client whether the IdP reserved the assertion.  The client
@@ -2180,9 +2175,8 @@ Table of Contents
    A client can establish that the IdP supports continuation through
    this metadata or trusted configuration.  If
    identity_continuation_supported is absent or false, the client can
-   proceed only if trusted configuration establishes support.  In either
-   case, the client separately verifies that it trusts the IdP
-   (Section 4.3.3.3).
+   proceed only if trusted configuration establishes support.  Support
+   does not establish trust in the IdP (Section 4.3.3.3).
 
 6.2.  RAS Metadata
 
@@ -2393,28 +2387,29 @@ Table of Contents
    symmetric alternatives.  Trusted issuer configuration prevents
    attacker-selected verification keys.
 
-   The base profile requires RS256 and recommends ES256 for RASes
-   (Section 3 of [I-D.ietf-oauth-identity-assertion-authz-grant]).  This
-   specification requires PS256 instead of RS256 because Section 8 of
-   [RFC8017] requires RSASSA-PSS in new applications.  It requires ES384
-   instead of ES256 for its larger security margin.
+   This specification requires PS256 instead of the base profile's RS256
+   (Section 3 of [I-D.ietf-oauth-identity-assertion-authz-grant])
+   because Section 8 of [RFC8017] requires RSASSA-PSS in new
+   applications.  The base profile recommends ES256 for RASes.  This
+   specification requires ES384 instead because it has a larger security
+   margin.
 
    ES384 and PS256 rely on different mathematical problems, so an issuer
    can change algorithms if only one is weakened.  A sufficiently
    capable quantum computer could break both, so deployments need to
    plan a transition to ML-DSA-65 or another post-quantum algorithm.
 
-   Before the CAI starts using a new algorithm, the CAI and the IdP
-   agree on it and on its verification key (Appendix A.3).  The IdP can
+   To change algorithms, the CAI and the IdP first agree on the new
+   algorithm and its verification key (Appendix A.3).  The IdP can
    accept both algorithms until the CAI has stopped using the old one
    and outstanding assertions have expired, allowing for clock skew
    (Section 4.4.4.2).  Removing the old algorithm from the IdP's
-   allowlist for that issuer then prevents a downgrade.  Removal takes
-   effect at once, so it also rejects unexpired assertions and
-   idempotent retries that use the old algorithm (Section 6.3).
+   allowlist for that issuer then prevents a downgrade.  Removal
+   immediately blocks any unexpired assertions and idempotent retries
+   that use the old algorithm (Section 6.3).
 
-   These steps cover only the assertion.  ID-JAGs, DPoP proofs, and
-   client authentication use separately chosen algorithms.
+   Algorithms for ID-JAGs, DPoP proofs, and client authentication are
+   chosen separately.
 
 8.  Privacy Considerations
 
@@ -3693,8 +3688,8 @@ B.3.  Scheduled Continuation
        |                   |<-- TT with H0 ----|
 
    BriefingAgent exchanges the TT at the Platform CAI (Appendix B.2.2).
-   The CAI uses the TTS record to identify the task authorization.  It
-   verifies assignment and confirms with PlatformRAS that this
+   The CAI identifies the task authorization and verifies assignment
+   from the TTS record.  It confirms with PlatformRAS that the
    authorization is active and bound to H0 before issuing a fresh
    assertion.
 
