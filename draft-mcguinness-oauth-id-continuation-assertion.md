@@ -990,6 +990,8 @@ The client checks the response as follows.
   try the other location.
 * If the IdP publishes no metadata, the client uses configuration bound
   to that identifier.
+* Before sending the assertion, the client establishes that the IdP
+  supports continuation ({{metadata-idp}}).
 
 GatewayRAS returns the assertion and the IdP issuer identifier.
 
@@ -2894,8 +2896,10 @@ ToolGateway checks that `identity_continuation_authorization_server`
 identifies an IdP it trusts for continuation from GatewayRAS. It
 retrieves the IdP's metadata and checks that `issuer` exactly matches
 that identifier before using `token_endpoint` ({{assertion-response}}).
-If either check fails, ToolGateway stops without sending the assertion
-or its credentials.
+The metadata sets `identity_continuation_supported` to `true`, which
+establishes that the IdP supports continuation ({{metadata-idp}}). If any
+of these checks fails, ToolGateway stops without sending the assertion or
+its credentials.
 
 ### ToolGateway Requests an ID-JAG from the IdP {#example-gateway-continue}
 
