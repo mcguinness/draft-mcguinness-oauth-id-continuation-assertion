@@ -118,6 +118,23 @@ Unless a case says otherwise, assume:
   presented again until it expires.
 * Sections: 4.4.4 (check 7), 4.4.4.2, 4.4.4.3.
 
+### 51. Authentication context too weak for the target
+
+* State: the chain records an `acr` that meets policy for
+  `tickets.read`. Policy requires a stronger `acr` for `tickets.write`
+  and otherwise permits it.
+* Request: a continuation exchange with `scope=tickets.write`.
+* Response: `invalid_scope`, or `insufficient_user_authentication` if the
+  IdP reports that the authentication context is insufficient.
+* Resulting state: no reservation or hop is created. The chain stays
+  active, but no assertion for it can satisfy the policy.
+* Contrast: with `scope=tickets.read tickets.write`, the IdP can grant
+  `tickets.read` alone.
+* Contrast: the request also contains an authorization detail of an
+  unsupported type. The response is `invalid_authorization_details`,
+  because stronger authentication alone would not resolve the failure.
+* Sections: 4.4.4.3, 4.4.5.1, 4.6.
+
 ## Tenant and Trust Changes
 
 ### 6. Tenant disables the actor after issuance
@@ -462,6 +479,9 @@ Unless a case says otherwise, assume:
 * Contrast: the IdP retrieves the CAI's JWK Set, but the set does not
   contain the key that signed the assertion. The response is
   `invalid_request` (check 2), because nothing is unavailable.
+* Contrast: the CAI starts signing with a new key, and the IdP's cached
+  JWK Set does not contain the assertion's `kid`. The IdP refreshes the
+  set, finds the key, and continues with validation (6.3).
 * Contrast: the IdP knows that the user's account is disabled or that the
   client has no identifier at the target RAS. A first presentation
   results in `access_denied` (check 7).
@@ -763,7 +783,7 @@ Unless a case says otherwise, assume:
   Exchange for the task with `invalid_request`.
 * Cache variant: ToolGateway has a valid tracker token obtained under
   the first authorization. It covers the new lookup. The user, tenant,
-  actor, key, and source hop all match. The incoming call uses the
+  client, actor, key, and source hop all match. The incoming call uses the
   second authorization, so ToolGateway skips the cached token. It
   requests a new assertion and receives `invalid_request` from
   GatewayRAS. It does not call the issue tracker API.
@@ -784,6 +804,25 @@ Unless a case says otherwise, assume:
   assertions while that evidence remains valid.
 * Sections: 4.2, 4.2.1, 4.2.2, 4.3.1.2, 4.3.2, 4.3.2.1, 4.3.3.4, A.4, B.1.6,
   B.2.2.
+
+### 50. A second ID-JAG for the same user and client
+
+* State: AgentApp redeems ID-JAG A, which GatewayRAS accepts without
+  binding its handle. AgentApp then redeems ID-JAG B, the root of another
+  chain for the same user, and GatewayRAS permits continuation.
+* Request: ToolGateway presents the access token issued for ID-JAG A to
+  GatewayRAS, acting as the CAI.
+* Response: `invalid_request`. The token for A cannot support
+  continuation from B's hop, even if GatewayRAS keeps one record for the
+  user and client.
+* Refresh variant: GatewayRAS issued a refresh token with the token for
+  A. AgentApp uses it after redeeming ID-JAG B. The refreshed access
+  token still cannot support continuation from B's hop.
+* Ended chain variant: GatewayRAS bound A's handle, A's chain has ended,
+  and the IdP retains A's hop. The CAI can issue an assertion for A's
+  hop. The IdP rejects it with `invalid_continuation`. The token for A
+  cannot continue on B's chain.
+* Sections: 4.2, 4.2.1, 4.3.1.2 (check 5), 4.3.3.4, 5.3.
 
 ## Gateway Response Processing
 
@@ -929,7 +968,11 @@ Unless a case says otherwise, assume:
 * Contrast: `idp-gateway-84` has no client identifier at TrackerRAS. The
   response is `access_denied`. The IdP does not use the other client's
   identifier.
-* Sections: 4.4.3, 4.4.4.3, 4.4.5, 4.4.5.2.
+* Cache variant: both clients share a token cache and a DPoP key. A
+  request that `idp-gateway-84` handles does not reuse a tracker token
+  that `idp-gateway-83` obtained, because TrackerRAS issued it to
+  `tracker-gw-27`.
+* Sections: 4.4.3, 4.4.4.3, 4.4.5, 4.4.5.2, A.4.
 
 ## Resource Restrictions
 
