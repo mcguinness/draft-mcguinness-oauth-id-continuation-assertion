@@ -1955,8 +1955,8 @@ the following authorization server metadata parameter {{RFC8414}}.
 A client can establish that the IdP supports continuation through this
 metadata or trusted configuration. If `identity_continuation_supported`
 is absent or `false`, the client can proceed only if trusted
-configuration establishes support. In either case, the client separately
-verifies that it trusts the IdP ({{assertion-response}}).
+configuration establishes support. Support does not establish trust in
+the IdP ({{assertion-response}}).
 
 ## RAS Metadata {#metadata-ras}
 
@@ -2153,28 +2153,28 @@ another JWT such as an ID-JAG. The algorithm allowlist excludes
 unsigned and symmetric alternatives. Trusted issuer configuration
 prevents attacker-selected verification keys.
 
-The base profile requires `RS256` and recommends `ES256` for RASes
-(Section 3 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}). This
-specification requires `PS256` instead of `RS256` because Section 8 of
-{{RFC8017}} requires RSASSA-PSS in new applications. It requires `ES384`
-instead of `ES256` for its larger security margin.
+This specification requires `PS256` instead of the base profile's `RS256`
+(Section 3 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}) because
+Section 8 of {{RFC8017}} requires RSASSA-PSS in new applications. The
+base profile recommends `ES256` for RASes. This specification requires
+`ES384` instead because it has a larger security margin.
 
 `ES384` and `PS256` rely on different mathematical problems, so an
 issuer can change algorithms if only one is weakened. A sufficiently
 capable quantum computer could break both, so deployments need to plan a
 transition to `ML-DSA-65` or another post-quantum algorithm.
 
-Before the CAI starts using a new algorithm, the CAI and the IdP agree on
-it and on its verification key ({{implementation-provisioning}}). The IdP
-can accept both algorithms until the CAI has stopped using the old one
-and outstanding assertions have expired, allowing for clock skew
+To change algorithms, the CAI and the IdP first agree on the new algorithm
+and its verification key ({{implementation-provisioning}}). The IdP can
+accept both algorithms until the CAI has stopped using the old one and
+outstanding assertions have expired, allowing for clock skew
 ({{validation-replay}}). Removing the old algorithm from the IdP's
-allowlist for that issuer then prevents a downgrade. Removal takes effect
-at once, so it also rejects unexpired assertions and idempotent retries
-that use the old algorithm ({{issuer-trust}}).
+allowlist for that issuer then prevents a downgrade. Removal immediately
+blocks any unexpired assertions and idempotent retries that use the old
+algorithm ({{issuer-trust}}).
 
-These steps cover only the assertion. ID-JAGs, DPoP proofs, and client
-authentication use separately chosen algorithms.
+Algorithms for ID-JAGs, DPoP proofs, and client authentication are chosen
+separately.
 
 # Privacy Considerations {#privacy}
 
