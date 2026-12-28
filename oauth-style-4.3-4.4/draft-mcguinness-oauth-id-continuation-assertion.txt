@@ -1305,20 +1305,23 @@ Table of Contents
        it.
 
        a.  The request includes every parameter that Section 4.4.1
-           requires, including inherited parameters.  Only resource may
-           repeat among those listed there. grant_type,
-           requested_token_type, and subject_token_type have the
-           specified values.  Any authorization_details value is a JSON
-           array of objects. actor_token and actor_token_type are
-           absent.
+           requires, including inherited parameters.  Of the parameters
+           listed there, only resource may occur more than once.
 
-       b.  Each resource value conforms to Section 2 of [RFC8707].
+       b.  grant_type, requested_token_type, and subject_token_type have
+           the specified values.
+
+       c.  actor_token and actor_token_type are absent.
+
+       d.  Any authorization_details value is a JSON array of objects.
+
+       e.  Each resource value conforms to Section 2 of [RFC8707].
            Failure results in invalid_target.
 
-       c.  Any scope value conforms to Section 3.3 of [RFC6749].
+       f.  Any scope value conforms to Section 3.3 of [RFC6749].
            Failure results in invalid_scope.
 
-       d.  The client may use the Token Exchange grant type.  Failure
+       g.  The client may use the Token Exchange grant type.  Failure
            results in unauthorized_client.
 
    2.  The assertion has the required format and a valid signature
@@ -1347,14 +1350,15 @@ Table of Contents
            proof results in invalid_dpop_proof (Section 5 of [RFC9449]).
            If the key matches and the only defect is a missing or
            incorrect required nonce, the error is use_dpop_nonce
-           (Section 8 of [RFC9449]).
+           (Section 8 of [RFC9449]).  An IdP that validated the proof
+           earlier checks only the key here.
 
    5.  The assertion is within its validity period and has not been
        used.
 
-       *  Allowing for clock skew (Section 4.4.4.2), iat is not in the
-          future, exp has not passed, and any nbf has passed
-          (Section 4.1.5 of [RFC7519]).
+       *  Allowing for clock skew (Section 4.4.4.2), iat and any nbf are
+          at or before the current time, and exp is after it (Sections
+          4.1.4 and 4.1.5 of [RFC7519]).
 
        *  exp follows iat, and the lifetime is within the IdP's maximum
           (Section 3.2).
@@ -1386,9 +1390,8 @@ Table of Contents
    As an exception, once the first check passes, the IdP MAY validate
    the DPoP proof before the assertion.  It then returns use_dpop_nonce
    if the only defect it finds is a missing or incorrect required nonce,
-   and invalid_dpop_proof for a missing proof or any other defect.  The
-   IdP still compares the proof's key with cnf.jkt in the listed order,
-   without validating the proof again.
+   and invalid_dpop_proof for a missing proof or any other defect.  It
+   still compares the proof's key with cnf.jkt in the listed order.
 
    Appendix A.5 summarizes the IdP's state and how validation, issuance,
    and retries affect it.
