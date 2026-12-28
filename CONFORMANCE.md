@@ -930,3 +930,19 @@ Unless a case says otherwise, assume:
 * Contrast: the chain authorization excludes CalendarRAS. The response is
   `access_denied`, and the assertion remains unreserved.
 * Sections: 3.2, 4.3.1.2, 4.4.4.2, 4.4.4.3.
+
+### 46. Signing algorithm not allowed for the CAI
+
+* State: the IdP supports `ES384` and `PS256` but allows only `ES384` for
+  this CAI.
+* Request: a continuation exchange with an assertion that the CAI signed
+  with `PS256`.
+* Response: `invalid_request`. The assertion fails check 2 (format and
+  signature).
+* Resulting state: no reservation, and no hop is recorded.
+* Contrast: the IdP allows `PS256` for this CAI, and the CAI signs with a
+  3072-bit RSA key from its trusted configuration. The assertion passes
+  check 2.
+* Contrast: the IdP allows `PS256`, but the CAI signs with a 2048-bit RSA
+  key. The response is `invalid_request`.
+* Sections: 3.1, 4.4.4 (check 2), 4.4.4.1, 7.7.

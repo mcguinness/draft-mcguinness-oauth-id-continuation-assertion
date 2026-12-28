@@ -42,6 +42,7 @@ author:
 
 normative:
   RFC6749:
+  RFC7518:
   RFC7519:
   RFC7523:
   RFC7638:
@@ -54,6 +55,7 @@ normative:
   RFC9110:
   RFC9396:
   RFC9449:
+  RFC9964:
   I-D.ietf-oauth-identity-assertion-authz-grant:
   I-D.ietf-oauth-transaction-tokens:
   I-D.parecki-oauth-jwt-dpop-grant:
@@ -419,6 +421,12 @@ header parameter to `oauth-identity-continuation+jwt`. The CAI MUST sign
 the assertion with an asymmetric algorithm the IdP accepts
 ({{security-alg}}). The assertion MUST NOT be encrypted with JSON Web
 Encryption (JWE) or use nested signing.
+
+The IdP MUST support both `ES384` and `PS256` {{RFC7518}}, and the CAI
+MUST support at least one of them. The CAI and the IdP SHOULD also
+support `ML-DSA-65` {{RFC9964}}. An RSA key used to sign assertions MUST
+be at least 3072 bits. The IdP decides which supported algorithms it
+allows for each CAI ({{assertion-validation}}).
 
 ## Claims {#assertion-claims}
 
@@ -1270,7 +1278,8 @@ The IdP verifies these properties of `subject_token`.
   `cnf.jkt` is a base64url-encoded SHA-256 thumbprint. Malformed `cnf`
   fails here.
 * `alg` specifies an asymmetric signature algorithm on the IdP's
-  allowlist ({{security-alg}}, {{RFC8725}}).
+  allowlist for that issuer ({{security-alg}}, {{RFC8725}}). An RSA
+  signing key meets the minimum size in {{names}}.
 * The signature verifies with a key from the issuer's trusted
   configuration ({{issuer-trust}}), whatever tenant or RAS that key is
   trusted for. Once the handle identifies the hop, the IdP checks that
@@ -2096,6 +2105,16 @@ In {{assertion-validation}}, explicit typing prevents substitution of
 another JWT such as an ID-JAG. The algorithm allowlist excludes
 unsigned and symmetric alternatives. Trusted issuer configuration
 prevents attacker-selected verification keys.
+
+`ES384` and `PS256` rely on different mathematical problems, so an
+issuer can change algorithms if only one is weakened. A sufficiently
+capable quantum computer could break both. Deployments need to plan a
+transition to `ML-DSA-65` or another post-quantum algorithm. After an
+issuer changes algorithms, removing the old one from the IdP's allowlist
+for that issuer prevents a downgrade.
+
+This transition protects only the assertion. ID-JAGs, DPoP proofs, and
+client authentication use separately chosen algorithms.
 
 # Privacy Considerations {#privacy}
 
@@ -3283,6 +3302,10 @@ JWT Authorization Grant specifications, on whose work this document builds.
   `issued_token_type`, and skip redemption on detecting a missing or
   mismatched key binding. Added recovery guidance for each token
   endpoint.
+
+* Signing: Required IdPs to support `ES384` and `PS256`, and CAIs to
+  support at least one of them. Recommended `ML-DSA-65` and set a minimum
+  RSA key size of 3072 bits.
 
 * Errors: Revised error precedence. The CAI and IdP use `access_denied`
   for authorization failures and HTTP 503 when required state or
