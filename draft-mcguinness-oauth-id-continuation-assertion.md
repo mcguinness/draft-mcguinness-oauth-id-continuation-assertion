@@ -408,20 +408,15 @@ Workload:
 
 The CAI issues the assertion ({{assertion-issuance}}), and the IdP
 validates it ({{validation}}). The assertion serves as a Token Exchange
-`subject_token` {{RFC8693}}. The JWT profile of {{RFC7523}} does not
-apply.
+`subject_token` {{RFC8693}} with the token type
+`urn:ietf:params:oauth:token-type:identity-continuation`. The JWT
+profile of {{RFC7523}} does not apply.
 
-## Token Type, Media Type, and Signing Algorithms {#names}
+## JWT Header {#names}
 
 The Identity Continuation Assertion is a JWT {{RFC7519}} in JSON Web
-Signature (JWS) Compact Serialization. {{iana}} registers its token type
-and media type.
-
-Token type:
-: `urn:ietf:params:oauth:token-type:identity-continuation`
-
-Media type:
-: `application/oauth-identity-continuation+jwt`
+Signature (JWS) Compact Serialization. Its media type is
+`application/oauth-identity-continuation+jwt` ({{iana}}).
 
 The CAI MUST set the JSON Object Signing and Encryption (JOSE) `typ`
 header parameter to `oauth-identity-continuation+jwt`. The CAI MUST sign
@@ -1409,7 +1404,7 @@ sources shown.
 | `cnf` | `jkt` containing the thumbprint of the continuing client's DPoP key |
 | `identity_continuation_handle` | Fresh handle for the child hop |
 
-#### Subject, Tenant, and Authentication Context {#onward-subject}
+#### Tenant and Authentication Context {#onward-subject}
 
 A multi-tenant IdP MUST set `tenant` in the onward ID-JAG to the user's
 tenant recorded in the chain authorization ({{chain-authorization}}).
@@ -2266,7 +2261,7 @@ Change Controller:
 : IETF
 
 Specification Document(s):
-: This document, {{names}}
+: This document, {{assertion}}
 
 IANA is also requested to register the following grant-profile value in the
 same registry.
