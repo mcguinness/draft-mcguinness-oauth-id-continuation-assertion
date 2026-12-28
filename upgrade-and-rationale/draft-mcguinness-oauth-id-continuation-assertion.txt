@@ -983,8 +983,7 @@ Table of Contents
    Before relying on a handle in a token or introspection response, the
    CAI MUST establish through metadata (Section 6.2) or configuration
    that the RAS followed Section 4.2 when producing that evidence.
-   Advertising the continuation grant profile suffices unless the RAS
-   might have used an earlier draft (Appendix A.2).
+   Advertising the continuation grant profile suffices.
 
    A handle in a valid token or active response then establishes
    acceptance and permission.  If evidence is incomplete, the CAI can
@@ -3045,38 +3044,6 @@ A.2.  Deployment Topologies
    methods (Section 6.2).  For prompt withdrawal, the CAI can check live
    RAS state or use fresh introspection.  A self-contained token such as
    a JWT [RFC9068] or a cached response can outlast the binding.
-
-   Earlier drafts used the same grant profile identifier but recorded
-   eligibility separately from the handle binding.  If a RAS might
-   follow one of those drafts, its metadata does not show that it
-   follows the binding rules in Section 4.2.  A separate CAI needs
-   configuration to establish that (Section 4.3.2.1).
-
-   When a RAS upgrades from one of those drafts, it removes the handle
-   binding from each authorization that does not permit continuation.
-   The CAI cannot rely on handles in tokens or cached introspection
-   responses produced before the upgrade.  It can check current RAS
-   state or obtain a fresh introspection response instead.
-
-   When an IdP upgrades from one of those drafts, its existing chains
-   keep their status, restrictions, and shared limits.
-
-   *  Several chains could share one chain authorization.  If it was
-      revoked before the upgrade, all of those chains remain revoked.
-
-   *  To continue from an existing hop, the IdP needs the act it issued
-      for that hop, if any (Section 4.4.5.2).  The hop's ancestry is not
-      a substitute because the ID-JAG could omit earlier actors.  If the
-      IdP did not keep the issued act, it can revoke the chain.  A root
-      client can then start a new one.
-
-   *  Earlier retry records did not have to identify the OAuth client.
-      If the IdP cannot establish which client made the original
-      request, it rejects the retry (Section 4.4.8).
-
-   [[ The text above from "Earlier drafts used" onward and the exception
-   for earlier versions in Section 4.3.2.1 are to be removed before
-   publication as an RFC ]]
 
 A.3.  Client Registration and Provisioning
 

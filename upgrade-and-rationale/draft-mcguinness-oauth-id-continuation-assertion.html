@@ -2576,8 +2576,7 @@ identifies that tenant (<a href="#issuance-checks" class="auto internal xref">Se
 <p id="section-4.3.2.1-5">Before relying on a handle in a token or introspection response, the
 CAI <span class="bcp14">MUST</span> establish through metadata (<a href="#metadata-ras" class="auto internal xref">Section 6.2</a>) or configuration
 that the RAS followed <a href="#ras-processing" class="auto internal xref">Section 4.2</a> when producing that evidence.
-Advertising the continuation grant profile suffices unless the RAS
-might have used an earlier draft (<a href="#deployment-topologies" class="auto internal xref">Appendix A.2</a>).<a href="#section-4.3.2.1-5" class="pilcrow">¶</a></p>
+Advertising the continuation grant profile suffices.<a href="#section-4.3.2.1-5" class="pilcrow">¶</a></p>
 <p id="section-4.3.2.1-6">A handle in a valid token or active response then establishes
 acceptance and permission. If evidence is incomplete, the CAI can check
 current RAS state for that authorization. Without sufficient evidence
@@ -5297,39 +5296,6 @@ This paragraph is to be removed before publication as an RFC ]]<a href="#appendi
 methods (<a href="#metadata-ras" class="auto internal xref">Section 6.2</a>). For prompt withdrawal, the CAI can check
 live RAS state or use fresh introspection. A self-contained token such
 as a JWT <span>[<a href="#RFC9068" class="cite xref">RFC9068</a>]</span> or a cached response can outlast the binding.<a href="#appendix-A.2-3" class="pilcrow">¶</a></p>
-<p id="appendix-A.2-4">Earlier drafts used the same grant profile identifier but recorded
-eligibility separately from the handle binding. If a RAS might follow
-one of those drafts, its metadata does not show that it follows the
-binding rules in <a href="#ras-processing" class="auto internal xref">Section 4.2</a>. A separate CAI needs configuration
-to establish that (<a href="#separate-cai" class="auto internal xref">Section 4.3.2.1</a>).<a href="#appendix-A.2-4" class="pilcrow">¶</a></p>
-<p id="appendix-A.2-5">When a RAS upgrades from one of those drafts, it removes the handle
-binding from each authorization that does not permit continuation.
-The CAI cannot rely on handles in tokens or cached introspection
-responses produced before the upgrade. It can check current RAS state
-or obtain a fresh introspection response instead.<a href="#appendix-A.2-5" class="pilcrow">¶</a></p>
-<p id="appendix-A.2-6">When an IdP upgrades from one of those drafts, its existing chains keep
-their status, restrictions, and shared limits.<a href="#appendix-A.2-6" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="appendix-A.2-7.1">
-            <p id="appendix-A.2-7.1.1">Several chains could share one chain authorization. If it was revoked
-before the upgrade, all of those chains remain revoked.<a href="#appendix-A.2-7.1.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="appendix-A.2-7.2">
-            <p id="appendix-A.2-7.2.1">To continue from an existing hop, the IdP needs the <code>act</code> it issued for
-that hop, if any (<a href="#onward-actor" class="auto internal xref">Section 4.4.5.2</a>). The hop's ancestry is not a
-substitute because the ID-JAG could omit earlier actors. If the IdP did
-not keep the issued <code>act</code>, it can revoke the chain. A root client can
-then start a new one.<a href="#appendix-A.2-7.2.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="appendix-A.2-7.3">
-            <p id="appendix-A.2-7.3.1">Earlier retry records did not have to identify the OAuth client. If the
-IdP cannot establish which client made the original request, it rejects
-the retry (<a href="#idempotent-retry" class="auto internal xref">Section 4.4.8</a>).<a href="#appendix-A.2-7.3.1" class="pilcrow">¶</a></p>
-</li>
-        </ul>
-<p id="appendix-A.2-8">[[ The text above from "Earlier drafts used" onward and the exception
-for earlier versions in <a href="#separate-cai" class="auto internal xref">Section 4.3.2.1</a> are to be removed before
-publication as an RFC ]]<a href="#appendix-A.2-8" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="implementation-provisioning">
