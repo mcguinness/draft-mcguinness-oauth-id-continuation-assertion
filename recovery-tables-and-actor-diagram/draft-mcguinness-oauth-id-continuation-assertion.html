@@ -3008,7 +3008,7 @@ configured mapping still determines actor identity
 server (<a href="#example-gateway-provisioning" class="auto internal xref">Appendix B.1.1</a>). GatewayRAS and the IdP map
 their own registrations to the same actor. The IdP then looks up that
 actor's client identifier at TrackerRAS for the onward ID-JAG
-(<a href="#onward-actor" class="auto internal xref">Section 4.4.5.2</a>).<a href="#section-4.4.3-4" class="pilcrow">¶</a></p>
+(<a href="#onward-actor" class="auto internal xref">Section 4.4.5.2</a>), as shown in the following figure.<a href="#section-4.4.3-4" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="section-4.4.3-5">
 <pre>
   Client at GatewayRAS          Client at the IdP
@@ -3660,127 +3660,100 @@ and may issue a bearer access token under the base profile.<a href="#section-4.5
         <h3 id="name-handling-errors-and-lost-re">
 <a href="#section-4.6" class="section-number selfRef">4.6. </a><a href="#name-handling-errors-and-lost-re" class="section-name selfRef">Handling Errors and Lost Responses</a>
         </h3>
-<p id="section-4.6-1">The meaning of an error can depend on which token endpoint returned it.
-The client can take the following actions.<a href="#section-4.6-1" class="pilcrow">¶</a></p>
-<table class="center" id="table-4">
-          <caption><a href="#table-4" class="selfRef">Table 4</a></caption>
-<thead>
-            <tr>
-              <th class="text-left" rowspan="1" colspan="1">Endpoint</th>
-              <th class="text-left" rowspan="1" colspan="1">Response</th>
-              <th class="text-left" rowspan="1" colspan="1">Client action</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td class="text-left" rowspan="1" colspan="1">CAI</td>
-              <td class="text-left" rowspan="1" colspan="1">
-                <code>invalid_request</code>
-</td>
-              <td class="text-left" rowspan="1" colspan="1">Check the request and the subject token. If both are valid, the authorization might not permit continuation. In that case, stop (<a href="#assertion-error-response" class="auto internal xref">Section 4.3.3.4</a>).</td>
-            </tr>
-            <tr>
-              <td class="text-left" rowspan="1" colspan="1">CAI</td>
-              <td class="text-left" rowspan="1" colspan="1">
-                <code>access_denied</code>
-</td>
-              <td class="text-left" rowspan="1" colspan="1">Stop this attempt. Another subject token for the same authorization does not help.</td>
-            </tr>
-            <tr>
-              <td class="text-left" rowspan="1" colspan="1">IdP</td>
-              <td class="text-left" rowspan="1" colspan="1">
-                <code>invalid_request</code>
-</td>
-              <td class="text-left" rowspan="1" colspan="1">Correct a malformed request. Otherwise, obtain a fresh assertion or stop. If a fresh assertion fails the same way, stop (<a href="#permanent-failure" class="auto internal xref">Section 4.6.1</a>). See <a href="#lost-response" class="auto internal xref">Section 4.6.3</a> for retries.</td>
-            </tr>
-            <tr>
-              <td class="text-left" rowspan="1" colspan="1">IdP</td>
-              <td class="text-left" rowspan="1" colspan="1">
-                <code>access_denied</code>
-</td>
-              <td class="text-left" rowspan="1" colspan="1">Stop this attempt. Another actor or target may be permitted.</td>
-            </tr>
-            <tr>
-              <td class="text-left" rowspan="1" colspan="1">IdP</td>
-              <td class="text-left" rowspan="1" colspan="1">
-                <code>invalid_target</code>
-</td>
-              <td class="text-left" rowspan="1" colspan="1">Check the audience, resource requirements, and target support for <code>jwt-dpop</code>. Correct the request or stop (<a href="#continuation-authorization" class="auto internal xref">Section 4.4.4.3</a>).</td>
-            </tr>
-            <tr>
-              <td class="text-left" rowspan="1" colspan="1">IdP</td>
-              <td class="text-left" rowspan="1" colspan="1">
-                <code>invalid_scope</code>, <code>invalid_authorization_details</code>
-</td>
-              <td class="text-left" rowspan="1" colspan="1">Correct the requested access or request other access that serves the operation. Otherwise, stop.</td>
-            </tr>
-            <tr>
-              <td class="text-left" rowspan="1" colspan="1">IdP</td>
-              <td class="text-left" rowspan="1" colspan="1">
-                <code>invalid_grant</code>
-</td>
-              <td class="text-left" rowspan="1" colspan="1">Check continuation limits (<a href="#client-limits" class="auto internal xref">Section 4.6.2</a>).</td>
-            </tr>
-            <tr>
-              <td class="text-left" rowspan="1" colspan="1">IdP</td>
-              <td class="text-left" rowspan="1" colspan="1">
-                <code>invalid_continuation</code>
-</td>
-              <td class="text-left" rowspan="1" colspan="1">Stop using this hop (<a href="#permanent-failure" class="auto internal xref">Section 4.6.1</a>).</td>
-            </tr>
-            <tr>
-              <td class="text-left" rowspan="1" colspan="1">Target RAS</td>
-              <td class="text-left" rowspan="1" colspan="1">
-                <code>invalid_grant</code>
-</td>
-              <td class="text-left" rowspan="1" colspan="1">Check that the DPoP proof uses the key in the ID-JAG's <code>cnf</code>. If the client authenticated, check that it did so as the client in <code>client_id</code>. If the ID-JAG has expired or cannot be used again, exchange a fresh assertion for a new one (<a href="#lost-response" class="auto internal xref">Section 4.6.3</a>).</td>
-            </tr>
-            <tr>
-              <td class="text-left" rowspan="1" colspan="1">Target RAS</td>
-              <td class="text-left" rowspan="1" colspan="1">
-                <code>access_denied</code>
-</td>
-              <td class="text-left" rowspan="1" colspan="1">Stop. A new ID-JAG does not help.</td>
-            </tr>
-            <tr>
-              <td class="text-left" rowspan="1" colspan="1">Any</td>
-              <td class="text-left" rowspan="1" colspan="1">
-                <code>invalid_client</code>
-</td>
-              <td class="text-left" rowspan="1" colspan="1">Correct the client authentication.</td>
-            </tr>
-            <tr>
-              <td class="text-left" rowspan="1" colspan="1">Any</td>
-              <td class="text-left" rowspan="1" colspan="1">
-                <code>unauthorized_client</code>
-</td>
-              <td class="text-left" rowspan="1" colspan="1">Stop. The client is not permitted to use this grant type.</td>
-            </tr>
-            <tr>
-              <td class="text-left" rowspan="1" colspan="1">Any</td>
-              <td class="text-left" rowspan="1" colspan="1">
-                <code>invalid_dpop_proof</code>
-</td>
-              <td class="text-left" rowspan="1" colspan="1">Correct the proof and sign it with the key bound to the assertion or ID-JAG, if any. If that key is unavailable, obtain a fresh assertion.</td>
-            </tr>
-            <tr>
-              <td class="text-left" rowspan="1" colspan="1">Any</td>
-              <td class="text-left" rowspan="1" colspan="1">
-                <code>use_dpop_nonce</code>
-</td>
-              <td class="text-left" rowspan="1" colspan="1">Sign a fresh proof with the supplied nonce (<span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>).</td>
-            </tr>
-            <tr>
-              <td class="text-left" rowspan="1" colspan="1">Any</td>
-              <td class="text-left" rowspan="1" colspan="1">HTTP 503</td>
-              <td class="text-left" rowspan="1" colspan="1">Retry after the indicated delay, if any (<a href="#lost-response" class="auto internal xref">Section 4.6.3</a>).</td>
-            </tr>
-          </tbody>
-        </table>
-<p id="section-4.6-3">The IdP can also grant less than the client requested
-(<a href="#success-response" class="auto internal xref">Section 4.4.6</a>). The client can check whether the grant covers
-the operation before redeeming the ID-JAG. For an example, see
-<a href="#example-gateway-checklist" class="auto internal xref">Appendix B.1.6</a>.<a href="#section-4.6-3" class="pilcrow">¶</a></p>
+<p id="section-4.6-1">The same error code can have different meanings at different token
+endpoints. The <code>invalid_client</code> and <code>unauthorized_client</code> error codes
+(Section 5.2 of <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>) and the <code>use_dpop_nonce</code> error code
+(Section 8 of <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>) have the same meaning at every endpoint.<a href="#section-4.6-1" class="pilcrow">¶</a></p>
+<p id="section-4.6-2">The client handles errors from the CAI (<a href="#assertion-error-response" class="auto internal xref">Section 4.3.3.4</a>) as
+follows.<a href="#section-4.6-2" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-4.6-3">
+          <dt id="section-4.6-3.1">
+<code>invalid_request</code>:</dt>
+          <dd style="margin-left: 1.5em" id="section-4.6-3.2">
+            <p id="section-4.6-3.2.1">The client corrects the request or obtains a valid subject token. If
+both are already valid, the client stops, because the authorization
+might not permit continuation.<a href="#section-4.6-3.2.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-4.6-3.3">
+<code>access_denied</code>:</dt>
+          <dd style="margin-left: 1.5em" id="section-4.6-3.4">
+            <p id="section-4.6-3.4.1">The client stops this attempt. Another subject token for the same
+authorization does not resolve the error.<a href="#section-4.6-3.4.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+</dl>
+<p id="section-4.6-4">The client handles errors from the IdP (<a href="#validation" class="auto internal xref">Section 4.4.4</a>) as follows.<a href="#section-4.6-4" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-4.6-5">
+          <dt id="section-4.6-5.1">
+<code>invalid_request</code>:</dt>
+          <dd style="margin-left: 1.5em" id="section-4.6-5.2">
+            <p id="section-4.6-5.2.1">The client corrects a malformed request. Otherwise, it obtains a fresh
+assertion or stops. If a fresh assertion results in the same error,
+the client stops (<a href="#permanent-failure" class="auto internal xref">Section 4.6.1</a>). For errors on retry, see
+<a href="#lost-response" class="auto internal xref">Section 4.6.3</a>.<a href="#section-4.6-5.2.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-4.6-5.3">
+<code>access_denied</code>:</dt>
+          <dd style="margin-left: 1.5em" id="section-4.6-5.4">
+            <p id="section-4.6-5.4.1">The client stops this attempt. Another actor or target might be
+permitted.<a href="#section-4.6-5.4.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-4.6-5.5">
+<code>invalid_target</code>:</dt>
+          <dd style="margin-left: 1.5em" id="section-4.6-5.6">
+            <p id="section-4.6-5.6.1">The client checks the audience, the resource requirements, and whether
+the target RAS supports the DPoP-bound JWT grant
+(<a href="#continuation-authorization" class="auto internal xref">Section 4.4.4.3</a>). It corrects the request or stops.<a href="#section-4.6-5.6.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-4.6-5.7">
+<code>invalid_scope</code>, <code>invalid_authorization_details</code>:</dt>
+          <dd style="margin-left: 1.5em" id="section-4.6-5.8">
+            <p id="section-4.6-5.8.1">The client corrects the requested access or requests other access that
+is sufficient for the operation. Otherwise, it stops.<a href="#section-4.6-5.8.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-4.6-5.9">
+<code>invalid_grant</code>:</dt>
+          <dd style="margin-left: 1.5em" id="section-4.6-5.10">
+            <p id="section-4.6-5.10.1">The request would exceed a continuation limit (<a href="#client-limits" class="auto internal xref">Section 4.6.2</a>).<a href="#section-4.6-5.10.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-4.6-5.11">
+<code>invalid_continuation</code>:</dt>
+          <dd style="margin-left: 1.5em" id="section-4.6-5.12">
+            <p id="section-4.6-5.12.1">The client stops using this hop (<a href="#permanent-failure" class="auto internal xref">Section 4.6.1</a>).<a href="#section-4.6-5.12.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+</dl>
+<p id="section-4.6-6">The client handles errors from the target RAS (Section 4.4.3 of
+<span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>) as follows.<a href="#section-4.6-6" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-4.6-7">
+          <dt id="section-4.6-7.1">
+<code>invalid_grant</code>:</dt>
+          <dd style="margin-left: 1.5em" id="section-4.6-7.2">
+            <p id="section-4.6-7.2.1">The client checks that the DPoP proof uses the key in the ID-JAG's
+<code>cnf</code> claim and that any client authentication matches its
+<code>client_id</code>. If the ID-JAG has expired or cannot be used again, the
+client exchanges a fresh assertion for a new one (<a href="#lost-response" class="auto internal xref">Section 4.6.3</a>).<a href="#section-4.6-7.2.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-4.6-7.3">
+<code>access_denied</code>:</dt>
+          <dd style="margin-left: 1.5em" id="section-4.6-7.4">
+            <p id="section-4.6-7.4.1">The client stops. A new ID-JAG does not resolve the error.<a href="#section-4.6-7.4.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+</dl>
+<p id="section-4.6-8">If an endpoint returns <code>invalid_dpop_proof</code>, the client corrects the
+proof. At the IdP and the target RAS, the proof has to use the key bound
+to the assertion or ID-JAG. If that key is unavailable, the client
+starts again with a fresh assertion.<a href="#section-4.6-8" class="pilcrow">¶</a></p>
+<p id="section-4.6-9">After an HTTP 503 response from any endpoint, the client retries after
+the indicated delay, if any (<a href="#lost-response" class="auto internal xref">Section 4.6.3</a>).<a href="#section-4.6-9" class="pilcrow">¶</a></p>
 <div id="permanent-failure">
 <section id="section-4.6.1">
           <h4 id="name-permanent-failure">
@@ -3811,10 +3784,11 @@ that exchange. Old handles remain unusable.<a href="#section-4.6.1-1" class="pil
           <h4 id="name-exceeded-limits">
 <a href="#section-4.6.2" class="section-number selfRef">4.6.2. </a><a href="#name-exceeded-limits" class="section-name selfRef">Exceeded Limits</a>
           </h4>
-<p id="section-4.6.2-1">The <code>invalid_grant</code> error does not identify which limit the request
-would exceed (<a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>). If the client cannot identify the
-limit, it can retry with increasing delays for a bounded number of
-attempts. The limit determines when continuation is possible again.<a href="#section-4.6.2-1" class="pilcrow">¶</a></p>
+<p id="section-4.6.2-1">The <code>invalid_grant</code> error from the IdP does not identify which limit the
+request would exceed (<a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>). If the client cannot
+identify the limit, it can retry with increasing delays for a bounded
+number of attempts. The limit determines when continuation is possible
+again.<a href="#section-4.6.2-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-4.6.2-2.1">
               <p id="section-4.6.2-2.1.1">For a rate limit, the client can wait for the policy window to end.<a href="#section-4.6.2-2.1.1" class="pilcrow">¶</a></p>
@@ -3833,9 +3807,9 @@ returns the original ID-JAG when the client retries the root exchange,
 that ID-JAG keeps its handle.<a href="#section-4.6.2-2.3.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
-<p id="section-4.6.2-3">After <code>invalid_grant</code>, the client can reuse the assertion only until
-expiry. A new assertion requires all applicable issuance checks
-(<a href="#assertion-issuance" class="auto internal xref">Section 4.3</a>).<a href="#section-4.6.2-3" class="pilcrow">¶</a></p>
+<p id="section-4.6.2-3">After the IdP returns <code>invalid_grant</code>, the client can reuse the
+assertion only until expiry. A new assertion requires all applicable
+issuance checks (<a href="#assertion-issuance" class="auto internal xref">Section 4.3</a>).<a href="#section-4.6.2-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="lost-response">
@@ -3843,71 +3817,50 @@ expiry. A new assertion requires all applicable issuance checks
           <h4 id="name-lost-responses">
 <a href="#section-4.6.3" class="section-number selfRef">4.6.3. </a><a href="#name-lost-responses" class="section-name selfRef">Lost Responses</a>
           </h4>
-<p id="section-4.6.3-1">After a lost response from the IdP, the client <span class="bcp14">MAY</span> retry the same
-assertion or obtain a fresh one. The client does not need to know
-whether the IdP offers idempotent retry (<a href="#idempotent-retry" class="auto internal xref">Section 4.4.8</a>).<a href="#section-4.6.3-1" class="pilcrow">¶</a></p>
-<p id="section-4.6.3-2">The following table shows how the client can recover at each endpoint.
-For each new request, the client signs a fresh DPoP proof and repeats
-any client authentication. When it presents the same assertion or ID-JAG
-again, it uses the same key.<a href="#section-4.6.3-2" class="pilcrow">¶</a></p>
-<table class="center" id="table-5">
-            <caption><a href="#table-5" class="selfRef">Table 5</a></caption>
-<thead>
-              <tr>
-                <th class="text-left" rowspan="1" colspan="1">Lost response from</th>
-                <th class="text-left" rowspan="1" colspan="1">Recovery</th>
-                <th class="text-left" rowspan="1" colspan="1">Hops added</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td class="text-left" rowspan="1" colspan="1">CAI</td>
-                <td class="text-left" rowspan="1" colspan="1">Request another assertion.</td>
-                <td class="text-left" rowspan="1" colspan="1">None</td>
-              </tr>
-              <tr>
-                <td class="text-left" rowspan="1" colspan="1">IdP</td>
-                <td class="text-left" rowspan="1" colspan="1">Send a matching request with the same assertion (<a href="#idempotent-retry" class="auto internal xref">Section 4.4.8</a>).</td>
-                <td class="text-left" rowspan="1" colspan="1">At most one for both requests</td>
-              </tr>
-              <tr>
-                <td class="text-left" rowspan="1" colspan="1">IdP</td>
-                <td class="text-left" rowspan="1" colspan="1">Exchange a fresh assertion.</td>
-                <td class="text-left" rowspan="1" colspan="1">One if successful, in addition to any hop from the first request</td>
-              </tr>
-              <tr>
-                <td class="text-left" rowspan="1" colspan="1">Target RAS</td>
-                <td class="text-left" rowspan="1" colspan="1">Present the same ID-JAG again before it expires (<a href="#token-reuse" class="auto internal xref">Appendix A.4</a>).</td>
-                <td class="text-left" rowspan="1" colspan="1">None</td>
-              </tr>
-              <tr>
-                <td class="text-left" rowspan="1" colspan="1">Target RAS, if it then rejects the same ID-JAG</td>
-                <td class="text-left" rowspan="1" colspan="1">Exchange a fresh assertion for a new ID-JAG.</td>
-                <td class="text-left" rowspan="1" colspan="1">One if successful</td>
-              </tr>
-            </tbody>
-          </table>
+<p id="section-4.6.3-1">After a lost response, the client can recover as follows. Each new
+request uses a fresh DPoP proof and repeats any client authentication. A
+request that presents the same assertion or ID-JAG again uses the same
+key.<a href="#section-4.6.3-1" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-4.6.3-4.1">
-              <p id="section-4.6.3-4.1.1">If the IdP issued a grant and offers idempotent retry, it can return
-that grant until the assertion or the grant expires, whichever is
-first. This does not help when the target RAS rejects a repeated
-ID-JAG, because the retry returns the same ID-JAG.<a href="#section-4.6.3-4.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-4.6.3-2.1">
+              <p id="section-4.6.3-2.1.1">If the response from the CAI is lost, the client requests another
+assertion. This adds no hop.<a href="#section-4.6.3-2.1.1" class="pilcrow">¶</a></p>
 </li>
-            <li class="normal" id="section-4.6.3-4.2">
-              <p id="section-4.6.3-4.2.1">A fresh assertion can yield an equivalent grant and a sibling hop.
-Issuance still depends on fresh acceptance evidence and applicable
-limits (<a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>). If the original grant consumed the
-last available hop, a fresh assertion cannot replace it while that
-limit applies.<a href="#section-4.6.3-4.2.1" class="pilcrow">¶</a></p>
+            <li class="normal" id="section-4.6.3-2.2">
+              <p id="section-4.6.3-2.2.1">If the response from the IdP is lost, the client <span class="bcp14">MAY</span> retry the same
+assertion or obtain a fresh one. The client does not need to know
+whether the IdP offers idempotent retry (<a href="#idempotent-retry" class="auto internal xref">Section 4.4.8</a>).<a href="#section-4.6.3-2.2.1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-4.6.3-2.2.2.1">
+                  <p id="section-4.6.3-2.2.2.1.1">To retry the same assertion, the client sends a matching request.
+The two requests add at most one hop. If the IdP issued a grant and
+offers idempotent retry, it can return that grant until the
+assertion or the grant expires, whichever is first.<a href="#section-4.6.3-2.2.2.1.1" class="pilcrow">¶</a></p>
+</li>
+                <li class="normal" id="section-4.6.3-2.2.2.2">
+                  <p id="section-4.6.3-2.2.2.2.1">A fresh assertion can yield an equivalent grant and a sibling hop,
+in addition to any hop from the first request. Issuance still
+depends on fresh acceptance evidence and applicable limits
+(<a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>). If the original grant consumed the last
+available hop, a fresh assertion cannot replace it while that limit
+applies.<a href="#section-4.6.3-2.2.2.2.1" class="pilcrow">¶</a></p>
+</li>
+              </ul>
+</li>
+            <li class="normal" id="section-4.6.3-2.3">
+              <p id="section-4.6.3-2.3.1">If the response from the target RAS is lost, the client presents the
+same ID-JAG again before it expires (<a href="#token-reuse" class="auto internal xref">Appendix A.4</a>). This adds no
+hop. If the RAS rejects the repeated ID-JAG, the client needs a fresh
+assertion and a new ID-JAG, which adds a hop. Idempotent retry at the
+IdP does not help because it returns the same ID-JAG.<a href="#section-4.6.3-2.3.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
-<p id="section-4.6.3-5">On retry at the IdP, <code>invalid_request</code> does not indicate which check
+<p id="section-4.6.3-3">On retry at the IdP, <code>invalid_request</code> does not indicate which check
 failed or whether the IdP offers idempotent retry. Repeating the
 original request can still succeed if the IdP had not finished
 processing the first one or the failed retry differed from the original.
-Otherwise, the client obtains a fresh assertion.<a href="#section-4.6.3-5" class="pilcrow">¶</a></p>
-<p id="section-4.6.3-6">Retrying the exchange does not make a later API call idempotent.<a href="#section-4.6.3-6" class="pilcrow">¶</a></p>
+Otherwise, the client obtains a fresh assertion.<a href="#section-4.6.3-3" class="pilcrow">¶</a></p>
+<p id="section-4.6.3-4">Retrying the exchange does not make a later API call idempotent.<a href="#section-4.6.3-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -3921,8 +3874,8 @@ Otherwise, the client obtains a fresh assertion.<a href="#section-4.6.3-5" class
       </h2>
 <p id="section-5-1">A chain is active only while its lifecycle anchor remains valid
 (<a href="#lifecycle-anchors" class="auto internal xref">Section 5.2</a>). Credential and chain lifetimes are independent.<a href="#section-5-1" class="pilcrow">¶</a></p>
-<table class="center" id="table-6">
-        <caption><a href="#table-6" class="selfRef">Table 6</a></caption>
+<table class="center" id="table-4">
+        <caption><a href="#table-4" class="selfRef">Table 4</a></caption>
 <thead>
           <tr>
             <th class="text-left" rowspan="1" colspan="1">Expiration</th>
@@ -4008,46 +3961,21 @@ may obtain.<a href="#section-5.1-2.5.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 <p id="section-5.1-3">The recorded values remain fixed for the chain's lifetime. Their
-representation is implementation-specific.<a href="#section-5.1-3" class="pilcrow">¶</a></p>
-<p id="section-5.1-4">By default, current policy can deny actors or targets that the chain
-authorization permits but cannot add any. A recorded restriction can instead leave
-the choice of actors or targets to current policy. In that case, a
-policy change can expand access while the chain is active
-(<a href="#security-authorization" class="auto internal xref">Section 7.2</a>). The following table shows the effect on
-targets. The same rules apply to actors.<a href="#section-5.1-4" class="pilcrow">¶</a></p>
-<table class="center" id="table-7">
-          <caption><a href="#table-7" class="selfRef">Table 7</a></caption>
-<thead>
-            <tr>
-              <th class="text-left" rowspan="1" colspan="1">Recorded targets</th>
-              <th class="text-left" rowspan="1" colspan="1">Policy change</th>
-              <th class="text-left" rowspan="1" colspan="1">Effect on the chain</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td class="text-left" rowspan="1" colspan="1">CalendarRAS</td>
-              <td class="text-left" rowspan="1" colspan="1">MailRAS is added</td>
-              <td class="text-left" rowspan="1" colspan="1">MailRAS remains excluded.</td>
-            </tr>
-            <tr>
-              <td class="text-left" rowspan="1" colspan="1">Left to current policy</td>
-              <td class="text-left" rowspan="1" colspan="1">MailRAS is added</td>
-              <td class="text-left" rowspan="1" colspan="1">MailRAS becomes eligible.</td>
-            </tr>
-            <tr>
-              <td class="text-left" rowspan="1" colspan="1">CalendarRAS and MailRAS</td>
-              <td class="text-left" rowspan="1" colspan="1">MailRAS is removed</td>
-              <td class="text-left" rowspan="1" colspan="1">MailRAS is no longer eligible.</td>
-            </tr>
-          </tbody>
-        </table>
-<p id="section-5.1-6">Root audience and scope alone neither authorize nor limit later
-targets. RAS permissions and CAI attestation confer no onward access.<a href="#section-5.1-6" class="pilcrow">¶</a></p>
-<p id="section-5.1-7">If several RAS authorizations share a hop and a continuing actor, the
+representation is implementation-specific. By default, current policy
+can deny actors or targets that the chain authorization permits but
+cannot add any. A recorded restriction can instead leave the choice of
+actors or targets to current policy. In that case, a policy change can
+expand access while the chain is active (<a href="#security-authorization" class="auto internal xref">Section 7.2</a>).<a href="#section-5.1-3" class="pilcrow">¶</a></p>
+<p id="section-5.1-4">For example, suppose that tenant policy changes to permit MailRAS. If
+the chain authorization permits only CalendarRAS, MailRAS remains
+excluded from that chain. If the chain authorization leaves the choice
+of targets to current policy, MailRAS becomes eligible.<a href="#section-5.1-4" class="pilcrow">¶</a></p>
+<p id="section-5.1-5">Root audience and scope alone neither authorize nor limit later
+targets. RAS permissions and CAI attestation confer no onward access.<a href="#section-5.1-5" class="pilcrow">¶</a></p>
+<p id="section-5.1-6">If several RAS authorizations share a hop and a continuing actor, the
 assertion does not identify which authorization supports the request.
 Separate chains let the IdP enforce different restrictions for each
-authorization (<a href="#example-background" class="auto internal xref">Appendix B.3</a>).<a href="#section-5.1-7" class="pilcrow">¶</a></p>
+authorization (<a href="#example-background" class="auto internal xref">Appendix B.3</a>).<a href="#section-5.1-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="lifecycle-anchors">
@@ -4089,8 +4017,8 @@ when that period expires.<a href="#section-5.3-1" class="pilcrow">¶</a></p>
 <p id="section-5.3-2">The IdP <span class="bcp14">MUST</span> support administrative chain revocation and <span class="bcp14">MAY</span> revoke a
 subtree. It <span class="bcp14">MUST</span> reject continuation on revoked, expired, or ended
 chains.<a href="#section-5.3-2" class="pilcrow">¶</a></p>
-<table class="center" id="table-8">
-          <caption><a href="#table-8" class="selfRef">Table 8</a></caption>
+<table class="center" id="table-5">
+          <caption><a href="#table-5" class="selfRef">Table 5</a></caption>
 <thead>
             <tr>
               <th class="text-left" rowspan="1" colspan="1">Event</th>
@@ -4161,8 +4089,8 @@ management for this purpose.<a href="#section-5.3-6" class="pilcrow">¶</a></p>
         <h3 id="name-continuation-limits">
 <a href="#section-5.4" class="section-number selfRef">5.4. </a><a href="#name-continuation-limits" class="section-name selfRef">Continuation Limits</a>
         </h3>
-<table class="center" id="table-9">
-          <caption><a href="#table-9" class="selfRef">Table 9</a></caption>
+<table class="center" id="table-6">
+          <caption><a href="#table-6" class="selfRef">Table 6</a></caption>
 <thead>
             <tr>
               <th class="text-left" rowspan="1" colspan="1">Limit</th>
@@ -4397,9 +4325,9 @@ assertion. Idempotent retries return the same grant
 <p id="section-7.2-1">The IdP applies the authorization for this chain even if the user or
 actor has broader access under another chain (<a href="#chain-authorization" class="auto internal xref">Section 5.1</a>).<a href="#section-7.2-1" class="pilcrow">¶</a></p>
 <p id="section-7.2-2">If the chain authorization leaves the choice of actors or targets to
-current policy, a later policy change can expand the access of an
-existing chain, including one that outlives logout. If the IdP records
-fixed actors and targets, policy cannot add others.<a href="#section-7.2-2" class="pilcrow">¶</a></p>
+current policy (<a href="#chain-authorization" class="auto internal xref">Section 5.1</a>), a later policy change can
+expand the access of an existing chain, including one that outlives
+logout.<a href="#section-7.2-2" class="pilcrow">¶</a></p>
 <p id="section-7.2-3">A looping or compromised workload can exhaust the chain's hop count.
 Fan-out limits cap children per hop and rate limits slow exhaustion
 (<a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>).<a href="#section-7.2-3" class="pilcrow">¶</a></p>
@@ -5056,8 +4984,8 @@ and continuation-capable ID-JAGs<a href="#section-9.7-2.4.1" class="pilcrow">¶<
         </h3>
 <p id="appendix-A.1-1">The following table lists what each party needs to support in addition
 to the base profile.<a href="#appendix-A.1-1" class="pilcrow">¶</a></p>
-<table class="center" id="table-10">
-          <caption><a href="#table-10" class="selfRef">Table 10</a></caption>
+<table class="center" id="table-7">
+          <caption><a href="#table-7" class="selfRef">Table 7</a></caption>
 <thead>
             <tr>
               <th class="text-left" rowspan="1" colspan="1">Party</th>
@@ -5137,8 +5065,8 @@ outlive the user's session.<a href="#appendix-A.1-5" class="pilcrow">¶</a></p>
 <a href="#appendix-A.2" class="section-number selfRef">A.2. </a><a href="#name-deployment-topologies" class="section-name selfRef">Deployment Topologies</a>
         </h3>
 <p id="appendix-A.2-1">Both topologies use the same client exchanges.<a href="#appendix-A.2-1" class="pilcrow">¶</a></p>
-<table class="center" id="table-11">
-          <caption><a href="#table-11" class="selfRef">Table 11</a></caption>
+<table class="center" id="table-8">
+          <caption><a href="#table-8" class="selfRef">Table 8</a></caption>
 <thead>
             <tr>
               <th class="text-left" rowspan="1" colspan="1">Property</th>
@@ -5313,8 +5241,8 @@ unless the target RAS issued a refresh token.<a href="#appendix-A.4-5" class="pi
 <a href="#appendix-A.5" class="section-number selfRef">A.5. </a><a href="#name-server-state" class="section-name selfRef">Server State</a>
         </h3>
 <p id="appendix-A.5-1">The IdP can represent the following state in any storage model.<a href="#appendix-A.5-1" class="pilcrow">¶</a></p>
-<table class="center" id="table-12">
-          <caption><a href="#table-12" class="selfRef">Table 12</a></caption>
+<table class="center" id="table-9">
+          <caption><a href="#table-9" class="selfRef">Table 9</a></caption>
 <thead>
             <tr>
               <th class="text-left" rowspan="1" colspan="1">Record</th>
@@ -5345,8 +5273,8 @@ unless the target RAS issued a refresh token.<a href="#appendix-A.4-5" class="pi
           </tbody>
         </table>
 <p id="appendix-A.5-3">Each presentation has the following effects.<a href="#appendix-A.5-3" class="pilcrow">¶</a></p>
-<table class="center" id="table-13">
-          <caption><a href="#table-13" class="selfRef">Table 13</a></caption>
+<table class="center" id="table-10">
+          <caption><a href="#table-10" class="selfRef">Table 10</a></caption>
 <thead>
             <tr>
               <th class="text-left" rowspan="1" colspan="1">Event</th>
@@ -5529,8 +5457,8 @@ hop H0.<a href="#appendix-B-2" class="pilcrow">¶</a></p>
 request as a resource server, then acts as a client to obtain a token
 for the issue tracker API. It makes three token requests on the first
 call. Each response carries its result in <code>access_token</code>.<a href="#appendix-B.1-1" class="pilcrow">¶</a></p>
-<table class="center" id="table-14">
-          <caption><a href="#table-14" class="selfRef">Table 14</a></caption>
+<table class="center" id="table-11">
+          <caption><a href="#table-11" class="selfRef">Table 11</a></caption>
 <thead>
             <tr>
               <th class="text-left" rowspan="1" colspan="1">Server</th>
@@ -5576,8 +5504,8 @@ receives Alice's ID Token.<a href="#appendix-B.1-3" class="pilcrow">¶</a></p>
           </h4>
 <p id="appendix-B.1.1-1">ToolGateway has client registrations at GatewayRAS, the IdP, and
 TrackerRAS, each with its own client identifier.<a href="#appendix-B.1.1-1" class="pilcrow">¶</a></p>
-<table class="center" id="table-15">
-            <caption><a href="#table-15" class="selfRef">Table 15</a></caption>
+<table class="center" id="table-12">
+            <caption><a href="#table-12" class="selfRef">Table 12</a></caption>
 <thead>
               <tr>
                 <th class="text-left" rowspan="1" colspan="1">Server</th>
@@ -5944,42 +5872,26 @@ Alice.<a href="#appendix-B.1.5-7" class="pilcrow">¶</a></p>
 <a href="#appendix-B.1.6" class="section-number selfRef">B.1.6. </a><a href="#name-reuse-and-error-handling" class="section-name selfRef">Reuse and Error Handling</a>
           </h4>
 <p id="appendix-B.1.6-1">ToolGateway validates each incoming call before checking its cache. In
-this example, it matches the incoming authorization by considering a
-cached tracker token only if AgentApp presents the same incoming access
-token. A second redemption of AgentApp's ID-JAG at GatewayRAS can create
-a different authorization for H0 that does not permit continuation
-(<a href="#hop-activation" class="auto internal xref">Section 4.2.1</a>).<a href="#appendix-B.1.6-1" class="pilcrow">¶</a></p>
+this example, it reuses a cached tracker token only when AgentApp
+presents the same incoming access token. A second redemption of
+AgentApp's ID-JAG at GatewayRAS can create a different authorization for
+H0 that does not permit continuation (<a href="#hop-activation" class="auto internal xref">Section 4.2.1</a>).<a href="#appendix-B.1.6-1" class="pilcrow">¶</a></p>
 <p id="appendix-B.1.6-2">ToolGateway checks that the user, tenant, actor, key, and source hop
 match and that the cached tracker token is valid and covers the lookup
 (<a href="#token-reuse" class="auto internal xref">Appendix A.4</a>). If no cached token qualifies, ToolGateway starts
 again at <a href="#example-gateway-ica" class="auto internal xref">Appendix B.1.3</a>. It signs a fresh proof for each issue
 tracker API call.<a href="#appendix-B.1.6-2" class="pilcrow">¶</a></p>
 <p id="appendix-B.1.6-3">ToolGateway handles errors and lost responses as described in
-<a href="#client-recovery" class="auto internal xref">Section 4.6</a>. In this deployment, some errors have the following
-effects.<a href="#appendix-B.1.6-3" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="appendix-B.1.6-4.1">
-              <p id="appendix-B.1.6-4.1.1">If GatewayRAS returns <code>invalid_request</code> for a well-formed request
-with a valid access token, ToolGateway stops this attempt. The access token might authorize the gateway call without
-permitting continuation (<a href="#assertion-error-response" class="auto internal xref">Section 4.3.3.4</a>).<a href="#appendix-B.1.6-4.1.1" class="pilcrow">¶</a></p>
-</li>
-            <li class="normal" id="appendix-B.1.6-4.2">
-              <p id="appendix-B.1.6-4.2.1">If the IdP returns <code>access_denied</code>, ToolGateway cannot complete the
-lookup. A request for another target might still succeed.<a href="#appendix-B.1.6-4.2.1" class="pilcrow">¶</a></p>
-</li>
-            <li class="normal" id="appendix-B.1.6-4.3">
-              <p id="appendix-B.1.6-4.3.1">After <code>invalid_continuation</code>, ToolGateway depends on AgentApp to
-establish a new chain (<a href="#permanent-failure" class="auto internal xref">Section 4.6.1</a>). Ending the chain does
-not invalidate a cached tracker token that still qualifies for reuse
-(<a href="#lifecycle" class="auto internal xref">Section 5</a>).<a href="#appendix-B.1.6-4.3.1" class="pilcrow">¶</a></p>
-</li>
-          </ul>
-<p id="appendix-B.1.6-5">A later request can receive a partial grant. Suppose AgentApp asks
+<a href="#client-recovery" class="auto internal xref">Section 4.6</a>. After <code>invalid_continuation</code>, it depends on
+AgentApp to establish a new chain (<a href="#permanent-failure" class="auto internal xref">Section 4.6.1</a>). Ending the
+chain does not invalidate a cached tracker token that still qualifies
+for reuse (<a href="#lifecycle" class="auto internal xref">Section 5</a>).<a href="#appendix-B.1.6-3" class="pilcrow">¶</a></p>
+<p id="appendix-B.1.6-4">A later request can receive a partial grant. Suppose AgentApp asks
 ToolGateway to close the ticket. With a fresh assertion, ToolGateway
 requests <code>tickets.read tickets.write</code> and authorization details for the
 update. Current policy permits only <code>tickets.read</code>, so the IdP grants
-that scope and none of the requested details.<a href="#appendix-B.1.6-5" class="pilcrow">¶</a></p>
-<div class="alignLeft art-text artwork" id="appendix-B.1.6-6">
+that scope and none of the requested details.<a href="#appendix-B.1.6-4" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="appendix-B.1.6-5">
 <pre>
 HTTP/1.1 200 OK
 Content-Type: application/json
@@ -5994,13 +5906,13 @@ Pragma: no-cache
   "scope": "tickets.read",
   "authorization_details": []
 }
-</pre><a href="#appendix-B.1.6-6" class="pilcrow">¶</a>
+</pre><a href="#appendix-B.1.6-5" class="pilcrow">¶</a>
 </div>
-<p id="appendix-B.1.6-7">The ID-JAG carries the same scope and can omit <code>authorization_details</code>
+<p id="appendix-B.1.6-6">The ID-JAG carries the same scope and can omit <code>authorization_details</code>
 (<a href="#success-response" class="auto internal xref">Section 4.4.6</a>). Closing the ticket requires <code>tickets.write</code>, so
 ToolGateway skips redemption and reports the missing permission to
 AgentApp instead of repeating the request. Issuing the ID-JAG added a
-hop even though ToolGateway does not redeem it.<a href="#appendix-B.1.6-7" class="pilcrow">¶</a></p>
+hop even though ToolGateway does not redeem it.<a href="#appendix-B.1.6-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
