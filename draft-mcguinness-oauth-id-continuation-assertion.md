@@ -3489,9 +3489,10 @@ JWT Authorization Grant specifications, on whose work this document builds.
   limit is exhausted.
 
 * Aligned the continuation exchange with ID-JAG -06, including partial
-  grants, an omitted `resource`, and `tenant`. The IdP verifies that the
-  target RAS supports `jwt-dpop` and denies continuation while the user's
-  account is disabled.
+  grants and an omitted `resource`. A multi-tenant IdP takes `tenant`
+  from the chain authorization. The IdP verifies that the target RAS
+  supports `jwt-dpop` and denies continuation while the user's account is
+  disabled.
 
 * Stopped treating root client authentication as delegation, removed the
   actor-depth limit, and required inherited `act` objects to be preserved
@@ -3510,19 +3511,22 @@ JWT Authorization Grant specifications, on whose work this document builds.
   separate CAI identifies the issuer of the accepted ID-JAG and verifies
   that the RAS applied the binding rules.
 
-* Required clients to verify trust in the IdP independently of the CAI,
-  check `issued_token_type`, and not redeem an ID-JAG that they detect
-  has a missing or mismatched key binding. Allowed OpenID Connect
-  Discovery as a fallback for IdP metadata.
+* Required clients to verify trust in the IdP independently of the CAI
+  before retrieving its metadata, to check `issued_token_type`, and to
+  skip redemption on detecting a missing or mismatched key binding.
+  Allowed OpenID Connect Discovery as a fallback for IdP metadata.
 
 * Required `ES384` and `PS256` at the IdP and at least one of them at the
   CAI. Recommended `ML-DSA-65` and `kid`, and set a minimum RSA key size
   of 3072 bits.
 
-* Revised error codes and precedence. Authorization failures now result
-  in `access_denied` instead of `unauthorized_client`, and temporarily
-  unavailable information results in HTTP 503. Added optional
-  `insufficient_user_authentication` and client recovery guidance.
+* Revised error codes and precedence. The IdP now returns
+  `access_denied`, instead of `unauthorized_client` or `invalid_target`,
+  when the actor may not continue or the audience is not permitted.
+  `unauthorized_client` now reports only grant type restrictions. Added
+  `access_denied` at the CAI, HTTP 503 for temporarily unavailable
+  information, optional `insufficient_user_authentication`, and client
+  recovery guidance.
 
 * Rewrote the introduction, reorganized Section 4 by protocol step, and
   revised the examples and implementation guidance.
