@@ -435,9 +435,9 @@ allows for each CAI ({{assertion-validation}}).
 
 ## Claims {#assertion-claims}
 
-In the following example, `act` identifies the continuing client, `cnf`
-identifies its key (Section 6.1 of {{RFC9449}}), and the handle lets the
-IdP identify the user.
+In the following example, `act` identifies the current actor, `cnf`
+identifies the continuing client's key (Section 6.1 of {{RFC9449}}), and
+the handle lets the IdP identify the user.
 
 ~~~ json
 {
@@ -1479,8 +1479,9 @@ The following is an example of an ID-JAG that the IdP returns in a
 continuation exchange ({{example-gateway-continue}}).
 
 * The `client_id` is `tracker-gw-27`, the client's identifier at the
-  target RAS. It differs from the `sub` in the outer `act`, which keeps
-  the client's canonical identity, `tool-gateway`.
+  target RAS. The outermost `act` identifies the current actor by its
+  canonical `iss` and `sub`, `https://gateway.example/` and
+  `tool-gateway`.
 * The root ID-JAG has no `act`, so there is no nested `act`.
 * The `tenant` claim identifies the user's tenant at the IdP. The target
   RAS uses `acme-tracker` for the same tenant (`aud_tenant`).
