@@ -1410,7 +1410,8 @@ rules.
 * If only the chain's authentication context (`auth_time`, `acr`, `amr`)
   prevents the IdP from permitting the audience or the minimum grant
   below, the error is `insufficient_user_authentication` (Section 9.3 of
-  {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
+  {{I-D.ietf-oauth-identity-assertion-authz-grant}}) instead of the one
+  otherwise specified.
 
 The following table gives the minimum grant for each form of request.
 The IdP returns the listed error if it cannot meet that minimum or if
