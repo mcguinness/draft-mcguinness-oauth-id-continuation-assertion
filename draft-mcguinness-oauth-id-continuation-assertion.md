@@ -692,6 +692,11 @@ If the RAS binds the handle, it MUST do so together with issuing the
 access token. It exposes the binding only within its trust domain
 ({{handle-disclosure}}).
 
+When the RAS accepts a different ID-JAG, it MUST NOT add that ID-JAG's
+handle to an existing authorization or replace the handle bound to one.
+Otherwise, an access token issued earlier could be used to continue from
+the newer hop, avoiding the revocation and restrictions of its own chain.
+
 The RAS MUST associate all successful redemptions of the same
 continuation-capable ID-JAG, including retries, with the same hop. The
 validated issuer, handle, and `tenant` claim, if present, identify the

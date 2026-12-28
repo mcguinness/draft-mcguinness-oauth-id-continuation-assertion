@@ -785,6 +785,21 @@ Unless a case says otherwise, assume:
 * Sections: 4.2, 4.2.1, 4.2.2, 4.3.1.2, 4.3.2, 4.3.2.1, 4.3.3.4, A.4, B.1.6,
   B.2.2.
 
+### 50. A second ID-JAG for the same user and client
+
+* State: AgentApp redeems ID-JAG A, which GatewayRAS accepts without
+  binding its handle. AgentApp then redeems ID-JAG B, the root of another
+  chain for the same user, and GatewayRAS permits continuation.
+* Request: ToolGateway presents the access token issued for ID-JAG A to
+  GatewayRAS, acting as the CAI.
+* Response: `invalid_request`. GatewayRAS binds B's handle only to the
+  authorization that results from B, so the token for A has no bound
+  handle.
+* Variant: GatewayRAS bound A's handle, and A's chain has ended. The CAI
+  can issue an assertion for A's hop. The IdP rejects it with
+  `invalid_continuation`. The token for A cannot continue on B's chain.
+* Sections: 4.2, 4.2.1, 4.3.1.2 (check 5), 4.3.3.4, 5.3.
+
 ## Gateway Response Processing
 
 ### 34. IdP trust and metadata
