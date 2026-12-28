@@ -1173,9 +1173,9 @@ configured mapping still determines actor identity
 For example, ToolGateway has a different client identifier at each
 server ({{example-gateway-provisioning}}). GatewayRAS and the IdP map
 their own registrations to the same actor. For the onward ID-JAG, the
-IdP also looks up the client identifier at TrackerRAS that corresponds to
-ToolGateway's client at the IdP ({{onward-actor}}). The following figure
-shows both.
+IdP uses ToolGateway's registration, not the actor, to look up its client
+identifier at TrackerRAS ({{onward-actor}}), as shown in the following
+figure.
 
 ~~~
   Client at GatewayRAS              Client at the IdP
@@ -1207,12 +1207,11 @@ Evaluation order can vary only if the outcome, including the error, is
 identical. For retry exceptions see {{idempotent-retry}}.
 
 As an exception, once the request parameters and grant type pass, the IdP
-MAY validate the DPoP proof before it validates the assertion. This
-covers only checks that do not depend on the assertion. If the proof
-passes all of them except for a missing or incorrect required nonce, the
-IdP returns `use_dpop_nonce`. It returns `invalid_dpop_proof` for a
-missing proof or any other defect. The IdP compares the proof's key with
-the assertion's `cnf.jkt` in the listed order.
+MAY validate the DPoP proof before the assertion. It returns
+`use_dpop_nonce` if a missing or incorrect required nonce is the only
+defect it finds, and `invalid_dpop_proof` for a missing proof or any other
+defect. The IdP still compares the proof's key with the assertion's
+`cnf.jkt` in the listed order.
 
 1. Request parameters and grant type, in order.
 
@@ -1449,9 +1448,8 @@ profile.
 `client_id` is the target RAS's identifier for the client that
 authenticated to the IdP (Section 5.1 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}). It can differ from
-that client's identifier at the IdP. Several clients can map to one
-actor, so the IdP looks up `client_id` from the authenticated client and
-not from the actor alone.
+that client's identifier at the IdP. The actor alone does not determine
+it, because several clients can map to one actor.
 
 #### Example ID-JAG for TrackerRAS {#onward-example}
 
@@ -1551,10 +1549,9 @@ includes the following.
 * The CAI's signing keys ({{issuer-trust}}).
 * The target RAS's metadata, if the IdP uses it to confirm support for
   the DPoP-bound JWT grant ({{continuation-authorization}}).
-* The status of the user's account and the user's and client's
-  identifiers at the target RAS ({{continuation-authorization}}). If the
-  IdP knows that the account is disabled or that no identifier exists, it
-  returns `access_denied` instead.
+* The user's account status, and the user's and client's identifiers at
+  the target RAS. A known disabled account or missing identifier results
+  in `access_denied` instead ({{continuation-authorization}}).
 
 State can become unavailable after reservation, so a 503 does not tell
 the client whether the IdP reserved the assertion. The client can retry
