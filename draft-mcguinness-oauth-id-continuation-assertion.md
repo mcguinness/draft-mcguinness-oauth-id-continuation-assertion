@@ -42,6 +42,7 @@ author:
 
 normative:
   RFC6749:
+  RFC7518:
   RFC7519:
   RFC7523:
   RFC7638:
@@ -54,9 +55,16 @@ normative:
   RFC9110:
   RFC9396:
   RFC9449:
+  RFC9964:
   I-D.ietf-oauth-identity-assertion-authz-grant:
   I-D.ietf-oauth-transaction-tokens:
   I-D.parecki-oauth-jwt-dpop-grant:
+  OIDC.Discovery:
+    title: "OpenID Connect Discovery 1.0 incorporating errata set 2"
+    target: "https://openid.net/specs/openid-connect-discovery-1_0.html"
+    date: 2023-12
+    author:
+      - org: "OpenID Foundation"
   OIDC.FrontChannelLogout:
     title: "OpenID Connect Front-Channel Logout 1.0"
     target: "https://openid.net/specs/openid-connect-frontchannel-1_0.html"
@@ -402,7 +410,7 @@ validates it ({{validation}}). The assertion serves as a Token Exchange
 `subject_token` {{RFC8693}}. The JWT profile of {{RFC7523}} does not
 apply.
 
-## Token Type and Media Type {#names}
+## Token Type, Media Type, and Signing Algorithms {#names}
 
 The Identity Continuation Assertion is a JWT {{RFC7519}} in JSON Web
 Signature (JWS) Compact Serialization. {{iana}} registers its token type
@@ -419,6 +427,12 @@ header parameter to `oauth-identity-continuation+jwt`. The CAI MUST sign
 the assertion with an asymmetric algorithm the IdP accepts
 ({{security-alg}}). The assertion MUST NOT be encrypted with JSON Web
 Encryption (JWE) or use nested signing.
+
+The IdP MUST support both `ES384` and `PS256` {{RFC7518}}, and the CAI
+MUST support at least one of them. The CAI and the IdP SHOULD also
+support `ML-DSA-65` {{RFC9964}}. An RSA key used to sign assertions MUST
+be at least 3072 bits. The IdP decides which supported algorithms it
+allows for each CAI ({{assertion-validation}}).
 
 ## Claims {#assertion-claims}
 
@@ -956,10 +970,14 @@ The client checks the response as follows.
 
 * If the IdP publishes metadata, the client retrieves it using the
   returned issuer identifier and the `oauth-authorization-server`
-  well-known URI suffix (Section 3 of {{RFC8414}}). Before sending the
-  assertion or its credentials to `token_endpoint`, the client MUST
-  verify that the metadata's `issuer` exactly matches
-  `identity_continuation_authorization_server`.
+  well-known URI suffix (Section 3 of {{RFC8414}}). If that retrieval
+  fails, the client MAY retrieve the metadata from the location defined
+  in Section 4 of {{OIDC.Discovery}} instead.
+* Before sending the assertion or its credentials to the metadata's
+  `token_endpoint`, the client MUST verify that the metadata's `issuer`
+  exactly matches `identity_continuation_authorization_server`,
+  whichever location provided the metadata. If the values differ, the
+  client stops and does not try the other location.
 * If the IdP publishes no metadata, the client uses configuration bound
   to that identifier.
 
@@ -1270,7 +1288,8 @@ The IdP verifies these properties of `subject_token`.
   `cnf.jkt` is a base64url-encoded SHA-256 thumbprint. Malformed `cnf`
   fails here.
 * `alg` specifies an asymmetric signature algorithm on the IdP's
-  allowlist ({{security-alg}}, {{RFC8725}}).
+  allowlist for that issuer ({{security-alg}}, {{RFC8725}}). An RSA
+  signing key meets the minimum size in {{names}}.
 * The signature verifies with a key from the issuer's trusted
   configuration ({{issuer-trust}}), whatever tenant or RAS that key is
   trusted for. Once the handle identifies the hop, the IdP checks that
@@ -2097,6 +2116,20 @@ another JWT such as an ID-JAG. The algorithm allowlist excludes
 unsigned and symmetric alternatives. Trusted issuer configuration
 prevents attacker-selected verification keys.
 
+`ES384` and `PS256` rely on different mathematical problems, so an
+issuer can change algorithms if only one is weakened. A sufficiently
+capable quantum computer could break both. Deployments need to plan a
+transition to `ML-DSA-65` or another post-quantum algorithm. After an
+issuer changes algorithms, removing the old one from the IdP's allowlist
+for that issuer prevents a downgrade. The IdP then also rejects
+unexpired assertions signed with the old algorithm, including on
+idempotent retry ({{issuer-trust}}). In a planned transition, it can
+wait until those assertions have expired, allowing for clock skew
+({{validation-replay}}).
+
+This transition protects only the assertion. ID-JAGs, DPoP proofs, and
+client authentication use separately chosen algorithms.
+
 # Privacy Considerations {#privacy}
 
 The ID-JAG client, accepting RAS, CAI, continuing client, IdP, and
@@ -2440,6 +2473,13 @@ Before deployment, check the configuration of each participant
   * If its registrations are tenant-specific, a client registration that
     applies to each tenant whose chains the client continues
     ({{client-identity}}).
+  * A signing algorithm that it and the CAI both support, allowed for
+    that CAI, and the CAI's verification key for that algorithm
+    ({{names}}, {{issuer-trust}}). The protocol does not negotiate the
+    algorithm, so the IdP and the CAI agree on it before the CAI issues
+    assertions.
+  * For `ML-DSA-65`, a token endpoint that accepts larger requests. The
+    signature alone takes 4,412 characters in the assertion.
 
 * Each RAS from which workloads continue lists the continuation grant
   profile in its metadata ({{metadata-ras}}). As with the base profile,
@@ -3281,8 +3321,12 @@ JWT Authorization Grant specifications, on whose work this document builds.
 * Clients: Required clients to verify IdP trust independently of the CAI
   response and before retrieving IdP metadata, check
   `issued_token_type`, and skip redemption on detecting a missing or
-  mismatched key binding. Added recovery guidance for each token
-  endpoint.
+  mismatched key binding. Allowed OpenID Connect Discovery as a fallback
+  for IdP metadata. Added recovery guidance for each token endpoint.
+
+* Signing: Required IdPs to support `ES384` and `PS256`, and CAIs to
+  support at least one of them. Recommended `ML-DSA-65` and set a minimum
+  RSA key size of 3072 bits.
 
 * Errors: Revised error precedence. The CAI and IdP use `access_denied`
   for authorization failures and HTTP 503 when required state or
