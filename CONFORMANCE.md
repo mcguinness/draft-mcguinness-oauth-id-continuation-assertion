@@ -455,6 +455,10 @@ Unless a case says otherwise, assume:
   response is HTTP 503 and the reservation remains. A later
   presentation of the assertion gets `invalid_request` while no grant
   exists (check 5). The client obtains a fresh assertion.
+* Contrast: on a first presentation, the CAI's signing keys are
+  unavailable and the assertion also has a malformed `cnf`, the wrong
+  `aud`, or no `jti`. The response is `invalid_request` (check 2),
+  because the claim checks precede the signature check.
 * Contrast: the IdP retrieves the CAI's JWK Set, but the set does not
   contain the key that signed the assertion. The response is
   `invalid_request` (check 2), because nothing is unavailable.
@@ -467,7 +471,8 @@ Unless a case says otherwise, assume:
   that tenant policy does not permit to continue, or whose subject
   token resolves to no lifecycle anchor, gets an ordinary ID-JAG
   without that state.
-* Sections: 4.1.2, 4.4.4, 4.4.4.2, 4.4.4.3, 4.4.7, 4.4.8, 5.3, 5.4, 6.3.
+* Sections: 4.1.2, 4.4.4, 4.4.4.1, 4.4.4.2, 4.4.4.3, 4.4.7, 4.4.8, 5.3, 5.4,
+  6.3.
 
 ### 22. Client authentication fails and shared state is unavailable
 
