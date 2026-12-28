@@ -6452,98 +6452,61 @@ JWT Authorization Grant specifications, on whose work this document builds.<a hr
 <p id="appendix-E-2">-03<a href="#appendix-E-2" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="appendix-E-3.1">
-          <p id="appendix-E-3.1.1">Chains and grants at the IdP:<a href="#appendix-E-3.1.1" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="appendix-E-3.1.2.1">
-              <p id="appendix-E-3.1.2.1.1">Each chain now has its own authorization. IdP policy controls shared
-limits. New root ID-JAGs omit the handle when an applicable shared
-hop-count limit is exhausted.<a href="#appendix-E-3.1.2.1.1" class="pilcrow">¶</a></p>
-</li>
-            <li class="normal" id="appendix-E-3.1.2.2">
-              <p id="appendix-E-3.1.2.2.1">Aligned continuation with ID-JAG -06, including partial grants.
-Defined minimum grants and how to handle an omitted <code>resource</code>.<a href="#appendix-E-3.1.2.2.1" class="pilcrow">¶</a></p>
-</li>
-            <li class="normal" id="appendix-E-3.1.2.3">
-              <p id="appendix-E-3.1.2.3.1">Root client authentication no longer implies delegation. Removed the
-actor-depth limit. The IdP preserves inherited <code>act</code> objects
-unchanged or denies issuance.<a href="#appendix-E-3.1.2.3.1" class="pilcrow">¶</a></p>
-</li>
-            <li class="normal" id="appendix-E-3.1.2.4">
-              <p id="appendix-E-3.1.2.4.1">Allowed the IdP to return <code>insufficient_user_authentication</code> when
-access requires stronger or more recent authentication.<a href="#appendix-E-3.1.2.4.1" class="pilcrow">¶</a></p>
-</li>
-            <li class="normal" id="appendix-E-3.1.2.5">
-              <p id="appendix-E-3.1.2.5.1">Required the IdP to verify target support for <code>jwt-dpop</code>.
-Multi-tenant IdPs derive <code>tenant</code> from the chain authorization.<a href="#appendix-E-3.1.2.5.1" class="pilcrow">¶</a></p>
-</li>
-            <li class="normal" id="appendix-E-3.1.2.6">
-              <p id="appendix-E-3.1.2.6.1">Allowed the IdP to resolve a session anchor from its own records.
-Required it to deny continuation while the user's account is disabled
-and to look up the target client from the authenticated client.<a href="#appendix-E-3.1.2.6.1" class="pilcrow">¶</a></p>
-</li>
-            <li class="normal" id="appendix-E-3.1.2.7">
-              <p id="appendix-E-3.1.2.7.1">Optional idempotent retry now requires the same OAuth client and
-follows ordinary validation except for limits and authorization.
-This replaces the request fingerprint, reservation states, and retry
-window of -02.<a href="#appendix-E-3.1.2.7.1" class="pilcrow">¶</a></p>
-</li>
-          </ul>
+          <p id="appendix-E-3.1.1">Gave each chain its own authorization and left shared limits to IdP
+policy. A new root ID-JAG omits the handle when a shared hop-count
+limit is exhausted.<a href="#appendix-E-3.1.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-E-3.2">
-          <p id="appendix-E-3.2.1">RAS and CAI:<a href="#appendix-E-3.2.1" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="appendix-E-3.2.2.1">
-              <p id="appendix-E-3.2.2.1.1">The RAS binds a handle only when it permits continuation. This
-replaces the separate eligibility record of -02. An access token
-supports continuation only from the hop of the ID-JAG used to obtain
-it.<a href="#appendix-E-3.2.2.1.1" class="pilcrow">¶</a></p>
-</li>
-            <li class="normal" id="appendix-E-3.2.2.2">
-              <p id="appendix-E-3.2.2.2.1">A separate CAI identifies the issuer of the accepted ID-JAG and
-verifies that the RAS applied the binding rules when it produced the
-evidence.<a href="#appendix-E-3.2.2.2.1" class="pilcrow">¶</a></p>
-</li>
-            <li class="normal" id="appendix-E-3.2.2.3">
-              <p id="appendix-E-3.2.2.3.1">Required a Transaction Token to identify the RAS authorization, and
-the actor mapping to match the chain's tenant where mappings differ.<a href="#appendix-E-3.2.2.3.1" class="pilcrow">¶</a></p>
-</li>
-            <li class="normal" id="appendix-E-3.2.2.4">
-              <p id="appendix-E-3.2.2.4.1">Required authenticated actor assignment for forwarded and scheduled
-work. Excluded <code>authorization_details</code> from CAI requests.<a href="#appendix-E-3.2.2.4.1" class="pilcrow">¶</a></p>
-</li>
-            <li class="normal" id="appendix-E-3.2.2.5">
-              <p id="appendix-E-3.2.2.5.1">Limited the access token binding requirement to ID-JAGs whose <code>cnf</code>
-contains <code>jkt</code>.<a href="#appendix-E-3.2.2.5.1" class="pilcrow">¶</a></p>
-</li>
-          </ul>
+          <p id="appendix-E-3.2.1">Aligned the continuation exchange with ID-JAG -06, including partial
+grants and an omitted <code>resource</code>. A multi-tenant IdP takes <code>tenant</code>
+from the chain authorization. The IdP verifies that the target RAS
+supports <code>jwt-dpop</code> and denies continuation while the user's account is
+disabled.<a href="#appendix-E-3.2.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-E-3.3">
-          <p id="appendix-E-3.3.1">Clients: Required clients to verify IdP trust independently of the CAI
-response and before retrieving IdP metadata, check
-<code>issued_token_type</code>, and skip redemption on detecting a missing or
-mismatched key binding. Allowed OpenID Connect Discovery as a fallback
-for IdP metadata. Added recovery guidance for each token endpoint.<a href="#appendix-E-3.3.1" class="pilcrow">¶</a></p>
+          <p id="appendix-E-3.3.1">Stopped treating root client authentication as delegation, removed the
+actor-depth limit, and required inherited <code>act</code> objects to be preserved
+unchanged.<a href="#appendix-E-3.3.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-E-3.4">
-          <p id="appendix-E-3.4.1">Signing: Required IdPs to support <code>ES384</code> and <code>PS256</code>, and CAIs to
-support at least one of them. Recommended <code>ML-DSA-65</code> and set a minimum
-RSA key size of 3072 bits. Recommended <code>kid</code> and a key refresh when the
-IdP does not recognize it.<a href="#appendix-E-3.4.1" class="pilcrow">¶</a></p>
+          <p id="appendix-E-3.4.1">Simplified optional idempotent retry. A retry comes from the same OAuth
+client and skips only limits and authorization. Removed the request
+fingerprint, reservation states, and retry window.<a href="#appendix-E-3.4.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-E-3.5">
-          <p id="appendix-E-3.5.1">Errors: Revised error precedence. The CAI and IdP use <code>access_denied</code>
-for authorization failures and HTTP 503 when required information is
-temporarily unavailable. Only grant-type restrictions
-trigger <code>unauthorized_client</code>. The IdP can validate the DPoP proof
-before the assertion.<a href="#appendix-E-3.5.1" class="pilcrow">¶</a></p>
+          <p id="appendix-E-3.5.1">Made a bound handle mean that the RAS permits continuation, replacing
+the eligibility record. An access token supports continuation only from
+the hop of the ID-JAG used to obtain it.<a href="#appendix-E-3.5.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-E-3.6">
-          <p id="appendix-E-3.6.1">Document: Rewrote the introduction, added a comparison with RFC 10092,
-reorganized Section 4 by protocol step, and changed the gateway
-example to an issue tracker. Added guidance for a minimal
-implementation and IdP state, metadata examples, a partial grant
-example, and a scheduled example in which the root client and workload
-differ.<a href="#appendix-E-3.6.1" class="pilcrow">¶</a></p>
+          <p id="appendix-E-3.6.1">Required authenticated actor assignment for forwarded and scheduled
+requests and excluded <code>authorization_details</code> from CAI requests. A
+separate CAI identifies the issuer of the accepted ID-JAG and verifies
+that the RAS applied the binding rules.<a href="#appendix-E-3.6.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-E-3.7">
+          <p id="appendix-E-3.7.1">Required clients to verify trust in the IdP independently of the CAI
+before retrieving its metadata, to check <code>issued_token_type</code>, and to
+skip redemption on detecting a missing or mismatched key binding.
+Allowed OpenID Connect Discovery as a fallback for IdP metadata.<a href="#appendix-E-3.7.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-E-3.8">
+          <p id="appendix-E-3.8.1">Required <code>ES384</code> and <code>PS256</code> at the IdP and at least one of them at the
+CAI. Recommended <code>ML-DSA-65</code> and <code>kid</code>, and set a minimum RSA key size
+of 3072 bits.<a href="#appendix-E-3.8.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-E-3.9">
+          <p id="appendix-E-3.9.1">Revised error codes and precedence. The IdP now returns
+<code>access_denied</code>, instead of <code>unauthorized_client</code> or <code>invalid_target</code>,
+when the actor may not continue or the audience is not permitted.
+<code>unauthorized_client</code> now reports only grant type restrictions. Added
+<code>access_denied</code> at the CAI, HTTP 503 for temporarily unavailable
+information, optional <code>insufficient_user_authentication</code>, and client
+recovery guidance.<a href="#appendix-E-3.9.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-E-3.10">
+          <p id="appendix-E-3.10.1">Rewrote the introduction, reorganized Section 4 by protocol step, and
+revised the examples and implementation guidance.<a href="#appendix-E-3.10.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <p id="appendix-E-4">-02<a href="#appendix-E-4" class="pilcrow">¶</a></p>
