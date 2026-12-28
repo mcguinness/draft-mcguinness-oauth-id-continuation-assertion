@@ -1149,13 +1149,18 @@ Table of Contents
 
 4.3.5.  Validating the IdP Issuer Identifier
 
-   Before using the issuer identifier received with the assertion to
-   retrieve metadata, or sending the assertion or client credentials to
-   the IdP, the client MUST verify, independently of the CAI response,
-   that it trusts the IdP for continuation from the accepting RAS.  It
-   can use local configuration or federation policy.  Without this
-   check, a compromised CAI could direct the client to a URL or token
-   endpoint of its choice.
+   The client MUST verify, independently of the CAI response, that it
+   trusts the identified IdP for continuation from the accepting RAS
+   before doing either of the following.
+
+   *  Retrieving authorization server metadata using the returned issuer
+      identifier.
+
+   *  Sending the assertion or client credentials to the IdP.
+
+   The client can use local configuration or federation policy to
+   establish trust.  Without this check, a compromised CAI could direct
+   the client to a URL or token endpoint of its choice.
 
    If the IdP publishes metadata, the client retrieves it using the
    issuer identifier and the oauth-authorization-server well-known URI
@@ -1387,11 +1392,13 @@ Table of Contents
    lets the IdP choose among some grant errors, and Section 4.4.8
    defines exceptions for retry.
 
-   As an exception, once the first check passes, the IdP MAY validate
-   the DPoP proof before the assertion.  It then returns use_dpop_nonce
-   if the only defect it finds is a missing or incorrect required nonce,
-   and invalid_dpop_proof for a missing proof or any other defect.  It
-   still compares the proof's key with cnf.jkt in the listed order.
+   As an exception, once the IdP establishes that the request is well
+   formed and that the client is permitted to make it, the IdP MAY
+   validate the DPoP proof before the assertion.  It then returns
+   use_dpop_nonce if the only defect it finds is a missing or incorrect
+   required nonce, and invalid_dpop_proof for a missing proof or any
+   other defect.  It still compares the proof's key with cnf.jkt in the
+   listed order.
 
    Appendix A.5 summarizes the IdP's state and how validation, issuance,
    and retries affect it.
@@ -1423,9 +1430,10 @@ Table of Contents
    The IdP MAY select a configured key by kid.  It never obtains keys
    from jku, x5u, or embedded jwk headers.
 
-   Any key configured for the issuer can verify the signature.  Once the
-   handle identifies the hop, the IdP checks that it trusts the issuer
-   and key for that hop's tenant and RAS (Section 4.4.4).
+   The IdP can use any verification key configured for the issuer at
+   this step.  Once the handle identifies the hop, the IdP checks that
+   it trusts the issuer and key for that hop's tenant and RAS
+   (Section 4.4.4).
 
 4.4.4.2.  Replay Prevention
 
