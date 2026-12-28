@@ -3579,11 +3579,13 @@ JWT Authorization Grant specifications, on whose work this document builds.
 
 * Stopped treating root client authentication as delegation, removed the
   actor-depth limit, and required inherited `act` objects to be preserved
-  unchanged.
+  unchanged. If policy forbids disclosing an `act`, the IdP denies the
+  request instead of shortening it.
 
 * Simplified optional idempotent retry. A retry comes from the same OAuth
-  client and skips only limits and authorization. Removed the request
-  fingerprint, reservation states, and retry window.
+  client and skips only limits and authorization. A direct comparison of
+  request parameters replaces the request fingerprint. Removed the
+  reservation states and retry window.
 
 * Made a bound handle mean that the RAS permits continuation, replacing
   the eligibility record. An access token supports continuation only from
@@ -3592,7 +3594,8 @@ JWT Authorization Grant specifications, on whose work this document builds.
 * Required authenticated actor assignment for forwarded and scheduled
   requests and excluded `authorization_details` from CAI requests. A
   separate CAI identifies the issuer of the accepted ID-JAG and verifies
-  that the RAS applied the binding rules.
+  that the RAS applied the binding rules. Removed the requirement that the
+  CAI validate attenuated credentials.
 
 * Required clients to verify trust in the IdP independently of the CAI
   before retrieving its metadata, to check `issued_token_type`, and to
@@ -3605,14 +3608,15 @@ JWT Authorization Grant specifications, on whose work this document builds.
 
 * Revised error codes and precedence. The IdP now returns
   `access_denied`, instead of `unauthorized_client` or `invalid_target`,
-  when the actor may not continue or the audience is not permitted.
+  when the actor may not continue, the audience is not permitted, or the
+  user or client has no known identifier at the target RAS.
   `unauthorized_client` now reports only grant type restrictions. Added
   `access_denied` at the CAI, HTTP 503 for temporarily unavailable
   information, optional `insufficient_user_authentication`, and client
   recovery guidance.
 
-* Rewrote the introduction, reorganized Section 4 by protocol step, and
-  revised the examples and implementation guidance.
+* Rewrote the introduction, reorganized "Multi-Hop Cross-Domain Access"
+  by protocol step, and revised the examples and implementation guidance.
 
 -02
 
