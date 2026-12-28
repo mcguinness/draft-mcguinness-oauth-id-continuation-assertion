@@ -2037,6 +2037,12 @@ assertion. Idempotent retries return the same grant
 The IdP applies the authorization for this chain even if the user or
 actor has broader access under another chain ({{chain-authorization}}).
 
+The audience and scope of the incoming access token do not limit onward
+access. A compromised workload that holds a valid token for its API can
+request any access that the chain authorization and current policy permit
+it to obtain. Recording narrow restrictions in the chain authorization
+limits this exposure.
+
 If the chain authorization leaves the choice of actors or targets to
 current policy ({{chain-authorization}}), a later policy change can
 expand the access of an existing chain, including one that outlives
