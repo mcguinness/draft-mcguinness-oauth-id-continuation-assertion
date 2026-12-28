@@ -812,6 +812,9 @@ Unless a case says otherwise, assume:
   base profile.
 * Resulting state: the access token can authorize an issue tracker API
   call under local policy. TrackerRAS ignores the handle.
+* Variant: TrackerRAS does not require client authentication. ToolGateway
+  redeems the ID-JAG without it. The DPoP proof for the key in `cnf` takes
+  the place of the client check, and the redemption succeeds.
 * Contrast: a continuation-aware RAS accepting the same grant must
   bind the access token to the same key and return `token_type` of
   `DPoP`, even if it does not permit continuation.

@@ -2478,8 +2478,9 @@ Before deployment, check the configuration of each participant
 
 * The continuing client needs all of the following.
 
-  * Credentials at each token endpoint and one DPoP key for the three
-    requests in this continuation ({{overview-continuation}},
+  * Credentials at the CAI and the IdP, any credentials the target RAS
+    requires, and one DPoP key for the three requests in this
+    continuation ({{overview-continuation}},
     {{privacy}}). At each endpoint, the key needs to work with an
     algorithm the server accepts. A server can list these algorithms in
     its `dpop_signing_alg_values_supported` metadata (Section 5.1 of
