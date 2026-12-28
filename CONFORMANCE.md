@@ -21,6 +21,9 @@ Unless a case says otherwise, assume:
   DPoP proof is valid for the `cnf` key.
 * An invalid DPoP proof has a defect other than its nonce, so
   `use_dpop_nonce` does not apply (4.4.4).
+* The IdP checks the DPoP proof in the listed order. An IdP that validates
+  the proof itself first (4.4.4) returns `invalid_dpop_proof` for an
+  invalid proof before any error from checks 1 to 4.
 * The client may use this grant type. The IdP trusts the RAS identified
   by `audience` and has established its support for the DPoP-bound JWT
   grant. The user's account at the IdP is enabled. The IdP can resolve

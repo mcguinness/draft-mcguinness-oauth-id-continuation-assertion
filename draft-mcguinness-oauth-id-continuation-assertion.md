@@ -1205,6 +1205,11 @@ the IdP choose among grant errors. The default is `invalid_request`.
 Evaluation order can vary only if the outcome, including the error, is
 identical. For retry exceptions see {{idempotent-retry}}.
 
+After authenticating the client, the IdP MAY validate the DPoP proof
+before the checks below and return `invalid_dpop_proof` or
+`use_dpop_nonce` if the proof itself is missing or invalid. It still
+compares the proof's key with `cnf` in the listed order.
+
 1. Request parameters and grant type, in order.
 
    1. The request includes every required parameter in {{request}},
