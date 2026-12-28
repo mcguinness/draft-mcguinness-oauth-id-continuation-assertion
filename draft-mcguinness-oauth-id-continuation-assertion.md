@@ -3318,14 +3318,25 @@ specification defines no carrier schema.
 
 ### ExpenseService Exchanges the Transaction Token {#example-ica}
 
-ExpenseService sends the request in {{example-gateway-ica}} to its
-configured Expense CAI with its own credential and DPoP key. These
-parameters replace the access token and its type.
+ExpenseService sends the Transaction Token to its configured Expense CAI
+as `subject_token`. It authenticates with its own credential and signs
+the DPoP proof with its own key.
 
 ~~~
-subject_token=<expense-transaction-token>
+POST /token HTTP/1.1
+Host: cai.expenses.example
+Content-Type: application/x-www-form-urlencoded
+DPoP: <expense-service-proof-for-cai>
+
+grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Atoken-exchange
+&requested_token_type=
+  urn%3Aietf%3Aparams%3Aoauth%3Atoken-type%3Aidentity-continuation
+&subject_token=<expense-transaction-token>
 &subject_token_type=
   urn%3Aietf%3Aparams%3Aoauth%3Atoken-type%3Atxn_token
+&client_assertion_type=
+  urn%3Aietf%3Aparams%3Aoauth%3Aclient-assertion-type%3Ajwt-bearer
+&client_assertion=<expense-service-client-jwt-for-cai>
 ~~~
 
 The CAI verifies the TT and checks TTS routing state for
