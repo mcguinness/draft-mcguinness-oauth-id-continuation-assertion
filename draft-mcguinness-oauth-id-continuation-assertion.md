@@ -2807,7 +2807,13 @@ credential for continuation. For other trust arrangements, see
 ### CAI Attestation and ID-JAG Redemption {#rationale-grant-type}
 
 Receiving a caller's access token or ID-JAG conveys no authority to use
-it as one's own. Direct exchange {{RFC8693}} would need rules for
+it as one's own. The access token authorizes the caller to access the
+workload. Validating the caller's proof of possession neither gives the
+workload the caller's key nor establishes the workload's authority to
+continue at the IdP. Similarly, a RAS that receives an ID-JAG as its
+audience is not authorized to present it as another client.
+
+Direct exchange of either token {{RFC8693}} would need rules for
 establishing that authority and binding it to the workload and key
 ({{open-items}}). A handle alone proves neither RAS acceptance nor
 workload association.
