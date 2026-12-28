@@ -414,8 +414,8 @@ profile of {{RFC7523}} does not apply.
 
 ## JWT Header {#names}
 
-The Identity Continuation Assertion is a JWT {{RFC7519}} in JSON Web
-Signature (JWS) Compact Serialization. Its media type is
+The assertion is a JWT {{RFC7519}} in JSON Web Signature (JWS) Compact
+Serialization. Its media type is
 `application/oauth-identity-continuation+jwt` ({{iana}}).
 
 The CAI MUST set the JSON Object Signing and Encryption (JOSE) `typ`
@@ -1075,8 +1075,8 @@ verification under {{assertion-response}}.
 
 The continuing client exchanges the CAI's assertion for an ID-JAG.
 It specifies the target RAS and requested access only in this
-exchange and needs a resolvable client identity at the target RAS
-({{onward-actor}}).
+exchange. The IdP needs a way to resolve the client's identifier at that
+RAS ({{onward-actor}}).
 
 ### Continuation Request {#request}
 
@@ -1359,8 +1359,8 @@ The IdP then applies Section 4.3.3 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}} with these additional
 rules.
 
-* Failure to resolve the user's subject identifier or the continuing
-  client's identifier at the target RAS ({{onward-id-jag}}) yields
+* Failure to resolve the user's subject identifier or the client's
+  identifier at the target RAS ({{onward-id-jag}}) yields
   `access_denied`.
 * When the client omits `resource`, the IdP can issue a grant without
   resource restrictions only if both chain authorization and current
@@ -1398,11 +1398,11 @@ sources shown.
 
 | Claim | Source of the value |
 |:------|:--------------------|
-| `client_id` | Continuing client's identifier at the target RAS ({{onward-actor}}) |
+| `client_id` | Client's identifier at the target RAS ({{onward-actor}}) |
 | `tenant` | User's tenant in the chain authorization |
 | `auth_time`, `acr`, `amr` | Recorded root authentication context |
 | `act` | Current actor and any inherited `act` ({{onward-actor}}) |
-| `cnf` | `jkt` containing the thumbprint of the continuing client's DPoP key |
+| `cnf` | `jkt` from the assertion's `cnf` claim |
 | `identity_continuation_handle` | Fresh handle for the child hop |
 
 #### Tenant and Authentication Context {#onward-subject}
@@ -1452,7 +1452,7 @@ it, because several clients can map to one actor.
 
 #### Example ID-JAG for TrackerRAS {#onward-example}
 
-The following ID-JAG is returned in {{example-gateway-continue}}.
+The IdP returns the following ID-JAG in {{example-gateway-continue}}.
 
 * The `client_id` is `tracker-gw-27`, ToolGateway's client identifier at
   TrackerRAS. It differs from the `sub` in the outer `act`, which keeps
@@ -1528,9 +1528,9 @@ Before redeeming the ID-JAG, the client can also check whether the
 granted access is sufficient for the intended operation
 ({{example-gateway-checklist}}).
 
-For the response to ToolGateway, see {{example-gateway-continue}}.
-For the decoded ID-JAG and its redemption, see {{onward-example}}
-and {{example-gateway-terminal}}.
+See {{example-gateway-continue}} for the response to ToolGateway,
+{{onward-example}} for the decoded ID-JAG, and
+{{example-gateway-terminal}} for its redemption.
 
 ### Error Response {#error-response}
 
@@ -1610,7 +1610,8 @@ present the grant to the target RAS.
 To redeem the ID-JAG, the client uses the DPoP-bound JWT grant
 (`urn:ietf:params:oauth:grant-type:jwt-dpop`) and a fresh proof of
 the bound key ({{I-D.parecki-oauth-jwt-dpop-grant}}, Section 9.11.1.2.1
-of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
+of {{I-D.ietf-oauth-identity-assertion-authz-grant}}). This document
+abbreviates the grant type as `jwt-dpop`.
 
 * A RAS that does not implement continuation can accept this grant
   and may issue a bearer access token under the base profile.
@@ -1650,8 +1651,8 @@ The client handles errors from the IdP ({{validation}}) as follows.
 
 `invalid_target`:
 : The client checks the audience, the resource requirements, and whether
-  the target RAS supports the DPoP-bound JWT grant
-  ({{continuation-authorization}}). It corrects the request or stops.
+  the target RAS supports `jwt-dpop` ({{continuation-authorization}}). It
+  corrects the request or stops.
 
 `invalid_scope`, `invalid_authorization_details`:
 : The client corrects the requested access or requests other access that
@@ -1671,8 +1672,8 @@ The client handles errors from the target RAS (Section 4.4.3 of
   `cnf` claim and that any client authentication matches its
   `client_id`. If the ID-JAG has expired or cannot be used again, the
   client exchanges a fresh assertion for a new one ({{lost-response}}).
-  If the target RAS also rejects the new ID-JAG with `invalid_grant`,
-  the client stops.
+  If the RAS also rejects the new ID-JAG with `invalid_grant`, the
+  client stops.
 
 `access_denied`:
 : The client stops. A new ID-JAG does not resolve the error.
@@ -1805,8 +1806,7 @@ H1 and H3 only ({{lifecycle-ending}}).
 
 ## Chain Authorization {#chain-authorization}
 
-At chain establishment the IdP MUST record the following chain
-authorization.
+When establishing a chain, the IdP MUST record the following.
 
 * The authenticated user and tenant.
 * The authenticated root client ({{root-actor}}).
@@ -2416,10 +2416,10 @@ to the base profile.
 |:------|:-------------------|
 | Root client | None |
 | IdP | Chain and hop state, assertion validation, continuation authorization, replay prevention, and limits ({{root-establishment}}, {{token-exchange}}, {{lifecycle}}) |
-| Continuation-aware RAS | Handle and access token binding ({{ras-processing}}), continuation metadata ({{metadata-ras}}), and the DPoP-bound JWT grant ({{onward-redemption}}). Assertion issuance if it acts as the CAI ({{assertion-issuance}}). |
+| Continuation-aware RAS | Handle and access token binding ({{ras-processing}}), continuation metadata ({{metadata-ras}}), and the `jwt-dpop` grant ({{onward-redemption}}). Assertion issuance if it acts as the CAI ({{assertion-issuance}}). |
 | Separate CAI, if used | Assertion issuance ({{assertion-issuance}}) |
-| Continuing client | Assertion requests, the continuation exchange, and the DPoP-bound JWT grant ({{assertion-request}}, {{request}}, {{onward-redemption}}) |
-| RAS that accepts onward ID-JAGs without implementing continuation | The DPoP-bound JWT grant ({{onward-redemption}}) |
+| Continuing client | Assertion requests, the continuation exchange, and the `jwt-dpop` grant ({{assertion-request}}, {{request}}, {{onward-redemption}}) |
+| RAS that accepts onward ID-JAGs without implementing continuation | The `jwt-dpop` grant ({{onward-redemption}}) |
 | RAS that accepts only root ID-JAGs without implementing continuation | None |
 
 The IdP and the RAS each keep their own authorization state and do not
@@ -2442,8 +2442,7 @@ provides the following.
   a fresh assertion can consume another hop ({{lost-response}}). For a
   complete example, including error handling ({{client-recovery}}),
   see {{example-gateway}}.
-* The target RAS supports the DPoP-bound JWT grant
-  ({{onward-redemption}}).
+* The target RAS supports `jwt-dpop` ({{onward-redemption}}).
 
 Grant anchors, subtree revocation, shared limits, idempotent retry, and
 a separate CAI can be added later. Without grant anchors, a chain cannot
@@ -2486,7 +2485,7 @@ in {{separate-cai}} are to be removed before publication as an RFC ]]
 Before deployment, check the configuration of each participant
 ({{example-gateway-provisioning}}).
 
-* The continuing client needs all of the following.
+* The continuing client needs the following.
 
   * Credentials at the CAI and the IdP, any credentials the target RAS
     requires, and one DPoP key for the three requests in this
@@ -2509,15 +2508,14 @@ Before deployment, check the configuration of each participant
   * For a forwarded request or a scheduled run, authenticated state
     identifies the assigned workload.
 
-* The IdP needs all of the following.
+* The IdP needs the following.
 
   * The continuing client's actor mapping and issuer pairing. The CAI
     and the IdP need to map the client's registrations to the same
     canonical actor identity ({{issuance-checks}}, {{client-identity}}).
     Otherwise every continuation fails the `act` comparison with
     `invalid_request`.
-  * The continuing client's identifier at the target RAS
-    ({{onward-actor}}).
+  * The client's identifier at the target RAS ({{onward-actor}}).
   * If its registrations are tenant-specific, a client registration that
     applies to each tenant whose chains the client continues
     ({{client-identity}}).
@@ -2537,9 +2535,8 @@ Before deployment, check the configuration of each participant
   that it accepts a particular request (Section 7.2 of
   {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 
-* The target RAS supports the DPoP-bound JWT grant
-  ({{onward-redemption}}). For a target without it, the IdP returns
-  `invalid_target` ({{continuation-authorization}}).
+* The target RAS supports `jwt-dpop` ({{onward-redemption}}). Otherwise,
+  the IdP returns `invalid_target` ({{continuation-authorization}}).
 
 ## Access Token Reuse {#token-reuse}
 
@@ -2564,7 +2561,7 @@ Until the ID-JAG expires, the client can present it again to replace the
 access token, unless the target RAS accepts each ID-JAG only once
 (Section 4.4.4 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 After that, replacing the access token requires a new continuation
-unless the target RAS issued a refresh token.
+unless that RAS issued a refresh token.
 
 ## Server State {#implementation-state}
 
@@ -2672,8 +2669,7 @@ request from AgentApp to ToolGateway and then to the issue tracker API
 continuation handle and the lifetime of the chain can vary.
 
 The examples label hops H0, H1, and so on. For example, "TT with H0"
-means a Transaction Token that carries the continuation handle for
-hop H0.
+means a Transaction Token that carries the handle for hop H0.
 
 ## Gateway with a Co-located RAS and CAI {#example-gateway}
 
@@ -2958,7 +2954,7 @@ ToolGateway checks that the ID-JAG's `cnf` claim contains the `jkt`
 thumbprint of its DPoP key ({{onward-redemption}}). If the check fails,
 it stops before contacting TrackerRAS. Otherwise, it sends the
 `access_token` value from the IdP unchanged in `assertion` and uses the
-DPoP-bound JWT grant at TrackerRAS. The separate `client_assertion`
+`jwt-dpop` grant at TrackerRAS. The separate `client_assertion`
 authenticates ToolGateway to TrackerRAS.
 
 ~~~
