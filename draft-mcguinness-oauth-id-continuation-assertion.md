@@ -1626,10 +1626,10 @@ the bound key ({{I-D.parecki-oauth-jwt-dpop-grant}}, Section 9.11.1.2.1
 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}). This document
 abbreviates the grant type as `jwt-dpop`.
 
-* A RAS that does not implement continuation can accept this grant
-  and may issue a bearer access token under the base profile.
-* A continuation-aware RAS follows the binding requirements in
-  {{ras-processing}} even if no further continuation occurs.
+A RAS that does not implement continuation can accept this grant and may
+issue a bearer access token under the base profile. A continuation-aware
+RAS follows the binding requirements in {{ras-processing}} even if no
+further continuation occurs.
 
 ## Handling Errors and Lost Responses {#client-recovery}
 
