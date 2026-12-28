@@ -1207,10 +1207,12 @@ the IdP choose among grant errors. The default is `invalid_request`.
 Evaluation order can vary only if the outcome, including the error, is
 identical. For retry exceptions see {{idempotent-retry}}.
 
-After authenticating the client, the IdP MAY validate the DPoP proof
-before the checks below and return `invalid_dpop_proof` or
-`use_dpop_nonce` if the proof itself is missing or invalid. It still
-compares the proof's key with `cnf` in the listed order.
+As an exception, once the request parameters and grant type pass, the IdP
+MAY validate the DPoP proof before it validates the assertion. It can
+then return `invalid_dpop_proof` for a missing or invalid proof, or
+`use_dpop_nonce` for a missing or incorrect required nonce. The exception
+covers only checks that do not depend on the assertion. The IdP compares
+the proof's key with the assertion's `cnf.jkt` in the listed order.
 
 1. Request parameters and grant type, in order.
 
@@ -1256,7 +1258,8 @@ compares the proof's key with `cnf` in the listed order.
       missing, invalid, or wrong-key proof yields `invalid_dpop_proof`
       (Sections 4.3 and 5 of {{RFC9449}}). If the key matches and the
       only defect is a missing or incorrect required nonce, the IdP
-      returns `use_dpop_nonce` (Section 8 of {{RFC9449}}).
+      returns `use_dpop_nonce` (Section 8 of {{RFC9449}}). An IdP that
+      validated the proof earlier checks only the key here.
    {: type="a"}
 
 5. Freshness and replay.
@@ -3379,7 +3382,7 @@ JWT Authorization Grant specifications, on whose work this document builds.
   for authorization failures and HTTP 503 when required state, keys, or
   evidence are temporarily unavailable. Only grant-type restrictions
   trigger `unauthorized_client`. The IdP can validate the DPoP proof
-  before the other checks.
+  before the assertion.
 
 * Document: Rewrote the introduction, added a comparison with RFC 10092,
   reorganized Section 4 by protocol step, and changed the gateway

@@ -22,8 +22,9 @@ Unless a case says otherwise, assume:
 * An invalid DPoP proof has a defect other than its nonce, so
   `use_dpop_nonce` does not apply (4.4.4).
 * The IdP checks the DPoP proof in the listed order. An IdP that validates
-  the proof itself first (4.4.4) returns `invalid_dpop_proof` for an
-  invalid proof before any error from checks 1 to 4.
+  the proof before the assertion (4.4.4) returns `invalid_dpop_proof` for
+  an invalid proof after check 1 and before any error from check 2,
+  check 3, or the `act` comparison in check 4.
 * The client may use this grant type. The IdP trusts the RAS identified
   by `audience` and has established its support for the DPoP-bound JWT
   grant. The user's account at the IdP is enabled. The IdP can resolve
@@ -308,6 +309,24 @@ Unless a case says otherwise, assume:
   replay check, so the response does not reveal the reservation.
 * Sections: 4.4.4 (checks 1, 5, 6 and 7), 4.4.4.2, 4.4.4.3, 4.4.8.
 
+### 49. Early DPoP validation
+
+* State: the IdP validates the DPoP proof before the assertion (4.4.4) and
+  requires a nonce. The assertion's signature does not verify.
+* Request: a first presentation whose DPoP proof lacks the nonce.
+* Response: `use_dpop_nonce`. When the client repeats the request with the
+  nonce, the response is `invalid_request` (check 2).
+* Resulting state: no reservation and no hop.
+* Contrast: the proof is valid, including its nonce, but uses a key other
+  than the one in `cnf`. The response is `invalid_request` (check 2),
+  because the IdP compares the key with `cnf` only in check 4.
+* Contrast: the assertion is valid, its chain is revoked, and the proof is
+  valid but uses the wrong key. The response is `invalid_dpop_proof`
+  (check 4), which does not reveal the state of the chain.
+* Contrast: a required request parameter is missing and the proof lacks
+  the nonce. The response is `invalid_request` (check 1).
+* Sections: 4.4.4 (checks 1, 2, 4 and 6), 4.4.4.1.
+
 ## Replay
 
 ### 17. Replay at an IdP without retry
@@ -533,7 +552,8 @@ Unless a case says otherwise, assume:
 * Contrast: the response is the same if `cnf` contains `jwk`, `jwe`,
   `kid`, `jku`, or `osc` instead of `x5t#S256`, or contains no `jkt`, and
   also if the DPoP proof is invalid. Check 2 precedes the DPoP proof
-  check (check 4).
+  check (check 4). If the proof is invalid, an IdP that validates it before
+  the assertion returns `invalid_dpop_proof` instead.
 * Sections: 3.2, 4.4.4 (checks 2 and 4), 4.4.4.1.
 
 ## Signing Keys
@@ -550,7 +570,9 @@ Unless a case says otherwise, assume:
   key for the hop's tenant and RAS (check 3).
 * Resulting state: no reservation, and no hop is recorded.
 * Contrast: the response is the same if the DPoP proof is also invalid,
-  because issuer trust (check 3) precedes the DPoP check (check 4).
+  because issuer trust (check 3) precedes the DPoP check (check 4). An IdP
+  that validates the proof before the assertion returns
+  `invalid_dpop_proof` instead.
 * Variant: the CAI serves two RASes in the same tenant and signs with a
   separate key for each. The IdP trusts each key only for its own RAS.
   The assertion is signed with the key for one RAS, but its handle
