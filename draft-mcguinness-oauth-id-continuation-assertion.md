@@ -1052,32 +1052,28 @@ verification under {{idp-issuer-validation}}.
 
 ### Validating the IdP Issuer Identifier {#idp-issuer-validation}
 
-The client receives the IdP issuer identifier with the assertion. Before
-using that identifier to retrieve authorization server metadata, or
-sending the assertion or client credentials to the IdP, the client MUST
-verify, independently of the CAI response, that it trusts the IdP for
-continuation from the accepting RAS. It can use local configuration or
-federation policy to establish trust. Without this check, a compromised
-CAI could direct the client to a URL or token endpoint of its choice.
+Before using the issuer identifier received with the assertion to
+retrieve metadata, or sending the assertion or client credentials to the
+IdP, the client MUST verify, independently of the CAI response, that it
+trusts the IdP for continuation from the accepting RAS. It can use local
+configuration or federation policy. Without this check, a compromised CAI
+could direct the client to a URL or token endpoint of its choice.
 
 If the IdP publishes metadata, the client retrieves it using the issuer
 identifier and the `oauth-authorization-server` well-known URI suffix
 (Section 3 of {{RFC8414}}). If that location does not return status code
-200 with content type `application/json`, the client MAY retrieve the
-metadata from the location defined in Section 4 of {{OIDC.Discovery}}
-instead.
+200 with content type `application/json`, the client MAY use the location
+defined in Section 4 of {{OIDC.Discovery}} instead.
 
 Before sending the assertion or client credentials to the metadata's
 `token_endpoint`, the client MUST verify that the metadata's `issuer`
-exactly matches the issuer identifier it received, whichever location
-provided the metadata. If the document is malformed or its `issuer` is
-missing or different, the client stops and does not try the other
-location.
+exactly matches the issuer identifier. If the document from either
+location is malformed or its `issuer` is missing or different, the client
+stops and does not try the other location.
 
 If the IdP publishes no metadata, the client uses configuration bound to
-the issuer identifier. In either case, the client establishes that the
-IdP supports continuation before sending the assertion
-({{metadata-idp}}).
+the issuer identifier. In either case, it establishes that the IdP
+supports continuation before sending the assertion ({{metadata-idp}}).
 
 ## Continuation Exchange at the IdP {#token-exchange}
 
@@ -1200,24 +1196,22 @@ the following figure.
 The IdP MUST first authenticate the client. Failure results in
 `invalid_client` (Section 5.2 of {{RFC6749}}).
 
-The checks below on the assertion and its issuer replace the subject
-token validation in Section 4.3.3 of
+The assertion and issuer checks below replace the subject token
+validation in Section 4.3.3 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}.
 
-The IdP performs the following checks and MUST reject the request if any
-of them fails. The first failure in the listed order, both across checks
-and within a check, determines the error. The error is `invalid_request`
-unless the check specifies another.
+The IdP MUST reject the request if any of the following checks fails. The
+first failure in the listed order, across and within checks, determines
+the error, which is `invalid_request` unless the check specifies another.
 
 1. The request is well formed, and the client is permitted to make it.
 
    1. The request includes every parameter that {{request}} requires,
-      including inherited parameters. Of the parameters listed there,
-      only `resource` may occur more than once. `grant_type`,
-      `requested_token_type`, and `subject_token_type` have the specified
-      values, and any `authorization_details` value is a JSON array of
-      objects. The request contains neither `actor_token` nor
-      `actor_token_type`.
+      including inherited parameters. Only `resource` may repeat among
+      those listed there. `grant_type`, `requested_token_type`, and
+      `subject_token_type` have the specified values. Any
+      `authorization_details` value is a JSON array of objects.
+      `actor_token` and `actor_token_type` are absent.
    2. Each `resource` value conforms to Section 2 of {{RFC8707}}. Failure
       results in `invalid_target`.
    3. Any `scope` value conforms to Section 3.3 of {{RFC6749}}. Failure
@@ -1229,9 +1223,8 @@ unless the check specifies another.
 2. The assertion has the required format and a valid signature
    ({{assertion-validation}}).
 
-3. The handle identifies a hop issued by this IdP. For the tenant and RAS
-   audience (`aud`) recorded for that hop, the following conditions are
-   met.
+3. The handle identifies a hop issued by this IdP. For that
+   hop's recorded tenant and RAS audience (`aud`), the following are true.
 
    * The assertion's issuer (`iss`) is that RAS or a CAI the tenant
      authorizes for that RAS's hops ({{issuer-trust}}).
@@ -1275,24 +1268,23 @@ unless the check specifies another.
    {: type="a"}
 
 7. The actor may continue from this hop, and the entire grant is
-   authorized, including its audience, resources, scope, and
-   authorization details ({{continuation-authorization}}).
+   authorized ({{continuation-authorization}}).
 
 This order reveals the state of a chain only to an authenticated actor
-that possesses the `cnf` key. The IdP can evaluate the checks in another
-order only if the outcome, including the error, is identical.
+that possesses the `cnf` key. The IdP can use another order only if the
+outcome, including the error, is identical.
 {{continuation-authorization}} lets the IdP choose among some grant
 errors, and {{idempotent-retry}} defines exceptions for retry.
 
 As an exception, once the first check passes, the IdP MAY validate the
-DPoP proof before the assertion. It then returns `use_dpop_nonce` if a
-missing or incorrect required nonce is the only defect it finds, and
-`invalid_dpop_proof` for a missing proof or any other defect. The IdP
-still compares the proof's key with the assertion's `cnf.jkt` in the
-listed order but does not validate the proof again.
+DPoP proof before the assertion. It then returns `use_dpop_nonce` if the
+only defect it finds is a missing or incorrect required nonce, and
+`invalid_dpop_proof` for a missing proof or any other defect. The
+IdP still compares the proof's key with `cnf.jkt` in the listed order,
+without validating the proof again.
 
-{{implementation-state}} summarizes the state the IdP maintains and how
-validation, issuance, and retries affect it.
+{{implementation-state}} summarizes the IdP's state and how validation,
+issuance, and retries affect it.
 
 #### Assertion Format and Signature {#assertion-validation}
 
@@ -1315,10 +1307,9 @@ The IdP verifies the following properties of the assertion.
 The IdP MAY select a configured key by `kid`. It never obtains keys from
 `jku`, `x5u`, or embedded `jwk` headers.
 
-The signature can verify with any key configured for the issuer, whatever
-tenant or RAS that key is trusted for. Once the handle identifies the
-hop, the IdP checks that it trusts the issuer and key for that hop's
-tenant and RAS ({{validation}}).
+Any key configured for the issuer can verify the signature. Once the
+handle identifies the hop, the IdP checks that it trusts the issuer and
+key for that hop's tenant and RAS ({{validation}}).
 
 #### Replay Prevention {#validation-replay}
 
@@ -1331,11 +1322,10 @@ A concurrent request that loses the reservation fails with
 `invalid_request`. A request that fails validation leaves reservations
 unchanged. For unavailable reservation state, see {{error-response}}.
 
-The IdP MUST retain reservations through `exp` plus clock skew. It applies
-the same clock skew to `iat`, `exp`, `nbf`, and reservation retention. The
-skew SHOULD NOT exceed 60 seconds. Without idempotent retry
-({{idempotent-retry}}), the IdP only needs to retain the reserved
-(`iss`, `jti`) pairs.
+The IdP MUST retain reservations through `exp` plus clock skew. The same
+skew applies to `iat`, `exp`, and `nbf` and SHOULD NOT exceed 60 seconds.
+Without idempotent retry ({{idempotent-retry}}), the IdP needs to retain
+only the reserved (`iss`, `jti`) pairs.
 
 Single use establishes neither RAS acceptance nor evidence freshness
 ({{handle-propagation}}).
@@ -1364,7 +1354,7 @@ The IdP first performs the following checks in order.
 This order hides target policy from unauthorized actors and rejects
 unusable targets before grant processing.
 
-The IdP then processes the requested access under Section 4.3.3 of
+The IdP then applies Section 4.3.3 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}} with these additional
 rules.
 
