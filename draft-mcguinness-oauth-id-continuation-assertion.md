@@ -2261,11 +2261,11 @@ In both cases, the IdP still authenticates the client, matches the
 actor ({{client-identity}}), and enforces chain authorization and
 policy.
 
-The exposure is limited to hops whose handles the attacker knows, that
-can still continue, and for which the IdP trusts the CAI. From such a
-hop, continuation can reach any target that chain authorization and
-current policy permit. If the attacker also controls a permitted client,
-only those, revocation, and limits restrict its access.
+The attacker can falsely attest only to a hop whose handle it knows and
+for which the IdP trusts the CAI. The IdP still rejects continuation from
+revoked hops and ended chains. From any other such hop, an attacker that
+also controls a permitted client can reach every target that chain
+authorization and current policy permit, within the chain's limits.
 
 This specification gives the IdP no way to detect a false attestation.
 In response to a compromise, the tenant can withdraw trust in the CAI
