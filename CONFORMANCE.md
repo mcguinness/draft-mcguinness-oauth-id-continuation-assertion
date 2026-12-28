@@ -1011,6 +1011,9 @@ Unless a case says otherwise, assume:
   no `identity_continuation_handle` member.
 * Continuation: a workload presents that access token to the CAI. The
   response is `invalid_request`.
+* Variant: the client obtained the access token through an authorization
+  code grant at the RAS, not by redeeming an ID-JAG. The CAI returns
+  `invalid_request`. The access token remains valid at the resource.
 * Contrast: the RAS does not implement the continuation grant profile and
   copies the claim into its self-contained access token. A separate CAI
   cannot establish from metadata or configuration that the RAS follows

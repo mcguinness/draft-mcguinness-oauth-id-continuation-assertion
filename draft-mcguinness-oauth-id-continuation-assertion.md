@@ -2833,6 +2833,12 @@ Only the last token authorizes the issue tracker API call. ToolGateway
 can use the continuation assertion without decoding it. It never
 receives Alice's ID Token.
 
+This example requires that AgentApp obtained its access token by
+redeeming an ID-JAG that contains a continuation handle, and that
+GatewayRAS permitted continuation. ToolGateway cannot continue from an
+access token issued through another OAuth flow, such as an authorization
+code grant at GatewayRAS, because no hop is bound to its authorization.
+
 ### Gateway Configuration {#example-gateway-provisioning}
 
 ToolGateway has client registrations at GatewayRAS, the IdP, and
