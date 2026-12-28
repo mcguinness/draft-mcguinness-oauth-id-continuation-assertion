@@ -412,6 +412,9 @@ validates it ({{validation}}). The assertion serves as a Token Exchange
 `urn:ietf:params:oauth:token-type:identity-continuation`. The JWT
 profile of {{RFC7523}} does not apply.
 
+The examples in this section and {{access}} use the scenario in
+{{protocol-overview}}.
+
 ## JWT Header {#names}
 
 The assertion is a JWT {{RFC7519}} in JSON Web Signature (JWS) Compact
@@ -432,9 +435,9 @@ allows for each CAI ({{assertion-validation}}).
 
 ## Claims {#assertion-claims}
 
-In this example ({{protocol-overview}}), `act` identifies ToolGateway,
-`cnf` identifies its key (Section 6.1 of {{RFC9449}}), and the handle
-lets the IdP identify Alice.
+In the following example, `act` identifies the continuing client, `cnf`
+identifies its key (Section 6.1 of {{RFC9449}}), and the handle lets the
+IdP identify the user.
 
 ~~~ json
 {
@@ -563,7 +566,7 @@ of {{I-D.ietf-oauth-identity-assertion-authz-grant}}. The subject token
 is an ID Token, a Security Assertion Markup Language (SAML) assertion, or
 a refresh token where supported. This specification adds no request
 parameter. Processing an `actor_token` is outside the scope of both
-profiles. See {{example-gateway-root}} for AgentApp's ID-JAG.
+profiles. See {{example-gateway-root}} for an example root ID-JAG.
 
 ### Chain Establishment {#chain-establishment}
 
@@ -893,9 +896,10 @@ The client MUST NOT include `audience`, `resource`, `scope`,
 requests access at the IdP ({{request}}). The CAI identifies the actor
 from client authentication ({{assertion-client-auth}}).
 
-ToolGateway presents AgentApp's access token as the subject token.
-It authenticates with its own client assertion and signs the DPoP
-proof with its own key. For a Transaction Token, see {{example-ica}}.
+In the following example, the client presents the access token it received
+from its caller as the subject token. It authenticates with its own
+client assertion and signs the DPoP proof with its own key. For a
+Transaction Token, see {{example-ica}}.
 
 ~~~
 POST /token HTTP/1.1
@@ -977,7 +981,7 @@ Before using the `access_token` value, the client MUST verify that
 `issued_token_type` matches the `requested_token_type` it sent. It then
 validates the IdP issuer identifier ({{idp-issuer-validation}}).
 
-GatewayRAS returns the assertion and the IdP issuer identifier.
+The following is an example of a successful response.
 
 ~~~
 HTTP/1.1 200 OK
@@ -996,8 +1000,8 @@ Pragma: no-cache
 }
 ~~~
 
-For the decoded assertion, see {{assertion-claims}}. ToolGateway
-uses the issuer identifier as shown in {{example-gateway-ica}}.
+See {{assertion-claims}} for the decoded assertion and
+{{example-gateway-ica}} for the client's use of the issuer identifier.
 
 #### Error Response {#assertion-error-response}
 
@@ -1119,9 +1123,10 @@ The client MUST NOT include `actor_token` or `actor_token_type`. The
 assertion's `act` claim identifies the authenticated client as the actor
 ({{client-identity}}).
 
-ToolGateway requests `tickets.read` at the IdP. It presents the assertion
-from GatewayRAS as the `subject_token`, authenticates with a separate
-`client_assertion`, and signs a fresh proof with the same DPoP key.
+In the following example, the client requests an ID-JAG with the scope
+`tickets.read`. It presents the assertion as the `subject_token`,
+authenticates with a separate `client_assertion`, and signs a fresh proof
+with the DPoP key it used at the CAI.
 
 ~~~
 POST /token HTTP/1.1
@@ -1188,21 +1193,21 @@ assertion's issuer for that client or return `invalid_client`. The
 configured mapping still determines actor identity
 ({{rationale-client-id}}).
 
-For example, ToolGateway has a different client identifier at each
-server ({{example-gateway-provisioning}}). GatewayRAS and the IdP map
-their own registrations to the same actor. When issuing the
-ID-JAG, the IdP uses ToolGateway's registration, not the actor, to look
-up its client identifier at TrackerRAS ({{onward-actor}}), as shown in
-the following figure.
+A client can have a different client identifier at each server
+({{example-gateway-provisioning}}). The CAI and the IdP map their own
+registrations to the same actor. When issuing the ID-JAG, the IdP uses
+the client's registration, not the actor, to look up its client
+identifier at the target RAS ({{onward-actor}}). The following figure
+shows an example.
 
 ~~~
-  Client at GatewayRAS              Client at the IdP
+  Client at the CAI                 Client at the IdP
     gateway-local-42                  idp-gateway-83
            |                          |            |
-           | mapped by GatewayRAS     | mapped by  | looked up by
+           | mapped by the CAI        | mapped by  | looked up by
            |                          | the IdP    | the IdP
            v                          v            v
-      Actor: iss = https://gateway.example/    Client at TrackerRAS
+      Actor: iss = https://gateway.example/    Client at the target RAS
              sub = tool-gateway                  tracker-gw-27
 ~~~
 
@@ -1468,16 +1473,17 @@ authenticated to the IdP (Section 5.1 of
 that client's identifier at the IdP. The actor alone does not determine
 it, because several clients can map to one actor.
 
-#### Example ID-JAG for TrackerRAS {#onward-example}
+#### Example ID-JAG {#onward-example}
 
-The IdP returns the following ID-JAG in {{example-gateway-continue}}.
+The following is an example of an ID-JAG that the IdP returns in a
+continuation exchange ({{example-gateway-continue}}).
 
-* The `client_id` is `tracker-gw-27`, ToolGateway's client identifier at
-  TrackerRAS. It differs from the `sub` in the outer `act`, which keeps
-  ToolGateway's canonical identity, `tool-gateway`.
-* AgentApp's root ID-JAG has no `act`, so there is no nested `act`.
-* The `tenant` claim identifies Alice's tenant at the IdP. TrackerRAS
-  uses `acme-tracker` for the same tenant (`aud_tenant`).
+* The `client_id` is `tracker-gw-27`, the client's identifier at the
+  target RAS. It differs from the `sub` in the outer `act`, which keeps
+  the client's canonical identity, `tool-gateway`.
+* The root ID-JAG has no `act`, so there is no nested `act`.
+* The `tenant` claim identifies the user's tenant at the IdP. The target
+  RAS uses `acme-tracker` for the same tenant (`aud_tenant`).
 
 ~~~ json
 {
@@ -1551,7 +1557,7 @@ Before redeeming the ID-JAG, the client can also check whether the
 granted access is sufficient for the intended operation
 ({{example-gateway-checklist}}).
 
-See {{example-gateway-continue}} for the response to ToolGateway,
+See {{example-gateway-continue}} for an example response,
 {{onward-example}} for the decoded ID-JAG, and
 {{example-gateway-terminal}} for its redemption.
 
@@ -1849,10 +1855,11 @@ cannot add any. A recorded restriction can instead leave the choice of
 actors or targets to current policy. In that case, a policy change can
 expand access while the chain is active ({{security-authorization}}).
 
-For example, suppose that tenant policy changes to permit MailRAS. If
-the chain authorization permits only CalendarRAS, MailRAS remains
-excluded from that chain. If the chain authorization leaves the choice
-of targets to current policy, MailRAS becomes eligible.
+For example, suppose that tenant policy changes to permit an additional
+target RAS. If the chain authorization permits only specific RASes that
+do not include it, the additional RAS remains excluded from that chain.
+If the chain authorization leaves the choice of targets to current
+policy, the additional RAS becomes eligible.
 
 Root audience and scope alone neither authorize nor limit later
 targets. RAS permissions and CAI attestation confer no onward access.
