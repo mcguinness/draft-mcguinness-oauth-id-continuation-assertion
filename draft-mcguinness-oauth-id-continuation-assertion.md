@@ -592,10 +592,11 @@ handle. It issues any otherwise authorized ID-JAG under the base
 profile. The missing handle signals the outcome without identifying the
 failed condition.
 
-Policy denial or lack of an anchor requires no chain state. If required
-chain, hop, or limit state is temporarily unavailable, the IdP rejects
-the exchange with HTTP 503 instead of issuing an ID-JAG without a
-handle ({{error-response}}).
+Policy denial or lack of an anchor requires no chain state. A session
+that has ended, or that the IdP has no record of, provides no anchor. If
+session, grant, chain, hop, or limit state that the IdP needs is
+temporarily unavailable, the IdP rejects the exchange with HTTP 503
+instead of issuing an ID-JAG without a handle ({{error-response}}).
 
 For every root or child hop the IdP MUST record the RAS audience
 (`aud`). Current tenant configuration determines trusted issuers for
@@ -1546,8 +1547,9 @@ MUST return HTTP 503 and MAY include `Retry-After` (Section 15.6.4 of
 {{RFC9110}}). Earlier failures retain their own errors. Such information
 includes the following.
 
-* Reservation, chain, hop, and limit state, including for root exchanges
-  that would establish a chain ({{chain-establishment}}).
+* Reservation, chain, hop, and limit state, and the state of the session
+  or grant that anchors the chain. This includes root exchanges that would
+  establish a chain ({{chain-establishment}}).
 * The CAI's signing keys ({{issuer-trust}}).
 * The target RAS's metadata, if the IdP uses it to confirm support for
   the DPoP-bound JWT grant ({{continuation-authorization}}).
