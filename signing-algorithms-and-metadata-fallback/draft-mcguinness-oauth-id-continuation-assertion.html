@@ -4470,7 +4470,8 @@ issuer changes algorithms, removing the old one from the IdP's allowlist
 for that issuer prevents a downgrade. The IdP then also rejects
 unexpired assertions signed with the old algorithm, including on
 idempotent retry (<a href="#issuer-trust" class="auto internal xref">Section 6.3</a>). In a planned transition, it can
-wait for those assertions to expire first.<a href="#section-7.7-2" class="pilcrow">¶</a></p>
+wait until those assertions have expired, allowing for clock skew
+(<a href="#validation-replay" class="auto internal xref">Section 4.4.4.2</a>).<a href="#section-7.7-2" class="pilcrow">¶</a></p>
 <p id="section-7.7-3">This transition protects only the assertion. ID-JAGs, DPoP proofs, and
 client authentication use separately chosen algorithms.<a href="#section-7.7-3" class="pilcrow">¶</a></p>
 </section>
