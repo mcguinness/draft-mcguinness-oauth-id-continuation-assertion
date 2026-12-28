@@ -3194,6 +3194,11 @@ AgentApp to establish a new chain ({{permanent-failure}}). Ending the
 chain does not invalidate a cached tracker token that still qualifies
 for reuse ({{lifecycle}}).
 
+If TrackerRAS returns `use_dpop_nonce`, ToolGateway repeats only the
+redemption request, with a fresh proof that contains the nonce from
+TrackerRAS. It uses each nonce only at the server that issued it (Section
+9 of {{RFC9449}}).
+
 A later request can receive a partial grant. Suppose AgentApp asks
 ToolGateway to close the ticket. With a fresh assertion, ToolGateway
 requests `tickets.read tickets.write` and authorization details for the
