@@ -59,6 +59,12 @@ normative:
   I-D.ietf-oauth-identity-assertion-authz-grant:
   I-D.ietf-oauth-transaction-tokens:
   I-D.parecki-oauth-jwt-dpop-grant:
+  OIDC.Discovery:
+    title: "OpenID Connect Discovery 1.0 incorporating errata set 2"
+    target: "https://openid.net/specs/openid-connect-discovery-1_0.html"
+    date: 2023-12
+    author:
+      - org: "OpenID Foundation"
   OIDC.FrontChannelLogout:
     title: "OpenID Connect Front-Channel Logout 1.0"
     target: "https://openid.net/specs/openid-connect-frontchannel-1_0.html"
@@ -964,10 +970,13 @@ The client checks the response as follows.
 
 * If the IdP publishes metadata, the client retrieves it using the
   returned issuer identifier and the `oauth-authorization-server`
-  well-known URI suffix (Section 3 of {{RFC8414}}). Before sending the
-  assertion or its credentials to `token_endpoint`, the client MUST
-  verify that the metadata's `issuer` exactly matches
-  `identity_continuation_authorization_server`.
+  well-known URI suffix (Section 3 of {{RFC8414}}). If the client cannot
+  retrieve metadata from that location, it MAY fall back to Section 4 of
+  {{OIDC.Discovery}}, as described in Section 5 of {{RFC8414}}. Before
+  sending the assertion or its credentials to `token_endpoint`, the
+  client MUST verify that the metadata's `issuer` exactly matches
+  `identity_continuation_authorization_server`, whichever location
+  provided the metadata.
 * If the IdP publishes no metadata, the client uses configuration bound
   to that identifier.
 
@@ -3300,8 +3309,8 @@ JWT Authorization Grant specifications, on whose work this document builds.
 * Clients: Required clients to verify IdP trust independently of the CAI
   response and before retrieving IdP metadata, check
   `issued_token_type`, and skip redemption on detecting a missing or
-  mismatched key binding. Added recovery guidance for each token
-  endpoint.
+  mismatched key binding. Allowed OpenID Connect Discovery as a fallback
+  for IdP metadata. Added recovery guidance for each token endpoint.
 
 * Signing: Required IdPs to support `ES384` and `PS256`, and CAIs to
   support at least one of them. Recommended `ML-DSA-65` and set a minimum

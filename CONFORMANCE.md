@@ -720,6 +720,10 @@ Unless a case says otherwise, assume:
   from the returned identifier, ToolGateway stops. If a trusted IdP
   publishes no metadata, ToolGateway uses the endpoint configured
   for that issuer.
+* Variant: a trusted IdP publishes its metadata only at the OpenID
+  Connect Discovery location. After failing to retrieve metadata from
+  the RFC 8414 location, ToolGateway can use the OpenID Connect Discovery
+  location. The same `issuer` check applies.
 * Sections: 4.3.3.3, 4.3.4, B.1.3.
 
 ### 35. Unexpected token type
