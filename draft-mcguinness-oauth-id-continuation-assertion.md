@@ -1594,7 +1594,8 @@ and {{error-response}} with two changes.
   presented hop nor any ancestor is revoked. A retry adds no hop and uses
   no limit budget.
 
-A request matches the original if all of the following are true.
+A request matches the original only if all of the following conditions
+are met.
 
 * It comes from the same OAuth client, identified by its client
   identifier at the IdP. A different client mapped to the same actor
@@ -1604,7 +1605,7 @@ A request matches the original if all of the following are true.
   identical to the original value after form decoding.
 * `resource` and `scope` each contain the same set of values as in the
   original request.
-* It omits the same parameters among these as the original request.
+* Both requests omit the same parameters from this list.
 
 Each request uses fresh client authentication and a fresh DPoP proof.
 Authentication methods or credentials can change. The proof key stays
