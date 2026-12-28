@@ -2121,7 +2121,10 @@ issuer can change algorithms if only one is weakened. A sufficiently
 capable quantum computer could break both. Deployments need to plan a
 transition to `ML-DSA-65` or another post-quantum algorithm. After an
 issuer changes algorithms, removing the old one from the IdP's allowlist
-for that issuer prevents a downgrade.
+for that issuer prevents a downgrade. The IdP then also rejects
+unexpired assertions signed with the old algorithm, including on
+idempotent retry ({{issuer-trust}}). In a planned transition, it can
+wait for those assertions to expire first.
 
 This transition protects only the assertion. ID-JAGs, DPoP proofs, and
 client authentication use separately chosen algorithms.
