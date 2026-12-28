@@ -1082,15 +1082,17 @@ Table of Contents
 
    *  If the IdP publishes metadata, the client retrieves it using the
       returned issuer identifier and the oauth-authorization-server
-      well-known URI suffix (Section 3 of [RFC8414]).  If that retrieval
-      fails, the client MAY retrieve the metadata from the location
+      well-known URI suffix (Section 3 of [RFC8414]).  If that location
+      does not return status code 200 with content type application/
+      json, the client MAY retrieve the metadata from the location
       defined in Section 4 of [OIDC.Discovery] instead.
 
    *  Before sending the assertion or its credentials to the metadata's
       token_endpoint, the client MUST verify that the metadata's issuer
       exactly matches identity_continuation_authorization_server,
-      whichever location provided the metadata.  If the values differ,
-      the client stops and does not try the other location.
+      whichever location provided the metadata.  If the document is
+      malformed or its issuer is missing or different, the client stops
+      and does not try the other location.
 
    *  If the IdP publishes no metadata, the client uses configuration
       bound to that identifier.
@@ -2165,6 +2167,11 @@ Table of Contents
       identity_chaining_requested_token_types_supported (Section 7.1 of
       [I-D.ietf-oauth-identity-assertion-authz-grant]).
 
+   A client can also establish support through trusted configuration.
+   An absent or false value does not show support, but it does not
+   prevent a client from sending a continuation request to an IdP it is
+   configured to use for continuation (Section 4.3.3.3).
+
 6.2.  RAS Metadata
 
    A RAS that binds handles MUST list urn:ietf:params:oauth:grant-
@@ -2382,17 +2389,20 @@ Table of Contents
 
    ES384 and PS256 rely on different mathematical problems, so an issuer
    can change algorithms if only one is weakened.  A sufficiently
-   capable quantum computer could break both.  Deployments need to plan
-   a transition to ML-DSA-65 or another post-quantum algorithm.  After
-   an issuer changes algorithms, removing the old one from the IdP's
-   allowlist for that issuer prevents a downgrade.  The IdP then also
-   rejects unexpired assertions signed with the old algorithm, including
-   on idempotent retry (Section 6.3).  In a planned transition, it can
-   wait until those assertions have expired, allowing for clock skew
-   (Section 4.4.4.2).
+   capable quantum computer could break both, so deployments need to
+   plan a transition to ML-DSA-65 or another post-quantum algorithm.
 
-   This transition protects only the assertion.  ID-JAGs, DPoP proofs,
-   and client authentication use separately chosen algorithms.
+   Before the CAI starts using a new algorithm, the CAI and the IdP
+   agree on it and on its verification key (Appendix A.3).  The IdP can
+   accept both algorithms until the CAI has stopped using the old one
+   and outstanding assertions have expired, allowing for clock skew
+   (Section 4.4.4.2).  Removing the old algorithm from the IdP's
+   allowlist for that issuer then prevents a downgrade.  Removal takes
+   effect at once, so it also rejects unexpired assertions and
+   idempotent retries that use the old algorithm (Section 6.3).
+
+   These steps cover only the assertion.  ID-JAGs, DPoP proofs, and
+   client authentication use separately chosen algorithms.
 
 8.  Privacy Considerations
 
@@ -2911,10 +2921,11 @@ A.3.  Client Registration and Provisioning
 
    *  The continuing client needs all of the following.
 
-      -  Credentials at each token endpoint and one DPoP key for the
-         three requests in this continuation (Section 1.2.2, Section 8).
-         At each endpoint, the key needs to work with an algorithm the
-         server accepts.  A server can list these algorithms in its
+      -  Credentials at the CAI and the IdP, any credentials the target
+         RAS requires, and one DPoP key for the three requests in this
+         continuation (Section 1.2.2, Section 8).  At each endpoint, the
+         key needs to work with an algorithm the server accepts.  A
+         server can list these algorithms in its
          dpop_signing_alg_values_supported metadata (Section 5.1 of
          [RFC9449]).
 
@@ -2922,9 +2933,9 @@ A.3.  Client Registration and Provisioning
          RAS, independently of the CAI response (Section 4.3.3.3).
 
       -  If the IdP's registrations are tenant-specific, configuration
-         that selects the registration for the chain's tenant.  The CAI
-         response identifies only the IdP, and the assertion names no
-         tenant.
+         that selects the registration for the chain's tenant.  This
+         specification defines no tenant identifier in the assertion or
+         the CAI response.
 
    *  The CAI needs a way to associate the continuing client with the
       RAS authorization (Section 4.3.1.2).
@@ -2954,7 +2965,9 @@ A.3.  Client Registration and Provisioning
          for that CAI, and the CAI's verification key for that algorithm
          (Section 3.1, Section 6.3).  The protocol does not negotiate
          the algorithm, so the IdP and the CAI agree on it before the
-         CAI issues assertions.
+         CAI issues assertions.  The algorithms the IdP advertises for
+         ID Tokens, ID-JAGs, and DPoP proofs do not show which ones it
+         accepts from a CAI.
 
       -  For ML-DSA-65, a token endpoint that accepts larger requests.
          The signature alone takes 4,412 characters in the assertion.
@@ -3210,8 +3223,7 @@ B.1.1.  Gateway Configuration
       ToolGateway does not select a registration by tenant.  With a
       separate registration for each tenant, it would need trusted local
       context to select one, such as a tenant identifier in the access
-      token from GatewayRAS.  Neither the assertion nor the CAI response
-      identifies the tenant.
+      token from GatewayRAS.
 
    *  ToolGateway maps the ticket lookup to the audience
       https://ras.tracker.example/, resource
