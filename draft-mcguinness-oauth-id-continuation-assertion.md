@@ -2976,8 +2976,9 @@ The signed JWT access token carries the same handle and key binding.
 }
 ~~~
 
-AgentApp calls ToolGateway with this access token and a fresh proof.
-The following excerpt shows the request headers.
+In this deployment, AgentApp and ToolGateway both support DPoP, so
+AgentApp calls ToolGateway with this access token and a fresh proof. The
+following excerpt shows the request headers.
 
 ~~~
 POST /mcp HTTP/1.1
@@ -3003,6 +3004,8 @@ ToolGateway sends the incoming access token as `subject_token`
 ({{assertion-token-exchange}}). It supplies its own credentials and
 proof. It neither forwards AgentApp's proof nor sends the handle as a
 parameter. The target and scope appear only in the next exchange.
+ToolGateway sends the incoming token only to GatewayRAS, which issued it,
+and never to the issue tracker API.
 
 ~~~
 POST /token HTTP/1.1
