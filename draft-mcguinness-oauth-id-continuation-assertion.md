@@ -3233,12 +3233,11 @@ Pragma: no-cache
 
 The ID-JAG carries the same scope and can omit `authorization_details`
 ({{success-response}}). Closing the ticket requires `tickets.write`, so
-ToolGateway skips redemption and reports the missing permission to
-AgentApp instead of repeating the request. Issuing the ID-JAG added a
-hop even though ToolGateway does not redeem it.
+ToolGateway skips redemption and does not repeat the request. Issuing the
+ID-JAG added a hop even though ToolGateway does not redeem it.
 
-AgentApp's access token still authorizes the call to ToolGateway, so
-ToolGateway reports the missing permission as the result of the
+AgentApp's access token still authorizes the call to ToolGateway.
+ToolGateway therefore reports the missing permission as the result of the
 operation, not as insufficient scope for the gateway. A broader gateway
 scope would not change the chain authorization.
 
