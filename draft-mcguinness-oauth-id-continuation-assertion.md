@@ -1244,7 +1244,8 @@ the error, which is `invalid_request` unless the check specifies another.
       proof results in `invalid_dpop_proof` (Section 5 of {{RFC9449}}).
       If the key matches and the only defect is a missing or incorrect
       required nonce, the error is `use_dpop_nonce` (Section 8 of
-      {{RFC9449}}).
+      {{RFC9449}}). An IdP that validated the proof earlier checks only
+      the key here.
    {: type="a"}
 
 5. The assertion is within its validity period and has not been used.
@@ -1280,9 +1281,8 @@ errors, and {{idempotent-retry}} defines exceptions for retry.
 As an exception, once the first check passes, the IdP MAY validate the
 DPoP proof before the assertion. It then returns `use_dpop_nonce` if the
 only defect it finds is a missing or incorrect required nonce, and
-`invalid_dpop_proof` for a missing proof or any other defect. The
-IdP still compares the proof's key with `cnf.jkt` in the listed order,
-without validating the proof again.
+`invalid_dpop_proof` for a missing proof or any other defect. It still
+compares the proof's key with `cnf.jkt` in the listed order.
 
 {{implementation-state}} summarizes the IdP's state and how validation,
 issuance, and retries affect it.
