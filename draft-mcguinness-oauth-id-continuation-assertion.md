@@ -879,8 +879,7 @@ identifies that tenant ({{issuance-checks}}).
 Before relying on a handle in a token or introspection response, the
 CAI MUST establish through metadata ({{metadata-ras}}) or configuration
 that the RAS followed {{ras-processing}} when producing that evidence.
-Advertising the continuation grant profile suffices unless the RAS
-might have used an earlier draft ({{deployment-topologies}}).
+Advertising the continuation grant profile suffices.
 
 A handle in a valid token or active response then establishes
 acceptance and permission. If evidence is incomplete, the CAI can check
@@ -2624,21 +2623,6 @@ Handle binding metadata identifies neither the CAI nor its issuance
 methods ({{metadata-ras}}). For prompt withdrawal, the CAI can check
 live RAS state or use fresh introspection. A self-contained token such
 as a JWT {{RFC9068}} or a cached response can outlast the binding.
-
-Earlier drafts used the same grant profile identifier but recorded
-eligibility separately from the handle binding. If a RAS might follow
-one of those drafts, its metadata does not show that it follows the
-binding rules in {{ras-processing}}. A separate CAI needs configuration
-to establish that ({{separate-cai}}).
-
-When a RAS upgrades from one of those drafts, it removes the handle
-binding from each authorization that does not permit continuation.
-The CAI cannot rely on handles in tokens or cached introspection
-responses produced before the upgrade. It can check current RAS state
-or obtain a fresh introspection response instead.
-
-\[\[ The two preceding paragraphs and the exception for earlier versions
-in {{separate-cai}} are to be removed before publication as an RFC ]]
 
 ## Client Registration and Provisioning {#implementation-provisioning}
 

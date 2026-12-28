@@ -1055,24 +1055,7 @@ Unless a case says otherwise, assume:
   cannot establish from metadata or configuration that the RAS follows
   the binding rules in 4.2. It does not rely on the handle and returns
   `invalid_request`.
-* Contrast: the RAS advertises the profile but might implement an earlier
-  version of the draft, which bound handles without permitting
-  continuation. Its metadata is not sufficient. The result is the same
-  unless configuration establishes that the RAS follows 4.2 (A.2).
-* Upgrade variant: under an earlier version, the RAS issued a
-  self-contained access token that carries the handle for an
-  authorization that does not permit continuation. The RAS then upgrades
-  and removes the binding. The CAI has established that the RAS now
-  follows 4.2, but the token predates the upgrade. The CAI checks RAS
-  state, finds no binding and returns `invalid_request`. The result is
-  the same for a cached introspection response, with `active` set to
-  `true`, that the RAS produced before the upgrade.
-* Upgrade variant: the CAI cannot tell whether a token that carries the
-  handle predates the upgrade. The token alone does not show that the
-  authorization permits continuation. If RAS state or a fresh
-  introspection response shows that the handle is bound to that
-  authorization, the CAI can issue an assertion.
-* Sections: 4.2, 4.2.2, 4.3.1.2, 4.3.2, 4.3.2.1, 4.3.3.4, 6.2, 7.2, A.2.
+* Sections: 4.2, 4.2.2, 4.3.1.2, 4.3.2, 4.3.2.1, 4.3.3.4, 6.2, 7.2.
 
 ### 42. Handle placed in another IdP's ID-JAG
 
