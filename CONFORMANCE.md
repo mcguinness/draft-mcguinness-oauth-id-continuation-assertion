@@ -1123,3 +1123,14 @@ An IdP can represent the following state in any storage model.
 | Reservation | Assertion `iss` and `jti` through `exp` plus clock skew (4.4.4.2) |
 | Optional retry | Original ID-JAG, client, and request parameters kept with the reservation (4.4.4.2) |
 | Limits | Hops per chain, and counts for any other limits the IdP applies (5.4) |
+
+Each presentation of an assertion has the following effects on that state.
+
+| Event | Reservation | Child hop | Response |
+|---|---|---|---|
+| Check fails (4.4.4) | Unchanged | None added | Error for that check |
+| Limit exceeded (5.4) | None created | None added | `invalid_grant` |
+| Reservation race lost, even if over a limit (5.4) | Held by the other request | None added | `invalid_request` |
+| ID-JAG issued (4.4.5) | Created | Added | New ID-JAG |
+| Idempotent retry succeeds (4.4.4.2) | Unchanged | None added | Original ID-JAG |
+| Data needed for the current step unavailable (4.4.7) | May exist | May exist | HTTP 503 |
