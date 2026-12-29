@@ -364,8 +364,8 @@ Chain authorization:
 
 Continuation Assertion Issuer (CAI):
 : An issuer the IdP trusts to issue Identity Continuation Assertions for
-  authorizations at a RAS. The RAS can act as the CAI
-  ({{deployment-topologies}}).
+  authorizations at a RAS. The RAS can act as the CAI, or the CAI can be
+  separate ({{separate-cai}}).
 
 Continuation handle (`identity_continuation_handle`):
 : An opaque, unguessable reference the IdP generates for one hop
@@ -2479,7 +2479,7 @@ following capabilities to the base profile.
 |:------|:-------------------|
 | IdP | Establish session-anchored chains ({{root-establishment}}), validate assertions and authorize continuations ({{token-exchange}}), and support whole-chain revocation ({{lifecycle}}). |
 | Continuation-aware RAS | Advertise support ({{metadata-ras}}), bind handles and access tokens ({{ras-processing}}), and support `jwt-dpop` ({{onward-redemption}}). |
-| CAI | Issue assertions ({{assertion-issuance}}). The RAS can do this from its own state ({{deployment-topologies}}). |
+| CAI | Issue assertions ({{assertion-issuance}}). The RAS can do this from its own state. A separate CAI uses evidence from the RAS ({{separate-cai}}). |
 | Continuing client | Request an assertion ({{assertion-request}}), exchange it ({{request}}), and redeem the ID-JAG ({{onward-redemption}}) with the same DPoP key for all three requests. Check both exchange responses ({{assertion-response}}, {{success-response}}), verify trust in the IdP ({{idp-issuer-validation}}), and handle errors and lost responses ({{client-recovery}}). |
 | Target RAS | Support `jwt-dpop` even if it ignores handles ({{onward-redemption}}). |
 
@@ -2487,27 +2487,12 @@ The IdP and the RAS each keep their own authorization state and do not
 need to synchronize it ({{hop-activation}}). The IdP enforces single use
 and the hop-count limit for each chain, even for concurrent requests
 ({{validation-replay}}, {{lifecycle-limits}}). {{implementation-state}}
-summarizes the required state. {{example-gateway}} shows the requests and
-responses.
+summarizes how each request affects IdP state. {{example-gateway}} shows
+the requests and responses.
 
 Grant anchors, subtree revocation, limits other than the hop-count limit,
 idempotent retry, and a separate CAI are optional. Only grant anchors let
 chains outlive the user's session.
-
-## Deployment Topologies {#deployment-topologies}
-
-Both topologies use the same client exchanges.
-
-| Property | Co-located CAI | Separate CAI |
-|:---------|:---------------|:-------------|
-| Assertion issuer | The accepting RAS | A CAI the tenant authorizes for the RAS's hops |
-| Authorization evidence | RAS state | RAS state, introspection, or a short-lived, self-contained RAS token ({{separate-cai}}) |
-| How the continuing client locates the CAI | RAS token endpoint, if it issues assertions by Token Exchange | Local configuration |
-| Example | {{example-gateway}} | {{example}} |
-
-The choice affects how soon the CAI detects that an authorization was
-withdrawn ({{handle-propagation}}) and how far a compromise reaches
-({{security-topology}}).
 
 ## Client Registration and Provisioning {#implementation-provisioning}
 
@@ -2595,19 +2580,9 @@ access token, unless the target RAS accepts each ID-JAG only once
 After that, replacing the access token requires a new continuation
 unless that RAS issued a refresh token.
 
-## Server State {#implementation-state}
+## Effects on IdP State {#implementation-state}
 
-The IdP can represent the following state in any storage model.
-
-| Record | Contents |
-|:-------|:---------|
-| Chain | User, tenant, root client, authentication context, anchor, restrictions, maximum lifetime if any, and status ({{chain-authorization}}) |
-| Hop | Handle, chain, parent, RAS audience, issued `act` if any, revocation status |
-| Reservation | Assertion `iss` and `jti` through `exp` plus clock skew ({{validation-replay}}) |
-| Optional retry | Original ID-JAG, client, and request parameters kept with the reservation ({{validation-replay}}) |
-| Limits | Hops per chain, and counts for any other limits the IdP applies ({{lifecycle-limits}}) |
-
-Each presentation has the following effects.
+Each presentation of an assertion at the IdP has the following effects.
 
 | Event | Reservation | Child hop | Response |
 |:------|:------------|:----------|:---------|

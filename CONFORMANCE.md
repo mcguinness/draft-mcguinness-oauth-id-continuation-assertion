@@ -619,7 +619,7 @@ Unless a case says otherwise, assume:
 * Contrast: the IdP advertises `RS256` for signing ID-JAGs, and the CAI
   signs the assertion with `RS256`, which the IdP does not allow for this
   CAI. The response is `invalid_request`.
-* Sections: 3.1, 4.4.4 (check 2), 4.4.4.1, 4.4.4.2, 6.3, 7.7, A.3.
+* Sections: 3.1, 4.4.4 (check 2), 4.4.4.1, 4.4.4.2, 6.3, 7.7, A.2.
 
 ## Authorization Error Choice
 
@@ -785,7 +785,7 @@ Unless a case says otherwise, assume:
   `invalid_request`. A separate CAI that relies on the token or on an
   introspection response cached before the removal can still issue
   assertions while that evidence remains valid.
-* Sections: 4.2, 4.2.1, 4.2.2, 4.3.1.2, 4.3.2, 4.3.2.1, 4.3.3.4, A.4, B.1.6,
+* Sections: 4.2, 4.2.1, 4.2.2, 4.3.1.2, 4.3.2, 4.3.2.1, 4.3.3.4, A.3, B.1.6,
   B.2.2.
 
 ### 50. A second ID-JAG for the same user and client
@@ -903,7 +903,7 @@ Unless a case says otherwise, assume:
 * Resulting state: ToolGateway does not reuse the cached token unless it
   can establish that the token covers the search API. Otherwise, it
   requests a new token.
-* Sections: A.4.
+* Sections: A.3.
 
 ### 54. Downstream permission missing
 
@@ -969,7 +969,7 @@ Unless a case says otherwise, assume:
 * Contrast: GatewayRAS has no trusted mapping for ToolGateway. It
   returns `access_denied` and issues no assertion, so no request
   reaches the IdP.
-* Sections: 4.3.1.2 (check 3), 4.3.3.4, 4.4.3, 4.4.4 (check 4), A.3,
+* Sections: 4.3.1.2 (check 3), 4.3.3.4, 4.4.3, 4.4.4 (check 4), A.2,
   B.1.1.
 
 ### 47. Two clients map to one actor
@@ -989,7 +989,7 @@ Unless a case says otherwise, assume:
   request that `idp-gateway-84` handles does not reuse a tracker token
   that `idp-gateway-83` obtained, because TrackerRAS issued it to
   `tracker-gw-27`.
-* Sections: 4.4.3, 4.4.4.3, 4.4.5, 4.4.5.2, A.4.
+* Sections: 4.4.3, 4.4.4.3, 4.4.5, 4.4.5.2, A.3.
 
 ## Resource Restrictions
 
@@ -1111,3 +1111,15 @@ Unless a case says otherwise, assume:
 * Contrast: the chain authorization excludes CalendarRAS. The response is
   `access_denied`, and the assertion remains unreserved.
 * Sections: 3.2, 4.3.1.2, 4.4.4.2, 4.4.4.3.
+
+## IdP State
+
+An IdP can represent the following state in any storage model.
+
+| Record | Contents |
+|---|---|
+| Chain | User, tenant, root client, authentication context, anchor, restrictions, maximum lifetime if any, and status (5.1) |
+| Hop | Handle, chain, parent, RAS audience, issued `act` if any, and revocation status |
+| Reservation | Assertion `iss` and `jti` through `exp` plus clock skew (4.4.4.2) |
+| Optional retry | Original ID-JAG, client, and request parameters kept with the reservation (4.4.4.2) |
+| Limits | Hops per chain, and counts for any other limits the IdP applies (5.4) |
