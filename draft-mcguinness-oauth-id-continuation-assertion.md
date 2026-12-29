@@ -1351,8 +1351,6 @@ missing or incorrect required nonce, and `invalid_dpop_proof` for a
 missing proof or any other defect. It still compares the proof's key
 with `cnf.jkt` in the listed order.
 
-{{implementation-state}} summarizes the effects on IdP state.
-
 #### Assertion Format and Signature {#assertion-validation}
 
 The IdP verifies all of the following.
@@ -1769,7 +1767,7 @@ If a well-formed request with a fresh assertion again fails with
 `invalid_request`, possible causes include the following.
 
 * The chain has ended and the IdP has discarded its hop records
-  ({{implementation-state}}), so the IdP cannot resolve the handle
+  ({{lifecycle}}), so the IdP cannot resolve the handle
   ({{validation}}).
 * The CAI and the IdP map the client to different actor identities
   ({{validation}}, {{implementation-provisioning}}).
@@ -1820,8 +1818,9 @@ Retrying the exchange does not make a later API call idempotent.
 # Chain Authorization and Lifetime {#lifecycle}
 
 A chain is active only while its anchor is valid ({{lifecycle-anchors}}).
-When the chain ends, no hop can continue. Revoking a chain or subtree
-does not invalidate issued ID-JAGs or access tokens.
+The IdP retains its record of each hop for the chain's lifetime. When the
+chain ends, no hop can continue. Revoking a chain or subtree does not
+invalidate issued ID-JAGs or access tokens.
 
 Credentials expire independently of the chain. The IdP rejects an
 expired assertion even on retry ({{validation-replay}}), the RAS rejects
@@ -2525,8 +2524,7 @@ following capabilities to the base profile.
 The IdP and the RAS each keep their own authorization state and do not
 need to synchronize it ({{hop-activation}}). The IdP enforces single use
 and the hop-count limit for each chain, even for concurrent requests
-({{validation-replay}}, {{lifecycle-limits}}). {{implementation-state}}
-summarizes how each request affects IdP state. {{example-gateway}} shows
+({{validation-replay}}, {{lifecycle-limits}}). {{example-gateway}} shows
 the requests and responses.
 
 ## Client Registration and Provisioning {#implementation-provisioning}
@@ -2592,21 +2590,6 @@ access token, unless the target RAS accepts each ID-JAG only once
 (Section 4.4.4 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 After that, replacing the access token requires a new continuation
 unless that RAS issued a refresh token.
-
-## Effects on IdP State {#implementation-state}
-
-Each presentation of an assertion at the IdP has the following effects.
-
-| Event | Reservation | Child hop | Response |
-|:------|:------------|:----------|:---------|
-| Check fails | Unchanged | None added | Error for that check ({{validation}}) |
-| Limit exceeded | None created | None added | `invalid_grant` |
-| Reservation race lost, even if over limit | Held by the other request | None added | `invalid_request` |
-| ID-JAG issued | Created | Added | New ID-JAG |
-| Idempotent retry succeeds | Unchanged | None added | Original ID-JAG |
-| Data needed for current step unavailable | May exist | May exist | HTTP 503 ({{error-response}}) |
-
-The IdP retains hops for the chain's lifetime.
 
 ## CAI Attestation and ID-JAG Redemption {#rationale-grant-type}
 
