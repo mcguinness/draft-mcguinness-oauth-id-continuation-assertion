@@ -1297,7 +1297,7 @@ the error, which is `invalid_request` unless the check specifies another.
    {: type="a"}
 
 5. Validity period and replay. The assertion is within its validity
-   period and has not been used.
+   period and is not reserved, except for a permitted retry.
 
    * Allowing for clock skew ({{validation-replay}}), `iat` and any `nbf`
      are at or before the current time, and `exp` is after it (Sections
