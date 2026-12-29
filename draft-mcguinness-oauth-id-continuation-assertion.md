@@ -2548,44 +2548,35 @@ This appendix is non-normative.
 
 ## Minimal Implementation {#minimal-implementation}
 
-The following table lists what each party needs to support in addition
-to the base profile.
+The root client needs no changes. Neither does a RAS that accepts
+only root ID-JAGs and ignores handles. Other participants add the
+following capabilities to the base profile.
 
 | Party | Additional support |
 |:------|:-------------------|
-| Root client | None |
-| IdP | Chain and hop state, assertion validation, continuation authorization, replay prevention, and limits ({{root-establishment}}, {{token-exchange}}, {{lifecycle}}) |
-| Continuation-aware RAS | Handle and access token binding ({{ras-processing}}), continuation metadata ({{metadata-ras}}), and the `jwt-dpop` grant ({{onward-redemption}}). Assertion issuance if it acts as the CAI ({{assertion-issuance}}). |
-| Separate CAI, if used | Assertion issuance ({{assertion-issuance}}) |
-| Continuing client | Assertion requests, the continuation exchange, and the `jwt-dpop` grant ({{assertion-request}}, {{request}}, {{onward-redemption}}) |
-| RAS that accepts onward ID-JAGs without implementing continuation | The `jwt-dpop` grant ({{onward-redemption}}) |
-| RAS that accepts only root ID-JAGs without implementing continuation | None |
+| IdP | Establish session-anchored chains ({{root-establishment}}), validate assertions and authorize continuations ({{token-exchange}}), and support whole-chain revocation ({{lifecycle}}). |
+| Continuation-aware RAS | Advertise support ({{metadata-ras}}), bind handles and access tokens ({{ras-processing}}), and support `jwt-dpop` ({{onward-redemption}}). |
+| CAI | Issue assertions ({{assertion-issuance}}). The RAS can do this from its own state ({{deployment-topologies}}). |
+| Continuing client | Request an assertion ({{assertion-request}}), exchange it ({{request}}), and redeem the ID-JAG ({{onward-redemption}}) with the same DPoP key for all three requests. |
+| Target RAS | Support `jwt-dpop` even if it ignores handles ({{onward-redemption}}). |
 
 The IdP and the RAS each keep their own authorization state and do not
-need to synchronize it ({{hop-activation}}). A minimal implementation
-provides the following.
+need to synchronize it ({{hop-activation}}). The IdP enforces single use
+and the hop-count limit for each chain, even for concurrent requests
+({{validation-replay}}, {{lifecycle-limits}}). {{implementation-state}}
+summarizes the required state.
 
-* The RAS binds the handle when it permits continuation. It acts as the
-  CAI and reads the handle from its own state ({{ras-processing}}).
-  See {{deployment-topologies}} for other deployment options.
-* The IdP supports session anchors, whole-chain revocation, and a
-  hop-count limit for each chain ({{lifecycle}}). It enforces that limit
-  and single use even for concurrent requests ({{lifecycle-limits}},
-  {{validation-replay}}). {{implementation-state}} summarizes the
-  required state and how it changes.
-* The continuing client uses the same DPoP key for all three token
-  requests in a continuation. It checks the CAI response
-  ({{assertion-response}}, {{idp-issuer-validation}}) and the IdP
-  response ({{success-response}}) before using each result. If the IdP's
-  response is lost, the client can retry with the same assertion or
-  obtain a fresh one. Exchanging a fresh assertion can consume another
-  hop ({{lost-response}}). For a complete example, including error
-  handling ({{client-recovery}}), see {{example-gateway}}.
-* The target RAS supports `jwt-dpop` ({{onward-redemption}}).
+The client checks the CAI response ({{assertion-response}},
+{{idp-issuer-validation}}) and the IdP response ({{success-response}})
+before using each result. If the IdP's response is lost, the client can
+retry with the same assertion or obtain a fresh one. Exchanging a fresh
+assertion can consume another hop ({{lost-response}}). The gateway
+example in {{example-gateway}} shows all three requests and covers error
+handling ({{client-recovery}}).
 
-Grant anchors, subtree revocation, shared limits, idempotent retry, and
-a separate CAI can be added later. Without grant anchors, a chain cannot
-outlive the user's session.
+Grant anchors, subtree revocation, shared limits, idempotent retry,
+and a separate CAI are optional. Only grant anchors let chains outlive
+the user's session.
 
 ## Deployment Topologies {#deployment-topologies}
 
