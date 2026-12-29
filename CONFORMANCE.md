@@ -254,6 +254,10 @@ Unless a case says otherwise, assume:
   `resource` values differs, the response is the original grant.
 * Resulting state: the reservation and the issued grant are unchanged. The
   first request again, unchanged, then returns the original grant.
+* Variant: the original request included `authorization_details`. The
+  retry changes only the order of members in a JSON object. The
+  form-decoded strings differ, so the response is `invalid_request`.
+  Changing only the percent encoding of the same string still matches.
 * Contrast: if the chain has also ended, the response is still
   `invalid_request`. The replay check precedes the chain-state check.
 * Contrast: a different client at the IdP repeats the request. It maps

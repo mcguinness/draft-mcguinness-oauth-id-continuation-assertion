@@ -295,6 +295,11 @@ handling.
       |            |          |                 |<----------------|
 ~~~
 
+The IdP records one hop for each ID-JAG it issues in a chain. A RAS
+can establish a separate authorization each time it accepts that
+ID-JAG. If the RAS permits continuation, the handle in the ID-JAG
+links that authorization to the hop.
+
 ### AgentApp Calls ToolGateway {#overview-root}
 
 AgentApp uses the base profile unchanged. The IdP and GatewayRAS record
@@ -1406,7 +1411,8 @@ A request matches only if both of the following conditions are met.
   actor does not match.
 * It has the same recognized parameters and values after form decoding,
   apart from client authentication. The IdP compares `scope` and
-  `resource` as sets.
+  `resource` as sets. For `authorization_details`, it compares the
+  form-decoded strings without JSON normalization.
 
 The IdP then continues validation, skipping only the limits and
 {{continuation-authorization}}. It still checks the status of the chain,
@@ -1414,8 +1420,9 @@ the presented hop, and its ancestors. On success, the IdP MUST return the
 original grant unchanged, which adds no hop. Any `expires_in` gives the
 grant's remaining lifetime.
 
-Revoking only the child hop does not prevent recovery of the original
-ID-JAG. The child remains revoked.
+A matching retry can therefore recover the original ID-JAG even when
+current policy would deny a new grant. Revoking only the child hop
+does not prevent recovery. The child remains revoked.
 
 Single use establishes neither RAS acceptance nor evidence freshness
 ({{handle-propagation}}).
@@ -2071,8 +2078,8 @@ CAI. The IdP obtains the keys that verify its assertions from `jwks_uri`
 }
 ~~~
 
-A RAS that redeems onward ID-JAGs without implementing continuation
-lists `jwt-dpop` but omits the continuation grant profile.
+A RAS that supports `jwt-dpop` but does not implement continuation
+omits the continuation grant profile from any metadata it publishes.
 
 ## Issuer Trust Configuration {#issuer-trust}
 
@@ -2600,7 +2607,9 @@ all three conditions for reuse.
   token to only one of them.
 * The token is valid and covers the request, including the API's
   resource. APIs can share scope names, and the RAS can grant access
-  to fewer resources than the ID-JAG lists.
+  to fewer resources than the ID-JAG lists. If the client cannot
+  establish that a cached token covers another resource, it requests
+  a new token for that resource.
 
 Until the ID-JAG expires, the client can present it again to replace the
 access token, unless the target RAS accepts each ID-JAG only once
@@ -2688,8 +2697,8 @@ DPoP: <agent-app-proof>
 
 ToolGateway validates the call before checking its cache.
 
-* It checks the token's issuer, audience, and expiration and verifies
-  that `tools.invoke` permits the call.
+* It verifies the JWT access token's signature, issuer, audience, and
+  expiration and checks that `tools.invoke` permits the call.
 * It verifies AgentApp's DPoP proof for this request, including the
   access token hash (`ath`) and the binding to AgentApp's key
   (Section 7 of {{RFC9449}}).
