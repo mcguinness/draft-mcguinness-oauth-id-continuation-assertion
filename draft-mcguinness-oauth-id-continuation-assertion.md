@@ -2566,10 +2566,9 @@ Both topologies use the same client exchanges.
 | How the continuing client locates the CAI | RAS token endpoint, if it issues assertions by Token Exchange | Local configuration |
 | Example | {{example-gateway}} | {{example}} |
 
-Handle binding metadata identifies neither the CAI nor its issuance
-methods ({{metadata-ras}}). For prompt withdrawal, the CAI can check
-live RAS state or use fresh introspection. A self-contained token such
-as a JWT {{RFC9068}} or a cached response can outlast the binding.
+The choice affects how soon the CAI detects that an authorization was
+withdrawn ({{handle-propagation}}) and how far a compromise reaches
+({{security-topology}}).
 
 ## Client Registration and Provisioning {#implementation-provisioning}
 
