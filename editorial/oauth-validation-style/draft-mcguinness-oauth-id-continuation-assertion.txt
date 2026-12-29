@@ -854,41 +854,45 @@ Table of Contents
 
 4.3.1.2.  Issuance Checks
 
-   Before issuing an assertion, the CAI MUST verify all of the
-   following.
+   Before issuing an assertion, the CAI MUST establish that all of the
+   following conditions are met.
 
-   *  The CAI obtained the handle over an authenticated, confidential,
-      integrity-protected channel or from equivalent authenticated
-      state.  For a handle in a subject token, the token's integrity
-      protection and the authenticated request suffice.
+   1.  Handle integrity.  The CAI obtained the handle over an
+       authenticated, confidential, integrity-protected channel or from
+       equivalent authenticated state.  For a handle in a subject token,
+       the token's integrity protection and the authenticated request
+       suffice.
 
-   *  The actor authenticated to the CAI and proved possession of the
-      key identified by cnf (Section 4.3.1.1).
+   2.  Authentication and proof of possession.  The actor authenticated
+       to the CAI and proved possession of the key identified by cnf
+       (Section 4.3.1.1).
 
-   *  A trusted mapping identifies the authenticated actor's canonical
-      iss and sub at the IdP (Section 4.4.3).  The CAI sets act.iss and
-      act.sub from this mapping.  For tenant-specific identities, it
-      uses the tenant in the RAS binding (Section 4.2, Section 4.3.2.1).
+   3.  Actor identity.  The CAI sets act.iss and act.sub from a trusted
+       mapping of the authenticated actor to the IdP's canonical actor
+       identity (Section 4.4.3).  For tenant-specific identities, it
+       uses the mapping for the tenant in the RAS binding (Section 4.2,
+       Section 4.3.2.1).
 
-   *  The CAI is authorized to attest to the actor's association with
-      this request's RAS authorization and verifies that association as
-      follows.
+   4.  Authorization binding.  The handle is bound to this request's RAS
+       authorization (Section 4.2.1).  The CAI has authority to attest
+       to the actor's association with that authorization and
+       establishes the association as follows.
 
-      -  For a direct request, the actor received the access token at a
-         resource it operates (Section 4.3.3.2).  The CAI trusts the
-         actor to have received and validated the call, including any
-         required proof of possession (Section 7.1).
+       *  For a direct request, the actor received the access token at a
+          resource it operates (Section 4.3.3.2).  The CAI trusts the
+          actor to have received and validated the call, including any
+          required proof of possession (Section 7.1).
 
-      -  For a forwarded request or scheduled run, authenticated domain
-         state assigns the request or task to the actor.  A carrier
-         alone cannot establish assignment.  A Transaction Token passes
-         unchanged to downstream workloads (Section 12.2 of
-         [I-D.ietf-oauth-transaction-tokens]).
+       *  For a forwarded request or scheduled run, authenticated domain
+          state assigns the request or task to the actor.  A carrier
+          alone cannot establish assignment because a Transaction Token
+          passes unchanged to downstream workloads (Section 12.2 of
+          [I-D.ietf-oauth-transaction-tokens]).
 
-   *  Permitted evidence (Section 4.3.2, Section 4.3.2.1) shows that
-      this RAS authorization is active and the handle remains bound to
-      it (Section 4.2.1).  Another authorization for the same hop cannot
-      substitute.
+   5.  Current authorization.  Permitted evidence (Section 4.3.2,
+       Section 4.3.2.1) shows that this authorization is active and the
+       handle remains bound to it.  Another authorization for the same
+       hop cannot substitute.
 
    Local restrictions on workload, target, or purpose govern issuance
    only.  The assertion names the IdP in aud and carries no target
@@ -1124,8 +1128,9 @@ Table of Contents
 
       *  The request contains a prohibited parameter (Section 4.3.3.1).
 
-      *  The subject token is unknown, expired, revoked, or otherwise
-         fails validation (Section 4.3.3.2).
+      *  The subject token fails validation (Section 4.3.3.2).  For
+         example, it is unknown, expired, revoked, or invalid for the
+         client's resource.
 
       *  The CAI cannot verify handle integrity or binding to the
          authorization, or the token carries a different handle
@@ -1397,10 +1402,10 @@ Table of Contents
    6.  Check chain state and limits.
 
        a.  The chain has neither expired nor ended, the tenant still
-           permits continuation, and neither the hop nor any ancestor is
-           revoked.  Otherwise, return invalid_continuation
-           (Section 5.3).  The IdP MUST NOT return this error for any
-           other failure.
+           permits continuation of the chain, and neither the hop nor
+           any ancestor is revoked.  Otherwise, return
+           invalid_continuation (Section 5.3).  The IdP MUST NOT return
+           this error for any other failure.
 
        b.  The continuation respects all applicable hop-count, fan-out,
            and rate limits (Section 5.4).  Otherwise, return
@@ -1413,12 +1418,12 @@ Table of Contents
    possesses the cnf key.  The IdP can perform checks in another order
    only if the outcome, including the error, is identical.
 
-   As an exception, once the request is well formed and the client is
-   authorized to use Token Exchange, the IdP MAY validate the DPoP proof
-   before the assertion.  It then returns use_dpop_nonce if the sole
-   defect is a missing or incorrect required nonce, or
-   invalid_dpop_proof for a missing proof or any other defect.  It still
-   compares the key with cnf.jkt in the listed order.
+   As an exception, once all request and grant type checks pass, the IdP
+   MAY validate the DPoP proof before the assertion.  It then returns
+   use_dpop_nonce if the only defect it finds is a missing or incorrect
+   required nonce, and invalid_dpop_proof for a missing proof or any
+   other defect.  It still compares the proof's key with cnf.jkt in the
+   listed order.
 
    Appendix A.5 summarizes the effects on IdP state.
 
@@ -1449,9 +1454,9 @@ Table of Contents
    The IdP MAY select a configured key by kid.  It never obtains keys
    from jku, x5u, or embedded jwk headers.
 
-   The IdP can use any verification key configured for the issuer here.
-   After resolving the handle, it checks that it trusts the issuer and
-   key for the hop's tenant and RAS (Section 4.4.4).
+   At this step, the IdP can use any verification key configured for the
+   issuer.  After resolving the handle, it checks that it trusts the
+   issuer and key for the hop's tenant and RAS (Section 4.4.4).
 
 4.4.4.2.  Replay Prevention
 
