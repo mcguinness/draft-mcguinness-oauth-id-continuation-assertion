@@ -2610,31 +2610,31 @@ means a Transaction Token that carries the handle for hop H0.
 
 ## Gateway with a Co-located RAS and CAI {#example-gateway}
 
-AgentApp requests a ticket on Alice's behalf. ToolGateway validates the
-request as a resource server, then acts as a client to obtain a token
-for the issue tracker API. It makes three token requests on the first
-call. Each response carries its result in `access_token`.
+AgentApp asks ToolGateway to read ticket 1234 for Alice
+({{protocol-overview}}). ToolGateway validates the call as a resource
+server. If it has no reusable tracker token, it acts as an OAuth client
+and makes three token requests.
 
-| Server | Request parameter | Value sent | Result |
-|:-------|:------------------|:-----------|:-------|
+| Server | Parameter | Value sent | Result |
+|:-------|:----------|:-----------|:-------|
 | GatewayRAS | `subject_token` | Gateway token | Assertion |
 | IdP | `subject_token` | Assertion | ID-JAG |
 | TrackerRAS | `assertion` | ID-JAG | Tracker token |
 
-Only the last token authorizes the issue tracker API call. ToolGateway
-can use the continuation assertion without decoding it. It never
-receives Alice's ID Token.
+All three responses carry the result in `access_token`. In the first
+two, `token_type` is `N_A`. Only the tracker token authorizes the issue
+tracker API call. ToolGateway never receives Alice's ID Token.
 
-This example requires an access token, original or refreshed, for an
-authorization that GatewayRAS established by accepting an ID-JAG and to
-which it bound the ID-JAG's handle. An authorization established another
-way, such as through an authorization code grant at GatewayRAS, cannot
-support continuation.
+GatewayRAS acts as the CAI. It accepted an ID-JAG and bound its
+handle to the resulting authorization. The original access token or a
+refreshed token for that authorization can support continuation. A token
+from an authorization code grant at GatewayRAS cannot.
 
 ### Gateway Configuration {#example-gateway-provisioning}
 
-ToolGateway has client registrations at GatewayRAS, the IdP, and
-TrackerRAS, each with its own client identifier.
+ToolGateway authenticates to each token endpoint with a JWT client
+assertion addressed to that server. Its `sub` is ToolGateway's client
+identifier at that server (Section 3 of {{RFC7523}}).
 
 | Server | ToolGateway's client identifier |
 |:-------|:--------------------------------|
@@ -2642,50 +2642,288 @@ TrackerRAS, each with its own client identifier.
 | IdP | `idp-gateway-83` |
 | TrackerRAS | `tracker-gw-27` |
 
-ToolGateway uses a separate JWT client assertion addressed to each
-server. Each client assertion's `sub` is ToolGateway's client identifier
-at that server (Section 3 of {{RFC7523}}). GatewayRAS and the IdP map
-their registrations to the same canonical actor identity,
-(`https://gateway.example/`, `tool-gateway`). Its `sub` matches none of
-the client identifiers. GatewayRAS uses that pair in the assertion's
-`act` ({{issuance-checks}}). The IdP derives it independently when it
-authenticates ToolGateway ({{client-identity}}).
+ToolGateway signs a fresh DPoP proof for each token request and each
+issue tracker API call. It uses the same key and includes the method and URI
+of each request ({{RFC9449}}).
 
-ToolGateway also has a DPoP key. It signs a fresh proof with that key
-for each token request and each issue tracker API request, using the
-method and URI of that request ({{RFC9449}}).
-
-* GatewayRAS protects `https://gateway.example/` and acts as the CAI.
-  GatewayRAS registers ToolGateway as the operator of that resource.
-  ToolGateway uses the `token_endpoint` in GatewayRAS metadata
-  (Section 2 of {{RFC8414}}).
-* ToolGateway trusts the IdP `https://idp.example/` for continuation
-  from GatewayRAS.
-* For `tenant-123`, the IdP trusts GatewayRAS to attest to its hops and
-  permits its pairing with ToolGateway's identity authority,
+* GatewayRAS registers ToolGateway as the operator of
+  `https://gateway.example/`. ToolGateway uses the `token_endpoint` in
+  GatewayRAS metadata ({{assertion-token-exchange}}).
+* ToolGateway trusts `https://idp.example/` for continuation from
+  GatewayRAS. Its IdP registration covers all tenants. See
+  {{implementation-provisioning}} for tenant-specific registrations.
+* GatewayRAS sets `act.iss` to `https://gateway.example/` and `act.sub`
+  to `tool-gateway`. The IdP derives the same pair independently
+  ({{client-identity}}).
+* For `tenant-123`, the IdP permits GatewayRAS to attest to its hops
+  and authorizes its pairing with ToolGateway's identity authority,
   `https://gateway.example/` ({{issuer-trust}}). The IdP maps
-  ToolGateway to client `tracker-gw-27` at TrackerRAS.
-* ToolGateway's registration at the IdP applies to every tenant, so
-  ToolGateway does not select a registration by tenant. With a separate
-  registration for each tenant, it would need trusted local context to
-  select one, such as a tenant identifier in the validated access token
-  from GatewayRAS.
-* ToolGateway maps the ticket lookup to the audience
-  `https://ras.tracker.example/`, resource
-  `https://api.tracker.example/`, and scope `tickets.read`.
-* TrackerRAS trusts the IdP as an ID-JAG issuer and supports `jwt-dpop`.
-  It does not implement continuation. The IdP trusts TrackerRAS as a
-  target, and its configuration for TrackerRAS records `jwt-dpop`
-  support ({{continuation-authorization}}).
+  ToolGateway to `tracker-gw-27` at TrackerRAS.
+* TrackerRAS trusts the IdP and ignores handles. The IdP trusts
+  TrackerRAS as a target and knows from configuration that it supports
+  `jwt-dpop` ({{continuation-authorization}}).
 
-### GatewayRAS Binds H0 and Issues an Access Token {#example-gateway-root}
+### Incoming Request to ToolGateway {#example-gateway-incoming}
 
-AgentApp exchanges Alice's ID Token for an ID-JAG addressed to
+AgentApp presents a DPoP-bound access token issued by GatewayRAS
+({{example-gateway-root}}). The following excerpt shows the request
+headers.
+
+~~~
+POST /mcp HTTP/1.1
+Host: gateway.example
+Authorization: DPoP <gateway-access-token>
+DPoP: <agent-app-proof>
+~~~
+
+ToolGateway validates the call before checking its cache.
+
+* It checks the token's issuer, audience, and expiration and verifies
+  that `tools.invoke` permits the call.
+* It verifies AgentApp's DPoP proof for this request, including the
+  access token hash (`ath`) and the binding to AgentApp's key
+  (Section 7 of {{RFC9449}}).
+
+If validation fails, ToolGateway rejects the call. Here the call
+is valid and no cached tracker token qualifies
+({{example-gateway-checklist}}).
+
+### Continuation Assertion Request to GatewayRAS {#example-gateway-ica}
+
+ToolGateway sends the incoming access token as `subject_token` to
+GatewayRAS, its issuer ({{assertion-token-exchange}}). It never sends
+that token to the IdP or issue tracker. It uses its own credentials
+and DPoP key and sends neither AgentApp's proof nor a separate handle
+parameter.
+
+~~~
+POST /token HTTP/1.1
+Host: ras.gateway.example
+Content-Type: application/x-www-form-urlencoded
+DPoP: <gateway-proof-for-gatewayras>
+
+grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Atoken-exchange
+&requested_token_type=
+  urn%3Aietf%3Aparams%3Aoauth%3Atoken-type%3Aidentity-continuation
+&subject_token=<gateway-access-token>
+&subject_token_type=
+  urn%3Aietf%3Aparams%3Aoauth%3Atoken-type%3Aaccess_token
+&client_assertion_type=
+  urn%3Aietf%3Aparams%3Aoauth%3Aclient-assertion-type%3Ajwt-bearer
+&client_assertion=<gateway-client-jwt-for-gatewayras>
+~~~
+
+GatewayRAS checks that ToolGateway operates the resource and that the
+authorization is active and bound to the root hop (H0)
+({{issuance-checks}}). It binds the assertion to ToolGateway's key.
+
+~~~
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: no-store
+Pragma: no-cache
+
+{
+  "access_token": "<continuation-assertion>",
+  "issued_token_type":
+    "urn:ietf:params:oauth:token-type:identity-continuation",
+  "token_type": "N_A",
+  "identity_continuation_authorization_server":
+    "https://idp.example/",
+  "expires_in": 120
+}
+~~~
+
+ToolGateway stops at the first failed check ({{assertion-response}},
+{{idp-issuer-validation}}).
+
+1. Check that `issued_token_type` is present and matches
+   `requested_token_type`. ToolGateway need not decode the assertion.
+2. Before retrieving authorization server metadata, verify that
+   `identity_continuation_authorization_server` identifies an IdP
+   trusted for continuation from GatewayRAS.
+3. Retrieve the metadata. Verify that `issuer` exactly matches the
+   returned identifier and confirm support for continuation. Here
+   `identity_continuation_supported` is `true` ({{metadata-idp}}).
+
+Only then does ToolGateway send the assertion and its credentials to
+the IdP's `token_endpoint`.
+
+### ID-JAG Request to the IdP {#example-gateway-continue}
+
+ToolGateway uses the `access_token` value from GatewayRAS as
+`subject_token`. It requests `tickets.read` for the issue tracker API
+(`resource`) at TrackerRAS (`audience`). It signs a fresh proof with
+the key it used at GatewayRAS ({{request}}).
+
+~~~
+POST /token HTTP/1.1
+Host: idp.example
+Content-Type: application/x-www-form-urlencoded
+DPoP: <gateway-proof-for-idp>
+
+grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Atoken-exchange
+&requested_token_type=
+  urn%3Aietf%3Aparams%3Aoauth%3Atoken-type%3Aid-jag
+&subject_token=<continuation-assertion>
+&subject_token_type=
+  urn%3Aietf%3Aparams%3Aoauth%3Atoken-type%3Aidentity-continuation
+&audience=https%3A%2F%2Fras.tracker.example%2F
+&resource=https%3A%2F%2Fapi.tracker.example%2F
+&scope=tickets.read
+&client_assertion_type=
+  urn%3Aietf%3Aparams%3Aoauth%3Aclient-assertion-type%3Ajwt-bearer
+&client_assertion=<gateway-client-jwt-for-idp>
+~~~
+
+The IdP verifies the assertion, ToolGateway's identity and key, and
+the requested access ({{validation}}). The chain and current policy
+permit `tickets.read`. The IdP records a child hop (H1) and returns
+the ID-JAG shown in {{onward-example}}.
+
+~~~
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: no-store
+Pragma: no-cache
+
+{
+  "access_token": "<tracker-id-jag>",
+  "issued_token_type": "urn:ietf:params:oauth:token-type:id-jag",
+  "token_type": "N_A",
+  "expires_in": 300
+}
+~~~
+
+ToolGateway stops if `issued_token_type` is missing or differs from
+the requested ID-JAG type. The IdP omits `scope` because it granted
+`tickets.read` as requested ({{success-response}}). For a partial
+grant, see {{example-gateway-checklist}}.
+
+### ID-JAG Redemption at TrackerRAS {#example-gateway-terminal}
+
+ToolGateway checks that the ID-JAG's `cnf.jkt` matches the thumbprint
+of its DPoP key. If the claim is missing or mismatched, ToolGateway
+stops before contacting TrackerRAS ({{onward-redemption}}).
+
+ToolGateway uses the `jwt-dpop` grant. It passes the `access_token`
+value from the IdP unchanged in `assertion`. The separate
+`client_assertion` authenticates ToolGateway.
+
+~~~
+POST /token HTTP/1.1
+Host: ras.tracker.example
+Content-Type: application/x-www-form-urlencoded
+DPoP: <gateway-proof-for-trackerras>
+
+grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-dpop
+&assertion=<tracker-id-jag>
+&client_assertion_type=
+  urn%3Aietf%3Aparams%3Aoauth%3Aclient-assertion-type%3Ajwt-bearer
+&client_assertion=<gateway-client-jwt-for-trackerras>
+~~~
+
+TrackerRAS verifies the DPoP proof against the ID-JAG's `cnf` claim
+and checks that `client_id` identifies the authenticated client,
+`tracker-gw-27`. It issues a DPoP-bound access token.
+
+~~~
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: no-store
+Pragma: no-cache
+
+{
+  "access_token": "<tracker-access-token>",
+  "token_type": "DPoP",
+  "expires_in": 600,
+  "scope": "tickets.read"
+}
+~~~
+
+TrackerRAS can narrow access, so ToolGateway checks that the token
+covers the API and grants `tickets.read`. TrackerRAS can also issue
+a bearer token because it does not implement continuation
+({{onward-redemption}}). If ToolGateway requires DPoP protection, it
+discards a bearer token response (Section 5 of {{RFC9449}}).
+
+Here `token_type` is `DPoP`. ToolGateway signs a fresh proof for the
+GET request with `ath` set to the hash of the tracker access token
+(Section 7 of {{RFC9449}}).
+
+~~~
+GET /tickets/1234 HTTP/1.1
+Host: api.tracker.example
+Authorization: DPoP <tracker-access-token>
+DPoP: <gateway-proof-for-tracker-api>
+~~~
+
+ToolGateway returns the ticket to AgentApp, which summarizes it for
+Alice.
+
+### Token Reuse, Retries, and Partial Grants {#example-gateway-checklist}
+
+After validating each incoming call, ToolGateway reuses a cached
+tracker token only if all three conditions hold ({{token-reuse}}).
+
+* AgentApp presented the same incoming access token. Two redemptions
+  of the same ID-JAG can differ in permission to continue
+  ({{hop-activation}}).
+* The OAuth client, actor, and DPoP key match.
+* The tracker token is still valid and covers the API and operation.
+
+If no token qualifies, ToolGateway starts at {{example-gateway-ica}}.
+The following examples cover two errors and a partial grant.
+
+`use_dpop_nonce` from TrackerRAS:
+: ToolGateway retries only the redemption. It sends the same ID-JAG
+  with fresh client authentication and a new proof containing the
+  nonce from `DPoP-Nonce` (Section 5.1 of
+  {{I-D.parecki-oauth-jwt-dpop-grant}}). It uses that nonce only at
+  TrackerRAS (Section 9 of {{RFC9449}}).
+
+`invalid_continuation` from the IdP:
+: ToolGateway stops using this hop for continuation. It relies on
+  AgentApp to establish a new chain ({{permanent-failure}}). A cached tracker
+  token that still qualifies remains usable.
+
+Partial grant from the IdP:
+: AgentApp asks ToolGateway to close the ticket. With a fresh assertion,
+  ToolGateway requests `tickets.read tickets.write` and authorization
+  details for the update. The chain permits only read access
+  ({{example-gateway-root}}). The IdP returns the following response.
+
+~~~
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: no-store
+Pragma: no-cache
+
+{
+  "access_token": "<read-only-id-jag>",
+  "issued_token_type": "urn:ietf:params:oauth:token-type:id-jag",
+  "token_type": "N_A",
+  "expires_in": 300,
+  "scope": "tickets.read",
+  "authorization_details": []
+}
+~~~
+
+The ID-JAG grants `tickets.read` and can omit `authorization_details`
+({{success-response}}). Closing the ticket requires `tickets.write`.
+ToolGateway skips redemption and reports the missing permission to
+AgentApp without retrying. The incoming token already authorizes the
+gateway call. Broader gateway scope would not allow the update.
+Issuing the ID-JAG added a hop even though ToolGateway did not redeem it.
+
+See {{client-recovery}} for other errors and lost responses.
+
+### Root ID-JAG and Gateway Access Token {#example-gateway-root}
+
+AgentApp exchanges Alice's ID Token for a root ID-JAG addressed to
 GatewayRAS ({{overview-root}}). The IdP anchors the chain to Alice's
-session and permits ToolGateway to read from eligible APIs. The issue
-tracker API is currently eligible.
-
-The decoded root ID-JAG carries the handle for the root hop (H0).
+session and permits ToolGateway to read from eligible APIs, including
+the issue tracker. The decoded root ID-JAG contains the handle for H0.
 
 ~~~ json
 {
@@ -2710,35 +2948,10 @@ The decoded root ID-JAG carries the handle for the root hop (H0).
 }
 ~~~
 
-AgentApp redeems the ID-JAG using `jwt-bearer`. The root exchange
-requires no sender constraint. This ID-JAG has no `cnf` claim, so
-GatewayRAS chooses whether to bind the access token to a key
-({{ras-processing}}). Here AgentApp sends a DPoP proof at redemption
-and GatewayRAS binds the token to that key. AgentApp needs no
-support for continuation.
-
-GatewayRAS's policy permits continuation, so it binds H0 to the
-authorization when it issues the access token. The following example
-shows local state at GatewayRAS. The `cnf` value records the access
-token's binding to AgentApp's DPoP key. ToolGateway proves possession of
-a different key when it requests an assertion ({{security-pop}}).
-
-~~~ json
-{
-  "identity_continuation_handle": "Qm7zXu2VtL9pKe4RaW1nHc",
-  "status": "ACCEPTED",
-  "authorization_state": "gw-authz-7a1e",
-  "idp": "https://idp.example/",
-  "tenant": "tenant-123",
-  "client_id": "agent-app",
-  "cnf": {
-    "jkt": "Eh_kjZzRZXBIkyP-4mu_GuN9nRkVf4xT3Bjqk-b24IY"
-  },
-  "bound_at": 1710000210
-}
-~~~
-
-The signed JWT access token carries the same handle and key binding.
+AgentApp redeems the ID-JAG using `jwt-bearer`. The grant has no
+`cnf` claim. GatewayRAS permits continuation and binds H0 to the
+authorization. It also binds the access token to the key in AgentApp's
+DPoP proof ({{ras-processing}}). The decoded access token follows.
 
 ~~~ json
 {
@@ -2757,259 +2970,11 @@ The signed JWT access token carries the same handle and key binding.
 }
 ~~~
 
-In this deployment, AgentApp and ToolGateway both support DPoP, so
-AgentApp calls ToolGateway with this access token and a fresh proof. The
-following excerpt shows the request headers.
-
-~~~
-POST /mcp HTTP/1.1
-Host: gateway.example
-Authorization: DPoP <gateway-access-token>
-DPoP: <agent-app-proof>
-~~~
-
-ToolGateway validates the access token, including its issuer,
-audience, and expiration, and checks that `tools.invoke` permits
-the call. It verifies AgentApp's proof against the request and the
-token, including the access token hash (`ath`) and key binding
-(Section 7 of {{RFC9449}}). If validation fails, processing stops here.
-
-GatewayRAS could instead issue a bearer access token without `cnf`
-({{security-pop}}). ToolGateway would still use its own DPoP key in the
-following steps.
-
-### ToolGateway Requests an Assertion from GatewayRAS {#example-gateway-ica}
-
-ToolGateway sends the incoming access token as `subject_token`
-({{assertion-token-exchange}}). It supplies its own credentials and
-proof. It neither forwards AgentApp's proof nor sends the handle as a
-parameter. The target and scope appear only in the next exchange.
-ToolGateway sends the incoming token only to GatewayRAS, which issued it,
-and never to the issue tracker API.
-
-~~~
-POST /token HTTP/1.1
-Host: ras.gateway.example
-Content-Type: application/x-www-form-urlencoded
-DPoP: <gateway-proof-for-gatewayras>
-
-grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Atoken-exchange
-&requested_token_type=
-  urn%3Aietf%3Aparams%3Aoauth%3Atoken-type%3Aidentity-continuation
-&subject_token=<gateway-access-token>
-&subject_token_type=
-  urn%3Aietf%3Aparams%3Aoauth%3Atoken-type%3Aaccess_token
-&client_assertion_type=
-  urn%3Aietf%3Aparams%3Aoauth%3Aclient-assertion-type%3Ajwt-bearer
-&client_assertion=<gateway-client-jwt-for-gatewayras>
-~~~
-
-GatewayRAS verifies that ToolGateway operates the resource, checks
-that the authorization remains active and bound to H0, and binds
-the assertion to ToolGateway's key ({{assertion-preconditions}}).
-For the decoded assertion, see {{assertion-claims}}.
-
-~~~
-HTTP/1.1 200 OK
-Content-Type: application/json
-Cache-Control: no-store
-Pragma: no-cache
-
-{
-  "access_token": "<continuation-assertion>",
-  "issued_token_type":
-    "urn:ietf:params:oauth:token-type:identity-continuation",
-  "token_type": "N_A",
-  "identity_continuation_authorization_server":
-    "https://idp.example/",
-  "expires_in": 120
-}
-~~~
-
-In this exchange and the next, `token_type` is `N_A`. Neither
-`access_token` value authorizes an API call. ToolGateway checks
-`issued_token_type` in each response ({{assertion-response}},
-{{success-response}}) and stops if the type is missing or differs from
-the one it requested.
-
-ToolGateway checks that `identity_continuation_authorization_server`
-identifies an IdP it trusts for continuation from GatewayRAS. It
-retrieves the IdP's metadata and checks that `issuer` exactly matches
-that identifier before using `token_endpoint`
-({{idp-issuer-validation}}).
-The metadata sets `identity_continuation_supported` to `true`, which
-establishes that the IdP supports continuation ({{metadata-idp}}). If any
-of these checks fails, ToolGateway stops without sending the assertion or
-its credentials.
-
-### ToolGateway Requests an ID-JAG from the IdP {#example-gateway-continue}
-
-ToolGateway uses the `access_token` value from GatewayRAS as the
-`subject_token`. It identifies TrackerRAS in `audience` and the issue
-tracker API in `resource` ({{request}}). It authenticates to the IdP and
-signs a new proof with the same key it used at GatewayRAS.
-
-~~~
-POST /token HTTP/1.1
-Host: idp.example
-Content-Type: application/x-www-form-urlencoded
-DPoP: <gateway-proof-for-idp>
-
-grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Atoken-exchange
-&requested_token_type=
-  urn%3Aietf%3Aparams%3Aoauth%3Atoken-type%3Aid-jag
-&subject_token=<continuation-assertion>
-&subject_token_type=
-  urn%3Aietf%3Aparams%3Aoauth%3Atoken-type%3Aidentity-continuation
-&audience=https%3A%2F%2Fras.tracker.example%2F
-&resource=https%3A%2F%2Fapi.tracker.example%2F
-&scope=tickets.read
-&client_assertion_type=
-  urn%3Aietf%3Aparams%3Aoauth%3Aclient-assertion-type%3Ajwt-bearer
-&client_assertion=<gateway-client-jwt-for-idp>
-~~~
-
-The IdP verifies the assertion, ToolGateway's identity and key, and the
-authorization for `tickets.read` ({{validation}}). The incoming
-`tools.invoke` scope alone grants no access to the issue tracker. The
-IdP creates a child hop (H1) and returns the ID-JAG shown in
-{{onward-example}}.
-
-~~~
-HTTP/1.1 200 OK
-Content-Type: application/json
-Cache-Control: no-store
-Pragma: no-cache
-
-{
-  "access_token": "<tracker-id-jag>",
-  "issued_token_type": "urn:ietf:params:oauth:token-type:id-jag",
-  "token_type": "N_A",
-  "expires_in": 300
-}
-~~~
-
-The IdP omits `scope` because it granted the requested `tickets.read`
-scope ({{success-response}}). If the IdP grants less than requested,
-ToolGateway checks whether the grant covers the operation before
-redeeming the ID-JAG ({{example-gateway-checklist}}).
-
-### ToolGateway Redeems the ID-JAG at TrackerRAS {#example-gateway-terminal}
-
-ToolGateway checks that the ID-JAG's `cnf` claim contains the `jkt`
-thumbprint of its DPoP key ({{onward-redemption}}). If the check fails,
-it stops before contacting TrackerRAS. Otherwise, it sends the
-`access_token` value from the IdP unchanged in `assertion` and uses the
-`jwt-dpop` grant at TrackerRAS. The separate `client_assertion`
-authenticates ToolGateway to TrackerRAS.
-
-~~~
-POST /token HTTP/1.1
-Host: ras.tracker.example
-Content-Type: application/x-www-form-urlencoded
-DPoP: <gateway-proof-for-trackerras>
-
-grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-dpop
-&assertion=<tracker-id-jag>
-&client_assertion_type=
-  urn%3Aietf%3Aparams%3Aoauth%3Aclient-assertion-type%3Ajwt-bearer
-&client_assertion=<gateway-client-jwt-for-trackerras>
-~~~
-
-TrackerRAS checks that `client_id` in the ID-JAG identifies the
-authenticated client, `tracker-gw-27`. It verifies the proof against the
-ID-JAG's `cnf` claim and ignores the child handle. In this deployment,
-TrackerRAS binds the tracker access token to ToolGateway's key.
-
-~~~
-HTTP/1.1 200 OK
-Content-Type: application/json
-Cache-Control: no-store
-Pragma: no-cache
-
-{
-  "access_token": "<tracker-access-token>",
-  "token_type": "DPoP",
-  "expires_in": 600,
-  "scope": "tickets.read"
-}
-~~~
-
-TrackerRAS can narrow the grant, so ToolGateway checks that the access
-token's scope covers the lookup. A RAS that does not implement
-continuation can return `Bearer` in `token_type` instead
-({{onward-redemption}}). If ToolGateway requires DPoP protection, it
-discards such a response (Section 5 of {{RFC9449}}). Here `token_type`
-is `DPoP`, so ToolGateway signs a fresh proof for the GET request with
-`ath` set to the hash of the tracker access token (Section 7 of
-{{RFC9449}}).
-
-~~~
-GET /tickets/1234 HTTP/1.1
-Host: api.tracker.example
-Authorization: DPoP <tracker-access-token>
-DPoP: <gateway-proof-for-tracker-api>
-~~~
-
-ToolGateway returns the ticket to AgentApp, which summarizes it for
-Alice.
-
-### Reuse and Error Handling {#example-gateway-checklist}
-
-ToolGateway validates each incoming call before checking its cache. In
-this example, it reuses a cached tracker token only when AgentApp
-presents the same incoming access token. A second redemption of
-AgentApp's ID-JAG at GatewayRAS can create a different authorization for
-H0 that does not permit continuation ({{hop-activation}}).
-
-ToolGateway also checks that the OAuth client, actor, and DPoP key match
-and that the cached tracker token is valid and covers the lookup
-({{token-reuse}}). If no cached token qualifies, ToolGateway starts
-again at {{example-gateway-ica}}.
-
-After `invalid_continuation`, ToolGateway depends on AgentApp to
-establish a new chain ({{permanent-failure}}). It can still reuse a
-cached tracker token that qualifies. {{client-recovery}} covers other
-errors and lost responses.
-
-If TrackerRAS returns `use_dpop_nonce`, ToolGateway repeats only the
-redemption request. It sends the same ID-JAG and a fresh proof that
-contains the nonce from the `DPoP-Nonce` response header (Section 5.1 of
-{{I-D.parecki-oauth-jwt-dpop-grant}}). It uses each nonce only at the
-server that issued it (Section 9 of {{RFC9449}}).
-
-A later request can receive a partial grant. Suppose AgentApp asks
-ToolGateway to close the ticket. With a fresh assertion, ToolGateway
-requests `tickets.read tickets.write` and authorization details for the
-update. The chain authorization permits only read access
-({{example-gateway-root}}), so the IdP grants `tickets.read` and none of
-the requested details.
-
-~~~
-HTTP/1.1 200 OK
-Content-Type: application/json
-Cache-Control: no-store
-Pragma: no-cache
-
-{
-  "access_token": "<read-only-id-jag>",
-  "issued_token_type": "urn:ietf:params:oauth:token-type:id-jag",
-  "token_type": "N_A",
-  "expires_in": 300,
-  "scope": "tickets.read",
-  "authorization_details": []
-}
-~~~
-
-The ID-JAG carries the same scope and can omit `authorization_details`
-({{success-response}}). Closing the ticket requires `tickets.write`, so
-ToolGateway skips redemption and does not repeat the request. Issuing the
-ID-JAG added a hop even though ToolGateway does not redeem it.
-
-AgentApp's access token still authorizes the call to ToolGateway.
-ToolGateway therefore reports the missing permission as the result of the
-operation, not as insufficient scope for the gateway. A broader gateway
-scope would not change the chain authorization.
+The `cnf.jkt` above identifies AgentApp's key. ToolGateway uses a
+different key for the continuation assertion ({{assertion-claims}})
+and ID-JAG ({{onward-example}}). Even if GatewayRAS issued a bearer
+access token, ToolGateway would still use its own DPoP key
+({{security-pop}}).
 
 ## A Separate CAI and a Transaction Token {#example}
 
