@@ -409,8 +409,8 @@ Unless a case says otherwise, assume:
 * Response: at most one succeeds. A request rejected because the
   continuation would exceed the hop-count limit gets `invalid_grant`.
 * Resulting state: at most one additional hop. A request rejected by the
-  hop-count limit leaves no reservation and consumes no continuation
-  budget, so its assertion can be presented again until it expires.
+  hop-count limit leaves no reservation and adds no hop. The client can
+  present the assertion again until it expires.
 * Variant: the requests continue different chains that share a
   hop-count limit. Each has room for another hop, but the shared limit
   allows only one more. At most one request succeeds across both
