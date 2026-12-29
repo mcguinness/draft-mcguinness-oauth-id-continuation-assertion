@@ -133,7 +133,7 @@ to another client. It may have neither the user's identity assertion
 nor a refresh token. Exchanging its caller's access token at the IdP is
 also insufficient. That token authorizes the caller to use the workload.
 It gives the IdP no evidence that the workload may continue the caller's
-access to another domain ({{rationale-grant-type}}).
+access to another domain.
 
 This specification adds two steps that let the workload obtain its own
 grant for the same user.
@@ -2591,24 +2591,6 @@ access token, unless the target RAS accepts each ID-JAG only once
 After that, replacing the access token requires a new continuation
 unless that RAS issued a refresh token.
 
-## CAI Attestation and ID-JAG Redemption {#rationale-grant-type}
-
-Receiving a caller's access token or ID-JAG conveys no authority to use
-it as one's own. The access token authorizes the caller to access the
-workload. Validating the caller's proof of possession neither gives the
-workload the caller's key nor establishes the workload's authority to
-continue at the IdP. Similarly, a RAS that receives an ID-JAG as its
-audience is not authorized to present it as another client.
-
-Direct exchange of either token {{RFC8693}} would still need evidence of
-that authority, bound to the workload and its key. A handle alone proves
-neither RAS acceptance nor workload association.
-
-The CAI supplies that evidence ({{assertion-issuance}}). The assertion is
-not encrypted, so the workload can read it. The target RAS redeems the
-DPoP-bound ID-JAG without processing the assertion or trusting the CAI
-({{onward-redemption}}).
-
 # Examples {#examples}
 
 These examples are non-normative. The gateway example follows one
@@ -3231,7 +3213,7 @@ The authors seek feedback on the following questions.
 
 1. What evidence should the IdP accept? The CAI
    attests to acceptance, permission to continue, and the workload's
-   association with the authorization ({{rationale-grant-type}}). The IdP
+   association with the authorization ({{issuance-checks}}). The IdP
    cannot independently detect a false attestation
    ({{security-topology}}). Is this trust model sufficient, or could a
    credential bound to the intended recipient establish the same facts?
