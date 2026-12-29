@@ -2667,30 +2667,24 @@ Before deployment, check the configuration of each participant
 ## Access Token Reuse {#token-reuse}
 
 A continuing client can cache a target access token under the incoming
-RAS authorization that led to its issuance. It can reuse the token if it
-establishes all of the following. Otherwise, it requests a new token.
+RAS authorization. It requests a new token unless it can establish
+all three conditions for reuse.
 
-* The incoming authorization is the same, and therefore the user, tenant,
-  and source hop. For a direct request, receiving the same incoming
-  access token establishes this.
-* The OAuth client, actor, and DPoP key are the same.
-* The token is valid and covers the request.
+* The incoming authorization is the same, including the user, tenant,
+  and source hop. For direct requests, the same incoming access token
+  establishes this. Matching user and target alone can select a sibling
+  hop with different delegation or revocation dependencies. Even on
+  one hop, only some authorizations might permit continuation
+  ({{hop-activation}}).
+* The OAuth client, actor, and DPoP key match. Several clients can map
+  to one actor ({{onward-actor}}), but the target RAS issued the
+  token to only one of them.
+* The token is valid and covers the request, including the API's
+  resource. APIs can share scope names, and the RAS can grant access
+  to fewer resources than the ID-JAG lists.
 
-Each run of a scheduled task requires a fresh assertion
-({{handle-propagation}}), so the client can reuse a token only within a
-run.
-
-Matching user and target alone could select a sibling hop with different
-delegation and revocation dependencies. The incoming authorization
-matters because the RAS can permit continuation from only some
-authorizations for the same hop ({{hop-activation}}). The client matters
-because several clients can map to one actor ({{onward-actor}}), and the
-target RAS issued the token to only one of them.
-
-APIs that share a RAS can use the same scope names, and the RAS can grant
-access to fewer resources than the ID-JAG lists. The client therefore
-reuses a token at an API only if it can establish that the token covers
-that API's resource.
+For a scheduled task, the client can reuse a token only within one run
+because each run requires a fresh assertion ({{handle-propagation}}).
 
 Until the ID-JAG expires, the client can present it again to replace the
 access token, unless the target RAS accepts each ID-JAG only once
