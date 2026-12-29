@@ -586,8 +586,8 @@ following conditions are met.
   restrict continuation to particular clients, grants, or targets. IdP
   metadata indicates capability only ({{metadata-idp}}).
 * The root subject token resolves to an anchor ({{lifecycle-anchors}}).
-* Adding the root hop would respect every applicable shared hop-count
-  limit ({{lifecycle-limits}}).
+* The new chain would respect every applicable limit
+  ({{lifecycle-limits}}).
 
 When establishing the chain, the IdP records the chain authorization
 ({{chain-authorization}}) and MUST include the root handle
@@ -1290,9 +1290,9 @@ Unless otherwise specified, the error is `invalid_request`.
       is revoked.
       Otherwise, return `invalid_continuation` ({{lifecycle-ending}}).
       The IdP MUST NOT return this error for any other failure.
-   2. The continuation respects all applicable hop-count, fan-out,
-      and rate limits ({{lifecycle-limits}}). Otherwise, return
-      `invalid_grant` and leave the chain active.
+   2. The continuation respects all applicable limits
+      ({{lifecycle-limits}}). Otherwise, return `invalid_grant` and
+      leave the chain active.
    {: type="a"}
 
 7. Verify that the actor may continue from this hop and that the
@@ -1729,19 +1729,15 @@ If a well-formed request with a fresh assertion again fails with
 ### Exceeded Limits {#client-limits}
 
 The `invalid_grant` error from the IdP does not identify which limit the
-request would exceed ({{lifecycle-limits}}). If the client cannot
-identify the limit, it can retry with increasing delays for a bounded
-number of attempts. The limit determines when continuation is possible
-again.
+request would exceed ({{lifecycle-limits}}). The client can retry with
+increasing delays for a bounded number of attempts, because some limits,
+such as rate limits, recover over time. Once a chain has reached its
+hop-count limit, the client needs another eligible chain unless policy
+changes.
 
-* For a rate limit, the client can wait for the policy window to end.
-* Unless policy changes, a fan-out limit requires another eligible hop
-  and a per-chain hop-count limit requires another eligible chain.
-* An exhausted shared hop-count limit prevents continuation on every
-  chain it covers ({{lifecycle-limits}}). If the limit also applies to a
-  new root exchange, the new ID-JAG omits the handle
-  ({{chain-establishment}}), so a later request to the CAI fails with
-  `invalid_request` ({{assertion-error-response}}).
+If a limit also prevents a new chain, the new root ID-JAG omits the handle
+({{chain-establishment}}), so a later request to the CAI fails with
+`invalid_request` ({{assertion-error-response}}).
 
 After the IdP returns `invalid_grant`, the client can reuse the
 assertion only until expiry. A new assertion requires all applicable
@@ -1914,22 +1910,17 @@ chains.
 The IdP MUST enforce a finite hop-count limit per chain using the
 tenant's setting or the IdP default. The limit bounds how many ID-JAGs
 can result from one root exchange. It also prevents a workload from
-extending a chain indefinitely by continuing as itself. Fan-out and rate
-limits are optional.
+extending a chain indefinitely by continuing as itself.
 
-* Hop count includes the root and every hop on every branch, regardless
-  of actor or `act` depth ({{onward-actor}}). The chain in {{lifecycle}}
-  has four hops.
-* Fan-out counts the direct children of one hop. H0 has two children
-  and H1 has one.
-* Rate counts only successful new continuations in a policy-defined
-  window.
+Hop count includes the root and every hop on every branch, regardless
+of actor or `act` depth ({{onward-actor}}). The chain in {{lifecycle}}
+has four hops.
 
-Under tenant policy, the IdP MAY share hop-count or rate limits across
-chains, for example by grant or session. Shared counts MUST include
-every covered chain, even one that ended or was established by a retry
-or with a rotated refresh token. Each root counts toward the shared
-hop-count limit.
+The IdP MAY apply other limits under tenant policy, such as a limit on the
+rate of continuations or on hops across several chains. Policy determines
+what counts toward these limits, including whether ended chains count. A
+limit shared across chains can also prevent a root exchange from
+establishing a chain ({{chain-establishment}}).
 
 The IdP MUST enforce every applicable limit even under concurrency.
 For a continuation, the IdP enforces the limits and reserves the
@@ -2115,9 +2106,8 @@ current policy ({{chain-authorization}}), a later policy change can
 expand the access of an existing chain, including one that outlives
 logout.
 
-A looping or compromised workload can exhaust the chain's hop count.
-Fan-out limits cap children per hop and rate limits slow exhaustion
-({{lifecycle-limits}}).
+A looping or compromised workload can exhaust the chain's hop count. A
+rate limit slows exhaustion ({{lifecycle-limits}}).
 
 A substituted handle could continue the wrong user's chain. The CAI
 guards against this in three ways.
@@ -2489,9 +2479,9 @@ and the hop-count limit for each chain, even for concurrent requests
 summarizes the required state. {{example-gateway}} shows the requests and
 responses.
 
-Grant anchors, subtree revocation, shared limits, idempotent retry,
-and a separate CAI are optional. Only grant anchors let chains outlive
-the user's session.
+Grant anchors, subtree revocation, limits other than the hop-count limit,
+idempotent retry, and a separate CAI are optional. Only grant anchors let
+chains outlive the user's session.
 
 ## Deployment Topologies {#deployment-topologies}
 
@@ -2604,7 +2594,7 @@ The IdP can represent the following state in any storage model.
 | Hop | Handle, chain, parent, RAS audience, issued `act` if any, revocation status |
 | Reservation | Assertion `iss` and `jti` through `exp` plus clock skew ({{validation-replay}}) |
 | Optional retry | Original ID-JAG, client, and request parameters kept with the reservation ({{validation-replay}}) |
-| Limits | Hops per chain, children per hop, continuations per rate window, and shared totals ({{lifecycle-limits}}) |
+| Limits | Hops per chain, and counts for any other limits the IdP applies ({{lifecycle-limits}}) |
 
 Each presentation has the following effects.
 
@@ -2618,10 +2608,6 @@ Each presentation has the following effects.
 | Data needed for current step unavailable | May exist | May exist | HTTP 503 ({{error-response}}) |
 
 The IdP retains hops for the chain's lifetime.
-
-After a chain ends, the IdP keeps that chain's contribution to shared
-hop counts. The chain's contribution to a shared rate limit counts until
-the rate window ends ({{lifecycle-limits}}).
 
 ## Design Considerations {#rationale}
 
@@ -3325,9 +3311,9 @@ JWT Authorization Grant specifications, on whose work this document builds.
 
 -03
 
-* Gave each chain its own authorization and left shared limits to IdP
-  policy. A new root ID-JAG omits the handle when a shared hop-count
-  limit is exhausted.
+* Gave each chain its own authorization. Required a hop-count limit per
+  chain and left other limits, including shared limits, to IdP policy. A
+  new root ID-JAG omits the handle when a limit prevents a new chain.
 
 * Aligned the continuation exchange with ID-JAG -06, including partial
   grants and an omitted `resource`. A multi-tenant IdP takes `tenant`

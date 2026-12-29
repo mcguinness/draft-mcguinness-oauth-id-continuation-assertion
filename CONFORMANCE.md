@@ -189,14 +189,11 @@ Unless a case says otherwise, assume:
   return `invalid_continuation`, even though the issued grant has
   not expired. The chain has ended.
 * Two-chain variant: two chains each have a maximum lifetime of 24
-  hours. Tenant policy applies one hop-count limit and one rate limit
-  across both. The IdP established the first at 09:00 and the second
+  hours. The IdP established the first at 09:00 and the second
   at 15:00. At 10:00 the next day, a first presentation
   for a hop on the first chain returns `invalid_continuation`. An
   otherwise valid first presentation for a hop on the second chain
-  succeeds. Every hop on both chains, including the roots, still
-  counts toward the shared hop-count limit. The shared rate limit
-  counts new continuations from either chain within its window.
+  succeeds.
 * Sections: 4.4.4 (check 6), 4.4.4.2, 4.6, 5, 5.1, 5.3, 5.4.
 
 ### 8. Tenant withdraws trust in the CAI after issuance
@@ -418,32 +415,11 @@ Unless a case says otherwise, assume:
   hop-count limit. Each has room for another hop, but the shared limit
   allows only one more. At most one request succeeds across both
   chains. The same refusal and reservation rules apply.
-* Concurrent roots: tenant policy applies one hop-count limit to all
-  chains established from the same OAuth grant (5.4). Two otherwise
-  authorized root exchanges under that grant arrive at different IdP
-  instances. The grant has no chains yet.
-
-  | Shared hop-count limit | Result |
-  |---|---|
-  | One | One exchange establishes a chain. The other ID-JAG has no handle. |
-  | Two | The IdP establishes chains A and B. Both roots count. |
-
-* Each row starts with A and B active and their shared two-hop limit
-  exhausted.
-
-  | Event | Result |
-  |---|---|
-  | Continue from A or B | `invalid_grant`. |
-  | Revoke A, then continue from B | `invalid_grant`. B is still active, and A's root still counts. |
-  | Revoke A and B while the grant remains active, then request a new root ID-JAG under the grant | The new ID-JAG omits the handle. Ending both chains does not reset the shared limit. |
-  | Retry a root exchange after losing the response | A new ID-JAG omits the handle. Returning the original preserves its handle. Neither adds a hop. |
-  | Use a rotated refresh token for the same grant in a new root exchange | The new ID-JAG omits the handle. |
-  | Request a root ID-JAG under the grant with a different audience or scope | The new ID-JAG omits the handle. |
-  | Request a root ID-JAG under the grant when policy would record different permitted actors, targets, or maximum chain lifetime | The new ID-JAG omits the handle. The shared limit covers chains with different authorizations. |
-
-* Contrast: a root exchange under a different grant is outside this
-  shared limit. If the conditions in 4.1.2 hold, the IdP establishes
-  a chain.
+* Root exchange: tenant policy limits the hops across all chains from
+  one OAuth grant, and the limit is exhausted. A continuation on either
+  chain returns `invalid_grant`. An otherwise authorized root exchange
+  under that grant returns an ID-JAG without a handle. How the IdP counts
+  toward this limit, including whether ended chains count, is policy.
 * Sections: 4.1.2, 4.4.4 (check 6), 4.4.4.2, 4.6, 5.3, 5.4.
 
 ### 21. Shared state unavailable
