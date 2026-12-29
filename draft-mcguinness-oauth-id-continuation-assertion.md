@@ -1903,7 +1903,10 @@ two forms.
   change can then expand access while the chain is active
   ({{security-authorization}}).
 
-The first form applies unless the chain authorization records the second.
+The first form applies unless the chain authorization records the
+second, with one exception. If current policy determines the targets, it
+also determines the access at any target for which the chain
+authorization records none.
 
 For example, suppose that tenant policy changes to permit RAS E. If the
 chain authorization permits only RAS B, RAS C, and RAS D, RAS E remains

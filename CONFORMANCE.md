@@ -1045,6 +1045,9 @@ Unless a case says otherwise, assume:
 * Contrast: the chain authorization records that current policy
   determines the access at TrackerRAS. The IdP can grant
   `tickets.write`.
+* Contrast: the chain authorization records that current policy
+  determines the targets and records no access for TrackerRAS. The IdP
+  can grant `tickets.write`.
 * Sections: 4.4.4 (check 7), 4.4.4.3, 5.1, 7.2.
 
 ## Handle Binding
