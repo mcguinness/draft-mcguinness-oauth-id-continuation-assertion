@@ -829,7 +829,7 @@ Unless a case says otherwise, assume:
   and the IdP retains A's hop. The CAI can issue an assertion for A's
   hop. The IdP rejects it with `invalid_continuation`. The token for A
   cannot continue on B's chain.
-* Sections: 4.2, 4.2.1, 4.3.1.2 (authorization binding), 4.3.3.4, 5.3.
+* Sections: 4.2, 4.2.1, 4.3.1.2 (check 5), 4.3.3.4, 5.3.
 
 ## Gateway Response Processing
 
@@ -993,7 +993,7 @@ Unless a case says otherwise, assume:
 * Contrast: GatewayRAS has no trusted mapping for ToolGateway. It
   returns `access_denied` and issues no assertion, so no request
   reaches the IdP.
-* Sections: 4.3.1.2 (actor mapping), 4.3.3.4, 4.4.3, 4.4.4 (check 4), A.3,
+* Sections: 4.3.1.2 (check 3), 4.3.3.4, 4.4.3, 4.4.4 (check 4), A.3,
   B.1.1.
 
 ### 47. Two clients map to one actor

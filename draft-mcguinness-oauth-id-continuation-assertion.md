@@ -758,37 +758,43 @@ use a different key. The CAI does not compare the two keys
 
 #### Issuance Checks {#issuance-checks}
 
-Before issuing an assertion, the CAI MUST verify all of the following.
+Before issuing an assertion, the CAI MUST establish that all of the
+following conditions are met.
 
-* The CAI obtained the handle over an authenticated, confidential,
-  integrity-protected channel or from equivalent authenticated state.
-  For a handle in a subject token, the token's integrity protection
-  and the authenticated request suffice.
-* The actor authenticated to the CAI and proved possession of the key
-  identified by `cnf` ({{assertion-client-auth}}).
-* A trusted mapping identifies the authenticated actor's canonical
-  `iss` and `sub` at the IdP ({{client-identity}}). The CAI sets
-  `act.iss` and `act.sub` from this mapping. For tenant-specific
-  identities, it uses the tenant in the RAS binding ({{ras-processing}},
-  {{separate-cai}}).
-* The CAI is authorized to attest to the actor's association with
-  this request's RAS authorization and verifies that association as
-  follows.
+1. Handle integrity. The CAI obtained the handle over an authenticated,
+   confidential, integrity-protected channel or from equivalent
+   authenticated state. For a handle in a subject token, the token's
+   integrity protection and the authenticated request suffice.
 
-  * For a direct request, the actor received the access token at a
-    resource it operates ({{subject-token-validation}}). The CAI
-    trusts the actor to have received and validated the call, including
-    any required proof of possession ({{security-pop}}).
-  * For a forwarded request or scheduled run, authenticated domain
-    state assigns the request or task to the actor. A carrier alone
-    cannot establish assignment. A Transaction Token passes unchanged
-    to downstream workloads (Section 12.2 of
-    {{I-D.ietf-oauth-transaction-tokens}}).
+2. Authentication and proof of possession. The actor authenticated to
+   the CAI and proved possession of the key identified by `cnf`
+   ({{assertion-client-auth}}).
 
-* Permitted evidence ({{handle-propagation}}, {{separate-cai}}) shows
-  that this RAS authorization is active and the handle remains bound
-  to it ({{hop-activation}}). Another authorization for the same hop
-  cannot substitute.
+3. Actor identity. The CAI sets `act.iss` and `act.sub` from a trusted
+   mapping of the authenticated actor to the IdP's canonical actor
+   identity ({{client-identity}}). For tenant-specific identities,
+   it uses the mapping for the tenant in the RAS binding
+   ({{ras-processing}}, {{separate-cai}}).
+
+4. Authorization binding. The handle is bound to this request's RAS
+   authorization ({{hop-activation}}). The CAI has authority to attest
+   to the actor's association with that authorization and establishes
+   the association as follows.
+
+   * For a direct request, the actor received the access token at a
+     resource it operates ({{subject-token-validation}}). The CAI trusts
+     the actor to have received and validated the call, including any
+     required proof of possession ({{security-pop}}).
+   * For a forwarded request or scheduled run, authenticated domain
+     state assigns the request or task to the actor. A carrier alone
+     cannot establish assignment because a Transaction Token passes
+     unchanged to downstream workloads (Section 12.2 of
+     {{I-D.ietf-oauth-transaction-tokens}}).
+
+5. Current authorization. Permitted evidence ({{handle-propagation}},
+   {{separate-cai}}) shows that this authorization is active and the
+   handle remains bound to it. Another authorization for the same hop
+   cannot substitute.
 
 Local restrictions on workload, target, or purpose govern issuance only.
 The assertion names the IdP in `aud` and carries no target restriction.
@@ -1021,8 +1027,9 @@ The CAI follows Section 5.2 of {{RFC6749}} and Section 2.2.2 of
   This includes the following cases.
 
   * The request contains a prohibited parameter ({{assertion-request}}).
-  * The subject token is unknown, expired, revoked, or otherwise
-    fails validation ({{subject-token-validation}}).
+  * The subject token fails validation ({{subject-token-validation}}).
+    For example, it is unknown, expired, revoked, or invalid for the
+    client's resource.
   * The CAI cannot verify handle integrity or binding to the
     authorization, or the token carries a different handle
     ({{issuance-checks}}).
