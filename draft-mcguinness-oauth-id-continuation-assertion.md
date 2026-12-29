@@ -2531,63 +2531,41 @@ the requests and responses.
 
 ## Client Registration and Provisioning {#implementation-provisioning}
 
-Before deployment, check the configuration of each participant
-({{example-gateway-provisioning}}).
+The participants need the following configuration before deployment.
+{{example-gateway-provisioning}} gives an example.
 
 * The continuing client needs the following.
 
-  * Credentials at the CAI and the IdP, any credentials the target RAS
-    requires, and one DPoP key for the three requests in this
-    continuation ({{overview-continuation}}, {{privacy}}). At each
-    endpoint, the key needs to work with an algorithm the server accepts.
-    A server can list these algorithms in its
-    `dpop_signing_alg_values_supported` metadata (Section 5.1 of
-    {{RFC9449}}).
-  * Configuration that identifies the CAI for each RAS and how it issues
-    assertions, because RAS metadata shows neither ({{metadata-ras}}). If
-    the RAS acts as the CAI and issues assertions by Token Exchange, the
-    client can use the `token_endpoint` in the RAS's metadata.
-  * A record of which IdPs it trusts for continuation from each RAS,
-    independently of the CAI response ({{idp-issuer-validation}}).
-  * If the IdP's registrations are tenant-specific, trusted context for
-    selecting the registration for the chain's tenant, such as a tenant
-    identifier in a validated access token. This specification
-    defines no tenant identifier in the assertion or the CAI response.
+  * Credentials at the CAI and the IdP, and any that the target RAS
+    requires.
+  * A DPoP key whose algorithm the CAI, the IdP, and the target RAS all
+    accept.
+  * The CAI for each RAS and how that CAI issues assertions. RAS
+    metadata shows neither ({{metadata-ras}}).
+  * The IdPs it trusts for continuation from each RAS
+    ({{idp-issuer-validation}}).
+  * If its registrations at the IdP are tenant-specific, trusted context
+    for selecting the one for the chain's tenant, such as a tenant
+    identifier in a validated access token. This specification defines no
+    tenant identifier in the assertion or the CAI response.
 
-* The CAI needs a way to associate the continuing client with the RAS
-  authorization ({{issuance-checks}}).
-
-  * For a direct request, its registration or configuration of the
-    client identifies the protected resources the client operates.
-  * For a forwarded request or a scheduled run, authenticated state
-    identifies the assigned workload.
+* The CAI needs a way to associate the client with the RAS authorization,
+  such as a record of the protected resources the client operates
+  ({{issuance-checks}}).
 
 * The IdP needs the following.
 
-  * The continuing client's actor mapping and issuer pairing. The CAI
-    and the IdP need to map the client's registrations to the same
-    canonical actor identity ({{issuance-checks}}, {{client-identity}}).
-    Otherwise every continuation fails the `act` comparison with
+  * A mapping from the client to the same canonical actor identity that
+    the CAI uses, for each tenant whose chains the client continues
+    ({{client-identity}}). Otherwise, continuation fails with
     `invalid_request`.
   * The client's identifier at the target RAS ({{onward-actor}}).
-  * If its registrations are tenant-specific, a client registration that
-    applies to each tenant whose chains the client continues
-    ({{client-identity}}).
-  * A signing algorithm that it and the CAI both support, allowed for
-    that CAI, and the CAI's verification key for that algorithm
-    ({{names}}, {{issuer-trust}}). The protocol does not negotiate the
-    algorithm, so the IdP and the CAI agree on it before the CAI issues
-    assertions. The algorithms the IdP advertises for ID Tokens,
-    ID-JAGs, and DPoP proofs do not show which ones it accepts from a
-    CAI.
+  * The CAI's verification key and an algorithm agreed with the CAI
+    ({{names}}, {{issuer-trust}}). The protocol does not negotiate this
+    algorithm. The algorithms the IdP advertises for ID Tokens, ID-JAGs,
+    and DPoP proofs do not show which ones it accepts from a CAI.
   * For `ML-DSA-65`, a token endpoint that accepts larger requests. The
     signature alone takes 4,412 characters in the assertion.
-
-* Each RAS from which workloads continue lists the continuation grant
-  profile in its metadata ({{metadata-ras}}).
-
-* The target RAS supports `jwt-dpop` ({{onward-redemption}}). Otherwise,
-  the IdP returns `invalid_target` ({{continuation-authorization}}).
 
 ## Access Token Reuse {#token-reuse}
 
