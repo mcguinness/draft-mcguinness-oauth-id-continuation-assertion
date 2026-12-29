@@ -784,10 +784,10 @@ following conditions are met.
      resource it operates ({{subject-token-validation}}). The CAI trusts
      the actor to have received and validated the call, including any
      required proof of possession ({{security-pop}}).
-   * For a forwarded request or scheduled run, authenticated domain
-     state assigns the request or task to the actor. A carrier alone
-     cannot establish assignment because a Transaction Token passes
-     unchanged to downstream workloads (Section 12.2 of
+   * For assigned work, meaning a forwarded request or a scheduled run,
+     authenticated domain state assigns the request or task to the actor.
+     A carrier alone cannot establish assignment because a Transaction
+     Token passes unchanged to downstream workloads (Section 12.2 of
      {{I-D.ietf-oauth-transaction-tokens}}).
 
 5. Current authorization. Permitted evidence ({{handle-propagation}},
@@ -807,8 +807,8 @@ session alone is insufficient. The CAI obtains the bound handle from RAS
 state or a carrier and copies it unchanged ({{chain-id}}). It accepts
 carriers only within the RAS's trust domain. The requester can select
 which authorization to continue but cannot supply or override its handle
-separately. The following table lists the evidence for each type of
-request.
+separately. The following table lists the evidence for a direct request
+and for the two kinds of assigned work.
 
 | Request | Evidence | Processing |
 |:--------|:---------|:-----------|
@@ -816,12 +816,12 @@ request.
 | Forwarded ({{example-context}}) | Carrier derived from the call | The CAI verifies the actor's assignment to the request ({{issuance-checks}}). |
 | Scheduled ({{example-background}}) | Durable RAS task authorization | The authenticated actor names the task. The CAI verifies the assignment ({{issuance-checks}}). |
 
-A forwarded request can use a Transaction Token
+The carrier for a forwarded request can be a Transaction Token
 {{I-D.ietf-oauth-transaction-tokens}}. For a scheduled run using Token
-Exchange, the actor names the task to the domain's Transaction Token
-Service and presents the resulting Transaction Token to the CAI
-({{example-background}}). With another issuance method, the actor can
-name the task to the CAI directly ({{other-issuance}}).
+Exchange, the authenticated actor names the task to the domain's
+Transaction Token Service and presents the resulting Transaction Token to
+the CAI. With another issuance method, the actor can name the task to the
+CAI directly ({{other-issuance}}).
 
 Each scheduled run requires a fresh assertion. The CAI MUST resolve the
 handle afresh from the active, durable RAS authorization for that task.
