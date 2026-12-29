@@ -1503,24 +1503,30 @@ repeat across services that support continuation.<a href="#section-abstract-2" c
                 </ul>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12.2.2">
-                <p id="section-toc.1-1.12.2.2.1"><a href="#appendix-B.2" class="auto internal xref">B.2</a>.  <a href="#name-a-separate-cai-and-a-transa" class="internal xref">A Separate CAI and a Transaction Token</a></p>
+                <p id="section-toc.1-1.12.2.2.1"><a href="#appendix-B.2" class="auto internal xref">B.2</a>.  <a href="#name-forwarded-request-with-a-se" class="internal xref">Forwarded Request with a Separate CAI</a></p>
 <ul class="compact toc ulBare ulEmpty">
 <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12.2.2.2.1">
-                    <p id="section-toc.1-1.12.2.2.2.1.1"><a href="#appendix-B.2.1" class="auto internal xref">B.2.1</a>.  <a href="#name-expenseapi-forwards-the-req" class="internal xref">ExpenseAPI Forwards the Request</a></p>
+                    <p id="section-toc.1-1.12.2.2.2.1.1"><a href="#appendix-B.2.1" class="auto internal xref">B.2.1</a>.  <a href="#name-toolgateway-forwards-the-re" class="internal xref">ToolGateway Forwards the Request</a></p>
 </li>
                   <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12.2.2.2.2">
-                    <p id="section-toc.1-1.12.2.2.2.2.1"><a href="#appendix-B.2.2" class="auto internal xref">B.2.2</a>.  <a href="#name-expenseservice-exchanges-th" class="internal xref">ExpenseService Exchanges the Transaction Token</a></p>
+                    <p id="section-toc.1-1.12.2.2.2.2.1"><a href="#appendix-B.2.2" class="auto internal xref">B.2.2</a>.  <a href="#name-continuation-assertion-reque" class="internal xref">Continuation Assertion Request to the Gateway CAI</a></p>
 </li>
                   <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12.2.2.2.3">
-                    <p id="section-toc.1-1.12.2.2.2.3.1"><a href="#appendix-B.2.3" class="auto internal xref">B.2.3</a>.  <a href="#name-expenseservice-and-travelse" class="internal xref">ExpenseService and TravelService Continue</a></p>
+                    <p id="section-toc.1-1.12.2.2.2.3.1"><a href="#appendix-B.2.3" class="auto internal xref">B.2.3</a>.  <a href="#name-continuation-to-the-file-se" class="internal xref">Continuation to the File Service</a></p>
 </li>
                 </ul>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12.2.3">
-                <p id="section-toc.1-1.12.2.3.1"><a href="#appendix-B.3" class="auto internal xref">B.3</a>.  <a href="#name-scheduled-continuation" class="internal xref">Scheduled Continuation</a></p>
+                <p id="section-toc.1-1.12.2.3.1"><a href="#appendix-B.3" class="auto internal xref">B.3</a>.  <a href="#name-scheduled-ticket-summary" class="internal xref">Scheduled Ticket Summary</a></p>
 <ul class="compact toc ulBare ulEmpty">
 <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12.2.3.2.1">
-                    <p id="section-toc.1-1.12.2.3.2.1.1"><a href="#appendix-B.3.1" class="auto internal xref">B.3.1</a>.  <a href="#name-a-target-outside-the-chain-" class="internal xref">A Target Outside the Chain Authorization</a></p>
+                    <p id="section-toc.1-1.12.2.3.2.1.1"><a href="#appendix-B.3.1" class="auto internal xref">B.3.1</a>.  <a href="#name-task-creation" class="internal xref">Task Creation</a></p>
+</li>
+                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12.2.3.2.2">
+                    <p id="section-toc.1-1.12.2.3.2.2.1"><a href="#appendix-B.3.2" class="auto internal xref">B.3.2</a>.  <a href="#name-scheduled-run" class="internal xref">Scheduled Run</a></p>
+</li>
+                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12.2.3.2.3">
+                    <p id="section-toc.1-1.12.2.3.2.3.1"><a href="#appendix-B.3.3" class="auto internal xref">B.3.3</a>.  <a href="#name-a-target-outside-the-chain-" class="internal xref">A Target Outside the Chain Authorization</a></p>
 </li>
                 </ul>
 </li>
@@ -5184,12 +5190,19 @@ unless that RAS issued a refresh token.<a href="#appendix-A.3-3" class="pilcrow"
       <h2 id="name-examples">
 <a href="#appendix-B" class="section-number selfRef">Appendix B. </a><a href="#name-examples" class="section-name selfRef">Examples</a>
       </h2>
-<p id="appendix-B-1">These examples are non-normative. The gateway example follows one
-request from AgentApp to ToolGateway and then to the issue tracker API
-(<a href="#protocol-overview" class="auto internal xref">Section 1.2</a>). The other examples show how the source of the
-continuation handle and the lifetime of the chain can vary.<a href="#appendix-B-1" class="pilcrow">¶</a></p>
-<p id="appendix-B-2">The examples label hops H0, H1, and so on. For example, "TT with H0"
-means a Transaction Token that carries the handle for hop H0.<a href="#appendix-B-2" class="pilcrow">¶</a></p>
+<p id="appendix-B-1">These non-normative examples follow Alice's request for a summary of
+ticket 1234 (<a href="#protocol-overview" class="auto internal xref">Section 1.2</a>). Each starts a new chain at H0.<a href="#appendix-B-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="appendix-B-2.1">
+          <p id="appendix-B-2.1.1"><a href="#example-gateway" class="auto internal xref">Appendix B.1</a> shows the full exchange for a direct call.<a href="#appendix-B-2.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-B-2.2">
+          <p id="appendix-B-2.2.1"><a href="#example" class="auto internal xref">Appendix B.2</a> shows what changes when ToolGateway forwards the call.<a href="#appendix-B-2.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-B-2.3">
+          <p id="appendix-B-2.3.1"><a href="#example-background" class="auto internal xref">Appendix B.3</a> shows how to run the same task after logout.<a href="#appendix-B-2.3.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
 <div id="example-gateway">
 <section id="appendix-B.1">
         <h3 id="name-gateway-with-a-co-located-r">
@@ -5685,42 +5698,41 @@ access token, ToolGateway would still use its own DPoP key
 </div>
 <div id="example">
 <section id="appendix-B.2">
-        <h3 id="name-a-separate-cai-and-a-transa">
-<a href="#appendix-B.2" class="section-number selfRef">B.2. </a><a href="#name-a-separate-cai-and-a-transa" class="section-name selfRef">A Separate CAI and a Transaction Token</a>
+        <h3 id="name-forwarded-request-with-a-se">
+<a href="#appendix-B.2" class="section-number selfRef">B.2. </a><a href="#name-forwarded-request-with-a-se" class="section-name selfRef">Forwarded Request with a Separate CAI</a>
         </h3>
-<p id="appendix-B.2-1">ExpenseApp calls ExpenseAPI, which forwards the request to
-ExpenseService. The IdP trusts a separate Expense CAI for ExpenseRAS in
-this tenant (<a href="#separate-cai" class="auto internal xref">Section 4.3.2.1</a>). The chain permits <code>expenses.read</code> at
-ExpenseRAS, <code>trips.read</code> at TravelRAS, and <code>stays.book</code> at BookingRAS.<a href="#appendix-B.2-1" class="pilcrow">¶</a></p>
+<p id="appendix-B.2-1">ToolGateway forwards the request for ticket 1234 to TicketWorker.
+TicketWorker makes the three token requests in <a href="#example-gateway" class="auto internal xref">Appendix B.1</a>
+with its own credentials and DPoP key. For <code>tenant-123</code>, the IdP
+trusts a separate Gateway CAI for GatewayRAS.<a href="#appendix-B.2-1" class="pilcrow">¶</a></p>
 <div id="example-context">
 <section id="appendix-B.2.1">
-          <h4 id="name-expenseapi-forwards-the-req">
-<a href="#appendix-B.2.1" class="section-number selfRef">B.2.1. </a><a href="#name-expenseapi-forwards-the-req" class="section-name selfRef">ExpenseAPI Forwards the Request</a>
+          <h4 id="name-toolgateway-forwards-the-re">
+<a href="#appendix-B.2.1" class="section-number selfRef">B.2.1. </a><a href="#name-toolgateway-forwards-the-re" class="section-name selfRef">ToolGateway Forwards the Request</a>
           </h4>
-<p id="appendix-B.2.1-1">ExpenseApp redeems its root ID-JAG using <code>jwt-bearer</code> with DPoP.
-ExpenseRAS stores the H0 binding locally and issues a DPoP-bound access
-token (AT1) without the handle.<a href="#appendix-B.2.1-1" class="pilcrow">¶</a></p>
-<p id="appendix-B.2.1-2">ExpenseAPI verifies AT1 and the caller's proof, then requests a
-Transaction Token (TT). The Expense Transaction Token Service (TTS)
-resolves AT1 at ExpenseRAS to obtain H0. It records that the TT
-represents AT1's authorization and that ExpenseService is assigned to it.<a href="#appendix-B.2.1-2" class="pilcrow">¶</a></p>
-<div class="alignLeft art-text artwork" id="appendix-B.2.1-3">
+<p id="appendix-B.2.1-1">GatewayRAS stores the H0 binding locally and omits the handle from
+the access token. ToolGateway validates AgentApp's call
+(<a href="#example-gateway-incoming" class="auto internal xref">Appendix B.1.2</a>) and requests a Transaction Token (TT)
+from the Gateway Transaction Token Service (TTS).<a href="#appendix-B.2.1-1" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="appendix-B.2.1-2">
 <pre>
-ExpenseAPI       Expense TTS        ExpenseRAS        ExpenseService
-     |                |                  |                   |
-     |------AT1------&gt;|                  |                   |
-     |                |---resolve AT1---&gt;|                   |
-     |                |&lt;----bound H0-----|                   |
-     |&lt;--TT with H0---|                  |                   |
-     |-----------------request + TT with H0-----------------&gt;|
-</pre><a href="#appendix-B.2.1-3" class="pilcrow">¶</a>
+ToolGateway         Gateway TTS         GatewayRAS       TicketWorker
+     |                   |                   |                |
+     |---access token---&gt;|                   |                |
+     |                   |--resolve token---&gt;|                |
+     |                   |&lt;--bound handle H0-|                |
+     |&lt;----TT with H0----|                   |                |
+     |----------------request + TT with H0-------------------&gt;|
+</pre><a href="#appendix-B.2.1-2" class="pilcrow">¶</a>
 </div>
-<p id="appendix-B.2.1-4">The following selected claims illustrate a local carrier format
-(<a href="#handle-propagation" class="auto internal xref">Section 4.3.2</a>).<a href="#appendix-B.2.1-4" class="pilcrow">¶</a></p>
-<div class="lang-json sourcecode" id="appendix-B.2.1-5">
+<p id="appendix-B.2.1-3">The TTS records the authorization the TT represents and TicketWorker's
+assignment to the request. These selected claims show a local encoding
+of the handle. This specification defines no carrier schema
+(<a href="#handle-propagation" class="auto internal xref">Section 4.3.2</a>).<a href="#appendix-B.2.1-3" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="appendix-B.2.1-4">
 <pre>
 {
-  "req_wl": "expense-api",
+  "req_wl": "tool-gateway",
   "tctx": {
     "identity_continuation": {
       "iss": "https://idp.example/",
@@ -5729,173 +5741,179 @@ ExpenseAPI       Expense TTS        ExpenseRAS        ExpenseService
     }
   }
 }
-</pre><a href="#appendix-B.2.1-5" class="pilcrow">¶</a>
+</pre><a href="#appendix-B.2.1-4" class="pilcrow">¶</a>
 </div>
-<p id="appendix-B.2.1-6">The <code>tctx.identity_continuation</code> encoding is illustrative. This
-specification defines no carrier schema.<a href="#appendix-B.2.1-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="example-ica">
 <section id="appendix-B.2.2">
-          <h4 id="name-expenseservice-exchanges-th">
-<a href="#appendix-B.2.2" class="section-number selfRef">B.2.2. </a><a href="#name-expenseservice-exchanges-th" class="section-name selfRef">ExpenseService Exchanges the Transaction Token</a>
+          <h4 id="name-continuation-assertion-reque">
+<a href="#appendix-B.2.2" class="section-number selfRef">B.2.2. </a><a href="#name-continuation-assertion-reque" class="section-name selfRef">Continuation Assertion Request to the Gateway CAI</a>
           </h4>
-<p id="appendix-B.2.2-1">ExpenseService sends the Transaction Token to its configured Expense CAI
-as <code>subject_token</code>. It authenticates with its own credential and signs
-the DPoP proof with its own key.<a href="#appendix-B.2.2-1" class="pilcrow">¶</a></p>
+<p id="appendix-B.2.2-1">TicketWorker presents the Transaction Token as <code>subject_token</code>.
+It never receives AgentApp's access token.<a href="#appendix-B.2.2-1" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="appendix-B.2.2-2">
 <pre>
 POST /token HTTP/1.1
-Host: cai.expenses.example
+Host: cai.gateway.example
 Content-Type: application/x-www-form-urlencoded
-DPoP: &lt;expense-service-proof-for-cai&gt;
+DPoP: &lt;ticket-worker-proof-for-cai&gt;
 
 grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Atoken-exchange
 &amp;requested_token_type=
   urn%3Aietf%3Aparams%3Aoauth%3Atoken-type%3Aidentity-continuation
-&amp;subject_token=&lt;expense-transaction-token&gt;
+&amp;subject_token=&lt;gateway-transaction-token&gt;
 &amp;subject_token_type=
   urn%3Aietf%3Aparams%3Aoauth%3Atoken-type%3Atxn_token
 &amp;client_assertion_type=
   urn%3Aietf%3Aparams%3Aoauth%3Aclient-assertion-type%3Ajwt-bearer
-&amp;client_assertion=&lt;expense-service-client-jwt-for-cai&gt;
+&amp;client_assertion=&lt;ticket-worker-client-jwt-for-cai&gt;
 </pre><a href="#appendix-B.2.2-2" class="pilcrow">¶</a>
 </div>
-<p id="appendix-B.2.2-3">The CAI verifies the TT and checks TTS routing state for
-ExpenseService's assignment to AT1's authorization
-(<a href="#issuance-checks" class="auto internal xref">Section 4.3.1.2</a>). <code>req_wl</code> identifies the requester, ExpenseAPI,
-without establishing that assignment.<a href="#appendix-B.2.2-3" class="pilcrow">¶</a></p>
-<p id="appendix-B.2.2-4">The CAI confirms with ExpenseRAS that the authorization is active and
-bound to H0, and that <code>https://idp.example/</code> issued the ID-JAG that
-established it (<a href="#separate-cai" class="auto internal xref">Section 4.3.2.1</a>). The CAI issues an assertion that
-names <code>https://cai.expenses.example/</code> in <code>iss</code> and ExpenseService in
-<code>act</code>.<a href="#appendix-B.2.2-4" class="pilcrow">¶</a></p>
+<p id="appendix-B.2.2-3">The Gateway CAI validates the Transaction Token and checks two sources.<a href="#appendix-B.2.2-3" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="appendix-B.2.2-4.1">
+              <p id="appendix-B.2.2-4.1.1">It verifies TicketWorker's assignment in the TTS record. The
+<code>req_wl</code> claim identifies only the requester, ToolGateway
+(<a href="#issuance-checks" class="auto internal xref">Section 4.3.1.2</a>).<a href="#appendix-B.2.2-4.1.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.2.2-4.2">
+              <p id="appendix-B.2.2-4.2.1">It confirms with GatewayRAS that the authorization is active,
+the handle matches its H0 binding, and <code>https://idp.example/</code> issued
+the root ID-JAG (<a href="#separate-cai" class="auto internal xref">Section 4.3.2.1</a>).<a href="#appendix-B.2.2-4.2.1" class="pilcrow">¶</a></p>
+</li>
+          </ul>
+<p id="appendix-B.2.2-5">The CAI binds the assertion to TicketWorker's key. The assertion names
+<code>https://cai.gateway.example/</code> in <code>iss</code> and TicketWorker in <code>act</code>.<a href="#appendix-B.2.2-5" class="pilcrow">¶</a></p>
+<p id="appendix-B.2.2-6">TicketWorker checks the response (<a href="#example-gateway-ica" class="auto internal xref">Appendix B.1.3</a>) and
+requests <code>tickets.read</code> (<a href="#example-gateway-continue" class="auto internal xref">Appendix B.1.4</a>). The IdP
+verifies that it trusts the CAI for H0's tenant and RAS
+(<a href="#validation" class="auto internal xref">Section 4.4.4</a>) and issues the ID-JAG for TrackerRAS.<a href="#appendix-B.2.2-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="example-third-hop">
 <section id="appendix-B.2.3">
-          <h4 id="name-expenseservice-and-travelse">
-<a href="#appendix-B.2.3" class="section-number selfRef">B.2.3. </a><a href="#name-expenseservice-and-travelse" class="section-name selfRef">ExpenseService and TravelService Continue</a>
+          <h4 id="name-continuation-to-the-file-se">
+<a href="#appendix-B.2.3" class="section-number selfRef">B.2.3. </a><a href="#name-continuation-to-the-file-se" class="section-name selfRef">Continuation to the File Service</a>
           </h4>
-<p id="appendix-B.2.3-1">On receiving the assertion, the IdP checks trust in the Expense CAI for
-H0's tenant and RAS (<a href="#validation" class="auto internal xref">Section 4.4.4</a>) and issues a <code>trips.read</code> ID-JAG.
-At redemption TravelRAS binds H1 and issues DPoP-bound AT2.<a href="#appendix-B.2.3-1" class="pilcrow">¶</a></p>
-<div class="alignLeft art-text artwork" id="appendix-B.2.3-2">
-<pre>
-ExpenseService    Expense CAI     IdP       TravelRAS     TravelAPI
-       |               |           |            |             |
-       |-exchange TT--&gt;|           |            |             |
-       |&lt;--assertion---|           |            |             |
-       |----assertion + DPoP------&gt;|            |             |
-       |&lt;--------ID-JAG H1---------|            |             |
-       |-------jwt-dpop: ID-JAG + DPoP---------&gt;| bind H1     |
-       |&lt;------------------AT2------------------|             |
-       |-------------call TravelAPI: AT2 + DPoP--------------&gt;|
-</pre><a href="#appendix-B.2.3-2" class="pilcrow">¶</a>
-</div>
-<p id="appendix-B.2.3-3">The Travel TTS carries H1's handle to TravelService in a new Transaction
-Token. TravelService obtains an
-assertion from the Travel CAI using its own credential and key.
-It requests <code>stays.book</code> at BookingRAS. The IdP authorizes the
-request and creates a child of H1.<a href="#appendix-B.2.3-3" class="pilcrow">¶</a></p>
-<p id="appendix-B.2.3-4">The root ID-JAG (H0) has no <code>act</code>, so the ID-JAG for TravelRAS (H1)
-identifies only ExpenseService in <code>act</code>. The ID-JAG for BookingRAS
-identifies TravelService as the current actor and nests the <code>act</code>
-from H1 unchanged (<a href="#onward-actor" class="auto internal xref">Section 4.4.5.2</a>).<a href="#appendix-B.2.3-4" class="pilcrow">¶</a></p>
-<div class="lang-json sourcecode" id="appendix-B.2.3-5">
+<p id="appendix-B.2.3-1">In this example, TrackerRAS permits continuation. The chain allows the
+issue tracker API (TrackerAPI) to fetch the ticket's attachment.<a href="#appendix-B.2.3-1" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="normal type-1" id="appendix-B.2.3-2">
+<li id="appendix-B.2.3-2.1">
+              <p id="appendix-B.2.3-2.1.1">TicketWorker redeems the ID-JAG and calls TrackerAPI
+(<a href="#example-gateway-terminal" class="auto internal xref">Appendix B.1.5</a>). TrackerRAS binds H1 at redemption.<a href="#appendix-B.2.3-2.1.1" class="pilcrow">¶</a></p>
+</li>
+            <li id="appendix-B.2.3-2.2">
+              <p id="appendix-B.2.3-2.2.1">TrackerAPI validates the call and uses its own credentials and
+DPoP key to obtain an assertion from TrackerRAS acting as CAI.<a href="#appendix-B.2.3-2.2.1" class="pilcrow">¶</a></p>
+</li>
+            <li id="appendix-B.2.3-2.3">
+              <p id="appendix-B.2.3-2.3.1">TrackerAPI exchanges the assertion at the IdP for a <code>files.read</code>
+ID-JAG addressed to FilesRAS. The IdP records a child of H1.<a href="#appendix-B.2.3-2.3.1" class="pilcrow">¶</a></p>
+</li>
+          </ol>
+<p id="appendix-B.2.3-3">The root ID-JAG has no <code>act</code>. The ID-JAG for H1 names only TicketWorker.
+The new ID-JAG names TrackerAPI and nests H1's <code>act</code> unchanged
+(<a href="#onward-actor" class="auto internal xref">Section 4.4.5.2</a>).<a href="#appendix-B.2.3-3" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="appendix-B.2.3-4">
 <pre>
 {
   "act": {
-    "iss": "https://travel.example/",
-    "sub": "travel-service",
+    "iss": "https://tracker.example/",
+    "sub": "tracker-api",
     "act": {
-      "iss": "https://expenses.example/",
-      "sub": "expense-service"
+      "iss": "https://gateway.example/",
+      "sub": "ticket-worker"
     }
   }
 }
-</pre><a href="#appendix-B.2.3-5" class="pilcrow">¶</a>
+</pre><a href="#appendix-B.2.3-4" class="pilcrow">¶</a>
 </div>
-<p id="appendix-B.2.3-6">In this example, BookingRAS accepts grants with nested actors.
-A BookingRAS that applies the OAuth Actor Profile for Delegation
-and refuses pre-chained assertions would reject this ID-JAG at
-redemption with <code>invalid_grant</code>, even if it supports <code>jwt-dpop</code>
-(Section 4.2 of <span>[<a href="#I-D.ietf-oauth-actor-profile" class="cite xref">I-D.ietf-oauth-actor-profile</a>]</span>).<a href="#appendix-B.2.3-6" class="pilcrow">¶</a></p>
+<p id="appendix-B.2.3-5">FilesRAS accepts nested actors, so TrackerAPI can redeem the ID-JAG
+and fetch the attachment. A server that applies the OAuth Actor Profile
+for Delegation and refuses pre-chained assertions returns <code>invalid_grant</code>
+at redemption even if it supports <code>jwt-dpop</code> (Section 4.2 of
+<span>[<a href="#I-D.ietf-oauth-actor-profile" class="cite xref">I-D.ietf-oauth-actor-profile</a>]</span>).<a href="#appendix-B.2.3-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
 </div>
 <div id="example-background">
 <section id="appendix-B.3">
-        <h3 id="name-scheduled-continuation">
-<a href="#appendix-B.3" class="section-number selfRef">B.3. </a><a href="#name-scheduled-continuation" class="section-name selfRef">Scheduled Continuation</a>
+        <h3 id="name-scheduled-ticket-summary">
+<a href="#appendix-B.3" class="section-number selfRef">B.3. </a><a href="#name-scheduled-ticket-summary" class="section-name selfRef">Scheduled Ticket Summary</a>
         </h3>
-<p id="appendix-B.3-1">Alice schedules a daily calendar summary. AssistantApp exchanges the
-refresh token it holds under Alice's OAuth grant for a root ID-JAG. It
-redeems the ID-JAG at PlatformRAS and uses the access token to create
-the task.<a href="#appendix-B.3-1" class="pilcrow">¶</a></p>
-<p id="appendix-B.3-2">Two records govern each run.<a href="#appendix-B.3-2" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="appendix-B.3-3.1">
-            <p id="appendix-B.3-3.1.1">Alice's grant anchors the chain beyond logout
-(<a href="#lifecycle-anchors" class="auto internal xref">Section 5.2</a>). The IdP records the tenant's restriction to
-<code>calendar.read</code> at CalendarRAS (<a href="#chain-authorization" class="auto internal xref">Section 5.1</a>). Revoking
-the grant ends the chain regardless of task state
-(<a href="#lifecycle-ending" class="auto internal xref">Section 5.3</a>).<a href="#appendix-B.3-3.1.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="appendix-B.3-3.2">
-            <p id="appendix-B.3-3.2.1">PlatformRAS binds H0 at redemption, retains the task authorization
-with its own status and expiry, and assigns the task to
-BriefingAgent. Disabling the task stops assertion issuance even while
-the chain remains active (<a href="#issuance-checks" class="auto internal xref">Section 4.3.1.2</a>).<a href="#appendix-B.3-3.2.1" class="pilcrow">¶</a></p>
-</li>
-        </ul>
-<p id="appendix-B.3-4">BriefingAgent holds no credential from Alice's grant. Each morning it
-continues from H0 using a fresh Transaction Token (TT) from the
-Platform Transaction Token Service (TTS).<a href="#appendix-B.3-4" class="pilcrow">¶</a></p>
-<ol start="1" type="1" class="normal type-1" id="appendix-B.3-5">
-<li id="appendix-B.3-5.1">
-            <p id="appendix-B.3-5.1.1">The scheduler holds only the task identifier (<code>task-123</code>) and sends
-it to BriefingAgent in an authenticated trigger.<a href="#appendix-B.3-5.1.1" class="pilcrow">¶</a></p>
-</li>
-          <li id="appendix-B.3-5.2">
-            <p id="appendix-B.3-5.2.1">BriefingAgent authenticates to the Platform TTS and proves
-possession of its key.<a href="#appendix-B.3-5.2.1" class="pilcrow">¶</a></p>
-</li>
-          <li id="appendix-B.3-5.3">
-            <p id="appendix-B.3-5.3.1">The TTS verifies that the task is active and assigned to
-BriefingAgent, derives H0 from task state, and issues a fresh TT. It
-records that the TT represents the authorization for <code>task-123</code>.<a href="#appendix-B.3-5.3.1" class="pilcrow">¶</a></p>
-</li>
-        </ol>
-<div class="alignLeft art-text artwork" id="appendix-B.3-6">
-<pre>
-Scheduler        BriefingAgent        Platform TTS
-    |                   |                   |
-    |--- task-123 -----&gt;|                   |
-    |                   |-task-123 + proof-&gt;|
-    |                   |                   | Read H0 from task state
-    |                   |&lt;-- TT with H0 ----|
-</pre><a href="#appendix-B.3-6" class="pilcrow">¶</a>
-</div>
-<p id="appendix-B.3-7">BriefingAgent exchanges the TT at the Platform CAI (<a href="#example-ica" class="auto internal xref">Appendix B.2.2</a>).
-The CAI identifies the task authorization and verifies assignment from the
-TTS record. It confirms with PlatformRAS that the authorization is active
-and bound to H0 before issuing a fresh assertion.<a href="#appendix-B.3-7" class="pilcrow">¶</a></p>
-<p id="appendix-B.3-8">BriefingAgent exchanges the assertion at the IdP and redeems the
-<code>calendar.read</code> ID-JAG at CalendarRAS. Each new ID-JAG adds a child of
-H0. Once the chain reaches its hop-count limit, further runs require
-another eligible chain (<a href="#client-limits" class="auto internal xref">Section 4.6.2</a>).<a href="#appendix-B.3-8" class="pilcrow">¶</a></p>
-<div id="example-dynamic">
+<p id="appendix-B.3-1">Alice asks AgentApp to summarize ticket 1234 every morning. Each run
+starts from a durable task authorization at GatewayRAS
+(<a href="#handle-propagation" class="auto internal xref">Section 4.3.2</a>).<a href="#appendix-B.3-1" class="pilcrow">¶</a></p>
+<div id="example-task">
 <section id="appendix-B.3.1">
-          <h4 id="name-a-target-outside-the-chain-">
-<a href="#appendix-B.3.1" class="section-number selfRef">B.3.1. </a><a href="#name-a-target-outside-the-chain-" class="section-name selfRef">A Target Outside the Chain Authorization</a>
+          <h4 id="name-task-creation">
+<a href="#appendix-B.3.1" class="section-number selfRef">B.3.1. </a><a href="#name-task-creation" class="section-name selfRef">Task Creation</a>
           </h4>
-<p id="appendix-B.3.1-1">Before reaching the limit, BriefingAgent uses a fresh assertion to
-request mail access. The IdP trusts MailRAS, which supports <code>jwt-dpop</code>.
-Tenant policy allows mail, but the calendar chain excludes MailRAS
-(<a href="#continuation-authorization" class="auto internal xref">Section 4.4.4.3</a>).<a href="#appendix-B.3.1-1" class="pilcrow">¶</a></p>
-<div class="alignLeft art-text artwork" id="appendix-B.3.1-2">
+<p id="appendix-B.3.1-1">AgentApp exchanges its refresh token for a root ID-JAG, redeems it at
+GatewayRAS, and uses the access token to create <code>task-123</code> at
+ToolGateway. TicketWorker receives no credential from Alice's grant.<a href="#appendix-B.3.1-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="appendix-B.3.1-2.1">
+              <p id="appendix-B.3.1-2.1.1">The IdP anchors the chain to Alice's OAuth grant and limits it to
+<code>tickets.read</code> at TrackerRAS. Logout leaves the chain active.
+Revoking the grant ends it (<a href="#lifecycle-anchors" class="auto internal xref">Section 5.2</a>).<a href="#appendix-B.3.1-2.1.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.3.1-2.2">
+              <p id="appendix-B.3.1-2.2.1">GatewayRAS binds H0 at redemption and records the task's expiry
+and assignment to TicketWorker. Disabling the task stops assertion
+issuance even while the chain is active (<a href="#issuance-checks" class="auto internal xref">Section 4.3.1.2</a>).<a href="#appendix-B.3.1-2.2.1" class="pilcrow">¶</a></p>
+</li>
+          </ul>
+</section>
+</div>
+<div id="example-run">
+<section id="appendix-B.3.2">
+          <h4 id="name-scheduled-run">
+<a href="#appendix-B.3.2" class="section-number selfRef">B.3.2. </a><a href="#name-scheduled-run" class="section-name selfRef">Scheduled Run</a>
+          </h4>
+<ol start="1" type="1" class="normal type-1" id="appendix-B.3.2-1">
+<li id="appendix-B.3.2-1.1">
+              <p id="appendix-B.3.2-1.1.1">The scheduler sends TicketWorker only <code>task-123</code> in an
+authenticated trigger.<a href="#appendix-B.3.2-1.1.1" class="pilcrow">¶</a></p>
+</li>
+            <li id="appendix-B.3.2-1.2">
+              <p id="appendix-B.3.2-1.2.1">TicketWorker authenticates to the Gateway Transaction Token Service
+(TTS), proves possession of its key, and names the task.<a href="#appendix-B.3.2-1.2.1" class="pilcrow">¶</a></p>
+</li>
+            <li id="appendix-B.3.2-1.3">
+              <p id="appendix-B.3.2-1.3.1">The TTS checks that the task is active and assigned to TicketWorker.
+It reads H0 from task state, issues a fresh Transaction Token, and
+records which task authorization the token represents.<a href="#appendix-B.3.2-1.3.1" class="pilcrow">¶</a></p>
+</li>
+            <li id="appendix-B.3.2-1.4">
+              <p id="appendix-B.3.2-1.4.1">TicketWorker exchanges the token for a fresh assertion
+(<a href="#example-ica" class="auto internal xref">Appendix B.2.2</a>). The CAI checks the assignment in the TTS record
+and confirms with GatewayRAS that the task authorization is active
+and bound to H0.<a href="#appendix-B.3.2-1.4.1" class="pilcrow">¶</a></p>
+</li>
+            <li id="appendix-B.3.2-1.5">
+              <p id="appendix-B.3.2-1.5.1">TicketWorker obtains and redeems a <code>tickets.read</code> ID-JAG and reads
+the ticket. It cannot reuse a tracker token from a previous run
+(<a href="#token-reuse" class="auto internal xref">Appendix A.3</a>).<a href="#appendix-B.3.2-1.5.1" class="pilcrow">¶</a></p>
+</li>
+          </ol>
+<p id="appendix-B.3.2-2">Each new ID-JAG adds a child of H0. At the hop-count limit, further
+runs need another eligible chain unless policy changes
+(<a href="#client-limits" class="auto internal xref">Section 4.6.2</a>).<a href="#appendix-B.3.2-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="example-dynamic">
+<section id="appendix-B.3.3">
+          <h4 id="name-a-target-outside-the-chain-">
+<a href="#appendix-B.3.3" class="section-number selfRef">B.3.3. </a><a href="#name-a-target-outside-the-chain-" class="section-name selfRef">A Target Outside the Chain Authorization</a>
+          </h4>
+<p id="appendix-B.3.3-1">Before reaching the limit, TicketWorker uses a fresh assertion to
+request <code>files.read</code> at FilesRAS. The IdP trusts FilesRAS, which
+supports <code>jwt-dpop</code>. Tenant policy permits the request, but this chain
+excludes FilesRAS (<a href="#continuation-authorization" class="auto internal xref">Section 4.4.4.3</a>).<a href="#appendix-B.3.3-1" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="appendix-B.3.3-2">
 <pre>
 HTTP/1.1 400 Bad Request
 Content-Type: application/json
@@ -5905,9 +5923,10 @@ Pragma: no-cache
 {
   "error": "access_denied"
 }
-</pre><a href="#appendix-B.3.1-2" class="pilcrow">¶</a>
+</pre><a href="#appendix-B.3.3-2" class="pilcrow">¶</a>
 </div>
-<p id="appendix-B.3.1-3">The denial leaves the calendar authorization in effect.<a href="#appendix-B.3.1-3" class="pilcrow">¶</a></p>
+<p id="appendix-B.3.3-3">TicketWorker omits the attachment from the summary. The denial leaves
+access to the ticket unchanged.<a href="#appendix-B.3.3-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
