@@ -1391,8 +1391,9 @@ A request matches only if both of the following conditions are met.
 
 * It comes from the same OAuth client. Another client mapped to the same
   actor does not match.
-* It has the same parameters and values after form decoding, apart from
-  client authentication. The IdP compares `scope` and `resource` as sets.
+* It has the same recognized parameters and values after form decoding,
+  apart from client authentication. The IdP compares `scope` and
+  `resource` as sets.
 
 The IdP then continues validation, skipping only the limits and
 {{continuation-authorization}}. It still checks the status of the chain,
