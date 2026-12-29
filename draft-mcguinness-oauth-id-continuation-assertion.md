@@ -3235,6 +3235,10 @@ The authors seek feedback on the following questions.
   [#110](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/110)
   and [#139](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/139).
 
+* DPoP-bound JWT grant. Redeeming an onward ID-JAG requires the grant in
+  {{I-D.parecki-oauth-jwt-dpop-grant}}, an individual draft
+  ({{onward-redemption}}). Should the working group adopt that draft?
+
 * Withdrawal at a RAS. After a RAS withdraws an authorization or its
   handle binding, how soon must the CAI stop issuing assertions
   ({{lifecycle-ending}})? See
