@@ -2534,22 +2534,15 @@ following capabilities to the base profile.
 | IdP | Establish session-anchored chains ({{root-establishment}}), validate assertions and authorize continuations ({{token-exchange}}), and support whole-chain revocation ({{lifecycle}}). |
 | Continuation-aware RAS | Advertise support ({{metadata-ras}}), bind handles and access tokens ({{ras-processing}}), and support `jwt-dpop` ({{onward-redemption}}). |
 | CAI | Issue assertions ({{assertion-issuance}}). The RAS can do this from its own state ({{deployment-topologies}}). |
-| Continuing client | Request an assertion ({{assertion-request}}), exchange it ({{request}}), and redeem the ID-JAG ({{onward-redemption}}) with the same DPoP key for all three requests. |
+| Continuing client | Request an assertion ({{assertion-request}}), exchange it ({{request}}), and redeem the ID-JAG ({{onward-redemption}}) with the same DPoP key for all three requests. Handle errors and lost responses ({{client-recovery}}). |
 | Target RAS | Support `jwt-dpop` even if it ignores handles ({{onward-redemption}}). |
 
 The IdP and the RAS each keep their own authorization state and do not
 need to synchronize it ({{hop-activation}}). The IdP enforces single use
 and the hop-count limit for each chain, even for concurrent requests
 ({{validation-replay}}, {{lifecycle-limits}}). {{implementation-state}}
-summarizes the required state.
-
-The client checks the CAI response ({{assertion-response}},
-{{idp-issuer-validation}}) and the IdP response ({{success-response}})
-before using each result. If the IdP's response is lost, the client can
-retry with the same assertion or obtain a fresh one. Exchanging a fresh
-assertion can consume another hop ({{lost-response}}). The gateway
-example in {{example-gateway}} shows all three requests and covers error
-handling ({{client-recovery}}).
+summarizes the required state. {{example-gateway}} shows the requests and
+responses.
 
 Grant anchors, subtree revocation, shared limits, idempotent retry,
 and a separate CAI are optional. Only grant anchors let chains outlive
