@@ -3032,9 +3032,8 @@ B.1.1.  Gateway Configuration
 
                                  Table 6
 
-   ToolGateway signs a fresh DPoP proof for each token request and each
-   issue tracker API call.  It uses the same key and includes the method
-   and URI of each request ([RFC9449]).
+   ToolGateway signs a fresh DPoP proof with the same key for each token
+   request and each issue tracker API call ([RFC9449]).
 
    *  GatewayRAS registers ToolGateway as the operator of
       https://gateway.example/. ToolGateway uses the token_endpoint in
@@ -3048,10 +3047,11 @@ B.1.1.  Gateway Configuration
       https://gateway.example/ and act.sub to tool-gateway.  The IdP
       derives the same pair independently (Section 4.4.3).
 
-   *  For tenant-123, the IdP permits GatewayRAS to attest to its hops
-      and authorizes its pairing with ToolGateway's identity authority,
-      https://gateway.example/ (Section 6.3).  The IdP maps ToolGateway
-      to tracker-gw-27 at TrackerRAS.
+   *  For tenant-123, the IdP trusts GatewayRAS as the CAI for
+      GatewayRAS's own hops and permits GatewayRAS's pairing with
+      ToolGateway's identity authority, https://gateway.example/
+      (Section 6.3).  The IdP maps ToolGateway to tracker-gw-27 at
+      TrackerRAS.
 
    *  TrackerRAS trusts the IdP and ignores handles.  The IdP trusts
       TrackerRAS as a target and knows from configuration that it
@@ -3124,8 +3124,9 @@ B.1.3.  Continuation Assertion Request to GatewayRAS
      "expires_in": 120
    }
 
-   ToolGateway stops at the first failed check (Section 4.3.3.3,
-   Section 4.3.5).
+   Before sending the assertion or its credentials to the IdP's
+   token_endpoint, ToolGateway makes the following checks in order and
+   stops at the first failure (Section 4.3.3.3, Section 4.3.5).
 
    1.  Check that issued_token_type is present and matches
        requested_token_type.  ToolGateway need not decode the assertion.
@@ -3137,9 +3138,6 @@ B.1.3.  Continuation Assertion Request to GatewayRAS
    3.  Retrieve the metadata.  Verify that issuer exactly matches the
        returned identifier and confirm support for continuation.  Here
        identity_continuation_supported is true (Section 6.1).
-
-   Only then does ToolGateway send the assertion and its credentials to
-   the IdP's token_endpoint.
 
 B.1.4.  ID-JAG Request to the IdP
 
@@ -3190,9 +3188,9 @@ B.1.4.  ID-JAG Request to the IdP
 
 B.1.5.  ID-JAG Redemption at TrackerRAS
 
-   ToolGateway checks that the ID-JAG's cnf.jkt matches the thumbprint
-   of its DPoP key.  If the claim is missing or mismatched, ToolGateway
-   stops before contacting TrackerRAS (Section 4.5).
+   Before contacting TrackerRAS, ToolGateway checks that the ID-JAG's
+   cnf.jkt matches the thumbprint of its DPoP key.  It stops if the
+   claim is missing or different (Section 4.5).
 
    ToolGateway uses the jwt-dpop grant.  It passes the access_token
    value from the IdP unchanged in assertion.  The separate
@@ -3245,9 +3243,8 @@ B.1.5.  ID-JAG Redemption at TrackerRAS
 
 B.1.6.  Token Reuse, Retries, and Partial Grants
 
-   After validating each incoming call, ToolGateway decides whether it
-   can reuse a cached tracker token (Appendix A.3).  In this example, it
-   does so only if all three of the following conditions hold.
+   In this example, ToolGateway reuses a cached tracker token only if
+   all of the following conditions hold (Appendix A.3).
 
    *  AgentApp presented the same incoming access token, which
       establishes that the authorization is the same.  A second
@@ -3259,8 +3256,7 @@ B.1.6.  Token Reuse, Retries, and Partial Grants
 
    *  The tracker token is still valid and covers the API and operation.
 
-   If no token qualifies, ToolGateway starts at Appendix B.1.3.  The
-   following examples cover two errors and a partial grant.
+   If no token qualifies, ToolGateway starts at Appendix B.1.3.
 
    use_dpop_nonce from TrackerRAS:  ToolGateway retries only the
       redemption.  It sends the same ID-JAG with fresh client
@@ -3356,17 +3352,18 @@ B.1.7.  Root ID-JAG and Gateway Access Token
      "jti": "at-gw-0001"
    }
 
-   The cnf.jkt above identifies AgentApp's key.  ToolGateway uses a
-   different key for the continuation assertion (Section 3.2) and ID-JAG
-   (Section 4.4.5.3).  Even if GatewayRAS issued a bearer access token,
-   ToolGateway would still use its own DPoP key (Section 7.1).
+   This cnf.jkt identifies AgentApp's key.  ToolGateway uses its own key
+   for the assertion (Section 3.2) and the ID-JAG (Section 4.4.5.3), and
+   would do so even if GatewayRAS issued a bearer access token
+   (Section 7.1).
 
 B.2.  Forwarded Request with a Separate CAI
 
    ToolGateway forwards the request for ticket 1234 to TicketWorker.
-   TicketWorker makes the three token requests in Appendix B.1 with its
-   own credentials and DPoP key.  For tenant-123, the IdP trusts a
-   separate Gateway CAI for GatewayRAS.
+   TicketWorker uses its own credentials and DPoP key.  It first
+   presents a Transaction Token to its configured CAI.  The IdP trusts
+   this separate Gateway CAI for GatewayRAS in tenant-123.  The next two
+   requests follow Appendix B.1.
 
 B.2.1.  ToolGateway Forwards the Request
 
@@ -3443,11 +3440,13 @@ B.2.3.  Continuation to the File Service
    In this example, TrackerRAS permits continuation.  The chain allows
    the issue tracker API (TrackerAPI) to fetch the ticket's attachment.
 
-   1.  TicketWorker redeems the ID-JAG and calls TrackerAPI
-       (Appendix B.1.5).  TrackerRAS binds H1 at redemption.
+   1.  TicketWorker redeems the ID-JAG at TrackerRAS, which binds H1 and
+       issues a DPoP-bound access token (Section 4.2).  TicketWorker
+       calls TrackerAPI with that token and a fresh DPoP proof.
 
-   2.  TrackerAPI validates the call and uses its own credentials and
-       DPoP key to obtain an assertion from TrackerRAS acting as CAI.
+   2.  TrackerAPI validates the call and exchanges the incoming access
+       token for an assertion at TrackerRAS, which acts as the CAI.
+       TrackerAPI uses its own credentials and DPoP key.
 
    3.  TrackerAPI exchanges the assertion at the IdP for a files.read
        ID-JAG addressed to FilesRAS.  The IdP records a child of H1.
@@ -3481,16 +3480,18 @@ B.3.  Scheduled Ticket Summary
 
 B.3.1.  Task Creation
 
-   AgentApp exchanges its refresh token for a root ID-JAG, redeems it at
-   GatewayRAS, and uses the access token to create task-123 at
-   ToolGateway.  TicketWorker receives no credential from Alice's grant.
+   AgentApp exchanges the refresh token it holds under Alice's OAuth
+   grant for a root ID-JAG.  It redeems the ID-JAG at GatewayRAS and
+   uses the access token to create task-123 at ToolGateway.
+   TicketWorker receives no credential from Alice's grant.
 
    *  The IdP anchors the chain to Alice's OAuth grant and limits it to
       tickets.read at TrackerRAS.  Logout leaves the chain active.
       Revoking the grant ends it (Section 5.2).
 
-   *  GatewayRAS binds H0 at redemption and records the task's expiry
-      and assignment to TicketWorker.  Disabling the task stops
+   *  GatewayRAS binds H0 at redemption.  It keeps a durable task
+      authorization bound to H0, with its own status and expiry, and
+      records the assignment to TicketWorker.  Disabling the task stops
       assertion issuance even while the chain is active
       (Section 4.3.1.2).
 
@@ -3503,9 +3504,9 @@ B.3.2.  Scheduled Run
        Service (TTS), proves possession of its key, and names the task.
 
    3.  The TTS checks that the task is active and assigned to
-       TicketWorker.  It reads H0 from task state, issues a fresh
-       Transaction Token, and records which task authorization the token
-       represents.
+       TicketWorker.  It reads H0 from task state and issues a fresh
+       Transaction Token.  It records the task authorization the token
+       represents and TicketWorker's assignment.
 
    4.  TicketWorker exchanges the token for a fresh assertion
        (Appendix B.2.2).  The CAI checks the assignment in the TTS

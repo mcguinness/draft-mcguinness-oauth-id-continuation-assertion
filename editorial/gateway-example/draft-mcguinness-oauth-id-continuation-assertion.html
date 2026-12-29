@@ -5293,9 +5293,8 @@ identifier at that server (Section 3 of <span>[<a href="#RFC7523" class="cite xr
               </tr>
             </tbody>
           </table>
-<p id="appendix-B.1.1-3">ToolGateway signs a fresh DPoP proof for each token request and each
-issue tracker API call. It uses the same key and includes the method and URI
-of each request (<span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>).<a href="#appendix-B.1.1-3" class="pilcrow">¶</a></p>
+<p id="appendix-B.1.1-3">ToolGateway signs a fresh DPoP proof with the same key for each token
+request and each issue tracker API call (<span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>).<a href="#appendix-B.1.1-3" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="appendix-B.1.1-4.1">
               <p id="appendix-B.1.1-4.1.1">GatewayRAS registers ToolGateway as the operator of
@@ -5313,8 +5312,9 @@ GatewayRAS. Its IdP registration covers all tenants. See
 derives the same pair independently (<a href="#client-identity" class="auto internal xref">Section 4.4.3</a>).<a href="#appendix-B.1.1-4.3.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="appendix-B.1.1-4.4">
-              <p id="appendix-B.1.1-4.4.1">For <code>tenant-123</code>, the IdP permits GatewayRAS to attest to its hops
-and authorizes its pairing with ToolGateway's identity authority,
+              <p id="appendix-B.1.1-4.4.1">For <code>tenant-123</code>, the IdP trusts GatewayRAS as the CAI for
+GatewayRAS's own hops and permits GatewayRAS's pairing with
+ToolGateway's identity authority,
 <code>https://gateway.example/</code> (<a href="#issuer-trust" class="auto internal xref">Section 6.3</a>). The IdP maps
 ToolGateway to <code>tracker-gw-27</code> at TrackerRAS.<a href="#appendix-B.1.1-4.4.1" class="pilcrow">¶</a></p>
 </li>
@@ -5410,7 +5410,9 @@ Pragma: no-cache
 }
 </pre><a href="#appendix-B.1.3-4" class="pilcrow">¶</a>
 </div>
-<p id="appendix-B.1.3-5">ToolGateway stops at the first failed check (<a href="#assertion-response" class="auto internal xref">Section 4.3.3.3</a>,
+<p id="appendix-B.1.3-5">Before sending the assertion or its credentials to the IdP's
+<code>token_endpoint</code>, ToolGateway makes the following checks in order and
+stops at the first failure (<a href="#assertion-response" class="auto internal xref">Section 4.3.3.3</a>,
 <a href="#idp-issuer-validation" class="auto internal xref">Section 4.3.5</a>).<a href="#appendix-B.1.3-5" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="appendix-B.1.3-6">
 <li id="appendix-B.1.3-6.1">
@@ -5428,8 +5430,6 @@ returned identifier and confirm support for continuation. Here
 <code>identity_continuation_supported</code> is <code>true</code> (<a href="#metadata-idp" class="auto internal xref">Section 6.1</a>).<a href="#appendix-B.1.3-6.3.1" class="pilcrow">¶</a></p>
 </li>
           </ol>
-<p id="appendix-B.1.3-7">Only then does ToolGateway send the assertion and its credentials to
-the IdP's <code>token_endpoint</code>.<a href="#appendix-B.1.3-7" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="example-gateway-continue">
@@ -5492,9 +5492,9 @@ grant, see <a href="#example-gateway-checklist" class="auto internal xref">Appen
           <h4 id="name-id-jag-redemption-at-tracke">
 <a href="#appendix-B.1.5" class="section-number selfRef">B.1.5. </a><a href="#name-id-jag-redemption-at-tracke" class="section-name selfRef">ID-JAG Redemption at TrackerRAS</a>
           </h4>
-<p id="appendix-B.1.5-1">ToolGateway checks that the ID-JAG's <code>cnf.jkt</code> matches the thumbprint
-of its DPoP key. If the claim is missing or mismatched, ToolGateway
-stops before contacting TrackerRAS (<a href="#onward-redemption" class="auto internal xref">Section 4.5</a>).<a href="#appendix-B.1.5-1" class="pilcrow">¶</a></p>
+<p id="appendix-B.1.5-1">Before contacting TrackerRAS, ToolGateway checks that the ID-JAG's
+<code>cnf.jkt</code> matches the thumbprint of its DPoP key. It stops if the
+claim is missing or different (<a href="#onward-redemption" class="auto internal xref">Section 4.5</a>).<a href="#appendix-B.1.5-1" class="pilcrow">¶</a></p>
 <p id="appendix-B.1.5-2">ToolGateway uses the <code>jwt-dpop</code> grant. It passes the <code>access_token</code>
 value from the IdP unchanged in <code>assertion</code>. The separate
 <code>client_assertion</code> authenticates ToolGateway.<a href="#appendix-B.1.5-2" class="pilcrow">¶</a></p>
@@ -5555,9 +5555,8 @@ Alice.<a href="#appendix-B.1.5-9" class="pilcrow">¶</a></p>
           <h4 id="name-token-reuse-retries-and-par">
 <a href="#appendix-B.1.6" class="section-number selfRef">B.1.6. </a><a href="#name-token-reuse-retries-and-par" class="section-name selfRef">Token Reuse, Retries, and Partial Grants</a>
           </h4>
-<p id="appendix-B.1.6-1">After validating each incoming call, ToolGateway decides whether it can
-reuse a cached tracker token (<a href="#token-reuse" class="auto internal xref">Appendix A.3</a>). In this example, it does
-so only if all three of the following conditions hold.<a href="#appendix-B.1.6-1" class="pilcrow">¶</a></p>
+<p id="appendix-B.1.6-1">In this example, ToolGateway reuses a cached tracker token only if all
+of the following conditions hold (<a href="#token-reuse" class="auto internal xref">Appendix A.3</a>).<a href="#appendix-B.1.6-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="appendix-B.1.6-2.1">
               <p id="appendix-B.1.6-2.1.1">AgentApp presented the same incoming access token, which establishes
@@ -5572,8 +5571,7 @@ continuation (<a href="#hop-activation" class="auto internal xref">Section 4.2.1
               <p id="appendix-B.1.6-2.3.1">The tracker token is still valid and covers the API and operation.<a href="#appendix-B.1.6-2.3.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
-<p id="appendix-B.1.6-3">If no token qualifies, ToolGateway starts at <a href="#example-gateway-ica" class="auto internal xref">Appendix B.1.3</a>.
-The following examples cover two errors and a partial grant.<a href="#appendix-B.1.6-3" class="pilcrow">¶</a></p>
+<p id="appendix-B.1.6-3">If no token qualifies, ToolGateway starts at <a href="#example-gateway-ica" class="auto internal xref">Appendix B.1.3</a>.<a href="#appendix-B.1.6-3" class="pilcrow">¶</a></p>
 <span class="break"></span><dl class="dlParallel" id="appendix-B.1.6-4">
             <dt id="appendix-B.1.6-4.1">
 <code>use_dpop_nonce</code> from TrackerRAS:</dt>
@@ -5687,11 +5685,10 @@ binds the token to the key in AgentApp's DPoP proof
 }
 </pre><a href="#appendix-B.1.7-4" class="pilcrow">¶</a>
 </div>
-<p id="appendix-B.1.7-5">The <code>cnf.jkt</code> above identifies AgentApp's key. ToolGateway uses a
-different key for the continuation assertion (<a href="#assertion-claims" class="auto internal xref">Section 3.2</a>)
-and ID-JAG (<a href="#onward-example" class="auto internal xref">Section 4.4.5.3</a>). Even if GatewayRAS issued a bearer
-access token, ToolGateway would still use its own DPoP key
-(<a href="#security-pop" class="auto internal xref">Section 7.1</a>).<a href="#appendix-B.1.7-5" class="pilcrow">¶</a></p>
+<p id="appendix-B.1.7-5">This <code>cnf.jkt</code> identifies AgentApp's key. ToolGateway uses its own key
+for the assertion (<a href="#assertion-claims" class="auto internal xref">Section 3.2</a>) and the ID-JAG
+(<a href="#onward-example" class="auto internal xref">Section 4.4.5.3</a>), and would do so even if GatewayRAS issued a
+bearer access token (<a href="#security-pop" class="auto internal xref">Section 7.1</a>).<a href="#appendix-B.1.7-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -5702,9 +5699,10 @@ access token, ToolGateway would still use its own DPoP key
 <a href="#appendix-B.2" class="section-number selfRef">B.2. </a><a href="#name-forwarded-request-with-a-se" class="section-name selfRef">Forwarded Request with a Separate CAI</a>
         </h3>
 <p id="appendix-B.2-1">ToolGateway forwards the request for ticket 1234 to TicketWorker.
-TicketWorker makes the three token requests in <a href="#example-gateway" class="auto internal xref">Appendix B.1</a>
-with its own credentials and DPoP key. For <code>tenant-123</code>, the IdP
-trusts a separate Gateway CAI for GatewayRAS.<a href="#appendix-B.2-1" class="pilcrow">¶</a></p>
+TicketWorker uses its own credentials and DPoP key. It first presents
+a Transaction Token to its configured CAI. The IdP trusts this separate
+Gateway CAI for GatewayRAS in <code>tenant-123</code>. The next two requests
+follow <a href="#example-gateway" class="auto internal xref">Appendix B.1</a>.<a href="#appendix-B.2-1" class="pilcrow">¶</a></p>
 <div id="example-context">
 <section id="appendix-B.2.1">
           <h4 id="name-toolgateway-forwards-the-re">
@@ -5800,12 +5798,14 @@ verifies that it trusts the CAI for H0's tenant and RAS
 issue tracker API (TrackerAPI) to fetch the ticket's attachment.<a href="#appendix-B.2.3-1" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="appendix-B.2.3-2">
 <li id="appendix-B.2.3-2.1">
-              <p id="appendix-B.2.3-2.1.1">TicketWorker redeems the ID-JAG and calls TrackerAPI
-(<a href="#example-gateway-terminal" class="auto internal xref">Appendix B.1.5</a>). TrackerRAS binds H1 at redemption.<a href="#appendix-B.2.3-2.1.1" class="pilcrow">¶</a></p>
+              <p id="appendix-B.2.3-2.1.1">TicketWorker redeems the ID-JAG at TrackerRAS, which binds H1 and
+issues a DPoP-bound access token (<a href="#ras-processing" class="auto internal xref">Section 4.2</a>). TicketWorker
+calls TrackerAPI with that token and a fresh DPoP proof.<a href="#appendix-B.2.3-2.1.1" class="pilcrow">¶</a></p>
 </li>
             <li id="appendix-B.2.3-2.2">
-              <p id="appendix-B.2.3-2.2.1">TrackerAPI validates the call and uses its own credentials and
-DPoP key to obtain an assertion from TrackerRAS acting as CAI.<a href="#appendix-B.2.3-2.2.1" class="pilcrow">¶</a></p>
+              <p id="appendix-B.2.3-2.2.1">TrackerAPI validates the call and exchanges the incoming access
+token for an assertion at TrackerRAS, which acts as the CAI.
+TrackerAPI uses its own credentials and DPoP key.<a href="#appendix-B.2.3-2.2.1" class="pilcrow">¶</a></p>
 </li>
             <li id="appendix-B.2.3-2.3">
               <p id="appendix-B.2.3-2.3.1">TrackerAPI exchanges the assertion at the IdP for a <code>files.read</code>
@@ -5851,9 +5851,10 @@ starts from a durable task authorization at GatewayRAS
           <h4 id="name-task-creation">
 <a href="#appendix-B.3.1" class="section-number selfRef">B.3.1. </a><a href="#name-task-creation" class="section-name selfRef">Task Creation</a>
           </h4>
-<p id="appendix-B.3.1-1">AgentApp exchanges its refresh token for a root ID-JAG, redeems it at
-GatewayRAS, and uses the access token to create <code>task-123</code> at
-ToolGateway. TicketWorker receives no credential from Alice's grant.<a href="#appendix-B.3.1-1" class="pilcrow">¶</a></p>
+<p id="appendix-B.3.1-1">AgentApp exchanges the refresh token it holds under Alice's OAuth
+grant for a root ID-JAG. It redeems the ID-JAG at GatewayRAS and
+uses the access token to create <code>task-123</code> at ToolGateway.
+TicketWorker receives no credential from Alice's grant.<a href="#appendix-B.3.1-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="appendix-B.3.1-2.1">
               <p id="appendix-B.3.1-2.1.1">The IdP anchors the chain to Alice's OAuth grant and limits it to
@@ -5861,9 +5862,11 @@ ToolGateway. TicketWorker receives no credential from Alice's grant.<a href="#ap
 Revoking the grant ends it (<a href="#lifecycle-anchors" class="auto internal xref">Section 5.2</a>).<a href="#appendix-B.3.1-2.1.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="appendix-B.3.1-2.2">
-              <p id="appendix-B.3.1-2.2.1">GatewayRAS binds H0 at redemption and records the task's expiry
-and assignment to TicketWorker. Disabling the task stops assertion
-issuance even while the chain is active (<a href="#issuance-checks" class="auto internal xref">Section 4.3.1.2</a>).<a href="#appendix-B.3.1-2.2.1" class="pilcrow">¶</a></p>
+              <p id="appendix-B.3.1-2.2.1">GatewayRAS binds H0 at redemption. It keeps a durable task
+authorization bound to H0, with its own status and expiry, and
+records the assignment to TicketWorker. Disabling the task stops
+assertion issuance even while the chain is active
+(<a href="#issuance-checks" class="auto internal xref">Section 4.3.1.2</a>).<a href="#appendix-B.3.1-2.2.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
 </section>
@@ -5884,8 +5887,9 @@ authenticated trigger.<a href="#appendix-B.3.2-1.1.1" class="pilcrow">¶</a></p>
 </li>
             <li id="appendix-B.3.2-1.3">
               <p id="appendix-B.3.2-1.3.1">The TTS checks that the task is active and assigned to TicketWorker.
-It reads H0 from task state, issues a fresh Transaction Token, and
-records which task authorization the token represents.<a href="#appendix-B.3.2-1.3.1" class="pilcrow">¶</a></p>
+It reads H0 from task state and issues a fresh Transaction Token.
+It records the task authorization the token represents and
+TicketWorker's assignment.<a href="#appendix-B.3.2-1.3.1" class="pilcrow">¶</a></p>
 </li>
             <li id="appendix-B.3.2-1.4">
               <p id="appendix-B.3.2-1.4.1">TicketWorker exchanges the token for a fresh assertion
