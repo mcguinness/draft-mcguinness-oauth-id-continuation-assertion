@@ -2600,13 +2600,12 @@ unless that RAS issued a refresh token.
 
 # Examples {#examples}
 
-These examples are non-normative. The gateway example follows one
-request from AgentApp to ToolGateway and then to the issue tracker API
-({{protocol-overview}}). The other examples show how the source of the
-continuation handle and the lifetime of the chain can vary.
+These non-normative examples follow Alice's request for a summary of
+ticket 1234 ({{protocol-overview}}). Each starts a new chain at H0.
 
-The examples label hops H0, H1, and so on. For example, "TT with H0"
-means a Transaction Token that carries the handle for hop H0.
+* {{example-gateway}} shows the full exchange for a direct call.
+* {{example}} shows what changes when ToolGateway forwards the call.
+* {{example-background}} shows how to run the same task after logout.
 
 ## Gateway with a Co-located RAS and CAI {#example-gateway}
 
@@ -2985,40 +2984,38 @@ and ID-JAG ({{onward-example}}). Even if GatewayRAS issued a bearer
 access token, ToolGateway would still use its own DPoP key
 ({{security-pop}}).
 
-## A Separate CAI and a Transaction Token {#example}
+## Forwarded Request with a Separate CAI {#example}
 
-ExpenseApp calls ExpenseAPI, which forwards the request to
-ExpenseService. The IdP trusts a separate Expense CAI for ExpenseRAS in
-this tenant ({{separate-cai}}). The chain permits `expenses.read` at
-ExpenseRAS, `trips.read` at TravelRAS, and `stays.book` at BookingRAS.
+ToolGateway forwards the request for ticket 1234 to TicketWorker.
+TicketWorker makes the three token requests in {{example-gateway}}
+with its own credentials and DPoP key. For `tenant-123`, the IdP
+trusts a separate Gateway CAI for GatewayRAS.
 
-### ExpenseAPI Forwards the Request {#example-context}
+### ToolGateway Forwards the Request {#example-context}
 
-ExpenseApp redeems its root ID-JAG using `jwt-bearer` with DPoP.
-ExpenseRAS stores the H0 binding locally and issues a DPoP-bound access
-token (AT1) without the handle.
-
-ExpenseAPI verifies AT1 and the caller's proof, then requests a
-Transaction Token (TT). The Expense Transaction Token Service (TTS)
-resolves AT1 at ExpenseRAS to obtain H0. It records that the TT
-represents AT1's authorization and that ExpenseService is assigned to it.
+GatewayRAS stores the H0 binding locally and omits the handle from
+the access token. ToolGateway validates AgentApp's call
+({{example-gateway-incoming}}) and requests a Transaction Token (TT)
+from the Gateway Transaction Token Service (TTS).
 
 ~~~
-ExpenseAPI       Expense TTS        ExpenseRAS        ExpenseService
-     |                |                  |                   |
-     |------AT1------>|                  |                   |
-     |                |---resolve AT1--->|                   |
-     |                |<----bound H0-----|                   |
-     |<--TT with H0---|                  |                   |
-     |-----------------request + TT with H0----------------->|
+ToolGateway         Gateway TTS         GatewayRAS       TicketWorker
+     |                   |                   |                |
+     |---access token--->|                   |                |
+     |                   |--resolve token--->|                |
+     |                   |<--bound handle H0-|                |
+     |<----TT with H0----|                   |                |
+     |----------------request + TT with H0------------------->|
 ~~~
 
-The following selected claims illustrate a local carrier format
+The TTS records the authorization the TT represents and TicketWorker's
+assignment to the request. These selected claims show a local encoding
+of the handle. This specification defines no carrier schema
 ({{handle-propagation}}).
 
 ~~~ json
 {
-  "req_wl": "expense-api",
+  "req_wl": "tool-gateway",
   "tctx": {
     "identity_continuation": {
       "iss": "https://idp.example/",
@@ -3029,147 +3026,126 @@ The following selected claims illustrate a local carrier format
 }
 ~~~
 
-The `tctx.identity_continuation` encoding is illustrative. This
-specification defines no carrier schema.
+### Continuation Assertion Request to the Gateway CAI {#example-ica}
 
-### ExpenseService Exchanges the Transaction Token {#example-ica}
-
-ExpenseService sends the Transaction Token to its configured Expense CAI
-as `subject_token`. It authenticates with its own credential and signs
-the DPoP proof with its own key.
+TicketWorker presents the Transaction Token as `subject_token`.
+It never receives AgentApp's access token.
 
 ~~~
 POST /token HTTP/1.1
-Host: cai.expenses.example
+Host: cai.gateway.example
 Content-Type: application/x-www-form-urlencoded
-DPoP: <expense-service-proof-for-cai>
+DPoP: <ticket-worker-proof-for-cai>
 
 grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Atoken-exchange
 &requested_token_type=
   urn%3Aietf%3Aparams%3Aoauth%3Atoken-type%3Aidentity-continuation
-&subject_token=<expense-transaction-token>
+&subject_token=<gateway-transaction-token>
 &subject_token_type=
   urn%3Aietf%3Aparams%3Aoauth%3Atoken-type%3Atxn_token
 &client_assertion_type=
   urn%3Aietf%3Aparams%3Aoauth%3Aclient-assertion-type%3Ajwt-bearer
-&client_assertion=<expense-service-client-jwt-for-cai>
+&client_assertion=<ticket-worker-client-jwt-for-cai>
 ~~~
 
-The CAI verifies the TT and checks TTS routing state for
-ExpenseService's assignment to AT1's authorization
-({{issuance-checks}}). `req_wl` identifies the requester, ExpenseAPI,
-without establishing that assignment.
+The Gateway CAI validates the Transaction Token and checks two sources.
 
-The CAI confirms with ExpenseRAS that the authorization is active and
-bound to H0, and that `https://idp.example/` issued the ID-JAG that
-established it ({{separate-cai}}). The CAI issues an assertion that
-names `https://cai.expenses.example/` in `iss` and ExpenseService in
-`act`.
+* It verifies TicketWorker's assignment in the TTS record. The
+  `req_wl` claim identifies only the requester, ToolGateway
+  ({{issuance-checks}}).
+* It confirms with GatewayRAS that the authorization is active,
+  the handle matches its H0 binding, and `https://idp.example/` issued
+  the root ID-JAG ({{separate-cai}}).
 
-### ExpenseService and TravelService Continue {#example-third-hop}
+The CAI binds the assertion to TicketWorker's key. The assertion names
+`https://cai.gateway.example/` in `iss` and TicketWorker in `act`.
 
-On receiving the assertion, the IdP checks trust in the Expense CAI for
-H0's tenant and RAS ({{validation}}) and issues a `trips.read` ID-JAG.
-At redemption TravelRAS binds H1 and issues DPoP-bound AT2.
+TicketWorker checks the response ({{example-gateway-ica}}) and
+requests `tickets.read` ({{example-gateway-continue}}). The IdP
+verifies that it trusts the CAI for H0's tenant and RAS
+({{validation}}) and issues the ID-JAG for TrackerRAS.
 
-~~~
-ExpenseService    Expense CAI     IdP       TravelRAS     TravelAPI
-       |               |           |            |             |
-       |-exchange TT-->|           |            |             |
-       |<--assertion---|           |            |             |
-       |----assertion + DPoP------>|            |             |
-       |<--------ID-JAG H1---------|            |             |
-       |-------jwt-dpop: ID-JAG + DPoP--------->| bind H1     |
-       |<------------------AT2------------------|             |
-       |-------------call TravelAPI: AT2 + DPoP-------------->|
-~~~
+### Continuation to the File Service {#example-third-hop}
 
-The Travel TTS carries H1's handle to TravelService in a new Transaction
-Token. TravelService obtains an
-assertion from the Travel CAI using its own credential and key.
-It requests `stays.book` at BookingRAS. The IdP authorizes the
-request and creates a child of H1.
+In this example, TrackerRAS permits continuation. The chain allows the
+issue tracker API (TrackerAPI) to fetch the ticket's attachment.
 
-The root ID-JAG (H0) has no `act`, so the ID-JAG for TravelRAS (H1)
-identifies only ExpenseService in `act`. The ID-JAG for BookingRAS
-identifies TravelService as the current actor and nests the `act`
-from H1 unchanged ({{onward-actor}}).
+1. TicketWorker redeems the ID-JAG and calls TrackerAPI
+   ({{example-gateway-terminal}}). TrackerRAS binds H1 at redemption.
+2. TrackerAPI validates the call and uses its own credentials and
+   DPoP key to obtain an assertion from TrackerRAS acting as CAI.
+3. TrackerAPI exchanges the assertion at the IdP for a `files.read`
+   ID-JAG addressed to FilesRAS. The IdP records a child of H1.
+
+The root ID-JAG has no `act`. The ID-JAG for H1 names only TicketWorker.
+The new ID-JAG names TrackerAPI and nests H1's `act` unchanged
+({{onward-actor}}).
 
 ~~~ json
 {
   "act": {
-    "iss": "https://travel.example/",
-    "sub": "travel-service",
+    "iss": "https://tracker.example/",
+    "sub": "tracker-api",
     "act": {
-      "iss": "https://expenses.example/",
-      "sub": "expense-service"
+      "iss": "https://gateway.example/",
+      "sub": "ticket-worker"
     }
   }
 }
 ~~~
 
-In this example, BookingRAS accepts grants with nested actors.
-A BookingRAS that applies the OAuth Actor Profile for Delegation
-and refuses pre-chained assertions would reject this ID-JAG at
-redemption with `invalid_grant`, even if it supports `jwt-dpop`
-(Section 4.2 of {{I-D.ietf-oauth-actor-profile}}).
+FilesRAS accepts nested actors, so TrackerAPI can redeem the ID-JAG
+and fetch the attachment. A server that applies the OAuth Actor Profile
+for Delegation and refuses pre-chained assertions returns `invalid_grant`
+at redemption even if it supports `jwt-dpop` (Section 4.2 of
+{{I-D.ietf-oauth-actor-profile}}).
 
-## Scheduled Continuation {#example-background}
+## Scheduled Ticket Summary {#example-background}
 
-Alice schedules a daily calendar summary. AssistantApp exchanges the
-refresh token it holds under Alice's OAuth grant for a root ID-JAG. It
-redeems the ID-JAG at PlatformRAS and uses the access token to create
-the task.
+Alice asks AgentApp to summarize ticket 1234 every morning. Each run
+starts from a durable task authorization at GatewayRAS
+({{handle-propagation}}).
 
-Two records govern each run.
+### Task Creation {#example-task}
 
-* Alice's grant anchors the chain beyond logout
-  ({{lifecycle-anchors}}). The IdP records the tenant's restriction to
-  `calendar.read` at CalendarRAS ({{chain-authorization}}). Revoking
-  the grant ends the chain regardless of task state
-  ({{lifecycle-ending}}).
-* PlatformRAS binds H0 at redemption, retains the task authorization
-  with its own status and expiry, and assigns the task to
-  BriefingAgent. Disabling the task stops assertion issuance even while
-  the chain remains active ({{issuance-checks}}).
+AgentApp exchanges its refresh token for a root ID-JAG, redeems it at
+GatewayRAS, and uses the access token to create `task-123` at
+ToolGateway. TicketWorker receives no credential from Alice's grant.
 
-BriefingAgent holds no credential from Alice's grant. Each morning it
-continues from H0 using a fresh Transaction Token (TT) from the
-Platform Transaction Token Service (TTS).
+* The IdP anchors the chain to Alice's OAuth grant and limits it to
+  `tickets.read` at TrackerRAS. Logout leaves the chain active.
+  Revoking the grant ends it ({{lifecycle-anchors}}).
+* GatewayRAS binds H0 at redemption and records the task's expiry
+  and assignment to TicketWorker. Disabling the task stops assertion
+  issuance even while the chain is active ({{issuance-checks}}).
 
-1. The scheduler holds only the task identifier (`task-123`) and sends
-   it to BriefingAgent in an authenticated trigger.
-2. BriefingAgent authenticates to the Platform TTS and proves
-   possession of its key.
-3. The TTS verifies that the task is active and assigned to
-   BriefingAgent, derives H0 from task state, and issues a fresh TT. It
-   records that the TT represents the authorization for `task-123`.
+### Scheduled Run {#example-run}
 
-~~~
-Scheduler        BriefingAgent        Platform TTS
-    |                   |                   |
-    |--- task-123 ----->|                   |
-    |                   |-task-123 + proof->|
-    |                   |                   | Read H0 from task state
-    |                   |<-- TT with H0 ----|
-~~~
+1. The scheduler sends TicketWorker only `task-123` in an
+   authenticated trigger.
+2. TicketWorker authenticates to the Gateway Transaction Token Service
+   (TTS), proves possession of its key, and names the task.
+3. The TTS checks that the task is active and assigned to TicketWorker.
+   It reads H0 from task state, issues a fresh Transaction Token, and
+   records which task authorization the token represents.
+4. TicketWorker exchanges the token for a fresh assertion
+   ({{example-ica}}). The CAI checks the assignment in the TTS record
+   and confirms with GatewayRAS that the task authorization is active
+   and bound to H0.
+5. TicketWorker obtains and redeems a `tickets.read` ID-JAG and reads
+   the ticket. It cannot reuse a tracker token from a previous run
+   ({{token-reuse}}).
 
-BriefingAgent exchanges the TT at the Platform CAI ({{example-ica}}).
-The CAI identifies the task authorization and verifies assignment from the
-TTS record. It confirms with PlatformRAS that the authorization is active
-and bound to H0 before issuing a fresh assertion.
-
-BriefingAgent exchanges the assertion at the IdP and redeems the
-`calendar.read` ID-JAG at CalendarRAS. Each new ID-JAG adds a child of
-H0. Once the chain reaches its hop-count limit, further runs require
-another eligible chain ({{client-limits}}).
+Each new ID-JAG adds a child of H0. At the hop-count limit, further
+runs need another eligible chain unless policy changes
+({{client-limits}}).
 
 ### A Target Outside the Chain Authorization {#example-dynamic}
 
-Before reaching the limit, BriefingAgent uses a fresh assertion to
-request mail access. The IdP trusts MailRAS, which supports `jwt-dpop`.
-Tenant policy allows mail, but the calendar chain excludes MailRAS
-({{continuation-authorization}}).
+Before reaching the limit, TicketWorker uses a fresh assertion to
+request `files.read` at FilesRAS. The IdP trusts FilesRAS, which
+supports `jwt-dpop`. Tenant policy permits the request, but this chain
+excludes FilesRAS ({{continuation-authorization}}).
 
 ~~~
 HTTP/1.1 400 Bad Request
@@ -3182,7 +3158,8 @@ Pragma: no-cache
 }
 ~~~
 
-The denial leaves the calendar authorization in effect.
+TicketWorker omits the attachment from the summary. The denial leaves
+access to the ticket unchanged.
 
 # Open Items for Working Group Discussion {#open-items}
 

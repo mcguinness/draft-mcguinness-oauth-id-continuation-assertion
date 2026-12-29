@@ -702,11 +702,11 @@ Unless a case says otherwise, assume:
 ### 31. A different actor continues from one branch
 
 * State: H1 and H2 are children of H0. The ID-JAG for H1 identifies
-  ExpenseService in `act`. The IdP's policy added the extension
-  member `"team": "travel"` to that object. H2 names another actor.
-* Request: TravelService presents an assertion for H1. Its `act`
-  identifies TravelService alone.
-* Response: success. The ID-JAG's outermost actor is TravelService.
+  TicketWorker in `act`. The IdP's policy added the extension
+  member `"team": "gateway"` to that object. H2 names another actor.
+* Request: TrackerAPI presents an assertion for H1. Its `act`
+  identifies TrackerAPI alone.
+* Response: success. The ID-JAG's outermost actor is TrackerAPI.
   Its nested `act` is the entire H1 actor object, including `team`.
   The actor from H2 is absent.
 * Resulting state: the assertion is reserved and one child of H1
