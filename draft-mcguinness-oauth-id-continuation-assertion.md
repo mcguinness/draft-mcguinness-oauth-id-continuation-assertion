@@ -3311,26 +3311,6 @@ current actor.
   limit, further runs require another eligible chain
   ({{client-limits}}).
 
-### A Target Outside the Chain Authorization {#example-dynamic}
-
-Before reaching the limit, BriefingAgent uses a fresh assertion to
-request mail access. The IdP trusts MailRAS, which supports `jwt-dpop`.
-Tenant policy allows mail, but the calendar chain excludes MailRAS
-({{continuation-authorization}}).
-
-~~~
-HTTP/1.1 400 Bad Request
-Content-Type: application/json
-Cache-Control: no-store
-Pragma: no-cache
-
-{
-  "error": "access_denied"
-}
-~~~
-
-The denial leaves the calendar authorization in effect.
-
 # Open Items for Working Group Discussion {#open-items}
 
 \[\[ To be removed before publication as an RFC ]]
