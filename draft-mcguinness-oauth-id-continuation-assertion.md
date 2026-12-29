@@ -2641,9 +2641,8 @@ identifier at that server (Section 3 of {{RFC7523}}).
 | IdP | `idp-gateway-83` |
 | TrackerRAS | `tracker-gw-27` |
 
-ToolGateway signs a fresh DPoP proof for each token request and each
-issue tracker API call. It uses the same key and includes the method and URI
-of each request ({{RFC9449}}).
+ToolGateway signs a fresh DPoP proof with the same key for each token
+request and each issue tracker API call ({{RFC9449}}).
 
 * GatewayRAS registers ToolGateway as the operator of
   `https://gateway.example/`. ToolGateway uses the `token_endpoint` in
@@ -2654,8 +2653,9 @@ of each request ({{RFC9449}}).
 * In the assertion, GatewayRAS sets `act.iss` to
   `https://gateway.example/` and `act.sub` to `tool-gateway`. The IdP
   derives the same pair independently ({{client-identity}}).
-* For `tenant-123`, the IdP permits GatewayRAS to attest to its hops
-  and authorizes its pairing with ToolGateway's identity authority,
+* For `tenant-123`, the IdP trusts GatewayRAS as the CAI for
+  GatewayRAS's own hops and permits GatewayRAS's pairing with
+  ToolGateway's identity authority,
   `https://gateway.example/` ({{issuer-trust}}). The IdP maps
   ToolGateway to `tracker-gw-27` at TrackerRAS.
 * TrackerRAS trusts the IdP and ignores handles. The IdP trusts
@@ -2735,7 +2735,9 @@ Pragma: no-cache
 }
 ~~~
 
-ToolGateway stops at the first failed check ({{assertion-response}},
+Before sending the assertion or its credentials to the IdP's
+`token_endpoint`, ToolGateway makes the following checks in order and
+stops at the first failure ({{assertion-response}},
 {{idp-issuer-validation}}).
 
 1. Check that `issued_token_type` is present and matches
@@ -2746,9 +2748,6 @@ ToolGateway stops at the first failed check ({{assertion-response}},
 3. Retrieve the metadata. Verify that `issuer` exactly matches the
    returned identifier and confirm support for continuation. Here
    `identity_continuation_supported` is `true` ({{metadata-idp}}).
-
-Only then does ToolGateway send the assertion and its credentials to
-the IdP's `token_endpoint`.
 
 ### ID-JAG Request to the IdP {#example-gateway-continue}
 
@@ -2803,9 +2802,9 @@ grant, see {{example-gateway-checklist}}.
 
 ### ID-JAG Redemption at TrackerRAS {#example-gateway-terminal}
 
-ToolGateway checks that the ID-JAG's `cnf.jkt` matches the thumbprint
-of its DPoP key. If the claim is missing or mismatched, ToolGateway
-stops before contacting TrackerRAS ({{onward-redemption}}).
+Before contacting TrackerRAS, ToolGateway checks that the ID-JAG's
+`cnf.jkt` matches the thumbprint of its DPoP key. It stops if the
+claim is missing or different ({{onward-redemption}}).
 
 ToolGateway uses the `jwt-dpop` grant. It passes the `access_token`
 value from the IdP unchanged in `assertion`. The separate
@@ -2864,9 +2863,8 @@ Alice.
 
 ### Token Reuse, Retries, and Partial Grants {#example-gateway-checklist}
 
-After validating each incoming call, ToolGateway decides whether it can
-reuse a cached tracker token ({{token-reuse}}). In this example, it does
-so only if all three of the following conditions hold.
+In this example, ToolGateway reuses a cached tracker token only if all
+of the following conditions hold ({{token-reuse}}).
 
 * AgentApp presented the same incoming access token, which establishes
   that the authorization is the same. A second redemption of AgentApp's
@@ -2876,7 +2874,6 @@ so only if all three of the following conditions hold.
 * The tracker token is still valid and covers the API and operation.
 
 If no token qualifies, ToolGateway starts at {{example-gateway-ica}}.
-The following examples cover two errors and a partial grant.
 
 `use_dpop_nonce` from TrackerRAS:
 : ToolGateway retries only the redemption. It sends the same ID-JAG
@@ -2978,11 +2975,10 @@ binds the token to the key in AgentApp's DPoP proof
 }
 ~~~
 
-The `cnf.jkt` above identifies AgentApp's key. ToolGateway uses a
-different key for the continuation assertion ({{assertion-claims}})
-and ID-JAG ({{onward-example}}). Even if GatewayRAS issued a bearer
-access token, ToolGateway would still use its own DPoP key
-({{security-pop}}).
+This `cnf.jkt` identifies AgentApp's key. ToolGateway uses its own key
+for the assertion ({{assertion-claims}}) and the ID-JAG
+({{onward-example}}), and would do so even if GatewayRAS issued a
+bearer access token ({{security-pop}}).
 
 ## Forwarded Request with a Separate CAI {#example}
 
