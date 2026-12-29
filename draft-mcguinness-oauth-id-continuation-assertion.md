@@ -2551,8 +2551,9 @@ The participants need the following configuration before deployment.
     identifier in a validated access token. This specification defines no
     tenant identifier in the assertion or the CAI response.
 
-* The CAI needs a way to associate the client with the RAS authorization,
-  such as a record of the protected resources the client operates
+* For direct requests, the CAI needs to know which protected resources
+  the client operates. For forwarded requests and scheduled runs, it needs
+  authenticated evidence that the work is assigned to the client
   ({{issuance-checks}}).
 
 * The IdP needs the following.
