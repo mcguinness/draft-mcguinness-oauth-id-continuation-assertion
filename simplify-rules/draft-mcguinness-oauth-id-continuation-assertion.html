@@ -1577,7 +1577,7 @@ even when the APIs use different subject identifiers.<a href="#section-1-3" clas
 <p id="section-1-4">The workload that makes the next call cannot redeem a grant issued
 to another client. It may have neither the user's identity assertion
 nor a refresh token. Exchanging its caller's access token at the IdP is
-not enough either. That token authorizes the caller to use the workload.
+also insufficient. That token authorizes the caller to use the workload.
 It gives the IdP no evidence that the workload may continue the caller's
 access to another domain (<a href="#rationale-grant-type" class="auto internal xref">Appendix A.5</a>).<a href="#section-1-4" class="pilcrow">¶</a></p>
 <p id="section-1-5">This specification adds two steps that let the workload obtain its own
@@ -1694,7 +1694,7 @@ in the client's domain issues a grant trusted in the next domain.<a href="#secti
 <p id="section-1.1.2-2">In the continuation profile, the IdP issues every ID-JAG. It can identify
 the user differently in each domain and makes a fresh authorization
 decision for each grant. The target RAS trusts the IdP and need not trust
-the preceding RAS or CAI. In return, the IdP has to be available for every
+the preceding RAS or CAI. This requires the IdP to be available for every
 new grant.<a href="#section-1.1.2-2" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -3272,8 +3272,9 @@ hop, no grant has been issued and the replay check fails.<a href="#section-4.4.4
 actor does not match.<a href="#section-4.4.4.2-6.1.1" class="pilcrow">¶</a></p>
 </li>
               <li class="normal" id="section-4.4.4.2-6.2">
-                <p id="section-4.4.4.2-6.2.1">It has the same parameters and values after form decoding, apart from
-client authentication. The IdP compares <code>scope</code> and <code>resource</code> as sets.<a href="#section-4.4.4.2-6.2.1" class="pilcrow">¶</a></p>
+                <p id="section-4.4.4.2-6.2.1">It has the same recognized parameters and values after form decoding,
+apart from client authentication. The IdP compares <code>scope</code> and
+<code>resource</code> as sets.<a href="#section-4.4.4.2-6.2.1" class="pilcrow">¶</a></p>
 </li>
             </ul>
 <p id="section-4.4.4.2-7">The IdP then continues validation, skipping only the limits and
@@ -6008,7 +6009,7 @@ Pragma: no-cache
         </h3>
 <ol start="1" type="1" class="normal type-1" id="appendix-C.1-1">
 <li id="appendix-C.1-1.1">
-            <p id="appendix-C.1-1.1.1">Evidence of acceptance. What evidence should the IdP accept? The CAI
+            <p id="appendix-C.1-1.1.1">What evidence should the IdP accept? The CAI
 attests to acceptance, permission to continue, and the workload's
 association with the authorization (<a href="#rationale-grant-type" class="auto internal xref">Appendix A.5</a>). The IdP
 cannot independently detect a false attestation
@@ -6018,14 +6019,14 @@ If independent confirmation is needed, who could supply it? See
 <a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/41">#41</a>.<a href="#appendix-C.1-1.1.1" class="pilcrow">¶</a></p>
 </li>
           <li id="appendix-C.1-1.2">
-            <p id="appendix-C.1-1.2.1">Current actor. Which actor should the next service authorize? The
+            <p id="appendix-C.1-1.2.1">Which actor should the next service authorize? The
 workload that presents the assertion becomes the current actor
 (<a href="#onward-actor" class="auto internal xref">Section 4.4.5.2</a>). When would a target need to authorize an earlier
 actor and identify the gateway separately? See
 <a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/138">#138</a>.<a href="#appendix-C.1-1.2.1" class="pilcrow">¶</a></p>
 </li>
           <li id="appendix-C.1-1.3">
-            <p id="appendix-C.1-1.3.1">Limits set at the root. What should the root exchange fix? The IdP
+            <p id="appendix-C.1-1.3.1">What should the root exchange fix? The IdP
 records the permitted actors and targets, or records that current
 policy determines them (<a href="#chain-authorization" class="auto internal xref">Section 5.1</a>). Should a policy
 change be able to expand an active chain? Should the root client be
