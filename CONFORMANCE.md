@@ -898,6 +898,10 @@ Unless a case says otherwise, assume:
   bound key. Redemption succeeds without adding a hop.
 * Variant: a valid proof made with a different key results in
   `invalid_grant`. See case 52 for a nonce challenge.
+* Variant: TrackerRAS does not implement this specification and returns
+  `invalid_grant` for the missing proof, as Section 9.11.1.2.2 of ID-JAG
+  requires. ToolGateway finds that it sent no proof and retries with the
+  same ID-JAG and a fresh proof.
 * Sections: 4.5, 4.6.
 
 ### 52. DPoP nonce required at the target RAS

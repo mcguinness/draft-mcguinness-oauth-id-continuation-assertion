@@ -1694,7 +1694,9 @@ abbreviates the grant type as `jwt-dpop`.
 For `jwt-dpop`, Section 5 of {{I-D.parecki-oauth-jwt-dpop-grant}}
 governs DPoP proof errors. In particular, a missing proof results in
 `invalid_dpop_proof`. This rule takes precedence over Section 9.11.1.2.2
-of {{I-D.ietf-oauth-identity-assertion-authz-grant}}.
+of {{I-D.ietf-oauth-identity-assertion-authz-grant}}. A RAS that does not
+implement this specification might return `invalid_grant` instead, as
+that section requires.
 
 A RAS that does not implement continuation can accept this grant and may
 issue a bearer access token under the base profile. A continuation-aware
