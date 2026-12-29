@@ -349,11 +349,15 @@ example needs neither a separate CAI nor a Transaction Token. AgentApp
 needs no changes. TrackerRAS needs only the base profile and the DPoP-bound
 JWT grant. {{minimal-implementation}} lists each party's responsibilities.
 
-Support for the following is optional: a separate CAI ({{separate-cai}}),
-chains that outlive the user's session ({{lifecycle-anchors}}), revocation
-of part of a chain ({{lifecycle-ending}}), limits other than the hop-count
-limit ({{lifecycle-limits}}), and idempotent retry
-({{validation-replay}}).
+Support for the following features is optional.
+
+* A separate CAI ({{separate-cai}}).
+* Chains anchored to an OAuth grant, which can continue after the user
+  logs out ({{lifecycle-anchors}}).
+* Revocation of part of a chain ({{lifecycle-ending}}).
+* Limits other than the required hop-count limit for each chain
+  ({{lifecycle-limits}}).
+* Idempotent retry ({{validation-replay}}).
 
 # Conventions and Definitions {#terms}
 
