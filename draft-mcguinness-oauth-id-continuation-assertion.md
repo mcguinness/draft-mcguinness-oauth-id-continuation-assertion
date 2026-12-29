@@ -2538,7 +2538,7 @@ following capabilities to the base profile.
 | IdP | Establish session-anchored chains ({{root-establishment}}), validate assertions and authorize continuations ({{token-exchange}}), and support whole-chain revocation ({{lifecycle}}). |
 | Continuation-aware RAS | Advertise support ({{metadata-ras}}), bind handles and access tokens ({{ras-processing}}), and support `jwt-dpop` ({{onward-redemption}}). |
 | CAI | Issue assertions ({{assertion-issuance}}). The RAS can do this from its own state ({{deployment-topologies}}). |
-| Continuing client | Request an assertion ({{assertion-request}}), exchange it ({{request}}), and redeem the ID-JAG ({{onward-redemption}}) with the same DPoP key for all three requests. Handle errors and lost responses ({{client-recovery}}). |
+| Continuing client | Request an assertion ({{assertion-request}}), exchange it ({{request}}), and redeem the ID-JAG ({{onward-redemption}}) with the same DPoP key for all three requests. Check both exchange responses ({{assertion-response}}, {{success-response}}), verify trust in the IdP ({{idp-issuer-validation}}), and handle errors and lost responses ({{client-recovery}}). |
 | Target RAS | Support `jwt-dpop` even if it ignores handles ({{onward-redemption}}). |
 
 The IdP and the RAS each keep their own authorization state and do not
