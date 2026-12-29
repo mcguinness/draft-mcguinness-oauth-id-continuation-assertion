@@ -2698,25 +2698,22 @@ The IdP can represent the following state in any storage model.
 
 | Record | Contents |
 |:-------|:---------|
-| Chain | User, tenant, root client, authentication context, lifecycle anchor, restrictions, maximum lifetime if any, and status ({{chain-authorization}}) |
-| Hop | Handle, chain, parent hop, RAS audience, issued `act` if any, and revocation status |
-| Reservation | Assertion `iss` and `jti`, kept through `exp` plus clock skew ({{validation-replay}}) |
-| Retry, if offered | Issued grant, the client that obtained it, and the request parameters, kept with the reservation ({{idempotent-retry}}) |
-| Limits | Hops in each chain, child hops of each hop, continuations in each rate window, and totals for shared limits ({{lifecycle-limits}}) |
+| Chain | User, tenant, root client, authentication context, anchor, restrictions, maximum lifetime if any, and status ({{chain-authorization}}) |
+| Hop | Handle, chain, parent, RAS audience, issued `act` if any, revocation status |
+| Reservation | Assertion `iss` and `jti` through `exp` plus clock skew ({{validation-replay}}) |
+| Optional retry | Original ID-JAG, client, and request parameters kept with the reservation ({{idempotent-retry}}) |
+| Limits | Hops per chain, children per hop, continuations per rate window, and shared totals ({{lifecycle-limits}}) |
 
 Each presentation has the following effects.
 
 | Event | Reservation | Child hop | Response |
 |:------|:------------|:----------|:---------|
-| A check fails | Unchanged | None added | The error for that check ({{validation}}) |
-| The continuation would exceed a limit | None created | None added | `invalid_grant` |
-| A concurrent request loses the reservation race | Held by the other request | None added | `invalid_request` |
-| The IdP issues a grant | Created | Added | The new ID-JAG |
-| A matching retry succeeds, if offered | Unchanged | None added | The original ID-JAG |
-| Information required for the current processing step is unavailable | May exist | May exist | HTTP 503 ({{error-response}}) |
-
-If a request loses the reservation race and would also exceed a limit,
-the IdP returns `invalid_request` ({{lifecycle-limits}}).
+| Check fails | Unchanged | None added | Error for that check ({{validation}}) |
+| Limit exceeded | None created | None added | `invalid_grant` |
+| Reservation race lost, even if over limit | Held by the other request | None added | `invalid_request` |
+| ID-JAG issued | Created | Added | New ID-JAG |
+| Matching retry succeeds | Unchanged | None added | Original ID-JAG |
+| Data needed for current step unavailable | May exist | May exist | HTTP 503 ({{error-response}}) |
 
 * The IdP retains hops for the chain's lifetime. It can defer
   constructing the tree if handles resolve to the same root and chain
