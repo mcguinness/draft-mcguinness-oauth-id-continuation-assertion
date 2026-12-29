@@ -38,7 +38,7 @@ Unless a case says otherwise, assume:
 * For assertion issuance cases, the IdP trusts the CAI for the RAS, the
   actor authenticates to the CAI and proves possession of its key, and the
   RAS authorization is active and bound to the handle.
-* For retry cases, the IdP offers idempotent retry (4.4.8), it has issued
+* For retry cases, the IdP offers idempotent retry (4.4.4.2), it has issued
   the grant for the reserved assertion, and the assertion and the grant are
   unexpired. The request is the first request again, from the same
   client with the same parameters, fresh client authentication, and a
@@ -56,7 +56,7 @@ Unless a case says otherwise, assume:
 * Resulting state: the assertion is reserved; one child hop is recorded.
 * Retry: the response is the original grant, unchanged, and reports the
   granted `scope`, `mail.read`.
-* Sections: 4.4.4 (check 7), 4.4.4.2, 4.4.4.3, 4.4.6, 4.4.8, B.1.6.
+* Sections: 4.4.4 (check 7), 4.4.4.2, 4.4.4.3, 4.4.6, B.1.6.
 
 ### 2. Details-only request, no detail granted
 
@@ -83,7 +83,7 @@ Unless a case says otherwise, assume:
 * Contrast: if the requested detail has an unknown type, the IdP
   returns `invalid_authorization_details` even though `mail.read`
   is permitted. It issues no grant and records no reservation or hop.
-* Sections: 4.4.4 (check 7), 4.4.4.2, 4.4.4.3, 4.4.6, 4.4.8.
+* Sections: 4.4.4 (check 7), 4.4.4.2, 4.4.4.3, 4.4.6.
 
 ### 4. Values permitted alone, not in combination
 
@@ -165,7 +165,7 @@ Unless a case says otherwise, assume:
   and a retry of the first request returns the original grant. If
   disabling the account also ends the anchor, both result in
   `invalid_continuation` (check 6).
-* Sections: 4.4.3, 4.4.4 (checks 1, 4, 6 and 7), 4.4.4.3, 4.4.8, 5.3.
+* Sections: 4.4.3, 4.4.4 (checks 1, 4, 6 and 7), 4.4.4.3, 4.4.4.2, 5.3.
 
 ### 7. Tenant withdraws permission to continue the chain
 
@@ -189,15 +189,12 @@ Unless a case says otherwise, assume:
   return `invalid_continuation`, even though the issued grant has
   not expired. The chain has ended.
 * Two-chain variant: two chains each have a maximum lifetime of 24
-  hours. Tenant policy applies one hop-count limit and one rate limit
-  across both. The IdP established the first at 09:00 and the second
+  hours. The IdP established the first at 09:00 and the second
   at 15:00. At 10:00 the next day, a first presentation
   for a hop on the first chain returns `invalid_continuation`. An
   otherwise valid first presentation for a hop on the second chain
-  succeeds. Every hop on both chains, including the roots, still
-  counts toward the shared hop-count limit. The shared rate limit
-  counts new continuations from either chain within its window.
-* Sections: 4.4.4 (check 6), 4.4.8, 4.6, 5, 5.1, 5.3, 5.4.
+  succeeds.
+* Sections: 4.4.4 (check 6), 4.4.4.2, 4.6, 5, 5.1, 5.3, 5.4.
 
 ### 8. Tenant withdraws trust in the CAI after issuance
 
@@ -209,7 +206,7 @@ Unless a case says otherwise, assume:
 * Resulting state: the reservation and the issued grant are unchanged.
 * Contrast: a first presentation of another assertion from that CAI fails
   the same way.
-* Sections: 4.4.4 (checks 2 and 3), 4.4.4.1, 4.4.8, 6.3.
+* Sections: 4.4.4 (checks 2 and 3), 4.4.4.1, 4.4.4.2, 6.3.
 
 ## Retry and Lifetimes
 
@@ -225,7 +222,7 @@ Unless a case says otherwise, assume:
 * Contrast: before that time, the response is the original grant,
   unchanged. If the response includes `expires_in`, it gives the grant's
   remaining lifetime. The retry records no hop and consumes no budget.
-* Sections: 4.4.4 (check 5), 4.4.4.2, 4.4.8, 4.6.3.
+* Sections: 4.4.4 (check 5), 4.4.4.2, 4.6.3.
 
 ### 10. Grant expired, assertion unexpired
 
@@ -234,7 +231,7 @@ Unless a case says otherwise, assume:
 * Request: the first request again.
 * Response: `invalid_request`.
 * Resulting state: unchanged. The client obtains a fresh assertion.
-* Sections: 4.4.4 (check 5), 4.4.8, 4.6.3.
+* Sections: 4.4.4 (check 5), 4.4.4.2, 4.6.3.
 
 ### 11. Retry after `invalid_grant`
 
@@ -269,7 +266,7 @@ Unless a case says otherwise, assume:
 * Contrast: a proof with a different key results in
   `invalid_dpop_proof` (check 4), whether the original client or another
   client that maps to the same canonical actor makes the request.
-* Sections: 4.4.3, 4.4.4 (checks 4, 5 and 6), 4.4.4.2, 4.4.8, 4.6.
+* Sections: 4.4.3, 4.4.4 (checks 4, 5 and 6), 4.4.4.2, 4.6.
 
 ## Simultaneous Failures
 
@@ -283,7 +280,7 @@ Unless a case says otherwise, assume:
 * Contrast: with valid client authentication and an invalid DPoP proof,
   the response is `invalid_dpop_proof`. Check 4 precedes the freshness
   check (check 5).
-* Sections: 4.4.4 (checks 4 and 5), 4.4.4.2, 4.4.8.
+* Sections: 4.4.4 (checks 4 and 5), 4.4.4.2.
 
 ### 14. DPoP proof is invalid and the chain is revoked
 
@@ -292,7 +289,7 @@ Unless a case says otherwise, assume:
   invalid DPoP proof.
 * Response: `invalid_dpop_proof` in both cases.
 * Resulting state: no reservation is created or modified.
-* Sections: 4.4.4 (checks 4 and 6), 4.4.4.2, 4.4.8.
+* Sections: 4.4.4 (checks 4 and 6), 4.4.4.2.
 
 ### 15. Unsupported authorization detail and invalid DPoP proof
 
@@ -325,7 +322,7 @@ Unless a case says otherwise, assume:
   `resource` and an invalid DPoP proof. The response is still
   `invalid_target`. The request-parameter error takes precedence over the
   replay check, so the response does not reveal the reservation.
-* Sections: 4.4.4 (checks 1, 5, 6 and 7), 4.4.4.2, 4.4.4.3, 4.4.8.
+* Sections: 4.4.4 (checks 1, 5, 6 and 7), 4.4.4.2, 4.4.4.3.
 
 ### 49. Early DPoP validation
 
@@ -373,7 +370,7 @@ Unless a case says otherwise, assume:
 * Response: `invalid_dpop_proof`, whether or not the IdP offers idempotent
   retry. The current actor and binding check precedes the replay check.
 * Resulting state: the reservation is unchanged, and no hop is recorded.
-* Sections: 4.4.4 (checks 4 and 5), 4.4.4.2, 4.4.8.
+* Sections: 4.4.4 (checks 4 and 5), 4.4.4.2.
 
 ## Concurrency and Availability
 
@@ -401,7 +398,7 @@ Unless a case says otherwise, assume:
   so a matching request gets `invalid_request` even if the IdP offers
   idempotent retry. The IdP never returns the signed ID-JAG. The client
   obtains a fresh assertion.
-* Sections: 4.4.4 (checks 5 and 6), 4.4.4.2, 4.4.8, 5.4.
+* Sections: 4.4.4 (checks 5 and 6), 4.4.4.2, 5.4.
 
 ### 20. The last available hop
 
@@ -412,38 +409,17 @@ Unless a case says otherwise, assume:
 * Response: at most one succeeds. A request rejected because the
   continuation would exceed the hop-count limit gets `invalid_grant`.
 * Resulting state: at most one additional hop. A request rejected by the
-  hop-count limit leaves no reservation and consumes no continuation
-  budget, so its assertion can be presented again until it expires.
+  hop-count limit leaves no reservation and adds no hop. The client can
+  present the assertion again until it expires.
 * Variant: the requests continue different chains that share a
   hop-count limit. Each has room for another hop, but the shared limit
   allows only one more. At most one request succeeds across both
   chains. The same refusal and reservation rules apply.
-* Concurrent roots: tenant policy applies one hop-count limit to all
-  chains established from the same OAuth grant (5.4). Two otherwise
-  authorized root exchanges under that grant arrive at different IdP
-  instances. The grant has no chains yet.
-
-  | Shared hop-count limit | Result |
-  |---|---|
-  | One | One exchange establishes a chain. The other ID-JAG has no handle. |
-  | Two | The IdP establishes chains A and B. Both roots count. |
-
-* Each row starts with A and B active and their shared two-hop limit
-  exhausted.
-
-  | Event | Result |
-  |---|---|
-  | Continue from A or B | `invalid_grant`. |
-  | Revoke A, then continue from B | `invalid_grant`. B is still active, and A's root still counts. |
-  | Revoke A and B while the grant remains active, then request a new root ID-JAG under the grant | The new ID-JAG omits the handle. Ending both chains does not reset the shared limit. |
-  | Retry a root exchange after losing the response | A new ID-JAG omits the handle. Returning the original preserves its handle. Neither adds a hop. |
-  | Use a rotated refresh token for the same grant in a new root exchange | The new ID-JAG omits the handle. |
-  | Request a root ID-JAG under the grant with a different audience or scope | The new ID-JAG omits the handle. |
-  | Request a root ID-JAG under the grant when policy would record different permitted actors, targets, or maximum chain lifetime | The new ID-JAG omits the handle. The shared limit covers chains with different authorizations. |
-
-* Contrast: a root exchange under a different grant is outside this
-  shared limit. If the conditions in 4.1.2 hold, the IdP establishes
-  a chain.
+* Root exchange: tenant policy limits the hops across all chains from
+  one OAuth grant, and the limit is exhausted. A continuation on either
+  chain returns `invalid_grant`. An otherwise authorized root exchange
+  under that grant returns an ID-JAG without a handle. How the IdP counts
+  toward this limit, including whether ended chains count, is policy.
 * Sections: 4.1.2, 4.4.4 (check 6), 4.4.4.2, 4.6, 5.3, 5.4.
 
 ### 21. Shared state unavailable
@@ -496,9 +472,9 @@ Unless a case says otherwise, assume:
   hop, or limit state it needs is unavailable gets 503. The IdP
   does not issue an ID-JAG without a handle instead. A root exchange
   that tenant policy does not permit to continue, or whose subject
-  token resolves to no lifecycle anchor, gets an ordinary ID-JAG
+  token resolves to no anchor, gets an ordinary ID-JAG
   without that state.
-* Sections: 4.1.2, 4.4.4, 4.4.4.1, 4.4.4.2, 4.4.4.3, 4.4.7, 4.4.8, 5.3, 5.4,
+* Sections: 4.1.2, 4.4.4, 4.4.4.1, 4.4.4.2, 4.4.4.3, 4.4.7, 5.3, 5.4,
   6.3.
 
 ### 22. Client authentication fails and shared state is unavailable
@@ -643,7 +619,7 @@ Unless a case says otherwise, assume:
 * Contrast: the IdP advertises `RS256` for signing ID-JAGs, and the CAI
   signs the assertion with `RS256`, which the IdP does not allow for this
   CAI. The response is `invalid_request`.
-* Sections: 3.1, 4.4.4 (check 2), 4.4.4.1, 4.4.8, 6.3, 7.7, A.3.
+* Sections: 3.1, 4.4.4 (check 2), 4.4.4.1, 4.4.4.2, 6.3, 7.7, A.2.
 
 ## Authorization Error Choice
 
@@ -750,7 +726,7 @@ Unless a case says otherwise, assume:
   the OAuth Actor Profile for Delegation but refuses pre-chained
   assertions. It rejects the nested ID-JAG with `invalid_grant`.
   The child hop remains issued. The RAS issues no access token.
-* Sections: 4.4.4.2, 4.4.4.3, 4.4.5.2, 4.4.7, 4.4.8, 4.5, 8, B.2.3.
+* Sections: 4.4.4.2, 4.4.4.3, 4.4.5.2, 4.4.7, 4.5, 8, B.2.3.
 
 ### 32. Same actor at the last available hop
 
@@ -767,7 +743,7 @@ Unless a case says otherwise, assume:
   IdP records no further hop.
 * Contrast: a fresh assertion for H1 fails with `invalid_grant`
   even if the actor is unchanged. It remains unreserved.
-* Sections: 4.4.4 (check 6), 4.4.5.2, 4.4.8, 5.4.
+* Sections: 4.4.4 (check 6), 4.4.5.2, 4.4.4.2, 5.4.
 
 ## Repeated Redemption
 
@@ -809,7 +785,7 @@ Unless a case says otherwise, assume:
   `invalid_request`. A separate CAI that relies on the token or on an
   introspection response cached before the removal can still issue
   assertions while that evidence remains valid.
-* Sections: 4.2, 4.2.1, 4.2.2, 4.3.1.2, 4.3.2, 4.3.2.1, 4.3.3.4, A.4, B.1.6,
+* Sections: 4.2, 4.2.1, 4.2.2, 4.3.1.2, 4.3.2, 4.3.2.1, 4.3.3.4, A.3, B.1.6,
   B.2.2.
 
 ### 50. A second ID-JAG for the same user and client
@@ -927,7 +903,7 @@ Unless a case says otherwise, assume:
 * Resulting state: ToolGateway does not reuse the cached token unless it
   can establish that the token covers the search API. Otherwise, it
   requests a new token.
-* Sections: A.4.
+* Sections: A.3.
 
 ### 54. Downstream permission missing
 
@@ -993,7 +969,7 @@ Unless a case says otherwise, assume:
 * Contrast: GatewayRAS has no trusted mapping for ToolGateway. It
   returns `access_denied` and issues no assertion, so no request
   reaches the IdP.
-* Sections: 4.3.1.2 (check 3), 4.3.3.4, 4.4.3, 4.4.4 (check 4), A.3,
+* Sections: 4.3.1.2 (check 3), 4.3.3.4, 4.4.3, 4.4.4 (check 4), A.2,
   B.1.1.
 
 ### 47. Two clients map to one actor
@@ -1013,7 +989,7 @@ Unless a case says otherwise, assume:
   request that `idp-gateway-84` handles does not reuse a tracker token
   that `idp-gateway-83` obtained, because TrackerRAS issued it to
   `tracker-gw-27`.
-* Sections: 4.4.3, 4.4.4.3, 4.4.5, 4.4.5.2, A.4.
+* Sections: 4.4.3, 4.4.4.3, 4.4.5, 4.4.5.2, A.3.
 
 ## Resource Restrictions
 
@@ -1135,3 +1111,15 @@ Unless a case says otherwise, assume:
 * Contrast: the chain authorization excludes CalendarRAS. The response is
   `access_denied`, and the assertion remains unreserved.
 * Sections: 3.2, 4.3.1.2, 4.4.4.2, 4.4.4.3.
+
+## IdP State
+
+An IdP can represent the following state in any storage model.
+
+| Record | Contents |
+|---|---|
+| Chain | User, tenant, root client, authentication context, anchor, restrictions, maximum lifetime if any, and status (5.1) |
+| Hop | Handle, chain, parent, RAS audience, issued `act` if any, and revocation status |
+| Reservation | Assertion `iss` and `jti` through `exp` plus clock skew (4.4.4.2) |
+| Optional retry | Original ID-JAG, client, and request parameters kept with the reservation (4.4.4.2) |
+| Limits | Hops per chain, and counts for any other limits the IdP applies (5.4) |
