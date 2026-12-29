@@ -1134,8 +1134,8 @@ verification under {{idp-issuer-validation}}.
 
 The client MUST verify, independently of the CAI response, that it trusts
 the identified IdP for continuation before doing either of the following.
-That trust is specific to the accepting RAS or, if the client does not
-know which RAS accepted the ID-JAG, to the CAI.
+The client configures this trust for the accepting RAS or, if it does not
+know which RAS accepted the ID-JAG, for the CAI.
 
 * Retrieving authorization server metadata using the returned issuer
   identifier.
