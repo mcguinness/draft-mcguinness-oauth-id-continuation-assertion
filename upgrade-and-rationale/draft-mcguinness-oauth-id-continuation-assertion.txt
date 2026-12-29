@@ -5,8 +5,8 @@
 Web Authorization Protocol                                 K. McGuinness
 Internet-Draft                                               Independent
 Intended status: Standards Track                              A. Parecki
-Expires: 1 July 2027                                                Okta
-                                                        28 December 2026
+Expires: 2 July 2027                                                Okta
+                                                        29 December 2026
 
 
       Identity Continuation Assertion for OAuth 2.0 Token Exchange
@@ -63,7 +63,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 1 July 2027.
+   This Internet-Draft will expire on 2 July 2027.
 
 Copyright Notice
 
@@ -3004,13 +3004,6 @@ A.1.  Minimal Implementation
    and a separate CAI can be added later.  Without grant anchors, a
    chain cannot outlive the user's session.
 
-   [[ The document repository has informative conformance cases
-   (https://github.com/mcguinness/draft-mcguinness-oauth-id-
-   continuation-assertion/blob/main/CONFORMANCE.md) for validation,
-   concurrent requests, retries, revocation, and response processing at
-   the gateway.  Their section numbers follow the editor's copy.  This
-   paragraph is to be removed before publication as an RFC ]]
-
 A.2.  Deployment Topologies
 
    Both topologies use the same client exchanges.
@@ -3245,16 +3238,9 @@ A.6.1.  IdP-Mediated Continuation
 
    Continuation requires an available IdP trusted by both domains and
    typically costs three token requests.  Reusing a valid access token
-   can avoid those requests (Appendix A.4).
-
-   This specification defines no subject token type for attenuated
-   credentials and does not define how to validate them for
-   continuation.  Another issuance method could support them
-   (Section 4.3.4), but the CAI would still need the evidence described
-   in Section 4.3.2.
-
-   For other trust arrangements, see
-   [I-D.fletcher-oauth-txn-token-chaining-profile].
+   can avoid those requests (Appendix A.4).  For domains that do not
+   share a trusted IdP, [I-D.fletcher-oauth-txn-token-chaining-profile]
+   describes an alternative based on Transaction Tokens.
 
 A.6.2.  CAI Attestation and ID-JAG Redemption
 
