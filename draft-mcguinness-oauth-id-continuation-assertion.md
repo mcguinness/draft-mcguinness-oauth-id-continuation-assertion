@@ -1656,7 +1656,7 @@ Before using the `access_token` value, the client MUST verify that
 
 Before redeeming the ID-JAG, the client can also check whether the
 granted access is sufficient for the intended operation
-({{example-gateway-checklist}}).
+({{example-partial-grant}}).
 
 See {{example-gateway-continue}} for an example response,
 {{onward-example}} for the decoded ID-JAG, and
@@ -2847,8 +2847,8 @@ ToolGateway validates the call before checking its cache.
   (Section 7 of {{RFC9449}}).
 
 If validation fails, ToolGateway rejects the call. Here the call
-is valid and no cached tracker token qualifies
-({{example-gateway-checklist}}).
+is valid and ToolGateway has no cached tracker token it can reuse
+({{token-reuse}}).
 
 ### ToolGateway Requests an Assertion from GatewayRAS {#example-gateway-ica}
 
@@ -2998,7 +2998,7 @@ Pragma: no-cache
 ToolGateway stops if `issued_token_type` is missing or differs from
 the requested ID-JAG type. The IdP omits `scope` because it granted
 `tickets.read` as requested ({{success-response}}). For a partial
-grant, see {{example-gateway-checklist}}.
+grant, see {{example-partial-grant}}.
 
 ### ToolGateway Redeems the Onward ID-JAG at TrackerRAS {#example-gateway-terminal}
 
@@ -3060,39 +3060,17 @@ DPoP: <gateway-proof-for-tracker-api>
 ~~~
 
 ToolGateway returns the ticket to AgentApp, which summarizes it for
-Alice.
+Alice. If AgentApp makes another call with the same gateway access token,
+ToolGateway can reuse the tracker token under the conditions in
+{{token-reuse}}.
 
-### Token Reuse, Retries, and Partial Grants {#example-gateway-checklist}
+### Partial Grant {#example-partial-grant}
 
-In this example, ToolGateway reuses a cached tracker token only if all
-of the following conditions hold ({{token-reuse}}).
-
-* AgentApp presented the same incoming access token, which establishes
-  that the authorization is the same. A second redemption of the root
-  ID-JAG can create a different authorization for H0 that does not permit
-  continuation ({{hop-activation}}).
-* The OAuth client, actor, and DPoP key match.
-* The tracker token is still valid and covers the API and operation.
-
-If no token qualifies, ToolGateway starts at {{example-gateway-ica}}.
-
-`use_dpop_nonce` from TrackerRAS:
-: ToolGateway retries only the redemption. It sends the same ID-JAG
-  with fresh client authentication and a new proof containing the
-  nonce from `DPoP-Nonce` (Section 5.1 of
-  {{I-D.parecki-oauth-jwt-dpop-grant}}). It uses that nonce only at
-  TrackerRAS (Section 9 of {{RFC9449}}).
-
-`invalid_continuation` from the IdP:
-: ToolGateway stops using this hop for continuation. It relies on
-  AgentApp to establish a new chain ({{permanent-failure}}). A cached tracker
-  token that still qualifies remains usable.
-
-Partial grant from the IdP:
-: AgentApp asks ToolGateway to close the ticket. With a fresh assertion,
-  ToolGateway requests `tickets.read tickets.write` and authorization
-  details for the update. The chain permits only read access
-  ({{example-agent-root}}). The IdP returns the following response.
+AgentApp then asks ToolGateway to close the ticket. The cached tracker
+token does not cover the update, so ToolGateway obtains a fresh
+assertion. It requests `tickets.read tickets.write` and authorization
+details for the update. The chain permits only read access
+({{example-agent-root}}). The IdP returns the following response.
 
 ~~~
 HTTP/1.1 200 OK
