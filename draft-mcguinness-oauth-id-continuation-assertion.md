@@ -662,20 +662,17 @@ under the base profile. Continuation ends there.
 When accepting a continuation-capable ID-JAG, a continuation-aware RAS
 MUST process it as follows.
 
-1. The RAS applies Section 4.4 of
-   {{I-D.ietf-oauth-identity-assertion-authz-grant}}, including local
-   authorization. It verifies client authentication, proof of possession,
-   or both, as that section requires. For a multi-tenant IdP, the RAS
-   validates `tenant` (Sections 4.4.1 and 6.1 of that profile).
-2. If the RAS's own policy explicitly permits continuation from the
-   resulting authorization, the RAS binds the
-   `identity_continuation_handle` claim, the ID-JAG's issuer, its
-   `tenant` claim if present, and any confirmed key to the authorization
-   state. Otherwise, including when the RAS has no such policy, it does
-   not bind the handle.
-3. If the `cnf` claim contains a `jkt` member, the RAS binds the access
-   token to that key and issues it with `token_type` set to `DPoP`
-   (Section 5 of {{RFC9449}}), never as a bearer token.
+1. Apply Section 4.4 of {{I-D.ietf-oauth-identity-assertion-authz-grant}},
+   including local authorization. Verify client authentication, proof of
+   possession, or both, as that section requires. For a multi-tenant
+   IdP, validate `tenant` (Sections 4.4.1 and 6.1 of that profile).
+2. If local policy explicitly permits continuation from the resulting
+   authorization, bind `identity_continuation_handle`, the ID-JAG's
+   issuer, its `tenant` claim if present, and any confirmed key to the
+   authorization state. Otherwise, leave the handle unbound.
+3. If the ID-JAG contains `cnf.jkt`, bind the access token to that key
+   and set `token_type` to `DPoP` (Section 5 of {{RFC9449}}). Never issue
+   a bearer token in this case, even if the handle remains unbound.
 
 A bound handle means the RAS permits continuation from that
 authorization. The RAS can remove the binding without ending the
@@ -848,16 +845,17 @@ authoritative sources in the RAS's domain.
 * An introspection response.
 * A short-lived, self-contained token from the RAS.
 
-A Transaction Token alone is insufficient. The CAI verifies its handle
-against one of these sources.
+The CAI verifies a Transaction Token's handle against one of these
+sources. The token alone is insufficient.
 
-The CAI MUST determine the accepted ID-JAG's issuer from that evidence,
-because the handle alone cannot identify it. The CAI can use a configured
-issuer instead only if the same IdP issued every ID-JAG for which the CAI
-could still accept evidence. If there are several IdPs, the RAS and CAI
-agree how the evidence identifies the issuer. If the actor mapping
-depends on the chain's tenant, they also agree how the evidence
-identifies that tenant ({{issuance-checks}}).
+The CAI MUST determine the accepted ID-JAG's issuer from the evidence.
+The handle alone cannot identify it. The CAI can rely on a configured
+issuer only if the same IdP issued every ID-JAG for which the CAI
+could still accept evidence.
+
+With multiple IdPs, the RAS and CAI agree how the evidence identifies
+the issuer. If actor mapping depends on the chain's tenant, they also
+agree how it identifies the tenant ({{issuance-checks}}).
 
 Before relying on a handle in a token or introspection response, the
 CAI MUST establish through metadata ({{metadata-ras}}) or configuration
@@ -931,25 +929,25 @@ The CAI MUST verify that `subject_token` matches `subject_token_type`
 and meets the corresponding requirements below.
 
 Access token:
-: The accepting RAS issued the unexpired token and the CAI attests to
-  that RAS's hops. The token is valid for a resource the authenticated
+: The accepting RAS issued the token and the CAI attests to that RAS's
+  hops. The token is unexpired and valid for a resource the authenticated
   client operates according to CAI registration or configuration.
 
-  The client acts as resource server (Section 2.3 of {{RFC8693}}). A
-  RAS acting as CAI resolves its own token. For a separate CAI, see
-  {{separate-cai}}.
+  The client acts as a resource server (Section 2.3 of {{RFC8693}}).
+  A RAS acting as CAI resolves its own token. For a separate CAI,
+  see {{separate-cai}}.
 
 Transaction Token:
 : The domain's Transaction Token Service issued the token. It is valid
   for the CAI's trust domain under Section 12.2 of
   {{I-D.ietf-oauth-transaction-tokens}} and uses the `typ` value
-  specified in Section 9.1 of that specification. It carries the
-  hop's handle in a deployment-specific encoding
-  ({{handle-propagation}}, {{separate-cai}}).
+  specified in Section 9.1 of that specification.
 
-  The token or authenticated state associated with it also identifies
-  the RAS authorization being continued. The handle alone does not,
-  because several authorizations can share a hop ({{hop-activation}}).
+  * The token carries the hop's handle in a deployment-specific encoding
+    ({{handle-propagation}}, {{separate-cai}}).
+  * The token or associated authenticated state identifies the RAS
+    authorization being continued. The handle alone is insufficient
+    because several authorizations can share a hop ({{hop-activation}}).
 
 Other token types, including ID-JAGs and Identity Continuation
 Assertions, fail this check ({{assertion-error-response}}). The CAI does
@@ -1171,24 +1169,24 @@ resolves to its canonical (`iss`, `sub`) pair. The canonical `iss`
 identifies the actor's identity authority for issuer pairing
 ({{validation}}, {{security-trust-model}}).
 
-The IdP MUST derive the pair from client registration or credential
-issuer configuration, regardless of authentication method. It MUST NOT
-accept a self-asserted mapping. Unless registered otherwise, `iss` is the
-IdP issuer identifier and `sub` is the `client_id`. For example, this
-default applies to a client registered without a workload identity that
-authenticates with a client secret or mutual TLS.
+For every authentication method, the IdP applies these rules.
 
-The IdP MUST resolve the pair using a registration for the chain's tenant
-or all tenants. Without either registration, the request fails as an
-`act` mismatch even if a registration in another tenant maps the client
-to the same canonical actor identity. Whether that client is enabled
-for the tenant is a separate authorization decision
-({{continuation-authorization}}). An idempotent retry skips that decision
-({{idempotent-retry}}).
+* The IdP MUST derive the pair from client registration or credential
+  issuer configuration. It MUST NOT accept a self-asserted mapping.
+  Unless registered otherwise, `iss` is the IdP issuer identifier and
+  `sub` is the `client_id`. For example, this default applies to a client
+  registered without a workload identity that authenticates with a
+  client secret or mutual TLS.
+* The IdP MUST resolve the pair using a registration for the chain's
+  tenant or all tenants. Otherwise, the request fails as an `act`
+  mismatch even if another tenant maps the client to the same actor.
+* The IdP MUST match the pair to (`act.iss`, `act.sub`). It MUST compare
+  case-sensitive strings without transformation or canonicalization
+  ({{RFC7519}}). It never compares `act` directly to a client identifier.
 
-The IdP MUST match the mapped pair to (`act.iss`, `act.sub`). It MUST
-compare case-sensitive strings without transformation or canonicalization
-({{RFC7519}}). It never compares `act` directly to a client identifier.
+The IdP separately checks whether the client is enabled for the tenant
+({{continuation-authorization}}). It skips that check on idempotent
+retry ({{idempotent-retry}}).
 
 For {{RFC7523}} authentication the IdP MUST authorize the client
 assertion's issuer for that client or return `invalid_client`. The
@@ -1196,12 +1194,11 @@ configured mapping still determines actor identity, which client
 authentication alone does not establish (Section 9.10 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 
-A client can have a different client identifier at each server
-({{example-gateway-provisioning}}). The CAI and the IdP map their own
-registrations to the same actor. When issuing the ID-JAG, the IdP uses
-the client's registration, not the actor, to look up its client
-identifier at the target RAS ({{onward-actor}}). The following figure
-shows an example.
+In the following example, the CAI and IdP map different client
+identifiers to the same actor ({{example-gateway-provisioning}}).
+Several clients can map to one actor, so the IdP uses the client's
+registration to look up its client identifier at the target RAS
+({{onward-actor}}).
 
 ~~~
   Client at the CAI                 Client at the IdP
@@ -1358,19 +1355,19 @@ The IdP MUST issue a grant only if both chain authorization
 continue from this hop and permit the entire grant, including defaults.
 It MUST reject the request if it cannot establish both.
 
-The IdP first performs the following checks in order.
+The IdP checks the following in order.
 
-1. The user's account at the IdP is enabled, the client is enabled for
-   the chain's tenant, and the actor may continue from this hop. Failure
-   results in `access_denied`.
-2. The IdP trusts the RAS identified by `audience` and confirms through
-   `grant_types_supported` or configuration that the RAS supports the
-   DPoP-bound JWT grant (Section 7.1 of
-   {{I-D.parecki-oauth-jwt-dpop-grant}}). Failure results in
+1. Verify that the user's account at the IdP is enabled, the client
+   is enabled for the chain's tenant, and the actor may continue from
+   this hop. Otherwise, return `access_denied`.
+2. Verify that the IdP trusts the RAS identified by `audience` and
+   confirm its support for the DPoP-bound JWT grant through
+   `grant_types_supported` or configuration (Section 7.1 of
+   {{I-D.parecki-oauth-jwt-dpop-grant}}). Otherwise, return
    `invalid_target`.
-3. The audience is permitted, and policy allows disclosure of the entire
-   proposed `act` to the client and target RAS ({{onward-actor}}).
-   Failure results in `access_denied`.
+3. Verify that the audience is permitted and policy allows disclosure of
+   the entire proposed `act` to the client and target RAS
+   ({{onward-actor}}). Otherwise, return `access_denied`.
 
 This order hides target policy from unauthorized actors and rejects
 unusable targets before grant processing.
@@ -1379,22 +1376,21 @@ The IdP then applies Section 4.3.3 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}} with these additional
 rules.
 
-* Failure to resolve the user's subject identifier or the client's
-  identifier at the target RAS ({{onward-id-jag}}) results in
+* If the IdP cannot resolve the user's subject identifier or the client's
+  identifier at the target RAS ({{onward-id-jag}}), the error is
   `access_denied`.
-* If the client omits `resource`, the IdP can issue a grant without
-  resource restrictions only if both chain authorization and current
-  policy permit it. If a restriction is necessary, the IdP selects one
-  or more permitted default resources or returns `invalid_target` to
-  require an explicit `resource`.
-* Unsupported detail types or objects violating their type definition
-  result in `invalid_authorization_details` (Section 5 of {{RFC9396}}).
-  Policy can filter valid details.
+* If the client omits `resource`, the IdP can omit resource restrictions
+  only if both chain authorization and current policy permit it.
+  Otherwise, the IdP selects one or more permitted default resources
+  or returns `invalid_target` to require an explicit `resource`.
+* An unsupported detail type or an object that violates its type
+  definition results in `invalid_authorization_details` (Section 5 of
+  {{RFC9396}}). Policy can filter valid details.
 
-The following table gives the minimum grant for each form of request.
-The IdP returns the listed error if it cannot meet that minimum or if
-the granted values are not permitted in combination. The first row
-applies whenever `scope` is present, even with `authorization_details`.
+The table gives the minimum grant for each request. The IdP returns
+the listed error if it cannot meet the minimum or if the granted values
+are not permitted in combination. The first row applies whenever `scope`
+is present, even with `authorization_details`.
 
 | Request | Minimum grant | Error |
 |:--------|:--------------|:------|
