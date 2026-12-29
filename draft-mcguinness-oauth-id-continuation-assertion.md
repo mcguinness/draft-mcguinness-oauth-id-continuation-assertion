@@ -2987,9 +2987,10 @@ access token, ToolGateway would still use its own DPoP key
 ## Forwarded Request with a Separate CAI {#example}
 
 ToolGateway forwards the request for ticket 1234 to TicketWorker.
-TicketWorker makes the three token requests in {{example-gateway}}
-with its own credentials and DPoP key. For `tenant-123`, the IdP
-trusts a separate Gateway CAI for GatewayRAS.
+TicketWorker uses its own credentials and DPoP key. It first presents
+a Transaction Token to its configured CAI. The IdP trusts this separate
+Gateway CAI for GatewayRAS in `tenant-123`. The next two requests
+follow {{example-gateway}}.
 
 ### ToolGateway Forwards the Request {#example-context}
 
@@ -3070,10 +3071,12 @@ verifies that it trusts the CAI for H0's tenant and RAS
 In this example, TrackerRAS permits continuation. The chain allows the
 issue tracker API (TrackerAPI) to fetch the ticket's attachment.
 
-1. TicketWorker redeems the ID-JAG and calls TrackerAPI
-   ({{example-gateway-terminal}}). TrackerRAS binds H1 at redemption.
-2. TrackerAPI validates the call and uses its own credentials and
-   DPoP key to obtain an assertion from TrackerRAS acting as CAI.
+1. TicketWorker redeems the ID-JAG at TrackerRAS, which binds H1 and
+   issues a DPoP-bound access token ({{ras-processing}}). TicketWorker
+   calls TrackerAPI with that token and a fresh DPoP proof.
+2. TrackerAPI validates the call and exchanges the incoming access
+   token for an assertion at TrackerRAS, which acts as the CAI.
+   TrackerAPI uses its own credentials and DPoP key.
 3. TrackerAPI exchanges the assertion at the IdP for a `files.read`
    ID-JAG addressed to FilesRAS. The IdP records a child of H1.
 
@@ -3108,16 +3111,19 @@ starts from a durable task authorization at GatewayRAS
 
 ### Task Creation {#example-task}
 
-AgentApp exchanges its refresh token for a root ID-JAG, redeems it at
-GatewayRAS, and uses the access token to create `task-123` at
-ToolGateway. TicketWorker receives no credential from Alice's grant.
+AgentApp exchanges the refresh token it holds under Alice's OAuth
+grant for a root ID-JAG. It redeems the ID-JAG at GatewayRAS and
+uses the access token to create `task-123` at ToolGateway.
+TicketWorker receives no credential from Alice's grant.
 
 * The IdP anchors the chain to Alice's OAuth grant and limits it to
   `tickets.read` at TrackerRAS. Logout leaves the chain active.
   Revoking the grant ends it ({{lifecycle-anchors}}).
-* GatewayRAS binds H0 at redemption and records the task's expiry
-  and assignment to TicketWorker. Disabling the task stops assertion
-  issuance even while the chain is active ({{issuance-checks}}).
+* GatewayRAS binds H0 at redemption. It keeps a durable task
+  authorization bound to H0, with its own status and expiry, and
+  records the assignment to TicketWorker. Disabling the task stops
+  assertion issuance even while the chain is active
+  ({{issuance-checks}}).
 
 ### Scheduled Run {#example-run}
 
@@ -3126,8 +3132,9 @@ ToolGateway. TicketWorker receives no credential from Alice's grant.
 2. TicketWorker authenticates to the Gateway Transaction Token Service
    (TTS), proves possession of its key, and names the task.
 3. The TTS checks that the task is active and assigned to TicketWorker.
-   It reads H0 from task state, issues a fresh Transaction Token, and
-   records which task authorization the token represents.
+   It reads H0 from task state and issues a fresh Transaction Token.
+   It records the task authorization the token represents and
+   TicketWorker's assignment.
 4. TicketWorker exchanges the token for a fresh assertion
    ({{example-ica}}). The CAI checks the assignment in the TTS record
    and confirms with GatewayRAS that the task authorization is active
