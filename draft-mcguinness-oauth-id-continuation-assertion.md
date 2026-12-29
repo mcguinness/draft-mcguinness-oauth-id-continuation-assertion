@@ -1091,7 +1091,7 @@ The CAI follows Section 5.2 of {{RFC6749}} and Section 2.2.2 of
     ({{issuance-checks}}).
   * The CAI cannot identify the accepted ID-JAG's issuer or, when
     needed for actor mapping, the chain's tenant ({{separate-cai}}).
-  * The authorization is inactive.
+  * The authorization is inactive or has no bound handle.
 
 `access_denied`:
 : The subject token is valid, but one of the following applies.
@@ -1948,9 +1948,9 @@ other handle carriers ({{handle-propagation}}).
 
 ## Chain Termination and Revocation {#lifecycle-ending}
 
-A chain MUST NOT outlive its anchor. The IdP MUST bound its lifetime
-by the chain authorization. The IdP measures any maximum lifetime
-from chain establishment. The chain ends when that period expires.
+A chain MUST NOT outlive its anchor or any maximum lifetime recorded in
+the chain authorization ({{chain-authorization}}). The IdP measures that
+lifetime from chain establishment.
 
 The IdP MUST support administrative chain revocation and MAY revoke a
 subtree. It MUST reject continuation on revoked, expired, or ended
@@ -2058,7 +2058,7 @@ A RAS that binds handles MUST list
 compliance with {{ras-processing}}. The base profile alone indicates no
 binding. Neither identifies the CAI ({{assertion-token-exchange}}).
 
-A RAS listing the continuation profile MUST also advertise the base
+A RAS listing the continuation grant profile MUST also advertise the base
 `urn:ietf:params:oauth:grant-profile:id-jag` profile, which requires
 `jwt-bearer` (Section 7.2 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}). It MUST also
