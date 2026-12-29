@@ -84,7 +84,6 @@ informative:
   RFC8017:
   RFC8417:
   RFC8705:
-  RFC9068:
   RFC9700:
   RFC10092:
   I-D.fletcher-oauth-txn-token-chaining-profile:
@@ -623,7 +622,9 @@ non-secret but sensitive ({{handle-disclosure}}, {{privacy}}).
 
 The IdP MUST include a fresh `identity_continuation_handle` claim in the
 ID-JAG for each root hop ({{chain-establishment}}) and child hop
-({{token-exchange}}). It MUST NOT reuse a handle across hops.
+({{token-exchange}}). It MUST NOT reuse a handle across hops. A separate
+handle for each hop lets the IdP revoke one branch without affecting its
+siblings.
 
 The handle MUST provide at least 128 bits of unpredictability and MUST
 NOT contain user-identifying information. It MUST use only characters
@@ -1204,8 +1205,9 @@ compare case-sensitive strings without transformation or canonicalization
 
 For {{RFC7523}} authentication the IdP MUST authorize the client
 assertion's issuer for that client or return `invalid_client`. The
-configured mapping still determines actor identity
-({{rationale-client-id}}).
+configured mapping still determines actor identity, which client
+authentication alone does not establish (Section 9.10 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 
 A client can have a different client identifier at each server
 ({{example-gateway-provisioning}}). The CAI and the IdP map their own
@@ -1710,13 +1712,14 @@ The client handles errors from the IdP ({{validation}}) as follows.
   {{lost-response}}.
 
 `access_denied`:
-: The client stops this attempt. Another actor or target might be
-  permitted.
+: The client stops this attempt. A fresh assertion for the same request
+  does not resolve the error. Another actor or target might be permitted.
 
 `invalid_target`:
 : The client checks the audience, the resource requirements, and whether
-  the target RAS supports `jwt-dpop` ({{continuation-authorization}}). It
-  corrects the request or stops.
+  the target RAS supports `jwt-dpop`. If the IdP cannot confirm that
+  support ({{continuation-authorization}}), the client stops for that
+  RAS. Otherwise, it corrects the request or stops.
 
 `invalid_scope`, `invalid_authorization_details`:
 : The client corrects the requested access or requests other access that
@@ -1743,13 +1746,15 @@ The client handles errors from the target RAS (Section 4.4.3 of
   `client_id`. If the ID-JAG has expired or cannot be used again, the
   client exchanges a fresh assertion for a new one ({{lost-response}}).
   If the RAS also rejects the new ID-JAG with `invalid_grant`, the
-  client stops. For a valid proof that uses the wrong key, the target
-  RAS returns this error (Section 5 of
-  {{I-D.parecki-oauth-jwt-dpop-grant}}), while the IdP returns
-  `invalid_dpop_proof` ({{validation}}).
+  client stops.
+
+  For a valid proof that uses the wrong key, the target RAS returns this
+  error (Section 5 of {{I-D.parecki-oauth-jwt-dpop-grant}}), while the
+  IdP returns `invalid_dpop_proof` ({{validation}}).
 
 `access_denied`:
-: The client stops. A new ID-JAG does not resolve the error.
+: The client stops. A new ID-JAG for the same access does not resolve the
+  error.
 
 ### Permanent Failure {#permanent-failure}
 
@@ -1783,9 +1788,7 @@ again.
   chain it covers ({{lifecycle-limits}}). If the limit also applies to a
   new root exchange, the new ID-JAG omits the handle
   ({{chain-establishment}}), so a later request to the CAI fails with
-  `invalid_request` ({{assertion-error-response}}). If the IdP instead
-  returns the original ID-JAG when the root client retries the root
-  exchange, that ID-JAG keeps its handle.
+  `invalid_request` ({{assertion-error-response}}).
 
 After the IdP returns `invalid_grant`, the client can reuse the
 assertion only until expiry. A new assertion requires all applicable
@@ -1901,6 +1904,8 @@ If several RAS authorizations share a hop and a continuing actor, the
 assertion does not identify which authorization supports the request.
 Separate chains let the IdP enforce different restrictions for each
 authorization ({{example-background}}).
+
+This specification defines no purpose claim or agent authorization model.
 
 ## Lifecycle Anchors {#lifecycle-anchors}
 
@@ -2533,22 +2538,15 @@ following capabilities to the base profile.
 | IdP | Establish session-anchored chains ({{root-establishment}}), validate assertions and authorize continuations ({{token-exchange}}), and support whole-chain revocation ({{lifecycle}}). |
 | Continuation-aware RAS | Advertise support ({{metadata-ras}}), bind handles and access tokens ({{ras-processing}}), and support `jwt-dpop` ({{onward-redemption}}). |
 | CAI | Issue assertions ({{assertion-issuance}}). The RAS can do this from its own state ({{deployment-topologies}}). |
-| Continuing client | Request an assertion ({{assertion-request}}), exchange it ({{request}}), and redeem the ID-JAG ({{onward-redemption}}) with the same DPoP key for all three requests. |
+| Continuing client | Request an assertion ({{assertion-request}}), exchange it ({{request}}), and redeem the ID-JAG ({{onward-redemption}}) with the same DPoP key for all three requests. Check both exchange responses ({{assertion-response}}, {{success-response}}), verify trust in the IdP ({{idp-issuer-validation}}), and handle errors and lost responses ({{client-recovery}}). |
 | Target RAS | Support `jwt-dpop` even if it ignores handles ({{onward-redemption}}). |
 
 The IdP and the RAS each keep their own authorization state and do not
 need to synchronize it ({{hop-activation}}). The IdP enforces single use
 and the hop-count limit for each chain, even for concurrent requests
 ({{validation-replay}}, {{lifecycle-limits}}). {{implementation-state}}
-summarizes the required state.
-
-The client checks the CAI response ({{assertion-response}},
-{{idp-issuer-validation}}) and the IdP response ({{success-response}})
-before using each result. If the IdP's response is lost, the client can
-retry with the same assertion or obtain a fresh one. Exchanging a fresh
-assertion can consume another hop ({{lost-response}}). The gateway
-example in {{example-gateway}} shows all three requests and covers error
-handling ({{client-recovery}}).
+summarizes the required state. {{example-gateway}} shows the requests and
+responses.
 
 Grant anchors, subtree revocation, shared limits, idempotent retry,
 and a separate CAI are optional. Only grant anchors let chains outlive
@@ -2565,10 +2563,9 @@ Both topologies use the same client exchanges.
 | How the continuing client locates the CAI | RAS token endpoint, if it issues assertions by Token Exchange | Local configuration |
 | Example | {{example-gateway}} | {{example}} |
 
-Handle binding metadata identifies neither the CAI nor its issuance
-methods ({{metadata-ras}}). For prompt withdrawal, the CAI can check
-live RAS state or use fresh introspection. A self-contained token such
-as a JWT {{RFC9068}} or a cached response can outlast the binding.
+The choice affects how soon the CAI detects that an authorization was
+withdrawn ({{handle-propagation}}) and how far a compromise reaches
+({{security-topology}}).
 
 ## Client Registration and Provisioning {#implementation-provisioning}
 
@@ -2714,26 +2711,6 @@ The CAI supplies that evidence ({{assertion-issuance}}). The assertion is
 not encrypted, so the workload can read it. The target RAS redeems the
 DPoP-bound ID-JAG without processing the assertion or trusting the CAI
 ({{onward-redemption}}).
-
-### Per-Hop Handles {#rationale-handles}
-
-A handle per hop lets the IdP revoke a branch independently of its
-siblings. Repeated use of a handle is observable ({{privacy}}).
-
-### Actor Identity and Target Client Identity {#rationale-client-id}
-
-Several registrations can identify one actor ({{client-identity}}).
-Client authentication alone cannot establish actor identity (Section
-9.10 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}). The onward
-ID-JAG separates delegation (`act`) from redemption (`client_id`)
-({{onward-actor}}).
-
-### Authorization Boundary {#rationale-boundary}
-
-Scopes are audience-specific. Chain authorization and policy govern
-cross-target access ({{chain-authorization}}). Deployment policy
-determines purpose. This specification defines no purpose claim or
-agent authorization model.
 
 # Examples {#examples}
 
@@ -3102,14 +3079,12 @@ H0 that does not permit continuation ({{hop-activation}}).
 ToolGateway also checks that the OAuth client, actor, and DPoP key match
 and that the cached tracker token is valid and covers the lookup
 ({{token-reuse}}). If no cached token qualifies, ToolGateway starts
-again at {{example-gateway-ica}}. It signs a fresh proof for each issue
-tracker API call.
+again at {{example-gateway-ica}}.
 
-ToolGateway handles errors and lost responses as described in
-{{client-recovery}}. After `invalid_continuation`, it depends on
-AgentApp to establish a new chain ({{permanent-failure}}). Ending the
-chain does not invalidate a cached tracker token that still qualifies
-for reuse ({{lifecycle}}).
+After `invalid_continuation`, ToolGateway depends on AgentApp to
+establish a new chain ({{permanent-failure}}). It can still reuse a
+cached tracker token that qualifies. {{client-recovery}} covers other
+errors and lost responses.
 
 If TrackerRAS returns `use_dpop_nonce`, ToolGateway repeats only the
 redemption request. It sends the same ID-JAG and a fresh proof that
