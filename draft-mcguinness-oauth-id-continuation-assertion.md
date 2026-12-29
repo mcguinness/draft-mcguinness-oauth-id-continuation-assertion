@@ -639,9 +639,9 @@ and {{example-gateway-root}} for the decoded root ID-JAG.
 For a new root ID-JAG, the IdP MUST establish a chain if all of the
 following conditions are met.
 
-* Tenant policy permits continuation for the root exchange. Policy can
-  restrict continuation to particular clients, grants, or targets. IdP
-  metadata indicates capability only ({{metadata-idp}}).
+* Tenant policy explicitly permits continuation for the root exchange.
+  Policy can restrict continuation to particular clients, grants, or
+  targets. IdP metadata indicates capability only ({{metadata-idp}}).
 * The root subject token resolves to an anchor ({{lifecycle-anchors}}).
 * The new chain would respect every applicable limit
   ({{lifecycle-limits}}).
@@ -889,15 +889,17 @@ Transaction Token Service and presents the resulting Transaction Token to
 the CAI. With another issuance method, the actor can name the task to the
 CAI directly ({{other-issuance}}).
 
-Each scheduled run requires a fresh assertion. The CAI MUST resolve the
-handle afresh from the active, durable RAS authorization for that task.
-A scheduler-supplied handle cannot establish the binding
-({{security-authorization}}).
+Each scheduled run requires a fresh assertion. The client MUST NOT use an
+ID-JAG, or an access token or refresh token from a target RAS, that it
+obtained for an earlier run. The CAI MUST resolve the handle afresh from
+the active, durable RAS authorization for that task. A scheduler-supplied
+handle cannot establish the binding ({{security-authorization}}).
 
 A RAS acting as CAI reads its own binding. The RAS can withdraw the
 authorization or remove the binding before the token expires. If the
-tenant requires issuance to stop at that point, the CAI SHOULD check RAS
-state or use fresh introspection.
+tenant requires issuance to stop at that point, a self-contained token or
+cached introspection response is not sufficient. The CAI checks RAS state
+or uses fresh introspection.
 
 When the CAI relies on a self-contained token or a cached introspection
 response, it stops issuing assertions when the token expires. The CAI
@@ -932,10 +934,11 @@ Before relying on a handle in a token or introspection response, the
 CAI MUST establish through metadata ({{metadata-ras}}) or configuration
 that the RAS followed {{ras-processing}} when producing that evidence.
 
-A handle in a valid token or active response then establishes
-acceptance and permission. If evidence is incomplete, the CAI can check
-current RAS state for that authorization. Without sufficient evidence
-it issues no assertion.
+Subject to the freshness requirements in {{handle-propagation}}, a handle
+in a valid token or active response then establishes acceptance and
+permission. If evidence is incomplete, the CAI can check current RAS state
+for that authorization. Without sufficient evidence it issues no
+assertion.
 
 ### Issuance by Token Exchange {#assertion-token-exchange}
 
@@ -1922,10 +1925,14 @@ two forms.
   change can then expand access while the chain is active
   ({{security-authorization}}).
 
-The first form is the default. If current policy determines the targets,
-it also determines access at any target for which the chain authorization
-records no access restrictions. An explicit restriction still applies,
-even if it permits no access.
+The first form is the default. When the chain authorization records the
+permitted targets, it also records one of these forms for the access at
+each target. If it records neither form for a target, the IdP permits no
+access there.
+
+If current policy determines the targets, it also determines access at any
+target for which the chain authorization records no access restrictions.
+An explicit restriction still applies, even if it permits no access.
 
 For example, suppose that tenant policy changes to permit RAS E. If the
 chain authorization permits only RAS B, RAS C, and RAS D, RAS E remains
@@ -2653,7 +2660,9 @@ Until the ID-JAG expires, the client can present it again to replace the
 access token, unless the target RAS accepts each ID-JAG only once
 (Section 4.4.4 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 After that, replacing the access token requires a new continuation
-unless that RAS issued a refresh token.
+unless that RAS issued a refresh token. Presenting the ID-JAG again or
+using a refresh token also requires the same incoming authorization and,
+for a scheduled task, the same run.
 
 # Examples {#examples}
 
@@ -3337,8 +3346,10 @@ The authors seek feedback on the following questions.
    records the permitted actors, targets, and access, or records that
    current policy determines them ({{chain-authorization}}). Should a
    policy change be able to expand an active chain? Should the root client
-   be able to require or prevent continuation? See
-   [#106](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/106).
+   be able to require or prevent continuation? Should the IdP be able to
+   apply different restrictions to RAS authorizations that share a hop? See
+   [#106](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/106)
+   and [#255](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/255).
 
 ## Questions for Technical Review {#open-technical}
 
