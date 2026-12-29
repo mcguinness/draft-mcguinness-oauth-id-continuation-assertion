@@ -441,11 +441,19 @@ Table of Contents
    and the DPoP-bound JWT grant.  Appendix A.1 lists each party's
    responsibilities.
 
-   Support for the following is optional: a separate CAI
-   (Section 4.3.2.1), chains that outlive the user's session
-   (Section 5.2), revocation of part of a chain (Section 5.3), limits
-   other than the hop-count limit (Section 5.4), and idempotent retry
-   (Section 4.4.4.2).
+   Support for the following features is optional.
+
+   *  A separate CAI (Section 4.3.2.1).
+
+   *  Chains anchored to an OAuth grant, which can continue after the
+      user logs out (Section 5.2).
+
+   *  Revocation of part of a chain (Section 5.3).
+
+   *  Limits other than the required hop-count limit for each chain
+      (Section 5.4).
+
+   *  Idempotent retry (Section 4.4.4.2).
 
 2.  Conventions and Definitions
 
@@ -2908,9 +2916,10 @@ A.2.  Client Registration and Provisioning
          specification defines no tenant identifier in the assertion or
          the CAI response.
 
-   *  The CAI needs a way to associate the client with the RAS
-      authorization, such as a record of the protected resources the
-      client operates (Section 4.3.1.2).
+   *  For direct requests, the CAI needs to know which protected
+      resources the client operates.  For forwarded requests and
+      scheduled runs, it needs authenticated evidence that the work is
+      assigned to the client (Section 4.3.1.2).
 
    *  The IdP needs the following.
 
@@ -2920,6 +2929,9 @@ A.2.  Client Registration and Provisioning
          invalid_request.
 
       -  The client's identifier at the target RAS (Section 4.4.5.2).
+
+      -  The permitted pairings of CAIs and actor identity authorities
+         for each tenant (Section 6.3).
 
       -  The CAI's verification key and an algorithm agreed with the CAI
          (Section 3.1, Section 6.3).  The protocol does not negotiate

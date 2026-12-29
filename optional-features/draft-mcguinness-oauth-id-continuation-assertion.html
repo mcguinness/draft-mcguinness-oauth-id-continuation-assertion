@@ -1830,11 +1830,26 @@ continuation. GatewayRAS issues assertions from its own state, so the
 example needs neither a separate CAI nor a Transaction Token. AgentApp
 needs no changes. TrackerRAS needs only the base profile and the DPoP-bound
 JWT grant. <a href="#minimal-implementation" class="auto internal xref">Appendix A.1</a> lists each party's responsibilities.<a href="#section-1.2.2-4" class="pilcrow">¶</a></p>
-<p id="section-1.2.2-5">Support for the following is optional: a separate CAI (<a href="#separate-cai" class="auto internal xref">Section 4.3.2.1</a>),
-chains that outlive the user's session (<a href="#lifecycle-anchors" class="auto internal xref">Section 5.2</a>), revocation
-of part of a chain (<a href="#lifecycle-ending" class="auto internal xref">Section 5.3</a>), limits other than the hop-count
-limit (<a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>), and idempotent retry
-(<a href="#validation-replay" class="auto internal xref">Section 4.4.4.2</a>).<a href="#section-1.2.2-5" class="pilcrow">¶</a></p>
+<p id="section-1.2.2-5">Support for the following features is optional.<a href="#section-1.2.2-5" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-1.2.2-6.1">
+              <p id="section-1.2.2-6.1.1">A separate CAI (<a href="#separate-cai" class="auto internal xref">Section 4.3.2.1</a>).<a href="#section-1.2.2-6.1.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="section-1.2.2-6.2">
+              <p id="section-1.2.2-6.2.1">Chains anchored to an OAuth grant, which can continue after the user
+logs out (<a href="#lifecycle-anchors" class="auto internal xref">Section 5.2</a>).<a href="#section-1.2.2-6.2.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="section-1.2.2-6.3">
+              <p id="section-1.2.2-6.3.1">Revocation of part of a chain (<a href="#lifecycle-ending" class="auto internal xref">Section 5.3</a>).<a href="#section-1.2.2-6.3.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="section-1.2.2-6.4">
+              <p id="section-1.2.2-6.4.1">Limits other than the required hop-count limit for each chain
+(<a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>).<a href="#section-1.2.2-6.4.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="section-1.2.2-6.5">
+              <p id="section-1.2.2-6.5.1">Idempotent retry (<a href="#validation-replay" class="auto internal xref">Section 4.4.4.2</a>).<a href="#section-1.2.2-6.5.1" class="pilcrow">¶</a></p>
+</li>
+          </ul>
 </section>
 </div>
 </section>
@@ -5087,8 +5102,9 @@ tenant identifier in the assertion or the CAI response.<a href="#appendix-A.2-2.
             </ul>
 </li>
           <li class="normal" id="appendix-A.2-2.2">
-            <p id="appendix-A.2-2.2.1">The CAI needs a way to associate the client with the RAS authorization,
-such as a record of the protected resources the client operates
+            <p id="appendix-A.2-2.2.1">For direct requests, the CAI needs to know which protected resources
+the client operates. For forwarded requests and scheduled runs, it needs
+authenticated evidence that the work is assigned to the client
 (<a href="#issuance-checks" class="auto internal xref">Section 4.3.1.2</a>).<a href="#appendix-A.2-2.2.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="appendix-A.2-2.3">
@@ -5104,14 +5120,18 @@ the CAI uses, for each tenant whose chains the client continues
                 <p id="appendix-A.2-2.3.2.2.1">The client's identifier at the target RAS (<a href="#onward-actor" class="auto internal xref">Section 4.4.5.2</a>).<a href="#appendix-A.2-2.3.2.2.1" class="pilcrow">¶</a></p>
 </li>
               <li class="normal" id="appendix-A.2-2.3.2.3">
-                <p id="appendix-A.2-2.3.2.3.1">The CAI's verification key and an algorithm agreed with the CAI
-(<a href="#names" class="auto internal xref">Section 3.1</a>, <a href="#issuer-trust" class="auto internal xref">Section 6.3</a>). The protocol does not negotiate this
-algorithm. The algorithms the IdP advertises for ID Tokens, ID-JAGs,
-and DPoP proofs do not show which ones it accepts from a CAI.<a href="#appendix-A.2-2.3.2.3.1" class="pilcrow">¶</a></p>
+                <p id="appendix-A.2-2.3.2.3.1">The permitted pairings of CAIs and actor identity authorities for
+each tenant (<a href="#issuer-trust" class="auto internal xref">Section 6.3</a>).<a href="#appendix-A.2-2.3.2.3.1" class="pilcrow">¶</a></p>
 </li>
               <li class="normal" id="appendix-A.2-2.3.2.4">
-                <p id="appendix-A.2-2.3.2.4.1">For <code>ML-DSA-65</code>, a token endpoint that accepts larger requests. The
-signature alone takes 4,412 characters in the assertion.<a href="#appendix-A.2-2.3.2.4.1" class="pilcrow">¶</a></p>
+                <p id="appendix-A.2-2.3.2.4.1">The CAI's verification key and an algorithm agreed with the CAI
+(<a href="#names" class="auto internal xref">Section 3.1</a>, <a href="#issuer-trust" class="auto internal xref">Section 6.3</a>). The protocol does not negotiate this
+algorithm. The algorithms the IdP advertises for ID Tokens, ID-JAGs,
+and DPoP proofs do not show which ones it accepts from a CAI.<a href="#appendix-A.2-2.3.2.4.1" class="pilcrow">¶</a></p>
+</li>
+              <li class="normal" id="appendix-A.2-2.3.2.5">
+                <p id="appendix-A.2-2.3.2.5.1">For <code>ML-DSA-65</code>, a token endpoint that accepts larger requests. The
+signature alone takes 4,412 characters in the assertion.<a href="#appendix-A.2-2.3.2.5.1" class="pilcrow">¶</a></p>
 </li>
             </ul>
 </li>
