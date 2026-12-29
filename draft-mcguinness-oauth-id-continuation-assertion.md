@@ -130,8 +130,13 @@ even when the APIs use different subject identifiers.
 
 The workload that makes the next call cannot redeem a grant issued
 to another client. It may have neither the user's identity assertion
-nor a refresh token. This specification adds two steps that let the
-workload obtain its own grant for the same user.
+nor a refresh token. Exchanging its caller's access token at the IdP is
+not enough either. That token authorizes the caller to use the workload.
+It gives the IdP no evidence that the workload may continue the caller's
+access to another domain ({{rationale-grant-type}}).
+
+This specification adds two steps that let the workload obtain its own
+grant for the same user.
 
 1. The workload requests an Identity Continuation Assertion (ICA) from
    a Continuation Assertion Issuer (CAI) trusted by the IdP. The CAI
@@ -159,6 +164,12 @@ cannot infer from issuance.
 * The RAS accepted the earlier ID-JAG.
 * The resulting authorization is active and permits continuation.
 * The workload is associated with that authorization.
+
+The IdP relies on the CAI for these facts and cannot detect a false
+attestation ({{security-topology}}). It therefore trusts each CAI only for
+particular tenants and RASes ({{issuer-trust}}). The IdP also keeps state
+for each chain so that it can enforce limits and revocation
+({{lifecycle}}).
 
 The IdP enables continuation according to tenant policy and decides
 whether to issue each ID-JAG. Each RAS decides what access to grant and,
