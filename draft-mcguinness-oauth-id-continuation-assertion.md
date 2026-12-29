@@ -1451,8 +1451,9 @@ describes this error for the initial token exchange.
 The IdP constructs the ID-JAG under Section 3.1 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}. Sections 5.2, 6.2,
 and 6.4 of that profile govern subject resolution and target tenant
-selection. When present, the following claims take their values from the
-sources shown.
+selection. The following claims take their values from the sources shown.
+{{onward-subject}} specifies when `tenant` and the authentication context
+are present.
 
 | Claim | Source of the value |
 |:------|:--------------------|
