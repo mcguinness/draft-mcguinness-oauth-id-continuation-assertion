@@ -3076,8 +3076,10 @@ presents the same incoming access token. A second redemption of
 AgentApp's ID-JAG at GatewayRAS can create a different authorization for
 H0 that does not permit continuation ({{hop-activation}}).
 
-ToolGateway also checks the other conditions in {{token-reuse}}. If no
-cached token qualifies, it starts again at {{example-gateway-ica}}.
+ToolGateway also checks that the OAuth client, actor, and DPoP key match
+and that the cached tracker token is valid and covers the lookup
+({{token-reuse}}). If no cached token qualifies, ToolGateway starts
+again at {{example-gateway-ica}}.
 
 After `invalid_continuation`, ToolGateway depends on AgentApp to
 establish a new chain ({{permanent-failure}}). It can still reuse a
