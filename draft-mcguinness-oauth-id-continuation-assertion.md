@@ -349,6 +349,12 @@ example needs neither a separate CAI nor a Transaction Token. AgentApp
 needs no changes. TrackerRAS needs only the base profile and the DPoP-bound
 JWT grant. {{minimal-implementation}} lists each party's responsibilities.
 
+Support for the following is optional: a separate CAI ({{separate-cai}}),
+chains that outlive the user's session ({{lifecycle-anchors}}), revocation
+of part of a chain ({{lifecycle-ending}}), limits other than the hop-count
+limit ({{lifecycle-limits}}), and idempotent retry
+({{validation-replay}}).
+
 # Conventions and Definitions {#terms}
 
 {::boilerplate bcp14-tagged}
@@ -2522,10 +2528,6 @@ and the hop-count limit for each chain, even for concurrent requests
 ({{validation-replay}}, {{lifecycle-limits}}). {{implementation-state}}
 summarizes how each request affects IdP state. {{example-gateway}} shows
 the requests and responses.
-
-Grant anchors, subtree revocation, limits other than the hop-count limit,
-idempotent retry, and a separate CAI are optional. Only grant anchors let
-chains outlive the user's session.
 
 ## Client Registration and Provisioning {#implementation-provisioning}
 
