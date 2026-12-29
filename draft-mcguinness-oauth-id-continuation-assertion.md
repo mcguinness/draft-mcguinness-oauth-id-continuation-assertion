@@ -171,17 +171,15 @@ only for particular tenants and RASes ({{issuer-trust}}). The IdP also
 keeps state for each chain so that it can enforce limits and revocation
 ({{lifecycle}}).
 
-Continuation carries the user's identity and the chain's restrictions
-from one domain to the next. It does not carry permissions. Access
-granted at one API neither grants nor limits access at the next.
-Continuation is also not evidence that the user approved a particular
-operation.
+Continuation preserves the user's identity across domains. Permissions
+granted at one API do not determine access at the next. Continuation does
+not establish that the user approved a particular operation.
 
-The IdP enables continuation according to tenant policy. It evaluates each
-request for an ID-JAG under the chain's restrictions and current policy
-({{chain-authorization}}). Each RAS decides what access to grant and, if
-it implements continuation, whether to permit continuation from the
-resulting authorization.
+The IdP enables continuation according to tenant policy. Before issuing
+the next ID-JAG, it evaluates the requested access against the chain's
+restrictions and current policy ({{chain-authorization}}). Each RAS
+decides what access to grant and, if it implements continuation, whether
+to permit continuation from the resulting authorization.
 
 The evidence linking a workload to an authorization depends on the
 request or task ({{handle-propagation}}). For example, a coding
