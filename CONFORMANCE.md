@@ -822,6 +822,12 @@ Unless a case says otherwise, assume:
 * Resulting state: ToolGateway does not use that identifier to retrieve
   authorization server metadata. It sends neither the assertion nor
   client credentials to that IdP.
+* Variant: TicketWorker receives an assertion from a CAI shared by two
+  RASes and cannot identify which RAS accepted the ID-JAG. It trusts
+  the returned IdP for only one of the two RASes. TicketWorker stops
+  before retrieving metadata or sending the assertion or credentials.
+  If its configuration explicitly trusts the IdP for continuation
+  through that CAI, TicketWorker can proceed.
 * Contrast: if the IdP is trusted but the metadata's `issuer` differs
   from the returned identifier, ToolGateway stops. If a trusted IdP
   publishes no metadata, ToolGateway uses the endpoint configured
@@ -889,15 +895,18 @@ Unless a case says otherwise, assume:
 ### 55. Missing DPoP proof at the target RAS
 
 * State: ToolGateway holds an unexpired ID-JAG bound to its DPoP key.
-  TrackerRAS supports `jwt-dpop` and does not require a nonce.
+  TrackerRAS implements this specification and does not require a nonce.
 * Request: ToolGateway presents the ID-JAG using `jwt-dpop` without a
   `DPoP` header.
 * Response: `invalid_dpop_proof`.
 * Resulting state: TrackerRAS has not consumed the ID-JAG. ToolGateway
   retries redemption with the same ID-JAG and a fresh proof of the
   bound key. Redemption succeeds without adding a hop.
+* Variant: TrackerRAS requires a nonce. The same request without a
+  proof results in `use_dpop_nonce` with a `DPoP-Nonce` header.
+  ToolGateway retries as in case 52.
 * Variant: a valid proof made with a different key results in
-  `invalid_grant`. See case 52 for a nonce challenge.
+  `invalid_grant`.
 * Variant: TrackerRAS does not implement this specification and returns
   `invalid_grant` for the missing proof, as Section 9.11.1.2.2 of ID-JAG
   requires. ToolGateway finds that it sent no proof and retries with the
@@ -1049,9 +1058,13 @@ Unless a case says otherwise, assume:
 * Contrast: the chain authorization records that current policy
   determines the access at TrackerRAS. The IdP can grant
   `tickets.write`.
-* Contrast: the chain authorization records that current policy
-  determines the targets and records no access for TrackerRAS. The IdP
-  can grant `tickets.write`.
+* Contrast: current policy determines the targets and the chain
+  authorization records no access restrictions for TrackerRAS. The
+  IdP can grant `tickets.write`.
+* Contrast: current policy determines the targets but the chain
+  authorization records an empty set of permitted scopes for
+  TrackerRAS. The IdP returns `invalid_scope` for `scope=tickets.write`
+  without reserving the assertion or adding a hop.
 * Sections: 4.4.4 (check 7), 4.4.4.3, 5.1, 7.2.
 
 ## Handle Binding
