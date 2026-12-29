@@ -1939,46 +1939,41 @@ other handle carriers ({{handle-propagation}}).
 
 ## Chain Termination and Revocation {#lifecycle-ending}
 
-A chain MUST NOT outlive its anchor. The IdP MUST bound its lifetime by
-the chain authorization. If the chain authorization sets a maximum
-lifetime, the IdP measures it from chain establishment. The chain ends
-when that period expires.
+A chain MUST NOT outlive its anchor. The IdP MUST bound its lifetime
+by the chain authorization. The IdP measures any maximum lifetime
+from chain establishment. The chain ends when that period expires.
 
 The IdP MUST support administrative chain revocation and MAY revoke a
 subtree. It MUST reject continuation on revoked, expired, or ended
 chains.
 
-| Event | Effect |
-|:------|:-------|
-| Session ends | Chains anchored to that session end. |
-| OAuth grant expires or is revoked | Chains anchored to that grant end. |
-| User's account at the IdP is disabled | The IdP issues no new ID-JAGs in the user's chains while the account is disabled. This alone does not end the chains. |
-| Tenant withdraws permission to continue the chain | The chain ends when the IdP observes it. |
-| IdP revokes a chain | No hop in that chain can support further continuation. |
-| IdP revokes a subtree | The hop and its descendants cannot continue. |
-| RAS withdraws the authorization or its handle binding | The CAI stops issuing assertions when it observes the withdrawal. |
-
-Only grant-anchored chains can survive logout, even when that session
-produced the grant ({{example-background}}).
-
-* The IdP observes tenant withdrawal through a policy event or at the
-  next continuation. Withdrawal then ends the chain permanently,
-  blocking continuation and idempotent retry ({{idempotent-retry}}).
-  Changes to root exchange, actor, or target policy alone leave the
-  chain active.
-* Revoking one chain does not revoke other chains that share its
-  lifecycle anchor or limits.
-* Revoking a subtree does not prevent an actor from obtaining an
-  equivalent ID-JAG through another active hop. For example, a fresh
-  assertion for the parent can yield an equivalent ID-JAG on a sibling
-  hop if authorization, policy, and limits permit. Revoking the chain
-  blocks continuation from all its hops. Blocking equivalent ID-JAGs
-  through other chains requires policy.
-* RAS withdrawal affects only that authorization. Self-contained tokens
+* Anchor. When a session ends or an OAuth grant expires or is revoked,
+  all chains anchored to it end. Only grant-anchored chains can survive
+  logout, even if that session produced the grant
+  ({{example-background}}).
+* Tenant policy. If the tenant withdraws permission to continue a
+  chain, the chain ends permanently when the IdP observes the change
+  through a policy event or at the next continuation. This also blocks
+  idempotent retry ({{idempotent-retry}}). Changes to root exchange,
+  actor, or target policy alone leave the chain active.
+* User account. While the account is disabled at the IdP, the IdP
+  issues no new ID-JAGs in the user's chains. Disabling the account
+  alone does not end them.
+* Chain. Revocation stops continuation from every hop in the chain.
+  It does not revoke other chains that share the anchor or limits.
+  Blocking equivalent ID-JAGs through those chains requires policy.
+* Subtree. Revocation stops continuation from the selected hop and
+  its descendants. An actor can still obtain an equivalent ID-JAG
+  through another active hop. For example, a fresh assertion for the
+  parent can yield a sibling hop if authorization, policy, and limits
+  permit.
+* RAS authorization. When the CAI observes that the RAS withdrew
+  the authorization or its handle binding, it stops issuing assertions
+  for that authorization. Self-contained tokens
   ({{handle-propagation}}) and cached introspection (Section 4 of
   {{RFC7662}}) can delay detection. Existing assertions remain subject
-  to {{validation}}. Other authorizations on the hop and descendants at
-  other RASes can still continue unless the IdP revokes the subtree or
+  to {{validation}}. Other authorizations on the hop and descendants
+  at other RASes can continue unless the IdP revokes the subtree or
   ends the chain.
 
 Each deployment determines how users and administrators review and
