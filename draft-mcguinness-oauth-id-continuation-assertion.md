@@ -1272,7 +1272,7 @@ authentication alone does not establish (Section 9.10 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 
 In the following example, the CAI and IdP map different client
-identifiers to the same actor ({{example-gateway-provisioning}}).
+identifiers to the same actor ({{example-gateway-continue}}).
 Several clients can map to one actor, so the IdP uses the client's
 registration to look up its client identifier at the target RAS
 ({{onward-actor}}).
@@ -2596,7 +2596,7 @@ root client presents an identity assertion instead.
 ## Client Registration and Provisioning {#implementation-provisioning}
 
 The participants need the following configuration before deployment.
-{{example-gateway-provisioning}} gives an example.
+{{example-gateway-ica}} and {{example-gateway-continue}} give examples.
 
 * The continuing client needs the following.
 
@@ -2852,14 +2852,27 @@ is valid and no cached tracker token qualifies
 
 ### ToolGateway Requests an Assertion from GatewayRAS {#example-gateway-ica}
 
-GatewayRAS also acts as the CAI ({{example-gateway-provisioning}}).
-ToolGateway sends the incoming access token as `subject_token` to
-GatewayRAS, its issuer ({{assertion-token-exchange}}). It never sends
-that token to the IdP or issue tracker. It uses its own credentials
-and DPoP key and sends neither AgentApp's proof nor a separate handle
-parameter. It would use its own key even if the incoming token were a
-bearer token ({{security-pop}}). The target and scope appear only in the
-next exchange.
+ToolGateway now makes three token requests with its own credentials and
+DPoP key. It authenticates to each server with a JWT client assertion
+addressed to that server. The `sub` claim of the client assertion is
+ToolGateway's client identifier there (Section 3 of {{RFC7523}}).
+
+| Server | ToolGateway's client identifier |
+|:-------|:--------------------------------|
+| GatewayRAS | `gateway-local-42` |
+| IdP | `idp-gateway-83` |
+| TrackerRAS | `tracker-gw-27` |
+
+ToolGateway signs a fresh DPoP proof with the same key for each token
+request and each issue tracker API call ({{RFC9449}}). It would use its
+own key even if the incoming token were a bearer token
+({{security-pop}}).
+
+GatewayRAS also acts as the CAI. ToolGateway sends the incoming access
+token as `subject_token` to the `token_endpoint` in GatewayRAS metadata
+({{assertion-token-exchange}}). It never sends that token to the IdP or
+issue tracker. It sends neither AgentApp's proof nor a separate handle
+parameter. The target and scope appear only in the next exchange.
 
 ~~~
 POST /token HTTP/1.1
@@ -2878,11 +2891,14 @@ grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Atoken-exchange
 &client_assertion=<gateway-client-jwt-for-gatewayras>
 ~~~
 
-GatewayRAS checks that ToolGateway operates the resource and that the
-authorization is active and bound to H0
-({{issuance-checks}}). A refreshed token for the same authorization
-would also qualify. A token from an authorization code grant at
-GatewayRAS would not. GatewayRAS binds the assertion to ToolGateway's
+GatewayRAS has registered ToolGateway as the operator of
+`https://gateway.example/`, the access token's audience. It checks that
+the authorization is active and bound to H0 ({{issuance-checks}}). A
+refreshed token for the same authorization would also qualify. A token
+from an authorization code grant at GatewayRAS would not.
+
+In the assertion, GatewayRAS sets `act.iss` to `https://gateway.example/`
+and `act.sub` to `tool-gateway`. It binds the assertion to ToolGateway's
 key. See {{assertion-claims}} for the decoded assertion.
 
 ~~~
@@ -2911,7 +2927,8 @@ stops at the first failure ({{assertion-response}},
    `requested_token_type`. ToolGateway need not decode the assertion.
 2. Before retrieving authorization server metadata, verify that
    `identity_continuation_authorization_server` identifies an IdP
-   trusted for continuation from GatewayRAS.
+   trusted for continuation from GatewayRAS. ToolGateway is configured to
+   trust `https://idp.example/`.
 3. Retrieve the metadata. Verify that `issuer` exactly matches the
    returned identifier and confirm support for continuation. Here
    `identity_continuation_supported` is `true` ({{metadata-idp}}).
@@ -2944,11 +2961,25 @@ grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Atoken-exchange
 ~~~
 
 The IdP verifies the assertion, ToolGateway's identity and key, and
-the requested access ({{validation}}). The chain and current policy
-permit `tickets.read`. The IdP records a child hop (H1) and returns
-the onward ID-JAG. It carries a new handle for H1, names ToolGateway in
-`act`, and is bound to ToolGateway's key in `cnf`. See
-{{onward-example}} for the decoded ID-JAG.
+the requested access ({{validation}}). It uses the following
+configuration.
+
+* For `tenant-123`, the IdP trusts GatewayRAS as the CAI for
+  GatewayRAS's own hops. It permits GatewayRAS's pairing with
+  ToolGateway's identity authority, `https://gateway.example/`
+  ({{issuer-trust}}).
+* ToolGateway's registration at the IdP maps `idp-gateway-83` to the
+  actor that GatewayRAS named in `act` ({{client-identity}}). The
+  registration covers all tenants. See {{implementation-provisioning}}
+  for tenant-specific registrations.
+* The IdP trusts TrackerRAS as a target and knows that it supports
+  `jwt-dpop` ({{continuation-authorization}}). It maps ToolGateway to
+  `tracker-gw-27` there.
+
+The chain and current policy permit `tickets.read`. The IdP records a
+child hop (H1) and returns the onward ID-JAG. It carries a new handle for
+H1, names ToolGateway in `act`, and is bound to ToolGateway's key in
+`cnf`. See {{onward-example}} for the decoded ID-JAG.
 
 ~~~
 HTTP/1.1 200 OK
@@ -2994,7 +3025,8 @@ grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-dpop
 
 TrackerRAS verifies the DPoP proof against the ID-JAG's `cnf` claim
 and checks that `client_id` identifies the authenticated client,
-`tracker-gw-27`. It issues a DPoP-bound access token.
+`tracker-gw-27`. It ignores the handle and issues a DPoP-bound access
+token.
 
 ~~~
 HTTP/1.1 200 OK
@@ -3089,39 +3121,6 @@ not as insufficient scope for the gateway. A broader gateway scope would
 not change the chain authorization.
 
 See {{client-recovery}} for other errors and lost responses.
-
-### Gateway Configuration {#example-gateway-provisioning}
-
-ToolGateway authenticates to each token endpoint with a JWT client
-assertion addressed to that server. Its `sub` is ToolGateway's client
-identifier at that server (Section 3 of {{RFC7523}}).
-
-| Server | ToolGateway's client identifier |
-|:-------|:--------------------------------|
-| GatewayRAS | `gateway-local-42` |
-| IdP | `idp-gateway-83` |
-| TrackerRAS | `tracker-gw-27` |
-
-ToolGateway signs a fresh DPoP proof with the same key for each token
-request and each issue tracker API call ({{RFC9449}}).
-
-* GatewayRAS registers ToolGateway as the operator of
-  `https://gateway.example/`. ToolGateway uses the `token_endpoint` in
-  GatewayRAS metadata ({{assertion-token-exchange}}).
-* ToolGateway trusts `https://idp.example/` for continuation from
-  GatewayRAS. Its IdP registration covers all tenants. See
-  {{implementation-provisioning}} for tenant-specific registrations.
-* In the assertion, GatewayRAS sets `act.iss` to
-  `https://gateway.example/` and `act.sub` to `tool-gateway`. The IdP
-  derives the same pair independently ({{client-identity}}).
-* For `tenant-123`, the IdP trusts GatewayRAS as the CAI for
-  GatewayRAS's own hops and permits GatewayRAS's pairing with
-  ToolGateway's identity authority,
-  `https://gateway.example/` ({{issuer-trust}}). The IdP maps
-  ToolGateway to `tracker-gw-27` at TrackerRAS.
-* TrackerRAS trusts the IdP and ignores handles. The IdP trusts
-  TrackerRAS as a target and knows from configuration that it supports
-  `jwt-dpop` ({{continuation-authorization}}).
 
 ## Forwarded Request with a Separate CAI {#example}
 

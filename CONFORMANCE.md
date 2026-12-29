@@ -1012,7 +1012,7 @@ Unless a case says otherwise, assume:
   returns `access_denied` and issues no assertion, so no request
   reaches the IdP.
 * Sections: 4.3.1.2 (check 3), 4.3.3.4, 4.4.3, 4.4.4 (check 4), A.2,
-  B.1.8.
+  B.1.4, B.1.5.
 
 ### 47. Two clients map to one actor
 
