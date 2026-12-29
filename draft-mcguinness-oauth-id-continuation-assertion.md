@@ -1202,9 +1202,8 @@ assertion's issuer for that client or return `invalid_client`. The
 configured mapping still determines actor identity
 ({{rationale-client-id}}).
 
-In this example the client has a different identifier at each server
-({{example-gateway-provisioning}}). The CAI and IdP map their local
-registrations to the same actor. The IdP uses the client's registration
+In {{example-gateway-provisioning}}, the CAI and IdP map different
+client identifiers to one actor. The IdP uses the client's registration
 to look up its identifier at the target RAS ({{onward-actor}}).
 
 ~~~
@@ -1392,14 +1391,13 @@ rules.
 * Failure to resolve the user's subject identifier or the client's
   identifier at the target RAS ({{onward-id-jag}}) results in
   `access_denied`.
-* When the client omits `resource`, the IdP can issue a grant without
+* If the client omits `resource`, the IdP can issue a grant without
   resource restrictions only if both chain authorization and current
-  policy permit it. If a restriction is necessary, the IdP selects one
-  or more permitted default resources or requires an explicit
-  `resource`. In the latter case, omission results in `invalid_target`.
-* Unsupported detail types or objects violating their type definition
-  result in `invalid_authorization_details` (Section 5 of {{RFC9396}}).
-  Policy can filter valid details.
+  policy permit it. Otherwise, it selects one or more permitted default
+  resources or returns `invalid_target` to require an explicit `resource`.
+* Policy can filter valid authorization details. Unsupported types or
+  objects that violate their type definition result in
+  `invalid_authorization_details` (Section 5 of {{RFC9396}}).
 
 The following table gives the minimum grant for each form of request.
 The IdP returns the listed error if it cannot meet that minimum or if
@@ -1416,9 +1414,8 @@ Details-only requests need no default scope (Section 3.1 of
 {{RFC9396}}).
 
 If grant processing fails for several reasons, the IdP returns
-`invalid_authorization_details` when any detail has an unsupported type
-or violates its type definition (Section 5 of {{RFC9396}}). Otherwise
-it MAY return any corresponding error.
+`invalid_authorization_details` for an unsupported type or a violation
+of its definition. Otherwise, it MAY return any corresponding error.
 
 If the only reason the IdP cannot permit the audience or issue the
 minimum grant is that the chain's authentication context (`auth_time`,
@@ -1487,16 +1484,10 @@ it, because several clients can map to one actor.
 
 #### Example ID-JAG {#onward-example}
 
-The following is an example of an ID-JAG that the IdP returns in a
-continuation exchange ({{example-gateway-continue}}).
-
-* The `client_id` is `tracker-gw-27`, the client's identifier at the
-  target RAS. The outermost `act` identifies the current actor by its
-  canonical `iss` and `sub`, `https://gateway.example/` and
-  `tool-gateway`.
-* The root ID-JAG has no `act`, so there is no nested `act`.
-* The `tenant` claim identifies the user's tenant at the IdP. The target
-  RAS uses `acme-tracker` for the same tenant (`aud_tenant`).
+In {{example-gateway-continue}}, `client_id` identifies ToolGateway
+at TrackerRAS. The root ID-JAG had no `act`, so only the current actor
+appears. The IdP's `tenant` and TrackerRAS's `aud_tenant` identify the
+same tenant.
 
 ~~~ json
 {
@@ -1968,14 +1959,11 @@ the following authorization server metadata parameter {{RFC8414}}.
   `identity_chaining_requested_token_types_supported` (Section 7.1 of
   {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 
-A client can establish that the IdP supports continuation through this
-metadata or trusted configuration. If `identity_continuation_supported`
-is absent or `false`, the client can proceed only if trusted
-configuration establishes support. Support does not establish trust in
-the IdP ({{idp-issuer-validation}}).
+If `identity_continuation_supported` is absent or `false`, the client
+can proceed only if trusted configuration establishes support. The
+client checks trust in the IdP independently ({{idp-issuer-validation}}).
 
-The following is an excerpt from the metadata of an IdP that supports
-continuation.
+This IdP advertises continuation support.
 
 ~~~ json
 {
@@ -2008,10 +1996,8 @@ A RAS listing the continuation profile MUST also advertise the base
 advertise `urn:ietf:params:oauth:grant-type:jwt-dpop` because every
 onward ID-JAG it redeems carries the `cnf` claim ({{onward-redemption}}).
 
-The following is an excerpt from the metadata of a continuation-aware
-RAS. It lists the Token Exchange grant type because it also acts as the
-CAI. The IdP obtains the keys that verify its assertions from `jwks_uri`
-({{issuer-trust}}).
+This RAS also acts as the CAI, so it lists Token Exchange. The IdP
+obtains the CAI's verification keys from `jwks_uri` ({{issuer-trust}}).
 
 ~~~ json
 {
@@ -2232,29 +2218,28 @@ another JWT such as an ID-JAG. The algorithm allowlist excludes
 unsigned and symmetric alternatives. Trusted issuer configuration
 prevents attacker-selected verification keys.
 
-The mandatory-to-implement algorithms ({{names}}) differ from those of the
-base profile (Section 3 of
-{{I-D.ietf-oauth-identity-assertion-authz-grant}}). This specification
-selects `PS256` because Section 8 of {{RFC8017}} requires RSASSA-PSS in
-new applications, and `ES384` because it has a larger security margin than
-`ES256`.
+The mandatory-to-implement algorithms ({{names}}) differ from those
+of the base profile (Section 3 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}}).
+`PS256` uses RSASSA-PSS as required by Section 8 of {{RFC8017}} for
+new applications. `ES384` offers a larger security margin than `ES256`.
 
-`ES384` and `PS256` rely on different mathematical problems, so an
-issuer can change algorithms if only one is weakened. A sufficiently
-capable quantum computer could break both, so deployments need to plan a
-transition to `ML-DSA-65` or another post-quantum algorithm.
+`PS256` and `ES384` rely on different mathematical problems. A
+sufficiently capable quantum computer could break both, so deployments
+need to plan a transition to `ML-DSA-65` or another post-quantum
+algorithm.
 
-To change algorithms, the CAI and the IdP first agree on the new algorithm
-and its verification key ({{implementation-provisioning}}). The IdP can
-accept both algorithms until the CAI has stopped using the old one and
-outstanding assertions have expired, allowing for clock skew
-({{validation-replay}}). Removing the old algorithm from the IdP's
-allowlist for that issuer then prevents a downgrade. Removal immediately
-blocks any unexpired assertions and idempotent retries that use the old
-algorithm ({{issuer-trust}}).
+To change algorithms, the CAI and IdP first agree on the new algorithm
+and verification key ({{implementation-provisioning}}). The IdP can
+accept both algorithms until the CAI stops using the old one and
+outstanding assertions expire, allowing for clock skew
+({{validation-replay}}).
+Removing the old algorithm from that CAI's allowlist prevents downgrade
+but immediately blocks unexpired assertions and idempotent retries
+that use it ({{issuer-trust}}).
 
-Algorithms for ID-JAGs, DPoP proofs, and client authentication are chosen
-separately.
+Algorithms for ID-JAGs, DPoP proofs, and client authentication are
+chosen separately.
 
 # Privacy Considerations {#privacy}
 
@@ -2500,18 +2485,16 @@ following capabilities to the base profile.
 | Continuing client | Request an assertion ({{assertion-request}}), exchange it ({{request}}), and redeem the ID-JAG ({{onward-redemption}}) with the same DPoP key throughout. |
 | Target RAS | Support `jwt-dpop` even if it ignores handles ({{onward-redemption}}). |
 
-The IdP and RAS need no state synchronization ({{hop-activation}}).
-The IdP tracks chains and hops and enforces single use and a per-chain
-hop-count limit even for concurrent requests ({{validation-replay}},
-{{lifecycle-limits}}).
-{{implementation-state}} summarizes the state changes.
+The IdP and RAS keep independent state ({{hop-activation}}). The IdP
+enforces single use and the per-chain hop-count limit under concurrency
+({{validation-replay}}, {{lifecycle-limits}}, {{implementation-state}}).
 
 The client checks the CAI response ({{assertion-response}},
 {{idp-issuer-validation}}) and IdP response ({{success-response}})
-before using each result. If the IdP response is lost, the client can
-retry with the same assertion or obtain a fresh one at the risk of
-consuming another hop ({{lost-response}}). See {{example-gateway}}
-for a complete example with error handling ({{client-recovery}}).
+before use. After a lost IdP response, the client can retry with the
+same assertion or obtain a fresh one, which can cost another hop
+({{lost-response}}). The gateway example in {{example-gateway}} shows
+all three requests and covers error handling ({{client-recovery}}).
 
 Grant anchors, subtree revocation, shared limits, idempotent retry,
 and a separate CAI are optional. Only grant anchors let chains outlive
@@ -2519,39 +2502,35 @@ the user's session.
 
 ## Deployment Topologies {#deployment-topologies}
 
-The client exchanges are the same in both deployments.
+Both deployments use the same client exchanges. See
+{{implementation-provisioning}} for how the client locates the CAI.
 
-* With a co-located CAI, the accepting RAS issues assertions from its
-  own state. This suits a single operator ({{example-gateway}}).
-* For a shared RAS or isolated signing keys, the tenant can authorize a
-  separate CAI for the RAS's hops ({{example}}). It can use RAS state,
-  introspection, or a short-lived, self-contained RAS token
-  ({{separate-cai}}).
-
-For prompt withdrawal, use live state or fresh introspection. A
-self-contained token such as a JWT {{RFC9068}} or a cached response
-can outlast the binding. See {{implementation-provisioning}} for how
-the client locates the CAI.
+* A single operator can have the RAS issue assertions from its own
+  state ({{example-gateway}}).
+* For a shared RAS or isolated signing keys, the tenant can authorize
+  a separate CAI ({{example}}). See {{separate-cai}} for evidence
+  sources. A JWT {{RFC9068}} or cached response can outlast the
+  binding. For prompt withdrawal, check live state or use fresh
+  introspection ({{handle-propagation}}).
 
 ## Client Registration and Provisioning {#implementation-provisioning}
 
 Configure the continuing client for each source RAS
 ({{example-gateway-provisioning}}).
 
-* Identify the CAI and how it issues assertions. RAS metadata shows
-  neither ({{metadata-ras}}). If the RAS issues assertions by Token
-  Exchange, the client can use the `token_endpoint` in RAS metadata.
-  For a separate CAI, configure the endpoint locally.
-* Record which IdPs the client trusts independently of the CAI response
-  ({{idp-issuer-validation}}). For tenant-specific IdP registrations,
-  provision one for each applicable tenant and select the registration
-  for the chain's tenant. This specification defines no tenant
-  identifier in the assertion or CAI response.
-* Provision credentials at the CAI and the IdP, plus any credentials
-  the target RAS requires. Choose one DPoP key for all three requests
-  ({{overview-continuation}}, {{privacy}}). Each endpoint needs to
-  accept an algorithm usable with that key. Check
-  `dpop_signing_alg_values_supported` where available (Section 5.1 of
+* Configure the CAI and issuance method. RAS metadata identifies
+  neither ({{metadata-ras}}). For Token Exchange, use the RAS's
+  `token_endpoint` if it acts as CAI or local configuration for a
+  separate CAI ({{assertion-token-exchange}}).
+* Configure trusted IdPs independently of the CAI response
+  ({{idp-issuer-validation}}). For tenant-specific registrations,
+  provision one per applicable tenant and use trusted context to select
+  the registration for the chain's tenant. This specification defines
+  no tenant identifier in the assertion or CAI response.
+* Provision credentials at the CAI and IdP and any required by the
+  target RAS. Choose one DPoP key usable at all three endpoints
+  ({{overview-continuation}}, {{privacy}}). Check each endpoint's
+  `dpop_signing_alg_values_supported` if available (Section 5.1 of
   {{RFC9449}}).
 
 Check the following mappings and keys across servers.
@@ -2567,18 +2546,17 @@ Check the following mappings and keys across servers.
   `invalid_request`.
 * Agree on an assertion signing algorithm in advance. At the IdP,
   allow it for that CAI and provision the CAI's verification key
-  ({{names}}, {{issuer-trust}}). There is no negotiation. Algorithms
-  advertised for ID Tokens, ID-JAGs, and DPoP proofs do not indicate
-  which algorithms the IdP accepts from a CAI.
-* For `ML-DSA-65`, ensure that the IdP's token endpoint accepts larger
-  requests. The signature alone takes 4,412 characters.
+  ({{names}}, {{issuer-trust}}). There is no negotiation. Metadata
+  for ID Tokens, ID-JAGs, and DPoP proofs does not indicate which
+  algorithms the IdP accepts from a CAI.
+* For `ML-DSA-65`, allow for a 4,412-character signature in requests
+  to the IdP.
 
-Each source RAS advertises the continuation grant profile
-({{metadata-ras}}). This signals support without guaranteeing acceptance
-of a request (Section 7.2 of
+The source RAS advertises continuation support ({{metadata-ras}}).
+This does not guarantee acceptance (Section 7.2 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}). If the target RAS
-lacks `jwt-dpop` support ({{onward-redemption}}), the IdP returns
-`invalid_target` ({{continuation-authorization}}).
+lacks `jwt-dpop` support, the IdP returns `invalid_target`
+({{continuation-authorization}}).
 
 ## Access Token Reuse {#token-reuse}
 
@@ -2742,27 +2720,21 @@ support continuation.
 
 ### Gateway Configuration {#example-gateway-provisioning}
 
-ToolGateway has client registrations at GatewayRAS, the IdP, and
-TrackerRAS, each with its own client identifier.
-
 | Server | ToolGateway's client identifier |
 |:-------|:--------------------------------|
 | GatewayRAS | `gateway-local-42` |
 | IdP | `idp-gateway-83` |
 | TrackerRAS | `tracker-gw-27` |
 
-ToolGateway uses a separate JWT client assertion addressed to each
-server. Each client assertion's `sub` is ToolGateway's client identifier
-at that server (Section 3 of {{RFC7523}}). GatewayRAS and the IdP map
-their registrations to the same canonical actor identity,
-(`https://gateway.example/`, `tool-gateway`). Its `sub` matches none of
-the client identifiers. GatewayRAS uses that pair in the assertion's
-`act` ({{issuance-checks}}). The IdP derives it independently when it
-authenticates ToolGateway ({{client-identity}}).
+ToolGateway sends each server a separate JWT client assertion with
+that server's client identifier as `sub` (Section 3 of {{RFC7523}}).
+GatewayRAS sets `act` to the actor it derives from its registration
+({{issuance-checks}}). The IdP independently derives the same actor
+({{client-identity}}). The actor's `iss` is `https://gateway.example/`.
+Its `sub`, `tool-gateway`, differs from all three client identifiers.
 
-ToolGateway also has a DPoP key. It signs a fresh proof with that key
-for each token request and each issue tracker API request, using the
-method and URI of that request ({{RFC9449}}).
+ToolGateway uses one DPoP key to sign a fresh proof for each token
+and tracker API request, using its method and URI ({{RFC9449}}).
 
 * GatewayRAS protects `https://gateway.example/` and acts as the CAI.
   GatewayRAS registers ToolGateway as the operator of that resource.
@@ -2774,18 +2746,15 @@ method and URI of that request ({{RFC9449}}).
   permits its pairing with ToolGateway's identity authority,
   `https://gateway.example/` ({{issuer-trust}}). The IdP maps
   ToolGateway to client `tracker-gw-27` at TrackerRAS.
-* ToolGateway's registration at the IdP applies to every tenant, so
-  ToolGateway does not select a registration by tenant. With a separate
-  registration for each tenant, it would need trusted local context to
-  select one, such as a tenant identifier in the access token from
-  GatewayRAS.
+* ToolGateway's IdP registration covers all tenants. Tenant-specific
+  registrations would require trusted context, such as a tenant
+  identifier in the validated GatewayRAS access token.
 * ToolGateway maps the ticket lookup to the audience
   `https://ras.tracker.example/`, resource
   `https://api.tracker.example/`, and scope `tickets.read`.
-* TrackerRAS trusts the IdP as an ID-JAG issuer and supports `jwt-dpop`.
-  It does not implement continuation. The IdP trusts TrackerRAS as a
-  target, and its configuration for TrackerRAS records `jwt-dpop`
-  support ({{continuation-authorization}}).
+* TrackerRAS trusts the IdP and supports `jwt-dpop` without implementing
+  continuation. The IdP records both target trust and `jwt-dpop` support
+  ({{continuation-authorization}}).
 
 ### GatewayRAS Binds H0 and Issues an Access Token {#example-gateway-root}
 
@@ -3066,23 +3035,20 @@ Alice.
 
 ### Reuse and Error Handling {#example-gateway-checklist}
 
-ToolGateway validates each incoming call before checking its cache. In
-this example, it reuses a cached tracker token only when AgentApp
-presents the same incoming access token. A second redemption of
-AgentApp's ID-JAG at GatewayRAS can create a different authorization for
-H0 that does not permit continuation ({{hop-activation}}).
+ToolGateway validates each call before checking its cache. It reuses
+a tracker token only for the same incoming access token. Redeeming
+AgentApp's ID-JAG again can yield a different authorization for H0
+that disallows continuation ({{hop-activation}}).
 
-ToolGateway also checks that the OAuth client, actor, and DPoP key match
-and that the cached tracker token is valid and covers the lookup
-({{token-reuse}}). If no cached token qualifies, ToolGateway starts
-again at {{example-gateway-ica}}. It signs a fresh proof for each issue
-tracker API call.
+ToolGateway checks that the OAuth client, actor, and DPoP key match
+and that the tracker token is valid and covers the lookup
+({{token-reuse}}). On a cache miss, it starts at
+{{example-gateway-ica}}.
 
-ToolGateway handles errors and lost responses as described in
-{{client-recovery}}. After `invalid_continuation`, it depends on
-AgentApp to establish a new chain ({{permanent-failure}}). Ending the
-chain does not invalidate a cached tracker token that still qualifies
-for reuse ({{lifecycle}}).
+After `invalid_continuation`, ToolGateway depends on AgentApp to start
+a new chain ({{permanent-failure}}). A cached tracker token can still
+qualify for reuse after the chain ends ({{lifecycle}}). See
+{{client-recovery}} for other errors and lost responses.
 
 If TrackerRAS returns `use_dpop_nonce`, ToolGateway repeats only the
 redemption request. It sends the same ID-JAG and a fresh proof that
