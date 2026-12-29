@@ -1031,6 +1031,22 @@ Unless a case says otherwise, assume:
   without a `resource` claim.
 * Sections: 4.4.1, 4.4.4 (check 7), 4.4.4.2, 4.4.4.3, 4.4.6, 5.1.
 
+### 56. Policy permits another scope after chain establishment
+
+* State: the chain authorization records TrackerRAS as a permitted target
+  and `tickets.read` as the permitted scope there. Tenant policy later
+  also permits `tickets.write` at TrackerRAS.
+* Request: a continuation exchange with `scope=tickets.write`.
+* Response: `invalid_scope`. Current policy cannot add to the recorded
+  access.
+* Resulting state: no reservation and no hop.
+* Contrast: the request has `scope=tickets.read tickets.write`. The IdP
+  grants `tickets.read` alone.
+* Contrast: the chain authorization records that current policy
+  determines the access at TrackerRAS. The IdP can grant
+  `tickets.write`.
+* Sections: 4.4.4 (check 7), 4.4.4.3, 5.1, 7.2.
+
 ## Handle Binding
 
 ### 41. RAS policy does not permit continuation

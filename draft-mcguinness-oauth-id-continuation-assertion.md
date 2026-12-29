@@ -1891,13 +1891,15 @@ When establishing a chain, the IdP MUST record the following.
 * The maximum chain lifetime, if any ({{lifecycle-ending}}).
 
 The recorded values remain fixed for the chain's lifetime. Their
-representation is implementation-specific. For actors, and separately
-for targets, the chain authorization takes one of two forms.
+representation is implementation-specific. For actors, for targets, and
+for the access permitted at each target (resources, scopes, and
+authorization details), the chain authorization separately takes one of
+two forms.
 
-* It records which ones are permitted. Current policy can deny any of
-  them but cannot add others.
-* It records that current policy determines which ones are permitted. A
-  policy change can then expand access while the chain is active
+* It records what is permitted. Current policy can deny any of it but
+  cannot add to it.
+* It records that current policy determines what is permitted. A policy
+  change can then expand access while the chain is active
   ({{security-authorization}}).
 
 The first form applies unless the chain authorization records the second.
@@ -2177,7 +2179,7 @@ request any access that the chain authorization and current policy permit
 it to obtain. Recording narrow restrictions in the chain authorization
 limits this exposure.
 
-If the chain authorization leaves the choice of actors or targets to
+If the chain authorization leaves actors, targets, or access to
 current policy ({{chain-authorization}}), a later policy change can
 expand the access of an existing chain, including one that outlives
 logout.
@@ -3213,10 +3215,10 @@ The authors seek feedback on the following questions.
    [#138](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/138).
 
 3. What should the root exchange fix? The IdP
-   records the permitted actors and targets, or records that current
-   policy determines them ({{chain-authorization}}). Should a policy
-   change be able to expand an active chain? Should the root client be
-   able to require or prevent continuation? See
+   records the permitted actors, targets, and access, or records that
+   current policy determines them ({{chain-authorization}}). Should a
+   policy change be able to expand an active chain? Should the root client
+   be able to require or prevent continuation? See
    [#106](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/106).
 
 ## Questions for Technical Review {#open-technical}
