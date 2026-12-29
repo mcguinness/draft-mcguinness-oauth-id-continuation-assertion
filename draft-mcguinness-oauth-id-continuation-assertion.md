@@ -1982,31 +1982,25 @@ management for this purpose.
 
 ## Continuation Limits {#lifecycle-limits}
 
-| Limit | Count | Applies to |
-|---|---|---|
-| Fan-out | Child hops of the presented hop | One hop |
-| Hop count | Every hop, including the root | One chain, or several chains that share a limit |
-| Rate | New continuations issued in a policy-defined window | One chain, or several chains that share a limit |
-
-In the example chain in {{lifecycle}}, the hop count is four. H0 has a
-fan-out of two, and H1 has a fan-out of one.
-
 The IdP MUST enforce a finite hop-count limit per chain using the
 tenant's setting or the IdP default. The limit bounds how many ID-JAGs
-can result from one root exchange. Without it, a workload could extend a
-chain indefinitely by continuing as itself.
+can result from one root exchange. It also prevents a workload from
+extending a chain indefinitely by continuing as itself. Fan-out and rate
+limits are optional.
 
-Fan-out and rate limits are optional. The IdP MAY share hop-count or
-rate limits across chains under tenant policy, for example by grant
-or session.
+* Hop count includes the root and every hop on every branch, regardless
+  of actor or `act` depth ({{onward-actor}}). The chain in {{lifecycle}}
+  has four hops.
+* Fan-out counts the direct children of one hop. H0 has two children
+  and H1 has one.
+* Rate counts only successful new continuations in a policy-defined
+  window.
 
-* The IdP counts all branches and siblings regardless of actor or `act`
-  depth ({{onward-actor}}). Each root counts toward any shared
-  hop-count limit.
-* Only successful continuations count toward rate limits.
-* Shared counts MUST include every covered chain, including ended
-  chains and chains established by a retry or with a rotated refresh
-  token.
+Under tenant policy, the IdP MAY share hop-count or rate limits across
+chains, for example by grant or session. Shared counts MUST include
+every covered chain, even one that ended or was established by a retry
+or with a rotated refresh token. Each root counts toward the shared
+hop-count limit.
 
 The IdP MUST enforce every applicable limit even under concurrency.
 For a continuation, the IdP enforces the limits and reserves the
