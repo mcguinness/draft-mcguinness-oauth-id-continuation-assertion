@@ -2175,10 +2175,14 @@ The IdP applies the authorization for this chain even if the user or
 actor has broader access under another chain ({{chain-authorization}}).
 
 The audience and scope of the incoming access token do not limit onward
-access. A compromised workload that holds a valid token for its API can
-request any access that the chain authorization and current policy permit
-it to obtain. Recording narrow restrictions in the chain authorization
-limits this exposure.
+access. A caller can therefore misuse even an uncompromised workload. The
+workload verifies that the caller is authorized to request the operation
+before it continues.
+
+A compromised workload that holds a valid token for its API can request
+any access that the chain authorization and current policy permit it to
+obtain. Recording narrow restrictions in the chain authorization limits
+this exposure.
 
 If the chain authorization leaves actors, targets, or access to
 current policy ({{chain-authorization}}), a later policy change can
