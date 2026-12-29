@@ -1688,10 +1688,18 @@ further continuation occurs.
 
 ## Handling Errors and Lost Responses {#client-recovery}
 
-The same error code can have different meanings at different token
-endpoints. The `invalid_client` and `unauthorized_client` error codes
-(Section 5.2 of {{RFC6749}}) and the `use_dpop_nonce` error code
-(Section 8 of {{RFC9449}}) have the same meaning at every endpoint.
+The same error code can require different actions at different token
+endpoints. The following guidance applies at every endpoint.
+
+* The client handles `invalid_client` and `unauthorized_client` as
+  specified in Section 5.2 of {{RFC6749}} and `use_dpop_nonce` as
+  specified in Section 8 of {{RFC9449}}.
+* After `invalid_dpop_proof`, the client corrects the proof. At the IdP,
+  the proof also has to use the key bound to the assertion. If the key
+  bound to the assertion or ID-JAG is unavailable, the client starts
+  again with a fresh assertion.
+* After an HTTP 503 response, the client retries after the indicated
+  delay, if any ({{lost-response}}).
 
 The client handles errors from the CAI ({{assertion-error-response}}) as
 follows.
@@ -1754,14 +1762,6 @@ The client handles errors from the target RAS (Section 4.4.3 of
 
 `access_denied`:
 : The client stops. A new ID-JAG does not resolve the error.
-
-If an endpoint returns `invalid_dpop_proof`, the client corrects the
-proof. At the IdP, the proof also has to use the key bound to the
-assertion. If the key bound to the assertion or ID-JAG is unavailable,
-the client starts again with a fresh assertion.
-
-After an HTTP 503 response from any endpoint, the client retries after
-the indicated delay, if any ({{lost-response}}).
 
 ### Permanent Failure {#permanent-failure}
 
