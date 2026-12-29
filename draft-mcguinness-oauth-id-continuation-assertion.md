@@ -725,8 +725,6 @@ The following rules govern disclosure of the handle.
   handle to a party unless that party needs to receive, forward, or
   process the carrier for continuation. The RAS decides whether an
   introspection caller needs the handle.
-* A resource server that does not participate in continuation need not
-  recognize or process the handle.
 * Deployments keep handles out of logs and traces. They exclude handles
   from all responses except those that deliver an ID-JAG, an Identity
   Continuation Assertion, or a carrier.
@@ -1364,8 +1362,6 @@ unchanged. For unavailable reservation state, see {{error-response}}.
 
 The IdP MUST retain reservations through `exp` plus clock skew. The same
 skew applies to `iat`, `exp`, and `nbf` and SHOULD NOT exceed 60 seconds.
-Without idempotent retry ({{idempotent-retry}}), the IdP needs to retain
-only the reserved (`iss`, `jti`) pairs.
 
 Single use establishes neither RAS acceptance nor evidence freshness
 ({{handle-propagation}}).
@@ -2150,10 +2146,6 @@ The consequences of theft depend on the credential.
   audience. The legitimate workload's proof succeeds. Binding the token
   to the caller's key prevents this use of a stolen token alone.
 
-A RAS can issue bearer access tokens for root ID-JAGs without `cnf` or
-with certificate binding (Section 9.11.2 of
-{{I-D.ietf-oauth-identity-assertion-authz-grant}}).
-
 After the CAI stops issuance, each outstanding assertion can still
 yield one grant before expiry. Single use limits this exposure per
 assertion. Idempotent retries return the same grant
@@ -2631,10 +2623,7 @@ Before deployment, check the configuration of each participant
     signature alone takes 4,412 characters in the assertion.
 
 * Each RAS from which workloads continue lists the continuation grant
-  profile in its metadata ({{metadata-ras}}). As with the base profile,
-  the listing shows that the RAS implements the processing rules, not
-  that it accepts a particular request (Section 7.2 of
-  {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
+  profile in its metadata ({{metadata-ras}}).
 
 * The target RAS supports `jwt-dpop` ({{onward-redemption}}). Otherwise,
   the IdP returns `invalid_target` ({{continuation-authorization}}).
@@ -3343,11 +3332,8 @@ current actor.
   `act` ({{onward-actor}}).
 * The IdP cannot distinguish tasks sharing a hop and actor. Different
   IdP restrictions require separate chains ({{chain-authorization}}).
-* At the hop-count limit an otherwise valid request fails with
-  `invalid_grant`. Waiting overnight cannot reset it
-  ({{client-limits}}). Further runs need a new chain, which an
-  exhausted shared hop-count limit can also prevent
-  ({{lifecycle-limits}}).
+* Each run adds a hop. Once the chain reaches its hop-count limit,
+  further runs need a new chain ({{client-limits}}).
 
 ### A Target Outside the Chain Authorization {#example-dynamic}
 
@@ -3368,11 +3354,6 @@ Pragma: no-cache
 ~~~
 
 The denial leaves the calendar authorization in effect.
-
-If the chain authorization instead allows mail access and tenant
-policy permits only `mail.read`, the IdP can grant part of a request
-for `mail.read mail.send`. In that case, the response and the ID-JAG
-both carry `"scope": "mail.read"` ({{success-response}}).
 
 # Open Items for Working Group Discussion {#open-items}
 
