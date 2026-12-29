@@ -3332,8 +3332,9 @@ current actor.
   `act` ({{onward-actor}}).
 * The IdP cannot distinguish tasks sharing a hop and actor. Different
   IdP restrictions require separate chains ({{chain-authorization}}).
-* Each run adds a hop. Once the chain reaches its hop-count limit,
-  further runs need a new chain ({{client-limits}}).
+* Each new ID-JAG adds a hop. Once the chain reaches its hop-count
+  limit, further runs require another eligible chain
+  ({{client-limits}}).
 
 ### A Target Outside the Chain Authorization {#example-dynamic}
 
