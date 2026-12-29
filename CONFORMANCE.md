@@ -1135,3 +1135,17 @@ Unless a case says otherwise, assume:
 * Contrast: the chain authorization excludes CalendarRAS. The response is
   `access_denied`, and the assertion remains unreserved.
 * Sections: 3.2, 4.3.1.2, 4.4.4.2, 4.4.4.3.
+
+## Example IdP state
+
+The cases above describe observable outcomes. An IdP could track the
+following records to produce the state transitions in Appendix A.5.
+Other storage models can produce the same results.
+
+| Record | Example contents | Section |
+|:-------|:-----------------|:--------|
+| Chain | User, tenant, root client, authentication context, anchor, restrictions, maximum lifetime if any, and status | 5.1 |
+| Hop | Handle, chain, parent, RAS audience, issued `act` if any, and revocation status | 4.4.5, 5.3 |
+| Reservation | Assertion `iss` and `jti` through `exp` plus clock skew | 4.4.4.2 |
+| Optional retry | Original ID-JAG, client, and request parameters kept with the reservation | 4.4.8 |
+| Limits | Hops per chain and, where applicable, children per hop, continuations per rate window, and shared totals | 5.4 |

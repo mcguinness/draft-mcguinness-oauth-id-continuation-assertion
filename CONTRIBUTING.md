@@ -18,6 +18,9 @@ subject to a Simplified BSD License) in Contributions.
 
 ## How to Contribute
 
+The [OAuth working group review guide](WG-REVIEW.md) outlines the
+adoption questions and proposes five interoperability tests.
+
 Contributions can be made by creating pull requests, opening an issue, or
 posting to the working group mailing list. See above for the email address
 and a note about policy.
