@@ -845,12 +845,16 @@ Table of Contents
    uncompromised RAS and CAI cannot supply the required evidence
    (Section 7.5), so continuation from that hop fails closed.
 
-   If the RAS binds the handle, it MUST do so together with issuing the
-   access token.  When a client uses the bound authorization to create a
-   task, the RAS can create a durable authorization for the task and
-   bind the same handle to it.  The task authorization has its own
-   status and lifetime, so it can remain active after the access token
-   expires.
+   If the RAS binds the handle to the authorization that results from
+   redemption, it MUST do so together with issuing the access token.
+
+   When a client uses the bound authorization to create a task, the RAS
+   can create a durable authorization for the task.  It binds the same
+   handle, issuer, and tenant value, if any, to the task authorization.
+   The task authorization has its own status and lifetime, so it can
+   remain active after the access token expires.  The RAS decides
+   whether withdrawing the original authorization also ends the task
+   authorization.
 
    The RAS exposes the binding only within its trust domain
    (Section 4.2.2).
@@ -1246,8 +1250,8 @@ Table of Contents
 
    The client MUST verify, independently of the CAI response, that it
    trusts the identified IdP for continuation before doing either of the
-   following.  That trust is specific to the accepting RAS or, if the
-   client does not know which RAS accepted the ID-JAG, to the CAI.
+   following.  The client configures this trust for the accepting RAS
+   or, if it does not know which RAS accepted the ID-JAG, for the CAI.
 
    *  Retrieving authorization server metadata using the returned issuer
       identifier.
@@ -1858,7 +1862,9 @@ Table of Contents
    DPoP proof errors.  In particular, a missing proof results in
    invalid_dpop_proof.  This rule takes precedence over
    Section 9.11.1.2.2 of
-   [I-D.ietf-oauth-identity-assertion-authz-grant].
+   [I-D.ietf-oauth-identity-assertion-authz-grant].  A RAS that does not
+   implement this specification might return invalid_grant instead, as
+   that section requires.
 
    A RAS that does not implement continuation can accept this grant and
    may issue a bearer access token under the base profile.  A
@@ -2076,7 +2082,9 @@ Table of Contents
       (Section 7.2).
 
    The first form applies unless the chain authorization records the
-   second.
+   second, with one exception.  If current policy determines the
+   targets, it also determines the access at any target for which the
+   chain authorization records none.
 
    For example, suppose that tenant policy changes to permit RAS E.  If
    the chain authorization permits only RAS B, RAS C, and RAS D, RAS E
@@ -3687,7 +3695,8 @@ Document History
 
    *  Required authenticated assignment for forwarded and scheduled
       work.  A separate CAI verifies the handle binding and identifies
-      the IdP that issued the accepted ID-JAG.
+      the IdP that issued the accepted ID-JAG.  Prohibited
+      authorization_details in requests to the CAI.
 
    *  Required clients to verify IdP trust before metadata retrieval,
       check issued_token_type, and stop redemption on detecting a
@@ -3696,8 +3705,9 @@ Document History
    *  Required support for ES384 and PS256 at the IdP and at least one
       of them at the CAI.  Set a minimum RSA key size of 3072 bits.
 
-   *  Simplified idempotent retry, revised error precedence, and added
-      recovery guidance.  Clarified DPoP proof errors at redemption.
+   *  Simplified idempotent retry, revised error codes and precedence,
+      and added recovery guidance.  Clarified DPoP proof errors at
+      redemption.
 
    *  Reorganized the protocol by processing step and revised the
       examples and implementation guidance.
