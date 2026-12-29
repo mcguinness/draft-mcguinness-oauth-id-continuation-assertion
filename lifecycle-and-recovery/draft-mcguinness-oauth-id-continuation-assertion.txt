@@ -229,8 +229,9 @@ Table of Contents
    The IdP binds the new ID-JAG to the workload's Demonstrating Proof of
    Possession (DPoP) key [RFC9449].  The workload uses the DPoP-bound
    JWT grant (Section 4.5) to redeem the ID-JAG at the next API's RAS
-   for an access token.  If that RAS permits continuation, another
-   workload can repeat these steps from the new authorization.
+   for an access token.  If that RAS permits continuation, the same
+   workload or another one can repeat these steps from the new
+   authorization.
 
    Each credential has a different purpose.  The assertion is evidence
    for the IdP, the ID-JAG is a grant for a RAS, and only the access
@@ -1395,7 +1396,7 @@ Table of Contents
            earlier checks only the key here.
 
    5.  Validity period and replay.  The assertion is within its validity
-       period and has not been used.
+       period and is not reserved, except for a permitted retry.
 
        *  Allowing for clock skew (Section 4.4.4.2), iat and any nbf are
           at or before the current time, and exp is after it (Sections
@@ -1598,9 +1599,10 @@ Table of Contents
     |                              | act (Section 4.4.5.2)           |
     +------------------------------+---------------------------------+
     | cnf                          | jkt from the assertion's cnf    |
-    |                              | claim                           |
+    |                              | claim (Section 4.4.2)           |
     +------------------------------+---------------------------------+
     | identity_continuation_handle | Fresh handle for the child hop  |
+    |                              | (Section 4.4.6)                 |
     +------------------------------+---------------------------------+
 
                                  Table 3
@@ -2885,76 +2887,54 @@ Appendix A.  Implementation Considerations
 
 A.1.  Minimal Implementation
 
-   The following table lists what each party needs to support in
-   addition to the base profile.
+   The root client needs no changes.  Neither does a RAS that accepts
+   only root ID-JAGs and ignores handles.  Other participants add the
+   following capabilities to the base profile.
 
-     +====================+=========================================+
-     | Party              | Additional support                      |
-     +====================+=========================================+
-     | Root client        | None                                    |
-     +--------------------+-----------------------------------------+
-     | IdP                | Chain and hop state, assertion          |
-     |                    | validation, continuation authorization, |
-     |                    | replay prevention, and limits           |
-     |                    | (Section 4.1, Section 4.4, Section 5)   |
-     +--------------------+-----------------------------------------+
-     | Continuation-aware | Handle and access token binding         |
-     | RAS                | (Section 4.2), continuation metadata    |
-     |                    | (Section 6.2), and the jwt-dpop grant   |
-     |                    | (Section 4.5).  Assertion issuance if   |
-     |                    | it acts as the CAI (Section 4.3).       |
-     +--------------------+-----------------------------------------+
-     | Separate CAI, if   | Assertion issuance (Section 4.3)        |
-     | used               |                                         |
-     +--------------------+-----------------------------------------+
-     | Continuing client  | Assertion requests, the continuation    |
-     |                    | exchange, and the jwt-dpop grant        |
-     |                    | (Section 4.3.3.1, Section 4.4.1,        |
-     |                    | Section 4.5)                            |
-     +--------------------+-----------------------------------------+
-     | RAS that accepts   | The jwt-dpop grant (Section 4.5)        |
-     | onward ID-JAGs     |                                         |
-     | without            |                                         |
-     | implementing       |                                         |
-     | continuation       |                                         |
-     +--------------------+-----------------------------------------+
-     | RAS that accepts   | None                                    |
-     | only root ID-JAGs  |                                         |
-     | without            |                                         |
-     | implementing       |                                         |
-     | continuation       |                                         |
-     +--------------------+-----------------------------------------+
+   +====================+=============================================+
+   | Party              | Additional support                          |
+   +====================+=============================================+
+   | IdP                | Establish session-anchored chains           |
+   |                    | (Section 4.1), validate assertions and      |
+   |                    | authorize continuations (Section 4.4), and  |
+   |                    | support whole-chain revocation (Section 5). |
+   +--------------------+---------------------------------------------+
+   | Continuation-aware | Advertise support (Section 6.2), bind       |
+   | RAS                | handles and access tokens (Section 4.2),    |
+   |                    | and support jwt-dpop (Section 4.5).         |
+   +--------------------+---------------------------------------------+
+   | CAI                | Issue assertions (Section 4.3).  The RAS    |
+   |                    | can do this from its own state              |
+   |                    | (Appendix A.2).                             |
+   +--------------------+---------------------------------------------+
+   | Continuing client  | Request an assertion (Section 4.3.3.1),     |
+   |                    | exchange it (Section 4.4.1), and redeem the |
+   |                    | ID-JAG (Section 4.5) with the same DPoP key |
+   |                    | for all three requests.                     |
+   +--------------------+---------------------------------------------+
+   | Target RAS         | Support jwt-dpop even if it ignores handles |
+   |                    | (Section 4.5).                              |
+   +--------------------+---------------------------------------------+
 
                                  Table 4
 
    The IdP and the RAS each keep their own authorization state and do
-   not need to synchronize it (Section 4.2.1).  A minimal implementation
-   provides the following.
+   not need to synchronize it (Section 4.2.1).  The IdP enforces single
+   use and the hop-count limit for each chain, even for concurrent
+   requests (Section 4.4.4.2, Section 5.4).  Appendix A.5 summarizes the
+   required state.
 
-   *  The RAS binds the handle when it permits continuation.  It acts as
-      the CAI and reads the handle from its own state (Section 4.2).
-      See Appendix A.2 for other deployment options.
-
-   *  The IdP supports session anchors, whole-chain revocation, and a
-      hop-count limit for each chain (Section 5).  It enforces that
-      limit and single use even for concurrent requests (Section 5.4,
-      Section 4.4.4.2).  Appendix A.5 summarizes the required state and
-      how it changes.
-
-   *  The continuing client uses the same DPoP key for all three token
-      requests in a continuation.  It checks the CAI response
-      (Section 4.3.3.3, Section 4.3.5) and the IdP response
-      (Section 4.4.6) before using each result.  If the IdP's response
-      is lost, the client can retry with the same assertion or obtain a
-      fresh one.  Exchanging a fresh assertion can consume another hop
-      (Section 4.6.3).  For a complete example, including error handling
-      (Section 4.6), see Appendix B.1.
-
-   *  The target RAS supports jwt-dpop (Section 4.5).
+   The client checks the CAI response (Section 4.3.3.3, Section 4.3.5)
+   and the IdP response (Section 4.4.6) before using each result.  If
+   the IdP's response is lost, the client can retry with the same
+   assertion or obtain a fresh one.  Exchanging a fresh assertion can
+   consume another hop (Section 4.6.3).  The gateway example in
+   Appendix B.1 shows all three requests and covers error handling
+   (Section 4.6).
 
    Grant anchors, subtree revocation, shared limits, idempotent retry,
-   and a separate CAI can be added later.  Without grant anchors, a
-   chain cannot outlive the user's session.
+   and a separate CAI are optional.  Only grant anchors let chains
+   outlive the user's session.
 
 A.2.  Deployment Topologies
 
