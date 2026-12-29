@@ -1462,8 +1462,8 @@ are present.
 | `tenant` | User's tenant in the chain authorization |
 | `auth_time`, `acr`, `amr` | Recorded root authentication context |
 | `act` | Current actor and any inherited `act` ({{onward-actor}}) |
-| `cnf` | `jkt` from the assertion's `cnf` claim |
-| `identity_continuation_handle` | Fresh handle for the child hop |
+| `cnf` | `jkt` from the assertion's `cnf` claim ({{continuation-proof}}) |
+| `identity_continuation_handle` | Fresh handle for the child hop ({{success-response}}) |
 
 #### Tenant and Authentication Context {#onward-subject}
 
