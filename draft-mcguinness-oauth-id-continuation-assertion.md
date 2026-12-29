@@ -1411,11 +1411,11 @@ rules.
 * Failure to resolve the user's subject identifier or the client's
   identifier at the target RAS ({{onward-id-jag}}) results in
   `access_denied`.
-* When the client omits `resource`, the IdP can issue a grant without
+* If the client omits `resource`, the IdP can issue a grant without
   resource restrictions only if both chain authorization and current
-  policy permit it. If a restriction is necessary, the IdP selects one
-  or more permitted default resources or requires an explicit
-  `resource`. In the latter case, omission results in `invalid_target`.
+  policy permit it. Otherwise, it selects one or more permitted default
+  resources or returns `invalid_target` to require an explicit
+  `resource`.
 * Unsupported detail types or objects violating their type definition
   result in `invalid_authorization_details` (Section 5 of {{RFC9396}}).
   Policy can filter valid details.
