@@ -260,8 +260,8 @@ the Continuation Assertion Issuer (CAI). GatewayRAS and TrackerRAS both
 trust Alice's IdP. TrackerRAS does not implement continuation.
 
 Steps 4 and 5 in the figure are the two steps this specification adds.
-{{example-gateway}} shows the configuration, HTTP messages, and error
-handling.
+{{example-gateway}} shows the HTTP messages, decoded tokens, and a partial
+grant. {{client-recovery}} covers errors and lost responses.
 
 ~~~
   AgentApp        IdP    GatewayRAS        ToolGateway       TrackerRAS
@@ -596,9 +596,8 @@ The exchange and redemption procedures in Sections 4.3 and 4.4 of
 unless the continuation profile specifies otherwise. The IdP records
 one hop for each ID-JAG it issues in a chain.
 
-1. In the root exchange, the IdP establishes a chain and issues the
-   root client a root ID-JAG containing a continuation handle
-   ({{root-establishment}}).
+1. In the root exchange, the IdP establishes a chain and issues a root
+   ID-JAG containing a continuation handle ({{root-establishment}}).
 2. A continuation-aware RAS accepts the ID-JAG. If it permits
    continuation, it binds the handle to the resulting authorization
    ({{ras-processing}}).
@@ -2935,10 +2934,11 @@ stops at the first failure ({{assertion-response}},
 
 ### ToolGateway Requests an Onward ID-JAG from the IdP {#example-gateway-continue}
 
-ToolGateway uses the `access_token` value from GatewayRAS as
-`subject_token`. It requests `tickets.read` for the issue tracker API
-(`resource`) at TrackerRAS (`audience`). It signs a fresh proof with
-the key it used at GatewayRAS ({{request}}).
+ToolGateway presents the continuation assertion as `subject_token`.
+GatewayRAS returned it in the `access_token` field in
+{{example-gateway-ica}}. ToolGateway requests `tickets.read` for the
+issue tracker API (`resource`) at TrackerRAS (`audience`). It signs a
+fresh proof with the key it used at GatewayRAS ({{request}}).
 
 ~~~
 POST /token HTTP/1.1
@@ -2968,10 +2968,11 @@ configuration.
   GatewayRAS's own hops. It permits GatewayRAS's pairing with
   ToolGateway's identity authority, `https://gateway.example/`
   ({{issuer-trust}}).
-* ToolGateway's registration at the IdP maps `idp-gateway-83` to the
-  actor that GatewayRAS named in `act` ({{client-identity}}). The
-  registration covers all tenants. See {{implementation-provisioning}}
-  for tenant-specific registrations.
+* From ToolGateway's registration, the IdP independently maps
+  `idp-gateway-83` to the pair (`https://gateway.example/`,
+  `tool-gateway`) and verifies that it matches `act`
+  ({{client-identity}}). The registration covers all tenants. See
+  {{implementation-provisioning}} for tenant-specific registrations.
 * The IdP trusts TrackerRAS as a target and knows that it supports
   `jwt-dpop` ({{continuation-authorization}}). It maps ToolGateway to
   `tracker-gw-27` there.
@@ -3022,6 +3023,10 @@ grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-dpop
   urn%3Aietf%3Aparams%3Aoauth%3Aclient-assertion-type%3Ajwt-bearer
 &client_assertion=<gateway-client-jwt-for-trackerras>
 ~~~
+
+If TrackerRAS returns `use_dpop_nonce`, ToolGateway retries with the same
+ID-JAG, fresh client authentication, and a fresh proof containing the
+nonce. It uses that nonce only at TrackerRAS (Section 9 of {{RFC9449}}).
 
 TrackerRAS verifies the DPoP proof against the ID-JAG's `cnf` claim
 and checks that `client_id` identifies the authenticated client,

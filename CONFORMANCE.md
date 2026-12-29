@@ -932,7 +932,7 @@ Unless a case says otherwise, assume:
   ID-JAG and a fresh proof containing that nonce. It requests neither a
   new assertion nor a new ID-JAG, so no hop is added. It does not use the
   nonce at another server.
-* Sections: 4.5, 4.6.
+* Sections: 4.5, 4.6, B.1.6.
 
 ### 53. Cached token for another API at the same RAS
 
