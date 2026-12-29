@@ -185,6 +185,7 @@ Table of Contents
        B.2.2.  ExpenseService Exchanges the Transaction Token
        B.2.3.  ExpenseService and TravelService Continue
      B.3.  Scheduled Continuation
+       B.3.1.  A Target Outside the Chain Authorization
    Appendix C.  Open Items for Working Group Discussion
    Acknowledgments
    Document History
@@ -1867,10 +1868,10 @@ Table of Contents
       the same request does not resolve the error.  Another actor or
       target might be permitted.
 
-   invalid_target:  The client checks the audience and the resource
-      requirements, and corrects the request or stops.  If the target
-      RAS does not support jwt-dpop, no change to the request resolves
-      the error (Section 4.4.4.3).
+   invalid_target:  The client checks the audience, the resource
+      requirements, and whether the target RAS supports jwt-dpop.  If
+      the IdP cannot confirm that support (Section 4.4.4.3), the client
+      stops for that RAS.  Otherwise, it corrects the request or stops.
 
    invalid_scope, invalid_authorization_details:  The client corrects
       the requested access or requests other access that is sufficient
@@ -2863,31 +2864,35 @@ A.1.  Minimal Implementation
    only root ID-JAGs and ignores handles.  Other participants add the
    following capabilities to the base profile.
 
-   +====================+=============================================+
-   | Party              | Additional support                          |
-   +====================+=============================================+
-   | IdP                | Establish session-anchored chains           |
-   |                    | (Section 4.1), validate assertions and      |
-   |                    | authorize continuations (Section 4.4), and  |
-   |                    | support whole-chain revocation (Section 5). |
-   +--------------------+---------------------------------------------+
-   | Continuation-aware | Advertise support (Section 6.2), bind       |
-   | RAS                | handles and access tokens (Section 4.2),    |
-   |                    | and support jwt-dpop (Section 4.5).         |
-   +--------------------+---------------------------------------------+
-   | CAI                | Issue assertions (Section 4.3).  The RAS    |
-   |                    | can do this from its own state              |
-   |                    | (Appendix A.2).                             |
-   +--------------------+---------------------------------------------+
-   | Continuing client  | Request an assertion (Section 4.3.3.1),     |
-   |                    | exchange it (Section 4.4.1), and redeem the |
-   |                    | ID-JAG (Section 4.5) with the same DPoP key |
-   |                    | for all three requests.  Handle errors and  |
-   |                    | lost responses (Section 4.6).               |
-   +--------------------+---------------------------------------------+
-   | Target RAS         | Support jwt-dpop even if it ignores handles |
-   |                    | (Section 4.5).                              |
-   +--------------------+---------------------------------------------+
+    +====================+===========================================+
+    | Party              | Additional support                        |
+    +====================+===========================================+
+    | IdP                | Establish session-anchored chains         |
+    |                    | (Section 4.1), validate assertions and    |
+    |                    | authorize continuations (Section 4.4),    |
+    |                    | and support whole-chain revocation        |
+    |                    | (Section 5).                              |
+    +--------------------+-------------------------------------------+
+    | Continuation-aware | Advertise support (Section 6.2), bind     |
+    | RAS                | handles and access tokens (Section 4.2),  |
+    |                    | and support jwt-dpop (Section 4.5).       |
+    +--------------------+-------------------------------------------+
+    | CAI                | Issue assertions (Section 4.3).  The RAS  |
+    |                    | can do this from its own state            |
+    |                    | (Appendix A.2).                           |
+    +--------------------+-------------------------------------------+
+    | Continuing client  | Request an assertion (Section 4.3.3.1),   |
+    |                    | exchange it (Section 4.4.1), and redeem   |
+    |                    | the ID-JAG (Section 4.5) with the same    |
+    |                    | DPoP key for all three requests.  Check   |
+    |                    | both exchange responses (Section 4.3.3.3, |
+    |                    | Section 4.4.6), verify trust in the IdP   |
+    |                    | (Section 4.3.5), and handle errors and    |
+    |                    | lost responses (Section 4.6).             |
+    +--------------------+-------------------------------------------+
+    | Target RAS         | Support jwt-dpop even if it ignores       |
+    |                    | handles (Section 4.5).                    |
+    +--------------------+-------------------------------------------+
 
                                  Table 4
 
@@ -3483,8 +3488,10 @@ B.1.6.  Reuse and Error Handling
    AgentApp's ID-JAG at GatewayRAS can create a different authorization
    for H0 that does not permit continuation (Section 4.2.1).
 
-   ToolGateway also checks the other conditions in Appendix A.4.  If no
-   cached token qualifies, it starts again at Appendix B.1.3.
+   ToolGateway also checks that the OAuth client, actor, and DPoP key
+   match and that the cached tracker token is valid and covers the
+   lookup (Appendix A.4).  If no cached token qualifies, ToolGateway
+   starts again at Appendix B.1.3.
 
    After invalid_continuation, ToolGateway depends on AgentApp to
    establish a new chain (Section 4.6.1).  It can still reuse a cached
@@ -3708,6 +3715,24 @@ B.3.  Scheduled Continuation
    *  Each new ID-JAG adds a hop.  Once the chain reaches its hop-count
       limit, further runs require another eligible chain
       (Section 4.6.2).
+
+B.3.1.  A Target Outside the Chain Authorization
+
+   Before reaching the limit, BriefingAgent uses a fresh assertion to
+   request mail access.  The IdP trusts MailRAS, which supports jwt-
+   dpop.  Tenant policy allows mail, but the calendar chain excludes
+   MailRAS (Section 4.4.4.3).
+
+   HTTP/1.1 400 Bad Request
+   Content-Type: application/json
+   Cache-Control: no-store
+   Pragma: no-cache
+
+   {
+     "error": "access_denied"
+   }
+
+   The denial leaves the calendar authorization in effect.
 
 Appendix C.  Open Items for Working Group Discussion
 
