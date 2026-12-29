@@ -725,6 +725,8 @@ The following rules govern disclosure of the handle.
   handle to a party unless that party needs to receive, forward, or
   process the carrier for continuation. The RAS decides whether an
   introspection caller needs the handle.
+* A resource server that does not participate in continuation need not
+  recognize or process the handle.
 * Deployments keep handles out of logs and traces. They exclude handles
   from all responses except those that deliver an ID-JAG, an Identity
   Continuation Assertion, or a carrier.
