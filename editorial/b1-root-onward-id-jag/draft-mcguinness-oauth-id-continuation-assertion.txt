@@ -352,8 +352,8 @@ Table of Contents
    not implement continuation.
 
    Steps 4 and 5 in the figure are the two steps this specification
-   adds.  Appendix B.1 shows the configuration, HTTP messages, and error
-   handling.
+   adds.  Appendix B.1 shows the HTTP messages, decoded tokens, and a
+   partial grant.  Section 4.6 covers errors and lost responses.
 
   AgentApp        IdP    GatewayRAS        ToolGateway       TrackerRAS
 (root client)               (RAS)       (resource server)   (target RAS)
@@ -689,9 +689,8 @@ Table of Contents
    unless the continuation profile specifies otherwise.  The IdP records
    one hop for each ID-JAG it issues in a chain.
 
-   1.  In the root exchange, the IdP establishes a chain and issues the
-       root client a root ID-JAG containing a continuation handle
-       (Section 4.1).
+   1.  In the root exchange, the IdP establishes a chain and issues a
+       root ID-JAG containing a continuation handle (Section 4.1).
 
    2.  A continuation-aware RAS accepts the ID-JAG.  If it permits
        continuation, it binds the handle to the resulting authorization
@@ -3307,8 +3306,9 @@ B.1.4.  ToolGateway Requests an Assertion from GatewayRAS
 
 B.1.5.  ToolGateway Requests an Onward ID-JAG from the IdP
 
-   ToolGateway uses the access_token value from GatewayRAS as
-   subject_token.  It requests tickets.read for the issue tracker API
+   ToolGateway presents the continuation assertion as subject_token.
+   GatewayRAS returned it in the access_token field in Appendix B.1.4.
+   ToolGateway requests tickets.read for the issue tracker API
    (resource) at TrackerRAS (audience).  It signs a fresh proof with the
    key it used at GatewayRAS (Section 4.4.1).
 
@@ -3339,8 +3339,9 @@ B.1.5.  ToolGateway Requests an Onward ID-JAG from the IdP
       ToolGateway's identity authority, https://gateway.example/
       (Section 6.3).
 
-   *  ToolGateway's registration at the IdP maps idp-gateway-83 to the
-      actor that GatewayRAS named in act (Section 4.4.3).  The
+   *  From ToolGateway's registration, the IdP independently maps idp-
+      gateway-83 to the pair (https://gateway.example/, tool-gateway)
+      and verifies that it matches act (Section 4.4.3).  The
       registration covers all tenants.  See Appendix A.2 for tenant-
       specific registrations.
 
@@ -3391,6 +3392,11 @@ B.1.6.  ToolGateway Redeems the Onward ID-JAG at TrackerRAS
    &client_assertion_type=
      urn%3Aietf%3Aparams%3Aoauth%3Aclient-assertion-type%3Ajwt-bearer
    &client_assertion=<gateway-client-jwt-for-trackerras>
+
+   If TrackerRAS returns use_dpop_nonce, ToolGateway retries with the
+   same ID-JAG, fresh client authentication, and a fresh proof
+   containing the nonce.  It uses that nonce only at TrackerRAS
+   (Section 9 of [RFC9449]).
 
    TrackerRAS verifies the DPoP proof against the ID-JAG's cnf claim and
    checks that client_id identifies the authenticated client, tracker-

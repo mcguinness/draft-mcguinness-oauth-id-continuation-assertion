@@ -1734,8 +1734,8 @@ gateway, to read the ticket from an issue tracker. GatewayRAS acts as
 the Continuation Assertion Issuer (CAI). GatewayRAS and TrackerRAS both
 trust Alice's IdP. TrackerRAS does not implement continuation.<a href="#section-1.2-1" class="pilcrow">¶</a></p>
 <p id="section-1.2-2">Steps 4 and 5 in the figure are the two steps this specification adds.
-<a href="#example-gateway" class="auto internal xref">Appendix B.1</a> shows the configuration, HTTP messages, and error
-handling.<a href="#section-1.2-2" class="pilcrow">¶</a></p>
+<a href="#example-gateway" class="auto internal xref">Appendix B.1</a> shows the HTTP messages, decoded tokens, and a partial
+grant. <a href="#client-recovery" class="auto internal xref">Section 4.6</a> covers errors and lost responses.<a href="#section-1.2-2" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="section-1.2-3">
 <pre>
   AgentApp        IdP    GatewayRAS        ToolGateway       TrackerRAS
@@ -2207,9 +2207,8 @@ unless the continuation profile specifies otherwise. The IdP records
 one hop for each ID-JAG it issues in a chain.<a href="#section-4-1" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="section-4-2">
 <li id="section-4-2.1">
-          <p id="section-4-2.1.1">In the root exchange, the IdP establishes a chain and issues the
-root client a root ID-JAG containing a continuation handle
-(<a href="#root-establishment" class="auto internal xref">Section 4.1</a>).<a href="#section-4-2.1.1" class="pilcrow">¶</a></p>
+          <p id="section-4-2.1.1">In the root exchange, the IdP establishes a chain and issues a root
+ID-JAG containing a continuation handle (<a href="#root-establishment" class="auto internal xref">Section 4.1</a>).<a href="#section-4-2.1.1" class="pilcrow">¶</a></p>
 </li>
         <li id="section-4-2.2">
           <p id="section-4-2.2.1">A continuation-aware RAS accepts the ID-JAG. If it permits
@@ -5576,10 +5575,11 @@ returned identifier and confirm support for continuation. Here
           <h4 id="name-toolgateway-requests-an-onw">
 <a href="#appendix-B.1.5" class="section-number selfRef">B.1.5. </a><a href="#name-toolgateway-requests-an-onw" class="section-name selfRef">ToolGateway Requests an Onward ID-JAG from the IdP</a>
           </h4>
-<p id="appendix-B.1.5-1">ToolGateway uses the <code>access_token</code> value from GatewayRAS as
-<code>subject_token</code>. It requests <code>tickets.read</code> for the issue tracker API
-(<code>resource</code>) at TrackerRAS (<code>audience</code>). It signs a fresh proof with
-the key it used at GatewayRAS (<a href="#request" class="auto internal xref">Section 4.4.1</a>).<a href="#appendix-B.1.5-1" class="pilcrow">¶</a></p>
+<p id="appendix-B.1.5-1">ToolGateway presents the continuation assertion as <code>subject_token</code>.
+GatewayRAS returned it in the <code>access_token</code> field in
+<a href="#example-gateway-ica" class="auto internal xref">Appendix B.1.4</a>. ToolGateway requests <code>tickets.read</code> for the
+issue tracker API (<code>resource</code>) at TrackerRAS (<code>audience</code>). It signs a
+fresh proof with the key it used at GatewayRAS (<a href="#request" class="auto internal xref">Section 4.4.1</a>).<a href="#appendix-B.1.5-1" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="appendix-B.1.5-2">
 <pre>
 POST /token HTTP/1.1
@@ -5612,10 +5612,11 @@ ToolGateway's identity authority, <code>https://gateway.example/</code>
 (<a href="#issuer-trust" class="auto internal xref">Section 6.3</a>).<a href="#appendix-B.1.5-4.1.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="appendix-B.1.5-4.2">
-              <p id="appendix-B.1.5-4.2.1">ToolGateway's registration at the IdP maps <code>idp-gateway-83</code> to the
-actor that GatewayRAS named in <code>act</code> (<a href="#client-identity" class="auto internal xref">Section 4.4.3</a>). The
-registration covers all tenants. See <a href="#implementation-provisioning" class="auto internal xref">Appendix A.2</a>
-for tenant-specific registrations.<a href="#appendix-B.1.5-4.2.1" class="pilcrow">¶</a></p>
+              <p id="appendix-B.1.5-4.2.1">From ToolGateway's registration, the IdP independently maps
+<code>idp-gateway-83</code> to the pair (<code>https://gateway.example/</code>,
+<code>tool-gateway</code>) and verifies that it matches <code>act</code>
+(<a href="#client-identity" class="auto internal xref">Section 4.4.3</a>). The registration covers all tenants. See
+<a href="#implementation-provisioning" class="auto internal xref">Appendix A.2</a> for tenant-specific registrations.<a href="#appendix-B.1.5-4.2.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="appendix-B.1.5-4.3">
               <p id="appendix-B.1.5-4.3.1">The IdP trusts TrackerRAS as a target and knows that it supports
@@ -5673,11 +5674,14 @@ grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-dpop
 &amp;client_assertion=&lt;gateway-client-jwt-for-trackerras&gt;
 </pre><a href="#appendix-B.1.6-3" class="pilcrow">¶</a>
 </div>
-<p id="appendix-B.1.6-4">TrackerRAS verifies the DPoP proof against the ID-JAG's <code>cnf</code> claim
+<p id="appendix-B.1.6-4">If TrackerRAS returns <code>use_dpop_nonce</code>, ToolGateway retries with the same
+ID-JAG, fresh client authentication, and a fresh proof containing the
+nonce. It uses that nonce only at TrackerRAS (Section 9 of <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>).<a href="#appendix-B.1.6-4" class="pilcrow">¶</a></p>
+<p id="appendix-B.1.6-5">TrackerRAS verifies the DPoP proof against the ID-JAG's <code>cnf</code> claim
 and checks that <code>client_id</code> identifies the authenticated client,
 <code>tracker-gw-27</code>. It ignores the handle and issues a DPoP-bound access
-token.<a href="#appendix-B.1.6-4" class="pilcrow">¶</a></p>
-<div class="alignLeft art-text artwork" id="appendix-B.1.6-5">
+token.<a href="#appendix-B.1.6-5" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="appendix-B.1.6-6">
 <pre>
 HTTP/1.1 200 OK
 Content-Type: application/json
@@ -5690,28 +5694,28 @@ Pragma: no-cache
   "expires_in": 600,
   "scope": "tickets.read"
 }
-</pre><a href="#appendix-B.1.6-5" class="pilcrow">¶</a>
+</pre><a href="#appendix-B.1.6-6" class="pilcrow">¶</a>
 </div>
-<p id="appendix-B.1.6-6">TrackerRAS can narrow access, so ToolGateway checks that the token
+<p id="appendix-B.1.6-7">TrackerRAS can narrow access, so ToolGateway checks that the token
 covers the API and grants <code>tickets.read</code>. TrackerRAS can also issue
 a bearer token because it does not implement continuation
 (<a href="#onward-redemption" class="auto internal xref">Section 4.5</a>). If ToolGateway requires DPoP protection, it
-discards a bearer token response (Section 5 of <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>).<a href="#appendix-B.1.6-6" class="pilcrow">¶</a></p>
-<p id="appendix-B.1.6-7">Here <code>token_type</code> is <code>DPoP</code>. ToolGateway signs a fresh proof for the
+discards a bearer token response (Section 5 of <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>).<a href="#appendix-B.1.6-7" class="pilcrow">¶</a></p>
+<p id="appendix-B.1.6-8">Here <code>token_type</code> is <code>DPoP</code>. ToolGateway signs a fresh proof for the
 GET request with <code>ath</code> set to the hash of the tracker access token
-(Section 7 of <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>).<a href="#appendix-B.1.6-7" class="pilcrow">¶</a></p>
-<div class="alignLeft art-text artwork" id="appendix-B.1.6-8">
+(Section 7 of <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>).<a href="#appendix-B.1.6-8" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="appendix-B.1.6-9">
 <pre>
 GET /tickets/1234 HTTP/1.1
 Host: api.tracker.example
 Authorization: DPoP &lt;tracker-access-token&gt;
 DPoP: &lt;gateway-proof-for-tracker-api&gt;
-</pre><a href="#appendix-B.1.6-8" class="pilcrow">¶</a>
+</pre><a href="#appendix-B.1.6-9" class="pilcrow">¶</a>
 </div>
-<p id="appendix-B.1.6-9">ToolGateway returns the ticket to AgentApp, which summarizes it for
+<p id="appendix-B.1.6-10">ToolGateway returns the ticket to AgentApp, which summarizes it for
 Alice. If AgentApp makes another call with the same gateway access token,
 ToolGateway can reuse the tracker token under the conditions in
-<a href="#token-reuse" class="auto internal xref">Appendix A.3</a>.<a href="#appendix-B.1.6-9" class="pilcrow">¶</a></p>
+<a href="#token-reuse" class="auto internal xref">Appendix A.3</a>.<a href="#appendix-B.1.6-10" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="example-partial-grant">
