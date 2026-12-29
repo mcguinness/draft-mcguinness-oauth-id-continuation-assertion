@@ -5295,9 +5295,9 @@ GatewayRAS. Its IdP registration covers all tenants. See
 <a href="#implementation-provisioning" class="auto internal xref">Appendix A.2</a> for tenant-specific registrations.<a href="#appendix-B.1.1-4.2.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="appendix-B.1.1-4.3">
-              <p id="appendix-B.1.1-4.3.1">GatewayRAS sets <code>act.iss</code> to <code>https://gateway.example/</code> and <code>act.sub</code>
-to <code>tool-gateway</code>. The IdP derives the same pair independently
-(<a href="#client-identity" class="auto internal xref">Section 4.4.3</a>).<a href="#appendix-B.1.1-4.3.1" class="pilcrow">¶</a></p>
+              <p id="appendix-B.1.1-4.3.1">In the assertion, GatewayRAS sets <code>act.iss</code> to
+<code>https://gateway.example/</code> and <code>act.sub</code> to <code>tool-gateway</code>. The IdP
+derives the same pair independently (<a href="#client-identity" class="auto internal xref">Section 4.4.3</a>).<a href="#appendix-B.1.1-4.3.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="appendix-B.1.1-4.4">
               <p id="appendix-B.1.1-4.4.1">For <code>tenant-123</code>, the IdP permits GatewayRAS to attest to its hops
@@ -5318,9 +5318,10 @@ TrackerRAS as a target and knows from configuration that it supports
           <h4 id="name-incoming-request-to-toolgat">
 <a href="#appendix-B.1.2" class="section-number selfRef">B.1.2. </a><a href="#name-incoming-request-to-toolgat" class="section-name selfRef">Incoming Request to ToolGateway</a>
           </h4>
-<p id="appendix-B.1.2-1">AgentApp presents a DPoP-bound access token issued by GatewayRAS
-(<a href="#example-gateway-root" class="auto internal xref">Appendix B.1.7</a>). The following excerpt shows the request
-headers.<a href="#appendix-B.1.2-1" class="pilcrow">¶</a></p>
+<p id="appendix-B.1.2-1">AgentApp presents a DPoP-bound access token issued by GatewayRAS. The
+token carries the handle for the root hop (H0), which the IdP recorded
+when it issued AgentApp's ID-JAG. <a href="#example-gateway-root" class="auto internal xref">Appendix B.1.7</a> shows the
+decoded token. The following excerpt shows the request headers.<a href="#appendix-B.1.2-1" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="appendix-B.1.2-2">
 <pre>
 POST /mcp HTTP/1.1
@@ -5355,7 +5356,7 @@ is valid and no cached tracker token qualifies
 GatewayRAS, its issuer (<a href="#assertion-token-exchange" class="auto internal xref">Section 4.3.3</a>). It never sends
 that token to the IdP or issue tracker. It uses its own credentials
 and DPoP key and sends neither AgentApp's proof nor a separate handle
-parameter.<a href="#appendix-B.1.3-1" class="pilcrow">¶</a></p>
+parameter. The target and scope appear only in the next exchange.<a href="#appendix-B.1.3-1" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="appendix-B.1.3-2">
 <pre>
 POST /token HTTP/1.1
@@ -5375,8 +5376,9 @@ grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Atoken-exchange
 </pre><a href="#appendix-B.1.3-2" class="pilcrow">¶</a>
 </div>
 <p id="appendix-B.1.3-3">GatewayRAS checks that ToolGateway operates the resource and that the
-authorization is active and bound to the root hop (H0)
-(<a href="#issuance-checks" class="auto internal xref">Section 4.3.1.2</a>). It binds the assertion to ToolGateway's key.<a href="#appendix-B.1.3-3" class="pilcrow">¶</a></p>
+authorization is active and bound to H0
+(<a href="#issuance-checks" class="auto internal xref">Section 4.3.1.2</a>). It binds the assertion to ToolGateway's key. See
+<a href="#assertion-claims" class="auto internal xref">Section 3.2</a> for the decoded assertion.<a href="#appendix-B.1.3-3" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="appendix-B.1.3-4">
 <pre>
 HTTP/1.1 200 OK
@@ -5540,13 +5542,15 @@ Alice.<a href="#appendix-B.1.5-9" class="pilcrow">¶</a></p>
           <h4 id="name-token-reuse-retries-and-par">
 <a href="#appendix-B.1.6" class="section-number selfRef">B.1.6. </a><a href="#name-token-reuse-retries-and-par" class="section-name selfRef">Token Reuse, Retries, and Partial Grants</a>
           </h4>
-<p id="appendix-B.1.6-1">After validating each incoming call, ToolGateway reuses a cached
-tracker token only if all three conditions hold (<a href="#token-reuse" class="auto internal xref">Appendix A.3</a>).<a href="#appendix-B.1.6-1" class="pilcrow">¶</a></p>
+<p id="appendix-B.1.6-1">After validating each incoming call, ToolGateway decides whether it can
+reuse a cached tracker token (<a href="#token-reuse" class="auto internal xref">Appendix A.3</a>). In this example, it does
+so only if all three of the following conditions hold.<a href="#appendix-B.1.6-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="appendix-B.1.6-2.1">
-              <p id="appendix-B.1.6-2.1.1">AgentApp presented the same incoming access token. Two redemptions
-of the same ID-JAG can differ in permission to continue
-(<a href="#hop-activation" class="auto internal xref">Section 4.2.1</a>).<a href="#appendix-B.1.6-2.1.1" class="pilcrow">¶</a></p>
+              <p id="appendix-B.1.6-2.1.1">AgentApp presented the same incoming access token, which establishes
+that the authorization is the same. A second redemption of AgentApp's
+ID-JAG can create a different authorization for H0 that does not permit
+continuation (<a href="#hop-activation" class="auto internal xref">Section 4.2.1</a>).<a href="#appendix-B.1.6-2.1.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="appendix-B.1.6-2.2">
               <p id="appendix-B.1.6-2.2.1">The OAuth client, actor, and DPoP key match.<a href="#appendix-B.1.6-2.2.1" class="pilcrow">¶</a></p>
@@ -5604,11 +5608,13 @@ Pragma: no-cache
 </div>
 <p id="appendix-B.1.6-6">The ID-JAG grants <code>tickets.read</code> and can omit <code>authorization_details</code>
 (<a href="#success-response" class="auto internal xref">Section 4.4.6</a>). Closing the ticket requires <code>tickets.write</code>.
-ToolGateway skips redemption and reports the missing permission to
-AgentApp without retrying. The incoming token already authorizes the
-gateway call. Broader gateway scope would not allow the update.
-Issuing the ID-JAG added a hop even though ToolGateway did not redeem it.<a href="#appendix-B.1.6-6" class="pilcrow">¶</a></p>
-<p id="appendix-B.1.6-7">See <a href="#client-recovery" class="auto internal xref">Section 4.6</a> for other errors and lost responses.<a href="#appendix-B.1.6-7" class="pilcrow">¶</a></p>
+ToolGateway skips redemption and does not retry. Issuing the ID-JAG added
+a hop even though ToolGateway did not redeem it.<a href="#appendix-B.1.6-6" class="pilcrow">¶</a></p>
+<p id="appendix-B.1.6-7">The incoming token still authorizes the call to ToolGateway. ToolGateway
+therefore reports the missing permission as the result of the operation,
+not as insufficient scope for the gateway. A broader gateway scope would
+not change the chain authorization.<a href="#appendix-B.1.6-7" class="pilcrow">¶</a></p>
+<p id="appendix-B.1.6-8">See <a href="#client-recovery" class="auto internal xref">Section 4.6</a> for other errors and lost responses.<a href="#appendix-B.1.6-8" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="example-gateway-root">
@@ -5644,10 +5650,12 @@ the issue tracker. The decoded root ID-JAG contains the handle for H0.<a href="#
 }
 </pre><a href="#appendix-B.1.7-2" class="pilcrow">¶</a>
 </div>
-<p id="appendix-B.1.7-3">AgentApp redeems the ID-JAG using <code>jwt-bearer</code>. The grant has no
-<code>cnf</code> claim. GatewayRAS permits continuation and binds H0 to the
-authorization. It also binds the access token to the key in AgentApp's
-DPoP proof (<a href="#ras-processing" class="auto internal xref">Section 4.2</a>). The decoded access token follows.<a href="#appendix-B.1.7-3" class="pilcrow">¶</a></p>
+<p id="appendix-B.1.7-3">AgentApp redeems the ID-JAG using <code>jwt-bearer</code>. GatewayRAS's policy
+permits continuation, so it binds the handle for H0, the ID-JAG's issuer,
+and its <code>tenant</code> to the authorization. The ID-JAG has no <code>cnf</code> claim, so
+GatewayRAS chooses whether to bind the access token to a key. Here it
+binds the token to the key in AgentApp's DPoP proof
+(<a href="#ras-processing" class="auto internal xref">Section 4.2</a>). The decoded access token follows.<a href="#appendix-B.1.7-3" class="pilcrow">¶</a></p>
 <div class="lang-json sourcecode" id="appendix-B.1.7-4">
 <pre>
 {
