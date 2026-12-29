@@ -3253,55 +3253,71 @@ The denial leaves the calendar authorization in effect.
 
 \[\[ To be removed before publication as an RFC ]]
 
-The authors seek feedback on the following questions, in order of
-importance.
+The authors seek feedback on the following questions.
 
-1. Evidence of acceptance. Is an assertion from a CAI the right evidence
-   for the IdP ({{rationale-grant-type}}), or could the IdP instead bind a
-   credential to the intended recipient? If CAIs remain, how can a false
-   attestation be detected? See
-   [#41](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/41)
-   and [#144](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/144).
+## Questions for Adoption {#open-adoption}
 
-2. Limits set at the root. Should the root exchange fix which targets a
-   chain can reach, or may tenant policy add targets to an active chain
-   ({{security-authorization}})? Should the root client be able to require
-   or prevent continuation? See
-   [#106](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/106).
+1. Evidence of acceptance. What evidence should the IdP accept? The CAI
+   attests to acceptance, permission to continue, and the workload's
+   association with the authorization ({{rationale-grant-type}}). The IdP
+   cannot independently detect a false attestation
+   ({{security-topology}}). Is this trust model sufficient, or could a
+   credential bound to the intended recipient establish the same facts?
+   If independent confirmation is needed, who could supply it? See
+   [#41](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/41).
 
-3. Access token binding. Should a RAS permit continuation from a bearer
-   access token ({{security-pop}})? When accepting a DPoP-bound ID-JAG,
-   should it also be able to issue a certificate-bound access token
-   {{RFC8705}}? See
-   [#110](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/110)
-   and [#139](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/139).
-
-4. Limits and optional features. Each new ID-JAG issued for a recurring
-   task uses a hop, so the task can exhaust its chain
-   ({{lifecycle-limits}}). Should limits treat such tasks differently, for
-   example by bounding the age of the hop being continued? Should the IdP
-   identify the limit that prevented continuation? Should idempotent retry
-   ({{validation-replay}}) stay in this specification? See
-   [#142](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/142),
-   [#145](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/145),
-   and [#212](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/212).
-
-5. Withdrawal at a RAS. After a RAS withdraws an authorization or its
-   handle binding, how soon must the CAI stop issuing assertions
-   ({{lifecycle-ending}})? See
-   [#107](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/107).
-
-6. Gateways that are not actors. Should a gateway be able to continue
-   access without becoming the actor that the target authorizes
-   ({{onward-actor}})? See
+2. Current actor. Which actor should the next service authorize? The
+   workload that presents the assertion becomes the current actor
+   ({{onward-actor}}). When would a target need to authorize an earlier
+   actor and identify the gateway separately? See
    [#138](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/138).
 
-7. Chains without a user. Should this specification support chains that
-   begin with a workload acting for itself, and grants other than
-   ID-JAG? See
-   [#140](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/140)
-   and
-   [#141](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/141).
+3. Limits set at the root. What should the root exchange fix? The IdP
+   records the permitted actors and targets, or records that current
+   policy determines them ({{chain-authorization}}). Should a policy
+   change be able to expand an active chain? Should the root client be
+   able to require or prevent continuation? See
+   [#106](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/106).
+
+## Questions for Technical Review {#open-technical}
+
+* Access token binding. Should a RAS permit continuation from a bearer
+  access token ({{security-pop}})? When accepting a DPoP-bound ID-JAG,
+  should it also be able to issue a certificate-bound access token
+  {{RFC8705}}? See
+  [#110](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/110)
+  and [#139](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/139).
+
+* Withdrawal at a RAS. After a RAS withdraws an authorization or its
+  handle binding, how soon must the CAI stop issuing assertions
+  ({{lifecycle-ending}})? See
+  [#107](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/107).
+
+* Continuation limits. Each new ID-JAG issued for a recurring task uses a
+  hop, so the task can exhaust its chain ({{lifecycle-limits}}). Should
+  limits treat such tasks differently, for example by bounding the age of
+  the hop being continued? Should this specification define how limits are
+  shared across chains? Should the IdP identify the limit that prevented
+  continuation? See
+  [#142](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/142)
+  and [#145](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/145).
+
+* Idempotent retry. Should this optional feature ({{validation-replay}})
+  stay in this specification or move to one that covers other single-use
+  grants? See
+  [#212](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/212).
+
+## Possible Extensions {#open-extensions}
+
+This specification requires a user, an accepted ID-JAG, and an IdP that
+both domains trust. Possible extensions include the following.
+
+* Continuation where no RAS has accepted an earlier ID-JAG. See
+  [#144](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/144).
+* Chains that begin with a workload acting for itself. See
+  [#140](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/140).
+* Grants other than ID-JAG. See
+  [#141](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/141).
 
 Other questions are in the [issue tracker](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues).
 
