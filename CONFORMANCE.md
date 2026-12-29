@@ -56,7 +56,7 @@ Unless a case says otherwise, assume:
 * Resulting state: the assertion is reserved; one child hop is recorded.
 * Retry: the response is the original grant, unchanged, and reports the
   granted `scope`, `mail.read`.
-* Sections: 4.4.4 (check 7), 4.4.4.2, 4.4.4.3, 4.4.6, B.1.6.
+* Sections: 4.4.4 (check 7), 4.4.4.2, 4.4.4.3, 4.4.6, B.1.7.
 
 ### 2. Details-only request, no detail granted
 
@@ -789,7 +789,7 @@ Unless a case says otherwise, assume:
   `invalid_request`. A separate CAI that relies on the token or on an
   introspection response cached before the removal can still issue
   assertions while that evidence remains valid.
-* Sections: 4.2, 4.2.1, 4.2.2, 4.3.1.2, 4.3.2, 4.3.2.1, 4.3.3.4, A.3, B.1.6,
+* Sections: 4.2, 4.2.1, 4.2.2, 4.3.1.2, 4.3.2, 4.3.2.1, 4.3.3.4, A.3, B.1.7,
   B.2.2.
 
 ### 50. A second ID-JAG for the same user and client
@@ -847,7 +847,7 @@ Unless a case says otherwise, assume:
   the same in both cases. ToolGateway proceeds if its trusted
   configuration establishes that the IdP supports continuation.
   Otherwise, it stops.
-* Sections: 4.3.3.3, 4.3.4, 4.3.5, 6.1, B.1.3.
+* Sections: 4.3.3.3, 4.3.4, 4.3.5, 6.1, B.1.4.
 
 ### 35. Unexpected token type
 
@@ -857,7 +857,7 @@ Unless a case says otherwise, assume:
   `issued_token_type` is missing or identifies a different token type.
 * Resulting state: ToolGateway does not forward the returned value
   to the next endpoint. ToolGateway's check does not undo issuance.
-* Sections: 4.3.3.3, 4.4.6, B.1.3, B.1.4.
+* Sections: 4.3.3.3, 4.4.6, B.1.4, B.1.5.
 
 ### 36. Missing or mismatched ID-JAG binding
 
@@ -867,7 +867,7 @@ Unless a case says otherwise, assume:
   the thumbprint of a different key.
 * Resulting state: ToolGateway detects the error when it checks the
   binding. It stops without sending a redemption request to TrackerRAS.
-* Sections: 4.4.2, 4.5, B.1.5.
+* Sections: 4.4.2, 4.5, B.1.6.
 
 ### 37. Target grant support and access token binding
 
@@ -890,7 +890,7 @@ Unless a case says otherwise, assume:
   `jwt-bearer`, the continuation exchange fails with `invalid_target` at
   the IdP. No assertion is reserved and no child hop is created. The
   same applies if the IdP has no information about grant support.
-* Sections: 4.2, 4.4.4.2, 4.4.4.3, 4.5, 6.2, B.1.5.
+* Sections: 4.2, 4.4.4.2, 4.4.4.3, 4.5, 6.2, B.1.6.
 
 ### 55. Missing DPoP proof at the target RAS
 
@@ -922,7 +922,7 @@ Unless a case says otherwise, assume:
   ID-JAG and a fresh proof containing that nonce. It requests neither a
   new assertion nor a new ID-JAG, so no hop is added. It does not use the
   nonce at another server.
-* Sections: 4.5, 4.6, B.1.6.
+* Sections: 4.5, 4.6, B.1.7.
 
 ### 53. Cached token for another API at the same RAS
 
@@ -945,7 +945,7 @@ Unless a case says otherwise, assume:
 * Resulting state: ToolGateway does not call the issue tracker API to
   close the ticket. It reports the missing permission to AgentApp and
   does not ask for a broader gateway scope.
-* Sections: 4.4.6, B.1.6.
+* Sections: 4.4.6, B.1.7.
 
 ## Session Identifiers
 
@@ -1001,7 +1001,7 @@ Unless a case says otherwise, assume:
   returns `access_denied` and issues no assertion, so no request
   reaches the IdP.
 * Sections: 4.3.1.2 (check 3), 4.3.3.4, 4.4.3, 4.4.4 (check 4), A.2,
-  B.1.1.
+  B.1.8.
 
 ### 47. Two clients map to one actor
 
