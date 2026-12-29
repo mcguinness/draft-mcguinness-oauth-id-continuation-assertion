@@ -2755,9 +2755,6 @@ Pragma: no-cache
 ~~~
 
 Here the access token carries the handle ({{example-gateway-root}}).
-A refreshed token for the same authorization can also support
-continuation. A token from an authorization code grant at GatewayRAS
-cannot.
 
 ### AgentApp Calls ToolGateway {#example-gateway-incoming}
 
@@ -2789,7 +2786,7 @@ is valid and no cached tracker token qualifies
 
 GatewayRAS also acts as the CAI ({{example-gateway-provisioning}}).
 ToolGateway sends the incoming access token as `subject_token` to
-GatewayRAS ({{assertion-token-exchange}}). It never sends
+GatewayRAS, its issuer ({{assertion-token-exchange}}). It never sends
 that token to the IdP or issue tracker. It uses its own credentials
 and DPoP key and sends neither AgentApp's proof nor a separate handle
 parameter. The target and scope appear only in the next exchange.
@@ -2813,8 +2810,10 @@ grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Atoken-exchange
 
 GatewayRAS checks that ToolGateway operates the resource and that the
 authorization is active and bound to H0
-({{issuance-checks}}). It binds the assertion to ToolGateway's key. See
-{{assertion-claims}} for the decoded assertion.
+({{issuance-checks}}). A refreshed token for the same authorization
+would also qualify. A token from an authorization code grant at
+GatewayRAS would not. GatewayRAS binds the assertion to ToolGateway's
+key. See {{assertion-claims}} for the decoded assertion.
 
 ~~~
 HTTP/1.1 200 OK
