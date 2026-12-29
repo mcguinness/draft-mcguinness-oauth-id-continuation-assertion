@@ -5,8 +5,8 @@
 Web Authorization Protocol                                 K. McGuinness
 Internet-Draft                                               Independent
 Intended status: Standards Track                              A. Parecki
-Expires: 1 July 2027                                                Okta
-                                                        28 December 2026
+Expires: 2 July 2027                                                Okta
+                                                        29 December 2026
 
 
       Identity Continuation Assertion for OAuth 2.0 Token Exchange
@@ -63,7 +63,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 1 July 2027.
+   This Internet-Draft will expire on 2 July 2027.
 
 Copyright Notice
 
@@ -983,8 +983,6 @@ Table of Contents
    Before relying on a handle in a token or introspection response, the
    CAI MUST establish through metadata (Section 6.2) or configuration
    that the RAS followed Section 4.2 when producing that evidence.
-   Advertising the continuation grant profile suffices unless the RAS
-   might have used an earlier draft (Appendix A.2).
 
    A handle in a valid token or active response then establishes
    acceptance and permission.  If evidence is incomplete, the CAI can
@@ -2161,6 +2159,9 @@ Table of Contents
       (Section 4.4.8).  Changes to root exchange, actor, or target
       policy alone leave the chain active.
 
+   *  Revoking one chain does not revoke other chains that share its
+      lifecycle anchor or limits.
+
    *  Revoking a subtree does not prevent an actor from obtaining an
       equivalent ID-JAG through another active hop.  For example, a
       fresh assertion for the parent can yield an equivalent ID-JAG on a
@@ -3036,22 +3037,6 @@ A.2.  Deployment Topologies
    RAS state or use fresh introspection.  A self-contained token such as
    a JWT [RFC9068] or a cached response can outlast the binding.
 
-   Earlier drafts used the same grant profile identifier but recorded
-   eligibility separately from the handle binding.  If a RAS might
-   follow one of those drafts, its metadata does not show that it
-   follows the binding rules in Section 4.2.  A separate CAI needs
-   configuration to establish that (Section 4.3.2.1).
-
-   When a RAS upgrades from one of those drafts, it removes the handle
-   binding from each authorization that does not permit continuation.
-   The CAI cannot rely on handles in tokens or cached introspection
-   responses produced before the upgrade.  It can check current RAS
-   state or obtain a fresh introspection response instead.
-
-   [[ The two preceding paragraphs and the exception for earlier
-   versions in Section 4.3.2.1 are to be removed before publication as
-   an RFC ]]
-
 A.3.  Client Registration and Provisioning
 
    Before deployment, check the configuration of each participant
@@ -3252,16 +3237,21 @@ A.6.1.  IdP-Mediated Continuation
 
    Continuation requires an available IdP trusted by both domains and
    typically costs three token requests.  Reusing a valid access token
-   can avoid those requests (Appendix A.4).
-
-   This specification does not define how to validate an attenuated
-   credential for continuation.  For other trust arrangements, see
-   [I-D.fletcher-oauth-txn-token-chaining-profile].
+   can avoid those requests (Appendix A.4).  For domains that do not
+   share a trusted IdP, [I-D.fletcher-oauth-txn-token-chaining-profile]
+   describes an alternative based on Transaction Tokens.
 
 A.6.2.  CAI Attestation and ID-JAG Redemption
 
    Receiving a caller's access token or ID-JAG conveys no authority to
-   use it as one's own.  Direct exchange [RFC8693] would need rules for
+   use it as one's own.  The access token authorizes the caller to
+   access the workload.  Validating the caller's proof of possession
+   neither gives the workload the caller's key nor establishes the
+   workload's authority to continue at the IdP.  Similarly, a RAS that
+   receives an ID-JAG as its audience is not authorized to present it as
+   another client.
+
+   Direct exchange of either token [RFC8693] would need rules for
    establishing that authority and binding it to the workload and key
    (Appendix C).  A handle alone proves neither RAS acceptance nor
    workload association.
@@ -3752,13 +3742,24 @@ B.2.1.  ExpenseAPI Forwards the Request
 
 B.2.2.  ExpenseService Exchanges the Transaction Token
 
-   ExpenseService sends the request in Appendix B.1.3 to its configured
-   Expense CAI with its own credential and DPoP key.  These parameters
-   replace the access token and its type.
+   ExpenseService sends the Transaction Token to its configured Expense
+   CAI as subject_token.  It authenticates with its own credential and
+   signs the DPoP proof with its own key.
 
-   subject_token=<expense-transaction-token>
+   POST /token HTTP/1.1
+   Host: cai.expenses.example
+   Content-Type: application/x-www-form-urlencoded
+   DPoP: <expense-service-proof-for-cai>
+
+   grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Atoken-exchange
+   &requested_token_type=
+     urn%3Aietf%3Aparams%3Aoauth%3Atoken-type%3Aidentity-continuation
+   &subject_token=<expense-transaction-token>
    &subject_token_type=
      urn%3Aietf%3Aparams%3Aoauth%3Atoken-type%3Atxn_token
+   &client_assertion_type=
+     urn%3Aietf%3Aparams%3Aoauth%3Aclient-assertion-type%3Ajwt-bearer
+   &client_assertion=<expense-service-client-jwt-for-cai>
 
    The CAI verifies the TT and checks TTS routing state for
    ExpenseService's assignment to AT1's authorization (Section 4.3.1.2).
@@ -3999,11 +4000,13 @@ Document History
 
    *  Stopped treating root client authentication as delegation, removed
       the actor-depth limit, and required inherited act objects to be
-      preserved unchanged.
+      preserved unchanged.  If policy forbids disclosing an act, the IdP
+      denies the request instead of shortening it.
 
    *  Simplified optional idempotent retry.  A retry comes from the same
-      OAuth client and skips only limits and authorization.  Removed the
-      request fingerprint, reservation states, and retry window.
+      OAuth client and skips only limits and authorization.  A direct
+      comparison of request parameters replaces the request fingerprint.
+      Removed the reservation states and retry window.
 
    *  Made a bound handle mean that the RAS permits continuation,
       replacing the eligibility record.  An access token supports
@@ -4013,6 +4016,8 @@ Document History
       scheduled requests and excluded authorization_details from CAI
       requests.  A separate CAI identifies the issuer of the accepted
       ID-JAG and verifies that the RAS applied the binding rules.
+      Removed the requirement that the CAI validate attenuated
+      credentials.
 
    *  Required clients to verify trust in the IdP independently of the
       CAI before retrieving its metadata, to check issued_token_type,
@@ -4026,14 +4031,16 @@ Document History
 
    *  Revised error codes and precedence.  The IdP now returns
       access_denied, instead of unauthorized_client or invalid_target,
-      when the actor may not continue or the audience is not permitted.
+      when the actor may not continue, the audience is not permitted, or
+      the user or client has no known identifier at the target RAS.
       unauthorized_client now reports only grant type restrictions.
       Added access_denied at the CAI, HTTP 503 for temporarily
       unavailable information, optional
       insufficient_user_authentication, and client recovery guidance.
 
-   *  Rewrote the introduction, reorganized Section 4 by protocol step,
-      and revised the examples and implementation guidance.
+   *  Rewrote the introduction, reorganized "Multi-Hop Cross-Domain
+      Access" by protocol step, and revised the examples and
+      implementation guidance.
 
    -02
 

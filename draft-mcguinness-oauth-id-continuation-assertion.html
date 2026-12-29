@@ -1061,7 +1061,7 @@ svg {
 </tr></thead>
 <tfoot><tr>
 <td class="left">McGuinness &amp; Parecki</td>
-<td class="center">Expires 1 July 2027</td>
+<td class="center">Expires 2 July 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1074,12 +1074,12 @@ svg {
 <dd class="internet-draft">draft-mcguinness-oauth-id-continuation-assertion-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-12-28" class="published">28 December 2026</time>
+<time datetime="2026-12-29" class="published">29 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Standards Track</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-07-01">1 July 2027</time></dd>
+<dd class="expires"><time datetime="2027-07-02">2 July 2027</time></dd>
 <dt class="label-authors">Authors:</dt>
 <dd class="authors">
 <div class="author">
@@ -1144,7 +1144,7 @@ repeat across services that support continuation.<a href="#section-abstract-2" c
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 1 July 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 2 July 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -2575,9 +2575,7 @@ depends on the chain's tenant, they also agree how the evidence
 identifies that tenant (<a href="#issuance-checks" class="auto internal xref">Section 4.3.1.2</a>).<a href="#section-4.3.2.1-4" class="pilcrow">¶</a></p>
 <p id="section-4.3.2.1-5">Before relying on a handle in a token or introspection response, the
 CAI <span class="bcp14">MUST</span> establish through metadata (<a href="#metadata-ras" class="auto internal xref">Section 6.2</a>) or configuration
-that the RAS followed <a href="#ras-processing" class="auto internal xref">Section 4.2</a> when producing that evidence.
-Advertising the continuation grant profile suffices unless the RAS
-might have used an earlier draft (<a href="#deployment-topologies" class="auto internal xref">Appendix A.2</a>).<a href="#section-4.3.2.1-5" class="pilcrow">¶</a></p>
+that the RAS followed <a href="#ras-processing" class="auto internal xref">Section 4.2</a> when producing that evidence.<a href="#section-4.3.2.1-5" class="pilcrow">¶</a></p>
 <p id="section-4.3.2.1-6">A handle in a valid token or active response then establishes
 acceptance and permission. If evidence is incomplete, the CAI can check
 current RAS state for that authorization. Without sufficient evidence
@@ -4134,20 +4132,24 @@ Changes to root exchange, actor, or target policy alone leave the
 chain active.<a href="#section-5.3-5.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-5.3-5.2">
-            <p id="section-5.3-5.2.1">Revoking a subtree does not prevent an actor from obtaining an
+            <p id="section-5.3-5.2.1">Revoking one chain does not revoke other chains that share its
+lifecycle anchor or limits.<a href="#section-5.3-5.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-5.3-5.3">
+            <p id="section-5.3-5.3.1">Revoking a subtree does not prevent an actor from obtaining an
 equivalent ID-JAG through another active hop. For example, a fresh
 assertion for the parent can yield an equivalent ID-JAG on a sibling
 hop if authorization, policy, and limits permit. Revoking the chain
 blocks continuation from all its hops. Blocking equivalent ID-JAGs
-through other chains requires policy.<a href="#section-5.3-5.2.1" class="pilcrow">¶</a></p>
+through other chains requires policy.<a href="#section-5.3-5.3.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-5.3-5.3">
-            <p id="section-5.3-5.3.1">RAS withdrawal affects only that authorization. Self-contained tokens
+          <li class="normal" id="section-5.3-5.4">
+            <p id="section-5.3-5.4.1">RAS withdrawal affects only that authorization. Self-contained tokens
 (<a href="#handle-propagation" class="auto internal xref">Section 4.3.2</a>) and cached introspection (Section 4 of
 <span>[<a href="#RFC7662" class="cite xref">RFC7662</a>]</span>) can delay detection. Existing assertions remain subject
 to <a href="#validation" class="auto internal xref">Section 4.4.4</a>. Other authorizations on the hop and descendants at
 other RASes can still continue unless the IdP revokes the subtree or
-ends the chain.<a href="#section-5.3-5.3.1" class="pilcrow">¶</a></p>
+ends the chain.<a href="#section-5.3-5.4.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 <p id="section-5.3-6">Each deployment determines how users and administrators review and
@@ -5288,18 +5290,6 @@ outlive the user's session.<a href="#appendix-A.1-5" class="pilcrow">¶</a></p>
 methods (<a href="#metadata-ras" class="auto internal xref">Section 6.2</a>). For prompt withdrawal, the CAI can check
 live RAS state or use fresh introspection. A self-contained token such
 as a JWT <span>[<a href="#RFC9068" class="cite xref">RFC9068</a>]</span> or a cached response can outlast the binding.<a href="#appendix-A.2-3" class="pilcrow">¶</a></p>
-<p id="appendix-A.2-4">Earlier drafts used the same grant profile identifier but recorded
-eligibility separately from the handle binding. If a RAS might follow
-one of those drafts, its metadata does not show that it follows the
-binding rules in <a href="#ras-processing" class="auto internal xref">Section 4.2</a>. A separate CAI needs configuration
-to establish that (<a href="#separate-cai" class="auto internal xref">Section 4.3.2.1</a>).<a href="#appendix-A.2-4" class="pilcrow">¶</a></p>
-<p id="appendix-A.2-5">When a RAS upgrades from one of those drafts, it removes the handle
-binding from each authorization that does not permit continuation.
-The CAI cannot rely on handles in tokens or cached introspection
-responses produced before the upgrade. It can check current RAS state
-or obtain a fresh introspection response instead.<a href="#appendix-A.2-5" class="pilcrow">¶</a></p>
-<p id="appendix-A.2-6">[[ The two preceding paragraphs and the exception for earlier versions
-in <a href="#separate-cai" class="auto internal xref">Section 4.3.2.1</a> are to be removed before publication as an RFC ]]<a href="#appendix-A.2-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="implementation-provisioning">
@@ -5579,10 +5569,9 @@ use offline attenuation within a domain and return to the IdP when
 crossing domains.<a href="#appendix-A.6.1-1" class="pilcrow">¶</a></p>
 <p id="appendix-A.6.1-2">Continuation requires an available IdP trusted by both domains and
 typically costs three token requests. Reusing a valid access token can
-avoid those requests (<a href="#token-reuse" class="auto internal xref">Appendix A.4</a>).<a href="#appendix-A.6.1-2" class="pilcrow">¶</a></p>
-<p id="appendix-A.6.1-3">This specification does not define how to validate an attenuated
-credential for continuation. For other trust arrangements, see
-<span>[<a href="#I-D.fletcher-oauth-txn-token-chaining-profile" class="cite xref">I-D.fletcher-oauth-txn-token-chaining-profile</a>]</span>.<a href="#appendix-A.6.1-3" class="pilcrow">¶</a></p>
+avoid those requests (<a href="#token-reuse" class="auto internal xref">Appendix A.4</a>). For domains that do not share a
+trusted IdP, <span>[<a href="#I-D.fletcher-oauth-txn-token-chaining-profile" class="cite xref">I-D.fletcher-oauth-txn-token-chaining-profile</a>]</span> describes
+an alternative based on Transaction Tokens.<a href="#appendix-A.6.1-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="rationale-grant-type">
@@ -5591,15 +5580,20 @@ credential for continuation. For other trust arrangements, see
 <a href="#appendix-A.6.2" class="section-number selfRef">A.6.2. </a><a href="#name-cai-attestation-and-id-jag-" class="section-name selfRef">CAI Attestation and ID-JAG Redemption</a>
           </h4>
 <p id="appendix-A.6.2-1">Receiving a caller's access token or ID-JAG conveys no authority to use
-it as one's own. Direct exchange <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> would need rules for
+it as one's own. The access token authorizes the caller to access the
+workload. Validating the caller's proof of possession neither gives the
+workload the caller's key nor establishes the workload's authority to
+continue at the IdP. Similarly, a RAS that receives an ID-JAG as its
+audience is not authorized to present it as another client.<a href="#appendix-A.6.2-1" class="pilcrow">¶</a></p>
+<p id="appendix-A.6.2-2">Direct exchange of either token <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> would need rules for
 establishing that authority and binding it to the workload and key
 (<a href="#open-items" class="auto internal xref">Appendix C</a>). A handle alone proves neither RAS acceptance nor
-workload association.<a href="#appendix-A.6.2-1" class="pilcrow">¶</a></p>
-<p id="appendix-A.6.2-2">The CAI supplies that evidence (<a href="#assertion-issuance" class="auto internal xref">Section 4.3</a>). Asymmetric
+workload association.<a href="#appendix-A.6.2-2" class="pilcrow">¶</a></p>
+<p id="appendix-A.6.2-3">The CAI supplies that evidence (<a href="#assertion-issuance" class="auto internal xref">Section 4.3</a>). Asymmetric
 signing avoids shared secrets. TLS protects transport, but the workload
 can read the assertion. The target RAS redeems the DPoP-bound ID-JAG
 without processing the assertion or trusting the CAI
-(<a href="#onward-redemption" class="auto internal xref">Section 4.5</a>).<a href="#appendix-A.6.2-2" class="pilcrow">¶</a></p>
+(<a href="#onward-redemption" class="auto internal xref">Section 4.5</a>).<a href="#appendix-A.6.2-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="rationale-handles">
@@ -6198,14 +6192,25 @@ specification defines no carrier schema.<a href="#appendix-B.2.1-6" class="pilcr
           <h4 id="name-expenseservice-exchanges-th">
 <a href="#appendix-B.2.2" class="section-number selfRef">B.2.2. </a><a href="#name-expenseservice-exchanges-th" class="section-name selfRef">ExpenseService Exchanges the Transaction Token</a>
           </h4>
-<p id="appendix-B.2.2-1">ExpenseService sends the request in <a href="#example-gateway-ica" class="auto internal xref">Appendix B.1.3</a> to its
-configured Expense CAI with its own credential and DPoP key. These
-parameters replace the access token and its type.<a href="#appendix-B.2.2-1" class="pilcrow">¶</a></p>
+<p id="appendix-B.2.2-1">ExpenseService sends the Transaction Token to its configured Expense CAI
+as <code>subject_token</code>. It authenticates with its own credential and signs
+the DPoP proof with its own key.<a href="#appendix-B.2.2-1" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="appendix-B.2.2-2">
 <pre>
-subject_token=&lt;expense-transaction-token&gt;
+POST /token HTTP/1.1
+Host: cai.expenses.example
+Content-Type: application/x-www-form-urlencoded
+DPoP: &lt;expense-service-proof-for-cai&gt;
+
+grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Atoken-exchange
+&amp;requested_token_type=
+  urn%3Aietf%3Aparams%3Aoauth%3Atoken-type%3Aidentity-continuation
+&amp;subject_token=&lt;expense-transaction-token&gt;
 &amp;subject_token_type=
   urn%3Aietf%3Aparams%3Aoauth%3Atoken-type%3Atxn_token
+&amp;client_assertion_type=
+  urn%3Aietf%3Aparams%3Aoauth%3Aclient-assertion-type%3Ajwt-bearer
+&amp;client_assertion=&lt;expense-service-client-jwt-for-cai&gt;
 </pre><a href="#appendix-B.2.2-2" class="pilcrow">¶</a>
 </div>
 <p id="appendix-B.2.2-3">The CAI verifies the TT and checks TTS routing state for
@@ -6504,12 +6509,14 @@ disabled.<a href="#appendix-E-3.2.1" class="pilcrow">¶</a></p>
         <li class="normal" id="appendix-E-3.3">
           <p id="appendix-E-3.3.1">Stopped treating root client authentication as delegation, removed the
 actor-depth limit, and required inherited <code>act</code> objects to be preserved
-unchanged.<a href="#appendix-E-3.3.1" class="pilcrow">¶</a></p>
+unchanged. If policy forbids disclosing an <code>act</code>, the IdP denies the
+request instead of shortening it.<a href="#appendix-E-3.3.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-E-3.4">
           <p id="appendix-E-3.4.1">Simplified optional idempotent retry. A retry comes from the same OAuth
-client and skips only limits and authorization. Removed the request
-fingerprint, reservation states, and retry window.<a href="#appendix-E-3.4.1" class="pilcrow">¶</a></p>
+client and skips only limits and authorization. A direct comparison of
+request parameters replaces the request fingerprint. Removed the
+reservation states and retry window.<a href="#appendix-E-3.4.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-E-3.5">
           <p id="appendix-E-3.5.1">Made a bound handle mean that the RAS permits continuation, replacing
@@ -6520,7 +6527,8 @@ the hop of the ID-JAG used to obtain it.<a href="#appendix-E-3.5.1" class="pilcr
           <p id="appendix-E-3.6.1">Required authenticated actor assignment for forwarded and scheduled
 requests and excluded <code>authorization_details</code> from CAI requests. A
 separate CAI identifies the issuer of the accepted ID-JAG and verifies
-that the RAS applied the binding rules.<a href="#appendix-E-3.6.1" class="pilcrow">¶</a></p>
+that the RAS applied the binding rules. Removed the requirement that the
+CAI validate attenuated credentials.<a href="#appendix-E-3.6.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-E-3.7">
           <p id="appendix-E-3.7.1">Required clients to verify trust in the IdP independently of the CAI
@@ -6536,15 +6544,16 @@ of 3072 bits.<a href="#appendix-E-3.8.1" class="pilcrow">¶</a></p>
         <li class="normal" id="appendix-E-3.9">
           <p id="appendix-E-3.9.1">Revised error codes and precedence. The IdP now returns
 <code>access_denied</code>, instead of <code>unauthorized_client</code> or <code>invalid_target</code>,
-when the actor may not continue or the audience is not permitted.
+when the actor may not continue, the audience is not permitted, or the
+user or client has no known identifier at the target RAS.
 <code>unauthorized_client</code> now reports only grant type restrictions. Added
 <code>access_denied</code> at the CAI, HTTP 503 for temporarily unavailable
 information, optional <code>insufficient_user_authentication</code>, and client
 recovery guidance.<a href="#appendix-E-3.9.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-E-3.10">
-          <p id="appendix-E-3.10.1">Rewrote the introduction, reorganized Section 4 by protocol step, and
-revised the examples and implementation guidance.<a href="#appendix-E-3.10.1" class="pilcrow">¶</a></p>
+          <p id="appendix-E-3.10.1">Rewrote the introduction, reorganized "Multi-Hop Cross-Domain Access"
+by protocol step, and revised the examples and implementation guidance.<a href="#appendix-E-3.10.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <p id="appendix-E-4">-02<a href="#appendix-E-4" class="pilcrow">¶</a></p>
