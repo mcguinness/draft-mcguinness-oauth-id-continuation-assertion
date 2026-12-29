@@ -2652,9 +2652,9 @@ of each request ({{RFC9449}}).
 * ToolGateway trusts `https://idp.example/` for continuation from
   GatewayRAS. Its IdP registration covers all tenants. See
   {{implementation-provisioning}} for tenant-specific registrations.
-* GatewayRAS sets `act.iss` to `https://gateway.example/` and `act.sub`
-  to `tool-gateway`. The IdP derives the same pair independently
-  ({{client-identity}}).
+* In the assertion, GatewayRAS sets `act.iss` to
+  `https://gateway.example/` and `act.sub` to `tool-gateway`. The IdP
+  derives the same pair independently ({{client-identity}}).
 * For `tenant-123`, the IdP permits GatewayRAS to attest to its hops
   and authorizes its pairing with ToolGateway's identity authority,
   `https://gateway.example/` ({{issuer-trust}}). The IdP maps
@@ -2665,9 +2665,10 @@ of each request ({{RFC9449}}).
 
 ### Incoming Request to ToolGateway {#example-gateway-incoming}
 
-AgentApp presents a DPoP-bound access token issued by GatewayRAS
-({{example-gateway-root}}). The following excerpt shows the request
-headers.
+AgentApp presents a DPoP-bound access token issued by GatewayRAS. The
+token carries the handle for the root hop (H0), which the IdP recorded
+when it issued AgentApp's ID-JAG. {{example-gateway-root}} shows the
+decoded token. The following excerpt shows the request headers.
 
 ~~~
 POST /mcp HTTP/1.1
@@ -2714,7 +2715,7 @@ grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Atoken-exchange
 ~~~
 
 GatewayRAS checks that ToolGateway operates the resource and that the
-authorization is active and bound to the root hop (H0)
+authorization is active and bound to H0
 ({{issuance-checks}}). It binds the assertion to ToolGateway's key. See
 {{assertion-claims}} for the decoded assertion.
 
