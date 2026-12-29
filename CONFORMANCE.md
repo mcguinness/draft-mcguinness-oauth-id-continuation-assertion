@@ -530,8 +530,12 @@ Unless a case says otherwise, assume:
   identifies the authorization.
 * Variant: the actor still holds an unexpired ID-JAG, access token, or
   refresh token for the target from an earlier run. It does not use them
-  for the new run and requests a fresh assertion. If the task has been
-  disabled, the CAI refuses and the run does not reach the target.
+  for the new run and requests a fresh assertion. Neither the IdP nor the
+  target RAS can detect a client that uses them.
+* Variant: the task is disabled after the service issues the Transaction
+  Token but before the CAI processes it. The CAI finds the task
+  authorization inactive and returns `invalid_request`. If the task is
+  disabled earlier, the service issues no Transaction Token.
 * Sections: 4.2.1, 4.3, 4.3.1, 4.3.1.1, 4.3.1.2, 4.3.2, 4.3.2.1, 4.3.3.1,
   4.3.3.2, 4.3.3.3, 4.3.3.4, 4.3.4, 4.3.5, 4.4.4.2, 7.2, A.3, B.3.
 
@@ -1074,7 +1078,9 @@ Unless a case says otherwise, assume:
   without reserving the assertion or adding a hop.
 * Contrast: the chain authorization records TrackerRAS as a permitted
   target. It records neither the permitted access there nor that current
-  policy determines it. The response is the same.
+  policy determines it. No resource or scope is permitted, so the IdP
+  returns `invalid_target` or `invalid_scope` without reserving the
+  assertion or adding a hop.
 * Sections: 4.4.4 (check 7), 4.4.4.3, 5.1, 7.2.
 
 ## Handle Binding

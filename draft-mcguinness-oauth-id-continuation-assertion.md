@@ -889,12 +889,11 @@ Transaction Token Service and presents the resulting Transaction Token to
 the CAI. With another issuance method, the actor can name the task to the
 CAI directly ({{other-issuance}}).
 
-Each scheduled run requires a fresh assertion, even if the actor still
-holds a valid credential for the target from an earlier run. The CAI MUST
-resolve the handle afresh from the active, durable RAS authorization for
-that task.
-A scheduler-supplied handle cannot establish the binding
-({{security-authorization}}).
+Each scheduled run requires a fresh assertion. The client MUST NOT use an
+ID-JAG, or an access token or refresh token from a target RAS, that it
+obtained for an earlier run. The CAI MUST resolve the handle afresh from
+the active, durable RAS authorization for that task. A scheduler-supplied
+handle cannot establish the binding ({{security-authorization}}).
 
 A RAS acting as CAI reads its own binding. The RAS can withdraw the
 authorization or remove the binding before the token expires. If the
@@ -935,10 +934,11 @@ Before relying on a handle in a token or introspection response, the
 CAI MUST establish through metadata ({{metadata-ras}}) or configuration
 that the RAS followed {{ras-processing}} when producing that evidence.
 
-A handle in a valid token or active response then establishes
-acceptance and permission. If evidence is incomplete, the CAI can check
-current RAS state for that authorization. Without sufficient evidence
-it issues no assertion.
+Subject to the freshness requirements in {{handle-propagation}}, a handle
+in a valid token or active response then establishes acceptance and
+permission. If evidence is incomplete, the CAI can check current RAS state
+for that authorization. Without sufficient evidence it issues no
+assertion.
 
 ### Issuance by Token Exchange {#assertion-token-exchange}
 
@@ -2660,8 +2660,9 @@ Until the ID-JAG expires, the client can present it again to replace the
 access token, unless the target RAS accepts each ID-JAG only once
 (Section 4.4.4 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 After that, replacing the access token requires a new continuation
-unless that RAS issued a refresh token. The first condition for reuse
-also applies to presenting the ID-JAG again and to using a refresh token.
+unless that RAS issued a refresh token. Presenting the ID-JAG again or
+using a refresh token also requires the same incoming authorization and,
+for a scheduled task, the same run.
 
 # Examples {#examples}
 
