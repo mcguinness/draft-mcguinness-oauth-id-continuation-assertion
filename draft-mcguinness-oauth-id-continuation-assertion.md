@@ -2864,12 +2864,14 @@ Alice.
 
 ### Token Reuse, Retries, and Partial Grants {#example-gateway-checklist}
 
-After validating each incoming call, ToolGateway reuses a cached
-tracker token only if all three conditions hold ({{token-reuse}}).
+After validating each incoming call, ToolGateway decides whether it can
+reuse a cached tracker token ({{token-reuse}}). In this example, it does
+so only if all three of the following conditions hold.
 
-* AgentApp presented the same incoming access token. Two redemptions
-  of the same ID-JAG can differ in permission to continue
-  ({{hop-activation}}).
+* AgentApp presented the same incoming access token, which establishes
+  that the authorization is the same. A second redemption of AgentApp's
+  ID-JAG can create a different authorization for H0 that does not permit
+  continuation ({{hop-activation}}).
 * The OAuth client, actor, and DPoP key match.
 * The tracker token is still valid and covers the API and operation.
 
