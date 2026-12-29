@@ -2694,7 +2694,7 @@ ToolGateway sends the incoming access token as `subject_token` to
 GatewayRAS, its issuer ({{assertion-token-exchange}}). It never sends
 that token to the IdP or issue tracker. It uses its own credentials
 and DPoP key and sends neither AgentApp's proof nor a separate handle
-parameter.
+parameter. The target and scope appear only in the next exchange.
 
 ~~~
 POST /token HTTP/1.1
@@ -2715,7 +2715,8 @@ grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Atoken-exchange
 
 GatewayRAS checks that ToolGateway operates the resource and that the
 authorization is active and bound to the root hop (H0)
-({{issuance-checks}}). It binds the assertion to ToolGateway's key.
+({{issuance-checks}}). It binds the assertion to ToolGateway's key. See
+{{assertion-claims}} for the decoded assertion.
 
 ~~~
 HTTP/1.1 200 OK
