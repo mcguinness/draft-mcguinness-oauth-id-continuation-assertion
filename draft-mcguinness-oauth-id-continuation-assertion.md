@@ -133,7 +133,7 @@ to another client. It may have neither the user's identity assertion
 nor a refresh token. Exchanging its caller's access token at the IdP is
 also insufficient. That token authorizes the caller to use the workload.
 It gives the IdP no evidence that the workload may continue the caller's
-access to another domain ({{rationale-grant-type}}).
+access to another domain.
 
 This specification adds two steps that let the workload obtain its own
 grant for the same user.
@@ -348,6 +348,16 @@ continuation. GatewayRAS issues assertions from its own state, so the
 example needs neither a separate CAI nor a Transaction Token. AgentApp
 needs no changes. TrackerRAS needs only the base profile and the DPoP-bound
 JWT grant. {{minimal-implementation}} lists each party's responsibilities.
+
+Support for the following features is optional.
+
+* A separate CAI ({{separate-cai}}).
+* Chains anchored to an OAuth grant, which can continue after the user
+  logs out ({{lifecycle-anchors}}).
+* Revocation of part of a chain ({{lifecycle-ending}}).
+* Limits other than the required hop-count limit for each chain
+  ({{lifecycle-limits}}).
+* Idempotent retry ({{validation-replay}}).
 
 # Conventions and Definitions {#terms}
 
@@ -1345,8 +1355,6 @@ missing or incorrect required nonce, and `invalid_dpop_proof` for a
 missing proof or any other defect. It still compares the proof's key
 with `cnf.jkt` in the listed order.
 
-{{implementation-state}} summarizes the effects on IdP state.
-
 #### Assertion Format and Signature {#assertion-validation}
 
 The IdP verifies all of the following.
@@ -1763,7 +1771,7 @@ If a well-formed request with a fresh assertion again fails with
 `invalid_request`, possible causes include the following.
 
 * The chain has ended and the IdP has discarded its hop records
-  ({{implementation-state}}), so the IdP cannot resolve the handle
+  ({{lifecycle}}), so the IdP cannot resolve the handle
   ({{validation}}).
 * The CAI and the IdP map the client to different actor identities
   ({{validation}}, {{implementation-provisioning}}).
@@ -1814,8 +1822,9 @@ Retrying the exchange does not make a later API call idempotent.
 # Chain Authorization and Lifetime {#lifecycle}
 
 A chain is active only while its anchor is valid ({{lifecycle-anchors}}).
-When the chain ends, no hop can continue. Revoking a chain or subtree
-does not invalidate issued ID-JAGs or access tokens.
+The IdP retains its record of each hop for the chain's lifetime. When the
+chain ends, no hop can continue. Revoking a chain or subtree does not
+invalidate issued ID-JAGs or access tokens.
 
 Credentials expire independently of the chain. The IdP rejects an
 expired assertion even on retry ({{validation-replay}}), the RAS rejects
@@ -2519,73 +2528,49 @@ following capabilities to the base profile.
 The IdP and the RAS each keep their own authorization state and do not
 need to synchronize it ({{hop-activation}}). The IdP enforces single use
 and the hop-count limit for each chain, even for concurrent requests
-({{validation-replay}}, {{lifecycle-limits}}). {{implementation-state}}
-summarizes how each request affects IdP state. {{example-gateway}} shows
+({{validation-replay}}, {{lifecycle-limits}}). {{example-gateway}} shows
 the requests and responses.
-
-Grant anchors, subtree revocation, limits other than the hop-count limit,
-idempotent retry, and a separate CAI are optional. Only grant anchors let
-chains outlive the user's session.
 
 ## Client Registration and Provisioning {#implementation-provisioning}
 
-Before deployment, check the configuration of each participant
-({{example-gateway-provisioning}}).
+The participants need the following configuration before deployment.
+{{example-gateway-provisioning}} gives an example.
 
 * The continuing client needs the following.
 
-  * Credentials at the CAI and the IdP, any credentials the target RAS
-    requires, and one DPoP key for the three requests in this
-    continuation ({{overview-continuation}}, {{privacy}}). At each
-    endpoint, the key needs to work with an algorithm the server accepts.
-    A server can list these algorithms in its
-    `dpop_signing_alg_values_supported` metadata (Section 5.1 of
-    {{RFC9449}}).
-  * Configuration that identifies the CAI for each RAS and how it issues
-    assertions, because RAS metadata shows neither ({{metadata-ras}}). If
-    the RAS acts as the CAI and issues assertions by Token Exchange, the
-    client can use the `token_endpoint` in the RAS's metadata.
-  * A record of which IdPs it trusts for continuation from each RAS,
-    independently of the CAI response ({{idp-issuer-validation}}).
-  * If the IdP's registrations are tenant-specific, trusted context for
-    selecting the registration for the chain's tenant, such as a tenant
-    identifier in a validated access token. This specification
-    defines no tenant identifier in the assertion or the CAI response.
+  * Credentials at the CAI and the IdP, and any that the target RAS
+    requires.
+  * A DPoP key whose algorithm the CAI, the IdP, and the target RAS all
+    accept.
+  * The CAI for each RAS and how that CAI issues assertions. RAS
+    metadata shows neither ({{metadata-ras}}).
+  * The IdPs it trusts for continuation from each RAS
+    ({{idp-issuer-validation}}).
+  * If its registrations at the IdP are tenant-specific, trusted context
+    for selecting the one for the chain's tenant, such as a tenant
+    identifier in a validated access token. This specification defines no
+    tenant identifier in the assertion or the CAI response.
 
-* The CAI needs a way to associate the continuing client with the RAS
-  authorization ({{issuance-checks}}).
-
-  * For a direct request, its registration or configuration of the
-    client identifies the protected resources the client operates.
-  * For a forwarded request or a scheduled run, authenticated state
-    identifies the assigned workload.
+* For direct requests, the CAI needs to know which protected resources
+  the client operates. For forwarded requests and scheduled runs, it needs
+  authenticated evidence that the work is assigned to the client
+  ({{issuance-checks}}).
 
 * The IdP needs the following.
 
-  * The continuing client's actor mapping and issuer pairing. The CAI
-    and the IdP need to map the client's registrations to the same
-    canonical actor identity ({{issuance-checks}}, {{client-identity}}).
-    Otherwise every continuation fails the `act` comparison with
+  * A mapping from the client to the same canonical actor identity that
+    the CAI uses, for each tenant whose chains the client continues
+    ({{client-identity}}). Otherwise, continuation fails with
     `invalid_request`.
   * The client's identifier at the target RAS ({{onward-actor}}).
-  * If its registrations are tenant-specific, a client registration that
-    applies to each tenant whose chains the client continues
-    ({{client-identity}}).
-  * A signing algorithm that it and the CAI both support, allowed for
-    that CAI, and the CAI's verification key for that algorithm
-    ({{names}}, {{issuer-trust}}). The protocol does not negotiate the
-    algorithm, so the IdP and the CAI agree on it before the CAI issues
-    assertions. The algorithms the IdP advertises for ID Tokens,
-    ID-JAGs, and DPoP proofs do not show which ones it accepts from a
-    CAI.
+  * The permitted pairings of CAIs and actor identity authorities for
+    each tenant ({{issuer-trust}}).
+  * The CAI's verification key and an algorithm agreed with the CAI
+    ({{names}}, {{issuer-trust}}). The protocol does not negotiate this
+    algorithm. The algorithms the IdP advertises for ID Tokens, ID-JAGs,
+    and DPoP proofs do not show which ones it accepts from a CAI.
   * For `ML-DSA-65`, a token endpoint that accepts larger requests. The
     signature alone takes 4,412 characters in the assertion.
-
-* Each RAS from which workloads continue lists the continuation grant
-  profile in its metadata ({{metadata-ras}}).
-
-* The target RAS supports `jwt-dpop` ({{onward-redemption}}). Otherwise,
-  the IdP returns `invalid_target` ({{continuation-authorization}}).
 
 ## Access Token Reuse {#token-reuse}
 
@@ -2612,39 +2597,6 @@ access token, unless the target RAS accepts each ID-JAG only once
 (Section 4.4.4 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 After that, replacing the access token requires a new continuation
 unless that RAS issued a refresh token.
-
-## Effects on IdP State {#implementation-state}
-
-Each presentation of an assertion at the IdP has the following effects.
-
-| Event | Reservation | Child hop | Response |
-|:------|:------------|:----------|:---------|
-| Check fails | Unchanged | None added | Error for that check ({{validation}}) |
-| Limit exceeded | None created | None added | `invalid_grant` |
-| Reservation race lost, even if over limit | Held by the other request | None added | `invalid_request` |
-| ID-JAG issued | Created | Added | New ID-JAG |
-| Idempotent retry succeeds | Unchanged | None added | Original ID-JAG |
-| Data needed for current step unavailable | May exist | May exist | HTTP 503 ({{error-response}}) |
-
-The IdP retains hops for the chain's lifetime.
-
-## CAI Attestation and ID-JAG Redemption {#rationale-grant-type}
-
-Receiving a caller's access token or ID-JAG conveys no authority to use
-it as one's own. The access token authorizes the caller to access the
-workload. Validating the caller's proof of possession neither gives the
-workload the caller's key nor establishes the workload's authority to
-continue at the IdP. Similarly, a RAS that receives an ID-JAG as its
-audience is not authorized to present it as another client.
-
-Direct exchange of either token {{RFC8693}} would still need evidence of
-that authority, bound to the workload and its key. A handle alone proves
-neither RAS acceptance nor workload association.
-
-The CAI supplies that evidence ({{assertion-issuance}}). The assertion is
-not encrypted, so the workload can read it. The target RAS redeems the
-DPoP-bound ID-JAG without processing the assertion or trusting the CAI
-({{onward-redemption}}).
 
 # Examples {#examples}
 
@@ -3268,7 +3220,7 @@ The authors seek feedback on the following questions.
 
 1. What evidence should the IdP accept? The CAI
    attests to acceptance, permission to continue, and the workload's
-   association with the authorization ({{rationale-grant-type}}). The IdP
+   association with the authorization ({{issuance-checks}}). The IdP
    cannot independently detect a false attestation
    ({{security-topology}}). Is this trust model sufficient, or could a
    credential bound to the intended recipient establish the same facts?
