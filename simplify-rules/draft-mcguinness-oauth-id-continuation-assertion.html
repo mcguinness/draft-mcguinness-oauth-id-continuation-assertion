@@ -1612,10 +1612,10 @@ cannot infer from issuance.<a href="#section-1-9" class="pilcrow">¶</a></p>
           <p id="section-1-10.3.1">The workload is associated with that authorization.<a href="#section-1-10.3.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
-<p id="section-1-11">The IdP relies on the CAI for these facts and cannot detect a false
-attestation (<a href="#security-topology" class="auto internal xref">Section 7.5</a>). It therefore trusts each CAI only for
-particular tenants and RASes (<a href="#issuer-trust" class="auto internal xref">Section 6.3</a>). The IdP also keeps state
-for each chain so that it can enforce limits and revocation
+<p id="section-1-11">The IdP relies on the CAI for these facts and cannot independently detect
+a false attestation (<a href="#security-topology" class="auto internal xref">Section 7.5</a>). It therefore trusts each CAI
+only for particular tenants and RASes (<a href="#issuer-trust" class="auto internal xref">Section 6.3</a>). The IdP also
+keeps state for each chain so that it can enforce limits and revocation
 (<a href="#lifecycle" class="auto internal xref">Section 5</a>).<a href="#section-1-11" class="pilcrow">¶</a></p>
 <p id="section-1-12">The IdP enables continuation according to tenant policy and decides
 whether to issue each ID-JAG. Each RAS decides what access to grant and,
@@ -3233,31 +3233,30 @@ unchanged. For unavailable reservation state, see <a href="#error-response" clas
 <p id="section-4.4.4.2-3">The IdP <span class="bcp14">MUST</span> retain reservations through <code>exp</code> plus clock skew. The same
 skew applies to <code>iat</code>, <code>exp</code>, and <code>nbf</code> and <span class="bcp14">SHOULD NOT</span> exceed 60 seconds.<a href="#section-4.4.4.2-3" class="pilcrow">¶</a></p>
 <p id="section-4.4.4.2-4">An IdP <span class="bcp14">MAY</span> offer idempotent retry, which lets a client recover from a lost
-response. The IdP returns the grant it already issued for the assertion
-instead of rejecting the repeated request. It <span class="bcp14">MUST</span> do so only if all of
-the following conditions are met.<a href="#section-4.4.4.2-4" class="pilcrow">¶</a></p>
+response by sending the same request again. For a reserved assertion, the
+replay check then passes if the grant issued for the assertion is
+unexpired and the request matches the original. Without a recorded child
+hop, no grant has been issued and the replay check fails.<a href="#section-4.4.4.2-4" class="pilcrow">¶</a></p>
+<p id="section-4.4.4.2-5">A request matches only if both of the following conditions are met.<a href="#section-4.4.4.2-5" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-4.4.4.2-5.1">
-                <p id="section-4.4.4.2-5.1.1">The grant is unexpired.<a href="#section-4.4.4.2-5.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-4.4.4.2-6.1">
+                <p id="section-4.4.4.2-6.1.1">It comes from the same OAuth client. Another client mapped to the same
+actor does not match.<a href="#section-4.4.4.2-6.1.1" class="pilcrow">¶</a></p>
 </li>
-              <li class="normal" id="section-4.4.4.2-5.2">
-                <p id="section-4.4.4.2-5.2.1">The request comes from the same OAuth client. Another client mapped to
-the same actor does not qualify.<a href="#section-4.4.4.2-5.2.1" class="pilcrow">¶</a></p>
-</li>
-              <li class="normal" id="section-4.4.4.2-5.3">
-                <p id="section-4.4.4.2-5.3.1">The request has the same parameters and values as the original, apart
-from client authentication.<a href="#section-4.4.4.2-5.3.1" class="pilcrow">¶</a></p>
-</li>
-              <li class="normal" id="section-4.4.4.2-5.4">
-                <p id="section-4.4.4.2-5.4.1">The request passes the other checks in <a href="#validation" class="auto internal xref">Section 4.4.4</a>, except for the
-limits and <a href="#continuation-authorization" class="auto internal xref">Section 4.4.4.3</a>. The chain is therefore still
-active, and neither the presented hop nor any ancestor is revoked.<a href="#section-4.4.4.2-5.4.1" class="pilcrow">¶</a></p>
+              <li class="normal" id="section-4.4.4.2-6.2">
+                <p id="section-4.4.4.2-6.2.1">It has the same parameters and values after form decoding, apart from
+client authentication. The IdP compares <code>scope</code> and <code>resource</code> as sets.<a href="#section-4.4.4.2-6.2.1" class="pilcrow">¶</a></p>
 </li>
             </ul>
-<p id="section-4.4.4.2-6">The IdP returns the grant unchanged and adds no hop. Any <code>expires_in</code>
-gives the remaining lifetime of the grant.<a href="#section-4.4.4.2-6" class="pilcrow">¶</a></p>
-<p id="section-4.4.4.2-7">Single use establishes neither RAS acceptance nor evidence freshness
-(<a href="#handle-propagation" class="auto internal xref">Section 4.3.2</a>).<a href="#section-4.4.4.2-7" class="pilcrow">¶</a></p>
+<p id="section-4.4.4.2-7">The IdP then continues validation, skipping only the limits and
+<a href="#continuation-authorization" class="auto internal xref">Section 4.4.4.3</a>. It still checks the status of the chain,
+the presented hop, and its ancestors. On success, the IdP <span class="bcp14">MUST</span> return the
+original grant unchanged, which adds no hop. Any <code>expires_in</code> gives the
+grant's remaining lifetime.<a href="#section-4.4.4.2-7" class="pilcrow">¶</a></p>
+<p id="section-4.4.4.2-8">Revoking only the child hop does not prevent recovery of the original
+ID-JAG. The child remains revoked.<a href="#section-4.4.4.2-8" class="pilcrow">¶</a></p>
+<p id="section-4.4.4.2-9">Single use establishes neither RAS acceptance nor evidence freshness
+(<a href="#handle-propagation" class="auto internal xref">Section 4.3.2</a>).<a href="#section-4.4.4.2-9" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="continuation-authorization">
@@ -4038,12 +4037,14 @@ can result from one root exchange. It also prevents a workload from
 extending a chain indefinitely by continuing as itself.<a href="#section-5.4-1" class="pilcrow">¶</a></p>
 <p id="section-5.4-2">Hop count includes the root and every hop on every branch, regardless
 of actor or <code>act</code> depth (<a href="#onward-actor" class="auto internal xref">Section 4.4.5.2</a>). The chain in <a href="#lifecycle" class="auto internal xref">Section 5</a>
-has four hops.<a href="#section-5.4-2" class="pilcrow">¶</a></p>
+has four hops. Only issuing a new ID-JAG uses a hop. An idempotent retry
+(<a href="#validation-replay" class="auto internal xref">Section 4.4.4.2</a>) does not count again toward any limit.<a href="#section-5.4-2" class="pilcrow">¶</a></p>
 <p id="section-5.4-3">The IdP <span class="bcp14">MAY</span> apply other limits under tenant policy, such as a limit on the
 rate of continuations or on hops across several chains. Policy determines
-what counts toward these limits, including whether ended chains count. A
-limit shared across chains can also prevent a root exchange from
-establishing a chain (<a href="#chain-establishment" class="auto internal xref">Section 4.1.2</a>).<a href="#section-5.4-3" class="pilcrow">¶</a></p>
+what counts toward these limits. If ended chains do not count toward a
+limit shared across chains, repeatedly starting new chains can bypass it.
+A shared limit can also prevent a root exchange from establishing a chain
+(<a href="#chain-establishment" class="auto internal xref">Section 4.1.2</a>).<a href="#section-5.4-3" class="pilcrow">¶</a></p>
 <p id="section-5.4-4">The IdP <span class="bcp14">MUST</span> enforce every applicable limit even under concurrency.
 For a continuation, the IdP enforces the limits and reserves the
 assertion (<a href="#validation-replay" class="auto internal xref">Section 4.4.4.2</a>) as a single outcome.<a href="#section-5.4-4" class="pilcrow">¶</a></p>
@@ -6019,12 +6020,12 @@ should it also be able to issue a certificate-bound access token
 and <a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/139">#139</a>.<a href="#appendix-C-3.3.1" class="pilcrow">¶</a></p>
 </li>
         <li id="appendix-C-3.4">
-          <p id="appendix-C-3.4.1">Limits and optional features. A recurring task uses one hop per run
-and can exhaust its chain (<a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>). Should limits treat
-such runs differently, for example by bounding the age of the hop
-being continued? Should the IdP identify the limit that prevented
-continuation? Should idempotent retry (<a href="#validation-replay" class="auto internal xref">Section 4.4.4.2</a>) stay in
-this specification? See
+          <p id="appendix-C-3.4.1">Limits and optional features. Each new ID-JAG issued for a recurring
+task uses a hop, so the task can exhaust its chain
+(<a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>). Should limits treat such tasks differently, for
+example by bounding the age of the hop being continued? Should the IdP
+identify the limit that prevented continuation? Should idempotent retry
+(<a href="#validation-replay" class="auto internal xref">Section 4.4.4.2</a>) stay in this specification? See
 <a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/142">#142</a>,
 <a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/145">#145</a>,
 and <a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/212">#212</a>.<a href="#appendix-C-3.4.1" class="pilcrow">¶</a></p>

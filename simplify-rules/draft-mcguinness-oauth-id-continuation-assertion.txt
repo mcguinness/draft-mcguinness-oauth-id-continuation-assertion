@@ -248,11 +248,11 @@ Table of Contents
 
    *  The workload is associated with that authorization.
 
-   The IdP relies on the CAI for these facts and cannot detect a false
-   attestation (Section 7.5).  It therefore trusts each CAI only for
-   particular tenants and RASes (Section 6.3).  The IdP also keeps state
-   for each chain so that it can enforce limits and revocation
-   (Section 5).
+   The IdP relies on the CAI for these facts and cannot independently
+   detect a false attestation (Section 7.5).  It therefore trusts each
+   CAI only for particular tenants and RASes (Section 6.3).  The IdP
+   also keeps state for each chain so that it can enforce limits and
+   revocation (Section 5).
 
    The IdP enables continuation according to tenant policy and decides
    whether to issue each ID-JAG.  Each RAS decides what access to grant
@@ -1482,24 +1482,29 @@ Table of Contents
    seconds.
 
    An IdP MAY offer idempotent retry, which lets a client recover from a
-   lost response.  The IdP returns the grant it already issued for the
-   assertion instead of rejecting the repeated request.  It MUST do so
-   only if all of the following conditions are met.
+   lost response by sending the same request again.  For a reserved
+   assertion, the replay check then passes if the grant issued for the
+   assertion is unexpired and the request matches the original.  Without
+   a recorded child hop, no grant has been issued and the replay check
+   fails.
 
-   *  The grant is unexpired.
+   A request matches only if both of the following conditions are met.
 
-   *  The request comes from the same OAuth client.  Another client
-      mapped to the same actor does not qualify.
+   *  It comes from the same OAuth client.  Another client mapped to the
+      same actor does not match.
 
-   *  The request has the same parameters and values as the original,
-      apart from client authentication.
+   *  It has the same parameters and values after form decoding, apart
+      from client authentication.  The IdP compares scope and resource
+      as sets.
 
-   *  The request passes the other checks in Section 4.4.4, except for
-      the limits and Section 4.4.4.3.  The chain is therefore still
-      active, and neither the presented hop nor any ancestor is revoked.
+   The IdP then continues validation, skipping only the limits and
+   Section 4.4.4.3.  It still checks the status of the chain, the
+   presented hop, and its ancestors.  On success, the IdP MUST return
+   the original grant unchanged, which adds no hop.  Any expires_in
+   gives the grant's remaining lifetime.
 
-   The IdP returns the grant unchanged and adds no hop.  Any expires_in
-   gives the remaining lifetime of the grant.
+   Revoking only the child hop does not prevent recovery of the original
+   ID-JAG.  The child remains revoked.
 
    Single use establishes neither RAS acceptance nor evidence freshness
    (Section 4.3.2).
@@ -2097,13 +2102,15 @@ Table of Contents
 
    Hop count includes the root and every hop on every branch, regardless
    of actor or act depth (Section 4.4.5.2).  The chain in Section 5 has
-   four hops.
+   four hops.  Only issuing a new ID-JAG uses a hop.  An idempotent
+   retry (Section 4.4.4.2) does not count again toward any limit.
 
    The IdP MAY apply other limits under tenant policy, such as a limit
    on the rate of continuations or on hops across several chains.
-   Policy determines what counts toward these limits, including whether
-   ended chains count.  A limit shared across chains can also prevent a
-   root exchange from establishing a chain (Section 4.1.2).
+   Policy determines what counts toward these limits.  If ended chains
+   do not count toward a limit shared across chains, repeatedly starting
+   new chains can bypass it.  A shared limit can also prevent a root
+   exchange from establishing a chain (Section 4.1.2).
 
    The IdP MUST enforce every applicable limit even under concurrency.
    For a continuation, the IdP enforces the limits and reserves the
@@ -3638,14 +3645,14 @@ Appendix C.  Open Items for Working Group Discussion
        #139 (https://github.com/mcguinness/draft-mcguinness-oauth-id-
        continuation-assertion/issues/139).
 
-   4.  Limits and optional features.  A recurring task uses one hop per
-       run and can exhaust its chain (Section 5.4).  Should limits treat
-       such runs differently, for example by bounding the age of the hop
-       being continued?  Should the IdP identify the limit that
-       prevented continuation?  Should idempotent retry
-       (Section 4.4.4.2) stay in this specification?  See #142
-       (https://github.com/mcguinness/draft-mcguinness-oauth-id-
-       continuation-assertion/issues/142), #145
+   4.  Limits and optional features.  Each new ID-JAG issued for a
+       recurring task uses a hop, so the task can exhaust its chain
+       (Section 5.4).  Should limits treat such tasks differently, for
+       example by bounding the age of the hop being continued?  Should
+       the IdP identify the limit that prevented continuation?  Should
+       idempotent retry (Section 4.4.4.2) stay in this specification?
+       See #142 (https://github.com/mcguinness/draft-mcguinness-oauth-
+       id-continuation-assertion/issues/142), #145
        (https://github.com/mcguinness/draft-mcguinness-oauth-id-
        continuation-assertion/issues/145), and #212
        (https://github.com/mcguinness/draft-mcguinness-oauth-id-
