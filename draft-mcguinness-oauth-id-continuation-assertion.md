@@ -1282,7 +1282,8 @@ Unless otherwise specified, the error is `invalid_request`.
 6. Check chain state and limits.
 
    1. The chain has neither expired nor ended, the tenant still permits
-      continuation, and neither the hop nor any ancestor is revoked.
+      continuation of the chain, and neither the hop nor any ancestor
+      is revoked.
       Otherwise, return `invalid_continuation` ({{lifecycle-ending}}).
       The IdP MUST NOT return this error for any other failure.
    2. The continuation respects all applicable hop-count, fan-out,
@@ -1297,11 +1298,11 @@ This order discloses chain state only to an authenticated actor that
 possesses the `cnf` key. The IdP can perform checks in another order
 only if the outcome, including the error, is identical.
 
-As an exception, once the request is well formed and the client is
-authorized to use Token Exchange, the IdP MAY validate the DPoP proof
-before the assertion. It then returns `use_dpop_nonce` if the sole
-defect is a missing or incorrect required nonce, or `invalid_dpop_proof`
-for a missing proof or any other defect. It still compares the key
+As an exception, once all request and grant type checks pass, the IdP
+MAY validate the DPoP proof before the assertion.
+It then returns `use_dpop_nonce` if the only defect it finds is a
+missing or incorrect required nonce, and `invalid_dpop_proof` for a
+missing proof or any other defect. It still compares the proof's key
 with `cnf.jkt` in the listed order.
 
 {{implementation-state}} summarizes the effects on IdP state.
@@ -1327,9 +1328,9 @@ The IdP verifies all of the following.
 The IdP MAY select a configured key by `kid`. It never obtains keys
 from `jku`, `x5u`, or embedded `jwk` headers.
 
-The IdP can use any verification key configured for the issuer here.
-After resolving the handle, it checks that it trusts the issuer and
-key for the hop's tenant and RAS ({{validation}}).
+At this step, the IdP can use any verification key configured for the
+issuer. After resolving the handle, it checks that it trusts the issuer
+and key for the hop's tenant and RAS ({{validation}}).
 
 #### Replay Prevention {#validation-replay}
 

@@ -338,14 +338,19 @@ Unless a case says otherwise, assume:
 * Contrast: the proof lacks the nonce, and its own signature does not
   verify. The response is `invalid_dpop_proof`, because the nonce is not
   the only defect.
+* Contrast: the assertion is valid. The proof lacks the nonce and uses
+  a different key from the one in `cnf`. The IdP returns `use_dpop_nonce`
+  before comparing keys. A fresh proof with the nonce and the same
+  wrong key results in `invalid_dpop_proof` (check 4).
 * Contrast: the proof is valid, including its nonce, but uses a key other
   than the one in `cnf`. The response is `invalid_request` (check 2),
   because the IdP compares the key with `cnf` only in check 4.
 * Contrast: the assertion is valid, its chain is revoked, and the proof is
   valid but uses the wrong key. The response is `invalid_dpop_proof`
   (check 4), which does not reveal the state of the chain.
-* Contrast: a required request parameter is missing and the proof lacks
-  the nonce. The response is `invalid_request` (check 1).
+* Contrast: the proof lacks the nonce and the request omits a required
+  parameter or includes `actor_token`. In either case, the response is
+  `invalid_request` (check 1).
 * Sections: 4.4.4 (checks 1, 2, 4 and 6), 4.4.4.1.
 
 ## Replay
