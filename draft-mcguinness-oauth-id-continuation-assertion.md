@@ -585,8 +585,7 @@ following conditions are met.
 * Tenant policy permits continuation for the root exchange. Policy can
   restrict continuation to particular clients, grants, or targets. IdP
   metadata indicates capability only ({{metadata-idp}}).
-* The root subject token resolves to a lifecycle anchor
-  ({{lifecycle-anchors}}).
+* The root subject token resolves to an anchor ({{lifecycle-anchors}}).
 * Adding the root hop would respect every applicable shared hop-count
   limit ({{lifecycle-limits}}).
 
@@ -1860,7 +1859,7 @@ When establishing a chain, the IdP MUST record the following.
 * The authenticated root client ({{root-actor}}).
 * The authentication context available at the root exchange (`auth_time`,
   `acr`, `amr`).
-* The lifecycle anchor.
+* The anchor ({{lifecycle-anchors}}).
 * Restrictions on which actors may continue and what authority they
   may obtain.
 * The maximum chain lifetime, if any ({{lifecycle-ending}}).
@@ -1892,19 +1891,24 @@ authorization ({{example-background}}).
 
 This specification defines no purpose claim or agent authorization model.
 
-## Lifecycle Anchors {#lifecycle-anchors}
+## Chain Anchor {#lifecycle-anchors}
 
-The IdP resolves the root subject token to one of two anchors
-({{root-establishment}}).
+The anchor of a chain is the session or OAuth grant at the IdP to which
+the root subject token resolves ({{root-establishment}}). A chain keeps
+the same anchor until it ends. A session-anchored chain ends at logout
+even if the root client also holds a refresh token. A grant-anchored
+chain can continue after logout while the grant remains valid, even if
+that session produced the grant.
 
-* Session. The identity assertion resolves to an active IdP session for
-  the user and client. The IdP can use the ID Token's `sid`
-  {{OIDC.FrontChannelLogout}}, the SAML `SessionIndex` {{SAML2.Core}},
-  or its own record of the assertion it issued.
-* OAuth grant. Support for this anchor is OPTIONAL. Refresh token
-  rotation preserves the OAuth grant. If the IdP does not support
-  this anchor, it processes refresh-token subjects under the base
-  profile and omits the handle from the ID-JAG ({{chain-establishment}}).
+An identity assertion resolves to an active IdP session for the user and
+client. The IdP can use the ID Token's `sid`
+{{OIDC.FrontChannelLogout}}, the SAML `SessionIndex` {{SAML2.Core}}, or
+its own record of the assertion it issued.
+
+A refresh token resolves to its OAuth grant, which refresh token rotation
+preserves. Support for grant anchors is OPTIONAL. An IdP that does not
+support them processes refresh tokens under the base profile and omits
+the handle from the ID-JAG ({{chain-establishment}}).
 
 The IdP MUST NOT root a chain from an unresolved anchor or access
 token. This specification covers only user-derived authority.
@@ -1924,9 +1928,7 @@ subtree. It MUST reject continuation on revoked, expired, or ended
 chains.
 
 * Anchor. When a session ends or an OAuth grant expires or is revoked,
-  all chains anchored to it end. Only grant-anchored chains can survive
-  logout, even if that session produced the grant
-  ({{example-background}}).
+  all chains anchored to it end ({{lifecycle-anchors}}).
 * Tenant policy. If the tenant withdraws permission to continue a
   chain, the chain ends permanently when the IdP observes the change
   through a policy event or at the next continuation. This also blocks

@@ -496,7 +496,7 @@ Unless a case says otherwise, assume:
   hop, or limit state it needs is unavailable gets 503. The IdP
   does not issue an ID-JAG without a handle instead. A root exchange
   that tenant policy does not permit to continue, or whose subject
-  token resolves to no lifecycle anchor, gets an ordinary ID-JAG
+  token resolves to no anchor, gets an ordinary ID-JAG
   without that state.
 * Sections: 4.1.2, 4.4.4, 4.4.4.1, 4.4.4.2, 4.4.4.3, 4.4.7, 4.4.8, 5.3, 5.4,
   6.3.
