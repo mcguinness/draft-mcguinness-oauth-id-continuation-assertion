@@ -1710,13 +1710,14 @@ The client handles errors from the IdP ({{validation}}) as follows.
   {{lost-response}}.
 
 `access_denied`:
-: The client stops this attempt. Another actor or target might be
-  permitted.
+: The client stops this attempt. A fresh assertion for the same request
+  does not resolve the error. Another actor or target might be permitted.
 
 `invalid_target`:
-: The client checks the audience, the resource requirements, and whether
-  the target RAS supports `jwt-dpop` ({{continuation-authorization}}). It
-  corrects the request or stops.
+: The client checks the audience and the resource requirements, and
+  corrects the request or stops. If the target RAS does not support
+  `jwt-dpop`, no change to the request resolves the error
+  ({{continuation-authorization}}).
 
 `invalid_scope`, `invalid_authorization_details`:
 : The client corrects the requested access or requests other access that
@@ -1743,13 +1744,15 @@ The client handles errors from the target RAS (Section 4.4.3 of
   `client_id`. If the ID-JAG has expired or cannot be used again, the
   client exchanges a fresh assertion for a new one ({{lost-response}}).
   If the RAS also rejects the new ID-JAG with `invalid_grant`, the
-  client stops. For a valid proof that uses the wrong key, the target
-  RAS returns this error (Section 5 of
-  {{I-D.parecki-oauth-jwt-dpop-grant}}), while the IdP returns
-  `invalid_dpop_proof` ({{validation}}).
+  client stops.
+
+  For a valid proof that uses the wrong key, the target RAS returns this
+  error (Section 5 of {{I-D.parecki-oauth-jwt-dpop-grant}}), while the
+  IdP returns `invalid_dpop_proof` ({{validation}}).
 
 `access_denied`:
-: The client stops. A new ID-JAG does not resolve the error.
+: The client stops. A new ID-JAG for the same access does not resolve the
+  error.
 
 ### Permanent Failure {#permanent-failure}
 
