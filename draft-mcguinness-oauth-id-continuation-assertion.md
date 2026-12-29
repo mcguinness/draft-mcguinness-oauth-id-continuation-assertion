@@ -84,7 +84,6 @@ informative:
   RFC8017:
   RFC8417:
   RFC8705:
-  RFC9068:
   RFC9700:
   RFC10092:
   I-D.fletcher-oauth-txn-token-chaining-profile:
