@@ -56,7 +56,7 @@ Unless a case says otherwise, assume:
 * Resulting state: the assertion is reserved; one child hop is recorded.
 * Retry: the response is the original grant, unchanged, and reports the
   granted `scope`, `mail.read`.
-* Sections: 4.4.4 (check 7), 4.4.4.2, 4.4.4.3, 4.4.6, 4.4.8, B.3.1.
+* Sections: 4.4.4 (check 7), 4.4.4.2, 4.4.4.3, 4.4.6, 4.4.8, B.1.6.
 
 ### 2. Details-only request, no detail granted
 
