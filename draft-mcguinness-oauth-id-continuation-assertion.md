@@ -879,7 +879,6 @@ identifies that tenant ({{issuance-checks}}).
 Before relying on a handle in a token or introspection response, the
 CAI MUST establish through metadata ({{metadata-ras}}) or configuration
 that the RAS followed {{ras-processing}} when producing that evidence.
-Advertising the continuation grant profile suffices.
 
 A handle in a valid token or active response then establishes
 acceptance and permission. If evidence is incomplete, the CAI can check
