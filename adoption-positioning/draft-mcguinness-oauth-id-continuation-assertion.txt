@@ -86,7 +86,6 @@ Table of Contents
        1.1.1.  Identity Assertion JWT Authorization Grant
        1.1.2.  Identity and Authorization Chaining Across Domains
        1.1.3.  Transaction Tokens
-       1.1.4.  Other Exchange and Delegation Proposals
      1.2.  Protocol Overview
        1.2.1.  AgentApp Calls ToolGateway
        1.2.2.  ToolGateway Calls the Issue Tracker API
@@ -257,17 +256,16 @@ Table of Contents
    also keeps state for each chain so that it can enforce limits and
    revocation (Section 5).
 
-   Continuation carries the user's identity and the chain's restrictions
-   from one domain to the next.  It does not carry permissions.  Access
-   granted at one API neither grants nor limits access at the next.
-   Continuation is also not evidence that the user approved a particular
+   Continuation preserves the user's identity across domains.
+   Permissions granted at one API do not determine access at the next.
+   Continuation does not establish that the user approved a particular
    operation.
 
-   The IdP enables continuation according to tenant policy.  It
-   evaluates each request for an ID-JAG under the chain's restrictions
-   and current policy (Section 5.1).  Each RAS decides what access to
-   grant and, if it implements continuation, whether to permit
-   continuation from the resulting authorization.
+   The IdP enables continuation according to tenant policy.  Before
+   issuing the next ID-JAG, it evaluates the requested access against
+   the chain's restrictions and current policy (Section 5.1).  Each RAS
+   decides what access to grant and, if it implements continuation,
+   whether to permit continuation from the resulting authorization.
 
    The evidence linking a workload to an authorization depends on the
    request or task (Section 4.3.2).  For example, a coding assistant
@@ -342,22 +340,6 @@ Table of Contents
    For domains that do not share a trusted IdP,
    [I-D.fletcher-oauth-txn-token-chaining-profile] describes an
    alternative based on Transaction Tokens.
-
-1.1.4.  Other Exchange and Delegation Proposals
-
-   Audience-Bound Token Exchange
-   [I-D.zehavi-oauth-audience-bound-token-exchange] defines how an
-   authorization server establishes that a client is associated with the
-   audience of a subject token.  Continuation also requires evidence
-   that a RAS accepted an earlier ID-JAG and that the resulting
-   authorization permits continuation.  It also covers workloads that
-   never receive the caller's access token.
-
-   Delegation Chaining for ID-JAG [I-D.liu-oauth-delegation-chaining]
-   defines how a workload that holds an ID-JAG obtains one for the
-   workload it delegates to.  Continuation starts later, after a RAS has
-   accepted the ID-JAG.  The workload making the next call holds no ID-
-   JAG and obtains one based on the resulting authorization.
 
 1.2.  Protocol Overview
 
@@ -2814,20 +2796,6 @@ Table of Contents
               <https://datatracker.ietf.org/doc/html/draft-ietf-wimse-
               arch-09>.
 
-   [I-D.liu-oauth-delegation-chaining]
-              Liu, D., "Delegation Chaining for the Identity Assertion
-              JWT Authorization Grant", Work in Progress, Internet-
-              Draft, draft-liu-oauth-delegation-chaining-00, 2 November
-              2026, <https://datatracker.ietf.org/doc/html/draft-liu-
-              oauth-delegation-chaining-00>.
-
-   [I-D.zehavi-oauth-audience-bound-token-exchange]
-              Zehavi, Y., "OAuth 2.0 Audience-Bound Token Exchange",
-              Work in Progress, Internet-Draft, draft-zehavi-oauth-
-              audience-bound-token-exchange-00, 8 October 2026,
-              <https://datatracker.ietf.org/doc/html/draft-zehavi-oauth-
-              audience-bound-token-exchange-00>.
-
    [RFC6755]  Campbell, B. and H. Tschofenig, "An IETF URN Sub-Namespace
               for OAuth", RFC 6755, DOI 10.17487/RFC6755, October 2012,
               <https://www.rfc-editor.org/rfc/rfc6755>.
@@ -3063,15 +3031,6 @@ A.5.  CAI Attestation and ID-JAG Redemption
    Direct exchange of either token [RFC8693] would still need evidence
    of that authority, bound to the workload and its key.  A handle alone
    proves neither RAS acceptance nor workload association.
-
-   Local policy can be sufficient if the IdP already has this evidence,
-   for example because it is also the accepting RAS.  Otherwise, other
-   mechanisms leave part of it missing.  With token introspection
-   [RFC7662], the IdP would need access to every accepting RAS and would
-   still need to establish the workload's association with the
-   authorization.  The may_act claim (Section 4.4 of [RFC8693]) names an
-   actor when a token is issued, but the workload that continues might
-   not be known at that time.
 
    The CAI supplies that evidence (Section 4.3).  The assertion is not
    encrypted, so the workload can read it.  The target RAS redeems the

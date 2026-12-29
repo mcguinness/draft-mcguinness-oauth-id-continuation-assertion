@@ -1188,9 +1188,6 @@ repeat across services that support continuation.<a href="#section-abstract-2" c
                   <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1.2.1.2.3">
                     <p id="section-toc.1-1.1.2.1.2.3.1" class="keepWithNext"><a href="#section-1.1.3" class="auto internal xref">1.1.3</a>.  <a href="#name-transaction-tokens" class="internal xref">Transaction Tokens</a></p>
 </li>
-                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1.2.1.2.4">
-                    <p id="section-toc.1-1.1.2.1.2.4.1"><a href="#section-1.1.4" class="auto internal xref">1.1.4</a>.  <a href="#name-other-exchange-and-delegati" class="internal xref">Other Exchange and Delegation Proposals</a></p>
-</li>
                 </ul>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1.2.2">
@@ -1626,16 +1623,14 @@ a false attestation (<a href="#security-topology" class="auto internal xref">Sec
 only for particular tenants and RASes (<a href="#issuer-trust" class="auto internal xref">Section 6.3</a>). The IdP also
 keeps state for each chain so that it can enforce limits and revocation
 (<a href="#lifecycle" class="auto internal xref">Section 5</a>).<a href="#section-1-11" class="pilcrow">¶</a></p>
-<p id="section-1-12">Continuation carries the user's identity and the chain's restrictions
-from one domain to the next. It does not carry permissions. Access
-granted at one API neither grants nor limits access at the next.
-Continuation is also not evidence that the user approved a particular
-operation.<a href="#section-1-12" class="pilcrow">¶</a></p>
-<p id="section-1-13">The IdP enables continuation according to tenant policy. It evaluates each
-request for an ID-JAG under the chain's restrictions and current policy
-(<a href="#chain-authorization" class="auto internal xref">Section 5.1</a>). Each RAS decides what access to grant and, if
-it implements continuation, whether to permit continuation from the
-resulting authorization.<a href="#section-1-13" class="pilcrow">¶</a></p>
+<p id="section-1-12">Continuation preserves the user's identity across domains. Permissions
+granted at one API do not determine access at the next. Continuation does
+not establish that the user approved a particular operation.<a href="#section-1-12" class="pilcrow">¶</a></p>
+<p id="section-1-13">The IdP enables continuation according to tenant policy. Before issuing
+the next ID-JAG, it evaluates the requested access against the chain's
+restrictions and current policy (<a href="#chain-authorization" class="auto internal xref">Section 5.1</a>). Each RAS
+decides what access to grant and, if it implements continuation, whether
+to permit continuation from the resulting authorization.<a href="#section-1-13" class="pilcrow">¶</a></p>
 <p id="section-1-14">The evidence linking a workload to an authorization depends on the
 request or task (<a href="#handle-propagation" class="auto internal xref">Section 4.3.2</a>). For example, a coding
 assistant asks a gateway to read a ticket. The assistant's access
@@ -1720,25 +1715,6 @@ workload still needs an ID-JAG to reach another domain.<a href="#section-1.1.3-1
 <p id="section-1.1.3-2">For domains that do not share a trusted IdP,
 <span>[<a href="#I-D.fletcher-oauth-txn-token-chaining-profile" class="cite xref">I-D.fletcher-oauth-txn-token-chaining-profile</a>]</span> describes an
 alternative based on Transaction Tokens.<a href="#section-1.1.3-2" class="pilcrow">¶</a></p>
-</section>
-</div>
-<div id="relationship-other">
-<section id="section-1.1.4">
-          <h4 id="name-other-exchange-and-delegati">
-<a href="#section-1.1.4" class="section-number selfRef">1.1.4. </a><a href="#name-other-exchange-and-delegati" class="section-name selfRef">Other Exchange and Delegation Proposals</a>
-          </h4>
-<p id="section-1.1.4-1">Audience-Bound Token Exchange
-<span>[<a href="#I-D.zehavi-oauth-audience-bound-token-exchange" class="cite xref">I-D.zehavi-oauth-audience-bound-token-exchange</a>]</span> defines how an
-authorization server establishes that a client is associated with the
-audience of a subject token. Continuation also requires evidence that a
-RAS accepted an earlier ID-JAG and that the resulting authorization
-permits continuation. It also covers workloads that never receive the
-caller's access token.<a href="#section-1.1.4-1" class="pilcrow">¶</a></p>
-<p id="section-1.1.4-2">Delegation Chaining for ID-JAG <span>[<a href="#I-D.liu-oauth-delegation-chaining" class="cite xref">I-D.liu-oauth-delegation-chaining</a>]</span>
-defines how a workload that holds an ID-JAG obtains one for the workload it
-delegates to. Continuation starts later, after a RAS has accepted the
-ID-JAG. The workload making the next call holds no ID-JAG and obtains one
-based on the resulting authorization.<a href="#section-1.1.4-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -4991,14 +4967,6 @@ and continuation-capable ID-JAGs<a href="#section-9.7-2.4.1" class="pilcrow">¶<
         <dd>
 <span class="refAuthor">Salowey, J. A.</span>, <span class="refAuthor">Rosomakho, Y.</span>, and <span class="refAuthor">H. Tschofenig</span>, <span class="refTitle">"Workload Identity in a Multi System Environment (WIMSE) Architecture"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-wimse-arch-09</span>, <time datetime="2026-11-16" class="refDate">16 November 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-wimse-arch-09">https://datatracker.ietf.org/doc/html/draft-ietf-wimse-arch-09</a>&gt;</span>. </dd>
 <dd class="break"></dd>
-<dt id="I-D.liu-oauth-delegation-chaining">[I-D.liu-oauth-delegation-chaining]</dt>
-        <dd>
-<span class="refAuthor">Liu, D.</span>, <span class="refTitle">"Delegation Chaining for the Identity Assertion JWT Authorization Grant"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-liu-oauth-delegation-chaining-00</span>, <time datetime="2026-11-02" class="refDate">2 November 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-liu-oauth-delegation-chaining-00">https://datatracker.ietf.org/doc/html/draft-liu-oauth-delegation-chaining-00</a>&gt;</span>. </dd>
-<dd class="break"></dd>
-<dt id="I-D.zehavi-oauth-audience-bound-token-exchange">[I-D.zehavi-oauth-audience-bound-token-exchange]</dt>
-        <dd>
-<span class="refAuthor">Zehavi, Y.</span>, <span class="refTitle">"OAuth 2.0 Audience-Bound Token Exchange"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-zehavi-oauth-audience-bound-token-exchange-00</span>, <time datetime="2026-10-08" class="refDate">8 October 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-zehavi-oauth-audience-bound-token-exchange-00">https://datatracker.ietf.org/doc/html/draft-zehavi-oauth-audience-bound-token-exchange-00</a>&gt;</span>. </dd>
-<dd class="break"></dd>
 <dt id="RFC6755">[RFC6755]</dt>
         <dd>
 <span class="refAuthor">Campbell, B.</span> and <span class="refAuthor">H. Tschofenig</span>, <span class="refTitle">"An IETF URN Sub-Namespace for OAuth"</span>, <span class="seriesInfo">RFC 6755</span>, <span class="seriesInfo">DOI 10.17487/RFC6755</span>, <time datetime="2012-10" class="refDate">October 2012</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc6755">https://www.rfc-editor.org/rfc/rfc6755</a>&gt;</span>. </dd>
@@ -5296,17 +5264,10 @@ audience is not authorized to present it as another client.<a href="#appendix-A.
 <p id="appendix-A.5-2">Direct exchange of either token <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> would still need evidence of
 that authority, bound to the workload and its key. A handle alone proves
 neither RAS acceptance nor workload association.<a href="#appendix-A.5-2" class="pilcrow">¶</a></p>
-<p id="appendix-A.5-3">Local policy can be sufficient if the IdP already has this evidence, for
-example because it is also the accepting RAS. Otherwise, other mechanisms
-leave part of it missing. With token introspection <span>[<a href="#RFC7662" class="cite xref">RFC7662</a>]</span>, the IdP
-would need access to every accepting RAS and would still need to establish
-the workload's association with the authorization. The <code>may_act</code> claim
-(Section 4.4 of <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>) names an actor when a token is issued, but
-the workload that continues might not be known at that time.<a href="#appendix-A.5-3" class="pilcrow">¶</a></p>
-<p id="appendix-A.5-4">The CAI supplies that evidence (<a href="#assertion-issuance" class="auto internal xref">Section 4.3</a>). The assertion is
+<p id="appendix-A.5-3">The CAI supplies that evidence (<a href="#assertion-issuance" class="auto internal xref">Section 4.3</a>). The assertion is
 not encrypted, so the workload can read it. The target RAS redeems the
 DPoP-bound ID-JAG without processing the assertion or trusting the CAI
-(<a href="#onward-redemption" class="auto internal xref">Section 4.5</a>).<a href="#appendix-A.5-4" class="pilcrow">¶</a></p>
+(<a href="#onward-redemption" class="auto internal xref">Section 4.5</a>).<a href="#appendix-A.5-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
