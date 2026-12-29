@@ -2597,12 +2597,11 @@ Exchange, the authenticated actor names the task to the domain's
 Transaction Token Service and presents the resulting Transaction Token to
 the CAI. With another issuance method, the actor can name the task to the
 CAI directly (<a href="#other-issuance" class="auto internal xref">Section 4.3.4</a>).<a href="#section-4.3.2-3" class="pilcrow">¶</a></p>
-<p id="section-4.3.2-4">Each scheduled run requires a fresh assertion, even if the actor still
-holds a valid credential for the target from an earlier run. The CAI <span class="bcp14">MUST</span>
-resolve the handle afresh from the active, durable RAS authorization for
-that task.
-A scheduler-supplied handle cannot establish the binding
-(<a href="#security-authorization" class="auto internal xref">Section 7.2</a>).<a href="#section-4.3.2-4" class="pilcrow">¶</a></p>
+<p id="section-4.3.2-4">Each scheduled run requires a fresh assertion. The client <span class="bcp14">MUST NOT</span> use an
+ID-JAG, or an access token or refresh token from a target RAS, that it
+obtained for an earlier run. The CAI <span class="bcp14">MUST</span> resolve the handle afresh from
+the active, durable RAS authorization for that task. A scheduler-supplied
+handle cannot establish the binding (<a href="#security-authorization" class="auto internal xref">Section 7.2</a>).<a href="#section-4.3.2-4" class="pilcrow">¶</a></p>
 <p id="section-4.3.2-5">A RAS acting as CAI reads its own binding. The RAS can withdraw the
 authorization or remove the binding before the token expires. If the
 tenant requires issuance to stop at that point, a self-contained token or
@@ -2645,10 +2644,11 @@ agree how it identifies the tenant (<a href="#issuance-checks" class="auto inter
 <p id="section-4.3.2.1-6">Before relying on a handle in a token or introspection response, the
 CAI <span class="bcp14">MUST</span> establish through metadata (<a href="#metadata-ras" class="auto internal xref">Section 6.2</a>) or configuration
 that the RAS followed <a href="#ras-processing" class="auto internal xref">Section 4.2</a> when producing that evidence.<a href="#section-4.3.2.1-6" class="pilcrow">¶</a></p>
-<p id="section-4.3.2.1-7">A handle in a valid token or active response then establishes
-acceptance and permission. If evidence is incomplete, the CAI can check
-current RAS state for that authorization. Without sufficient evidence
-it issues no assertion.<a href="#section-4.3.2.1-7" class="pilcrow">¶</a></p>
+<p id="section-4.3.2.1-7">Subject to the freshness requirements in <a href="#handle-propagation" class="auto internal xref">Section 4.3.2</a>, a handle
+in a valid token or active response then establishes acceptance and
+permission. If evidence is incomplete, the CAI can check current RAS state
+for that authorization. Without sufficient evidence it issues no
+assertion.<a href="#section-4.3.2.1-7" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -5244,8 +5244,9 @@ a new token for that resource.<a href="#appendix-A.3-2.3.1" class="pilcrow">¶</
 access token, unless the target RAS accepts each ID-JAG only once
 (Section 4.4.4 of <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>).
 After that, replacing the access token requires a new continuation
-unless that RAS issued a refresh token. The first condition for reuse
-also applies to presenting the ID-JAG again and to using a refresh token.<a href="#appendix-A.3-3" class="pilcrow">¶</a></p>
+unless that RAS issued a refresh token. Presenting the ID-JAG again or
+using a refresh token also requires the same incoming authorization and,
+for a scheduled task, the same run.<a href="#appendix-A.3-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
