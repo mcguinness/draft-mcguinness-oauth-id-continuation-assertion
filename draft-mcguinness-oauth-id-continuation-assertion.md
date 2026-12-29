@@ -744,11 +744,15 @@ synchronization. If the RAS never accepted the ID-JAG, an uncompromised
 RAS and CAI cannot supply the required evidence ({{security-topology}}),
 so continuation from that hop fails closed.
 
-If the RAS binds the handle, it MUST do so together with issuing the
-access token. When a client uses the bound authorization to create a
-task, the RAS can create a durable authorization for the task and bind
-the same handle to it. The task authorization has its own status and
-lifetime, so it can remain active after the access token expires.
+If the RAS binds the handle to the authorization that results from
+redemption, it MUST do so together with issuing the access token.
+
+When a client uses the bound authorization to create a task, the RAS can
+create a durable authorization for the task. It binds the same handle,
+issuer, and `tenant` value, if any, to the task authorization. The task
+authorization has its own status and lifetime, so it can remain active
+after the access token expires. The RAS decides whether withdrawing the
+original authorization also ends the task authorization.
 
 The RAS exposes the binding only within its trust domain
 ({{handle-disclosure}}).
