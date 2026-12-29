@@ -269,10 +269,10 @@ handling.
 (1)   |   Refresh  |          |                 |                 |
       |    token   |          |                 |                 |
       |----------->|          |                 |                 |
-      | ID-JAG for |          |                 |                 |
-      | GatewayRAS |          |                 |                 |
+      |    Root    |          |                 |                 |
+      |   ID-JAG   |          |                 |                 |
       |<-----------|          |                 |                 |
-(2)   |         ID-JAG        |                 |                 |
+(2)   |      Root ID-JAG      |                 |                 |
       |---------------------->|                 |                 |
       |      Access token     |                 |                 |
       |<----------------------|                 |                 |
@@ -289,9 +289,9 @@ handling.
       |            |          |---------------->|                 |
 (5)   |            |   Continuation Assertion   |                 |
       |            |<---------------------------|                 |
-      |            |   ID-JAG for TrackerRAS    |                 |
+      |            |       Onward ID-JAG        |                 |
       |            |--------------------------->|                 |
-(6)   |            |          |                 |      ID-JAG     |
+(6)   |            |          |                 |  Onward ID-JAG  |
       |            |          |                 |---------------->|
       |            |          |                 |   Access token  |
       |            |          |                 |<----------------|
@@ -310,19 +310,19 @@ grant. An ID Token can instead start a chain anchored to Alice's
 session ({{lifecycle-anchors}}).
 
 1. AgentApp exchanges its refresh token at the IdP for an ID-JAG
-   addressed to GatewayRAS. If tenant policy permits continuation and
-   the other conditions in {{chain-establishment}} hold, the IdP starts a chain,
-   records the ID-JAG as its root hop, and includes a continuation
-   handle, an opaque reference to that hop.
-2. AgentApp redeems the ID-JAG at GatewayRAS for an access token. If
-   GatewayRAS permits continuation, it binds the handle to the resulting
+   addressed to GatewayRAS (the root ID-JAG). If tenant policy permits
+   continuation and the other conditions in {{chain-establishment}} hold,
+   the IdP starts a chain, records the ID-JAG as its root hop, and
+   includes a continuation handle, an opaque reference to that hop.
+2. AgentApp redeems the root ID-JAG at GatewayRAS for an access token.
+   If GatewayRAS permits continuation, it binds the handle to the resulting
    authorization. The access token need not carry the handle
    ({{handle-disclosure}}).
 3. AgentApp calls ToolGateway with the access token, and ToolGateway
    validates the call as a resource server.
 
-If the ID-JAG has no handle or GatewayRAS does not bind it, AgentApp can
-still make this call, but ToolGateway cannot continue from the
+If the root ID-JAG has no handle or GatewayRAS does not bind it, AgentApp
+can still make this call, but ToolGateway cannot continue from the
 authorization.
 
 ### ToolGateway Calls the Issue Tracker API {#overview-continuation}
@@ -338,15 +338,15 @@ signs a fresh DPoP proof {{RFC9449}} with its own key.
    associated with ToolGateway. Before contacting the IdP named in the
    response, ToolGateway verifies that it trusts that IdP for
    continuation from GatewayRAS ({{idp-issuer-validation}}).
-5. At the IdP, ToolGateway presents the assertion to obtain an ID-JAG
-   for TrackerRAS with the scope `tickets.read` ({{request}}). The IdP
+5. At the IdP, ToolGateway presents the assertion to obtain an onward
+   ID-JAG for TrackerRAS with the scope `tickets.read` ({{request}}). The IdP
    uses the handle to identify Alice and the chain. The chain
    authorization and current policy determine what ToolGateway can
    obtain. The incoming access token's scope, `tools.invoke`, does not.
-6. At TrackerRAS, ToolGateway redeems the ID-JAG with the DPoP-bound JWT
-   grant ({{onward-redemption}}). TrackerRAS decides what access to
-   grant and issues an access token. It ignores the handle in the
-   ID-JAG.
+6. At TrackerRAS, ToolGateway redeems the onward ID-JAG with the
+   DPoP-bound JWT grant ({{onward-redemption}}). TrackerRAS decides what
+   access to grant and issues an access token. It ignores the handle in
+   the ID-JAG.
 
 Only the access token from step 6 authorizes calls to the issue tracker
 API. ToolGateway can avoid all three token requests by reusing that token
@@ -597,7 +597,7 @@ unless the continuation profile specifies otherwise. The IdP records
 one hop for each ID-JAG it issues in a chain.
 
 1. In the root exchange, the IdP establishes a chain and issues the
-   root client an ID-JAG containing a continuation handle
+   root client a root ID-JAG containing a continuation handle
    ({{root-establishment}}).
 2. A continuation-aware RAS accepts the ID-JAG. If it permits
    continuation, it binds the handle to the resulting authorization
@@ -3036,7 +3036,7 @@ In this example, ToolGateway reuses a cached tracker token only if all
 of the following conditions hold ({{token-reuse}}).
 
 * AgentApp presented the same incoming access token, which establishes
-  that the authorization is the same. A second redemption of AgentApp's
+  that the authorization is the same. A second redemption of the root
   ID-JAG can create a different authorization for H0 that does not permit
   continuation ({{hop-activation}}).
 * The OAuth client, actor, and DPoP key match.
@@ -3203,7 +3203,7 @@ The CAI binds the assertion to TicketWorker's key. The assertion names
 TicketWorker checks the response ({{example-gateway-ica}}) and
 requests `tickets.read` ({{example-gateway-continue}}). The IdP
 verifies that it trusts the CAI for H0's tenant and RAS
-({{validation}}) and issues the ID-JAG for TrackerRAS.
+({{validation}}) and issues the onward ID-JAG for TrackerRAS.
 
 ### Continuation to the File Service {#example-third-hop}
 
