@@ -1838,7 +1838,7 @@ Credentials expire independently of the chain. The IdP rejects an
 expired assertion even on retry ({{idempotent-retry}}), the RAS rejects
 an expired ID-JAG, and the resource rejects an expired access token.
 
-Access can outlast the chain in two ways.
+Access can outlast the chain, as in the following examples.
 
 * A client can redeem an ID-JAG just before it expires and use the
   access token for the lifetime the RAS allows.
