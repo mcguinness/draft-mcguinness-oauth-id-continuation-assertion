@@ -882,6 +882,20 @@ Unless a case says otherwise, assume:
   same applies if the IdP has no information about grant support.
 * Sections: 4.2, 4.4.4.2, 4.4.4.3, 4.5, 6.2, B.1.5.
 
+### 55. Missing DPoP proof at the target RAS
+
+* State: ToolGateway holds an unexpired ID-JAG bound to its DPoP key.
+  TrackerRAS supports `jwt-dpop` and does not require a nonce.
+* Request: ToolGateway presents the ID-JAG using `jwt-dpop` without a
+  `DPoP` header.
+* Response: `invalid_dpop_proof`.
+* Resulting state: TrackerRAS has not consumed the ID-JAG. ToolGateway
+  retries redemption with the same ID-JAG and a fresh proof of the
+  bound key. Redemption succeeds without adding a hop.
+* Variant: a valid proof made with a different key results in
+  `invalid_grant`. See case 52 for a nonce challenge.
+* Sections: 4.5, 4.6.
+
 ### 52. DPoP nonce required at the target RAS
 
 * State: ToolGateway has an unexpired ID-JAG for TrackerRAS.

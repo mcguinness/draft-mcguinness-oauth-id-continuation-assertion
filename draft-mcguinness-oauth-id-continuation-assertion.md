@@ -1673,6 +1673,11 @@ the bound key ({{I-D.parecki-oauth-jwt-dpop-grant}}, Section 9.11.1.2.1
 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}). This document
 abbreviates the grant type as `jwt-dpop`.
 
+For `jwt-dpop`, Section 5 of {{I-D.parecki-oauth-jwt-dpop-grant}}
+governs DPoP proof errors. In particular, a missing proof results in
+`invalid_dpop_proof`. This rule takes precedence over Section 9.11.1.2.2
+of {{I-D.ietf-oauth-identity-assertion-authz-grant}}.
+
 A RAS that does not implement continuation can accept this grant and may
 issue a bearer access token under the base profile. A continuation-aware
 RAS follows the binding requirements in {{ras-processing}} even if no
@@ -1743,9 +1748,14 @@ The client handles errors from the IdP ({{validation}}) as follows.
 The client handles errors from the target RAS (Section 4.4.3 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}) as follows.
 
+`invalid_dpop_proof`:
+: If the bound key is available and the ID-JAG is still valid, the
+  client retries redemption with the same ID-JAG and a fresh, corrected
+  proof (Section 5.1 of {{I-D.parecki-oauth-jwt-dpop-grant}}).
+
 `invalid_grant`:
-: The client checks that the DPoP proof uses the key in the ID-JAG's
-  `cnf` claim and that any client authentication matches its
+: The client checks that it sent a DPoP proof using the key in the
+  ID-JAG's `cnf` claim and that any client authentication matches its
   `client_id`. If the ID-JAG has expired or cannot be used again, the
   client exchanges a fresh assertion for a new one ({{lost-response}}).
   If the RAS also rejects the new ID-JAG with `invalid_grant`, the
