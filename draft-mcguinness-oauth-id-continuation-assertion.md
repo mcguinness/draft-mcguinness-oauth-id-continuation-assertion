@@ -91,12 +91,6 @@ informative:
   I-D.ietf-oauth-actor-profile:
   I-D.ietf-wimse-arch:
   I-D.li-oauth-delegated-authorization:
-  GRANT-MGMT:
-    title: "Grant Management for OAuth 2.0"
-    target: "https://openid.net/specs/oauth-v2-grant-management.html"
-    date: false
-    author:
-      - org: "OpenID Foundation"
 
 ...
 
@@ -654,10 +648,6 @@ root ID-JAG's `act` claim supplies delegation from the root exchange
 ({{onward-actor}}). The root client can later become an actor by
 continuing the chain itself ({{token-exchange}}), but only if it meets
 the same issuance checks as any other client ({{issuance-checks}}).
-
-An extension can supply the root ID-JAG's `act` claim, for example
-through `actor_token` (Sections 5.2 and 6.3 of
-{{I-D.ietf-oauth-actor-profile}}).
 
 The base profile's client authentication rules apply (Section 9.1 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}). The continuation
@@ -1584,9 +1574,7 @@ credential could bypass fresh CAI attestation or start another chain
 anchored to the refresh token's grant, bypassing the hop's revocation
 dependencies.
 
-No separate parameter conveys the handle or chain expiry. Deployments can
-signal expiry through task or authorization state, an optional ID-JAG
-claim, or a management API.
+No separate parameter conveys the handle or chain expiry.
 
 Before using the `access_token` value, the client MUST verify that
 `issued_token_type` matches the `requested_token_type` it sent.
@@ -1855,15 +1843,13 @@ Credentials expire independently of the chain. The IdP rejects an
 expired assertion even on retry ({{idempotent-retry}}), the RAS rejects
 an expired ID-JAG, and the resource rejects an expired access token.
 
-Access can outlast the chain in several ways.
+Access can outlast the chain in two ways.
 
 * A client can redeem an ID-JAG just before it expires and use the
   access token for the lifetime the RAS allows.
 * A RAS can issue a refresh token, which the base profile discourages.
-* An offline credential can remain usable until it expires
-  ({{decision-rule}}).
 
-None of these extends the chain's lifetime.
+Neither extends the chain's lifetime.
 
 The following figure shows an example chain in which RAS A and RAS B
 permit continuation.
@@ -1978,10 +1964,6 @@ chains.
   to {{validation}}. Other authorizations on the hop and descendants
   at other RASes can continue unless the IdP revokes the subtree or
   ends the chain.
-
-Each deployment determines how users and administrators review and
-revoke chains at the IdP. {{GRANT-MGMT}} describes OAuth grant
-management for this purpose.
 
 ## Continuation Limits {#lifecycle-limits}
 
@@ -2281,8 +2263,8 @@ supply prior actors, ancestry, and revocation state ({{onward-actor}}).
 
 Nested actors are informational (Section 4.1 of {{RFC8693}}).
 
-* `act` can omit the root client, hops, and offline participants. It
-  cannot enforce a ban on any past participation by an actor.
+* `act` can omit the root client, hops, and participants unknown to the
+  IdP. It cannot enforce a ban on any past participation by an actor.
 * Matching uses only `iss` and `sub`. Unchanged inherited attributes
   such as team names can be stale even for the current actor.
 
@@ -2302,8 +2284,8 @@ new applications, and `ES384` because it has a larger security margin than
 
 `ES384` and `PS256` rely on different mathematical problems, so an
 issuer can change algorithms if only one is weakened. A sufficiently
-capable quantum computer could break both, so deployments need to plan a
-transition to `ML-DSA-65` or another post-quantum algorithm.
+capable quantum computer could break both, so this specification also
+recommends `ML-DSA-65`.
 
 To change algorithms, the CAI and the IdP first agree on the new algorithm
 and its verification key ({{implementation-provisioning}}). The IdP can
