@@ -361,8 +361,8 @@ JWT grant. {{minimal-implementation}} lists each party's responsibilities.
 Support for the following features is optional.
 
 * A separate CAI ({{separate-cai}}).
-* Chains anchored to an OAuth grant, which can continue after the user
-  logs out ({{lifecycle-anchors}}).
+* Chains anchored to an OAuth grant, as in this example. They can
+  continue after the user logs out ({{lifecycle-anchors}}).
 * Revocation of part of a chain ({{lifecycle-ending}}).
 * Limits other than the required hop-count limit for each chain
   ({{lifecycle-limits}}).
@@ -2563,8 +2563,11 @@ following capabilities to the base profile.
 The IdP and the RAS each keep their own authorization state and do not
 need to synchronize it ({{hop-activation}}). The IdP enforces single use
 and the hop-count limit for each chain, even for concurrent requests
-({{validation-replay}}, {{lifecycle-limits}}). {{example-gateway}} shows
-the requests and responses.
+({{validation-replay}}, {{lifecycle-limits}}).
+
+{{example-gateway}} shows the requests and responses, starting from a
+refresh token. If the IdP supports only session-anchored chains, the
+root client presents an identity assertion instead.
 
 ## Client Registration and Provisioning {#implementation-provisioning}
 
@@ -2694,9 +2697,11 @@ grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Atoken-exchange
 ~~~
 
 The IdP validates the refresh token, authorizes the request, and
-anchors the chain to Alice's grant. It includes the handle for the
-root hop (H0) in the ID-JAG. The chain permits ToolGateway to read
-tickets but not to update them ({{chain-authorization}}).
+anchors the chain to Alice's grant. The chain can continue after Alice
+logs out, but it ends if the grant is revoked. The IdP includes the
+handle for the root hop (H0) in the ID-JAG. The chain permits
+ToolGateway to read tickets but not to update them
+({{chain-authorization}}).
 
 ~~~
 HTTP/1.1 200 OK
