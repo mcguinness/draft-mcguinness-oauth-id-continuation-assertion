@@ -2373,9 +2373,13 @@ process the carrier for continuation. The RAS decides whether an
 introspection caller needs the handle.<a href="#section-4.2.2-2.3.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-4.2.2-2.4">
-              <p id="section-4.2.2-2.4.1">Deployments keep handles out of logs and traces. They exclude handles
+              <p id="section-4.2.2-2.4.1">A resource server that does not participate in continuation need not
+recognize or process the handle.<a href="#section-4.2.2-2.4.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="section-4.2.2-2.5">
+              <p id="section-4.2.2-2.5.1">Deployments keep handles out of logs and traces. They exclude handles
 from all responses except those that deliver an ID-JAG, an Identity
-Continuation Assertion, or a carrier.<a href="#section-4.2.2-2.4.1" class="pilcrow">¶</a></p>
+Continuation Assertion, or a carrier.<a href="#section-4.2.2-2.5.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
 </section>
@@ -3935,7 +3939,7 @@ does not invalidate issued ID-JAGs or access tokens.<a href="#section-5-1" class
 <p id="section-5-2">Credentials expire independently of the chain. The IdP rejects an
 expired assertion even on retry (<a href="#idempotent-retry" class="auto internal xref">Section 4.4.8</a>), the RAS rejects
 an expired ID-JAG, and the resource rejects an expired access token.<a href="#section-5-2" class="pilcrow">¶</a></p>
-<p id="section-5-3">Access can outlast the chain in two ways.<a href="#section-5-3" class="pilcrow">¶</a></p>
+<p id="section-5-3">Access can outlast the chain, as in the following examples.<a href="#section-5-3" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-5-4.1">
           <p id="section-5-4.1.1">A client can redeem an ID-JAG just before it expires and use the
@@ -5390,8 +5394,7 @@ unless that RAS issued a refresh token.<a href="#appendix-A.4-3" class="pilcrow"
             </tr>
           </tbody>
         </table>
-<p id="appendix-A.5-5">The IdP retains hops for the chain's lifetime. Subtree revocation
-requires it to identify each hop's ancestors.<a href="#appendix-A.5-5" class="pilcrow">¶</a></p>
+<p id="appendix-A.5-5">The IdP retains hops for the chain's lifetime.<a href="#appendix-A.5-5" class="pilcrow">¶</a></p>
 <p id="appendix-A.5-6">After a chain ends, the IdP keeps that chain's contribution to shared
 hop counts. The chain's contribution to a shared rate limit counts until
 the rate window ends (<a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>).<a href="#appendix-A.5-6" class="pilcrow">¶</a></p>
@@ -6183,8 +6186,9 @@ current actor.<a href="#appendix-B.3-8" class="pilcrow">¶</a></p>
 IdP restrictions require separate chains (<a href="#chain-authorization" class="auto internal xref">Section 5.1</a>).<a href="#appendix-B.3-9.2.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="appendix-B.3-9.3">
-            <p id="appendix-B.3-9.3.1">Each run adds a hop. Once the chain reaches its hop-count limit,
-further runs need a new chain (<a href="#client-limits" class="auto internal xref">Section 4.6.2</a>).<a href="#appendix-B.3-9.3.1" class="pilcrow">¶</a></p>
+            <p id="appendix-B.3-9.3.1">Each new ID-JAG adds a hop. Once the chain reaches its hop-count
+limit, further runs require another eligible chain
+(<a href="#client-limits" class="auto internal xref">Section 4.6.2</a>).<a href="#appendix-B.3-9.3.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 <div id="example-dynamic">
