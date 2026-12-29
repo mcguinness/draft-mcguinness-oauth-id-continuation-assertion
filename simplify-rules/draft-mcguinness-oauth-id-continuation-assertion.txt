@@ -85,6 +85,7 @@ Table of Contents
      1.1.  Relationship to Other Specifications
        1.1.1.  Identity Assertion JWT Authorization Grant
        1.1.2.  Identity and Authorization Chaining Across Domains
+       1.1.3.  Transaction Tokens
      1.2.  Protocol Overview
        1.2.1.  AgentApp Calls ToolGateway
        1.2.2.  ToolGateway Calls the Issue Tracker API
@@ -167,9 +168,7 @@ Table of Contents
      A.2.  Client Registration and Provisioning
      A.3.  Access Token Reuse
      A.4.  Effects on IdP State
-     A.5.  Design Considerations
-       A.5.1.  IdP-Mediated Continuation
-       A.5.2.  CAI Attestation and ID-JAG Redemption
+     A.5.  CAI Attestation and ID-JAG Redemption
    Appendix B.  Examples
      B.1.  Gateway with a Co-located RAS and CAI
        B.1.1.  Gateway Configuration
@@ -185,6 +184,9 @@ Table of Contents
      B.3.  Scheduled Continuation
        B.3.1.  A Target Outside the Chain Authorization
    Appendix C.  Open Items for Working Group Discussion
+     C.1.  Questions for Adoption
+     C.2.  Questions for Technical Review
+     C.3.  Possible Extensions
    Acknowledgments
    Document History
    Authors' Addresses
@@ -213,7 +215,7 @@ Table of Contents
    nor a refresh token.  Exchanging its caller's access token at the IdP
    is not enough either.  That token authorizes the caller to use the
    workload.  It gives the IdP no evidence that the workload may
-   continue the caller's access to another domain (Appendix A.5.2).
+   continue the caller's access to another domain (Appendix A.5).
 
    This specification adds two steps that let the workload obtain its
    own grant for the same user.
@@ -268,7 +270,7 @@ Table of Contents
    the gateway calls.
 
    Section 1.2 shows the gateway's three token requests to access the
-   issue tracker.  Appendix A.1 lists each party's responsibilities.
+   issue tracker.
 
 1.1.  Relationship to Other Specifications
 
@@ -314,8 +316,24 @@ Table of Contents
    Chaining Across Domains [RFC10092], in which the authorization server
    in the client's domain issues a grant trusted in the next domain.
 
-   In the continuation profile, the IdP issues every ID-JAG.  The target
-   RAS trusts the IdP and need not trust the preceding RAS or CAI.
+   In the continuation profile, the IdP issues every ID-JAG.  It can
+   identify the user differently in each domain and makes a fresh
+   authorization decision for each grant.  The target RAS trusts the IdP
+   and need not trust the preceding RAS or CAI.  In return, the IdP has
+   to be available for every new grant.
+
+1.1.3.  Transaction Tokens
+
+   A Transaction Token [I-D.ietf-oauth-transaction-tokens] carries the
+   context of a request between workloads in one trust domain.  In the
+   continuation profile, it can carry the handle to a workload that
+   receives a forwarded request or runs a scheduled task
+   (Section 4.3.2).  The workload still needs an ID-JAG to reach another
+   domain.
+
+   For domains that do not share a trusted IdP,
+   [I-D.fletcher-oauth-txn-token-chaining-profile] describes an
+   alternative based on Transaction Tokens.
 
 1.2.  Protocol Overview
 
@@ -409,8 +427,15 @@ Table of Contents
        and issues an access token.  It ignores the handle in the ID-JAG.
 
    Only the access token from step 6 authorizes calls to the issue
-   tracker API.  ToolGateway can reuse it for later calls under the same
-   incoming authorization while it remains valid (Appendix A.3).
+   tracker API.  ToolGateway can avoid all three token requests by
+   reusing that token when the conditions in Appendix A.3 are met.
+
+   In this example, only the IdP, GatewayRAS, and ToolGateway implement
+   continuation.  GatewayRAS issues assertions from its own state, so
+   the example needs neither a separate CAI nor a Transaction Token.
+   AgentApp needs no changes.  TrackerRAS needs only the base profile
+   and the DPoP-bound JWT grant.  Appendix A.1 lists each party's
+   responsibilities.
 
 2.  Conventions and Definitions
 
@@ -2987,19 +3012,7 @@ A.4.  Effects on IdP State
 
    The IdP retains hops for the chain's lifetime.
 
-A.5.  Design Considerations
-
-A.5.1.  IdP-Mediated Continuation
-
-   Crossing domains can require a new subject identifier and a fresh
-   authorization decision from an IdP that both domains trust.
-   Continuation requires that IdP to be available and typically costs
-   three token requests.  Reusing a valid access token can avoid those
-   requests (Appendix A.3).  For domains that do not share a trusted
-   IdP, [I-D.fletcher-oauth-txn-token-chaining-profile] describes an
-   alternative based on Transaction Tokens.
-
-A.5.2.  CAI Attestation and ID-JAG Redemption
+A.5.  CAI Attestation and ID-JAG Redemption
 
    Receiving a caller's access token or ID-JAG conveys no authority to
    use it as one's own.  The access token authorizes the caller to
@@ -3618,63 +3631,82 @@ Appendix C.  Open Items for Working Group Discussion
 
    [[ To be removed before publication as an RFC ]]
 
-   The authors seek feedback on the following questions, in order of
-   importance.
+   The authors seek feedback on the following questions.
 
-   1.  Evidence of acceptance.  Is an assertion from a CAI the right
-       evidence for the IdP (Appendix A.5.2), or could the IdP instead
-       bind a credential to the intended recipient?  If CAIs remain, how
-       can a false attestation be detected?  See #41
-       (https://github.com/mcguinness/draft-mcguinness-oauth-id-
-       continuation-assertion/issues/41) and #144
-       (https://github.com/mcguinness/draft-mcguinness-oauth-id-
-       continuation-assertion/issues/144).
+C.1.  Questions for Adoption
 
-   2.  Limits set at the root.  Should the root exchange fix which
-       targets a chain can reach, or may tenant policy add targets to an
-       active chain (Section 7.2)?  Should the root client be able to
-       require or prevent continuation?  See #106
-       (https://github.com/mcguinness/draft-mcguinness-oauth-id-
-       continuation-assertion/issues/106).
+   1.  Evidence of acceptance.  What evidence should the IdP accept?
+       The CAI attests to acceptance, permission to continue, and the
+       workload's association with the authorization (Appendix A.5).
+       The IdP cannot independently detect a false attestation
+       (Section 7.5).  Is this trust model sufficient, or could a
+       credential bound to the intended recipient establish the same
+       facts?  If independent confirmation is needed, who could supply
+       it?  See #41 (https://github.com/mcguinness/draft-mcguinness-
+       oauth-id-continuation-assertion/issues/41).
 
-   3.  Access token binding.  Should a RAS permit continuation from a
-       bearer access token (Section 7.1)?  When accepting a DPoP-bound
-       ID-JAG, should it also be able to issue a certificate-bound
-       access token [RFC8705]?  See #110 (https://github.com/mcguinness/
-       draft-mcguinness-oauth-id-continuation-assertion/issues/110) and
-       #139 (https://github.com/mcguinness/draft-mcguinness-oauth-id-
-       continuation-assertion/issues/139).
-
-   4.  Limits and optional features.  Each new ID-JAG issued for a
-       recurring task uses a hop, so the task can exhaust its chain
-       (Section 5.4).  Should limits treat such tasks differently, for
-       example by bounding the age of the hop being continued?  Should
-       the IdP identify the limit that prevented continuation?  Should
-       idempotent retry (Section 4.4.4.2) stay in this specification?
-       See #142 (https://github.com/mcguinness/draft-mcguinness-oauth-
-       id-continuation-assertion/issues/142), #145
-       (https://github.com/mcguinness/draft-mcguinness-oauth-id-
-       continuation-assertion/issues/145), and #212
-       (https://github.com/mcguinness/draft-mcguinness-oauth-id-
-       continuation-assertion/issues/212).
-
-   5.  Withdrawal at a RAS.  After a RAS withdraws an authorization or
-       its handle binding, how soon must the CAI stop issuing assertions
-       (Section 5.3)?  See #107 (https://github.com/mcguinness/draft-
-       mcguinness-oauth-id-continuation-assertion/issues/107).
-
-   6.  Gateways that are not actors.  Should a gateway be able to
-       continue access without becoming the actor that the target
-       authorizes (Section 4.4.5.2)?  See #138
+   2.  Current actor.  Which actor should the next service authorize?
+       The workload that presents the assertion becomes the current
+       actor (Section 4.4.5.2).  When would a target need to authorize
+       an earlier actor and identify the gateway separately?  See #138
        (https://github.com/mcguinness/draft-mcguinness-oauth-id-
        continuation-assertion/issues/138).
 
-   7.  Chains without a user.  Should this specification support chains
-       that begin with a workload acting for itself, and grants other
-       than ID-JAG?  See #140 (https://github.com/mcguinness/draft-
-       mcguinness-oauth-id-continuation-assertion/issues/140) and #141
+   3.  Limits set at the root.  What should the root exchange fix?  The
+       IdP records the permitted actors and targets, or records that
+       current policy determines them (Section 5.1).  Should a policy
+       change be able to expand an active chain?  Should the root client
+       be able to require or prevent continuation?  See #106
        (https://github.com/mcguinness/draft-mcguinness-oauth-id-
-       continuation-assertion/issues/141).
+       continuation-assertion/issues/106).
+
+C.2.  Questions for Technical Review
+
+   *  Access token binding.  Should a RAS permit continuation from a
+      bearer access token (Section 7.1)?  When accepting a DPoP-bound
+      ID-JAG, should it also be able to issue a certificate-bound access
+      token [RFC8705]?  See #110 (https://github.com/mcguinness/draft-
+      mcguinness-oauth-id-continuation-assertion/issues/110) and #139
+      (https://github.com/mcguinness/draft-mcguinness-oauth-id-
+      continuation-assertion/issues/139).
+
+   *  Withdrawal at a RAS.  After a RAS withdraws an authorization or
+      its handle binding, how soon must the CAI stop issuing assertions
+      (Section 5.3)?  See #107 (https://github.com/mcguinness/draft-
+      mcguinness-oauth-id-continuation-assertion/issues/107).
+
+   *  Continuation limits.  Each new ID-JAG issued for a recurring task
+      uses a hop, so the task can exhaust its chain (Section 5.4).
+      Should limits treat such tasks differently, for example by
+      bounding the age of the hop being continued?  Should this
+      specification define how limits are shared across chains?  Should
+      the IdP identify the limit that prevented continuation?  See #142
+      (https://github.com/mcguinness/draft-mcguinness-oauth-id-
+      continuation-assertion/issues/142) and #145
+      (https://github.com/mcguinness/draft-mcguinness-oauth-id-
+      continuation-assertion/issues/145).
+
+   *  Idempotent retry.  Should this optional feature (Section 4.4.4.2)
+      stay in this specification or move to one that covers other
+      single-use grants?  See #212 (https://github.com/mcguinness/draft-
+      mcguinness-oauth-id-continuation-assertion/issues/212).
+
+C.3.  Possible Extensions
+
+   This specification requires a user, an accepted ID-JAG, and an IdP
+   that both domains trust.  Possible extensions include the following.
+
+   *  Continuation where no RAS has accepted an earlier ID-JAG.  See
+      #144 (https://github.com/mcguinness/draft-mcguinness-oauth-id-
+      continuation-assertion/issues/144).
+
+   *  Chains that begin with a workload acting for itself.  See #140
+      (https://github.com/mcguinness/draft-mcguinness-oauth-id-
+      continuation-assertion/issues/140).
+
+   *  Grants other than ID-JAG.  See #141
+      (https://github.com/mcguinness/draft-mcguinness-oauth-id-
+      continuation-assertion/issues/141).
 
    Other questions are in the issue tracker
    (https://github.com/mcguinness/draft-mcguinness-oauth-id-

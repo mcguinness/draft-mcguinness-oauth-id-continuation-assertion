@@ -1177,13 +1177,16 @@ repeat across services that support continuation.<a href="#section-abstract-2" c
             <p id="section-toc.1-1.1.1"><a href="#section-1" class="auto internal xref">1</a>.  <a href="#name-introduction" class="internal xref">Introduction</a></p>
 <ul class="compact toc ulBare ulEmpty">
 <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1.2.1">
-                <p id="section-toc.1-1.1.2.1.1" class="keepWithNext"><a href="#section-1.1" class="auto internal xref">1.1</a>.  <a href="#name-relationship-to-other-speci" class="internal xref">Relationship to Other Specifications</a></p>
+                <p id="section-toc.1-1.1.2.1.1"><a href="#section-1.1" class="auto internal xref">1.1</a>.  <a href="#name-relationship-to-other-speci" class="internal xref">Relationship to Other Specifications</a></p>
 <ul class="compact toc ulBare ulEmpty">
 <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1.2.1.2.1">
                     <p id="section-toc.1-1.1.2.1.2.1.1" class="keepWithNext"><a href="#section-1.1.1" class="auto internal xref">1.1.1</a>.  <a href="#name-identity-assertion-jwt-auth" class="internal xref">Identity Assertion JWT Authorization Grant</a></p>
 </li>
                   <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1.2.1.2.2">
                     <p id="section-toc.1-1.1.2.1.2.2.1" class="keepWithNext"><a href="#section-1.1.2" class="auto internal xref">1.1.2</a>.  <a href="#name-identity-and-authorization-" class="internal xref">Identity and Authorization Chaining Across Domains</a></p>
+</li>
+                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1.2.1.2.3">
+                    <p id="section-toc.1-1.1.2.1.2.3.1" class="keepWithNext"><a href="#section-1.1.3" class="auto internal xref">1.1.3</a>.  <a href="#name-transaction-tokens" class="internal xref">Transaction Tokens</a></p>
 </li>
                 </ul>
 </li>
@@ -1472,15 +1475,7 @@ repeat across services that support continuation.<a href="#section-abstract-2" c
                 <p id="section-toc.1-1.11.2.4.1"><a href="#appendix-A.4" class="auto internal xref">A.4</a>.  <a href="#name-effects-on-idp-state" class="internal xref">Effects on IdP State</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.11.2.5">
-                <p id="section-toc.1-1.11.2.5.1"><a href="#appendix-A.5" class="auto internal xref">A.5</a>.  <a href="#name-design-considerations" class="internal xref">Design Considerations</a></p>
-<ul class="compact toc ulBare ulEmpty">
-<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.11.2.5.2.1">
-                    <p id="section-toc.1-1.11.2.5.2.1.1"><a href="#appendix-A.5.1" class="auto internal xref">A.5.1</a>.  <a href="#name-idp-mediated-continuation" class="internal xref">IdP-Mediated Continuation</a></p>
-</li>
-                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.11.2.5.2.2">
-                    <p id="section-toc.1-1.11.2.5.2.2.1"><a href="#appendix-A.5.2" class="auto internal xref">A.5.2</a>.  <a href="#name-cai-attestation-and-id-jag-" class="internal xref">CAI Attestation and ID-JAG Redemption</a></p>
-</li>
-                </ul>
+                <p id="section-toc.1-1.11.2.5.1"><a href="#appendix-A.5" class="auto internal xref">A.5</a>.  <a href="#name-cai-attestation-and-id-jag-" class="internal xref">CAI Attestation and ID-JAG Redemption</a></p>
 </li>
             </ul>
 </li>
@@ -1536,6 +1531,17 @@ repeat across services that support continuation.<a href="#section-abstract-2" c
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13">
             <p id="section-toc.1-1.13.1"><a href="#appendix-C" class="auto internal xref">Appendix C</a>.  <a href="#name-open-items-for-working-grou" class="internal xref">Open Items for Working Group Discussion</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.1">
+                <p id="section-toc.1-1.13.2.1.1"><a href="#appendix-C.1" class="auto internal xref">C.1</a>.  <a href="#name-questions-for-adoption" class="internal xref">Questions for Adoption</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.2">
+                <p id="section-toc.1-1.13.2.2.1"><a href="#appendix-C.2" class="auto internal xref">C.2</a>.  <a href="#name-questions-for-technical-rev" class="internal xref">Questions for Technical Review</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.3">
+                <p id="section-toc.1-1.13.2.3.1"><a href="#appendix-C.3" class="auto internal xref">C.3</a>.  <a href="#name-possible-extensions" class="internal xref">Possible Extensions</a></p>
+</li>
+            </ul>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14">
             <p id="section-toc.1-1.14.1"><a href="#appendix-D" class="auto internal xref"></a><a href="#name-acknowledgments" class="internal xref">Acknowledgments</a></p>
@@ -1573,7 +1579,7 @@ to another client. It may have neither the user's identity assertion
 nor a refresh token. Exchanging its caller's access token at the IdP is
 not enough either. That token authorizes the caller to use the workload.
 It gives the IdP no evidence that the workload may continue the caller's
-access to another domain (<a href="#rationale-grant-type" class="auto internal xref">Appendix A.5.2</a>).<a href="#section-1-4" class="pilcrow">¶</a></p>
+access to another domain (<a href="#rationale-grant-type" class="auto internal xref">Appendix A.5</a>).<a href="#section-1-4" class="pilcrow">¶</a></p>
 <p id="section-1-5">This specification adds two steps that let the workload obtain its own
 grant for the same user.<a href="#section-1-5" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="section-1-6">
@@ -1629,8 +1635,7 @@ access token to call the issue tracker, so it starts by presenting
 the assistant's token to the CAI. The assistant need not know which
 APIs the gateway calls.<a href="#section-1-13" class="pilcrow">¶</a></p>
 <p id="section-1-14"><a href="#protocol-overview" class="auto internal xref">Section 1.2</a> shows the gateway's three token requests to
-access the issue tracker. <a href="#minimal-implementation" class="auto internal xref">Appendix A.1</a> lists each
-party's responsibilities.<a href="#section-1-14" class="pilcrow">¶</a></p>
+access the issue tracker.<a href="#section-1-14" class="pilcrow">¶</a></p>
 <div id="relationships">
 <section id="section-1.1">
         <h3 id="name-relationship-to-other-speci">
@@ -1686,8 +1691,26 @@ authorization and limits (<a href="#lifecycle" class="auto internal xref">Sectio
 <p id="section-1.1.2-1">The ID-JAG specification profiles OAuth Identity and Authorization
 Chaining Across Domains <span>[<a href="#RFC10092" class="cite xref">RFC10092</a>]</span>, in which the authorization server
 in the client's domain issues a grant trusted in the next domain.<a href="#section-1.1.2-1" class="pilcrow">¶</a></p>
-<p id="section-1.1.2-2">In the continuation profile, the IdP issues every ID-JAG. The target
-RAS trusts the IdP and need not trust the preceding RAS or CAI.<a href="#section-1.1.2-2" class="pilcrow">¶</a></p>
+<p id="section-1.1.2-2">In the continuation profile, the IdP issues every ID-JAG. It can identify
+the user differently in each domain and makes a fresh authorization
+decision for each grant. The target RAS trusts the IdP and need not trust
+the preceding RAS or CAI. In return, the IdP has to be available for every
+new grant.<a href="#section-1.1.2-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="relationship-transaction-tokens">
+<section id="section-1.1.3">
+          <h4 id="name-transaction-tokens">
+<a href="#section-1.1.3" class="section-number selfRef">1.1.3. </a><a href="#name-transaction-tokens" class="section-name selfRef">Transaction Tokens</a>
+          </h4>
+<p id="section-1.1.3-1">A Transaction Token <span>[<a href="#I-D.ietf-oauth-transaction-tokens" class="cite xref">I-D.ietf-oauth-transaction-tokens</a>]</span> carries the
+context of a request between workloads in one trust domain. In the
+continuation profile, it can carry the handle to a workload that receives
+a forwarded request or runs a scheduled task (<a href="#handle-propagation" class="auto internal xref">Section 4.3.2</a>). The
+workload still needs an ID-JAG to reach another domain.<a href="#section-1.1.3-1" class="pilcrow">¶</a></p>
+<p id="section-1.1.3-2">For domains that do not share a trusted IdP,
+<span>[<a href="#I-D.fletcher-oauth-txn-token-chaining-profile" class="cite xref">I-D.fletcher-oauth-txn-token-chaining-profile</a>]</span> describes an
+alternative based on Transaction Tokens.<a href="#section-1.1.3-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -1802,8 +1825,13 @@ ID-JAG.<a href="#section-1.2.2-2.3.1" class="pilcrow">¶</a></p>
 </li>
           </ol>
 <p id="section-1.2.2-3">Only the access token from step 6 authorizes calls to the issue tracker
-API. ToolGateway can reuse it for later calls under the same incoming
-authorization while it remains valid (<a href="#token-reuse" class="auto internal xref">Appendix A.3</a>).<a href="#section-1.2.2-3" class="pilcrow">¶</a></p>
+API. ToolGateway can avoid all three token requests by reusing that token
+when the conditions in <a href="#token-reuse" class="auto internal xref">Appendix A.3</a> are met.<a href="#section-1.2.2-3" class="pilcrow">¶</a></p>
+<p id="section-1.2.2-4">In this example, only the IdP, GatewayRAS, and ToolGateway implement
+continuation. GatewayRAS issues assertions from its own state, so the
+example needs neither a separate CAI nor a Transaction Token. AgentApp
+needs no changes. TrackerRAS needs only the base profile and the DPoP-bound
+JWT grant. <a href="#minimal-implementation" class="auto internal xref">Appendix A.1</a> lists each party's responsibilities.<a href="#section-1.2.2-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -5217,45 +5245,24 @@ unless that RAS issued a refresh token.<a href="#appendix-A.3-3" class="pilcrow"
 <p id="appendix-A.4-3">The IdP retains hops for the chain's lifetime.<a href="#appendix-A.4-3" class="pilcrow">¶</a></p>
 </section>
 </div>
-<div id="rationale">
-<section id="appendix-A.5">
-        <h3 id="name-design-considerations">
-<a href="#appendix-A.5" class="section-number selfRef">A.5. </a><a href="#name-design-considerations" class="section-name selfRef">Design Considerations</a>
-        </h3>
-<div id="decision-rule">
-<section id="appendix-A.5.1">
-          <h4 id="name-idp-mediated-continuation">
-<a href="#appendix-A.5.1" class="section-number selfRef">A.5.1. </a><a href="#name-idp-mediated-continuation" class="section-name selfRef">IdP-Mediated Continuation</a>
-          </h4>
-<p id="appendix-A.5.1-1">Crossing domains can require a new subject identifier and a fresh
-authorization decision from an IdP that both domains trust. Continuation
-requires that IdP to be available and typically costs three token
-requests. Reusing a valid access token can avoid those requests
-(<a href="#token-reuse" class="auto internal xref">Appendix A.3</a>). For domains that do not share a trusted IdP,
-<span>[<a href="#I-D.fletcher-oauth-txn-token-chaining-profile" class="cite xref">I-D.fletcher-oauth-txn-token-chaining-profile</a>]</span> describes an
-alternative based on Transaction Tokens.<a href="#appendix-A.5.1-1" class="pilcrow">¶</a></p>
-</section>
-</div>
 <div id="rationale-grant-type">
-<section id="appendix-A.5.2">
-          <h4 id="name-cai-attestation-and-id-jag-">
-<a href="#appendix-A.5.2" class="section-number selfRef">A.5.2. </a><a href="#name-cai-attestation-and-id-jag-" class="section-name selfRef">CAI Attestation and ID-JAG Redemption</a>
-          </h4>
-<p id="appendix-A.5.2-1">Receiving a caller's access token or ID-JAG conveys no authority to use
+<section id="appendix-A.5">
+        <h3 id="name-cai-attestation-and-id-jag-">
+<a href="#appendix-A.5" class="section-number selfRef">A.5. </a><a href="#name-cai-attestation-and-id-jag-" class="section-name selfRef">CAI Attestation and ID-JAG Redemption</a>
+        </h3>
+<p id="appendix-A.5-1">Receiving a caller's access token or ID-JAG conveys no authority to use
 it as one's own. The access token authorizes the caller to access the
 workload. Validating the caller's proof of possession neither gives the
 workload the caller's key nor establishes the workload's authority to
 continue at the IdP. Similarly, a RAS that receives an ID-JAG as its
-audience is not authorized to present it as another client.<a href="#appendix-A.5.2-1" class="pilcrow">¶</a></p>
-<p id="appendix-A.5.2-2">Direct exchange of either token <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> would still need evidence of
+audience is not authorized to present it as another client.<a href="#appendix-A.5-1" class="pilcrow">¶</a></p>
+<p id="appendix-A.5-2">Direct exchange of either token <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> would still need evidence of
 that authority, bound to the workload and its key. A handle alone proves
-neither RAS acceptance nor workload association.<a href="#appendix-A.5.2-2" class="pilcrow">¶</a></p>
-<p id="appendix-A.5.2-3">The CAI supplies that evidence (<a href="#assertion-issuance" class="auto internal xref">Section 4.3</a>). The assertion is
+neither RAS acceptance nor workload association.<a href="#appendix-A.5-2" class="pilcrow">¶</a></p>
+<p id="appendix-A.5-3">The CAI supplies that evidence (<a href="#assertion-issuance" class="auto internal xref">Section 4.3</a>). The assertion is
 not encrypted, so the workload can read it. The target RAS redeems the
 DPoP-bound ID-JAG without processing the assertion or trusting the CAI
-(<a href="#onward-redemption" class="auto internal xref">Section 4.5</a>).<a href="#appendix-A.5.2-3" class="pilcrow">¶</a></p>
-</section>
-</div>
+(<a href="#onward-redemption" class="auto internal xref">Section 4.5</a>).<a href="#appendix-A.5-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -5993,65 +6000,104 @@ Pragma: no-cache
 <a href="#appendix-C" class="section-number selfRef">Appendix C. </a><a href="#name-open-items-for-working-grou" class="section-name selfRef">Open Items for Working Group Discussion</a>
       </h2>
 <p id="appendix-C-1">[[ To be removed before publication as an RFC ]]<a href="#appendix-C-1" class="pilcrow">¶</a></p>
-<p id="appendix-C-2">The authors seek feedback on the following questions, in order of
-importance.<a href="#appendix-C-2" class="pilcrow">¶</a></p>
-<ol start="1" type="1" class="normal type-1" id="appendix-C-3">
-<li id="appendix-C-3.1">
-          <p id="appendix-C-3.1.1">Evidence of acceptance. Is an assertion from a CAI the right evidence
-for the IdP (<a href="#rationale-grant-type" class="auto internal xref">Appendix A.5.2</a>), or could the IdP instead bind a
-credential to the intended recipient? If CAIs remain, how can a false
-attestation be detected? See
-<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/41">#41</a>
-and <a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/144">#144</a>.<a href="#appendix-C-3.1.1" class="pilcrow">¶</a></p>
+<p id="appendix-C-2">The authors seek feedback on the following questions.<a href="#appendix-C-2" class="pilcrow">¶</a></p>
+<div id="open-adoption">
+<section id="appendix-C.1">
+        <h3 id="name-questions-for-adoption">
+<a href="#appendix-C.1" class="section-number selfRef">C.1. </a><a href="#name-questions-for-adoption" class="section-name selfRef">Questions for Adoption</a>
+        </h3>
+<ol start="1" type="1" class="normal type-1" id="appendix-C.1-1">
+<li id="appendix-C.1-1.1">
+            <p id="appendix-C.1-1.1.1">Evidence of acceptance. What evidence should the IdP accept? The CAI
+attests to acceptance, permission to continue, and the workload's
+association with the authorization (<a href="#rationale-grant-type" class="auto internal xref">Appendix A.5</a>). The IdP
+cannot independently detect a false attestation
+(<a href="#security-topology" class="auto internal xref">Section 7.5</a>). Is this trust model sufficient, or could a
+credential bound to the intended recipient establish the same facts?
+If independent confirmation is needed, who could supply it? See
+<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/41">#41</a>.<a href="#appendix-C.1-1.1.1" class="pilcrow">¶</a></p>
 </li>
-        <li id="appendix-C-3.2">
-          <p id="appendix-C-3.2.1">Limits set at the root. Should the root exchange fix which targets a
-chain can reach, or may tenant policy add targets to an active chain
-(<a href="#security-authorization" class="auto internal xref">Section 7.2</a>)? Should the root client be able to require
-or prevent continuation? See
-<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/106">#106</a>.<a href="#appendix-C-3.2.1" class="pilcrow">¶</a></p>
+          <li id="appendix-C.1-1.2">
+            <p id="appendix-C.1-1.2.1">Current actor. Which actor should the next service authorize? The
+workload that presents the assertion becomes the current actor
+(<a href="#onward-actor" class="auto internal xref">Section 4.4.5.2</a>). When would a target need to authorize an earlier
+actor and identify the gateway separately? See
+<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/138">#138</a>.<a href="#appendix-C.1-1.2.1" class="pilcrow">¶</a></p>
 </li>
-        <li id="appendix-C-3.3">
-          <p id="appendix-C-3.3.1">Access token binding. Should a RAS permit continuation from a bearer
+          <li id="appendix-C.1-1.3">
+            <p id="appendix-C.1-1.3.1">Limits set at the root. What should the root exchange fix? The IdP
+records the permitted actors and targets, or records that current
+policy determines them (<a href="#chain-authorization" class="auto internal xref">Section 5.1</a>). Should a policy
+change be able to expand an active chain? Should the root client be
+able to require or prevent continuation? See
+<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/106">#106</a>.<a href="#appendix-C.1-1.3.1" class="pilcrow">¶</a></p>
+</li>
+        </ol>
+</section>
+</div>
+<div id="open-technical">
+<section id="appendix-C.2">
+        <h3 id="name-questions-for-technical-rev">
+<a href="#appendix-C.2" class="section-number selfRef">C.2. </a><a href="#name-questions-for-technical-rev" class="section-name selfRef">Questions for Technical Review</a>
+        </h3>
+<ul class="normal">
+<li class="normal" id="appendix-C.2-1.1">
+            <p id="appendix-C.2-1.1.1">Access token binding. Should a RAS permit continuation from a bearer
 access token (<a href="#security-pop" class="auto internal xref">Section 7.1</a>)? When accepting a DPoP-bound ID-JAG,
 should it also be able to issue a certificate-bound access token
 <span>[<a href="#RFC8705" class="cite xref">RFC8705</a>]</span>? See
 <a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/110">#110</a>
-and <a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/139">#139</a>.<a href="#appendix-C-3.3.1" class="pilcrow">¶</a></p>
+and <a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/139">#139</a>.<a href="#appendix-C.2-1.1.1" class="pilcrow">¶</a></p>
 </li>
-        <li id="appendix-C-3.4">
-          <p id="appendix-C-3.4.1">Limits and optional features. Each new ID-JAG issued for a recurring
-task uses a hop, so the task can exhaust its chain
-(<a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>). Should limits treat such tasks differently, for
-example by bounding the age of the hop being continued? Should the IdP
-identify the limit that prevented continuation? Should idempotent retry
-(<a href="#validation-replay" class="auto internal xref">Section 4.4.4.2</a>) stay in this specification? See
-<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/142">#142</a>,
-<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/145">#145</a>,
-and <a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/212">#212</a>.<a href="#appendix-C-3.4.1" class="pilcrow">¶</a></p>
-</li>
-        <li id="appendix-C-3.5">
-          <p id="appendix-C-3.5.1">Withdrawal at a RAS. After a RAS withdraws an authorization or its
+          <li class="normal" id="appendix-C.2-1.2">
+            <p id="appendix-C.2-1.2.1">Withdrawal at a RAS. After a RAS withdraws an authorization or its
 handle binding, how soon must the CAI stop issuing assertions
 (<a href="#lifecycle-ending" class="auto internal xref">Section 5.3</a>)? See
-<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/107">#107</a>.<a href="#appendix-C-3.5.1" class="pilcrow">¶</a></p>
+<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/107">#107</a>.<a href="#appendix-C.2-1.2.1" class="pilcrow">¶</a></p>
 </li>
-        <li id="appendix-C-3.6">
-          <p id="appendix-C-3.6.1">Gateways that are not actors. Should a gateway be able to continue
-access without becoming the actor that the target authorizes
-(<a href="#onward-actor" class="auto internal xref">Section 4.4.5.2</a>)? See
-<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/138">#138</a>.<a href="#appendix-C-3.6.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="appendix-C.2-1.3">
+            <p id="appendix-C.2-1.3.1">Continuation limits. Each new ID-JAG issued for a recurring task uses a
+hop, so the task can exhaust its chain (<a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>). Should
+limits treat such tasks differently, for example by bounding the age of
+the hop being continued? Should this specification define how limits are
+shared across chains? Should the IdP identify the limit that prevented
+continuation? See
+<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/142">#142</a>
+and <a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/145">#145</a>.<a href="#appendix-C.2-1.3.1" class="pilcrow">¶</a></p>
 </li>
-        <li id="appendix-C-3.7">
-          <p id="appendix-C-3.7.1">Chains without a user. Should this specification support chains that
-begin with a workload acting for itself, and grants other than
-ID-JAG? See
-<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/140">#140</a>
-and
-<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/141">#141</a>.<a href="#appendix-C-3.7.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="appendix-C.2-1.4">
+            <p id="appendix-C.2-1.4.1">Idempotent retry. Should this optional feature (<a href="#validation-replay" class="auto internal xref">Section 4.4.4.2</a>)
+stay in this specification or move to one that covers other single-use
+grants? See
+<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/212">#212</a>.<a href="#appendix-C.2-1.4.1" class="pilcrow">¶</a></p>
 </li>
-      </ol>
-<p id="appendix-C-4">Other questions are in the <a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues">issue tracker</a>.<a href="#appendix-C-4" class="pilcrow">¶</a></p>
+        </ul>
+</section>
+</div>
+<div id="open-extensions">
+<section id="appendix-C.3">
+        <h3 id="name-possible-extensions">
+<a href="#appendix-C.3" class="section-number selfRef">C.3. </a><a href="#name-possible-extensions" class="section-name selfRef">Possible Extensions</a>
+        </h3>
+<p id="appendix-C.3-1">This specification requires a user, an accepted ID-JAG, and an IdP that
+both domains trust. Possible extensions include the following.<a href="#appendix-C.3-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="appendix-C.3-2.1">
+            <p id="appendix-C.3-2.1.1">Continuation where no RAS has accepted an earlier ID-JAG. See
+<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/144">#144</a>.<a href="#appendix-C.3-2.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="appendix-C.3-2.2">
+            <p id="appendix-C.3-2.2.1">Chains that begin with a workload acting for itself. See
+<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/140">#140</a>.<a href="#appendix-C.3-2.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="appendix-C.3-2.3">
+            <p id="appendix-C.3-2.3.1">Grants other than ID-JAG. See
+<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/141">#141</a>.<a href="#appendix-C.3-2.3.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="appendix-C.3-3">Other questions are in the <a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues">issue tracker</a>.<a href="#appendix-C.3-3" class="pilcrow">¶</a></p>
+</section>
+</div>
 </section>
 </div>
 <div id="acknowledgments">
