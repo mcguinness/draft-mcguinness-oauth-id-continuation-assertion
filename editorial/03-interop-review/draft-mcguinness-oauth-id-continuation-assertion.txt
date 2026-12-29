@@ -1250,17 +1250,21 @@ Table of Contents
 
    The client MUST verify, independently of the CAI response, that it
    trusts the identified IdP for continuation before doing either of the
-   following.  The client configures this trust for the accepting RAS
-   or, if it does not know which RAS accepted the ID-JAG, for the CAI.
+   following.
 
    *  Retrieving authorization server metadata using the returned issuer
       identifier.
 
    *  Sending the assertion or client credentials to the IdP.
 
-   The client can use local configuration or federation policy to
-   establish trust.  Without this check, a compromised CAI could direct
-   the client to a URL or token endpoint of its choice.
+   The client uses local configuration or federation policy to check
+   whether it trusts the IdP for continuation from the accepting RAS.
+   If the client cannot identify that RAS, it checks whether it trusts
+   the IdP for continuation through the CAI.  Trust for one RAS alone
+   does not extend to a shared CAI.
+
+   Without this check, a compromised CAI could direct the client to a
+   URL or token endpoint of its choice.
 
    If the IdP publishes metadata, the client retrieves it using the
    issuer identifier and the oauth-authorization-server well-known URI
@@ -1859,9 +1863,9 @@ Table of Contents
    abbreviates the grant type as jwt-dpop.
 
    For jwt-dpop, Section 5 of [I-D.parecki-oauth-jwt-dpop-grant] governs
-   DPoP proof errors.  In particular, a missing proof results in
-   invalid_dpop_proof.  This rule takes precedence over
-   Section 9.11.1.2.2 of
+   DPoP proof errors.  For a missing proof, the RAS returns
+   invalid_dpop_proof or, if it requires a nonce, use_dpop_nonce.  This
+   rule takes precedence over Section 9.11.1.2.2 of
    [I-D.ietf-oauth-identity-assertion-authz-grant].  A RAS that does not
    implement this specification might return invalid_grant instead, as
    that section requires.
@@ -1941,10 +1945,14 @@ Table of Contents
 
    invalid_grant:  The client checks that it sent a DPoP proof using the
       key in the ID-JAG's cnf claim and that any client authentication
-      matches its client_id.  If the ID-JAG has expired or cannot be
-      used again, the client exchanges a fresh assertion for a new one
-      (Section 4.6.3).  If the RAS also rejects the new ID-JAG with
-      invalid_grant, the client stops.
+      matches its client_id.  If the client omitted the proof, it
+      retries with the same unexpired ID-JAG and a fresh proof of the
+      bound key.
+
+      If the ID-JAG has expired or cannot be used again, the client
+      exchanges a fresh assertion for a new ID-JAG (Section 4.6.3).  If
+      the RAS also rejects the new ID-JAG with invalid_grant, the client
+      stops.
 
       For a valid proof that uses the wrong key, the target RAS returns
       this error (Section 5 of [I-D.parecki-oauth-jwt-dpop-grant]),
@@ -2009,9 +2017,9 @@ Table of Contents
 
    *  If the response from the target RAS is lost, the client presents
       the same ID-JAG again before it expires (Appendix A.3).  This adds
-      no hop.  If the RAS rejects the repeated ID-JAG with
-      invalid_grant, the client needs a fresh assertion and a new ID-
-      JAG, which adds a hop.
+      no hop.  For invalid_grant, the client follows Section 4.6.  If
+      the RAS has already accepted a single-use ID-JAG, the client needs
+      a fresh assertion and a new ID-JAG, which adds a hop.
 
    Retrying the exchange does not make a later API call idempotent.
 
@@ -2081,10 +2089,10 @@ Table of Contents
       policy change can then expand access while the chain is active
       (Section 7.2).
 
-   The first form applies unless the chain authorization records the
-   second, with one exception.  If current policy determines the
-   targets, it also determines the access at any target for which the
-   chain authorization records none.
+   The first form is the default.  If current policy determines the
+   targets, it also determines access at any target for which the chain
+   authorization records no access restrictions.  An explicit
+   restriction still applies, even if it permits no access.
 
    For example, suppose that tenant policy changes to permit RAS E.  If
    the chain authorization permits only RAS B, RAS C, and RAS D, RAS E
@@ -3623,9 +3631,9 @@ C.2.  Questions for Technical Review
       (https://github.com/mcguinness/draft-mcguinness-oauth-id-
       continuation-assertion/issues/139).
 
-   *  DPoP-bound JWT grant.  Redeeming an onward ID-JAG requires the
-      grant in [I-D.parecki-oauth-jwt-dpop-grant], an individual draft
-      (Section 4.5).  Should the working group adopt that draft?
+   *  DPoP-bound JWT grant.  Should redemption of an onward ID-JAG
+      (Section 4.5) depend on the grant type defined in
+      [I-D.parecki-oauth-jwt-dpop-grant], an individual draft?
 
    *  Withdrawal at a RAS.  After a RAS withdraws an authorization or
       its handle binding, how soon must the CAI stop issuing assertions
