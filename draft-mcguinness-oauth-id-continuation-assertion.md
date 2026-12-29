@@ -2948,10 +2948,12 @@ the issue tracker. The decoded root ID-JAG contains the handle for H0.
 }
 ~~~
 
-AgentApp redeems the ID-JAG using `jwt-bearer`. The grant has no
-`cnf` claim. GatewayRAS permits continuation and binds H0 to the
-authorization. It also binds the access token to the key in AgentApp's
-DPoP proof ({{ras-processing}}). The decoded access token follows.
+AgentApp redeems the ID-JAG using `jwt-bearer`. GatewayRAS's policy
+permits continuation, so it binds the handle for H0, the ID-JAG's issuer,
+and its `tenant` to the authorization. The ID-JAG has no `cnf` claim, so
+GatewayRAS chooses whether to bind the access token to a key. Here it
+binds the token to the key in AgentApp's DPoP proof
+({{ras-processing}}). The decoded access token follows.
 
 ~~~ json
 {
