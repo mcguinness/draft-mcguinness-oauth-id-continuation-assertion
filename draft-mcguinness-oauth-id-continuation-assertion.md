@@ -623,7 +623,9 @@ non-secret but sensitive ({{handle-disclosure}}, {{privacy}}).
 
 The IdP MUST include a fresh `identity_continuation_handle` claim in the
 ID-JAG for each root hop ({{chain-establishment}}) and child hop
-({{token-exchange}}). It MUST NOT reuse a handle across hops.
+({{token-exchange}}). It MUST NOT reuse a handle across hops. A separate
+handle for each hop lets the IdP revoke one branch without affecting its
+siblings.
 
 The handle MUST provide at least 128 bits of unpredictability and MUST
 NOT contain user-identifying information. It MUST use only characters
@@ -1204,8 +1206,9 @@ compare case-sensitive strings without transformation or canonicalization
 
 For {{RFC7523}} authentication the IdP MUST authorize the client
 assertion's issuer for that client or return `invalid_client`. The
-configured mapping still determines actor identity
-({{rationale-client-id}}).
+configured mapping still determines actor identity, which client
+authentication alone does not establish (Section 9.10 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 
 A client can have a different client identifier at each server
 ({{example-gateway-provisioning}}). The CAI and the IdP map their own
@@ -1902,6 +1905,8 @@ If several RAS authorizations share a hop and a continuing actor, the
 assertion does not identify which authorization supports the request.
 Separate chains let the IdP enforce different restrictions for each
 authorization ({{example-background}}).
+
+This specification defines no purpose claim or agent authorization model.
 
 ## Lifecycle Anchors {#lifecycle-anchors}
 
@@ -2707,26 +2712,6 @@ The CAI supplies that evidence ({{assertion-issuance}}). The assertion is
 not encrypted, so the workload can read it. The target RAS redeems the
 DPoP-bound ID-JAG without processing the assertion or trusting the CAI
 ({{onward-redemption}}).
-
-### Per-Hop Handles {#rationale-handles}
-
-A handle per hop lets the IdP revoke a branch independently of its
-siblings. Repeated use of a handle is observable ({{privacy}}).
-
-### Actor Identity and Target Client Identity {#rationale-client-id}
-
-Several registrations can identify one actor ({{client-identity}}).
-Client authentication alone cannot establish actor identity (Section
-9.10 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}). The onward
-ID-JAG separates delegation (`act`) from redemption (`client_id`)
-({{onward-actor}}).
-
-### Authorization Boundary {#rationale-boundary}
-
-Scopes are audience-specific. Chain authorization and policy govern
-cross-target access ({{chain-authorization}}). Deployment policy
-determines purpose. This specification defines no purpose claim or
-agent authorization model.
 
 # Examples {#examples}
 
