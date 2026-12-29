@@ -458,8 +458,8 @@ Table of Contents
 
    *  A separate CAI (Section 4.3.2.1).
 
-   *  Chains anchored to an OAuth grant, which can continue after the
-      user logs out (Section 5.2).
+   *  Chains anchored to an OAuth grant, as in this example.  They can
+      continue after the user logs out (Section 5.2).
 
    *  Revocation of part of a chain (Section 5.3).
 
@@ -2927,8 +2927,11 @@ A.1.  Minimal Implementation
    The IdP and the RAS each keep their own authorization state and do
    not need to synchronize it (Section 4.2.1).  The IdP enforces single
    use and the hop-count limit for each chain, even for concurrent
-   requests (Section 4.4.4.2, Section 5.4).  Appendix B.1 shows the
-   requests and responses.
+   requests (Section 4.4.4.2, Section 5.4).
+
+   Appendix B.1 shows the requests and responses, starting from a
+   refresh token.  If the IdP supports only session-anchored chains, the
+   root client presents an identity assertion instead.
 
 A.2.  Client Registration and Provisioning
 
@@ -3081,9 +3084,11 @@ B.1.1.  AgentApp Requests an ID-JAG from the IdP
    &client_assertion=<agent-app-client-jwt-for-idp>
 
    The IdP validates the refresh token, authorizes the request, and
-   anchors the chain to Alice's grant.  It includes the handle for the
-   root hop (H0) in the ID-JAG.  The chain permits ToolGateway to read
-   tickets but not to update them (Section 5.1).
+   anchors the chain to Alice's grant.  The chain can continue after
+   Alice logs out, but it ends if the grant is revoked.  The IdP
+   includes the handle for the root hop (H0) in the ID-JAG.  The chain
+   permits ToolGateway to read tickets but not to update them
+   (Section 5.1).
 
    HTTP/1.1 200 OK
    Content-Type: application/json
@@ -3135,10 +3140,7 @@ B.1.2.  AgentApp Redeems the ID-JAG at GatewayRAS
      "scope": "tools.invoke"
    }
 
-   Here the access token carries the handle (Appendix B.1.9).  A
-   refreshed token for the same authorization can also support
-   continuation.  A token from an authorization code grant at GatewayRAS
-   cannot.
+   Here the access token carries the handle (Appendix B.1.9).
 
 B.1.3.  AgentApp Calls ToolGateway
 
@@ -3167,7 +3169,7 @@ B.1.3.  AgentApp Calls ToolGateway
 B.1.4.  ToolGateway Requests an Assertion from GatewayRAS
 
    GatewayRAS also acts as the CAI (Appendix B.1.8).  ToolGateway sends
-   the incoming access token as subject_token to GatewayRAS
+   the incoming access token as subject_token to GatewayRAS, its issuer
    (Section 4.3.3).  It never sends that token to the IdP or issue
    tracker.  It uses its own credentials and DPoP key and sends neither
    AgentApp's proof nor a separate handle parameter.  The target and
@@ -3189,9 +3191,11 @@ B.1.4.  ToolGateway Requests an Assertion from GatewayRAS
    &client_assertion=<gateway-client-jwt-for-gatewayras>
 
    GatewayRAS checks that ToolGateway operates the resource and that the
-   authorization is active and bound to H0 (Section 4.3.1.2).  It binds
-   the assertion to ToolGateway's key.  See Section 3.2 for the decoded
-   assertion.
+   authorization is active and bound to H0 (Section 4.3.1.2).  A
+   refreshed token for the same authorization would also qualify.  A
+   token from an authorization code grant at GatewayRAS would not.
+   GatewayRAS binds the assertion to ToolGateway's key.  See Section 3.2
+   for the decoded assertion.
 
    HTTP/1.1 200 OK
    Content-Type: application/json

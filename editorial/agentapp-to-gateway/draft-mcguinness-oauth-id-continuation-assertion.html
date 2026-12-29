@@ -1859,8 +1859,8 @@ JWT grant. <a href="#minimal-implementation" class="auto internal xref">Appendix
               <p id="section-1.2.2-6.1.1">A separate CAI (<a href="#separate-cai" class="auto internal xref">Section 4.3.2.1</a>).<a href="#section-1.2.2-6.1.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-1.2.2-6.2">
-              <p id="section-1.2.2-6.2.1">Chains anchored to an OAuth grant, which can continue after the user
-logs out (<a href="#lifecycle-anchors" class="auto internal xref">Section 5.2</a>).<a href="#section-1.2.2-6.2.1" class="pilcrow">¶</a></p>
+              <p id="section-1.2.2-6.2.1">Chains anchored to an OAuth grant, as in this example. They can
+continue after the user logs out (<a href="#lifecycle-anchors" class="auto internal xref">Section 5.2</a>).<a href="#section-1.2.2-6.2.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-1.2.2-6.3">
               <p id="section-1.2.2-6.3.1">Revocation of part of a chain (<a href="#lifecycle-ending" class="auto internal xref">Section 5.3</a>).<a href="#section-1.2.2-6.3.1" class="pilcrow">¶</a></p>
@@ -5111,8 +5111,10 @@ following capabilities to the base profile.<a href="#appendix-A.1-1" class="pilc
 <p id="appendix-A.1-3">The IdP and the RAS each keep their own authorization state and do not
 need to synchronize it (<a href="#hop-activation" class="auto internal xref">Section 4.2.1</a>). The IdP enforces single use
 and the hop-count limit for each chain, even for concurrent requests
-(<a href="#validation-replay" class="auto internal xref">Section 4.4.4.2</a>, <a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>). <a href="#example-gateway" class="auto internal xref">Appendix B.1</a> shows
-the requests and responses.<a href="#appendix-A.1-3" class="pilcrow">¶</a></p>
+(<a href="#validation-replay" class="auto internal xref">Section 4.4.4.2</a>, <a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>).<a href="#appendix-A.1-3" class="pilcrow">¶</a></p>
+<p id="appendix-A.1-4"><a href="#example-gateway" class="auto internal xref">Appendix B.1</a> shows the requests and responses, starting from a
+refresh token. If the IdP supports only session-anchored chains, the
+root client presents an identity assertion instead.<a href="#appendix-A.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="implementation-provisioning">
@@ -5357,9 +5359,11 @@ grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Atoken-exchange
 </pre><a href="#appendix-B.1.1-3" class="pilcrow">¶</a>
 </div>
 <p id="appendix-B.1.1-4">The IdP validates the refresh token, authorizes the request, and
-anchors the chain to Alice's grant. It includes the handle for the
-root hop (H0) in the ID-JAG. The chain permits ToolGateway to read
-tickets but not to update them (<a href="#chain-authorization" class="auto internal xref">Section 5.1</a>).<a href="#appendix-B.1.1-4" class="pilcrow">¶</a></p>
+anchors the chain to Alice's grant. The chain can continue after Alice
+logs out, but it ends if the grant is revoked. The IdP includes the
+handle for the root hop (H0) in the ID-JAG. The chain permits
+ToolGateway to read tickets but not to update them
+(<a href="#chain-authorization" class="auto internal xref">Section 5.1</a>).<a href="#appendix-B.1.1-4" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="appendix-B.1.1-5">
 <pre>
 HTTP/1.1 200 OK
@@ -5421,10 +5425,7 @@ Pragma: no-cache
 }
 </pre><a href="#appendix-B.1.2-5" class="pilcrow">¶</a>
 </div>
-<p id="appendix-B.1.2-6">Here the access token carries the handle (<a href="#example-gateway-root" class="auto internal xref">Appendix B.1.9</a>).
-A refreshed token for the same authorization can also support
-continuation. A token from an authorization code grant at GatewayRAS
-cannot.<a href="#appendix-B.1.2-6" class="pilcrow">¶</a></p>
+<p id="appendix-B.1.2-6">Here the access token carries the handle (<a href="#example-gateway-root" class="auto internal xref">Appendix B.1.9</a>).<a href="#appendix-B.1.2-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="example-gateway-incoming">
@@ -5468,7 +5469,7 @@ is valid and no cached tracker token qualifies
           </h4>
 <p id="appendix-B.1.4-1">GatewayRAS also acts as the CAI (<a href="#example-gateway-provisioning" class="auto internal xref">Appendix B.1.8</a>).
 ToolGateway sends the incoming access token as <code>subject_token</code> to
-GatewayRAS (<a href="#assertion-token-exchange" class="auto internal xref">Section 4.3.3</a>). It never sends
+GatewayRAS, its issuer (<a href="#assertion-token-exchange" class="auto internal xref">Section 4.3.3</a>). It never sends
 that token to the IdP or issue tracker. It uses its own credentials
 and DPoP key and sends neither AgentApp's proof nor a separate handle
 parameter. The target and scope appear only in the next exchange.<a href="#appendix-B.1.4-1" class="pilcrow">¶</a></p>
@@ -5492,8 +5493,10 @@ grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Atoken-exchange
 </div>
 <p id="appendix-B.1.4-3">GatewayRAS checks that ToolGateway operates the resource and that the
 authorization is active and bound to H0
-(<a href="#issuance-checks" class="auto internal xref">Section 4.3.1.2</a>). It binds the assertion to ToolGateway's key. See
-<a href="#assertion-claims" class="auto internal xref">Section 3.2</a> for the decoded assertion.<a href="#appendix-B.1.4-3" class="pilcrow">¶</a></p>
+(<a href="#issuance-checks" class="auto internal xref">Section 4.3.1.2</a>). A refreshed token for the same authorization
+would also qualify. A token from an authorization code grant at
+GatewayRAS would not. GatewayRAS binds the assertion to ToolGateway's
+key. See <a href="#assertion-claims" class="auto internal xref">Section 3.2</a> for the decoded assertion.<a href="#appendix-B.1.4-3" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="appendix-B.1.4-4">
 <pre>
 HTTP/1.1 200 OK
