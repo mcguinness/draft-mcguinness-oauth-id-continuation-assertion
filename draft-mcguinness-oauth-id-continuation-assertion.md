@@ -1786,9 +1786,7 @@ again.
   chain it covers ({{lifecycle-limits}}). If the limit also applies to a
   new root exchange, the new ID-JAG omits the handle
   ({{chain-establishment}}), so a later request to the CAI fails with
-  `invalid_request` ({{assertion-error-response}}). If the IdP instead
-  returns the original ID-JAG when the root client retries the root
-  exchange, that ID-JAG keeps its handle.
+  `invalid_request` ({{assertion-error-response}}).
 
 After the IdP returns `invalid_grant`, the client can reuse the
 assertion only until expiry. A new assertion requires all applicable
