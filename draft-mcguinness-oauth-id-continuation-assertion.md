@@ -165,10 +165,10 @@ cannot infer from issuance.
 * The resulting authorization is active and permits continuation.
 * The workload is associated with that authorization.
 
-The IdP relies on the CAI for these facts and cannot detect a false
-attestation ({{security-topology}}). It therefore trusts each CAI only for
-particular tenants and RASes ({{issuer-trust}}). The IdP also keeps state
-for each chain so that it can enforce limits and revocation
+The IdP relies on the CAI for these facts and cannot independently detect
+a false attestation ({{security-topology}}). It therefore trusts each CAI
+only for particular tenants and RASes ({{issuer-trust}}). The IdP also
+keeps state for each chain so that it can enforce limits and revocation
 ({{lifecycle}}).
 
 The IdP enables continuation according to tenant policy and decides
@@ -3271,12 +3271,12 @@ importance.
    [#110](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/110)
    and [#139](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/139).
 
-4. Limits and optional features. A recurring task uses one hop per run
-   and can exhaust its chain ({{lifecycle-limits}}). Should limits treat
-   such runs differently, for example by bounding the age of the hop
-   being continued? Should the IdP identify the limit that prevented
-   continuation? Should idempotent retry ({{validation-replay}}) stay in
-   this specification? See
+4. Limits and optional features. Each new ID-JAG issued for a recurring
+   task uses a hop, so the task can exhaust its chain
+   ({{lifecycle-limits}}). Should limits treat such tasks differently, for
+   example by bounding the age of the hop being continued? Should the IdP
+   identify the limit that prevented continuation? Should idempotent retry
+   ({{validation-replay}}) stay in this specification? See
    [#142](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/142),
    [#145](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/145),
    and [#212](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/212).
