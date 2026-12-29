@@ -2677,8 +2677,7 @@ Each presentation has the following effects.
 | Matching retry succeeds | Unchanged | None added | Original ID-JAG |
 | Data needed for current step unavailable | May exist | May exist | HTTP 503 ({{error-response}}) |
 
-The IdP retains hops for the chain's lifetime. Subtree revocation
-requires it to identify each hop's ancestors.
+The IdP retains hops for the chain's lifetime.
 
 After a chain ends, the IdP keeps that chain's contribution to shared
 hop counts. The chain's contribution to a shared rate limit counts until
