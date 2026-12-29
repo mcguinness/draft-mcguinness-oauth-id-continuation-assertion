@@ -179,9 +179,9 @@ Unless a case says otherwise, assume:
   after a new root exchange.
 * Contrast: the chain remains active. The IdP issues an ID-JAG for H1
   from an assertion identifying H0. The response is lost and the
-  administrator revokes only H1. On a matching retry, the revocation
-  check covers H0 and its ancestors, so the IdP can return the same
-  unexpired ID-JAG. H1 remains revoked.
+  administrator revokes only H1. On a matching retry, the IdP
+  returns the same unexpired ID-JAG because the revocation check
+  covers H0 and its ancestors. H1 remains revoked.
   An otherwise valid first presentation of an assertion identifying
   H1 returns `invalid_continuation`.
 * Variant: instead of a policy withdrawal, the chain reaches the
@@ -251,7 +251,7 @@ Unless a case says otherwise, assume:
 * Request: the first request again, except with a different set of
   scopes.
 * Response: `invalid_request`. If only the order of the scopes or of the
-  `resource` values differs, the IdP can also reject the request.
+  `resource` values differs, the response is the original grant.
 * Resulting state: the reservation and the issued grant are unchanged. The
   first request again, unchanged, then returns the original grant.
 * Contrast: if the chain has also ended, the response is still

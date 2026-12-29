@@ -1362,21 +1362,26 @@ The IdP MUST retain reservations through `exp` plus clock skew. The same
 skew applies to `iat`, `exp`, and `nbf` and SHOULD NOT exceed 60 seconds.
 
 An IdP MAY offer idempotent retry, which lets a client recover from a lost
-response. The IdP returns the grant it already issued for the assertion
-instead of rejecting the repeated request. It MUST do so only if all of
-the following conditions are met.
+response by sending the same request again. For a reserved assertion, the
+replay check then passes if the grant issued for the assertion is
+unexpired and the request matches the original. Without a recorded child
+hop, no grant has been issued and the replay check fails.
 
-* The grant is unexpired.
-* The request comes from the same OAuth client. Another client mapped to
-  the same actor does not qualify.
-* The request has the same parameters and values as the original, apart
-  from client authentication.
-* The request passes the other checks in {{validation}}, except for the
-  limits and {{continuation-authorization}}. The chain is therefore still
-  active, and neither the presented hop nor any ancestor is revoked.
+A request matches only if both of the following conditions are met.
 
-The IdP returns the grant unchanged and adds no hop. Any `expires_in`
-gives the remaining lifetime of the grant.
+* It comes from the same OAuth client. Another client mapped to the same
+  actor does not match.
+* It has the same parameters and values after form decoding, apart from
+  client authentication. The IdP compares `scope` and `resource` as sets.
+
+The IdP then continues validation, skipping only the limits and
+{{continuation-authorization}}. It still checks the status of the chain,
+the presented hop, and its ancestors. On success, the IdP MUST return the
+original grant unchanged, which adds no hop. Any `expires_in` gives the
+grant's remaining lifetime.
+
+Revoking only the child hop does not prevent recovery of the original
+ID-JAG. The child remains revoked.
 
 Single use establishes neither RAS acceptance nor evidence freshness
 ({{handle-propagation}}).
