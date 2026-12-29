@@ -528,7 +528,7 @@ Unless a case says otherwise, assume:
   `invalid_request`, because the other authorization cannot substitute.
   The response is the same if neither the token nor authenticated state
   identifies the authorization.
-* Sections: 4.3, 4.3.1, 4.3.1.1, 4.3.1.2, 4.3.2, 4.3.2.1, 4.3.3.1,
+* Sections: 4.2.1, 4.3, 4.3.1, 4.3.1.1, 4.3.1.2, 4.3.2, 4.3.2.1, 4.3.3.1,
   4.3.3.2, 4.3.3.3, 4.3.3.4, 4.3.4, 4.3.5, 4.4.4.2, 7.2, B.3.
 
 ### 24. Authorization details in the assertion issuance request

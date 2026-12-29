@@ -434,10 +434,11 @@ Onward ID-JAG:
   ({{token-exchange}}).
 
 RAS authorization:
-: The authorization a RAS establishes when it accepts an ID-JAG. If a RAS
-  accepts the same ID-JAG more than once, it can establish several
-  authorizations for one hop and decides separately whether each permits
-  continuation ({{hop-activation}}).
+: The authorization a RAS establishes when it accepts an ID-JAG, or a
+  task authorization derived from it. If a RAS accepts the same ID-JAG
+  more than once, it can establish several authorizations for one hop and
+  decides separately whether each permits continuation
+  ({{hop-activation}}).
 
 Root client:
 : The client that makes a root exchange ({{root-actor}}).
@@ -744,7 +745,12 @@ RAS and CAI cannot supply the required evidence ({{security-topology}}),
 so continuation from that hop fails closed.
 
 If the RAS binds the handle, it MUST do so together with issuing the
-access token. It exposes the binding only within its trust domain
+access token. When a client uses the bound authorization to create a
+task, the RAS can create a durable authorization for the task and bind
+the same handle to it. The task authorization has its own status and
+lifetime, so it can remain active after the access token expires.
+
+The RAS exposes the binding only within its trust domain
 ({{handle-disclosure}}).
 
 Access tokens obtained with one ID-JAG, including by refresh, MUST NOT
