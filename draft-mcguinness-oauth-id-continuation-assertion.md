@@ -2570,7 +2570,6 @@ Both topologies use the same client exchanges.
 | Assertion issuer | The accepting RAS | A CAI the tenant authorizes for the RAS's hops |
 | Authorization evidence | RAS state | RAS state, introspection, or a short-lived, self-contained RAS token ({{separate-cai}}) |
 | How the continuing client locates the CAI | RAS token endpoint, if it issues assertions by Token Exchange | Local configuration |
-| Typical use | One operator runs the domain | A shared RAS or isolated signing keys |
 | Example | {{example-gateway}} | {{example}} |
 
 Handle binding metadata identifies neither the CAI nor its issuance
@@ -2690,19 +2689,12 @@ Each presentation has the following effects.
 | Matching retry succeeds | Unchanged | None added | Original ID-JAG |
 | Data needed for current step unavailable | May exist | May exist | HTTP 503 ({{error-response}}) |
 
-* The IdP retains hops for the chain's lifetime. It can defer
-  constructing the tree if handles resolve to the same root and chain
-  authorization and reservations remain effective.
-* After a chain ends, the IdP keeps that chain's contribution to shared
-  hop counts. The chain's contribution to a shared rate limit counts
-  until the rate window ends ({{lifecycle-limits}}).
-* Storing `act` per hop avoids traversing the tree for delegation.
-  Subtree revocation still requires ancestry.
-* A keyed one-way function can derive unlinkable handles
-  ({{chain-id}}). The RAS can commit the binding and access token
-  together.
-* For audit, the CAI can log issuance, the IdP can correlate chain
-  events, and each RAS can log its local subject.
+The IdP retains hops for the chain's lifetime. Subtree revocation
+requires it to identify each hop's ancestors.
+
+After a chain ends, the IdP keeps that chain's contribution to shared
+hop counts. The chain's contribution to a shared rate limit counts until
+the rate window ends ({{lifecycle-limits}}).
 
 ## Design Considerations {#rationale}
 
