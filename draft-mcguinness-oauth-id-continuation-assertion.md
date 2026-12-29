@@ -2562,6 +2562,8 @@ The participants need the following configuration before deployment.
     ({{client-identity}}). Otherwise, continuation fails with
     `invalid_request`.
   * The client's identifier at the target RAS ({{onward-actor}}).
+  * The permitted pairings of CAIs and actor identity authorities for
+    each tenant ({{issuer-trust}}).
   * The CAI's verification key and an algorithm agreed with the CAI
     ({{names}}, {{issuer-trust}}). The protocol does not negotiate this
     algorithm. The algorithms the IdP advertises for ID Tokens, ID-JAGs,
