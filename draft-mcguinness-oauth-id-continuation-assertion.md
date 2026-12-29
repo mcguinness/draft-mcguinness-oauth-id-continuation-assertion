@@ -1129,8 +1129,9 @@ verification under {{idp-issuer-validation}}.
 ### Validating the IdP Issuer Identifier {#idp-issuer-validation}
 
 The client MUST verify, independently of the CAI response, that it trusts
-the identified IdP for continuation from the accepting RAS before doing
-either of the following.
+the identified IdP for continuation before doing either of the following.
+That trust is specific to the accepting RAS or, if the client does not
+know which RAS accepted the ID-JAG, to the CAI.
 
 * Retrieving authorization server metadata using the returned issuer
   identifier.
@@ -2569,7 +2570,7 @@ The participants need the following configuration before deployment.
     accept.
   * The CAI for each RAS and how that CAI issues assertions. RAS
     metadata shows neither ({{metadata-ras}}).
-  * The IdPs it trusts for continuation from each RAS
+  * The IdPs it trusts for continuation from each RAS or through each CAI
     ({{idp-issuer-validation}}).
   * If its registrations at the IdP are tenant-specific, trusted context
     for selecting the one for the chain's tenant, such as a tenant
