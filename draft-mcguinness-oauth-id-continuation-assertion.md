@@ -185,8 +185,7 @@ the assistant's token to the CAI. The assistant need not know which
 APIs the gateway calls.
 
 {{protocol-overview}} shows the gateway's three token requests to
-access the issue tracker. {{minimal-implementation}} lists each
-party's responsibilities.
+access the issue tracker.
 
 ## Relationship to Other Specifications {#relationships}
 
@@ -321,8 +320,14 @@ signs a fresh DPoP proof {{RFC9449}} with its own key.
    ID-JAG.
 
 Only the access token from step 6 authorizes calls to the issue tracker
-API. ToolGateway can reuse it for later calls under the same incoming
-authorization while it remains valid ({{token-reuse}}).
+API. ToolGateway can avoid all three token requests by reusing that token
+when the conditions in {{token-reuse}} are met.
+
+In this example, only the IdP, GatewayRAS, and ToolGateway implement
+continuation. GatewayRAS issues assertions from its own state, so the
+example needs neither a separate CAI nor a Transaction Token. AgentApp
+needs no changes. TrackerRAS needs only the base profile and the DPoP-bound
+JWT grant. {{minimal-implementation}} lists each party's responsibilities.
 
 # Conventions and Definitions {#terms}
 
