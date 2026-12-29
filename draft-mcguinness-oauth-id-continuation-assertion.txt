@@ -85,6 +85,7 @@ Table of Contents
      1.1.  Relationship to Other Specifications
        1.1.1.  Identity Assertion JWT Authorization Grant
        1.1.2.  Identity and Authorization Chaining Across Domains
+       1.1.3.  Transaction Tokens
      1.2.  Protocol Overview
        1.2.1.  AgentApp Calls ToolGateway
        1.2.2.  ToolGateway Calls the Issue Tracker API
@@ -128,7 +129,6 @@ Table of Contents
          4.4.5.3.  Example ID-JAG
        4.4.6.  Successful Response
        4.4.7.  Error Response
-       4.4.8.  Idempotent Retry (Optional)
      4.5.  ID-JAG Redemption at the Target RAS
      4.6.  Handling Errors and Lost Responses
        4.6.1.  Permanent Failure
@@ -136,7 +136,7 @@ Table of Contents
        4.6.3.  Lost Responses
    5.  Chain Authorization and Lifetime
      5.1.  Chain Authorization
-     5.2.  Lifecycle Anchors
+     5.2.  Chain Anchor
      5.3.  Chain Termination and Revocation
      5.4.  Continuation Limits
    6.  Metadata and Trust Configuration
@@ -165,13 +165,10 @@ Table of Contents
      10.2.  Informative References
    Appendix A.  Implementation Considerations
      A.1.  Minimal Implementation
-     A.2.  Deployment Topologies
-     A.3.  Client Registration and Provisioning
-     A.4.  Access Token Reuse
-     A.5.  Server State
-     A.6.  Design Considerations
-       A.6.1.  IdP-Mediated Continuation
-       A.6.2.  CAI Attestation and ID-JAG Redemption
+     A.2.  Client Registration and Provisioning
+     A.3.  Access Token Reuse
+     A.4.  Effects on IdP State
+     A.5.  CAI Attestation and ID-JAG Redemption
    Appendix B.  Examples
      B.1.  Gateway with a Co-located RAS and CAI
        B.1.1.  Gateway Configuration
@@ -187,6 +184,9 @@ Table of Contents
      B.3.  Scheduled Continuation
        B.3.1.  A Target Outside the Chain Authorization
    Appendix C.  Open Items for Working Group Discussion
+     C.1.  Questions for Adoption
+     C.2.  Questions for Technical Review
+     C.3.  Possible Extensions
    Acknowledgments
    Document History
    Authors' Addresses
@@ -212,8 +212,13 @@ Table of Contents
 
    The workload that makes the next call cannot redeem a grant issued to
    another client.  It may have neither the user's identity assertion
-   nor a refresh token.  This specification adds two steps that let the
-   workload obtain its own grant for the same user.
+   nor a refresh token.  Exchanging its caller's access token at the IdP
+   is also insufficient.  That token authorizes the caller to use the
+   workload.  It gives the IdP no evidence that the workload may
+   continue the caller's access to another domain (Appendix A.5).
+
+   This specification adds two steps that let the workload obtain its
+   own grant for the same user.
 
    1.  The workload requests an Identity Continuation Assertion (ICA)
        from a Continuation Assertion Issuer (CAI) trusted by the IdP.
@@ -245,6 +250,12 @@ Table of Contents
 
    *  The workload is associated with that authorization.
 
+   The IdP relies on the CAI for these facts and cannot independently
+   detect a false attestation (Section 7.5).  It therefore trusts each
+   CAI only for particular tenants and RASes (Section 6.3).  The IdP
+   also keeps state for each chain so that it can enforce limits and
+   revocation (Section 5).
+
    The IdP enables continuation according to tenant policy and decides
    whether to issue each ID-JAG.  Each RAS decides what access to grant
    and, if it implements continuation, whether to permit continuation
@@ -259,7 +270,7 @@ Table of Contents
    the gateway calls.
 
    Section 1.2 shows the gateway's three token requests to access the
-   issue tracker.  Appendix A.1 lists each party's responsibilities.
+   issue tracker.
 
 1.1.  Relationship to Other Specifications
 
@@ -305,8 +316,24 @@ Table of Contents
    Chaining Across Domains [RFC10092], in which the authorization server
    in the client's domain issues a grant trusted in the next domain.
 
-   In the continuation profile, the IdP issues every ID-JAG.  The target
-   RAS trusts the IdP and need not trust the preceding RAS or CAI.
+   In the continuation profile, the IdP issues every ID-JAG.  It can
+   identify the user differently in each domain and makes a fresh
+   authorization decision for each grant.  The target RAS trusts the IdP
+   and need not trust the preceding RAS or CAI.  This requires the IdP
+   to be available for every new grant.
+
+1.1.3.  Transaction Tokens
+
+   A Transaction Token [I-D.ietf-oauth-transaction-tokens] carries the
+   context of a request between workloads in one trust domain.  In the
+   continuation profile, it can carry the handle to a workload that
+   receives a forwarded request or runs a scheduled task
+   (Section 4.3.2).  The workload still needs an ID-JAG to reach another
+   domain.
+
+   For domains that do not share a trusted IdP,
+   [I-D.fletcher-oauth-txn-token-chaining-profile] describes an
+   alternative based on Transaction Tokens.
 
 1.2.  Protocol Overview
 
@@ -400,8 +427,15 @@ Table of Contents
        and issues an access token.  It ignores the handle in the ID-JAG.
 
    Only the access token from step 6 authorizes calls to the issue
-   tracker API.  ToolGateway can reuse it for later calls under the same
-   incoming authorization while it remains valid (Appendix A.4).
+   tracker API.  ToolGateway can avoid all three token requests by
+   reusing that token when the conditions in Appendix A.3 are met.
+
+   In this example, only the IdP, GatewayRAS, and ToolGateway implement
+   continuation.  GatewayRAS issues assertions from its own state, so
+   the example needs neither a separate CAI nor a Transaction Token.
+   AgentApp needs no changes.  TrackerRAS needs only the base profile
+   and the DPoP-bound JWT grant.  Appendix A.1 lists each party's
+   responsibilities.
 
 2.  Conventions and Definitions
 
@@ -447,7 +481,8 @@ Table of Contents
 
    Continuation Assertion Issuer (CAI):  An issuer the IdP trusts to
       issue Identity Continuation Assertions for authorizations at a
-      RAS.  The RAS can act as the CAI (Appendix A.2).
+      RAS.  The RAS can act as the CAI, or the CAI can be separate
+      (Section 4.3.2.1).
 
    Continuation handle (identity_continuation_handle):  An opaque,
       unguessable reference the IdP generates for one hop
@@ -673,11 +708,9 @@ Table of Contents
       can restrict continuation to particular clients, grants, or
       targets.  IdP metadata indicates capability only (Section 6.1).
 
-   *  The root subject token resolves to a lifecycle anchor
-      (Section 5.2).
+   *  The root subject token resolves to an anchor (Section 5.2).
 
-   *  Adding the root hop would respect every applicable shared hop-
-      count limit (Section 5.4).
+   *  The new chain would respect every applicable limit (Section 5.4).
 
    When establishing the chain, the IdP records the chain authorization
    (Section 5.1) and MUST include the root handle (Section 4.1.3).
@@ -883,10 +916,11 @@ Table of Contents
           actor to have received and validated the call, including any
           required proof of possession (Section 7.1).
 
-       *  For a forwarded request or scheduled run, authenticated domain
-          state assigns the request or task to the actor.  A carrier
-          alone cannot establish assignment because a Transaction Token
-          passes unchanged to downstream workloads (Section 12.2 of
+       *  For assigned work, meaning a forwarded request or a scheduled
+          run, authenticated domain state assigns the request or task to
+          the actor.  A carrier alone cannot establish assignment
+          because a Transaction Token passes unchanged to downstream
+          workloads (Section 12.2 of
           [I-D.ietf-oauth-transaction-tokens]).
 
    5.  Current authorization.  Permitted evidence (Section 4.3.2,
@@ -907,7 +941,7 @@ Table of Contents
    accepts carriers only within the RAS's trust domain.  The requester
    can select which authorization to continue but cannot supply or
    override its handle separately.  The following table lists the
-   evidence for each type of request.
+   evidence for a direct request and for the two kinds of assigned work.
 
     +===========+===============+=====================================+
     | Request   | Evidence      | Processing                          |
@@ -927,12 +961,12 @@ Table of Contents
 
                                   Table 1
 
-   A forwarded request can use a Transaction Token
+   The carrier for a forwarded request can be a Transaction Token
    [I-D.ietf-oauth-transaction-tokens].  For a scheduled run using Token
-   Exchange, the actor names the task to the domain's Transaction Token
-   Service and presents the resulting Transaction Token to the CAI
-   (Appendix B.3).  With another issuance method, the actor can name the
-   task to the CAI directly (Section 4.3.4).
+   Exchange, the authenticated actor names the task to the domain's
+   Transaction Token Service and presents the resulting Transaction
+   Token to the CAI.  With another issuance method, the actor can name
+   the task to the CAI directly (Section 4.3.4).
 
    Each scheduled run requires a fresh assertion.  The CAI MUST resolve
    the handle afresh from the active, durable RAS authorization for that
@@ -1270,7 +1304,7 @@ Table of Contents
    cnf.jkt.  The target RAS verifies that binding (Section 4.5).  To
    rotate the DPoP key, the client obtains a new assertion bound to the
    new key.  Rotating a separate client authentication credential does
-   not require a new assertion (Section 4.4.8).
+   not require a new assertion.
 
 4.4.3.  Actor Identity
 
@@ -1298,8 +1332,7 @@ Table of Contents
       client identifier.
 
    The IdP separately checks whether the client is enabled for the
-   tenant (Section 4.4.4.3).  It skips that check on idempotent retry
-   (Section 4.4.8).
+   tenant (Section 4.4.4.3).
 
    For [RFC7523] authentication the IdP MUST authorize the client
    assertion's issuer for that client or return invalid_client.  The
@@ -1334,7 +1367,7 @@ Table of Contents
    failure in the order below, including within each check, determines
    the error.  Unless otherwise specified, the error is invalid_request.
    Section 4.4.4.3 allows a choice among some grant errors.
-   Section 4.4.8 specifies exceptions for retries.
+   Section 4.4.4.2 specifies an exception for repeated requests.
 
    1.  Validate the request and grant type (Section 4.4.1).
 
@@ -1397,7 +1430,7 @@ Table of Contents
           maximum (Section 3.2).
 
        *  The pair (iss, jti) is unreserved unless the request qualifies
-          for idempotent retry (Section 4.4.8).
+          for idempotent retry (Section 4.4.4.2).
 
    6.  Check chain state and limits.
 
@@ -1407,9 +1440,9 @@ Table of Contents
            invalid_continuation (Section 5.3).  The IdP MUST NOT return
            this error for any other failure.
 
-       b.  The continuation respects all applicable hop-count, fan-out,
-           and rate limits (Section 5.4).  Otherwise, return
-           invalid_grant and leave the chain active.
+       b.  The continuation respects all applicable limits
+           (Section 5.4).  Otherwise, return invalid_grant and leave the
+           chain active.
 
    7.  Verify that the actor may continue from this hop and that the
        entire grant is authorized (Section 4.4.4.3).
@@ -1425,7 +1458,7 @@ Table of Contents
    other defect.  It still compares the proof's key with cnf.jkt in the
    listed order.
 
-   Appendix A.5 summarizes the effects on IdP state.
+   Appendix A.4 summarizes the effects on IdP state.
 
 4.4.4.1.  Assertion Format and Signature
 
@@ -1472,6 +1505,31 @@ Table of Contents
    The IdP MUST retain reservations through exp plus clock skew.  The
    same skew applies to iat, exp, and nbf and SHOULD NOT exceed 60
    seconds.
+
+   An IdP MAY offer idempotent retry, which lets a client recover from a
+   lost response by sending the same request again.  For a reserved
+   assertion, the replay check then passes if the grant issued for the
+   assertion is unexpired and the request matches the original.  Without
+   a recorded child hop, no grant has been issued and the replay check
+   fails.
+
+   A request matches only if both of the following conditions are met.
+
+   *  It comes from the same OAuth client.  Another client mapped to the
+      same actor does not match.
+
+   *  It has the same recognized parameters and values after form
+      decoding, apart from client authentication.  The IdP compares
+      scope and resource as sets.
+
+   The IdP then continues validation, skipping only the limits and
+   Section 4.4.4.3.  It still checks the status of the chain, the
+   presented hop, and its ancestors.  On success, the IdP MUST return
+   the original grant unchanged, which adds no hop.  Any expires_in
+   gives the grant's remaining lifetime.
+
+   Revoking only the child hop does not prevent recovery of the original
+   ID-JAG.  The child remains revoked.
 
    Single use establishes neither RAS acceptance nor evidence freshness
    (Section 4.3.2).
@@ -1687,9 +1745,7 @@ Table of Contents
 
    After reserving the assertion (Section 4.4.4.2), the IdP MUST record
    a child of the presented hop before returning the ID-JAG with the
-   resolved target sub and fresh child handle.  A successful retry
-   returns the same grant without adding a hop or handle
-   (Section 4.4.8).
+   resolved target sub and fresh child handle.
 
    The IdP returns the response defined in Section 4.3.4 of
    [I-D.ietf-oauth-identity-assertion-authz-grant]. access_token
@@ -1750,53 +1806,6 @@ Table of Contents
    tell the client whether the IdP reserved the assertion.  The client
    can retry as after a lost response (Section 4.6.3).  See Section 4.6
    for other errors.
-
-4.4.8.  Idempotent Retry (Optional)
-
-   If the IdP's response is lost, the client can send the same request
-   again.  An IdP MAY offer idempotent retry, which returns the original
-   grant instead of rejecting the reserved assertion.
-
-   For reserved assertions, an IdP offering retry applies Section 4.4.4
-   and Section 4.4.7 with two changes.
-
-   *  The replay check passes if the request matches the one that
-      produced the grant and the grant is unexpired.  Without a recorded
-      child hop, no grant has been issued and the check fails.
-
-   *  The IdP skips the authorization check (Section 4.4.4.3) and all
-      continuation limits.  It still verifies that the chain is active,
-      the tenant permits continuation of the chain, and neither the
-      presented hop nor any ancestor is revoked.  A retry adds no hop
-      and uses no limit budget.
-
-   A request matches the original only if all of the following
-   conditions are met.
-
-   *  It comes from the same OAuth client, identified by its client
-      identifier at the IdP.  A different client mapped to the same
-      actor cannot recover the grant because the IdP authorized the
-      grant and its disclosures for the original client.
-
-   *  subject_token, audience, and authorization_details are each
-      identical to the original value after form decoding.
-
-   *  resource and scope each contain the same set of values as in the
-      original request.
-
-   *  Both requests omit the same parameters from this list.
-
-   Each request uses fresh client authentication and a fresh DPoP proof.
-   Authentication methods or credentials can change.  The proof key
-   stays the same.
-
-   On success the IdP MUST return the original grant unchanged.  It
-   reports the grant's scope and authorization details as specified in
-   Section 4.4.6.  Any expires_in gives the remaining grant lifetime.
-
-   Revoking only the child hop still allows recovery of the original ID-
-   JAG.  The child remains revoked and cannot support continuation
-   (Section 5.3).
 
 4.5.  ID-JAG Redemption at the Target RAS
 
@@ -1906,32 +1915,24 @@ Table of Contents
    invalid_request, possible causes include the following.
 
    *  The chain has ended and the IdP has discarded its hop records
-      (Appendix A.5), so the IdP cannot resolve the handle
+      (Appendix A.4), so the IdP cannot resolve the handle
       (Section 4.4.4).
 
    *  The CAI and the IdP map the client to different actor identities
-      (Section 4.4.4, Appendix A.3).
+      (Section 4.4.4, Appendix A.2).
 
 4.6.2.  Exceeded Limits
 
    The invalid_grant error from the IdP does not identify which limit
-   the request would exceed (Section 5.4).  If the client cannot
-   identify the limit, it can retry with increasing delays for a bounded
-   number of attempts.  The limit determines when continuation is
-   possible again.
+   the request would exceed (Section 5.4).  The client can retry with
+   increasing delays for a bounded number of attempts, because some
+   limits, such as rate limits, recover over time.  Once a chain has
+   reached its hop-count limit, the client needs another eligible chain
+   unless policy changes.
 
-   *  For a rate limit, the client can wait for the policy window to
-      end.
-
-   *  Unless policy changes, a fan-out limit requires another eligible
-      hop and a per-chain hop-count limit requires another eligible
-      chain.
-
-   *  An exhausted shared hop-count limit prevents continuation on every
-      chain it covers (Section 5.4).  If the limit also applies to a new
-      root exchange, the new ID-JAG omits the handle (Section 4.1.2), so
-      a later request to the CAI fails with invalid_request
-      (Section 4.3.3.4).
+   If a limit also prevents a new chain, the new root ID-JAG omits the
+   handle (Section 4.1.2), so a later request to the CAI fails with
+   invalid_request (Section 4.3.3.4).
 
    After the IdP returns invalid_grant, the client can reuse the
    assertion only until expiry.  A new assertion requires all applicable
@@ -1947,35 +1948,21 @@ Table of Contents
    *  If the response from the CAI is lost, the client requests another
       assertion.  This adds no hop.
 
-   *  If the response from the IdP is lost, the client MAY retry the
-      same assertion or obtain a fresh one.  The client does not need to
-      know whether the IdP offers idempotent retry (Section 4.4.8).
+   *  If the response from the IdP is lost, the client MAY send the same
+      request again before the assertion expires.  It does not need to
+      know whether the IdP offers idempotent retry (Section 4.4.4.2).
+      The two requests add at most one hop.  If the repeated request
+      fails with invalid_request, the client obtains a fresh assertion.
 
-      -  To retry the same assertion, the client sends a matching
-         request.  The two requests add at most one hop.  If the IdP
-         issued a grant and offers idempotent retry, it can return that
-         grant until the assertion or the grant expires, whichever is
-         first.
-
-      -  A fresh assertion can yield an equivalent grant and a sibling
-         hop, in addition to any hop from the first request.  Issuance
-         still depends on fresh acceptance evidence and applicable
-         limits (Section 5.4).  If the original grant consumed the last
-         available hop, a fresh assertion cannot replace it while that
-         limit applies.
+      The client can also obtain a fresh assertion immediately.  That
+      exchange can add a second hop, so it fails if the first request
+      used the last one available (Section 5.4).
 
    *  If the response from the target RAS is lost, the client presents
-      the same ID-JAG again before it expires (Appendix A.4).  This adds
+      the same ID-JAG again before it expires (Appendix A.3).  This adds
       no hop.  If the RAS rejects the repeated ID-JAG with
       invalid_grant, the client needs a fresh assertion and a new ID-
-      JAG, which adds a hop.  Idempotent retry at the IdP does not help
-      because it returns the same ID-JAG.
-
-   On retry at the IdP, invalid_request does not indicate which check
-   failed or whether the IdP offers idempotent retry.  Repeating the
-   original request can still succeed if the IdP had not finished
-   processing the first one or the failed retry differed from the
-   original.  Otherwise, the client obtains a fresh assertion.
+      JAG, which adds a hop.
 
    Retrying the exchange does not make a later API call idempotent.
 
@@ -1986,7 +1973,7 @@ Table of Contents
    does not invalidate issued ID-JAGs or access tokens.
 
    Credentials expire independently of the chain.  The IdP rejects an
-   expired assertion even on retry (Section 4.4.8), the RAS rejects an
+   expired assertion even on retry (Section 4.4.4.2), the RAS rejects an
    expired ID-JAG, and the resource rejects an expired access token.
 
    Access can outlast the chain, as in the following examples.
@@ -2024,7 +2011,7 @@ Table of Contents
    *  The authentication context available at the root exchange
       (auth_time, acr, amr).
 
-   *  The lifecycle anchor.
+   *  The anchor (Section 5.2).
 
    *  Restrictions on which actors may continue and what authority they
       may obtain.
@@ -2058,25 +2045,29 @@ Table of Contents
    If several RAS authorizations share a hop and a continuing actor, the
    assertion does not identify which authorization supports the request.
    Separate chains let the IdP enforce different restrictions for each
-   authorization (Appendix B.3).
+   authorization.
 
    This specification defines no purpose claim or agent authorization
    model.
 
-5.2.  Lifecycle Anchors
+5.2.  Chain Anchor
 
-   The IdP resolves the root subject token to one of two anchors
-   (Section 4.1).
+   The anchor of a chain is the session or OAuth grant at the IdP to
+   which the root subject token resolves (Section 4.1).  A chain keeps
+   the same anchor until it ends.  A session-anchored chain ends at
+   logout even if the root client also holds a refresh token.  A grant-
+   anchored chain can continue after logout while the grant remains
+   valid, even if that session produced the grant.
 
-   *  Session.  The identity assertion resolves to an active IdP session
-      for the user and client.  The IdP can use the ID Token's sid
-      [OIDC.FrontChannelLogout], the SAML SessionIndex [SAML2.Core], or
-      its own record of the assertion it issued.
+   An identity assertion resolves to an active IdP session for the user
+   and client.  The IdP can use the ID Token's sid
+   [OIDC.FrontChannelLogout], the SAML SessionIndex [SAML2.Core], or its
+   own record of the assertion it issued.
 
-   *  OAuth grant.  Support for this anchor is OPTIONAL.  Refresh token
-      rotation preserves the OAuth grant.  If the IdP does not support
-      this anchor, it processes refresh-token subjects under the base
-      profile and omits the handle from the ID-JAG (Section 4.1.2).
+   A refresh token resolves to its OAuth grant, which refresh token
+   rotation preserves.  Support for grant anchors is OPTIONAL.  An IdP
+   that does not support them processes refresh tokens under the base
+   profile and omits the handle from the ID-JAG (Section 4.1.2).
 
    The IdP MUST NOT root a chain from an unresolved anchor or access
    token.  This specification covers only user-derived authority.
@@ -2096,15 +2087,13 @@ Table of Contents
    chains.
 
    *  Anchor.  When a session ends or an OAuth grant expires or is
-      revoked, all chains anchored to it end.  Only grant-anchored
-      chains can survive logout, even if that session produced the grant
-      (Appendix B.3).
+      revoked, all chains anchored to it end (Section 5.2).
 
    *  Tenant policy.  If the tenant withdraws permission to continue a
       chain, the chain ends permanently when the IdP observes the change
-      through a policy event or at the next continuation.  This also
-      blocks idempotent retry (Section 4.4.8).  Changes to root
-      exchange, actor, or target policy alone leave the chain active.
+      through a policy event or at the next continuation.  Changes to
+      root exchange, actor, or target policy alone leave the chain
+      active.
 
    *  User account.  While the account is disabled at the IdP, the IdP
       issues no new ID-JAGs in the user's chains.  Disabling the account
@@ -2134,24 +2123,19 @@ Table of Contents
    The IdP MUST enforce a finite hop-count limit per chain using the
    tenant's setting or the IdP default.  The limit bounds how many ID-
    JAGs can result from one root exchange.  It also prevents a workload
-   from extending a chain indefinitely by continuing as itself.  Fan-out
-   and rate limits are optional.
+   from extending a chain indefinitely by continuing as itself.
 
-   *  Hop count includes the root and every hop on every branch,
-      regardless of actor or act depth (Section 4.4.5.2).  The chain in
-      Section 5 has four hops.
+   Hop count includes the root and every hop on every branch, regardless
+   of actor or act depth (Section 4.4.5.2).  The chain in Section 5 has
+   four hops.  Only issuing a new ID-JAG uses a hop.  An idempotent
+   retry (Section 4.4.4.2) does not count again toward any limit.
 
-   *  Fan-out counts the direct children of one hop.  H0 has two
-      children and H1 has one.
-
-   *  Rate counts only successful new continuations in a policy-defined
-      window.
-
-   Under tenant policy, the IdP MAY share hop-count or rate limits
-   across chains, for example by grant or session.  Shared counts MUST
-   include every covered chain, even one that ended or was established
-   by a retry or with a rotated refresh token.  Each root counts toward
-   the shared hop-count limit.
+   The IdP MAY apply other limits under tenant policy, such as a limit
+   on the rate of continuations or on hops across several chains.
+   Policy determines what counts toward these limits.  If ended chains
+   do not count toward a limit shared across chains, repeatedly starting
+   new chains can bypass it.  A shared limit can also prevent a root
+   exchange from establishing a chain (Section 4.1.2).
 
    The IdP MUST enforce every applicable limit even under concurrency.
    For a continuation, the IdP enforces the limits and reserves the
@@ -2253,8 +2237,8 @@ Table of Contents
       never from requester-supplied input.
 
    *  The IdP applies current issuer and key configuration to every
-      continuation request, including idempotent retries and requests on
-      existing chains.
+      continuation request, including retries and requests on existing
+      chains.
 
    If the CAI uses the issuer identifier of an OAuth authorization
    server, the IdP obtains the CAI's signing keys from the jwks_uri in
@@ -2328,7 +2312,7 @@ Table of Contents
 
    After the CAI stops issuance, each outstanding assertion can still
    yield one grant before expiry.  Single use limits this exposure per
-   assertion.  Idempotent retries return the same grant (Section 4.4.8).
+   assertion.
 
 7.2.  Authorization Enforcement
 
@@ -2346,8 +2330,7 @@ Table of Contents
    access of an existing chain, including one that outlives logout.
 
    A looping or compromised workload can exhaust the chain's hop count.
-   Fan-out limits cap children per hop and rate limits slow exhaustion
-   (Section 5.4).
+   A rate limit slows exhaustion (Section 5.4).
 
    A substituted handle could continue the wrong user's chain.  The CAI
    guards against this in three ways.
@@ -2463,13 +2446,13 @@ Table of Contents
    recommends ML-DSA-65.
 
    To change algorithms, the CAI and the IdP first agree on the new
-   algorithm and its verification key (Appendix A.3).  The IdP can
+   algorithm and its verification key (Appendix A.2).  The IdP can
    accept both algorithms until the CAI has stopped using the old one
    and outstanding assertions have expired, allowing for clock skew
    (Section 4.4.4.2).  Removing the old algorithm from the IdP's
    allowlist for that issuer then prevents a downgrade.  Removal
-   immediately blocks any unexpired assertions and idempotent retries
-   that use the old algorithm (Section 6.3).
+   immediately blocks any unexpired assertions that use the old
+   algorithm (Section 6.3).
 
    Algorithms for ID-JAGs, DPoP proofs, and client authentication are
    chosen separately.
@@ -2492,8 +2475,9 @@ Table of Contents
 
    The client and target RAS see inherited actor identifiers and
    extensions.  The IdP denies new grants when disclosure is prohibited
-   (Section 4.4.4.3).  Idempotent retry returns the original grant to
-   the same client without rechecking disclosure policy (Section 4.4.8).
+   (Section 4.4.4.3).  Idempotent retry can return the original grant to
+   the same client without rechecking disclosure policy
+   (Section 4.4.4.2).
 
    Descendants preserve inherited objects unchanged.  Including only
    members suitable for every later recipient on the branch reduces
@@ -2866,8 +2850,9 @@ A.1.  Minimal Implementation
     |                    | and support jwt-dpop (Section 4.5).       |
     +--------------------+-------------------------------------------+
     | CAI                | Issue assertions (Section 4.3).  The RAS  |
-    |                    | can do this from its own state            |
-    |                    | (Appendix A.2).                           |
+    |                    | can do this from its own state.  A        |
+    |                    | separate CAI uses evidence from the RAS   |
+    |                    | (Section 4.3.2.1).                        |
     +--------------------+-------------------------------------------+
     | Continuing client  | Request an assertion (Section 4.3.3.1),   |
     |                    | exchange it (Section 4.4.1), and redeem   |
@@ -2887,44 +2872,15 @@ A.1.  Minimal Implementation
    The IdP and the RAS each keep their own authorization state and do
    not need to synchronize it (Section 4.2.1).  The IdP enforces single
    use and the hop-count limit for each chain, even for concurrent
-   requests (Section 4.4.4.2, Section 5.4).  Appendix A.5 summarizes the
-   required state.  Appendix B.1 shows the requests and responses.
+   requests (Section 4.4.4.2, Section 5.4).  Appendix A.4 summarizes how
+   each request affects IdP state.  Appendix B.1 shows the requests and
+   responses.
 
-   Grant anchors, subtree revocation, shared limits, idempotent retry,
-   and a separate CAI are optional.  Only grant anchors let chains
-   outlive the user's session.
+   Grant anchors, subtree revocation, limits other than the hop-count
+   limit, idempotent retry, and a separate CAI are optional.  Only grant
+   anchors let chains outlive the user's session.
 
-A.2.  Deployment Topologies
-
-   Both topologies use the same client exchanges.
-
-    +================+===================+===========================+
-    | Property       | Co-located CAI    | Separate CAI              |
-    +================+===================+===========================+
-    | Assertion      | The accepting RAS | A CAI the tenant          |
-    | issuer         |                   | authorizes for the RAS's  |
-    |                |                   | hops                      |
-    +----------------+-------------------+---------------------------+
-    | Authorization  | RAS state         | RAS state, introspection, |
-    | evidence       |                   | or a short-lived, self-   |
-    |                |                   | contained RAS token       |
-    |                |                   | (Section 4.3.2.1)         |
-    +----------------+-------------------+---------------------------+
-    | How the        | RAS token         | Local configuration       |
-    | continuing     | endpoint, if it   |                           |
-    | client locates | issues assertions |                           |
-    | the CAI        | by Token Exchange |                           |
-    +----------------+-------------------+---------------------------+
-    | Example        | Appendix B.1      | Appendix B.2              |
-    +----------------+-------------------+---------------------------+
-
-                                 Table 5
-
-   The choice affects how soon the CAI detects that an authorization was
-   withdrawn (Section 4.3.2) and how far a compromise reaches
-   (Section 7.5).
-
-A.3.  Client Registration and Provisioning
+A.2.  Client Registration and Provisioning
 
    Before deployment, check the configuration of each participant
    (Appendix B.1.1).
@@ -2994,7 +2950,7 @@ A.3.  Client Registration and Provisioning
    *  The target RAS supports jwt-dpop (Section 4.5).  Otherwise, the
       IdP returns invalid_target (Section 4.4.4.3).
 
-A.4.  Access Token Reuse
+A.3.  Access Token Reuse
 
    A continuing client can cache a target access token under the
    incoming RAS authorization.  It requests a new token unless it can
@@ -3023,35 +2979,10 @@ A.4.  Access Token Reuse
    After that, replacing the access token requires a new continuation
    unless that RAS issued a refresh token.
 
-A.5.  Server State
+A.4.  Effects on IdP State
 
-   The IdP can represent the following state in any storage model.
-
-        +=============+===========================================+
-        | Record      | Contents                                  |
-        +=============+===========================================+
-        | Chain       | User, tenant, root client, authentication |
-        |             | context, anchor, restrictions, maximum    |
-        |             | lifetime if any, and status (Section 5.1) |
-        +-------------+-------------------------------------------+
-        | Hop         | Handle, chain, parent, RAS audience,      |
-        |             | issued act if any, revocation status      |
-        +-------------+-------------------------------------------+
-        | Reservation | Assertion iss and jti through exp plus    |
-        |             | clock skew (Section 4.4.4.2)              |
-        +-------------+-------------------------------------------+
-        | Optional    | Original ID-JAG, client, and request      |
-        | retry       | parameters kept with the reservation      |
-        |             | (Section 4.4.8)                           |
-        +-------------+-------------------------------------------+
-        | Limits      | Hops per chain, children per hop,         |
-        |             | continuations per rate window, and shared |
-        |             | totals (Section 5.4)                      |
-        +-------------+-------------------------------------------+
-
-                                  Table 6
-
-   Each presentation has the following effects.
+   Each presentation of an assertion at the IdP has the following
+   effects.
 
      +=================+=============+=======+======================+
      | Event           | Reservation | Child | Response             |
@@ -3069,35 +3000,19 @@ A.5.  Server State
      +-----------------+-------------+-------+----------------------+
      | ID-JAG issued   | Created     | Added | New ID-JAG           |
      +-----------------+-------------+-------+----------------------+
-     | Matching retry  | Unchanged   | None  | Original ID-JAG      |
-     | succeeds        |             | added |                      |
+     | Idempotent      | Unchanged   | None  | Original ID-JAG      |
+     | retry succeeds  |             | added |                      |
      +-----------------+-------------+-------+----------------------+
      | Data needed for | May exist   | May   | HTTP 503             |
      | current step    |             | exist | (Section 4.4.7)      |
      | unavailable     |             |       |                      |
      +-----------------+-------------+-------+----------------------+
 
-                                 Table 7
+                                 Table 5
 
    The IdP retains hops for the chain's lifetime.
 
-   After a chain ends, the IdP keeps that chain's contribution to shared
-   hop counts.  The chain's contribution to a shared rate limit counts
-   until the rate window ends (Section 5.4).
-
-A.6.  Design Considerations
-
-A.6.1.  IdP-Mediated Continuation
-
-   Crossing domains can require a new subject identifier and a fresh
-   authorization decision from an IdP that both domains trust.
-   Continuation requires that IdP to be available and typically costs
-   three token requests.  Reusing a valid access token can avoid those
-   requests (Appendix A.4).  For domains that do not share a trusted
-   IdP, [I-D.fletcher-oauth-txn-token-chaining-profile] describes an
-   alternative based on Transaction Tokens.
-
-A.6.2.  CAI Attestation and ID-JAG Redemption
+A.5.  CAI Attestation and ID-JAG Redemption
 
    Receiving a caller's access token or ID-JAG conveys no authority to
    use it as one's own.  The access token authorizes the caller to
@@ -3143,7 +3058,7 @@ B.1.  Gateway with a Co-located RAS and CAI
     | TrackerRAS | assertion         | ID-JAG        | Tracker token |
     +------------+-------------------+---------------+---------------+
 
-                                 Table 8
+                                 Table 6
 
    Only the last token authorizes the issue tracker API call.
    ToolGateway can use the continuation assertion without decoding it.
@@ -3170,7 +3085,7 @@ B.1.1.  Gateway Configuration
              | TrackerRAS | tracker-gw-27                   |
              +------------+---------------------------------+
 
-                                 Table 9
+                                 Table 7
 
    ToolGateway uses a separate JWT client assertion addressed to each
    server.  Each client assertion's sub is ToolGateway's client
@@ -3478,7 +3393,7 @@ B.1.6.  Reuse and Error Handling
 
    ToolGateway also checks that the OAuth client, actor, and DPoP key
    match and that the cached tracker token is valid and covers the
-   lookup (Appendix A.4).  If no cached token qualifies, ToolGateway
+   lookup (Appendix A.3).  If no cached token qualifies, ToolGateway
    starts again at Appendix B.1.3.
 
    After invalid_continuation, ToolGateway depends on AgentApp to
@@ -3690,19 +3605,9 @@ B.3.  Scheduled Continuation
    assertion.
 
    BriefingAgent exchanges the assertion at the IdP and redeems the
-   calendar.read ID-JAG at CalendarRAS.  Each day's ID-JAG identifies
-   BriefingAgent (https://platform.example/, briefing-agent) as current
-   actor.
-
-   *  Each day's hop is a child of H0.  Siblings never inherit each
-      other's act (Section 4.4.5.2).
-
-   *  The IdP cannot distinguish tasks sharing a hop and actor.
-      Different IdP restrictions require separate chains (Section 5.1).
-
-   *  Each new ID-JAG adds a hop.  Once the chain reaches its hop-count
-      limit, further runs require another eligible chain
-      (Section 4.6.2).
+   calendar.read ID-JAG at CalendarRAS.  Each new ID-JAG adds a child of
+   H0.  Once the chain reaches its hop-count limit, further runs require
+   another eligible chain (Section 4.6.2).
 
 B.3.1.  A Target Outside the Chain Authorization
 
@@ -3726,50 +3631,81 @@ Appendix C.  Open Items for Working Group Discussion
 
    [[ To be removed before publication as an RFC ]]
 
-   The authors seek feedback on the following questions, in order of
-   importance.
+   The authors seek feedback on the following questions.
 
-   1.  Evidence of acceptance.  Is an assertion from a CAI the right
-       evidence for the IdP (Appendix A.6.2), or could the IdP instead
-       bind a credential to the intended recipient?  If CAIs remain, how
-       can a false attestation be detected?  See #41
+C.1.  Questions for Adoption
+
+   1.  What evidence should the IdP accept?  The CAI attests to
+       acceptance, permission to continue, and the workload's
+       association with the authorization (Appendix A.5).  The IdP
+       cannot independently detect a false attestation (Section 7.5).
+       Is this trust model sufficient, or could a credential bound to
+       the intended recipient establish the same facts?  If independent
+       confirmation is needed, who could supply it?  See #41
        (https://github.com/mcguinness/draft-mcguinness-oauth-id-
-       continuation-assertion/issues/41) and #144
-       (https://github.com/mcguinness/draft-mcguinness-oauth-id-
-       continuation-assertion/issues/144).
+       continuation-assertion/issues/41).
 
-   2.  Limits set at the root.  Should the root exchange fix which
-       targets a chain can reach, or may tenant policy add targets to an
-       active chain (Section 7.2)?  Should the root client be able to
-       require or prevent continuation?  See #106
-       (https://github.com/mcguinness/draft-mcguinness-oauth-id-
-       continuation-assertion/issues/106).
-
-   3.  Access token binding.  Should a RAS permit continuation from a
-       bearer access token (Section 7.1)?  When accepting a DPoP-bound
-       ID-JAG, should it also be able to issue a certificate-bound
-       access token [RFC8705]?  See #110 (https://github.com/mcguinness/
-       draft-mcguinness-oauth-id-continuation-assertion/issues/110) and
-       #139 (https://github.com/mcguinness/draft-mcguinness-oauth-id-
-       continuation-assertion/issues/139).
-
-   4.  Withdrawal at a RAS.  After a RAS withdraws an authorization or
-       its handle binding, how soon must the CAI stop issuing assertions
-       (Section 5.3)?  See #107 (https://github.com/mcguinness/draft-
-       mcguinness-oauth-id-continuation-assertion/issues/107).
-
-   5.  Gateways that are not actors.  Should a gateway be able to
-       continue access without becoming the actor that the target
-       authorizes (Section 4.4.5.2)?  See #138
+   2.  Which actor should the next service authorize?  The workload that
+       presents the assertion becomes the current actor
+       (Section 4.4.5.2).  When would a target need to authorize an
+       earlier actor and identify the gateway separately?  See #138
        (https://github.com/mcguinness/draft-mcguinness-oauth-id-
        continuation-assertion/issues/138).
 
-   6.  Chains without a user.  Should this specification support chains
-       that begin with a workload acting for itself, and grants other
-       than ID-JAG?  See #140 (https://github.com/mcguinness/draft-
-       mcguinness-oauth-id-continuation-assertion/issues/140) and #141
-       (https://github.com/mcguinness/draft-mcguinness-oauth-id-
-       continuation-assertion/issues/141).
+   3.  What should the root exchange fix?  The IdP records the permitted
+       actors and targets, or records that current policy determines
+       them (Section 5.1).  Should a policy change be able to expand an
+       active chain?  Should the root client be able to require or
+       prevent continuation?  See #106 (https://github.com/mcguinness/
+       draft-mcguinness-oauth-id-continuation-assertion/issues/106).
+
+C.2.  Questions for Technical Review
+
+   *  Access token binding.  Should a RAS permit continuation from a
+      bearer access token (Section 7.1)?  When accepting a DPoP-bound
+      ID-JAG, should it also be able to issue a certificate-bound access
+      token [RFC8705]?  See #110 (https://github.com/mcguinness/draft-
+      mcguinness-oauth-id-continuation-assertion/issues/110) and #139
+      (https://github.com/mcguinness/draft-mcguinness-oauth-id-
+      continuation-assertion/issues/139).
+
+   *  Withdrawal at a RAS.  After a RAS withdraws an authorization or
+      its handle binding, how soon must the CAI stop issuing assertions
+      (Section 5.3)?  See #107 (https://github.com/mcguinness/draft-
+      mcguinness-oauth-id-continuation-assertion/issues/107).
+
+   *  Continuation limits.  Each new ID-JAG issued for a recurring task
+      uses a hop, so the task can exhaust its chain (Section 5.4).
+      Should limits treat such tasks differently, for example by
+      bounding the age of the hop being continued?  Should this
+      specification define how limits are shared across chains?  Should
+      the IdP identify the limit that prevented continuation?  See #142
+      (https://github.com/mcguinness/draft-mcguinness-oauth-id-
+      continuation-assertion/issues/142) and #145
+      (https://github.com/mcguinness/draft-mcguinness-oauth-id-
+      continuation-assertion/issues/145).
+
+   *  Idempotent retry.  Should this optional feature (Section 4.4.4.2)
+      stay in this specification or move to one that covers other
+      single-use grants?  See #212 (https://github.com/mcguinness/draft-
+      mcguinness-oauth-id-continuation-assertion/issues/212).
+
+C.3.  Possible Extensions
+
+   This specification requires a user, an accepted ID-JAG, and an IdP
+   that both domains trust.  Possible extensions include the following.
+
+   *  Continuation where no RAS has accepted an earlier ID-JAG.  See
+      #144 (https://github.com/mcguinness/draft-mcguinness-oauth-id-
+      continuation-assertion/issues/144).
+
+   *  Chains that begin with a workload acting for itself.  See #140
+      (https://github.com/mcguinness/draft-mcguinness-oauth-id-
+      continuation-assertion/issues/140).
+
+   *  Grants other than ID-JAG.  See #141
+      (https://github.com/mcguinness/draft-mcguinness-oauth-id-
+      continuation-assertion/issues/141).
 
    Other questions are in the issue tracker
    (https://github.com/mcguinness/draft-mcguinness-oauth-id-
@@ -3788,9 +3724,10 @@ Document History
 
    -03
 
-   *  Gave each chain its own authorization and left shared limits to
-      IdP policy.  A new root ID-JAG omits the handle when a shared hop-
-      count limit is exhausted.
+   *  Gave each chain its own authorization.  Required a hop-count limit
+      per chain and left other limits, including shared limits, to IdP
+      policy.  A new root ID-JAG omits the handle when a limit prevents
+      a new chain.
 
    *  Aligned the continuation exchange with ID-JAG -06, including
       partial grants and an omitted resource.  A multi-tenant IdP takes
@@ -3803,10 +3740,10 @@ Document History
       preserved unchanged.  If policy forbids disclosing an act, the IdP
       denies the request instead of shortening it.
 
-   *  Simplified optional idempotent retry.  A retry comes from the same
-      OAuth client and skips only limits and authorization.  A direct
-      comparison of request parameters replaces the request fingerprint.
-      Removed the reservation states and retry window.
+   *  Simplified optional idempotent retry.  A retry repeats the request
+      from the same OAuth client and skips only the limit and
+      authorization checks.  Removed the request fingerprint,
+      reservation states, and retry window.
 
    *  Made a bound handle mean that the RAS permits continuation,
       replacing the eligibility record.  An access token supports
