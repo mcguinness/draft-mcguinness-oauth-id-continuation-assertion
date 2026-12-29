@@ -171,9 +171,16 @@ only for particular tenants and RASes ({{issuer-trust}}). The IdP also
 keeps state for each chain so that it can enforce limits and revocation
 ({{lifecycle}}).
 
-The IdP enables continuation according to tenant policy and decides
-whether to issue each ID-JAG. Each RAS decides what access to grant and,
-if it implements continuation, whether to permit continuation from the
+Continuation carries the user's identity and the chain's restrictions
+from one domain to the next. It does not carry permissions. Access
+granted at one API neither grants nor limits access at the next.
+Continuation is also not evidence that the user approved a particular
+operation.
+
+The IdP enables continuation according to tenant policy. It evaluates each
+request for an ID-JAG under the chain's restrictions and current policy
+({{chain-authorization}}). Each RAS decides what access to grant and, if
+it implements continuation, whether to permit continuation from the
 resulting authorization.
 
 The evidence linking a workload to an authorization depends on the
