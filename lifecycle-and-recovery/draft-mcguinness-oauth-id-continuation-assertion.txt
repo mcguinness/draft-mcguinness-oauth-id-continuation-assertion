@@ -1527,9 +1527,9 @@ Table of Contents
 
    *  If the client omits resource, the IdP can issue a grant without
       resource restrictions only if both chain authorization and current
-      policy permit it.  Otherwise, it selects one or more permitted
-      default resources or returns invalid_target to require an explicit
-      resource.
+      policy permit it.  If a restriction is necessary, the IdP selects
+      one or more permitted default resources or returns invalid_target
+      to require an explicit resource.
 
    *  Unsupported detail types or objects violating their type
       definition result in invalid_authorization_details (Section 5 of
@@ -1838,9 +1838,11 @@ Table of Contents
    The same error code can require different actions at different token
    endpoints.  The following guidance applies at every endpoint.
 
-   *  The client handles invalid_client and unauthorized_client as
-      specified in Section 5.2 of [RFC6749] and use_dpop_nonce as
-      specified in Section 8 of [RFC9449].
+   *  invalid_client and unauthorized_client have the meanings defined
+      in Section 5.2 of [RFC6749].
+
+   *  The client handles use_dpop_nonce as described in Section 8 of
+      [RFC9449].
 
    *  After invalid_dpop_proof, the client corrects the proof.  At the
       IdP, the proof also has to use the key bound to the assertion.  If
@@ -3069,10 +3071,12 @@ A.4.  Access Token Reuse
 
    *  The incoming authorization is the same, including the user,
       tenant, and source hop.  For direct requests, the same incoming
-      access token establishes this.  Matching user and target alone can
-      select a sibling hop with different delegation or revocation
-      dependencies.  Even on one hop, only some authorizations might
-      permit continuation (Section 4.2.1).
+      access token establishes this.  For a scheduled task, the run also
+      has to be the same because each run requires a fresh assertion
+      (Section 4.3.2).  Matching user and target alone can select a
+      sibling hop with different delegation or revocation dependencies.
+      Even on one hop, only some authorizations might permit
+      continuation (Section 4.2.1).
 
    *  The OAuth client, actor, and DPoP key match.  Several clients can
       map to one actor (Section 4.4.5.2), but the target RAS issued the
@@ -3081,9 +3085,6 @@ A.4.  Access Token Reuse
    *  The token is valid and covers the request, including the API's
       resource.  APIs can share scope names, and the RAS can grant
       access to fewer resources than the ID-JAG lists.
-
-   For a scheduled task, the client can reuse a token only within one
-   run because each run requires a fresh assertion (Section 4.3.2).
 
    Until the ID-JAG expires, the client can present it again to replace
    the access token, unless the target RAS accepts each ID-JAG only once
