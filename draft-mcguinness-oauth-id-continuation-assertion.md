@@ -1887,7 +1887,7 @@ targets. RAS permissions and CAI attestation confer no onward access.
 If several RAS authorizations share a hop and a continuing actor, the
 assertion does not identify which authorization supports the request.
 Separate chains let the IdP enforce different restrictions for each
-authorization ({{example-background}}).
+authorization.
 
 This specification defines no purpose claim or agent authorization model.
 
@@ -3287,17 +3287,9 @@ TTS record. It confirms with PlatformRAS that the authorization is active
 and bound to H0 before issuing a fresh assertion.
 
 BriefingAgent exchanges the assertion at the IdP and redeems the
-`calendar.read` ID-JAG at CalendarRAS. Each day's ID-JAG identifies
-BriefingAgent (`https://platform.example/`, `briefing-agent`) as
-current actor.
-
-* Each day's hop is a child of H0. Siblings never inherit each other's
-  `act` ({{onward-actor}}).
-* The IdP cannot distinguish tasks sharing a hop and actor. Different
-  IdP restrictions require separate chains ({{chain-authorization}}).
-* Each new ID-JAG adds a hop. Once the chain reaches its hop-count
-  limit, further runs require another eligible chain
-  ({{client-limits}}).
+`calendar.read` ID-JAG at CalendarRAS. Each new ID-JAG adds a child of
+H0. Once the chain reaches its hop-count limit, further runs require
+another eligible chain ({{client-limits}}).
 
 ### A Target Outside the Chain Authorization {#example-dynamic}
 
