@@ -131,7 +131,7 @@ even when the APIs use different subject identifiers.
 The workload that makes the next call cannot redeem a grant issued
 to another client. It may have neither the user's identity assertion
 nor a refresh token. Exchanging its caller's access token at the IdP is
-not enough either. That token authorizes the caller to use the workload.
+also insufficient. That token authorizes the caller to use the workload.
 It gives the IdP no evidence that the workload may continue the caller's
 access to another domain ({{rationale-grant-type}}).
 
@@ -230,7 +230,7 @@ in the client's domain issues a grant trusted in the next domain.
 In the continuation profile, the IdP issues every ID-JAG. It can identify
 the user differently in each domain and makes a fresh authorization
 decision for each grant. The target RAS trusts the IdP and need not trust
-the preceding RAS or CAI. In return, the IdP has to be available for every
+the preceding RAS or CAI. This requires the IdP to be available for every
 new grant.
 
 ### Transaction Tokens {#relationship-transaction-tokens}
@@ -3261,7 +3261,7 @@ The authors seek feedback on the following questions.
 
 ## Questions for Adoption {#open-adoption}
 
-1. Evidence of acceptance. What evidence should the IdP accept? The CAI
+1. What evidence should the IdP accept? The CAI
    attests to acceptance, permission to continue, and the workload's
    association with the authorization ({{rationale-grant-type}}). The IdP
    cannot independently detect a false attestation
@@ -3270,13 +3270,13 @@ The authors seek feedback on the following questions.
    If independent confirmation is needed, who could supply it? See
    [#41](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/41).
 
-2. Current actor. Which actor should the next service authorize? The
+2. Which actor should the next service authorize? The
    workload that presents the assertion becomes the current actor
    ({{onward-actor}}). When would a target need to authorize an earlier
    actor and identify the gateway separately? See
    [#138](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/138).
 
-3. Limits set at the root. What should the root exchange fix? The IdP
+3. What should the root exchange fix? The IdP
    records the permitted actors and targets, or records that current
    policy determines them ({{chain-authorization}}). Should a policy
    change be able to expand an active chain? Should the root client be
