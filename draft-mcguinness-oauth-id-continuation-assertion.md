@@ -761,50 +761,42 @@ use a different key. The CAI does not compare the two keys
 
 #### Issuance Checks {#issuance-checks}
 
-Before issuing an assertion, the CAI MUST establish that all of the
-following conditions are met.
+Before issuing an assertion, the CAI MUST verify all of the following.
 
-1. Handle integrity. The CAI obtained the handle through an
-   authenticated, confidential, integrity-protected channel or equivalent
-   authenticated state. When the subject token carries the handle, its
-   integrity protection and the authenticated request satisfy this
-   condition.
+* The CAI obtained the handle over an authenticated, confidential,
+  integrity-protected channel or from equivalent authenticated state.
+  For a handle in a subject token, the token's integrity protection
+  and the authenticated request suffice.
+* The actor authenticated to the CAI and proved possession of the key
+  identified by `cnf` ({{assertion-client-auth}}).
+* A trusted mapping identifies the authenticated actor's canonical
+  `iss` and `sub` at the IdP ({{client-identity}}). The CAI sets
+  `act.iss` and `act.sub` from this mapping. For tenant-specific
+  identities, it uses the tenant in the RAS binding ({{ras-processing}},
+  {{separate-cai}}).
+* The CAI is authorized to attest to the actor's association with
+  this request's RAS authorization and verifies that association as
+  follows.
 
-2. Authentication and proof of possession. The actor has authenticated to
-   the CAI and proved possession of the key identified by `cnf`
-   ({{assertion-client-auth}}).
+  * For a direct request, the actor received the access token at a
+    resource it operates ({{subject-token-validation}}). The CAI
+    trusts the actor to have received and validated the call, including
+    any required proof of possession ({{security-pop}}).
+  * For a forwarded request or scheduled run, authenticated domain
+    state assigns the request or task to the actor. A carrier alone
+    cannot establish assignment. A Transaction Token passes unchanged
+    to downstream workloads (Section 12.2 of
+    {{I-D.ietf-oauth-transaction-tokens}}).
 
-3. Actor identity. The CAI has a trusted mapping from the authenticated
-   actor to the IdP's canonical actor identity ({{client-identity}}) and
-   sets `act.iss` and `act.sub` from it. If that identity differs by
-   tenant, the CAI uses the mapping for the tenant in the RAS binding
-   ({{ras-processing}}, {{separate-cai}}).
-
-4. Authorization binding. The handle is bound to this request's RAS
-   authorization ({{hop-activation}}). The CAI has authority to attest
-   to the actor's association with that authorization and verifies the
-   condition below that applies to the request.
-
-   * For a direct request, the actor received the access token at a
-     resource it operates ({{subject-token-validation}}). The CAI trusts
-     the authenticated actor to have received and validated the call,
-     including any required proof of possession ({{security-pop}}).
-   * For a forwarded request or scheduled run, authenticated domain state
-     designates the actor for the request or task. A carrier alone
-     cannot establish assignment because a Transaction Token passes
-     unchanged to downstream workloads (Section 12.2 of
-     {{I-D.ietf-oauth-transaction-tokens}}).
-
-5. Current authorization. Permitted evidence ({{handle-propagation}},
-   {{separate-cai}}) shows that this authorization remains active and
-   the handle remains bound to it. Another authorization for the same
-   hop cannot substitute.
+* Permitted evidence ({{handle-propagation}}, {{separate-cai}}) shows
+  that this RAS authorization is active and the handle remains bound
+  to it ({{hop-activation}}). Another authorization for the same hop
+  cannot substitute.
 
 Local restrictions on workload, target, or purpose govern issuance only.
-The assertion names the IdP in `aud` and carries no target restriction,
-so the workload can request another target. The IdP enforces target
-restrictions through chain authorization and current policy
-({{continuation-authorization}}).
+The assertion names the IdP in `aud` and carries no target restriction.
+The IdP applies chain authorization and current policy to the target
+the workload requests ({{continuation-authorization}}).
 
 ### Authorization Evidence {#handle-propagation}
 
@@ -1021,51 +1013,46 @@ See {{assertion-claims}} for the decoded assertion and
 #### Error Response {#assertion-error-response}
 
 The CAI follows Section 5.2 of {{RFC6749}} and Section 2.2.2 of
-{{RFC8693}}.
+{{RFC8693}}. The following error codes apply.
 
 `invalid_client`:
 : Client authentication failed.
 
 `invalid_request`:
 : The request, subject token, or authorization evidence is invalid.
+  This includes the following cases.
 
-  * The request includes a prohibited parameter
-    ({{assertion-request}}).
-  * The subject token fails {{subject-token-validation}}. For example,
-    it is unknown, expired, revoked, invalid for the client's resource,
-    or inconsistent with `subject_token_type`.
-  * The CAI cannot establish handle integrity or binding to the
+  * The request contains a prohibited parameter ({{assertion-request}}).
+  * The subject token is unknown, expired, revoked, or otherwise
+    fails validation ({{subject-token-validation}}).
+  * The CAI cannot verify handle integrity or binding to the
     authorization, or the token carries a different handle
     ({{issuance-checks}}).
-  * The CAI cannot identify the accepted ID-JAG's issuer or, if the actor
-    mapping depends on it, the chain's tenant ({{separate-cai}}).
+  * The CAI cannot identify the accepted ID-JAG's issuer or, when
+    needed for actor mapping, the chain's tenant ({{separate-cai}}).
   * The authorization is inactive.
 
 `access_denied`:
-: The subject token is valid but the actor cannot obtain an assertion
-  for this authorization. Reissuing the token cannot resolve these
-  failures.
+: The subject token is valid, but one of the following applies.
 
   * The CAI lacks authority to attest to the actor's association with
-    the authorization or has no trusted mapping to a canonical actor
+    the authorization or lacks a trusted mapping to a canonical actor
     identity.
-  * No authenticated state designates the actor for a forwarded request
-    or scheduled run.
+  * No authenticated state assigns the forwarded request or scheduled
+    task to the actor.
   * Local issuance policy denies the request.
 
 `unauthorized_client`:
-: The client is not permitted to use this grant type.
+: The client is not authorized to use this grant type.
 
 `invalid_dpop_proof`:
 : The DPoP proof is missing or invalid ({{RFC9449}}).
 
-DPoP nonce processing and the `use_dpop_nonce` error apply unchanged from
-{{RFC9449}}.
+{{RFC9449}} governs nonce processing and `use_dpop_nonce`.
 
-If the evidence the CAI needs is temporarily unavailable, the CAI MUST
-reject the request with HTTP status code 503 (Service Unavailable)
-instead of `invalid_request`. It MAY include a `Retry-After` header
-field (Section 15.6.4 of {{RFC9110}}).
+If required evidence is temporarily unavailable, the CAI MUST return
+HTTP 503 (Service Unavailable) instead of `invalid_request`. It MAY
+include a `Retry-After` header field (Section 15.6.4 of {{RFC9110}}).
 
 ### Other Issuance Methods {#other-issuance}
 
@@ -1229,129 +1216,123 @@ shows an example.
 
 ### Request Validation {#validation}
 
-The IdP MUST first authenticate the client. Failure results in
-`invalid_client` (Section 5.2 of {{RFC6749}}).
+The IdP MUST first authenticate the client. If authentication fails,
+it returns `invalid_client` (Section 5.2 of {{RFC6749}}).
 
-The assertion and issuer checks below replace the subject token
-validation in Section 4.3.3 of
+The assertion and issuer checks below replace subject token validation
+in Section 4.3.3 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}.
 
-The IdP MUST reject the request if any of the following checks fails. The
-first failure in the listed order, across and within checks, determines
-the error, which is `invalid_request` unless the check specifies another.
+The IdP MUST reject the request if any check fails. The first failure
+in the order below, including within each check, determines the error.
+Unless otherwise specified, the error is `invalid_request`.
+{{continuation-authorization}} allows a choice among some grant errors.
+{{idempotent-retry}} specifies exceptions for retries.
 
-1. Request and grant type. The request is well formed, and the client is
-   permitted to make it.
+1. Validate the request and grant type ({{request}}).
 
-   1. The request includes every parameter that {{request}} requires,
-      including inherited parameters. Of the parameters listed there,
-      only `resource` may occur more than once.
-   2. `grant_type`, `requested_token_type`, and `subject_token_type` have
-      the specified values.
-   3. `actor_token` and `actor_token_type` are absent.
+   1. All required parameters, including inherited ones, are present.
+      Of the listed parameters, only `resource` can occur more than once.
+   2. `grant_type`, `requested_token_type`, and `subject_token_type`
+      have the specified values.
+   3. Neither `actor_token` nor `actor_token_type` is present.
    4. Any `authorization_details` value is a JSON array of objects.
-   5. Each `resource` value conforms to Section 2 of {{RFC8707}}. Failure
-      results in `invalid_target`.
-   6. Any `scope` value conforms to Section 3.3 of {{RFC6749}}. Failure
-      results in `invalid_scope`.
-   7. The client may use the Token Exchange grant type. Failure results
-      in `unauthorized_client`.
+   5. Each `resource` conforms to Section 2 of {{RFC8707}}.
+      Otherwise, return `invalid_target`.
+   6. Any `scope` conforms to Section 3.3 of {{RFC6749}}.
+      Otherwise, return `invalid_scope`.
+   7. The client is authorized to use Token Exchange.
+      Otherwise, return `unauthorized_client`.
    {: type="a"}
 
-2. Assertion format and signature. The assertion has the required format
-   and a valid signature ({{assertion-validation}}).
+2. Validate the assertion's format and signature
+   ({{assertion-validation}}).
 
-3. Hop and issuer trust. The handle identifies a hop issued by this IdP.
-   For that hop's recorded tenant and RAS audience (`aud`), the following
-   are true.
+3. Verify that the handle identifies a hop issued by this IdP.
+   For the hop's recorded tenant and RAS audience (`aud`), verify
+   the following.
 
-   * The assertion's issuer (`iss`) is that RAS or a CAI the tenant
-     authorizes for that RAS's hops ({{issuer-trust}}).
+   * The issuer (`iss`) is that RAS or a CAI the tenant authorizes
+     for that RAS's hops ({{issuer-trust}}).
    * The IdP trusts the issuer and signing key for that tenant and RAS
      ({{issuer-trust}}).
-   * The IdP permits the issuer's pairing with the actor's identity
+   * The IdP permits the pairing of the issuer and the actor's identity
      authority for that tenant ({{client-identity}}).
 
-4. Actor and key. The client is the current actor and possesses the
-   bound key.
+4. Verify the actor and proof of possession.
 
-   1. The `act` claim conforms to {{assertion-claims}} and matches the
-      authenticated client's canonical actor identity in the chain's
-      tenant ({{client-identity}}).
-   2. A valid DPoP proof demonstrates possession of the `cnf` key
-      (Section 4.3 of {{RFC9449}}). A missing, invalid, or wrong-key
-      proof results in `invalid_dpop_proof` (Section 5 of {{RFC9449}}).
+   1. The `act` claim conforms to {{assertion-claims}} and matches
+      the authenticated client's canonical actor identity in the
+      chain's tenant ({{client-identity}}).
+   2. The DPoP proof is valid (Section 4.3 of {{RFC9449}}) and its key
+      matches `cnf.jkt`. If the IdP validated the proof earlier, it
+      checks only the key here. A missing, invalid, or wrong-key proof
+      results in `invalid_dpop_proof` (Section 5 of {{RFC9449}}).
       If the key matches and the only defect is a missing or incorrect
-      required nonce, the error is `use_dpop_nonce` (Section 8 of
-      {{RFC9449}}). An IdP that validated the proof earlier checks only
-      the key here.
+      required nonce, return `use_dpop_nonce` (Section 8 of {{RFC9449}}).
    {: type="a"}
 
-5. Validity period and replay. The assertion is within its validity
-   period and is not reserved, except for a permitted retry.
+5. Check the assertion's validity period and replay status.
 
-   * Allowing for clock skew ({{validation-replay}}), `iat` and any `nbf`
-     are at or before the current time, and `exp` is after it (Sections
-     4.1.4 and 4.1.5 of {{RFC7519}}).
-   * `exp` follows `iat`, and the lifetime is within the IdP's maximum
-     ({{assertion-claims}}).
-   * The pair (`iss`, `jti`) is not reserved, unless {{idempotent-retry}}
-     permits a matching retry.
+   * Allowing for clock skew ({{validation-replay}}), `iat` and any
+     `nbf` are at or before the current time, and `exp` is after it
+     (Sections 4.1.4 and 4.1.5 of {{RFC7519}}).
+   * `exp` follows `iat` and the lifetime does not exceed the IdP's
+     maximum ({{assertion-claims}}).
+   * The pair (`iss`, `jti`) is unreserved unless the request qualifies
+     for idempotent retry ({{idempotent-retry}}).
 
-6. Chain state and limits. The chain is active and within its limits.
+6. Check chain state and limits.
 
    1. The chain has neither expired nor ended, the tenant still permits
-      its continuation, and neither the hop nor any ancestor is revoked.
-      Failure results in `invalid_continuation` ({{lifecycle-ending}}).
+      continuation, and neither the hop nor any ancestor is revoked.
+      Otherwise, return `invalid_continuation` ({{lifecycle-ending}}).
       The IdP MUST NOT return this error for any other failure.
-   2. The continuation respects all hop-count, fan-out, and rate limits
-      ({{lifecycle-limits}}). Failure results in `invalid_grant` and
-      leaves the chain active.
+   2. The continuation respects all applicable hop-count, fan-out,
+      and rate limits ({{lifecycle-limits}}). Otherwise, return
+      `invalid_grant` and leave the chain active.
    {: type="a"}
 
-7. Authorization. The actor may continue from this hop, and the entire
-   grant is authorized ({{continuation-authorization}}).
+7. Verify that the actor may continue from this hop and that the
+   entire grant is authorized ({{continuation-authorization}}).
 
-This order reveals the state of a chain only to an authenticated actor
-that possesses the `cnf` key. The IdP can use another order only if the
-outcome, including the error, is identical.
-{{continuation-authorization}} lets the IdP choose among some grant
-errors, and {{idempotent-retry}} defines exceptions for retry.
+This order discloses chain state only to an authenticated actor that
+possesses the `cnf` key. The IdP can perform checks in another order
+only if the outcome, including the error, is identical.
 
-As an exception, once the IdP establishes that the request is well formed
-and that the client is permitted to make it, the IdP MAY validate the
-DPoP proof before the assertion. It then returns `use_dpop_nonce` if the
-only defect it finds is a missing or incorrect required nonce, and
-`invalid_dpop_proof` for a missing proof or any other defect. It still
-compares the proof's key with `cnf.jkt` in the listed order.
+As an exception, once the request is well formed and the client is
+authorized to use Token Exchange, the IdP MAY validate the DPoP proof
+before the assertion. It then returns `use_dpop_nonce` if the sole
+defect is a missing or incorrect required nonce, or `invalid_dpop_proof`
+for a missing proof or any other defect. It still compares the key
+with `cnf.jkt` in the listed order.
 
-{{implementation-state}} summarizes the IdP's state and how validation,
-issuance, and retries affect it.
+{{implementation-state}} summarizes the effects on IdP state.
 
 #### Assertion Format and Signature {#assertion-validation}
 
-The IdP verifies the following properties of the assertion.
+The IdP verifies all of the following.
 
-* The format and `typ` conform to {{names}}.
-* Each required claim has exactly one value, and prohibited claims are
+* The JWT format and `typ` conform to {{names}}.
+* Each required claim has exactly one value. Prohibited claims are
   absent ({{assertion-claims}}).
 * `iss`, `aud`, `identity_continuation_handle`, and `jti` are non-empty
   strings. `aud` exactly matches the IdP issuer identifier.
 * `iat`, `exp`, and any `nbf` are NumericDate values.
-* `act` and `cnf` are JSON objects without prohibited members, and
+* `act` and `cnf` are JSON objects without prohibited members.
   `cnf.jkt` is a base64url-encoded SHA-256 thumbprint.
-* `alg` specifies an asymmetric signature algorithm on the IdP's
-  allowlist for that issuer ({{security-alg}}, {{RFC8725}}). An RSA
-  signing key meets the minimum size in {{names}}.
+* `alg` identifies an asymmetric signature algorithm the IdP allows
+  for this issuer ({{security-alg}}, {{RFC8725}}). Any RSA signing key
+  meets the minimum size in {{names}}.
 * The signature verifies with a key from the issuer's trusted
   configuration ({{issuer-trust}}).
 
-The IdP MAY select a configured key by `kid`. It never obtains keys from
-`jku`, `x5u`, or embedded `jwk` headers.
+The IdP MAY select a configured key by `kid`. It never obtains keys
+from `jku`, `x5u`, or embedded `jwk` headers.
 
-The IdP can use any verification key configured for the issuer at this
-step. Once the handle identifies the hop, the IdP checks that it trusts
-the issuer and key for that hop's tenant and RAS ({{validation}}).
+The IdP can use any verification key configured for the issuer here.
+After resolving the handle, it checks that it trusts the issuer and
+key for the hop's tenant and RAS ({{validation}}).
 
 #### Replay Prevention {#validation-replay}
 
