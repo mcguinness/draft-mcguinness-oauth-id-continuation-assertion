@@ -227,8 +227,23 @@ The ID-JAG specification profiles OAuth Identity and Authorization
 Chaining Across Domains {{RFC10092}}, in which the authorization server
 in the client's domain issues a grant trusted in the next domain.
 
-In the continuation profile, the IdP issues every ID-JAG. The target
-RAS trusts the IdP and need not trust the preceding RAS or CAI.
+In the continuation profile, the IdP issues every ID-JAG. It can identify
+the user differently in each domain and makes a fresh authorization
+decision for each grant. The target RAS trusts the IdP and need not trust
+the preceding RAS or CAI. In return, the IdP has to be available for every
+new grant.
+
+### Transaction Tokens {#relationship-transaction-tokens}
+
+A Transaction Token {{I-D.ietf-oauth-transaction-tokens}} carries the
+context of a request between workloads in one trust domain. In the
+continuation profile, it can carry the handle to a workload that receives
+a forwarded request or runs a scheduled task ({{handle-propagation}}). The
+workload still needs an ID-JAG to reach another domain.
+
+For domains that do not share a trusted IdP,
+{{I-D.fletcher-oauth-txn-token-chaining-profile}} describes an
+alternative based on Transaction Tokens.
 
 ## Protocol Overview {#protocol-overview}
 
@@ -2607,19 +2622,7 @@ Each presentation of an assertion at the IdP has the following effects.
 
 The IdP retains hops for the chain's lifetime.
 
-## Design Considerations {#rationale}
-
-### IdP-Mediated Continuation {#decision-rule}
-
-Crossing domains can require a new subject identifier and a fresh
-authorization decision from an IdP that both domains trust. Continuation
-requires that IdP to be available and typically costs three token
-requests. Reusing a valid access token can avoid those requests
-({{token-reuse}}). For domains that do not share a trusted IdP,
-{{I-D.fletcher-oauth-txn-token-chaining-profile}} describes an
-alternative based on Transaction Tokens.
-
-### CAI Attestation and ID-JAG Redemption {#rationale-grant-type}
+## CAI Attestation and ID-JAG Redemption {#rationale-grant-type}
 
 Receiving a caller's access token or ID-JAG conveys no authority to use
 it as one's own. The access token authorizes the caller to access the
