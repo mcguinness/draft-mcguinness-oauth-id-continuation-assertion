@@ -2675,19 +2675,17 @@ all three conditions for reuse.
 
 * The incoming authorization is the same, including the user, tenant,
   and source hop. For direct requests, the same incoming access token
-  establishes this. Matching user and target alone can select a sibling
-  hop with different delegation or revocation dependencies. Even on
-  one hop, only some authorizations might permit continuation
-  ({{hop-activation}}).
+  establishes this. For a scheduled task, the run also has to be the same
+  because each run requires a fresh assertion ({{handle-propagation}}).
+  Matching user and target alone can select a sibling hop with different
+  delegation or revocation dependencies. Even on one hop, only some
+  authorizations might permit continuation ({{hop-activation}}).
 * The OAuth client, actor, and DPoP key match. Several clients can map
   to one actor ({{onward-actor}}), but the target RAS issued the
   token to only one of them.
 * The token is valid and covers the request, including the API's
   resource. APIs can share scope names, and the RAS can grant access
   to fewer resources than the ID-JAG lists.
-
-For a scheduled task, the client can reuse a token only within one run
-because each run requires a fresh assertion ({{handle-propagation}}).
 
 Until the ID-JAG expires, the client can present it again to replace the
 access token, unless the target RAS accepts each ID-JAG only once
