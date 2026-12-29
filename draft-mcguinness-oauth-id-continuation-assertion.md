@@ -1413,9 +1413,9 @@ rules.
   `access_denied`.
 * If the client omits `resource`, the IdP can issue a grant without
   resource restrictions only if both chain authorization and current
-  policy permit it. Otherwise, it selects one or more permitted default
-  resources or returns `invalid_target` to require an explicit
-  `resource`.
+  policy permit it. If a restriction is necessary, the IdP selects one
+  or more permitted default resources or returns `invalid_target` to
+  require an explicit `resource`.
 * Unsupported detail types or objects violating their type definition
   result in `invalid_authorization_details` (Section 5 of {{RFC9396}}).
   Policy can filter valid details.
