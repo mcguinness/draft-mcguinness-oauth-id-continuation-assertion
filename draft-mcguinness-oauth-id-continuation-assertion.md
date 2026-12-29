@@ -3307,7 +3307,8 @@ JWT Authorization Grant specifications, on whose work this document builds.
 
 * Required authenticated assignment for forwarded and scheduled work.
   A separate CAI verifies the handle binding and identifies the IdP
-  that issued the accepted ID-JAG.
+  that issued the accepted ID-JAG. Prohibited `authorization_details` in
+  requests to the CAI.
 
 * Required clients to verify IdP trust before metadata retrieval,
   check `issued_token_type`, and stop redemption on detecting a missing
@@ -3316,8 +3317,8 @@ JWT Authorization Grant specifications, on whose work this document builds.
 * Required support for `ES384` and `PS256` at the IdP and at least one
   of them at the CAI. Set a minimum RSA key size of 3072 bits.
 
-* Simplified idempotent retry, revised error precedence, and added
-  recovery guidance. Clarified DPoP proof errors at redemption.
+* Simplified idempotent retry, revised error codes and precedence, and
+  added recovery guidance. Clarified DPoP proof errors at redemption.
 
 * Reorganized the protocol by processing step and revised the examples
   and implementation guidance.
