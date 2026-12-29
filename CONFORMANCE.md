@@ -528,8 +528,12 @@ Unless a case says otherwise, assume:
   `invalid_request`, because the other authorization cannot substitute.
   The response is the same if neither the token nor authenticated state
   identifies the authorization.
+* Variant: the actor still holds an unexpired ID-JAG, access token, or
+  refresh token for the target from an earlier run. It does not use them
+  for the new run and requests a fresh assertion. If the task has been
+  disabled, the CAI refuses and the run does not reach the target.
 * Sections: 4.2.1, 4.3, 4.3.1, 4.3.1.1, 4.3.1.2, 4.3.2, 4.3.2.1, 4.3.3.1,
-  4.3.3.2, 4.3.3.3, 4.3.3.4, 4.3.4, 4.3.5, 4.4.4.2, 7.2, B.3.
+  4.3.3.2, 4.3.3.3, 4.3.3.4, 4.3.4, 4.3.5, 4.4.4.2, 7.2, A.3, B.3.
 
 ### 24. Authorization details in the assertion issuance request
 
@@ -788,7 +792,10 @@ Unless a case says otherwise, assume:
   checks RAS state or obtains a fresh introspection response returns
   `invalid_request`. A separate CAI that relies on the token or on an
   introspection response cached before the removal can still issue
-  assertions while that evidence remains valid.
+  assertions while that evidence remains valid. If the tenant requires
+  issuance to stop when the RAS removes the binding, that evidence is not
+  sufficient. The CAI checks RAS state or obtains a fresh introspection
+  response and returns `invalid_request`.
 * Sections: 4.2, 4.2.1, 4.2.2, 4.3.1.2, 4.3.2, 4.3.2.1, 4.3.3.4, A.3, B.1.7,
   B.2.2.
 
@@ -1065,6 +1072,9 @@ Unless a case says otherwise, assume:
   authorization records an empty set of permitted scopes for
   TrackerRAS. The IdP returns `invalid_scope` for `scope=tickets.write`
   without reserving the assertion or adding a hop.
+* Contrast: the chain authorization records TrackerRAS as a permitted
+  target. It records neither the permitted access there nor that current
+  policy determines it. The response is the same.
 * Sections: 4.4.4 (check 7), 4.4.4.3, 5.1, 7.2.
 
 ## Handle Binding
