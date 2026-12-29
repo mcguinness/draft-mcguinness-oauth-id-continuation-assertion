@@ -1716,10 +1716,10 @@ The client handles errors from the IdP ({{validation}}) as follows.
   does not resolve the error. Another actor or target might be permitted.
 
 `invalid_target`:
-: The client checks the audience and the resource requirements, and
-  corrects the request or stops. If the target RAS does not support
-  `jwt-dpop`, no change to the request resolves the error
-  ({{continuation-authorization}}).
+: The client checks the audience, the resource requirements, and whether
+  the target RAS supports `jwt-dpop`. If the IdP cannot confirm that
+  support ({{continuation-authorization}}), the client stops for that
+  RAS. Otherwise, it corrects the request or stops.
 
 `invalid_scope`, `invalid_authorization_details`:
 : The client corrects the requested access or requests other access that
