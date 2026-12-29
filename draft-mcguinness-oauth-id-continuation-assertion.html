@@ -1623,19 +1623,23 @@ a false attestation (<a href="#security-topology" class="auto internal xref">Sec
 only for particular tenants and RASes (<a href="#issuer-trust" class="auto internal xref">Section 6.3</a>). The IdP also
 keeps state for each chain so that it can enforce limits and revocation
 (<a href="#lifecycle" class="auto internal xref">Section 5</a>).<a href="#section-1-11" class="pilcrow">¶</a></p>
-<p id="section-1-12">The IdP enables continuation according to tenant policy and decides
-whether to issue each ID-JAG. Each RAS decides what access to grant and,
-if it implements continuation, whether to permit continuation from the
-resulting authorization.<a href="#section-1-12" class="pilcrow">¶</a></p>
-<p id="section-1-13">The evidence linking a workload to an authorization depends on the
+<p id="section-1-12">Continuation preserves the user's identity across domains. Permissions
+granted at one API do not determine access at the next. Continuation does
+not establish that the user approved a particular operation.<a href="#section-1-12" class="pilcrow">¶</a></p>
+<p id="section-1-13">The IdP enables continuation according to tenant policy. Before issuing
+the next ID-JAG, it evaluates the requested access against the chain's
+restrictions and current policy (<a href="#chain-authorization" class="auto internal xref">Section 5.1</a>). Each RAS
+decides what access to grant and, if it implements continuation, whether
+to permit continuation from the resulting authorization.<a href="#section-1-13" class="pilcrow">¶</a></p>
+<p id="section-1-14">The evidence linking a workload to an authorization depends on the
 request or task (<a href="#handle-propagation" class="auto internal xref">Section 4.3.2</a>). For example, a coding
 assistant asks a gateway to read a ticket. The assistant's access
 token authorizes the call to the gateway. The gateway needs its own
 access token to call the issue tracker, so it starts by presenting
 the assistant's token to the CAI. The assistant need not know which
-APIs the gateway calls.<a href="#section-1-13" class="pilcrow">¶</a></p>
-<p id="section-1-14"><a href="#protocol-overview" class="auto internal xref">Section 1.2</a> shows the gateway's three token requests to
-access the issue tracker.<a href="#section-1-14" class="pilcrow">¶</a></p>
+APIs the gateway calls.<a href="#section-1-14" class="pilcrow">¶</a></p>
+<p id="section-1-15"><a href="#protocol-overview" class="auto internal xref">Section 1.2</a> shows the gateway's three token requests to
+access the issue tracker.<a href="#section-1-15" class="pilcrow">¶</a></p>
 <div id="relationships">
 <section id="section-1.1">
         <h3 id="name-relationship-to-other-speci">
