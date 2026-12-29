@@ -254,6 +254,10 @@ Unless a case says otherwise, assume:
   `resource` values differs, the response is the original grant.
 * Resulting state: the reservation and the issued grant are unchanged. The
   first request again, unchanged, then returns the original grant.
+* Variant: the original request included `authorization_details`. The
+  retry changes only the order of members in a JSON object. The
+  form-decoded strings differ, so the response is `invalid_request`.
+  Changing only the percent encoding of the same string still matches.
 * Contrast: if the chain has also ended, the response is still
   `invalid_request`. The replay check precedes the chain-state check.
 * Contrast: a different client at the IdP repeats the request. It maps
@@ -524,7 +528,7 @@ Unless a case says otherwise, assume:
   `invalid_request`, because the other authorization cannot substitute.
   The response is the same if neither the token nor authenticated state
   identifies the authorization.
-* Sections: 4.3, 4.3.1, 4.3.1.1, 4.3.1.2, 4.3.2, 4.3.2.1, 4.3.3.1,
+* Sections: 4.2.1, 4.3, 4.3.1, 4.3.1.1, 4.3.1.2, 4.3.2, 4.3.2.1, 4.3.3.1,
   4.3.3.2, 4.3.3.3, 4.3.3.4, 4.3.4, 4.3.5, 4.4.4.2, 7.2, B.3.
 
 ### 24. Authorization details in the assertion issuance request
@@ -818,6 +822,12 @@ Unless a case says otherwise, assume:
 * Resulting state: ToolGateway does not use that identifier to retrieve
   authorization server metadata. It sends neither the assertion nor
   client credentials to that IdP.
+* Variant: TicketWorker receives an assertion from a CAI shared by two
+  RASes and cannot identify which RAS accepted the ID-JAG. It trusts
+  the returned IdP for only one of the two RASes. TicketWorker stops
+  before retrieving metadata or sending the assertion or credentials.
+  If its configuration explicitly trusts the IdP for continuation
+  through that CAI, TicketWorker can proceed.
 * Contrast: if the IdP is trusted but the metadata's `issuer` differs
   from the returned identifier, ToolGateway stops. If a trusted IdP
   publishes no metadata, ToolGateway uses the endpoint configured
@@ -881,6 +891,27 @@ Unless a case says otherwise, assume:
   the IdP. No assertion is reserved and no child hop is created. The
   same applies if the IdP has no information about grant support.
 * Sections: 4.2, 4.4.4.2, 4.4.4.3, 4.5, 6.2, B.1.5.
+
+### 55. Missing DPoP proof at the target RAS
+
+* State: ToolGateway holds an unexpired ID-JAG bound to its DPoP key.
+  TrackerRAS implements this specification and does not require a nonce.
+* Request: ToolGateway presents the ID-JAG using `jwt-dpop` without a
+  `DPoP` header.
+* Response: `invalid_dpop_proof`.
+* Resulting state: TrackerRAS has not consumed the ID-JAG. ToolGateway
+  retries redemption with the same ID-JAG and a fresh proof of the
+  bound key. Redemption succeeds without adding a hop.
+* Variant: TrackerRAS requires a nonce. The same request without a
+  proof results in `use_dpop_nonce` with a `DPoP-Nonce` header.
+  ToolGateway retries as in case 52.
+* Variant: a valid proof made with a different key results in
+  `invalid_grant`.
+* Variant: TrackerRAS does not implement this specification and returns
+  `invalid_grant` for the missing proof, as Section 9.11.1.2.2 of ID-JAG
+  requires. ToolGateway finds that it sent no proof and retries with the
+  same ID-JAG and a fresh proof.
+* Sections: 4.5, 4.6.
 
 ### 52. DPoP nonce required at the target RAS
 
@@ -1012,6 +1043,29 @@ Unless a case says otherwise, assume:
   covering all resources at TrackerRAS, the IdP can issue that grant
   without a `resource` claim.
 * Sections: 4.4.1, 4.4.4 (check 7), 4.4.4.2, 4.4.4.3, 4.4.6, 5.1.
+
+### 56. Policy permits another scope after chain establishment
+
+* State: the chain authorization records TrackerRAS as a permitted target
+  and `tickets.read` as the permitted scope there. Tenant policy later
+  also permits `tickets.write` at TrackerRAS.
+* Request: a continuation exchange with `scope=tickets.write`.
+* Response: `invalid_scope`. Current policy cannot add to the recorded
+  access.
+* Resulting state: no reservation and no hop.
+* Contrast: the request has `scope=tickets.read tickets.write`. The IdP
+  grants `tickets.read` alone.
+* Contrast: the chain authorization records that current policy
+  determines the access at TrackerRAS. The IdP can grant
+  `tickets.write`.
+* Contrast: current policy determines the targets and the chain
+  authorization records no access restrictions for TrackerRAS. The
+  IdP can grant `tickets.write`.
+* Contrast: current policy determines the targets but the chain
+  authorization records an empty set of permitted scopes for
+  TrackerRAS. The IdP returns `invalid_scope` for `scope=tickets.write`
+  without reserving the assertion or adding a hop.
+* Sections: 4.4.4 (check 7), 4.4.4.3, 5.1, 7.2.
 
 ## Handle Binding
 
