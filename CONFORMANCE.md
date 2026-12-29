@@ -800,8 +800,7 @@ Unless a case says otherwise, assume:
   issuance to stop when the RAS removes the binding, that evidence is not
   sufficient. The CAI checks RAS state or obtains a fresh introspection
   response and returns `invalid_request`.
-* Sections: 4.2, 4.2.1, 4.2.2, 4.3.1.2, 4.3.2, 4.3.2.1, 4.3.3.4, A.3, B.1.7,
-  B.2.2.
+* Sections: 4.2, 4.2.1, 4.2.2, 4.3.1.2, 4.3.2, 4.3.2.1, 4.3.3.4, A.3, B.2.2.
 
 ### 50. A second ID-JAG for the same user and client
 
@@ -933,7 +932,7 @@ Unless a case says otherwise, assume:
   ID-JAG and a fresh proof containing that nonce. It requests neither a
   new assertion nor a new ID-JAG, so no hop is added. It does not use the
   nonce at another server.
-* Sections: 4.5, 4.6, B.1.7.
+* Sections: 4.5, 4.6, B.1.6.
 
 ### 53. Cached token for another API at the same RAS
 
@@ -1012,7 +1011,7 @@ Unless a case says otherwise, assume:
   returns `access_denied` and issues no assertion, so no request
   reaches the IdP.
 * Sections: 4.3.1.2 (check 3), 4.3.3.4, 4.4.3, 4.4.4 (check 4), A.2,
-  B.1.8.
+  B.1.4, B.1.5.
 
 ### 47. Two clients map to one actor
 
