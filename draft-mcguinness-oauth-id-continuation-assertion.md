@@ -2921,10 +2921,9 @@ the call. It verifies AgentApp's proof against the request and the
 token, including the access token hash (`ath`) and key binding
 (Section 7 of {{RFC9449}}). If validation fails, processing stops here.
 
-GatewayRAS could also issue a bearer access token. In that case,
-the token omits `cnf` and AgentApp uses the Bearer scheme without a
-DPoP proof ({{security-pop}}). ToolGateway uses its own DPoP key
-in the following steps in either case.
+GatewayRAS could instead issue a bearer access token without `cnf`
+({{security-pop}}). ToolGateway would still use its own DPoP key in the
+following steps.
 
 ### ToolGateway Requests an Assertion from GatewayRAS {#example-gateway-ica}
 
@@ -3260,8 +3259,8 @@ ExpenseService    Expense CAI     IdP       TravelRAS     TravelAPI
        |-------------call TravelAPI: AT2 + DPoP-------------->|
 ~~~
 
-The Travel TTS carries H1's handle, `Uc9fB3mHs5LdK7gEnX2wRj`, to
-TravelService in a new Transaction Token. TravelService obtains an
+The Travel TTS carries H1's handle to TravelService in a new Transaction
+Token. TravelService obtains an
 assertion from the Travel CAI using its own credential and key.
 It requests `stays.book` at BookingRAS. The IdP authorizes the
 request and creates a child of H1.
