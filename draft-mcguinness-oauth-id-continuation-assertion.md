@@ -3289,17 +3289,27 @@ importance.
    [#110](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/110)
    and [#139](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/139).
 
-4. Withdrawal at a RAS. After a RAS withdraws an authorization or its
+4. Limits and optional features. A recurring task uses one hop per run
+   and can exhaust its chain ({{lifecycle-limits}}). Should limits treat
+   such runs differently, for example by bounding the age of the hop
+   being continued? Should the IdP identify the limit that prevented
+   continuation? Should idempotent retry ({{validation-replay}}) stay in
+   this specification? See
+   [#142](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/142),
+   [#145](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/145),
+   and [#212](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/212).
+
+5. Withdrawal at a RAS. After a RAS withdraws an authorization or its
    handle binding, how soon must the CAI stop issuing assertions
    ({{lifecycle-ending}})? See
    [#107](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/107).
 
-5. Gateways that are not actors. Should a gateway be able to continue
+6. Gateways that are not actors. Should a gateway be able to continue
    access without becoming the actor that the target authorizes
    ({{onward-actor}})? See
    [#138](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/138).
 
-6. Chains without a user. Should this specification support chains that
+7. Chains without a user. Should this specification support chains that
    begin with a workload acting for itself, and grants other than
    ID-JAG? See
    [#140](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/140)
