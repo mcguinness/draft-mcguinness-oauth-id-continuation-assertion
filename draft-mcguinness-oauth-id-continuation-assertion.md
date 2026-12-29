@@ -90,7 +90,6 @@ informative:
   I-D.fletcher-oauth-txn-token-chaining-profile:
   I-D.ietf-oauth-actor-profile:
   I-D.ietf-wimse-arch:
-  I-D.li-oauth-delegated-authorization:
 
 ...
 
@@ -2700,18 +2699,13 @@ the rate window ends ({{lifecycle-limits}}).
 
 ### IdP-Mediated Continuation {#decision-rule}
 
-A workload can narrow a credential offline when the next API accepts
-its issuer and subject. This is offline attenuation
-({{I-D.li-oauth-delegated-authorization}}). Crossing domains can require
-a new subject identifier and a fresh policy decision. Deployments can
-use offline attenuation within a domain and return to the IdP when
-crossing domains.
-
-Continuation requires an available IdP trusted by both domains and
-typically costs three token requests. Reusing a valid access token can
-avoid those requests ({{token-reuse}}). For domains that do not share a
-trusted IdP, {{I-D.fletcher-oauth-txn-token-chaining-profile}} describes
-an alternative based on Transaction Tokens.
+Crossing domains can require a new subject identifier and a fresh
+authorization decision from an IdP that both domains trust. Continuation
+requires that IdP to be available and typically costs three token
+requests. Reusing a valid access token can avoid those requests
+({{token-reuse}}). For domains that do not share a trusted IdP,
+{{I-D.fletcher-oauth-txn-token-chaining-profile}} describes an
+alternative based on Transaction Tokens.
 
 ### CAI Attestation and ID-JAG Redemption {#rationale-grant-type}
 
@@ -2722,15 +2716,13 @@ workload the caller's key nor establishes the workload's authority to
 continue at the IdP. Similarly, a RAS that receives an ID-JAG as its
 audience is not authorized to present it as another client.
 
-Direct exchange of either token {{RFC8693}} would need rules for
-establishing that authority and binding it to the workload and key
-({{open-items}}). A handle alone proves neither RAS acceptance nor
-workload association.
+Direct exchange of either token {{RFC8693}} would still need evidence of
+that authority, bound to the workload and its key. A handle alone proves
+neither RAS acceptance nor workload association.
 
-The CAI supplies that evidence ({{assertion-issuance}}). Asymmetric
-signing avoids shared secrets. TLS protects transport, but the workload
-can read the assertion. The target RAS redeems the DPoP-bound ID-JAG
-without processing the assertion or trusting the CAI
+The CAI supplies that evidence ({{assertion-issuance}}). The assertion is
+not encrypted, so the workload can read it. The target RAS redeems the
+DPoP-bound ID-JAG without processing the assertion or trusting the CAI
 ({{onward-redemption}}).
 
 ### Per-Hop Handles {#rationale-handles}
@@ -2746,17 +2738,12 @@ Client authentication alone cannot establish actor identity (Section
 ID-JAG separates delegation (`act`) from redemption (`client_id`)
 ({{onward-actor}}).
 
-`may_act` (Section 4.4 of {{RFC8693}}) can inform authorization but
-establishes neither RAS acceptance nor the target subject.
-
 ### Authorization Boundary {#rationale-boundary}
 
 Scopes are audience-specific. Chain authorization and policy govern
 cross-target access ({{chain-authorization}}). Deployment policy
 determines purpose. This specification defines no purpose claim or
-agent authorization model. Assertion expiry bounds the presentation
-window and single use limits issuance to one grant
-({{validation-replay}}).
+agent authorization model.
 
 # Examples {#examples}
 
