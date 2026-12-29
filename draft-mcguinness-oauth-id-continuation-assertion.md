@@ -3381,47 +3381,29 @@ both carry `"scope": "mail.read"` ({{success-response}}).
 The authors seek feedback on the following questions, in order of
 importance.
 
-1. Evidence of acceptance. Is an assertion from a CAI the right way to
-   show the IdP the three facts in {{assertion-issuance}}
-   ({{rationale-grant-type}})?
-
-   * Could a credential that the IdP binds to the intended recipient
-     replace the assertion, including for agent platforms with no RAS of
-     their own?
-   * If CAIs remain, how can a false attestation be detected?
-
-   See
+1. Evidence of acceptance. Is an assertion from a CAI the right evidence
+   for the IdP ({{rationale-grant-type}}), or could the IdP instead bind a
+   credential to the intended recipient? If CAIs remain, how can a false
+   attestation be detected? See
    [#41](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/41)
    and [#144](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/144).
 
-2. Limits set at the root. What should the root exchange determine about
-   the chain?
-
-   * Should it fix which targets a chain can reach, or may tenant policy
-     add targets to an active chain ({{security-authorization}})?
-   * Should the root client be able to require or prevent continuation?
-     Requesting a narrower scope does not limit onward access.
-
-   See
+2. Limits set at the root. Should the root exchange fix which targets a
+   chain can reach, or may tenant policy add targets to an active chain
+   ({{security-authorization}})? Should the root client be able to require
+   or prevent continuation? See
    [#106](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/106).
 
-3. Access token binding. How should the access tokens
-   that support continuation be bound?
-
-   * Should a RAS permit continuation from a bearer access token? A
-     thief can use one to induce an honest workload to continue
-     ({{security-pop}}).
-   * When accepting a DPoP-bound ID-JAG, should a continuation-aware RAS
-     also be able to issue a certificate-bound access token {{RFC8705}}?
-
-   See
+3. Access token binding. Should a RAS permit continuation from a bearer
+   access token ({{security-pop}})? When accepting a DPoP-bound ID-JAG,
+   should it also be able to issue a certificate-bound access token
+   {{RFC8705}}? See
    [#110](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/110)
    and [#139](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/139).
 
 4. Withdrawal at a RAS. After a RAS withdraws an authorization or its
-   handle binding, how soon must the CAI stop issuing assertions? A CAI
-   that relies on a self-contained token can keep issuing them until
-   that token expires ({{lifecycle-ending}}). See
+   handle binding, how soon must the CAI stop issuing assertions
+   ({{lifecycle-ending}})? See
    [#107](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/107).
 
 5. Gateways that are not actors. Should a gateway be able to continue
@@ -3431,7 +3413,7 @@ importance.
 
 6. Chains without a user. Should this specification support chains that
    begin with a workload acting for itself, and grants other than
-   ID-JAG? Or should other specifications define them? See
+   ID-JAG? See
    [#140](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/140)
    and
    [#141](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/141).
