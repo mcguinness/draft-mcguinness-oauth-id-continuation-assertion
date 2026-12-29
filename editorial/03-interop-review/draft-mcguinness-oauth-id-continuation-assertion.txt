@@ -534,10 +534,10 @@ Table of Contents
       (Section 4.4).
 
    RAS authorization:  The authorization a RAS establishes when it
-      accepts an ID-JAG.  If a RAS accepts the same ID-JAG more than
-      once, it can establish several authorizations for one hop and
-      decides separately whether each permits continuation
-      (Section 4.2.1).
+      accepts an ID-JAG, or a task authorization derived from it.  If a
+      RAS accepts the same ID-JAG more than once, it can establish
+      several authorizations for one hop and decides separately whether
+      each permits continuation (Section 4.2.1).
 
    Root client:  The client that makes a root exchange (Section 4.1.4).
 
@@ -846,7 +846,13 @@ Table of Contents
    (Section 7.5), so continuation from that hop fails closed.
 
    If the RAS binds the handle, it MUST do so together with issuing the
-   access token.  It exposes the binding only within its trust domain
+   access token.  When a client uses the bound authorization to create a
+   task, the RAS can create a durable authorization for the task and
+   bind the same handle to it.  The task authorization has its own
+   status and lifetime, so it can remain active after the access token
+   expires.
+
+   The RAS exposes the binding only within its trust domain
    (Section 4.2.2).
 
    Access tokens obtained with one ID-JAG, including by refresh, MUST
@@ -1199,7 +1205,7 @@ Table of Contents
       *  The CAI cannot identify the accepted ID-JAG's issuer or, when
          needed for actor mapping, the chain's tenant (Section 4.3.2.1).
 
-      *  The authorization is inactive.
+      *  The authorization is inactive or has no bound handle.
 
    access_denied:  The subject token is valid, but one of the following
       applies.
@@ -1239,8 +1245,9 @@ Table of Contents
 4.3.5.  Validating the IdP Issuer Identifier
 
    The client MUST verify, independently of the CAI response, that it
-   trusts the identified IdP for continuation from the accepting RAS
-   before doing either of the following.
+   trusts the identified IdP for continuation before doing either of the
+   following.  That trust is specific to the accepting RAS or, if the
+   client does not know which RAS accepted the ID-JAG, to the CAI.
 
    *  Retrieving authorization server metadata using the returned issuer
       identifier.
@@ -2056,16 +2063,17 @@ Table of Contents
    *  The maximum chain lifetime, if any (Section 5.3).
 
    The recorded values remain fixed for the chain's lifetime.  Their
-   representation is implementation-specific.  For actors, and
-   separately for targets, the chain authorization takes one of two
-   forms.
+   representation is implementation-specific.  For actors, for targets,
+   and for the access permitted at each target (resources, scopes, and
+   authorization details), the chain authorization separately takes one
+   of two forms.
 
-   *  It records which ones are permitted.  Current policy can deny any
-      of them but cannot add others.
+   *  It records what is permitted.  Current policy can deny any of it
+      but cannot add to it.
 
-   *  It records that current policy determines which ones are
-      permitted.  A policy change can then expand access while the chain
-      is active (Section 7.2).
+   *  It records that current policy determines what is permitted.  A
+      policy change can then expand access while the chain is active
+      (Section 7.2).
 
    The first form applies unless the chain authorization records the
    second.
@@ -2115,9 +2123,9 @@ Table of Contents
 
 5.3.  Chain Termination and Revocation
 
-   A chain MUST NOT outlive its anchor.  The IdP MUST bound its lifetime
-   by the chain authorization.  The IdP measures any maximum lifetime
-   from chain establishment.  The chain ends when that period expires.
+   A chain MUST NOT outlive its anchor or any maximum lifetime recorded
+   in the chain authorization (Section 5.1).  The IdP measures that
+   lifetime from chain establishment.
 
    The IdP MUST support administrative chain revocation and MAY revoke a
    subtree.  It MUST reject continuation on revoked, expired, or ended
@@ -2229,9 +2237,9 @@ Table of Contents
    compliance with Section 4.2.  The base profile alone indicates no
    binding.  Neither identifies the CAI (Section 4.3.3).
 
-   A RAS listing the continuation profile MUST also advertise the base
-   urn:ietf:params:oauth:grant-profile:id-jag profile, which requires
-   jwt-bearer (Section 7.2 of
+   A RAS listing the continuation grant profile MUST also advertise the
+   base urn:ietf:params:oauth:grant-profile:id-jag profile, which
+   requires jwt-bearer (Section 7.2 of
    [I-D.ietf-oauth-identity-assertion-authz-grant]).  It MUST also
    advertise urn:ietf:params:oauth:grant-type:jwt-dpop because every
    onward ID-JAG it redeems carries the cnf claim (Section 4.5).
@@ -2357,12 +2365,16 @@ Table of Contents
    actor has broader access under another chain (Section 5.1).
 
    The audience and scope of the incoming access token do not limit
-   onward access.  A compromised workload that holds a valid token for
-   its API can request any access that the chain authorization and
-   current policy permit it to obtain.  Recording narrow restrictions in
-   the chain authorization limits this exposure.
+   onward access.  A caller can therefore misuse even an uncompromised
+   workload.  The workload verifies that the caller is authorized to
+   request the operation before it continues.
 
-   If the chain authorization leaves the choice of actors or targets to
+   A compromised workload that holds a valid token for its API can
+   request any access that the chain authorization and current policy
+   permit it to obtain.  Recording narrow restrictions in the chain
+   authorization limits this exposure.
+
+   If the chain authorization leaves actors, targets, or access to
    current policy (Section 5.1), a later policy change can expand the
    access of an existing chain, including one that outlives logout.
 
@@ -2928,8 +2940,8 @@ A.2.  Client Registration and Provisioning
       -  The CAI for each RAS and how that CAI issues assertions.  RAS
          metadata shows neither (Section 6.2).
 
-      -  The IdPs it trusts for continuation from each RAS
-         (Section 4.3.5).
+      -  The IdPs it trusts for continuation from each RAS or through
+         each CAI (Section 4.3.5).
 
       -  If its registrations at the IdP are tenant-specific, trusted
          context for selecting the one for the chain's tenant, such as a
@@ -3586,11 +3598,12 @@ C.1.  Questions for Adoption
        continuation-assertion/issues/138).
 
    3.  What should the root exchange fix?  The IdP records the permitted
-       actors and targets, or records that current policy determines
-       them (Section 5.1).  Should a policy change be able to expand an
-       active chain?  Should the root client be able to require or
-       prevent continuation?  See #106 (https://github.com/mcguinness/
-       draft-mcguinness-oauth-id-continuation-assertion/issues/106).
+       actors, targets, and access, or records that current policy
+       determines them (Section 5.1).  Should a policy change be able to
+       expand an active chain?  Should the root client be able to
+       require or prevent continuation?  See #106
+       (https://github.com/mcguinness/draft-mcguinness-oauth-id-
+       continuation-assertion/issues/106).
 
 C.2.  Questions for Technical Review
 
@@ -3601,6 +3614,10 @@ C.2.  Questions for Technical Review
       mcguinness-oauth-id-continuation-assertion/issues/110) and #139
       (https://github.com/mcguinness/draft-mcguinness-oauth-id-
       continuation-assertion/issues/139).
+
+   *  DPoP-bound JWT grant.  Redeeming an onward ID-JAG requires the
+      grant in [I-D.parecki-oauth-jwt-dpop-grant], an individual draft
+      (Section 4.5).  Should the working group adopt that draft?
 
    *  Withdrawal at a RAS.  After a RAS withdraws an authorization or
       its handle binding, how soon must the CAI stop issuing assertions
