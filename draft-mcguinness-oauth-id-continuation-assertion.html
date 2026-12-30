@@ -2291,12 +2291,9 @@ is temporarily unavailable, the IdP rejects the exchange with HTTP 503
 instead of issuing an ID-JAG without a handle (<a href="#error-response" class="auto internal xref">Section 4.4.7</a>). The
 IdP needs no chain state when policy does not permit continuation or no
 anchor exists.<a href="#section-4.1.2-5" class="pilcrow">¶</a></p>
-<p id="section-4.1.2-6">For every root or child hop the IdP <span class="bcp14">MUST</span> record the RAS audience
-(<code>aud</code>). Current tenant configuration determines trusted issuers for
-that RAS at each exchange (<a href="#issuer-trust" class="auto internal xref">Section 6.3</a>).<a href="#section-4.1.2-6" class="pilcrow">¶</a></p>
-<p id="section-4.1.2-7">If the root client repeats the exchange after a lost response, the IdP
+<p id="section-4.1.2-6">If the root client repeats the exchange after a lost response, the IdP
 <span class="bcp14">MAY</span> establish another chain under the same conditions. If the IdP instead
-returns the original ID-JAG, it adds no hop.<a href="#section-4.1.2-7" class="pilcrow">¶</a></p>
+returns the original ID-JAG, it adds no hop.<a href="#section-4.1.2-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="chain-id">
@@ -2320,8 +2317,7 @@ the IdP only in an Identity Continuation Assertion. Neither accepts a
 standalone handle. The CAI obtains the handle within the RAS's domain
 (<a href="#handle-propagation" class="auto internal xref">Section 4.3.2</a>).<a href="#section-4.1.3-4" class="pilcrow">¶</a></p>
 <p id="section-4.1.3-5">RASes, resource servers, and CAIs <span class="bcp14">MUST NOT</span> modify the handle. The IdP
-<span class="bcp14">MUST</span> use it only to resolve hop state, subject, and policy, never as
-authority.<a href="#section-4.1.3-5" class="pilcrow">¶</a></p>
+<span class="bcp14">MUST NOT</span> treat possession of a handle as authorization.<a href="#section-4.1.3-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="root-actor">
@@ -2361,9 +2357,9 @@ IdP, validate <code>tenant</code> (Sections 4.4.1 and 6.1 of that profile).<a hr
 </li>
           <li id="section-4.2-3.2">
             <p id="section-4.2-3.2.1">If local policy explicitly permits continuation from the resulting
-authorization, bind <code>identity_continuation_handle</code>, the ID-JAG's
-issuer, its <code>tenant</code> claim if present, and any confirmed key to the
-authorization state. Otherwise, leave the handle unbound.<a href="#section-4.2-3.2.1" class="pilcrow">¶</a></p>
+authorization, bind <code>identity_continuation_handle</code> to it, together
+with the ID-JAG's issuer, any <code>tenant</code> claim, and any confirmed key.
+Otherwise, leave the handle unbound.<a href="#section-4.2-3.2.1" class="pilcrow">¶</a></p>
 </li>
           <li id="section-4.2-3.3">
             <p id="section-4.2-3.3.1">If the ID-JAG contains <code>cnf.jkt</code>, bind the access token to that key
@@ -2384,31 +2380,26 @@ root ID-JAG, local policy determines access token binding.<a href="#section-4.2-
           <h4 id="name-hop-acceptance">
 <a href="#section-4.2.1" class="section-number selfRef">4.2.1. </a><a href="#name-hop-acceptance" class="section-name selfRef">Hop Acceptance</a>
           </h4>
-<p id="section-4.2.1-1">The IdP records issuance. The RAS records acceptance and decides
-whether to bind the handle. The trusted CAI attests to both acceptance
-and binding, so the IdP needs no separate acceptance claim or state
-synchronization. If the RAS never accepted the ID-JAG, an uncompromised
-RAS and CAI cannot supply the required evidence (<a href="#security-topology" class="auto internal xref">Section 7.5</a>),
-so continuation from that hop fails closed.<a href="#section-4.2.1-1" class="pilcrow">¶</a></p>
-<p id="section-4.2.1-2">If the RAS binds the handle to the authorization that results from
-redemption, it <span class="bcp14">MUST</span> do so together with issuing the access token.<a href="#section-4.2.1-2" class="pilcrow">¶</a></p>
+<p id="section-4.2.1-1">The IdP learns that a RAS accepted an ID-JAG and permits continuation only
+from the CAI's assertion. If the RAS never accepted the ID-JAG, an
+uncompromised RAS and CAI cannot supply the required evidence
+(<a href="#security-topology" class="auto internal xref">Section 7.5</a>), so continuation from that hop fails.<a href="#section-4.2.1-1" class="pilcrow">¶</a></p>
+<p id="section-4.2.1-2">If the RAS binds the handle, the access token supports continuation from
+the time the RAS issues it.<a href="#section-4.2.1-2" class="pilcrow">¶</a></p>
 <p id="section-4.2.1-3">When a client uses the bound authorization to create a task, the RAS can
-create a durable authorization for the task. It binds the same handle,
-issuer, and <code>tenant</code> value, if any, to the task authorization. The task
-authorization has its own status and lifetime, so it can remain active
-after the access token expires. The RAS decides whether withdrawing the
-original authorization also ends the task authorization.<a href="#section-4.2.1-3" class="pilcrow">¶</a></p>
+create a durable authorization for the task with the same binding. The
+task authorization has its own status and lifetime, so it can remain
+active after the access token expires. The RAS decides whether withdrawing
+the original authorization also ends the task authorization.<a href="#section-4.2.1-3" class="pilcrow">¶</a></p>
 <p id="section-4.2.1-4">The RAS exposes the binding only within its trust domain
 (<a href="#handle-disclosure" class="auto internal xref">Section 4.2.2</a>).<a href="#section-4.2.1-4" class="pilcrow">¶</a></p>
 <p id="section-4.2.1-5">Access tokens obtained with one ID-JAG, including by refresh, <span class="bcp14">MUST NOT</span>
 support continuation from the hop of a different ID-JAG. Otherwise, a
 token could be used to avoid the revocation and restrictions of its own
 chain.<a href="#section-4.2.1-5" class="pilcrow">¶</a></p>
-<p id="section-4.2.1-6">The RAS <span class="bcp14">MUST</span> associate all successful redemptions of the same
-continuation-capable ID-JAG, including retries, with the same hop. The
-validated issuer, handle, and <code>tenant</code> claim, if present, identify the
-grant. The RAS decides separately for each resulting authorization
-whether to bind the handle.<a href="#section-4.2.1-6" class="pilcrow">¶</a></p>
+<p id="section-4.2.1-6">If the RAS accepts the same continuation-capable ID-JAG more than once,
+every resulting authorization belongs to the same hop. The RAS decides
+separately for each authorization whether to bind the handle.<a href="#section-4.2.1-6" class="pilcrow">¶</a></p>
 <p id="section-4.2.1-7">In the following figure, RAS A accepts the same ID-JAG twice and permits
 continuation only from the first authorization and its task.<a href="#section-4.2.1-7" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="section-4.2.1-8">
@@ -2453,9 +2444,8 @@ introspection caller needs the handle.<a href="#section-4.2.2-2.3.1" class="pilc
 recognize or process the handle.<a href="#section-4.2.2-2.4.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-4.2.2-2.5">
-              <p id="section-4.2.2-2.5.1">Deployments keep handles out of logs and traces. They exclude handles
-from all responses except those that deliver an ID-JAG, an Identity
-Continuation Assertion, or a carrier.<a href="#section-4.2.2-2.5.1" class="pilcrow">¶</a></p>
+              <p id="section-4.2.2-2.5.1">Only responses that deliver an ID-JAG, an Identity Continuation
+Assertion, or a carrier contain the handle.<a href="#section-4.2.2-2.5.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
 </section>
@@ -3186,8 +3176,8 @@ Otherwise, return <code>unauthorized_client</code>.<a href="#section-4.4.4-4.1.2
 </li>
             <li id="section-4.4.4-4.3">
               <p id="section-4.4.4-4.3.1">Verify that the handle identifies a hop issued by this IdP.
-For the hop's recorded tenant and RAS audience (<code>aud</code>), verify
-the following.<a href="#section-4.4.4-4.3.1" class="pilcrow">¶</a></p>
+For the chain's tenant and the RAS audience (<code>aud</code>) of the hop's
+ID-JAG, verify the following.<a href="#section-4.4.4-4.3.1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-4.4.4-4.3.2.1">
                   <p id="section-4.4.4-4.3.2.1.1">The issuer (<code>iss</code>) is that RAS or a CAI the tenant authorizes
@@ -3317,20 +3307,20 @@ and key for the hop's tenant and RAS (<a href="#validation" class="auto internal
             <h5 id="name-replay-prevention">
 <a href="#section-4.4.4.2" class="section-number selfRef">4.4.4.2. </a><a href="#name-replay-prevention" class="section-name selfRef">Replay Prevention</a>
             </h5>
-<p id="section-4.4.4.2-1">The IdP <span class="bcp14">MUST</span> issue at most one grant per assertion by atomically
-reserving (<code>iss</code>, <code>jti</code>) after successful validation and before issuing
-the grant. Including <code>iss</code> lets different issuers use the same <code>jti</code>
-independently.<a href="#section-4.4.4.2-1" class="pilcrow">¶</a></p>
-<p id="section-4.4.4.2-2">A concurrent request that loses the reservation fails with
+<p id="section-4.4.4.2-1">The IdP <span class="bcp14">MUST</span> issue at most one grant per assertion, even for concurrent
+requests. The pair (<code>iss</code>, <code>jti</code>) identifies the assertion, so different
+issuers can use the same <code>jti</code>.<a href="#section-4.4.4.2-1" class="pilcrow">¶</a></p>
+<p id="section-4.4.4.2-2">The first request that passes validation reserves the assertion. A
+concurrent request that loses the reservation fails with
 <code>invalid_request</code>. A request that fails validation leaves reservations
 unchanged. For unavailable reservation state, see <a href="#error-response" class="auto internal xref">Section 4.4.7</a>.<a href="#section-4.4.4.2-2" class="pilcrow">¶</a></p>
-<p id="section-4.4.4.2-3">The IdP <span class="bcp14">MUST</span> retain reservations through <code>exp</code> plus clock skew. The same
-skew applies to <code>iat</code>, <code>exp</code>, and <code>nbf</code> and <span class="bcp14">SHOULD NOT</span> exceed 60 seconds.<a href="#section-4.4.4.2-3" class="pilcrow">¶</a></p>
+<p id="section-4.4.4.2-3">A reservation lasts through <code>exp</code> plus clock skew. The same skew applies
+to <code>iat</code>, <code>exp</code>, and <code>nbf</code> and <span class="bcp14">SHOULD NOT</span> exceed 60 seconds.<a href="#section-4.4.4.2-3" class="pilcrow">¶</a></p>
 <p id="section-4.4.4.2-4">An IdP <span class="bcp14">MAY</span> offer idempotent retry, which lets a client recover from a lost
 response by sending the same request again. For a reserved assertion, the
 replay check then passes if the grant issued for the assertion is
-unexpired and the request matches the original. Without a recorded child
-hop, no grant has been issued and the replay check fails.<a href="#section-4.4.4.2-4" class="pilcrow">¶</a></p>
+unexpired and the request matches the original. If no child hop was added
+for the assertion, the IdP issued no grant and the replay check fails.<a href="#section-4.4.4.2-4" class="pilcrow">¶</a></p>
 <p id="section-4.4.4.2-5">A request matches only if both of the following conditions are met.<a href="#section-4.4.4.2-5" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-4.4.4.2-6.1">
@@ -3642,9 +3632,8 @@ RAS uses <code>acme-tracker</code> for the same tenant (<code>aud_tenant</code>)
           <h4 id="name-successful-response-2">
 <a href="#section-4.4.6" class="section-number selfRef">4.4.6. </a><a href="#name-successful-response-2" class="section-name selfRef">Successful Response</a>
           </h4>
-<p id="section-4.4.6-1">After reserving the assertion (<a href="#validation-replay" class="auto internal xref">Section 4.4.4.2</a>), the IdP <span class="bcp14">MUST</span>
-record a child of the presented hop before returning the ID-JAG with
-the resolved target <code>sub</code> and fresh child handle.<a href="#section-4.4.6-1" class="pilcrow">¶</a></p>
+<p id="section-4.4.6-1">When the IdP returns the ID-JAG, the new handle <span class="bcp14">MUST</span> resolve to a child of
+the presented hop.<a href="#section-4.4.6-1" class="pilcrow">¶</a></p>
 <p id="section-4.4.6-2">The IdP returns the response defined in Section 4.3.4 of
 <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>. <code>access_token</code>
 contains the ID-JAG (<a href="#onward-id-jag" class="auto internal xref">Section 4.4.5</a>), and <code>token_type</code> is <code>N_A</code>. The
@@ -4252,10 +4241,10 @@ chains.<a href="#section-6.3-2.4.1" class="pilcrow">¶</a></p>
 <p id="section-6.3-3">If the CAI uses the issuer identifier of an OAuth authorization server,
 the IdP obtains the CAI's signing keys from the <code>jwks_uri</code> in that
 server's metadata (<span>[<a href="#RFC8414" class="cite xref">RFC8414</a>]</span>). For CAIs without such a <code>jwks_uri</code>, the
-IdP uses authenticated configuration. The IdP <span class="bcp14">MUST</span> refresh remotely
-obtained keys under a bounded cache policy. Once the refresh takes
-effect, a key removed from the JWK Set can no longer validate
-assertions.<a href="#section-6.3-3" class="pilcrow">¶</a></p>
+IdP uses authenticated configuration. After the CAI removes a key from
+its JWK Set, the IdP <span class="bcp14">MUST</span> stop accepting that key within a bounded time.
+Once the IdP observes the removal, it no longer accepts assertions signed
+with that key.<a href="#section-6.3-3" class="pilcrow">¶</a></p>
 <p id="section-6.3-4">If no cached key matches an assertion's <code>kid</code>, or if the assertion has no
 <code>kid</code> and no cached key verifies its signature, the IdP <span class="bcp14">SHOULD</span> refresh
 remotely obtained keys before rejecting the assertion. Otherwise, a
@@ -4527,7 +4516,8 @@ handle (<a href="#handle-disclosure" class="auto internal xref">Section 4.2.2</a
 user identifier across RASes, but correlation remains possible.<a href="#section-8-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-8-2.1">
-          <p id="section-8-2.1.1">Observers can link uses of one handle. The IdP sees the entire chain.<a href="#section-8-2.1.1" class="pilcrow">¶</a></p>
+          <p id="section-8-2.1.1">Observers can link uses of one handle, so avoid recording handles in
+logs and traces. The IdP sees the entire chain.<a href="#section-8-2.1.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="section-8-2.2">
           <p id="section-8-2.2.1">Timing and matching <code>act</code> values can link different handles.<a href="#section-8-2.2.1" class="pilcrow">¶</a></p>
