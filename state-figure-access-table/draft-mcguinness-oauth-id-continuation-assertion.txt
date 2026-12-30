@@ -2118,25 +2118,25 @@ Table of Contents
    The first form is the default.  The following table shows the access
    the IdP can permit at an eligible target.
 
-   +=================+===================+=============================+
-   | Permitted       | Access recorded   | Access the IdP can permit   |
-   | targets         | for the target    |                             |
-   +=================+===================+=============================+
-   | Either form     | Specific          | Recorded permissions that   |
-   |                 | permissions       | current policy also permits |
-   +-----------------+-------------------+-----------------------------+
-   | Either form     | No access         | None                        |
-   |                 | permitted         |                             |
-   +-----------------+-------------------+-----------------------------+
-   | Either form     | Current policy    | What current policy permits |
-   |                 | determines access |                             |
-   +-----------------+-------------------+-----------------------------+
-   | Recorded        | Nothing recorded  | None                        |
-   +-----------------+-------------------+-----------------------------+
-   | Current policy  | Nothing recorded  | What current policy permits |
-   | determines      |                   |                             |
-   | them            |                   |                             |
-   +-----------------+-------------------+-----------------------------+
+    +===============+===================+=============================+
+    | Targets       | Access recorded   | Access the IdP can permit   |
+    | determined by | for the target    |                             |
+    +===============+===================+=============================+
+    | Either        | Specific          | Recorded permissions that   |
+    |               | permissions       | current policy also permits |
+    +---------------+-------------------+-----------------------------+
+    | Either        | No access         | None                        |
+    |               | permitted         |                             |
+    +---------------+-------------------+-----------------------------+
+    | Either        | Current policy    | What current policy permits |
+    |               | determines access |                             |
+    +---------------+-------------------+-----------------------------+
+    | Chain         | Nothing recorded  | None                        |
+    | authorization |                   |                             |
+    +---------------+-------------------+-----------------------------+
+    | Current       | Nothing recorded  | What current policy permits |
+    | policy        |                   |                             |
+    +---------------+-------------------+-----------------------------+
 
                                   Table 4
 
