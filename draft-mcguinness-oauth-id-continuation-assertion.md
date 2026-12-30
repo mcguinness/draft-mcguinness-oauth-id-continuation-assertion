@@ -1336,8 +1336,8 @@ Unless otherwise specified, the error is `invalid_request`.
    For the chain's tenant and the RAS audience (`aud`) of the hop's
    ID-JAG, verify the following.
 
-   1. The issuer (`iss`) is that RAS or a CAI the tenant authorizes
-      for that RAS's hops ({{issuer-trust}}).
+   1. The assertion's issuer (`iss`) is that RAS or a CAI the tenant
+      authorizes for that RAS's hops ({{issuer-trust}}).
    2. The IdP trusts the issuer and signing key for that tenant and RAS
       ({{issuer-trust}}).
    3. The IdP permits the pairing of the issuer and the actor's identity
@@ -1972,9 +1972,9 @@ A chain ends permanently when any of the following occurs.
 * Its anchor ends, expires, or is revoked ({{lifecycle-anchors}}). This
   ends every chain with that anchor.
 * The IdP observes that the tenant has withdrawn permission to continue
-  it.
-* The IdP revokes it. Other chains are unaffected, even with the same
-  anchor.
+  the chain.
+* The IdP revokes the chain. Other chains are unaffected, even with the
+  same anchor.
 
 Revoking a subtree stops continuation from the selected hop and its
 descendants. An actor can still obtain an equivalent ID-JAG through
@@ -2573,7 +2573,8 @@ following capabilities to the base profile.
 | Continuing client | Make the three requests below and handle errors and lost responses ({{client-recovery}}). |
 | Target RAS | Support `jwt-dpop` even if it ignores handles ({{onward-redemption}}). |
 
-The continuing client uses the same DPoP key for all three requests.
+The continuing client signs a fresh DPoP proof with the same key for each
+request.
 
 1. Request an assertion ({{assertion-request}}) and check the response
    ({{assertion-response}}).
@@ -3109,9 +3110,9 @@ See {{client-recovery}} for other errors and lost responses.
 ToolGateway forwards the request for ticket 1234 to TicketWorker.
 TicketWorker uses its own credentials and DPoP key. It first presents
 a Transaction Token to its configured CAI. The IdP trusts this separate
-Gateway CAI for GatewayRAS in `tenant-123`. It then exchanges the
-assertion and redeems the ID-JAG as in {{example-gateway-continue}} and
-{{example-gateway-terminal}}.
+Gateway CAI for GatewayRAS in `tenant-123`. TicketWorker then exchanges
+the assertion and redeems the ID-JAG as in {{example-gateway-continue}}
+and {{example-gateway-terminal}}.
 
 ### ToolGateway Forwards the Request {#example-context}
 
