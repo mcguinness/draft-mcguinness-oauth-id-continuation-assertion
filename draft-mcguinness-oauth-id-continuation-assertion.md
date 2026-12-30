@@ -718,8 +718,8 @@ MUST process it as follows.
    IdP, validate `tenant` (Sections 4.4.1 and 6.1 of that profile).
 2. If local policy explicitly permits continuation from the resulting
    authorization, bind `identity_continuation_handle` to it, together
-   with the ID-JAG's issuer and any `tenant` claim. Otherwise, leave the
-   handle unbound.
+   with the ID-JAG's issuer, any `tenant` claim, and any confirmed key.
+   Otherwise, leave the handle unbound.
 3. If the ID-JAG contains `cnf.jkt`, bind the access token to that key
    and set `token_type` to `DPoP` (Section 5 of {{RFC9449}}). Never issue
    a bearer token in this case, even if the handle remains unbound.
@@ -758,9 +758,9 @@ support continuation from the hop of a different ID-JAG. Otherwise, a
 token could be used to avoid the revocation and restrictions of its own
 chain.
 
-If the RAS accepts the same ID-JAG more than once, every resulting
-authorization belongs to the same hop. The RAS decides separately for each
-authorization whether to bind the handle.
+If the RAS accepts the same continuation-capable ID-JAG more than once,
+every resulting authorization belongs to the same hop. The RAS decides
+separately for each authorization whether to bind the handle.
 
 In the following figure, RAS A accepts the same ID-JAG twice and permits
 continuation only from the first authorization and its task.
