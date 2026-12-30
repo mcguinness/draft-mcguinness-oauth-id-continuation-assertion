@@ -944,8 +944,8 @@ sufficient evidence, the CAI issues no assertion.
 
 An OAuth authorization server acting as CAI MAY issue assertions by
 Token Exchange {{RFC8693}} at its token endpoint. A RAS acting as CAI
-SHOULD support this method. Clients use its `token_endpoint` (Section 2
-of {{RFC8414}}) or local configuration for a separate CAI.
+SHOULD support this method. Clients use the RAS's `token_endpoint`
+(Section 2 of {{RFC8414}}) or, for a separate CAI, local configuration.
 
 #### Assertion Request {#assertion-request}
 
@@ -1331,7 +1331,7 @@ Unless otherwise specified, the error is `invalid_request`.
    * The IdP trusts the issuer and signing key for that tenant and RAS
      ({{issuer-trust}}).
    * The IdP permits the pairing of the issuer and the actor's identity
-     authority for that tenant ({{client-identity}}).
+     authority for that tenant ({{client-identity}}, {{issuer-trust}}).
 
 4. Verify the actor and proof of possession.
 
@@ -1889,7 +1889,7 @@ H0  RAS A
 +-- H2  RAS C
 ~~~
 
-Revoking the subtree at H1 stops continuation only from H1 and H3
+Revoking the subtree at H1 revokes H1 and H3 and leaves H0 and H2 active
 ({{lifecycle-ending}}).
 
 ## Chain Authorization {#chain-authorization}
@@ -2051,7 +2051,7 @@ A RAS listing the continuation grant profile MUST also advertise the base
 `jwt-bearer` (Section 7.2 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}). It MUST also
 advertise `urn:ietf:params:oauth:grant-type:jwt-dpop` because every
-onward ID-JAG it redeems carries the `cnf` claim ({{onward-redemption}}).
+onward ID-JAG it accepts carries the `cnf` claim ({{onward-redemption}}).
 
 The following is an excerpt from the metadata of a continuation-aware
 RAS. It lists the Token Exchange grant type because it also acts as the
@@ -2274,7 +2274,8 @@ handle ({{onward-actor}}).
 Nested actors are informational (Section 4.1 of {{RFC8693}}).
 
 * `act` can omit the root client, hops, and participants unknown to the
-  IdP. It cannot enforce a ban on any past participation by an actor.
+  IdP. A recipient therefore cannot use it to enforce a ban on any past
+  participation by an actor.
 * Matching uses only `iss` and `sub`. Unchanged inherited attributes
   such as team names can be stale even for the current actor.
 
@@ -2340,9 +2341,9 @@ disclosure and the risk of later denial.
 type URI `urn:ietf:params:oauth:token-type:id-jag`. It also defines and
 registers the `authorization_grant_profiles_supported` metadata
 parameter and its base `urn:ietf:params:oauth:grant-profile:id-jag`
-value. This specification registers only the additional
-`urn:ietf:params:oauth:grant-profile:id-jag-continuation` value for that
-parameter.
+value. For that parameter, this specification registers only the
+additional `urn:ietf:params:oauth:grant-profile:id-jag-continuation`
+value.
 
 ## OAuth Extensions Error Registration
 
