@@ -758,20 +758,6 @@ authorization has its own status and lifetime, so it can remain active
 after the access token expires. The RAS decides whether withdrawing the
 original authorization also ends the task authorization.
 
-In the following figure, RAS A accepts the same ID-JAG twice and permits
-continuation only from the first authorization and its task.
-
-~~~
-IdP                     RAS A
-
-H0 (root ID-JAG) --+--> Authorization 1: bound to H0
-                   |      |
-                   |      +--> Task authorization: bound to H0,
-                   |           with its own status and lifetime
-                   |
-                   +--> Authorization 2: not bound
-~~~
-
 The RAS exposes the binding only within its trust domain
 ({{handle-disclosure}}).
 
@@ -785,6 +771,19 @@ continuation-capable ID-JAG, including retries, with the same hop. The
 validated issuer, handle, and `tenant` claim, if present, identify the
 grant. The RAS decides separately for each resulting authorization
 whether to bind the handle.
+
+In the following figure, RAS A accepts the same ID-JAG twice and permits
+continuation only from the first authorization and its task.
+
+~~~
+IdP                     RAS A
+
+H0 (root hop) -----+--> Authorization 1: handle bound
+                   |      |
+                   |      +--> Task authorization: handle bound
+                   |
+                   +--> Authorization 2: handle not bound
+~~~
 
 ### Handle Disclosure {#handle-disclosure}
 
