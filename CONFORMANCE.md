@@ -120,7 +120,7 @@ Unless a case says otherwise, assume:
 
 ### 51. Authentication context too weak for the target
 
-* State: the chain records an `acr` that meets policy for
+* State: the `acr` available at the root exchange meets policy for
   `tickets.read`. Policy requires a stronger `acr` for `tickets.write`
   and otherwise permits it.
 * Request: a continuation exchange with `scope=tickets.write`.
@@ -128,8 +128,11 @@ Unless a case says otherwise, assume:
   IdP reports that the authentication context is insufficient.
 * Resulting state: no reservation or hop is created. The chain stays
   active, but no assertion for it can satisfy the policy.
-* Variant: the IdP recorded no `acr` at the root exchange. The chain can
+* Variant: no `acr` was available at the root exchange. The chain can
   still be established, but the response to this request is the same.
+* Contrast: with `scope=tickets.read`, the request succeeds. The ID-JAG
+  carries the `auth_time`, `acr`, and `amr` that were available at the
+  root exchange, unchanged.
 * Contrast: with `scope=tickets.read tickets.write`, the IdP can grant
   `tickets.read` alone.
 * Contrast: the request also contains an authorization detail of an

@@ -1530,7 +1530,7 @@ are present.
 |:------|:--------------------|
 | `client_id` | Client's identifier at the target RAS ({{onward-actor}}) |
 | `tenant` | User's tenant in the chain authorization |
-| `auth_time`, `acr`, `amr` | Recorded root authentication context |
+| `auth_time`, `acr`, `amr` | Authentication context available at the root exchange |
 | `act` | Current actor and any inherited `act` ({{onward-actor}}) |
 | `cnf` | `jkt` from the assertion's `cnf` claim ({{continuation-proof}}) |
 | `identity_continuation_handle` | Fresh handle for the child hop ({{success-response}}) |
@@ -1538,13 +1538,13 @@ are present.
 #### Tenant and Authentication Context {#onward-subject}
 
 A multi-tenant IdP MUST set `tenant` in the ID-JAG to the user's
-tenant recorded in the chain authorization ({{chain-authorization}}).
+tenant in the chain authorization ({{chain-authorization}}).
 The base profile takes this value from the subject token. The assertion
 defines no `tenant` claim.
 
-The IdP MUST include any recorded root `auth_time`, `acr`, and `amr`
-unchanged. Continuation MUST NOT extend or strengthen authentication
-context.
+The IdP MUST include, unchanged, each of `auth_time`, `acr`, and `amr`
+that was available at the root exchange. Continuation MUST NOT extend or
+strengthen authentication context.
 
 #### Actor and Client Identifier {#onward-actor}
 
