@@ -297,10 +297,10 @@ grant. {{client-recovery}} covers errors and lost responses.
       |            |          |                 |<----------------|
 ~~~
 
-The IdP records one hop for each ID-JAG it issues in a chain. A RAS
-can establish a separate authorization each time it accepts that
-ID-JAG. If the RAS permits continuation, the handle in the ID-JAG
-links that authorization to the hop.
+Each ID-JAG the IdP issues in a chain is one hop. A RAS can establish a
+separate authorization each time it accepts that ID-JAG. If the RAS
+permits continuation, the handle in the ID-JAG links that authorization
+to the hop.
 
 ### AgentApp Calls ToolGateway {#overview-root}
 
@@ -312,8 +312,8 @@ session ({{lifecycle-anchors}}).
 1. AgentApp exchanges its refresh token at the IdP for an ID-JAG
    addressed to GatewayRAS (the root ID-JAG). If tenant policy permits
    continuation and the other conditions in {{chain-establishment}} hold,
-   the IdP starts a chain, records the ID-JAG as its root hop, and
-   includes a continuation handle, an opaque reference to that hop.
+   the IdP starts a chain with the ID-JAG as its root hop and includes a
+   continuation handle, an opaque reference to that hop.
 2. AgentApp redeems the root ID-JAG at GatewayRAS for an access token.
    If GatewayRAS permits continuation, it binds the handle to the resulting
    authorization. The access token need not carry the handle
@@ -399,10 +399,10 @@ Carrier:
   Transaction Token, and an introspection response.
 
 Chain:
-: A tree of hops maintained by the IdP under one chain authorization.
+: A tree of hops under one chain authorization.
 
 Chain authorization:
-: The facts and restrictions the IdP records at the root exchange.
+: The facts and restrictions the IdP fixes at the root exchange.
   Together with current policy, they determine who may continue
   and what authority they may obtain ({{chain-authorization}}).
 
@@ -427,9 +427,8 @@ Current actor:
 : The workload identified by `act` that presents the assertion.
 
 Hop:
-: The IdP's record of an ID-JAG issued in a chain. Each hop except
-  the root has an immutable parent. Its ancestry is the path to the
-  root.
+: The place of one issued ID-JAG in a chain. Each hop except the root has
+  an immutable parent. Its ancestry is the path to the root.
   The OAuth Actor Profile for Delegation {{I-D.ietf-oauth-actor-profile}}
   uses "hop" for one `act` object ({{onward-actor}}).
 
@@ -593,8 +592,7 @@ authorization, and issuance.
 
 The exchange and redemption procedures in Sections 4.3 and 4.4 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}} apply at each hop
-unless the continuation profile specifies otherwise. The IdP records
-one hop for each ID-JAG it issues in a chain.
+unless the continuation profile specifies otherwise.
 
 1. In the root exchange, the IdP establishes a chain and issues a root
    ID-JAG containing a continuation handle ({{root-establishment}}).
@@ -691,8 +689,7 @@ MUST NOT treat possession of a handle as authorization.
 
 ### Root Client {#root-actor}
 
-The IdP records the authenticated root client ({{chain-authorization}}).
-Authentication alone does not make that client a prior actor. Only the
+Authentication alone does not make the root client a prior actor. Only the
 root ID-JAG's `act` claim supplies delegation from the root exchange
 ({{onward-actor}}). The root client can later become an actor by
 continuing the chain itself ({{token-exchange}}), but only if it meets
@@ -1819,9 +1816,8 @@ authorization.
 If a well-formed request with a fresh assertion again fails with
 `invalid_request`, possible causes include the following.
 
-* The chain has ended and the IdP has discarded its hop records
-  ({{lifecycle}}), so the IdP cannot resolve the handle
-  ({{validation}}).
+* The chain has ended and the IdP can no longer resolve the handle
+  ({{lifecycle}}, {{validation}}).
 * The CAI and the IdP map the client to different actor identities
   ({{validation}}, {{implementation-provisioning}}).
 
@@ -2267,8 +2263,8 @@ key only for that RAS ({{issuer-trust}}). For withdrawal delays, see
 
 To prevent impersonation or fabricated delegation, the IdP matches the
 assertion's sole actor to the client ({{validation}}). Assertions
-exclude nested `act` ({{assertion-claims}}). Only IdP hop records
-supply prior actors, ancestry, and revocation state ({{onward-actor}}).
+exclude nested `act` ({{assertion-claims}}). Prior actors, ancestry, and
+revocation status come only from the IdP ({{onward-actor}}).
 
 Nested actors are informational (Section 4.1 of {{RFC8693}}).
 
