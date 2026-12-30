@@ -3359,12 +3359,17 @@ JWT Authorization Grant specifications, on whose work this document builds.
 * Gave each chain its own authorization. Previously, several chains could
   share one. A bound handle now means the RAS permits continuation.
 
-* Aligned with ID-JAG -06 on partial grants and default resources.
-  Required the IdP to verify target support for `jwt-dpop` and to
-  deny new grants for disabled users.
+* Aligned with ID-JAG -06 on `tenant`, partial grants, and default
+  resources. Required the IdP to verify target support for `jwt-dpop`
+  and to deny new grants for disabled users.
 
-* Separated root client authentication from delegation. Removed the
-  actor-depth limit and required preservation of inherited `act` objects.
+* Stopped adding the root client to `act` based on authentication alone.
+  Removed the actor-depth limit and required preservation of inherited
+  `act` objects.
+
+* Required workloads to verify the caller's authorization for direct
+  requests. Prohibited reuse of grants and tokens from earlier scheduled
+  runs.
 
 * Required authenticated assignment for forwarded work. Tightened how a
   separate CAI verifies the handle binding and identifies the IdP that
@@ -3379,11 +3384,15 @@ JWT Authorization Grant specifications, on whose work this document builds.
   the IdP and at least one of them at the CAI, and set a minimum RSA key
   size of 3072 bits.
 
-* Simplified idempotent retry, revised error codes and precedence, and
-  expanded recovery guidance. Specified DPoP proof errors at redemption.
+* Used `access_denied` when the actor or audience is not permitted, and
+  HTTP 503 for temporarily unavailable information. Revised other error
+  codes and precedence. Specified DPoP proof errors at redemption.
 
-* Reorganized the protocol by processing step and revised the examples
-  and implementation guidance.
+* Simplified idempotent retry. A retry now has to come from the same OAuth
+  client and pass the assertion checks again. Expanded recovery guidance.
+
+* Reorganized the protocol by processing step, revised the examples and
+  implementation guidance, and removed the design rationale.
 
 -02
 
