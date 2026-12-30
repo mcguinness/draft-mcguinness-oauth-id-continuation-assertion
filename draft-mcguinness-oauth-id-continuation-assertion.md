@@ -2570,8 +2570,17 @@ following capabilities to the base profile.
 | IdP | Establish session-anchored chains ({{root-establishment}}), validate assertions and authorize continuations ({{token-exchange}}), and support whole-chain revocation ({{lifecycle}}). |
 | Continuation-aware RAS | Advertise support ({{metadata-ras}}), bind handles and access tokens ({{ras-processing}}), and support `jwt-dpop` ({{onward-redemption}}). |
 | CAI | Issue assertions ({{assertion-issuance}}). The RAS can do this from its own state. A separate CAI uses evidence from the RAS ({{separate-cai}}). |
-| Continuing client | Request an assertion ({{assertion-request}}), exchange it ({{request}}), and redeem the ID-JAG ({{onward-redemption}}) with the same DPoP key for all three requests. Check both exchange responses ({{assertion-response}}, {{success-response}}), verify trust in the IdP ({{idp-issuer-validation}}), and handle errors and lost responses ({{client-recovery}}). |
+| Continuing client | Make the three requests below and handle errors and lost responses ({{client-recovery}}). |
 | Target RAS | Support `jwt-dpop` even if it ignores handles ({{onward-redemption}}). |
+
+The continuing client uses the same DPoP key for all three requests.
+
+1. Request an assertion ({{assertion-request}}) and check the response
+   ({{assertion-response}}).
+2. Verify trust in the IdP ({{idp-issuer-validation}}), exchange the
+   assertion ({{request}}), and check the response
+   ({{success-response}}).
+3. Redeem the ID-JAG ({{onward-redemption}}).
 
 The IdP and the RAS each keep their own authorization state and do not
 need to synchronize it ({{hop-activation}}). The IdP enforces single use
@@ -3100,8 +3109,9 @@ See {{client-recovery}} for other errors and lost responses.
 ToolGateway forwards the request for ticket 1234 to TicketWorker.
 TicketWorker uses its own credentials and DPoP key. It first presents
 a Transaction Token to its configured CAI. The IdP trusts this separate
-Gateway CAI for GatewayRAS in `tenant-123`. The next two requests
-follow {{example-gateway}}.
+Gateway CAI for GatewayRAS in `tenant-123`. It then exchanges the
+assertion and redeems the ID-JAG as in {{example-gateway-continue}} and
+{{example-gateway-terminal}}.
 
 ### ToolGateway Forwards the Request {#example-context}
 
@@ -3261,8 +3271,9 @@ runs need another eligible chain unless policy changes
 
 ### A Target Outside the Chain Authorization {#example-dynamic}
 
-Before reaching the limit, TicketWorker uses a fresh assertion to
-request `files.read` at FilesRAS. The IdP trusts FilesRAS, which
+Before reaching the limit, TicketWorker tries to add the ticket's
+attachment to a summary. It uses a fresh assertion to request
+`files.read` at FilesRAS. The IdP trusts FilesRAS, which
 supports `jwt-dpop`. Tenant policy permits the request, but this chain
 excludes FilesRAS ({{continuation-authorization}}).
 
