@@ -875,8 +875,8 @@ the workload requests ({{continuation-authorization}}).
 ### Authorization Evidence {#handle-propagation}
 
 Each request identifies exactly one RAS authorization. A subject or
-session alone is insufficient. The CAI obtains the bound handle from RAS
-state or a carrier and copies it unchanged ({{chain-id}}). It accepts
+session alone is insufficient. The CAI obtains the bound handle from the
+RAS or a carrier and copies it unchanged ({{chain-id}}). It accepts
 carriers only within the RAS's trust domain. The requester can select
 which authorization to continue but cannot supply or override its handle
 separately. The following table lists the evidence for a direct request
@@ -897,22 +897,21 @@ CAI directly ({{other-issuance}}).
 
 Each scheduled run requires a fresh assertion. The client MUST NOT use an
 ID-JAG, or an access token or refresh token from a target RAS, that it
-obtained for an earlier run. The CAI MUST resolve the handle afresh from
-the active, durable RAS authorization for that task. A scheduler-supplied
-handle cannot establish the binding ({{security-authorization}}).
+obtained for an earlier run. For each run, the CAI MUST confirm that the
+task's RAS authorization is active and use the handle bound to it. A
+scheduler-supplied handle cannot establish the binding
+({{security-authorization}}).
 
-A RAS acting as CAI reads its own binding. The RAS can withdraw the
-authorization or remove the binding before the token expires. If the
-tenant requires issuance to stop at that point, a self-contained token or
-cached introspection response is not sufficient. The CAI checks RAS state
-or uses fresh introspection.
+The RAS can withdraw an authorization or remove its handle binding after
+it produced evidence such as a self-contained token or an introspection
+response. The CAI can rely on earlier evidence only until the token
+expires, and only if it knows when that is. If the tenant requires
+issuance to stop on withdrawal, the CAI confirms the current status with
+the RAS before issuing each assertion.
 
-When the CAI relies on a self-contained token or a cached introspection
-response, it stops issuing assertions when the token expires. The CAI
-cannot rely on a cached response alone if the token's expiry is unknown.
-The assertion's `exp` SHOULD NOT exceed the token's expiry. Otherwise,
-the workload could start a continuation after the supporting evidence
-expires ({{lifecycle-ending}}).
+The assertion's `exp` SHOULD NOT exceed the expiry of the token that
+supports it. Otherwise, the workload could start a continuation after the
+supporting evidence expires ({{lifecycle-ending}}).
 
 #### Evidence Sources for a Separate CAI {#separate-cai}
 
