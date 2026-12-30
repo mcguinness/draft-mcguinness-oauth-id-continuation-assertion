@@ -815,8 +815,7 @@ deployment-specific.
 
 The CAI MUST bind the assertion to the proven key in `cnf`. If the
 incoming access token is bound to the caller's key, the client can
-use a different key. The CAI does not compare the two keys
-({{security-pop}}).
+use a different key ({{security-pop}}).
 
 For a direct request, the client MUST verify that its caller is
 authorized to request the operation before requesting an assertion or
@@ -1272,9 +1271,8 @@ authentication alone does not establish (Section 9.10 of
 
 In the following example, the CAI and IdP map different client
 identifiers to the same actor ({{example-gateway-continue}}).
-Several clients can map to one actor, so the IdP uses the client's
-registration to look up its client identifier at the target RAS
-({{onward-actor}}).
+Several clients can map to one actor, so the authenticated client, not the
+actor, determines the `client_id` in the ID-JAG ({{onward-actor}}).
 
 ~~~
   Client at the CAI                 Client at the IdP
@@ -2132,7 +2130,7 @@ The caller proves possession of its key when redeeming a DPoP-bound
 ID-JAG. A continuation-aware RAS binds the access token to that key
 ({{ras-processing}}). The workload proves possession of its own key at
 the CAI and IdP ({{assertion-client-auth}}). The CAI binds the
-assertion to the workload's key without comparing it to the caller's.
+assertion to the workload's key, which need not match the caller's.
 
 Proof of possession alone cannot establish the workload's association
 with the authorization ({{issuance-checks}}).
@@ -2602,9 +2600,8 @@ The participants need the following configuration before deployment.
 
 ## Access Token Reuse {#token-reuse}
 
-A continuing client can cache a target access token under the incoming
-RAS authorization. It requests a new token unless it can establish
-all three conditions for reuse.
+A continuing client can reuse a target access token if it can establish
+all three of the following conditions. Otherwise, it requests a new token.
 
 * The incoming authorization is the same, including the user, tenant,
   and source hop. For direct requests, the same incoming access token
