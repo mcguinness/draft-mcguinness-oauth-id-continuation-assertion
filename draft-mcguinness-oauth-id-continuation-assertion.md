@@ -1422,23 +1422,23 @@ and key for the hop's tenant and RAS ({{validation}}).
 
 #### Replay Prevention {#validation-replay}
 
-The IdP MUST issue at most one grant per assertion by atomically
-reserving (`iss`, `jti`) after successful validation and before issuing
-the grant. Including `iss` lets different issuers use the same `jti`
-independently.
+The IdP MUST issue at most one grant per assertion, even for concurrent
+requests. The pair (`iss`, `jti`) identifies the assertion, so different
+issuers can use the same `jti`.
 
-A concurrent request that loses the reservation fails with
-`invalid_request`. A request that fails validation leaves reservations
-unchanged. For unavailable reservation state, see {{error-response}}.
+The first request that passes validation reserves the assertion. A
+concurrent request that loses the reservation fails with
+`invalid_request`. A request that fails validation does not reserve the
+assertion. For unavailable reservation state, see {{error-response}}.
 
-The IdP MUST retain reservations through `exp` plus clock skew. The same
-skew applies to `iat`, `exp`, and `nbf` and SHOULD NOT exceed 60 seconds.
+A reservation lasts through `exp` plus clock skew. The same skew applies
+to `iat`, `exp`, and `nbf` and SHOULD NOT exceed 60 seconds.
 
 An IdP MAY offer idempotent retry, which lets a client recover from a lost
 response by sending the same request again. For a reserved assertion, the
 replay check then passes if the grant issued for the assertion is
-unexpired and the request matches the original. Without a recorded child
-hop, no grant has been issued and the replay check fails.
+unexpired and the request matches the original. If the IdP issued no grant
+for the assertion, the replay check fails.
 
 A request matches only if both of the following conditions are met.
 
@@ -1638,11 +1638,8 @@ continuation exchange ({{example-gateway-continue}}).
 
 ### Successful Response {#success-response}
 
-After reserving the assertion ({{validation-replay}}), the IdP MUST
-record a child of the presented hop before returning the ID-JAG with
-the resolved target `sub` and fresh child handle.
-
-The IdP returns the response defined in Section 4.3.4 of
+Issuing the ID-JAG adds a child of the presented hop to the chain. The IdP
+returns the response defined in Section 4.3.4 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}. `access_token`
 contains the ID-JAG ({{onward-id-jag}}), and `token_type` is `N_A`. The
 following parameters have additional rules.
