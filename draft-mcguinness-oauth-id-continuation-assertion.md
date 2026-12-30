@@ -906,8 +906,9 @@ The RAS can withdraw an authorization or remove its handle binding after
 it produced evidence such as a self-contained token or an introspection
 response. The CAI can rely on earlier evidence only until the token
 expires, and only if it knows when that is. If the tenant requires
-issuance to stop on withdrawal, the CAI confirms the current status with
-the RAS before issuing each assertion.
+issuance to stop on withdrawal, the CAI confirms with the RAS before
+issuing each assertion that the authorization is active and the handle is
+still bound to it.
 
 The assertion's `exp` SHOULD NOT exceed the expiry of the token that
 supports it. Otherwise, the workload could start a continuation after the
