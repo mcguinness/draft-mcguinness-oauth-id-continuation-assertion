@@ -2272,8 +2272,8 @@ already issued.
 Sharing a CAI issuer and key across RASes obscures which RAS supplied
 evidence. A compromised RAS could supply another's handle. For
 isolation, the CAI can select a key per RAS and the IdP can trust each
-key only for that RAS ({{issuer-trust}}). For withdrawal delays see
-{{lifecycle-ending}}.
+key only for that RAS ({{issuer-trust}}). For withdrawal delays, see
+{{handle-propagation}}.
 
 ## Actor Chain Integrity {#security-actor-chain}
 
