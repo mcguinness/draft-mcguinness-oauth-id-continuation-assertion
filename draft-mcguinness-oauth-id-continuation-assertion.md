@@ -816,7 +816,8 @@ The CAI MUST bind the assertion to the proven key in `cnf`. If the
 incoming access token is bound to the caller's key, the client can
 use a different key ({{security-pop}}).
 
-For a direct request, the client MUST verify that its caller is
+For a direct request, in which the client itself received the access
+token from its caller, the client MUST verify that the caller is
 authorized to request the operation before requesting an assertion or
 using an ID-JAG, access token, or refresh token obtained for an earlier
 call.
