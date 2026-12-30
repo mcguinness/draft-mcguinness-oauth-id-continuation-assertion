@@ -387,10 +387,10 @@ Table of Contents
       |            |          |                 |   Access token  |
       |            |          |                 |<----------------|
 
-   The IdP records one hop for each ID-JAG it issues in a chain.  A RAS
-   can establish a separate authorization each time it accepts that ID-
-   JAG.  If the RAS permits continuation, the handle in the ID-JAG links
-   that authorization to the hop.
+   Each ID-JAG the IdP issues in a chain is one hop.  A RAS can
+   establish a separate authorization each time it accepts that ID-JAG.
+   If the RAS permits continuation, the handle in the ID-JAG links that
+   authorization to the hop.
 
 1.2.1.  AgentApp Calls ToolGateway
 
@@ -402,9 +402,8 @@ Table of Contents
    1.  AgentApp exchanges its refresh token at the IdP for an ID-JAG
        addressed to GatewayRAS (the root ID-JAG).  If tenant policy
        permits continuation and the other conditions in Section 4.1.2
-       hold, the IdP starts a chain, records the ID-JAG as its root hop,
-       and includes a continuation handle, an opaque reference to that
-       hop.
+       hold, the IdP starts a chain with the ID-JAG as its root hop and
+       includes a continuation handle, an opaque reference to that hop.
 
    2.  AgentApp redeems the root ID-JAG at GatewayRAS for an access
        token.  If GatewayRAS permits continuation, it binds the handle
@@ -503,12 +502,11 @@ Table of Contents
       handle within the RAS's trust domain.  Examples include an access
       token, a Transaction Token, and an introspection response.
 
-   Chain:  A tree of hops maintained by the IdP under one chain
-      authorization.
+   Chain:  A tree of hops under one chain authorization.
 
-   Chain authorization:  The facts and restrictions the IdP records at
-      the root exchange.  Together with current policy, they determine
-      who may continue and what authority they may obtain (Section 5.1).
+   Chain authorization:  The facts and restrictions the IdP fixes at the
+      root exchange.  Together with current policy, they determine who
+      may continue and what authority they may obtain (Section 5.1).
 
    Continuation Assertion Issuer (CAI):  An issuer the IdP trusts to
       issue Identity Continuation Assertions for authorizations at a
@@ -529,7 +527,7 @@ Table of Contents
    Current actor:  The workload identified by act that presents the
       assertion.
 
-   Hop:  The IdP's record of an ID-JAG issued in a chain.  Each hop
+   Hop:  A node in a chain representing one issued ID-JAG.  Each hop
       except the root has an immutable parent.  Its ancestry is the path
       to the root.  The OAuth Actor Profile for Delegation
       [I-D.ietf-oauth-actor-profile] uses "hop" for one act object
@@ -686,8 +684,7 @@ Table of Contents
 
    The exchange and redemption procedures in Sections 4.3 and 4.4 of
    [I-D.ietf-oauth-identity-assertion-authz-grant] apply at each hop
-   unless the continuation profile specifies otherwise.  The IdP records
-   one hop for each ID-JAG it issues in a chain.
+   unless the continuation profile specifies otherwise.
 
    1.  In the root exchange, the IdP establishes a chain and issues a
        root ID-JAG containing a continuation handle (Section 4.1).
@@ -743,7 +740,7 @@ Table of Contents
 
    *  The new chain would respect every applicable limit (Section 5.4).
 
-   When establishing the chain, the IdP records the chain authorization
+   When establishing the chain, the IdP fixes the chain authorization
    (Section 5.1) and MUST include the root handle (Section 4.1.3).
 
    If any condition fails, the IdP MUST NOT establish a chain or include
@@ -751,12 +748,12 @@ Table of Contents
    profile.  The missing handle signals the outcome without identifying
    the failed condition.
 
-   A session that has ended, or that the IdP has no record of, provides
-   no anchor.  If session, grant, chain, hop, or limit state that the
-   IdP needs is temporarily unavailable, the IdP rejects the exchange
-   with HTTP 503 instead of issuing an ID-JAG without a handle
-   (Section 4.4.7).  The IdP needs no chain state when policy does not
-   permit continuation or no anchor exists.
+   If the IdP determines that the root subject token resolves to no
+   active session or grant, there is no anchor.  If information needed
+   to establish the chain is temporarily unavailable, the IdP returns
+   HTTP 503 instead of an ID-JAG without a handle (Section 4.4.7).  If
+   the exchange is already ineligible for continuation, the IdP needs no
+   further information about the chain.
 
    If the root client repeats the exchange after a lost response, the
    IdP MAY establish another chain under the same conditions.  If the
@@ -789,9 +786,8 @@ Table of Contents
 
 4.1.4.  Root Client
 
-   The IdP records the authenticated root client (Section 5.1).
-   Authentication alone does not make that client a prior actor.  Only
-   the root ID-JAG's act claim supplies delegation from the root
+   Authentication alone does not make the root client a prior actor.
+   Only the root ID-JAG's act claim supplies delegation from the root
    exchange (Section 4.4.5.2).  The root client can later become an
    actor by continuing the chain itself (Section 4.4), but only if it
    meets the same issuance checks as any other client (Section 4.3.1.2).
@@ -922,8 +918,7 @@ Table of Contents
 
    The CAI MUST bind the assertion to the proven key in cnf.  If the
    incoming access token is bound to the caller's key, the client can
-   use a different key.  The CAI does not compare the two keys
-   (Section 7.1).
+   use a different key (Section 7.1).
 
    For a direct request, the client MUST verify that its caller is
    authorized to request the operation before requesting an assertion or
@@ -1393,13 +1388,13 @@ Table of Contents
 
    In the following example, the CAI and IdP map different client
    identifiers to the same actor (Appendix B.1.5).  Several clients can
-   map to one actor, so the IdP uses the client's registration to look
-   up its client identifier at the target RAS (Section 4.4.5.2).
+   map to one actor, so the authenticated client, not the actor,
+   determines the client_id in the ID-JAG (Section 4.4.5.2).
 
    Client at the CAI                 Client at the IdP
      gateway-local-42                  idp-gateway-83
             |                          |            |
-            | mapped by the CAI        | mapped by  | looked up by
+            | mapped by the CAI        | mapped by  | mapped by
             |                          | the IdP    | the IdP
             v                          v            v
        Actor: iss = https://gateway.example/    Client at the target RAS
@@ -1546,10 +1541,12 @@ Table of Contents
    concurrent requests.  The pair (iss, jti) identifies the assertion,
    so different issuers can use the same jti.
 
-   The first request that passes validation reserves the assertion.  A
-   concurrent request that loses the reservation fails with
-   invalid_request.  A request that fails validation leaves reservations
-   unchanged.  For unavailable reservation state, see Section 4.4.7.
+   The first request that passes validation reserves the assertion.
+   After that, no other request can obtain a new grant with the
+   assertion, even if issuance fails.  A concurrent request that loses
+   the reservation fails with invalid_request.  A request that fails
+   validation leaves reservations unchanged.  For unavailable
+   reservation state, see Section 4.4.7.
 
    A reservation lasts through exp plus clock skew.  The same skew
    applies to iat, exp, and nbf and SHOULD NOT exceed 60 seconds.
@@ -1684,8 +1681,8 @@ Table of Contents
     | tenant                       | User's tenant in the chain      |
     |                              | authorization                   |
     +------------------------------+---------------------------------+
-    | auth_time, acr, amr          | Recorded root authentication    |
-    |                              | context                         |
+    | auth_time, acr, amr          | Authentication context          |
+    |                              | available at the root exchange  |
     +------------------------------+---------------------------------+
     | act                          | Current actor and any inherited |
     |                              | act (Section 4.4.5.2)           |
@@ -1702,13 +1699,13 @@ Table of Contents
 4.4.5.1.  Tenant and Authentication Context
 
    A multi-tenant IdP MUST set tenant in the ID-JAG to the user's tenant
-   recorded in the chain authorization (Section 5.1).  The base profile
-   takes this value from the subject token.  The assertion defines no
-   tenant claim.
+   in the chain authorization (Section 5.1).  The base profile takes
+   this value from the subject token.  The assertion defines no tenant
+   claim.
 
-   The IdP MUST include any recorded root auth_time, acr, and amr
-   unchanged.  Continuation MUST NOT extend or strengthen authentication
-   context.
+   The IdP MUST include, unchanged, each of auth_time, acr, and amr that
+   was available at the root exchange.  Continuation MUST NOT extend or
+   strengthen authentication context.
 
 4.4.5.2.  Actor and Client Identifier
 
@@ -1981,8 +1978,8 @@ Table of Contents
    If a well-formed request with a fresh assertion again fails with
    invalid_request, possible causes include the following.
 
-   *  The chain has ended and the IdP has discarded its hop records
-      (Section 5), so the IdP cannot resolve the handle (Section 4.4.4).
+   *  The chain has ended and the IdP can no longer resolve the handle
+      (Section 5, Section 4.4.4).
 
    *  The CAI and the IdP map the client to different actor identities
       (Section 4.4.4, Appendix A.2).
@@ -2315,7 +2312,7 @@ Table of Contents
    ID-JAG.  A continuation-aware RAS binds the access token to that key
    (Section 4.2).  The workload proves possession of its own key at the
    CAI and IdP (Section 4.3.1.1).  The CAI binds the assertion to the
-   workload's key without comparing it to the caller's.
+   workload's key, which need not match the caller's.
 
    Proof of possession alone cannot establish the workload's association
    with the authorization (Section 4.3.1.2).
@@ -2453,8 +2450,9 @@ Table of Contents
 
    To prevent impersonation or fabricated delegation, the IdP matches
    the assertion's sole actor to the client (Section 4.4.4).  Assertions
-   exclude nested act (Section 3.2).  Only IdP hop records supply prior
-   actors, ancestry, and revocation state (Section 4.4.5.2).
+   exclude nested act (Section 3.2).  The IdP determines prior actors,
+   ancestry, and revocation status from the hop identified by the handle
+   (Section 4.4.5.2).
 
    Nested actors are informational (Section 4.1 of [RFC8693]).
 
@@ -2512,11 +2510,11 @@ Table of Contents
       and target RAS.  Avoid key reuse across unrelated users or
       sessions (Section 8 of [I-D.parecki-oauth-jwt-dpop-grant]).
 
-   The client and target RAS see inherited actor identifiers and
-   extensions.  The IdP denies new grants when disclosure is prohibited
-   (Section 4.4.4.3).  Idempotent retry can return the original grant to
-   the same client without rechecking disclosure policy
-   (Section 4.4.4.2).
+   The client and target RAS see the root authentication context and any
+   inherited actor identifiers and extensions.  The IdP denies new
+   grants when disclosure of act is prohibited (Section 4.4.4.3).
+   Idempotent retry can return the original grant to the same client
+   without rechecking disclosure policy (Section 4.4.4.2).
 
    Descendants preserve inherited objects unchanged.  Including only
    members suitable for every later recipient on the branch reduces
@@ -2971,9 +2969,9 @@ A.2.  Client Registration and Provisioning
 
 A.3.  Access Token Reuse
 
-   A continuing client can cache a target access token under the
-   incoming RAS authorization.  It requests a new token unless it can
-   establish all three conditions for reuse.
+   A continuing client can reuse a target access token if it can
+   establish all three of the following conditions.  Otherwise, it
+   requests a new token.
 
    *  The incoming authorization is the same, including the user,
       tenant, and source hop.  For direct requests, the same incoming
@@ -3638,14 +3636,14 @@ C.1.  Questions for Adoption
        (https://github.com/mcguinness/draft-mcguinness-oauth-id-
        continuation-assertion/issues/138).
 
-   3.  What should the root exchange fix?  The IdP records the permitted
-       actors, targets, and access, or records that current policy
-       determines them (Section 5.1).  Should a policy change be able to
-       expand an active chain?  Should the root client be able to
-       require or prevent continuation?  Should the IdP be able to apply
-       different restrictions to RAS authorizations that share a hop?
-       See #106 (https://github.com/mcguinness/draft-mcguinness-oauth-
-       id-continuation-assertion/issues/106) and #255
+   3.  What should the root exchange fix?  The chain authorization
+       determines the permitted actors, targets, and access, or leaves
+       each of them to current policy (Section 5.1).  Should a policy
+       change be able to expand an active chain?  Should the root client
+       be able to require or prevent continuation?  Should the IdP be
+       able to apply different restrictions to RAS authorizations that
+       share a hop?  See #106 (https://github.com/mcguinness/draft-
+       mcguinness-oauth-id-continuation-assertion/issues/106) and #255
        (https://github.com/mcguinness/draft-mcguinness-oauth-id-
        continuation-assertion/issues/255).
 
