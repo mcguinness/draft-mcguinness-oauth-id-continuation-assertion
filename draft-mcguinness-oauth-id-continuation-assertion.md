@@ -454,6 +454,9 @@ Root exchange:
 Root ID-JAG:
 : An ID-JAG the IdP issues in a root exchange ({{root-establishment}}).
 
+Target RAS:
+: The RAS identified by `audience` in a continuation request.
+
 Tenant:
 : The administrative boundary within which the chain and CAI trust are
   configured.
