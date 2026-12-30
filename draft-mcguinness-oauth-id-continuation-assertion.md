@@ -427,8 +427,8 @@ Current actor:
 : The workload identified by `act` that presents the assertion.
 
 Hop:
-: The place of one issued ID-JAG in a chain. Each hop except the root has
-  an immutable parent. Its ancestry is the path to the root.
+: A node in a chain representing one issued ID-JAG. Each hop except the
+  root has an immutable parent. Its ancestry is the path to the root.
   The OAuth Actor Profile for Delegation {{I-D.ietf-oauth-actor-profile}}
   uses "hop" for one `act` object ({{onward-actor}}).
 
@@ -1279,7 +1279,7 @@ actor, determines the `client_id` in the ID-JAG ({{onward-actor}}).
   Client at the CAI                 Client at the IdP
     gateway-local-42                  idp-gateway-83
            |                          |            |
-           | mapped by the CAI        | mapped by  | looked up by
+           | mapped by the CAI        | mapped by  | mapped by
            |                          | the IdP    | the IdP
            v                          v            v
       Actor: iss = https://gateway.example/    Client at the target RAS
@@ -2262,8 +2262,9 @@ key only for that RAS ({{issuer-trust}}). For withdrawal delays, see
 
 To prevent impersonation or fabricated delegation, the IdP matches the
 assertion's sole actor to the client ({{validation}}). Assertions
-exclude nested `act` ({{assertion-claims}}). Prior actors, ancestry, and
-revocation status come only from the IdP ({{onward-actor}}).
+exclude nested `act` ({{assertion-claims}}). The IdP determines prior
+actors, ancestry, and revocation status from the hop identified by the
+handle ({{onward-actor}}).
 
 Nested actors are informational (Section 4.1 of {{RFC8693}}).
 
