@@ -4031,72 +4031,36 @@ H0  RAS A
             <p id="section-5.1-2.4.1">The anchor (<a href="#lifecycle-anchors" class="auto internal xref">Section 5.2</a>).<a href="#section-5.1-2.4.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-5.1-2.5">
-            <p id="section-5.1-2.5.1">Restrictions on which actors may continue and what authority they
-may obtain.<a href="#section-5.1-2.5.1" class="pilcrow">¶</a></p>
+            <p id="section-5.1-2.5.1">The maximum chain lifetime, if any (<a href="#lifecycle-ending" class="auto internal xref">Section 5.3</a>).<a href="#section-5.1-2.5.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-5.1-2.6">
-            <p id="section-5.1-2.6.1">The maximum chain lifetime, if any (<a href="#lifecycle-ending" class="auto internal xref">Section 5.3</a>).<a href="#section-5.1-2.6.1" class="pilcrow">¶</a></p>
+            <p id="section-5.1-2.6.1">What the chain permits: the actors that may continue, the targets, and
+the access at each target (resources, scopes, and authorization
+details).<a href="#section-5.1-2.6.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 <p id="section-5.1-3">The recorded values remain fixed for the chain's lifetime. Their
-representation is implementation-specific. For actors, for targets, and
-for the access permitted at each target (resources, scopes, and
-authorization details), the chain authorization separately takes one of
-two forms.<a href="#section-5.1-3" class="pilcrow">¶</a></p>
+representation is implementation-specific.<a href="#section-5.1-3" class="pilcrow">¶</a></p>
+<p id="section-5.1-4">For the actors, the targets, and the access at each target, the IdP
+records either the permitted values or that current policy determines
+them.<a href="#section-5.1-4" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-5.1-4.1">
-            <p id="section-5.1-4.1.1">It records what is permitted. Current policy can deny any of it but
-cannot add to it.<a href="#section-5.1-4.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-5.1-5.1">
+            <p id="section-5.1-5.1.1">If the IdP records the permitted values, current policy can deny any of
+them but cannot add to them.<a href="#section-5.1-5.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-5.1-4.2">
-            <p id="section-5.1-4.2.1">It records that current policy determines what is permitted. A policy
-change can then expand access while the chain is active
-(<a href="#security-authorization" class="auto internal xref">Section 7.2</a>).<a href="#section-5.1-4.2.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-5.1-5.2">
+            <p id="section-5.1-5.2.1">If current policy determines them, a policy change can expand access
+while the chain is active (<a href="#security-authorization" class="auto internal xref">Section 7.2</a>).<a href="#section-5.1-5.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-5.1-5">The first form is the default. The following table shows the access the
-IdP can permit at an eligible target.<a href="#section-5.1-5" class="pilcrow">¶</a></p>
-<table class="center" id="table-4">
-          <caption><a href="#table-4" class="selfRef">Table 4</a></caption>
-<thead>
-            <tr>
-              <th class="text-left" rowspan="1" colspan="1">Targets determined by</th>
-              <th class="text-left" rowspan="1" colspan="1">Access recorded for the target</th>
-              <th class="text-left" rowspan="1" colspan="1">Access the IdP can permit</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td class="text-left" rowspan="1" colspan="1">Either</td>
-              <td class="text-left" rowspan="1" colspan="1">Specific permissions</td>
-              <td class="text-left" rowspan="1" colspan="1">Recorded permissions that current policy also permits</td>
-            </tr>
-            <tr>
-              <td class="text-left" rowspan="1" colspan="1">Either</td>
-              <td class="text-left" rowspan="1" colspan="1">No access permitted</td>
-              <td class="text-left" rowspan="1" colspan="1">None</td>
-            </tr>
-            <tr>
-              <td class="text-left" rowspan="1" colspan="1">Either</td>
-              <td class="text-left" rowspan="1" colspan="1">Current policy determines access</td>
-              <td class="text-left" rowspan="1" colspan="1">What current policy permits</td>
-            </tr>
-            <tr>
-              <td class="text-left" rowspan="1" colspan="1">Chain authorization</td>
-              <td class="text-left" rowspan="1" colspan="1">Nothing recorded</td>
-              <td class="text-left" rowspan="1" colspan="1">None</td>
-            </tr>
-            <tr>
-              <td class="text-left" rowspan="1" colspan="1">Current policy</td>
-              <td class="text-left" rowspan="1" colspan="1">Nothing recorded</td>
-              <td class="text-left" rowspan="1" colspan="1">What current policy permits</td>
-            </tr>
-          </tbody>
-        </table>
-<p id="section-5.1-7">For example, suppose that tenant policy changes to permit RAS E. If the
-chain authorization permits only RAS B, RAS C, and RAS D, RAS E remains
-excluded from that chain. If the chain authorization leaves the choice
-of targets to current policy, RAS E becomes eligible.<a href="#section-5.1-7" class="pilcrow">¶</a></p>
+<p id="section-5.1-6">The chain permits nothing that the IdP has neither recorded as permitted
+nor left to current policy.<a href="#section-5.1-6" class="pilcrow">¶</a></p>
+<p id="section-5.1-7">For example, a chain permits RAS B with the scope <code>tickets.read</code>. Tenant
+policy later also permits <code>tickets.write</code> at RAS B and access to RAS E.
+The chain still permits only <code>tickets.read</code> at RAS B. If the chain
+authorization had left the targets and access to current policy, the
+chain would permit all three.<a href="#section-5.1-7" class="pilcrow">¶</a></p>
 <p id="section-5.1-8">Root audience and scope alone neither authorize nor limit later
 targets. RAS permissions and CAI attestation confer no onward access.<a href="#section-5.1-8" class="pilcrow">¶</a></p>
 <p id="section-5.1-9">If several RAS authorizations share a hop and a continuing actor, the
@@ -5145,8 +5109,8 @@ and continuation-capable ID-JAGs<a href="#section-9.7-2.4.1" class="pilcrow">¶<
 <p id="appendix-A.1-1">The root client needs no changes. Neither does a RAS that accepts
 only root ID-JAGs and ignores handles. Other participants add the
 following capabilities to the base profile.<a href="#appendix-A.1-1" class="pilcrow">¶</a></p>
-<table class="center" id="table-5">
-          <caption><a href="#table-5" class="selfRef">Table 5</a></caption>
+<table class="center" id="table-4">
+          <caption><a href="#table-4" class="selfRef">Table 4</a></caption>
 <thead>
             <tr>
               <th class="text-left" rowspan="1" colspan="1">Party</th>
@@ -5521,8 +5485,8 @@ is valid and ToolGateway has no cached tracker token it can reuse
 DPoP key. It authenticates to each server with a JWT client assertion
 addressed to that server. The <code>sub</code> claim of the client assertion is
 ToolGateway's client identifier there (Section 3 of <span>[<a href="#RFC7523" class="cite xref">RFC7523</a>]</span>).<a href="#appendix-B.1.4-1" class="pilcrow">¶</a></p>
-<table class="center" id="table-6">
-            <caption><a href="#table-6" class="selfRef">Table 6</a></caption>
+<table class="center" id="table-5">
+            <caption><a href="#table-5" class="selfRef">Table 5</a></caption>
 <thead>
               <tr>
                 <th class="text-left" rowspan="1" colspan="1">Server</th>
