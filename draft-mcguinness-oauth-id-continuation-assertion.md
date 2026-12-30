@@ -3282,9 +3282,20 @@ The authors seek feedback on the following questions.
    attests to acceptance, permission to continue, and the workload's
    association with the authorization ({{issuance-checks}}). The IdP
    cannot independently detect a false attestation
-   ({{security-topology}}). Is this trust model sufficient, or could a
-   credential bound to the intended recipient establish the same facts?
-   If independent confirmation is needed, who could supply it? See
+   ({{security-topology}}). The alternatives have the following limits.
+
+   * Direct exchange of the incoming access token needs other evidence
+     that the workload may continue the caller's access.
+   * A credential that the IdP binds to an intended recipient at the root
+     exchange does not show that the RAS accepted the ID-JAG. The IdP
+     also has to identify the recipient, or a class of recipients, in
+     advance.
+   * Offline attenuation needs no request to the IdP, but the target has
+     to accept the existing issuer and subject identifier.
+
+   Is the trust model sufficient, or could one of these alternatives
+   establish the same facts? If independent confirmation is needed, who
+   could supply it? See
    [#41](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/41).
 
 2. Which actor should the next service authorize? The
