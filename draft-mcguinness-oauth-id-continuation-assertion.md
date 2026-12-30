@@ -1948,12 +1948,15 @@ two forms.
 
 The first form is the default. When the chain authorization records the
 permitted targets, it also records one of these forms for the access at
-each target. If it records neither form for a target, the IdP permits no
-access there.
+each target. The following table shows the access the IdP can permit at
+an eligible target.
 
-If current policy determines the targets, it also determines access at any
-target for which the chain authorization records no access restrictions.
-An explicit restriction still applies, even if it permits no access.
+| Recorded for access at the target | Access the IdP can permit |
+|:----------------------------------|:--------------------------|
+| Specific access, or no access | Only recorded access that current policy also permits |
+| Current policy determines access | Access that current policy permits |
+| Nothing, and the permitted targets are recorded | None |
+| Nothing, and current policy determines the targets | Access that current policy permits |
 
 For example, suppose that tenant policy changes to permit RAS E. If the
 chain authorization permits only RAS B, RAS C, and RAS D, RAS E remains
