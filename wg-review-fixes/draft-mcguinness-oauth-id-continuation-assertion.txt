@@ -927,11 +927,8 @@ Table of Contents
    (Section 7.1).
 
    For a direct request, the client MUST verify that its caller is
-   authorized to request the operation.  It does so before it requests
-   an assertion or uses an ID-JAG or access token that it already
-   obtained under the same RAS authorization.  The CAI and the IdP
-   cannot make this check because they do not receive the caller's
-   request.
+   authorized to request the operation before it requests an assertion
+   or uses an ID-JAG or access token from an earlier call.
 
 4.3.1.2.  Issuance Checks
 
@@ -1234,14 +1231,10 @@ Table of Contents
          canonical actor identity.
 
       *  No authenticated state assigns the forwarded request or
-         scheduled task to the actor.
+         scheduled task to the actor.  The CAI MUST return this error
+         even if the authorization is inactive or has no bound handle.
 
       *  Local issuance policy denies the request.
-
-      If a forwarded request or scheduled task is not assigned to the
-      actor, the CAI MUST return this error even if the authorization is
-      inactive or has no bound handle.  Otherwise, the response would
-      disclose the authorization's status to that actor.
 
    unauthorized_client:  The client is not authorized to use this grant
       type.
@@ -1987,14 +1980,8 @@ Table of Contents
    presented hop.  An ended chain requires a new, authorized root
    exchange with an active anchor (Section 4.1).  A client without a
    suitable subject token depends on the root client for that exchange.
-   Old handles remain unusable.
-
-   The caller's access token can remain valid after the chain ends.  If
-   the caller redeems the same ID-JAG again, the new access token leads
-   to the same hop (Section 4.2.1), so continuation fails again.  This
-   specification does not define how the client tells its caller that a
-   new root exchange is needed.  A scheduled task also needs a new task
-   authorization bound to the new chain's handle.
+   Old handles remain unusable, even if the caller redeems the same ID-
+   JAG again.  A scheduled task also needs a new task authorization.
 
    If a well-formed request with a fresh assertion again fails with
    invalid_request, possible causes include the following.
@@ -2118,18 +2105,13 @@ Table of Contents
 
    The first form is the default.  When the chain authorization records
    the permitted targets, it also records one of these forms for the
-   access at each target.  If the chain authorization records nothing
-   about access at a target, the result depends on how the targets are
-   determined.
+   access at each target.  If it records neither form for a target, the
+   IdP permits no access there.
 
-   *  If the chain authorization records the permitted targets, the IdP
-      permits no access at that target.
-
-   *  If current policy determines the targets, current policy also
-      determines access at that target.
-
-   A recorded access restriction always applies, even if it permits no
-   access.
+   If current policy determines the targets, it also determines access
+   at any target for which the chain authorization records no access
+   restrictions.  An explicit restriction still applies, even if it
+   permits no access.
 
    For example, suppose that tenant policy changes to permit RAS E.  If
    the chain authorization permits only RAS B, RAS C, and RAS D, RAS E
@@ -2346,13 +2328,12 @@ Table of Contents
    the refresh takes effect, a key removed from the JWK Set can no
    longer validate assertions.
 
-   If no cached key matches an assertion's kid, or if the assertion has
-   no kid and no cached key verifies its signature, the IdP SHOULD
-   refresh remotely obtained keys before rejecting the assertion.
-   Otherwise, a client could treat a routine key change at the CAI as a
-   permanent failure (Section 4.6.1).  If the refresh fails, the keys
-   are temporarily unavailable (Section 4.4.7).  The IdP can limit how
-   often assertions cause a refresh.
+   If no cached key matches an assertion's kid, or verifies an assertion
+   that has no kid, the IdP SHOULD refresh remotely obtained keys before
+   rejecting the assertion.  Otherwise, a client could treat a routine
+   key change at the CAI as a permanent failure (Section 4.6.1).  If the
+   refresh fails, the keys are temporarily unavailable (Section 4.4.7).
+   The IdP can limit how often assertions cause a refresh.
 
 7.  Security Considerations
 
@@ -2420,11 +2401,8 @@ Table of Contents
 
    The audience and scope of the incoming access token do not limit
    onward access.  A caller can therefore misuse even an uncompromised
-   workload.  To prevent this, the workload that receives the call
-   verifies that the caller is authorized to request the operation.
-   This check is required for direct requests (Section 4.3.1.1).  For a
-   forwarded request, it takes place before the work is assigned to
-   another workload.
+   workload that does not check the caller's authorization
+   (Section 4.3.1.1).
 
    A compromised workload that holds a valid token for its API can
    request any access that the chain authorization and current policy
@@ -2967,9 +2945,7 @@ A.1.  Minimal Implementation
     |                    | both exchange responses (Section 4.3.3.3, |
     |                    | Section 4.4.6), verify trust in the IdP   |
     |                    | (Section 4.3.5), and handle errors and    |
-    |                    | lost responses (Section 4.6).  For direct |
-    |                    | requests, verify the caller's             |
-    |                    | authorization (Section 4.3.1.1).          |
+    |                    | lost responses (Section 4.6).             |
     +--------------------+-------------------------------------------+
     | Target RAS         | Support jwt-dpop even if it ignores       |
     |                    | handles (Section 4.5).                    |
@@ -3011,17 +2987,11 @@ A.2.  Client Registration and Provisioning
          specification defines no tenant identifier in the assertion or
          the CAI response.
 
-   *  The CAI needs the following.
-
-      -  A mapping from the client to the canonical actor identity that
-         the IdP uses (Section 4.3.1.2).  If the IdP uses the default
-         identity, the CAI needs the client's client_id at the IdP
-         (Section 4.4.3).
-
-      -  For direct requests, the protected resources the client
-         operates.  For forwarded requests and scheduled runs,
-         authenticated evidence that the work is assigned to the client
-         (Section 4.3.1.2).
+   *  The CAI needs a mapping from the client to its canonical actor
+      identity (Section 4.4.3).  For direct requests, it needs to know
+      which protected resources the client operates.  For forwarded
+      requests and scheduled runs, it needs authenticated evidence that
+      the work is assigned to the client (Section 4.3.1.2).
 
    *  The IdP needs the following.
 
@@ -3667,8 +3637,7 @@ B.3.2.  Scheduled Run
 
    Each new ID-JAG adds a child of H0.  At the hop-count limit, further
    runs need another eligible chain unless policy changes
-   (Section 4.6.2).  If the chain ends, AgentApp starts a new chain and
-   creates the task again (Appendix B.3.1, Section 4.6.1).
+   (Section 4.6.2).
 
 B.3.3.  A Target Outside the Chain Authorization
 
@@ -3808,8 +3777,7 @@ Document History
    *  Required authenticated assignment for forwarded and scheduled
       work.  A separate CAI verifies the handle binding and identifies
       the IdP that issued the accepted ID-JAG.  Prohibited
-      authorization_details in requests to the CAI.  Required the client
-      to verify the caller's authorization for direct requests.
+      authorization_details in requests to the CAI.
 
    *  Required clients to verify IdP trust before metadata retrieval,
       check issued_token_type, and stop redemption on detecting a
