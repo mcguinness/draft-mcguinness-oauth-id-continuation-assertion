@@ -662,11 +662,13 @@ profile. The missing handle signals the outcome without identifying the
 failed condition.
 
 If the IdP determines that the root subject token resolves to no active
-session or grant, there is no anchor. If information needed to establish
-the chain is temporarily unavailable, the IdP returns HTTP 503 instead of
-an ID-JAG without a handle ({{error-response}}). If the exchange is
-already ineligible for continuation, the IdP needs no further information
-about the chain.
+session or grant, there is no anchor.
+
+If information needed only to establish the chain is temporarily
+unavailable, the IdP MAY issue any otherwise authorized ID-JAG without a
+handle or return HTTP 503. Issuing the ID-JAG prevents an outage from
+blocking access that does not depend on continuation. An ID-JAG issued
+without a handle cannot support continuation after the outage ends.
 
 If the root client repeats the exchange after a lost response, the IdP
 MAY establish another chain under the same conditions. If the IdP instead
@@ -1673,14 +1675,13 @@ Except for HTTP 503, errors follow Section 5.2 of {{RFC6749}} and
 Section 2.2.2 of {{RFC8693}}. {{validation}} specifies the error for
 each failure.
 
-If a step requires information that is temporarily unavailable, the IdP
-MUST return HTTP 503 and MAY include `Retry-After` (Section 15.6.4 of
-{{RFC9110}}). Earlier failures retain their own errors. Such information
-includes the following.
+If a continuation exchange requires information that is temporarily
+unavailable, the IdP MUST return HTTP 503 and MAY include `Retry-After`
+(Section 15.6.4 of {{RFC9110}}). Earlier failures retain their own
+errors. Such information includes the following.
 
 * Reservation, chain, hop, and limit state, and the state of the session
-  or grant that anchors the chain. This includes root exchanges that would
-  establish a chain ({{chain-establishment}}).
+  or grant that anchors the chain.
 * The CAI's signing keys ({{issuer-trust}}).
 * The target RAS's metadata, if the IdP uses it to confirm support for
   the DPoP-bound JWT grant ({{continuation-authorization}}).
@@ -3281,15 +3282,30 @@ The authors seek feedback on the following questions.
    attests to acceptance, permission to continue, and the workload's
    association with the authorization ({{issuance-checks}}). The IdP
    cannot independently detect a false attestation
-   ({{security-topology}}). Is this trust model sufficient, or could a
-   credential bound to the intended recipient establish the same facts?
-   If independent confirmation is needed, who could supply it? See
+   ({{security-topology}}). Other approaches may suit different
+   deployments.
+
+   * Direct Token Exchange avoids a separate assertion when the IdP
+     already has enough evidence to authorize the workload.
+   * A credential bound to an intended recipient avoids a separate
+     issuance request when the recipient, or a class of recipients, is
+     known in advance. The credential alone does not show that the RAS
+     accepted the ID-JAG.
+   * Offline attenuation narrows an existing credential without
+     contacting the IdP. It suits targets that accept the existing issuer
+     and subject identifier.
+
+   Is the trust model sufficient, or could one of these approaches
+   establish the same facts? If independent confirmation is needed, who
+   could supply it? See
    [#41](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/41).
 
 2. Which actor should the next service authorize? The
    workload that presents the assertion becomes the current actor
-   ({{onward-actor}}). When would a target need to authorize an earlier
-   actor and identify the gateway separately? See
+   ({{onward-actor}}). In {{example-gateway}}, the root ID-JAG has no
+   `act`, so the onward ID-JAG identifies ToolGateway and not AgentApp.
+   When would a target need to authorize the root client or an earlier
+   actor, and identify the gateway separately? See
    [#138](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/138).
 
 3. What should the root exchange fix? The chain authorization determines
