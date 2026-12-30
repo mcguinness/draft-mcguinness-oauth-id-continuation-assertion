@@ -5,8 +5,8 @@
 Web Authorization Protocol                                 K. McGuinness
 Internet-Draft                                               Independent
 Intended status: Standards Track                              A. Parecki
-Expires: 2 July 2027                                                Okta
-                                                        29 December 2026
+Expires: 3 July 2027                                                Okta
+                                                        30 December 2026
 
 
       Identity Continuation Assertion for OAuth 2.0 Token Exchange
@@ -63,7 +63,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 2 July 2027.
+   This Internet-Draft will expire on 3 July 2027.
 
 Copyright Notice
 
@@ -919,12 +919,17 @@ Table of Contents
    The client MUST authenticate to the CAI and prove possession of its
    own key.  For Token Exchange, it authenticates at the CAI's token
    endpoint (Section 2.3 of [RFC6749]) and sends a DPoP proof [RFC9449].
-   How the domain authenticates the actor is deployment-specific.
+   How the domain authenticates the client is deployment-specific.
 
    The CAI MUST bind the assertion to the proven key in cnf.  If the
-   incoming access token is bound to the caller's key, the workload can
+   incoming access token is bound to the caller's key, the client can
    use a different key.  The CAI does not compare the two keys
    (Section 7.1).
+
+   For a direct request, the client MUST verify that its caller is
+   authorized to request the operation before requesting an assertion or
+   using an ID-JAG, access token, or refresh token obtained for an
+   earlier call.
 
 4.3.1.2.  Issuance Checks
 
@@ -1227,7 +1232,8 @@ Table of Contents
          canonical actor identity.
 
       *  No authenticated state assigns the forwarded request or
-         scheduled task to the actor.
+         scheduled task to the actor.  The CAI MUST return this error
+         even if the authorization is inactive or has no bound handle.
 
       *  Local issuance policy denies the request.
 
@@ -1975,7 +1981,8 @@ Table of Contents
    presented hop.  An ended chain requires a new, authorized root
    exchange with an active anchor (Section 4.1).  A client without a
    suitable subject token depends on the root client for that exchange.
-   Old handles remain unusable.
+   Old handles remain unusable, even if the caller redeems the same ID-
+   JAG again.  A scheduled task also needs a new task authorization.
 
    If a well-formed request with a fresh assertion again fails with
    invalid_request, possible causes include the following.
@@ -2322,12 +2329,13 @@ Table of Contents
    the refresh takes effect, a key removed from the JWK Set can no
    longer validate assertions.
 
-   If no cached key matches an assertion's kid, the IdP SHOULD refresh
-   remotely obtained keys before rejecting the assertion.  Otherwise, a
-   client could treat a routine key change at the CAI as a permanent
-   failure (Section 4.6.1).  If the refresh fails, the keys are
-   temporarily unavailable (Section 4.4.7).  The IdP can limit how often
-   assertions cause a refresh.
+   If no cached key matches an assertion's kid, or if the assertion has
+   no kid and no cached key verifies its signature, the IdP SHOULD
+   refresh remotely obtained keys before rejecting the assertion.
+   Otherwise, a client could treat a routine key change at the CAI as a
+   permanent failure (Section 4.6.1).  If the refresh fails, the keys
+   are temporarily unavailable (Section 4.4.7).  The IdP can limit how
+   often assertions cause a refresh.
 
 7.  Security Considerations
 
@@ -2395,8 +2403,10 @@ Table of Contents
 
    The audience and scope of the incoming access token do not limit
    onward access.  A caller can therefore misuse even an uncompromised
-   workload.  The workload verifies that the caller is authorized to
-   request the operation before it continues.
+   workload that does not check the caller's authorization
+   (Section 4.3.1.1).  For a forwarded request, the workload that
+   receives the original call checks the caller's authorization before
+   assigning the work.
 
    A compromised workload that holds a valid token for its API can
    request any access that the chain authorization and current policy
@@ -2981,10 +2991,11 @@ A.2.  Client Registration and Provisioning
          specification defines no tenant identifier in the assertion or
          the CAI response.
 
-   *  For direct requests, the CAI needs to know which protected
-      resources the client operates.  For forwarded requests and
-      scheduled runs, it needs authenticated evidence that the work is
-      assigned to the client (Section 4.3.1.2).
+   *  The CAI needs a mapping from the client to its canonical actor
+      identity (Section 4.4.3).  For direct requests, it needs to know
+      which protected resources the client operates.  For forwarded
+      requests and scheduled runs, it needs authenticated evidence that
+      the work is assigned to the client (Section 4.3.1.2).
 
    *  The IdP needs the following.
 

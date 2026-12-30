@@ -1061,7 +1061,7 @@ svg {
 </tr></thead>
 <tfoot><tr>
 <td class="left">McGuinness &amp; Parecki</td>
-<td class="center">Expires 2 July 2027</td>
+<td class="center">Expires 3 July 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1074,12 +1074,12 @@ svg {
 <dd class="internet-draft">draft-mcguinness-oauth-id-continuation-assertion-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-12-29" class="published">29 December 2026</time>
+<time datetime="2026-12-30" class="published">30 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Standards Track</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-07-02">2 July 2027</time></dd>
+<dd class="expires"><time datetime="2027-07-03">3 July 2027</time></dd>
 <dt class="label-authors">Authors:</dt>
 <dd class="authors">
 <div class="author">
@@ -1144,7 +1144,7 @@ repeat across services that support continuation.<a href="#section-abstract-2" c
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 2 July 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 3 July 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -2475,12 +2475,16 @@ authorization.<a href="#section-4.3.1-1" class="pilcrow">¶</a></p>
 <p id="section-4.3.1.1-1">The client <span class="bcp14">MUST</span> authenticate to the CAI and prove possession of its
 own key. For Token Exchange, it authenticates at the CAI's token
 endpoint (Section 2.3 of <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>) and sends a DPoP proof
-<span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>. How the domain authenticates the actor is
+<span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>. How the domain authenticates the client is
 deployment-specific.<a href="#section-4.3.1.1-1" class="pilcrow">¶</a></p>
 <p id="section-4.3.1.1-2">The CAI <span class="bcp14">MUST</span> bind the assertion to the proven key in <code>cnf</code>. If the
-incoming access token is bound to the caller's key, the workload can
+incoming access token is bound to the caller's key, the client can
 use a different key. The CAI does not compare the two keys
 (<a href="#security-pop" class="auto internal xref">Section 7.1</a>).<a href="#section-4.3.1.1-2" class="pilcrow">¶</a></p>
+<p id="section-4.3.1.1-3">For a direct request, the client <span class="bcp14">MUST</span> verify that its caller is
+authorized to request the operation before requesting an assertion or
+using an ID-JAG, access token, or refresh token obtained for an earlier
+call.<a href="#section-4.3.1.1-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="issuance-checks">
@@ -2893,7 +2897,8 @@ identity.<a href="#section-4.3.3.4-2.6.2.1.1" class="pilcrow">¶</a></p>
 </li>
                   <li class="normal" id="section-4.3.3.4-2.6.2.2">
                     <p id="section-4.3.3.4-2.6.2.2.1">No authenticated state assigns the forwarded request or scheduled
-task to the actor.<a href="#section-4.3.3.4-2.6.2.2.1" class="pilcrow">¶</a></p>
+task to the actor. The CAI <span class="bcp14">MUST</span> return this error even if the
+authorization is inactive or has no bound handle.<a href="#section-4.3.3.4-2.6.2.2.1" class="pilcrow">¶</a></p>
 </li>
                   <li class="normal" id="section-4.3.3.4-2.6.2.3">
                     <p id="section-4.3.3.4-2.6.2.3.1">Local issuance policy denies the request.<a href="#section-4.3.3.4-2.6.2.3.1" class="pilcrow">¶</a></p>
@@ -3877,7 +3882,9 @@ error.<a href="#section-4.6-8.6.1" class="pilcrow">¶</a></p>
 presented hop. An ended chain requires a new, authorized root
 exchange with an active anchor (<a href="#root-establishment" class="auto internal xref">Section 4.1</a>). A client
 without a suitable subject token depends on the root client for
-that exchange. Old handles remain unusable.<a href="#section-4.6.1-1" class="pilcrow">¶</a></p>
+that exchange. Old handles remain unusable, even if the caller redeems
+the same ID-JAG again. A scheduled task also needs a new task
+authorization.<a href="#section-4.6.1-1" class="pilcrow">¶</a></p>
 <p id="section-4.6.1-2">If a well-formed request with a fresh assertion again fails with
 <code>invalid_request</code>, possible causes include the following.<a href="#section-4.6.1-2" class="pilcrow">¶</a></p>
 <ul class="normal">
@@ -4294,7 +4301,8 @@ IdP uses authenticated configuration. The IdP <span class="bcp14">MUST</span> re
 obtained keys under a bounded cache policy. Once the refresh takes
 effect, a key removed from the JWK Set can no longer validate
 assertions.<a href="#section-6.3-3" class="pilcrow">¶</a></p>
-<p id="section-6.3-4">If no cached key matches an assertion's <code>kid</code>, the IdP <span class="bcp14">SHOULD</span> refresh
+<p id="section-6.3-4">If no cached key matches an assertion's <code>kid</code>, or if the assertion has no
+<code>kid</code> and no cached key verifies its signature, the IdP <span class="bcp14">SHOULD</span> refresh
 remotely obtained keys before rejecting the assertion. Otherwise, a
 client could treat a routine key change at the CAI as a permanent
 failure (<a href="#permanent-failure" class="auto internal xref">Section 4.6.1</a>). If the refresh fails, the keys are
@@ -4388,9 +4396,11 @@ assertion.<a href="#section-7.1-6" class="pilcrow">¶</a></p>
 <p id="section-7.2-1">The IdP applies the authorization for this chain even if the user or
 actor has broader access under another chain (<a href="#chain-authorization" class="auto internal xref">Section 5.1</a>).<a href="#section-7.2-1" class="pilcrow">¶</a></p>
 <p id="section-7.2-2">The audience and scope of the incoming access token do not limit onward
-access. A caller can therefore misuse even an uncompromised workload. The
-workload verifies that the caller is authorized to request the operation
-before it continues.<a href="#section-7.2-2" class="pilcrow">¶</a></p>
+access. A caller can therefore misuse even an uncompromised workload
+that does not check the caller's authorization
+(<a href="#assertion-client-auth" class="auto internal xref">Section 4.3.1.1</a>). For a forwarded request, the workload that
+receives the original call checks the caller's authorization before
+assigning the work.<a href="#section-7.2-2" class="pilcrow">¶</a></p>
 <p id="section-7.2-3">A compromised workload that holds a valid token for its API can request
 any access that the chain authorization and current policy permit it to
 obtain. Recording narrow restrictions in the chain authorization limits
@@ -5166,10 +5176,11 @@ tenant identifier in the assertion or the CAI response.<a href="#appendix-A.2-2.
             </ul>
 </li>
           <li class="normal" id="appendix-A.2-2.2">
-            <p id="appendix-A.2-2.2.1">For direct requests, the CAI needs to know which protected resources
-the client operates. For forwarded requests and scheduled runs, it needs
-authenticated evidence that the work is assigned to the client
-(<a href="#issuance-checks" class="auto internal xref">Section 4.3.1.2</a>).<a href="#appendix-A.2-2.2.1" class="pilcrow">¶</a></p>
+            <p id="appendix-A.2-2.2.1">The CAI needs a mapping from the client to its canonical actor identity
+(<a href="#client-identity" class="auto internal xref">Section 4.4.3</a>). For direct requests, it needs to know which
+protected resources the client operates. For forwarded requests and
+scheduled runs, it needs authenticated evidence that the work is
+assigned to the client (<a href="#issuance-checks" class="auto internal xref">Section 4.3.1.2</a>).<a href="#appendix-A.2-2.2.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="appendix-A.2-2.3">
             <p id="appendix-A.2-2.3.1">The IdP needs the following.<a href="#appendix-A.2-2.3.1" class="pilcrow">¶</a></p>
