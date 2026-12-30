@@ -1139,6 +1139,10 @@ Unless a case says otherwise, assume:
 * Response: HTTP 503, with or without a `Retry-After` header field.
 * Resulting state: no assertion is issued. The same subject token can
   succeed once the state is available.
+* Variant: the CAI has a cached introspection response with `active` set
+  to `true` and a handle, but no `exp`, and it cannot otherwise determine
+  the token's expiry. It cannot rely on that response, so the result is
+  still HTTP 503.
 * Contrast: the CAI reads RAS state and finds no bound handle. The
   response is `invalid_request`.
 * Sections: 4.3.1.2, 4.3.2, 4.3.2.1, 4.3.3.4.
