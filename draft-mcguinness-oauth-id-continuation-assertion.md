@@ -812,11 +812,11 @@ authorization.
 The client MUST authenticate to the CAI and prove possession of its
 own key. For Token Exchange, it authenticates at the CAI's token
 endpoint (Section 2.3 of {{RFC6749}}) and sends a DPoP proof
-{{RFC9449}}. How the domain authenticates the actor is
+{{RFC9449}}. How the domain authenticates the client is
 deployment-specific.
 
 The CAI MUST bind the assertion to the proven key in `cnf`. If the
-incoming access token is bound to the caller's key, the workload can
+incoming access token is bound to the caller's key, the client can
 use a different key. The CAI does not compare the two keys
 ({{security-pop}}).
 
@@ -2619,10 +2619,11 @@ The participants need the following configuration before deployment.
     identifier in a validated access token. This specification defines no
     tenant identifier in the assertion or the CAI response.
 
-* For direct requests, the CAI needs to know which protected resources
-  the client operates. For forwarded requests and scheduled runs, it needs
-  authenticated evidence that the work is assigned to the client
-  ({{issuance-checks}}).
+* The CAI needs a mapping from the client to its canonical actor identity
+  ({{client-identity}}). For direct requests, it needs to know which
+  protected resources the client operates. For forwarded requests and
+  scheduled runs, it needs authenticated evidence that the work is
+  assigned to the client ({{issuance-checks}}).
 
 * The IdP needs the following.
 
