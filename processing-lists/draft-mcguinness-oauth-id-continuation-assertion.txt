@@ -131,9 +131,12 @@ Table of Contents
        4.4.7.  Error Response
      4.5.  ID-JAG Redemption at the Target RAS
      4.6.  Handling Errors and Lost Responses
-       4.6.1.  Permanent Failure
-       4.6.2.  Exceeded Limits
-       4.6.3.  Lost Responses
+       4.6.1.  Errors from the CAI
+       4.6.2.  Errors from the IdP
+       4.6.3.  Errors from the Target RAS
+       4.6.4.  Permanent Failure
+       4.6.5.  Exceeded Limits
+       4.6.6.  Lost Responses
    5.  Chain Authorization and Lifetime
      5.1.  Chain Authorization
      5.2.  Chain Anchor
@@ -1861,7 +1864,7 @@ Table of Contents
 
    State can become unavailable after reservation, so a 503 does not
    tell the client whether the IdP reserved the assertion.  The client
-   can retry as after a lost response (Section 4.6.3).  See Section 4.6
+   can retry as after a lost response (Section 4.6.6).  See Section 4.6
    for other errors.
 
 4.5.  ID-JAG Redemption at the Target RAS
@@ -1908,29 +1911,31 @@ Table of Contents
       client starts again with a fresh assertion.
 
    *  After an HTTP 503 response, the client retries after the indicated
-      delay, if any (Section 4.6.3).
+      delay, if any (Section 4.6.6).
+
+4.6.1.  Errors from the CAI
 
    The client handles errors from the CAI (Section 4.3.3.4) as follows.
 
-   invalid_request at the CAI:  The client corrects the request or
-      obtains a valid subject token.  If both are already valid, the
-      client stops, because the authorization might not permit
-      continuation.
+   invalid_request:  The client corrects the request or obtains a valid
+      subject token.  If both are already valid, the client stops,
+      because the authorization might not permit continuation.
 
-   access_denied at the CAI:  The client stops this attempt.  Another
-      subject token for the same authorization does not resolve the
-      error.
+   access_denied:  The client stops this attempt.  Another subject token
+      for the same authorization does not resolve the error.
+
+4.6.2.  Errors from the IdP
 
    The client handles errors from the IdP (Section 4.4.4) as follows.
 
-   invalid_request at the IdP:  The client corrects a malformed request.
+   invalid_request:  The client corrects a malformed request.
       Otherwise, it obtains a fresh assertion or stops.  If a fresh
       assertion results in the same error, the client stops
-      (Section 4.6.1).  For errors on retry, see Section 4.6.3.
+      (Section 4.6.4).  For errors on retry, see Section 4.6.6.
 
-   access_denied at the IdP:  The client stops this attempt.  A fresh
-      assertion for the same request does not resolve the error.
-      Another actor or target might be permitted.
+   access_denied:  The client stops this attempt.  A fresh assertion for
+      the same request does not resolve the error.  Another actor or
+      target might be permitted.
 
    invalid_target:  The client checks the audience, the resource
       requirements, and whether the target RAS supports jwt-dpop.  If
@@ -1947,28 +1952,30 @@ Table of Contents
       exchange can establish a chain with the new authentication context
       (Section 4.1).
 
-   invalid_grant at the IdP:  The request would exceed a continuation
-      limit (Section 4.6.2).
+   invalid_grant:  The request would exceed a continuation limit
+      (Section 4.6.5).
 
    invalid_continuation:  The client stops using this hop
-      (Section 4.6.1).
+      (Section 4.6.4).
+
+4.6.3.  Errors from the Target RAS
 
    The client handles errors from the target RAS (Section 4.4.3 of
    [I-D.ietf-oauth-identity-assertion-authz-grant]) as follows.
 
-   invalid_dpop_proof at the target RAS:  If the bound key is available
-      and the ID-JAG is still valid, the client retries redemption with
-      the same ID-JAG and a fresh, corrected proof (Section 5.1 of
+   invalid_dpop_proof:  If the bound key is available and the ID-JAG is
+      still valid, the client retries redemption with the same ID-JAG
+      and a fresh, corrected proof (Section 5.1 of
       [I-D.parecki-oauth-jwt-dpop-grant]).
 
-   invalid_grant at the target RAS:  The client checks that it sent a
-      DPoP proof using the key in the ID-JAG's cnf claim and that any
-      client authentication matches the ID-JAG's client_id.  If the
-      client omitted the proof, it retries with the same unexpired ID-
-      JAG and a fresh proof of the bound key.
+   invalid_grant:  The client checks that it sent a DPoP proof using the
+      key in the ID-JAG's cnf claim and that any client authentication
+      matches the ID-JAG's client_id.  If the client omitted the proof,
+      it retries with the same unexpired ID-JAG and a fresh proof of the
+      bound key.
 
       If the ID-JAG has expired or cannot be used again, the client
-      exchanges a fresh assertion for a new ID-JAG (Section 4.6.3).  If
+      exchanges a fresh assertion for a new ID-JAG (Section 4.6.6).  If
       the RAS also rejects the new ID-JAG with invalid_grant, the client
       stops.
 
@@ -1976,10 +1983,10 @@ Table of Contents
       this error (Section 5 of [I-D.parecki-oauth-jwt-dpop-grant]),
       while the IdP returns invalid_dpop_proof (Section 4.4.4).
 
-   access_denied at the target RAS:  The client stops.  A new ID-JAG for
-      the same access does not resolve the error.
+   access_denied:  The client stops.  A new ID-JAG for the same access
+      does not resolve the error.
 
-4.6.1.  Permanent Failure
+4.6.4.  Permanent Failure
 
    Only invalid_continuation establishes permanent failure of the
    presented hop.  An ended chain requires a new, authorized root
@@ -1997,7 +2004,7 @@ Table of Contents
    *  The CAI and the IdP map the client to different actor identities
       (Section 4.4.4, Appendix A.2).
 
-4.6.2.  Exceeded Limits
+4.6.5.  Exceeded Limits
 
    The invalid_grant error from the IdP does not identify which limit
    the request would exceed (Section 5.4).  The client can retry with
@@ -2014,7 +2021,7 @@ Table of Contents
    assertion only until expiry.  A new assertion requires all applicable
    issuance checks (Section 4.3).
 
-4.6.3.  Lost Responses
+4.6.6.  Lost Responses
 
    After a lost response, the client can recover as follows.  Each new
    request uses a fresh DPoP proof and, if the client authenticates,
@@ -2036,7 +2043,7 @@ Table of Contents
 
    *  If the response from the target RAS is lost, the client presents
       the same ID-JAG again before it expires (Appendix A.3).  This adds
-      no hop.  For invalid_grant, the client follows Section 4.6.  If
+      no hop.  For invalid_grant, the client follows Section 4.6.3.  If
       the RAS has already accepted a single-use ID-JAG, the client needs
       a fresh assertion and a new ID-JAG, which adds a hop.
 
@@ -2297,7 +2304,7 @@ Table of Contents
    no kid and no cached key verifies its signature, the IdP SHOULD
    refresh remotely obtained keys before rejecting the assertion.
    Otherwise, a client could treat a routine key change at the CAI as a
-   permanent failure (Section 4.6.1).  If the refresh fails, the keys
+   permanent failure (Section 4.6.4).  If the refresh fails, the keys
    are temporarily unavailable (Section 4.4.7).
 
    The IdP can limit how often assertions cause a refresh.  If the limit
@@ -3625,7 +3632,7 @@ B.3.2.  Scheduled Run
 
    Each new ID-JAG adds a child of H0.  At the hop-count limit, further
    runs need another eligible chain unless policy changes
-   (Section 4.6.2).
+   (Section 4.6.5).
 
 B.3.3.  A Target Outside the Chain Authorization
 
