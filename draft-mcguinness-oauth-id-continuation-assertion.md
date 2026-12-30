@@ -1990,9 +1990,10 @@ chains.
   another active hop, such as the parent.
 * RAS authorization. When a RAS withdraws an authorization or its handle
   binding, the CAI stops issuing assertions for it once it observes the
-  change ({{handle-propagation}}). Assertions already issued, other
-  authorizations on the hop, and descendants at other RASes are
-  unaffected.
+  change ({{handle-propagation}}). Withdrawal does not by itself
+  invalidate existing assertions or affect other authorizations on the
+  hop or its descendants. The RAS determines whether a derived task
+  authorization also ends ({{hop-activation}}).
 
 ## Continuation Limits {#lifecycle-limits}
 
