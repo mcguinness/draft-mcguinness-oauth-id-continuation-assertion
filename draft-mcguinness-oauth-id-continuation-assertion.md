@@ -737,7 +737,7 @@ root ID-JAGs, see Section 9.11.2 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}. Without `cnf` on a
 root ID-JAG, local policy determines access token binding.
 
-### Hop Acceptance {#hop-activation}
+### Hops and RAS Authorizations {#hop-activation}
 
 The IdP learns that a RAS accepted an ID-JAG and permits continuation only
 from the CAI's assertion. If the RAS never accepted the ID-JAG, an
@@ -1142,7 +1142,7 @@ All other requirements in {{assertion-issuance}} apply. The method
 supplies the IdP issuer identifier matching `aud` for client
 verification under {{idp-issuer-validation}}.
 
-### Validating the IdP Issuer Identifier {#idp-issuer-validation}
+### Verifying Trust in the IdP {#idp-issuer-validation}
 
 The client MUST verify, independently of the CAI response, that it trusts
 the identified IdP for continuation before doing either of the following.
@@ -1244,7 +1244,7 @@ The IdP MUST bind the ID-JAG it issues to the key identified by
 new assertion bound to the new key. Rotating a separate client
 authentication credential does not require a new assertion.
 
-### Actor Identity {#client-identity}
+### Actor Identity Mapping {#client-identity}
 
 The actor MUST authenticate as an OAuth client whose credential
 resolves to its canonical (`iss`, `sub`) pair. The canonical `iss`
@@ -1413,7 +1413,7 @@ At this step, the IdP can use any verification key configured for the
 issuer. After resolving the handle, it checks that it trusts the issuer
 and key for the hop's tenant and RAS ({{validation}}).
 
-#### Replay Prevention {#validation-replay}
+#### Replay Prevention and Idempotent Retry {#validation-replay}
 
 The IdP MUST issue at most one grant per assertion, even for concurrent
 requests. The pair (`iss`, `jti`) identifies the assertion, so different
@@ -2095,7 +2095,7 @@ CAI. The IdP obtains the keys that verify its assertions from `jwks_uri`
 A RAS that supports `jwt-dpop` but does not implement continuation
 omits the continuation grant profile from any metadata it publishes.
 
-## Issuer Trust Configuration {#issuer-trust}
+## CAI Trust Configuration {#issuer-trust}
 
 The IdP configures trust as follows.
 
@@ -3149,7 +3149,7 @@ of the handle. This specification defines no carrier schema
 }
 ~~~
 
-### Continuation Assertion Request to the Gateway CAI {#example-ica}
+### TicketWorker requests an assertion from the Gateway CAI {#example-ica}
 
 TicketWorker presents the Transaction Token as `subject_token`.
 It never receives AgentApp's access token.
