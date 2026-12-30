@@ -1500,8 +1500,7 @@ is present, even with `authorization_details`.
 | Details only | At least one detail derived from the request | `invalid_authorization_details` |
 | Neither | A policy default scope (Section 3.3 of {{RFC6749}}) | `invalid_scope` |
 
-Details-only requests need no default scope (Section 3.1 of
-{{RFC9396}}).
+Details-only requests need no default scope.
 
 If grant processing fails for several reasons, the IdP returns
 `invalid_authorization_details` when any detail has an unsupported type
@@ -1519,8 +1518,8 @@ describes this error for the initial token exchange.
 
 The IdP constructs the ID-JAG under Section 3.1 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}. Sections 5.2, 6.2,
-and 6.4 of that profile govern subject resolution and target tenant
-selection. The following claims take their values from the sources shown.
+and 6.4 of that profile govern the subject identifier and target tenant.
+The following claims take their values from the sources shown.
 {{onward-subject}} specifies when `tenant` and the authentication context
 are present.
 
@@ -1568,7 +1567,7 @@ another specification profiles their use.
 
 A grant without a nested `act` can still have earlier hops
 ({{security-actor-chain}}). Hop counts ({{lifecycle-limits}}) are
-independent of visible actor limits under Sections 3.1 and 3.6.1 of
+independent of visible actor limits under Section 3.6.1 of
 {{I-D.ietf-oauth-actor-profile}}. Implementing these rules does not by
 itself require support for that profile.
 
