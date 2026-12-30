@@ -645,7 +645,7 @@ following conditions are met.
 * The new chain would respect every applicable limit
   ({{lifecycle-limits}}).
 
-When establishing the chain, the IdP records the chain authorization
+When establishing the chain, the IdP fixes the chain authorization
 ({{chain-authorization}}) and MUST include the root handle
 ({{chain-id}}).
 
@@ -654,12 +654,11 @@ handle. It issues any otherwise authorized ID-JAG under the base
 profile. The missing handle signals the outcome without identifying the
 failed condition.
 
-A session that has ended, or that the IdP has no record of, provides no
-anchor. If session, grant, chain, hop, or limit state that the IdP needs
-is temporarily unavailable, the IdP rejects the exchange with HTTP 503
-instead of issuing an ID-JAG without a handle ({{error-response}}). The
-IdP needs no chain state when policy does not permit continuation or no
-anchor exists.
+A session that has ended, or that the IdP cannot identify, provides no
+anchor. If information needed to establish the chain is temporarily
+unavailable, the IdP returns HTTP 503 instead of an ID-JAG without a
+handle ({{error-response}}). An outage does not affect an exchange that is
+already ineligible for continuation.
 
 If the root client repeats the exchange after a lost response, the IdP
 MAY establish another chain under the same conditions. If the IdP instead

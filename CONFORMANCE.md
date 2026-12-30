@@ -979,18 +979,18 @@ Unless a case says otherwise, assume:
 ### 48. Identity assertion without a session identifier
 
 * State: tenant policy permits continuation, and no shared hop-count
-  limit applies. The IdP records the session in which it issued each ID
-  Token.
+  limit applies. The IdP can identify the session in which it issued each
+  ID Token.
 * Request: a root exchange with an ID Token that has no `sid`.
-* Response: if the recorded session is active, an ID-JAG with a handle.
+* Response: if that session is active, an ID-JAG with a handle.
 * Resulting state: a chain anchored to that session.
-* Contrast: the IdP keeps no such record, or the recorded session has
+* Contrast: the IdP cannot identify the session, or the session has
   ended. The subject token resolves to no anchor, so the IdP establishes
   no chain. Any otherwise authorized ID-JAG has no handle.
-* Contrast: the IdP needs the record but its lookup is temporarily
-  unavailable. The response is HTTP 503, not an ID-JAG without a handle.
+* Contrast: the IdP temporarily cannot look up the session. The response
+  is HTTP 503, not an ID-JAG without a handle.
 * Contrast: tenant policy does not permit continuation. The IdP does not
-  need the record, so an outage does not affect the response.
+  need the session, so an outage does not affect the response.
 * Sections: 4.1.2, 4.4.7, 5.2.
 
 ## Actor Mapping
