@@ -3331,10 +3331,14 @@ The authors seek feedback on the following questions.
 
 3. What should the root exchange fix? The chain authorization determines
    the permitted actors, targets, and access, or leaves each of them to
-   current policy ({{chain-authorization}}). Should a
-   policy change be able to expand an active chain? Should the root client
-   be able to require or prevent continuation? Should the IdP be able to
-   apply different restrictions to RAS authorizations that share a hop? See
+   current policy ({{chain-authorization}}).
+
+   * Should a policy change be able to expand an active chain?
+   * Should the root client be able to require or prevent continuation?
+   * Should the IdP be able to apply different restrictions to RAS
+     authorizations that share a hop?
+
+   See
    [#106](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/106)
    and [#255](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/255).
 
@@ -3363,11 +3367,14 @@ The authors seek feedback on the following questions.
   [#107](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/107).
 
 * Continuation limits. Each new ID-JAG issued for a recurring task uses a
-  hop, so the task can exhaust its chain ({{lifecycle-limits}}). Should
-  limits treat such tasks differently, for example by bounding the age of
-  the hop being continued? Should this specification define how limits are
-  shared across chains? Should the IdP identify the limit that prevented
-  continuation? See
+  hop, so the task can exhaust its chain ({{lifecycle-limits}}).
+
+  * Should limits treat such tasks differently, for example by bounding
+    the age of the hop being continued?
+  * Should this specification define how limits are shared across chains?
+  * Should the IdP identify the limit that prevented continuation?
+
+  See
   [#142](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/142)
   and [#145](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/145).
 
