@@ -957,7 +957,7 @@ Unless a case says otherwise, assume:
   does not ask for a broader gateway scope.
 * Contrast: ToolGateway's policy does not permit this caller to use the
   ticket tool. ToolGateway refuses the request without requesting an
-  assertion or using a cached token.
+  assertion or using a cached token that covers the request.
 * Sections: 4.3.1.1, 4.4.6, B.1.7.
 
 ## Session Identifiers

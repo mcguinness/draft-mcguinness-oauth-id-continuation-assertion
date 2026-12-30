@@ -821,8 +821,9 @@ use a different key. The CAI does not compare the two keys
 ({{security-pop}}).
 
 For a direct request, the client MUST verify that its caller is
-authorized to request the operation before it requests an assertion or
-uses an ID-JAG or access token from an earlier call.
+authorized to request the operation before requesting an assertion or
+using an ID-JAG, access token, or refresh token obtained for an earlier
+call.
 
 #### Issuance Checks {#issuance-checks}
 
@@ -2212,7 +2213,9 @@ actor has broader access under another chain ({{chain-authorization}}).
 The audience and scope of the incoming access token do not limit onward
 access. A caller can therefore misuse even an uncompromised workload
 that does not check the caller's authorization
-({{assertion-client-auth}}).
+({{assertion-client-auth}}). For a forwarded request, the workload that
+receives the original call checks the caller's authorization before
+assigning the work.
 
 A compromised workload that holds a valid token for its API can request
 any access that the chain authorization and current policy permit it to
