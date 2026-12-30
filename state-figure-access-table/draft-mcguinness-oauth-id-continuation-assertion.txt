@@ -861,18 +861,6 @@ Table of Contents
    whether withdrawing the original authorization also ends the task
    authorization.
 
-   In the following figure, RAS A accepts the same ID-JAG twice and
-   permits continuation only from the first authorization and its task.
-
-   IdP                     RAS A
-
-   H0 (root ID-JAG) --+--> Authorization 1: bound to H0
-                      |      |
-                      |      +--> Task authorization: bound to H0,
-                      |           with its own status and lifetime
-                      |
-                      +--> Authorization 2: not bound
-
    The RAS exposes the binding only within its trust domain
    (Section 4.2.2).
 
@@ -886,6 +874,17 @@ Table of Contents
    The validated issuer, handle, and tenant claim, if present, identify
    the grant.  The RAS decides separately for each resulting
    authorization whether to bind the handle.
+
+   In the following figure, RAS A accepts the same ID-JAG twice and
+   permits continuation only from the first authorization and its task.
+
+   IdP                     RAS A
+
+   H0 (root hop) -----+--> Authorization 1: handle bound
+                      |      |
+                      |      +--> Task authorization: handle bound
+                      |
+                      +--> Authorization 2: handle not bound
 
 4.2.2.  Handle Disclosure
 
@@ -2116,26 +2115,28 @@ Table of Contents
       policy change can then expand access while the chain is active
       (Section 7.2).
 
-   The first form is the default.  When the chain authorization records
-   the permitted targets, it also records one of these forms for the
-   access at each target.  The following table shows the access the IdP
-   can permit at an eligible target.
+   The first form is the default.  The following table shows the access
+   the IdP can permit at an eligible target.
 
-    +===================================+=============================+
-    | Recorded for access at the target | Access the IdP can permit   |
-    +===================================+=============================+
-    | Specific access, or no access     | Only recorded access that   |
-    |                                   | current policy also permits |
-    +-----------------------------------+-----------------------------+
-    | Current policy determines access  | Access that current policy  |
-    |                                   | permits                     |
-    +-----------------------------------+-----------------------------+
-    | Nothing, and the permitted        | None                        |
-    | targets are recorded              |                             |
-    +-----------------------------------+-----------------------------+
-    | Nothing, and current policy       | Access that current policy  |
-    | determines the targets            | permits                     |
-    +-----------------------------------+-----------------------------+
+   +=================+===================+=============================+
+   | Permitted       | Access recorded   | Access the IdP can permit   |
+   | targets         | for the target    |                             |
+   +=================+===================+=============================+
+   | Either form     | Specific          | Recorded permissions that   |
+   |                 | permissions       | current policy also permits |
+   +-----------------+-------------------+-----------------------------+
+   | Either form     | No access         | None                        |
+   |                 | permitted         |                             |
+   +-----------------+-------------------+-----------------------------+
+   | Either form     | Current policy    | What current policy permits |
+   |                 | determines access |                             |
+   +-----------------+-------------------+-----------------------------+
+   | Recorded        | Nothing recorded  | None                        |
+   +-----------------+-------------------+-----------------------------+
+   | Current policy  | Nothing recorded  | What current policy permits |
+   | determines      |                   |                             |
+   | them            |                   |                             |
+   +-----------------+-------------------+-----------------------------+
 
                                   Table 4
 
