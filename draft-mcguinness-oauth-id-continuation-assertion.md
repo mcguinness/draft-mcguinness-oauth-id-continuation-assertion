@@ -240,6 +240,11 @@ decision for each grant. The target RAS trusts the IdP and need not trust
 the preceding RAS or CAI. This requires the IdP to be available for every
 new grant.
 
+Section 2.5 of {{RFC10092}} compares the requested scopes with those of
+the subject token. The assertion carries no scope, so the IdP checks the
+request against the chain authorization and current policy instead
+({{chain-authorization}}).
+
 ### Transaction Tokens {#relationship-transaction-tokens}
 
 A Transaction Token {{I-D.ietf-oauth-transaction-tokens}} carries the
