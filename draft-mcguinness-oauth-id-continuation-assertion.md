@@ -1925,12 +1925,13 @@ access (resources, scopes, and authorization details).
 Current policy can always deny what the chain permits. A policy change
 MUST NOT expand what an active chain permits, unless the chain
 authorization leaves that choice to current policy
-({{security-authorization}}).
+({{security-authorization}}). The chain authorization can leave actors,
+targets, and the access at each target to current policy independently.
 
 For example, a chain permits only RAS B, and tenant policy later also
-permits RAS E. The chain still excludes RAS E. If the chain
-authorization leaves the choice of targets to current policy, the chain
-can then reach RAS E.
+permits RAS E. The chain still excludes RAS E. If current policy
+determines the targets, RAS E becomes eligible, subject to the chain's
+access restrictions.
 
 Root audience and scope alone neither authorize nor limit later
 targets. RAS permissions and CAI attestation confer no onward access.
