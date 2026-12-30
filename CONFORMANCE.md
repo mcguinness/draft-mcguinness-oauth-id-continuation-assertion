@@ -470,7 +470,8 @@ Unless a case says otherwise, assume:
   JWK Set does not contain the assertion's `kid`. The IdP refreshes the
   set, finds the key, and continues with validation (6.3). The result is
   the same if the assertion has no `kid` and no cached key verifies its
-  signature.
+  signature. If a rate limit prevents the refresh and the cached set is
+  still usable, the response is `invalid_request` (check 2).
 * Contrast: the IdP knows that the user's account is disabled or that the
   client has no identifier at the target RAS. A first presentation
   results in `access_denied` (check 7).

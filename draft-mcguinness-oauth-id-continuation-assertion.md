@@ -2111,7 +2111,10 @@ remotely obtained keys before rejecting the assertion. Otherwise, a
 client could treat a routine key change at the CAI as a permanent
 failure ({{permanent-failure}}). If the refresh fails, the keys are
 temporarily unavailable ({{error-response}}). The IdP can limit how
-often assertions cause a refresh.
+often assertions cause a refresh. If the limit prevents a refresh, the IdP
+uses its cached keys, and an assertion they do not verify fails with
+`invalid_request`. If the IdP has no usable cached keys, the keys are
+temporarily unavailable.
 
 # Security Considerations {#security}
 
