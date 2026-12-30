@@ -1279,20 +1279,17 @@ Table of Contents
    Without this check, a compromised CAI could direct the client to a
    URL or token endpoint of its choice.
 
-   If the IdP publishes metadata, the client does the following.
+   If the IdP publishes metadata, the client retrieves it using the
+   issuer identifier and the oauth-authorization-server well-known URI
+   suffix (Section 3 of [RFC8414]).  If that location does not return
+   status code 200 with content type application/json, the client MAY
+   use the location defined in Section 4 of [OIDC.Discovery] instead.
 
-   1.  Retrieve the metadata using the issuer identifier and the oauth-
-       authorization-server well-known URI suffix (Section 3 of
-       [RFC8414]).  If that location does not return status code 200
-       with content type application/json, the client MAY use the
-       location defined in Section 4 of [OIDC.Discovery] instead.
-
-   2.  Before sending the assertion or client credentials to the
-       metadata's token_endpoint, the client MUST verify that the
-       metadata's issuer exactly matches the issuer identifier.  If the
-       document from either location is malformed or its issuer is
-       missing or different, the client stops and does not try the other
-       location.
+   Before sending the assertion or client credentials to the metadata's
+   token_endpoint, the client MUST verify that the metadata's issuer
+   exactly matches the issuer identifier.  If the document from either
+   location is malformed or its issuer is missing or different, the
+   client stops and does not try the other location.
 
    If the IdP publishes no metadata, the client uses configuration bound
    to the issuer identifier.  In either case, it establishes that the
@@ -1589,10 +1586,8 @@ Table of Contents
    remaining lifetime.
 
    A matching retry can therefore recover the original ID-JAG even when
-   current policy would deny a new grant.  For example, suppose the
-   assertion identifies H0 and the IdP issued the ID-JAG for H1.
-   Revoking only H1 does not prevent recovery of that ID-JAG.  H1
-   remains revoked.
+   current policy would deny a new grant.  Revoking only the child hop
+   does not prevent recovery.  The child remains revoked.
 
    Single use establishes neither RAS acceptance nor evidence freshness
    (Section 4.3.2).
@@ -2090,14 +2085,10 @@ Table of Contents
    The chain authorization can leave actors, targets, and the access at
    each target to current policy independently.
 
-   For example, suppose tenant policy changes to also permit
-   tickets.write at a target RAS.
-
-   *  If the chain permits only tickets.read there, the IdP still denies
-      tickets.write.
-
-   *  If the chain leaves access at that RAS to current policy, the IdP
-      can now grant tickets.write.
+   For example, a chain permits only RAS B, and tenant policy later also
+   permits RAS E.  The chain still excludes RAS E.  If current policy
+   determines the targets, RAS E becomes eligible, subject to the
+   chain's access restrictions.
 
    Root audience and scope alone neither authorize nor limit later
    targets.  RAS permissions and CAI attestation confer no onward
@@ -2145,17 +2136,16 @@ Table of Contents
 
    A chain ends permanently when any of the following occurs.
 
-   *  The chain reaches its maximum lifetime.
+   *  It reaches its maximum lifetime.
 
-   *  The session or OAuth grant that anchors the chain ends, expires,
-      or is revoked.  This ends every chain with that anchor
-      (Section 5.2).
+   *  Its anchor ends, expires, or is revoked (Section 5.2).  This ends
+      every chain with that anchor.
 
    *  The IdP observes that the tenant has withdrawn permission to
-      continue the chain.
+      continue it.
 
-   *  The IdP revokes the chain.  This does not affect other chains,
-      even with the same anchor.
+   *  The IdP revokes it.  Other chains are unaffected, even with the
+      same anchor.
 
    Revoking a subtree stops continuation from the selected hop and its
    descendants.  An actor can still obtain an equivalent ID-JAG through
@@ -2163,8 +2153,8 @@ Table of Contents
 
    The following changes alone do not end the chain.
 
-   *  A change to root exchange, actor, or target policy, including
-      which clients can establish chains.
+   *  Changes to root exchange, actor, or target policy, including which
+      clients can establish chains.
 
    *  Disabling the user's account at the IdP.  While the account is
       disabled, the IdP issues no new ID-JAGs in the user's chains.
@@ -2308,13 +2298,10 @@ Table of Contents
    are temporarily unavailable (Section 4.4.7).
 
    The IdP can limit how often assertions cause a refresh.  If the limit
-   prevents a refresh, the IdP does one of the following.
-
-   *  If the cached JWK Set is still usable, the IdP validates the
-      assertion against that set and returns invalid_request if
-      verification fails.
-
-   *  Otherwise, the IdP returns HTTP 503.
+   prevents a refresh and the cached JWK Set is still usable, the IdP
+   validates the assertion against that set and returns invalid_request
+   if verification fails.  Without a usable cached JWK Set, it returns
+   HTTP 503.
 
 7.  Security Considerations
 
@@ -2923,9 +2910,8 @@ A.1.  Minimal Implementation
    |                    | CAI uses evidence from the RAS              |
    |                    | (Section 4.3.2.1).                          |
    +--------------------+---------------------------------------------+
-   | Continuing client  | Make the three requests listed below, and   |
-   |                    | handle errors and lost responses            |
-   |                    | (Section 4.6).                              |
+   | Continuing client  | Make the three requests below and handle    |
+   |                    | errors and lost responses (Section 4.6).    |
    +--------------------+---------------------------------------------+
    | Target RAS         | Support jwt-dpop even if it ignores handles |
    |                    | (Section 4.5).                              |
@@ -2933,19 +2919,15 @@ A.1.  Minimal Implementation
 
                                  Table 4
 
-   The continuing client signs a fresh DPoP proof with the same key for
-   each of the following requests.
+   The continuing client uses the same DPoP key for all three requests.
 
-   1.  Request an assertion from the CAI (Section 4.3.3.1) and check the
-       response (Section 4.3.3.3).  Before retrieving the IdP's metadata
-       or sending it the assertion or client credentials, verify trust
-       in the IdP (Section 4.3.5).
+   1.  Request an assertion (Section 4.3.3.1) and check the response
+       (Section 4.3.3.3).
 
-   2.  Exchange the assertion at the IdP (Section 4.4.1) and check the
-       response (Section 4.4.6).
+   2.  Verify trust in the IdP (Section 4.3.5), exchange the assertion
+       (Section 4.4.1), and check the response (Section 4.4.6).
 
-   3.  Redeem the ID-JAG at the target RAS, unless the client detects a
-       missing or mismatched key binding (Section 4.5).
+   3.  Redeem the ID-JAG (Section 4.5).
 
    The IdP and the RAS each keep their own authorization state and do
    not need to synchronize it (Section 4.2.1).  The IdP enforces single
@@ -3474,9 +3456,9 @@ B.2.  Forwarded Request with a Separate CAI
    ToolGateway forwards the request for ticket 1234 to TicketWorker.
    TicketWorker uses its own credentials and DPoP key.  It first
    presents a Transaction Token to its configured CAI.  The IdP trusts
-   this separate Gateway CAI for GatewayRAS in tenant-123.  TicketWorker
-   then exchanges the assertion at the IdP and redeems the ID-JAG at
-   TrackerRAS, as ToolGateway does in Appendix B.1.5 and Appendix B.1.6.
+   this separate Gateway CAI for GatewayRAS in tenant-123.  It then
+   exchanges the assertion and redeems the ID-JAG as in Appendix B.1.5
+   and Appendix B.1.6.
 
 B.2.1.  ToolGateway Forwards the Request
 
@@ -3636,11 +3618,11 @@ B.3.2.  Scheduled Run
 
 B.3.3.  A Target Outside the Chain Authorization
 
-   On a run before the chain reaches its limit, TicketWorker tries to
-   include the ticket's attachment in the summary.  It uses a fresh
-   assertion to request files.read at FilesRAS.  The IdP trusts
-   FilesRAS, which supports jwt-dpop.  Tenant policy permits the
-   request, but this chain excludes FilesRAS (Section 4.4.4.3).
+   Before reaching the limit, TicketWorker tries to add the ticket's
+   attachment to a summary.  It uses a fresh assertion to request
+   files.read at FilesRAS.  The IdP trusts FilesRAS, which supports jwt-
+   dpop.  Tenant policy permits the request, but this chain excludes
+   FilesRAS (Section 4.4.4.3).
 
    HTTP/1.1 400 Bad Request
    Content-Type: application/json
