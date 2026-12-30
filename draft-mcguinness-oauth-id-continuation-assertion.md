@@ -1809,7 +1809,9 @@ Only `invalid_continuation` establishes permanent failure of the
 presented hop. An ended chain requires a new, authorized root
 exchange with an active anchor ({{root-establishment}}). A client
 without a suitable subject token depends on the root client for
-that exchange. Old handles remain unusable.
+that exchange. Old handles remain unusable, even if the caller redeems
+the same ID-JAG again. A scheduled task also needs a new task
+authorization.
 
 If a well-formed request with a fresh assertion again fails with
 `invalid_request`, possible causes include the following.
