@@ -481,12 +481,11 @@ Unless a case says otherwise, assume:
 * Contrast: the IdP knows that the user's account is disabled or that the
   client has no identifier at the target RAS. A first presentation
   results in `access_denied` (check 7).
-* Variant: a root exchange that would establish a chain while chain,
-  hop, or limit state it needs is unavailable gets 503. The IdP
-  does not issue an ID-JAG without a handle instead. A root exchange
-  that tenant policy does not permit to continue, or whose subject
-  token resolves to no anchor, gets an ordinary ID-JAG
-  without that state.
+* Variant: chain, hop, or limit state needed to establish a chain is
+  unavailable during a root exchange. The response is an otherwise
+  authorized ID-JAG without a handle, or HTTP 503. A root exchange that
+  tenant policy does not permit to continue, or whose subject token
+  resolves to no anchor, gets an ordinary ID-JAG without that state.
 * Sections: 4.1.2, 4.4.4, 4.4.4.1, 4.4.4.2, 4.4.4.3, 4.4.7, 5.3, 5.4,
   6.3.
 
@@ -991,8 +990,11 @@ Unless a case says otherwise, assume:
 * Contrast: the IdP determines that the ID Token identifies no session, or
   that the session has ended. There is no anchor, so the IdP establishes
   no chain. Any otherwise authorized ID-JAG has no handle.
-* Contrast: the IdP temporarily cannot look up the session. The response
-  is HTTP 503, not an ID-JAG without a handle.
+* Contrast: the IdP temporarily cannot look up the session, which it needs
+  only to establish the chain. The response is an otherwise authorized
+  ID-JAG without a handle, or HTTP 503.
+* Contrast: the IdP temporarily cannot validate the ID Token itself. The
+  IdP issues no ID-JAG.
 * Contrast: tenant policy does not permit continuation. The IdP does not
   need the session, so an outage does not affect the response.
 * Sections: 4.1.2, 4.4.7, 5.2.
