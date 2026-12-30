@@ -3980,10 +3980,10 @@ needs a fresh assertion and a new ID-JAG, which adds a hop.<a href="#section-4.6
 <p id="section-5-1">While a chain is active, the IdP can resolve the handle of every hop in
 it. After the chain ends, no hop can continue, and its handles might no
 longer resolve.<a href="#section-5-1" class="pilcrow">¶</a></p>
-<p id="section-5-2">Ending a chain or revoking part of it does not invalidate ID-JAGs or
-access tokens already issued. A client can redeem an ID-JAG until it
-expires, and the resulting access token, or a refresh token if the RAS
-issues one, can outlast the chain.<a href="#section-5-2" class="pilcrow">¶</a></p>
+<p id="section-5-2">Ending a chain or revoking part of it does not invalidate previously
+issued ID-JAGs or access tokens. An unexpired ID-JAG can still be redeemed
+subject to RAS policy. Access tokens and refresh tokens can outlast the
+chain.<a href="#section-5-2" class="pilcrow">¶</a></p>
 <p id="section-5-3">The following figure shows an example chain in which RAS A and RAS B
 permit continuation.<a href="#section-5-3" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="section-5-4">
@@ -4014,11 +4014,12 @@ access (resources, scopes, and authorization details).<a href="#section-5.1-1" c
 <p id="section-5.1-2">Current policy can always deny what the chain permits. A policy change
 <span class="bcp14">MUST NOT</span> expand what an active chain permits, unless the chain
 authorization leaves that choice to current policy
-(<a href="#security-authorization" class="auto internal xref">Section 7.2</a>).<a href="#section-5.1-2" class="pilcrow">¶</a></p>
+(<a href="#security-authorization" class="auto internal xref">Section 7.2</a>). The chain authorization can leave actors,
+targets, and the access at each target to current policy independently.<a href="#section-5.1-2" class="pilcrow">¶</a></p>
 <p id="section-5.1-3">For example, a chain permits only RAS B, and tenant policy later also
-permits RAS E. The chain still excludes RAS E. If the chain
-authorization leaves the choice of targets to current policy, the chain
-can then reach RAS E.<a href="#section-5.1-3" class="pilcrow">¶</a></p>
+permits RAS E. The chain still excludes RAS E. If current policy
+determines the targets, RAS E becomes eligible, subject to the chain's
+access restrictions.<a href="#section-5.1-3" class="pilcrow">¶</a></p>
 <p id="section-5.1-4">Root audience and scope alone neither authorize nor limit later
 targets. RAS permissions and CAI attestation confer no onward access.<a href="#section-5.1-4" class="pilcrow">¶</a></p>
 <p id="section-5.1-5">If several RAS authorizations share a hop and a continuing actor, the
@@ -4096,9 +4097,10 @@ another active hop, such as the parent.<a href="#section-5.3-3.5.1" class="pilcr
           <li class="normal" id="section-5.3-3.6">
             <p id="section-5.3-3.6.1">RAS authorization. When a RAS withdraws an authorization or its handle
 binding, the CAI stops issuing assertions for it once it observes the
-change (<a href="#handle-propagation" class="auto internal xref">Section 4.3.2</a>). Assertions already issued, other
-authorizations on the hop, and descendants at other RASes are
-unaffected.<a href="#section-5.3-3.6.1" class="pilcrow">¶</a></p>
+change (<a href="#handle-propagation" class="auto internal xref">Section 4.3.2</a>). Withdrawal does not by itself
+invalidate existing assertions or affect other authorizations on the
+hop or its descendants. The RAS determines whether a derived task
+authorization also ends (<a href="#hop-activation" class="auto internal xref">Section 4.2.1</a>).<a href="#section-5.3-3.6.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 </section>
@@ -4363,7 +4365,9 @@ current policy (<a href="#chain-authorization" class="auto internal xref">Sectio
 expand the access of an existing chain, including one that outlives
 logout.<a href="#section-7.2-4" class="pilcrow">¶</a></p>
 <p id="section-7.2-5">A looping or compromised workload can exhaust the chain's hop count. A
-rate limit slows exhaustion (<a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>).<a href="#section-7.2-5" class="pilcrow">¶</a></p>
+rate limit slows exhaustion (<a href="#lifecycle-limits" class="auto internal xref">Section 5.4</a>). If ended chains do not
+count toward a limit shared across chains, repeatedly establishing new
+chains can bypass that limit.<a href="#section-7.2-5" class="pilcrow">¶</a></p>
 <p id="section-7.2-6">A substituted handle could continue the wrong user's chain. The CAI
 guards against this in three ways.<a href="#section-7.2-6" class="pilcrow">¶</a></p>
 <ul class="normal">

@@ -2055,10 +2055,10 @@ Table of Contents
    in it.  After the chain ends, no hop can continue, and its handles
    might no longer resolve.
 
-   Ending a chain or revoking part of it does not invalidate ID-JAGs or
-   access tokens already issued.  A client can redeem an ID-JAG until it
-   expires, and the resulting access token, or a refresh token if the
-   RAS issues one, can outlast the chain.
+   Ending a chain or revoking part of it does not invalidate previously
+   issued ID-JAGs or access tokens.  An unexpired ID-JAG can still be
+   redeemed subject to RAS policy.  Access tokens and refresh tokens can
+   outlast the chain.
 
    The following figure shows an example chain in which RAS A and RAS B
    permit continuation.
@@ -2087,11 +2087,13 @@ Table of Contents
    Current policy can always deny what the chain permits.  A policy
    change MUST NOT expand what an active chain permits, unless the chain
    authorization leaves that choice to current policy (Section 7.2).
+   The chain authorization can leave actors, targets, and the access at
+   each target to current policy independently.
 
    For example, a chain permits only RAS B, and tenant policy later also
-   permits RAS E.  The chain still excludes RAS E.  If the chain
-   authorization leaves the choice of targets to current policy, the
-   chain can then reach RAS E.
+   permits RAS E.  The chain still excludes RAS E.  If current policy
+   determines the targets, RAS E becomes eligible, subject to the
+   chain's access restrictions.
 
    Root audience and scope alone neither authorize nor limit later
    targets.  RAS permissions and CAI attestation confer no onward
@@ -2159,9 +2161,10 @@ Table of Contents
 
    *  RAS authorization.  When a RAS withdraws an authorization or its
       handle binding, the CAI stops issuing assertions for it once it
-      observes the change (Section 4.3.2).  Assertions already issued,
-      other authorizations on the hop, and descendants at other RASes
-      are unaffected.
+      observes the change (Section 4.3.2).  Withdrawal does not by
+      itself invalidate existing assertions or affect other
+      authorizations on the hop or its descendants.  The RAS determines
+      whether a derived task authorization also ends (Section 4.2.1).
 
 5.4.  Continuation Limits
 
@@ -2376,7 +2379,9 @@ Table of Contents
    access of an existing chain, including one that outlives logout.
 
    A looping or compromised workload can exhaust the chain's hop count.
-   A rate limit slows exhaustion (Section 5.4).
+   A rate limit slows exhaustion (Section 5.4).  If ended chains do not
+   count toward a limit shared across chains, repeatedly establishing
+   new chains can bypass that limit.
 
    A substituted handle could continue the wrong user's chain.  The CAI
    guards against this in three ways.
