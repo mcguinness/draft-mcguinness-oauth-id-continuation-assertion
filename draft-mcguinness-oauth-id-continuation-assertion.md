@@ -722,9 +722,9 @@ MUST process it as follows.
    possession, or both, as that section requires. For a multi-tenant
    IdP, validate `tenant` (Sections 4.4.1 and 6.1 of that profile).
 2. If local policy explicitly permits continuation from the resulting
-   authorization, bind `identity_continuation_handle`, the ID-JAG's
-   issuer, its `tenant` claim if present, and any confirmed key to the
-   authorization state. Otherwise, leave the handle unbound.
+   authorization, bind `identity_continuation_handle` to it, together
+   with the ID-JAG's issuer and any `tenant` claim. Otherwise, leave the
+   handle unbound.
 3. If the ID-JAG contains `cnf.jkt`, bind the access token to that key
    and set `token_type` to `DPoP` (Section 5 of {{RFC9449}}). Never issue
    a bearer token in this case, even if the handle remains unbound.
@@ -741,22 +741,19 @@ root ID-JAG, local policy determines access token binding.
 
 ### Hop Acceptance {#hop-activation}
 
-The IdP records issuance. The RAS records acceptance and decides
-whether to bind the handle. The trusted CAI attests to both acceptance
-and binding, so the IdP needs no separate acceptance claim or state
-synchronization. If the RAS never accepted the ID-JAG, an uncompromised
-RAS and CAI cannot supply the required evidence ({{security-topology}}),
-so continuation from that hop fails closed.
+The IdP learns that a RAS accepted an ID-JAG and permits continuation only
+from the CAI's assertion. If the RAS never accepted the ID-JAG, an
+uncompromised RAS and CAI cannot supply the required evidence
+({{security-topology}}), so continuation from that hop fails.
 
-If the RAS binds the handle to the authorization that results from
-redemption, it MUST do so together with issuing the access token.
+If the RAS binds the handle, the access token supports continuation from
+the time the RAS issues it.
 
 When a client uses the bound authorization to create a task, the RAS can
-create a durable authorization for the task. It binds the same handle,
-issuer, and `tenant` value, if any, to the task authorization. The task
-authorization has its own status and lifetime, so it can remain active
-after the access token expires. The RAS decides whether withdrawing the
-original authorization also ends the task authorization.
+create a durable authorization for the task with the same binding. The
+task authorization has its own status and lifetime, so it can remain
+active after the access token expires. The RAS decides whether withdrawing
+the original authorization also ends the task authorization.
 
 The RAS exposes the binding only within its trust domain
 ({{handle-disclosure}}).
@@ -766,11 +763,9 @@ support continuation from the hop of a different ID-JAG. Otherwise, a
 token could be used to avoid the revocation and restrictions of its own
 chain.
 
-The RAS MUST associate all successful redemptions of the same
-continuation-capable ID-JAG, including retries, with the same hop. The
-validated issuer, handle, and `tenant` claim, if present, identify the
-grant. The RAS decides separately for each resulting authorization
-whether to bind the handle.
+If the RAS accepts the same ID-JAG more than once, every resulting
+authorization belongs to the same hop. The RAS decides separately for each
+authorization whether to bind the handle.
 
 In the following figure, RAS A accepts the same ID-JAG twice and permits
 continuation only from the first authorization and its task.
