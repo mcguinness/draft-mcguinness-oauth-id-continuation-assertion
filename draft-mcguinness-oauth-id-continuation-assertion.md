@@ -2100,10 +2100,8 @@ The IdP configures trust as follows.
 If the CAI uses the issuer identifier of an OAuth authorization server,
 the IdP obtains the CAI's signing keys from the `jwks_uri` in that
 server's metadata ({{RFC8414}}). For CAIs without such a `jwks_uri`, the
-IdP uses authenticated configuration. The IdP MUST refresh remotely
-obtained keys under a bounded cache policy. Once the refresh takes
-effect, a key removed from the JWK Set can no longer validate
-assertions.
+IdP uses authenticated configuration. After the CAI removes a key from
+its JWK Set, the IdP MUST stop accepting that key within a bounded time.
 
 If no cached key matches an assertion's `kid`, or if the assertion has no
 `kid` and no cached key verifies its signature, the IdP SHOULD refresh
