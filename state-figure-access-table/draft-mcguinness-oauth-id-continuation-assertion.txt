@@ -2086,44 +2086,22 @@ Table of Contents
 
 5.1.  Chain Authorization
 
-   When establishing a chain, the IdP MUST record the following.
+   The chain authorization is fixed when the IdP establishes the chain.
+   It identifies the user, the tenant, the root client (Section 4.1.4),
+   the authentication context available at the root exchange (auth_time,
+   acr, amr), the anchor (Section 5.2), and any maximum chain lifetime
+   (Section 5.3).  It also determines what the chain permits: which
+   actors may continue, to which targets, and with what access
+   (resources, scopes, and authorization details).
 
-   *  The authenticated user and tenant.
+   Current policy can always deny what the chain permits.  A policy
+   change MUST NOT expand what an active chain permits, unless the chain
+   authorization leaves that choice to current policy (Section 7.2).
 
-   *  The authenticated root client (Section 4.1.4).
-
-   *  The authentication context available at the root exchange
-      (auth_time, acr, amr).
-
-   *  The anchor (Section 5.2).
-
-   *  The maximum chain lifetime, if any (Section 5.3).
-
-   *  What the chain permits: the actors that may continue, the targets,
-      and the access at each target (resources, scopes, and
-      authorization details).
-
-   The recorded values remain fixed for the chain's lifetime.  Their
-   representation is implementation-specific.
-
-   For the actors, the targets, and the access at each target, the IdP
-   records either the permitted values or that current policy determines
-   them.
-
-   *  If the IdP records the permitted values, current policy can deny
-      any of them but cannot add to them.
-
-   *  If current policy determines them, a policy change can expand
-      access while the chain is active (Section 7.2).
-
-   The chain permits nothing that the IdP has neither recorded as
-   permitted nor left to current policy.
-
-   For example, a chain permits RAS B with the scope tickets.read.
-   Tenant policy later also permits tickets.write at RAS B and access to
-   RAS E.  The chain still permits only tickets.read at RAS B.  If the
-   chain authorization had left the targets and access to current
-   policy, the chain would permit all three.
+   For example, a chain permits only RAS B, and tenant policy later also
+   permits RAS E.  The chain still excludes RAS E.  If the chain
+   authorization leaves the choice of targets to current policy, the
+   chain can then reach RAS E.
 
    Root audience and scope alone neither authorize nor limit later
    targets.  RAS permissions and CAI attestation confer no onward
