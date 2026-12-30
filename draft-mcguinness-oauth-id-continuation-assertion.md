@@ -1887,22 +1887,14 @@ Retrying the exchange does not make a later API call idempotent.
 
 # Chain Authorization and Lifetime {#lifecycle}
 
-A chain is active only while its anchor is valid ({{lifecycle-anchors}}).
-The IdP retains its record of each hop for the chain's lifetime. When the
-chain ends, no hop can continue. Revoking a chain or subtree does not
-invalidate issued ID-JAGs or access tokens.
+While a chain is active, the IdP can resolve the handle of every hop in
+it. After the chain ends, no hop can continue, and its handles might no
+longer resolve.
 
-Credentials expire independently of the chain. The IdP rejects an
-expired assertion even on retry ({{validation-replay}}), the RAS rejects
-an expired ID-JAG, and the resource rejects an expired access token.
-
-Access can outlast the chain, as in the following examples.
-
-* A client can redeem an ID-JAG just before it expires and use the
-  access token for the lifetime the RAS allows.
-* A RAS can issue a refresh token, which the base profile discourages.
-
-Neither extends the chain's lifetime.
+Ending a chain or revoking part of it does not invalidate ID-JAGs or
+access tokens already issued. A client can redeem an ID-JAG until it
+expires, and the resulting access token, or a refresh token if the RAS
+issues one, can outlast the chain.
 
 The following figure shows an example chain in which RAS A and RAS B
 permit continuation.
