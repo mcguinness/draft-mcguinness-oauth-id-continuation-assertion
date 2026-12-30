@@ -120,7 +120,7 @@ Unless a case says otherwise, assume:
 
 ### 51. Authentication context too weak for the target
 
-* State: the chain records an `acr` that meets policy for
+* State: the `acr` available at the root exchange meets policy for
   `tickets.read`. Policy requires a stronger `acr` for `tickets.write`
   and otherwise permits it.
 * Request: a continuation exchange with `scope=tickets.write`.
@@ -128,8 +128,13 @@ Unless a case says otherwise, assume:
   IdP reports that the authentication context is insufficient.
 * Resulting state: no reservation or hop is created. The chain stays
   active, but no assertion for it can satisfy the policy.
-* Variant: the IdP recorded no `acr` at the root exchange. The chain can
+* Variant: no `acr` was available at the root exchange. The chain can
   still be established, but the response to this request is the same.
+* Contrast: with `scope=tickets.read`, the request succeeds. The ID-JAG
+  carries the `auth_time`, `acr`, and `amr` that were available at the
+  root exchange, unchanged. If only `auth_time` was available and policy
+  requires no `acr` for `tickets.read`, the request also succeeds and the
+  ID-JAG carries only `auth_time`.
 * Contrast: with `scope=tickets.read tickets.write`, the IdP can grant
   `tickets.read` alone.
 * Contrast: the request also contains an authorization detail of an
@@ -397,11 +402,11 @@ Unless a case says otherwise, assume:
   idempotent retry returns the original grant. Without idempotent
   retry, the IdP returns `invalid_request`. Neither outcome creates
   another hop.
-* Variant: the first instance reserves the assertion and signs an
-  ID-JAG but fails before recording the child hop. No grant was issued,
-  so a matching request gets `invalid_request` even if the IdP offers
-  idempotent retry. The IdP never returns the signed ID-JAG. The client
-  obtains a fresh assertion.
+* Variant: the first instance reserves the assertion but fails before
+  issuing the grant, for example after signing an ID-JAG but before adding
+  the child hop. A matching request gets `invalid_request` even if the IdP
+  offers idempotent retry. The IdP never returns the signed ID-JAG. The
+  client obtains a fresh assertion.
 * Sections: 4.4.4 (checks 5 and 6), 4.4.4.2, 5.4.
 
 ### 20. The last available hop
@@ -978,18 +983,18 @@ Unless a case says otherwise, assume:
 ### 48. Identity assertion without a session identifier
 
 * State: tenant policy permits continuation, and no shared hop-count
-  limit applies. The IdP records the session in which it issued each ID
-  Token.
+  limit applies. The IdP can identify the session in which it issued each
+  ID Token.
 * Request: a root exchange with an ID Token that has no `sid`.
-* Response: if the recorded session is active, an ID-JAG with a handle.
+* Response: if that session is active, an ID-JAG with a handle.
 * Resulting state: a chain anchored to that session.
-* Contrast: the IdP keeps no such record, or the recorded session has
-  ended. The subject token resolves to no anchor, so the IdP establishes
+* Contrast: the IdP determines that the ID Token identifies no session, or
+  that the session has ended. There is no anchor, so the IdP establishes
   no chain. Any otherwise authorized ID-JAG has no handle.
-* Contrast: the IdP needs the record but its lookup is temporarily
-  unavailable. The response is HTTP 503, not an ID-JAG without a handle.
+* Contrast: the IdP temporarily cannot look up the session. The response
+  is HTTP 503, not an ID-JAG without a handle.
 * Contrast: tenant policy does not permit continuation. The IdP does not
-  need the record, so an outage does not affect the response.
+  need the session, so an outage does not affect the response.
 * Sections: 4.1.2, 4.4.7, 5.2.
 
 ## Actor Mapping
@@ -1063,24 +1068,22 @@ Unless a case says otherwise, assume:
 
 ### 56. Policy permits another scope after chain establishment
 
-* State: the chain authorization records TrackerRAS as a permitted target
-  and `tickets.read` as the permitted scope there. Tenant policy later
-  also permits `tickets.write` at TrackerRAS.
+* State: the chain authorization permits TrackerRAS, with only
+  `tickets.read` there. Tenant policy later also permits `tickets.write`
+  at TrackerRAS.
 * Request: a continuation exchange with `scope=tickets.write`.
-* Response: `invalid_scope`. Current policy cannot add to the recorded
-  access.
+* Response: `invalid_scope`. The policy change does not expand what the
+  chain permits.
 * Resulting state: no reservation and no hop.
 * Contrast: the request has `scope=tickets.read tickets.write`. The IdP
   grants `tickets.read` alone.
-* Contrast: the chain authorization records that current policy
-  determines the access at TrackerRAS. The IdP can grant
-  `tickets.write`.
+* Contrast: the chain authorization leaves the access at TrackerRAS to
+  current policy. The IdP can grant `tickets.write`.
 * Contrast: the chain authorization leaves both the targets and the
   access at them to current policy. The IdP can grant `tickets.write`.
-* Contrast: current policy determines the targets but the chain
-  authorization records an empty set of permitted scopes for
-  TrackerRAS. The IdP returns `invalid_scope` for `scope=tickets.write`
-  without reserving the assertion or adding a hop.
+* Contrast: the chain authorization leaves the targets to current policy
+  but permits no scope at TrackerRAS. The IdP returns `invalid_scope` for
+  `scope=tickets.write` without reserving the assertion or adding a hop.
 * Sections: 4.4.4 (check 7), 4.4.4.3, 5.1, 7.2.
 
 ## Handle Binding
