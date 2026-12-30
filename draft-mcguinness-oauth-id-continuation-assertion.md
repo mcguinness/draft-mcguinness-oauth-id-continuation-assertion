@@ -661,10 +661,6 @@ instead of issuing an ID-JAG without a handle ({{error-response}}). The
 IdP needs no chain state when policy does not permit continuation or no
 anchor exists.
 
-For every root or child hop the IdP MUST record the RAS audience
-(`aud`). Current tenant configuration determines trusted issuers for
-that RAS at each exchange ({{issuer-trust}}).
-
 If the root client repeats the exchange after a lost response, the IdP
 MAY establish another chain under the same conditions. If the IdP instead
 returns the original ID-JAG, it adds no hop.
@@ -692,8 +688,7 @@ standalone handle. The CAI obtains the handle within the RAS's domain
 ({{handle-propagation}}).
 
 RASes, resource servers, and CAIs MUST NOT modify the handle. The IdP
-MUST use it only to resolve hop state, subject, and policy, never as
-authority.
+MUST NOT treat possession of a handle as authorization.
 
 ### Root Client {#root-actor}
 
@@ -722,9 +717,9 @@ MUST process it as follows.
    possession, or both, as that section requires. For a multi-tenant
    IdP, validate `tenant` (Sections 4.4.1 and 6.1 of that profile).
 2. If local policy explicitly permits continuation from the resulting
-   authorization, bind `identity_continuation_handle`, the ID-JAG's
-   issuer, its `tenant` claim if present, and any confirmed key to the
-   authorization state. Otherwise, leave the handle unbound.
+   authorization, bind `identity_continuation_handle` to it, together
+   with the ID-JAG's issuer, any `tenant` claim, and any confirmed key.
+   Otherwise, leave the handle unbound.
 3. If the ID-JAG contains `cnf.jkt`, bind the access token to that key
    and set `token_type` to `DPoP` (Section 5 of {{RFC9449}}). Never issue
    a bearer token in this case, even if the handle remains unbound.
@@ -741,22 +736,19 @@ root ID-JAG, local policy determines access token binding.
 
 ### Hop Acceptance {#hop-activation}
 
-The IdP records issuance. The RAS records acceptance and decides
-whether to bind the handle. The trusted CAI attests to both acceptance
-and binding, so the IdP needs no separate acceptance claim or state
-synchronization. If the RAS never accepted the ID-JAG, an uncompromised
-RAS and CAI cannot supply the required evidence ({{security-topology}}),
-so continuation from that hop fails closed.
+The IdP learns that a RAS accepted an ID-JAG and permits continuation only
+from the CAI's assertion. If the RAS never accepted the ID-JAG, an
+uncompromised RAS and CAI cannot supply the required evidence
+({{security-topology}}), so continuation from that hop fails.
 
-If the RAS binds the handle to the authorization that results from
-redemption, it MUST do so together with issuing the access token.
+If the RAS binds the handle, the access token supports continuation from
+the time the RAS issues it.
 
 When a client uses the bound authorization to create a task, the RAS can
-create a durable authorization for the task. It binds the same handle,
-issuer, and `tenant` value, if any, to the task authorization. The task
-authorization has its own status and lifetime, so it can remain active
-after the access token expires. The RAS decides whether withdrawing the
-original authorization also ends the task authorization.
+create a durable authorization for the task with the same binding. The
+task authorization has its own status and lifetime, so it can remain
+active after the access token expires. The RAS decides whether withdrawing
+the original authorization also ends the task authorization.
 
 The RAS exposes the binding only within its trust domain
 ({{handle-disclosure}}).
@@ -766,11 +758,9 @@ support continuation from the hop of a different ID-JAG. Otherwise, a
 token could be used to avoid the revocation and restrictions of its own
 chain.
 
-The RAS MUST associate all successful redemptions of the same
-continuation-capable ID-JAG, including retries, with the same hop. The
-validated issuer, handle, and `tenant` claim, if present, identify the
-grant. The RAS decides separately for each resulting authorization
-whether to bind the handle.
+If the RAS accepts the same continuation-capable ID-JAG more than once,
+every resulting authorization belongs to the same hop. The RAS decides
+separately for each authorization whether to bind the handle.
 
 In the following figure, RAS A accepts the same ID-JAG twice and permits
 continuation only from the first authorization and its task.
@@ -802,9 +792,8 @@ The following rules govern disclosure of the handle.
   introspection caller needs the handle.
 * A resource server that does not participate in continuation need not
   recognize or process the handle.
-* Deployments keep handles out of logs and traces. They exclude handles
-  from all responses except those that deliver an ID-JAG, an Identity
-  Continuation Assertion, or a carrier.
+* Only responses that deliver an ID-JAG, an Identity Continuation
+  Assertion, or a carrier contain the handle.
 
 ## Assertion Issuance at the CAI {#assertion-issuance}
 
@@ -1341,8 +1330,8 @@ Unless otherwise specified, the error is `invalid_request`.
    ({{assertion-validation}}).
 
 3. Verify that the handle identifies a hop issued by this IdP.
-   For the hop's recorded tenant and RAS audience (`aud`), verify
-   the following.
+   For the chain's tenant and the RAS audience (`aud`) of the hop's
+   ID-JAG, verify the following.
 
    * The issuer (`iss`) is that RAS or a CAI the tenant authorizes
      for that RAS's hops ({{issuer-trust}}).
@@ -1427,23 +1416,23 @@ and key for the hop's tenant and RAS ({{validation}}).
 
 #### Replay Prevention {#validation-replay}
 
-The IdP MUST issue at most one grant per assertion by atomically
-reserving (`iss`, `jti`) after successful validation and before issuing
-the grant. Including `iss` lets different issuers use the same `jti`
-independently.
+The IdP MUST issue at most one grant per assertion, even for concurrent
+requests. The pair (`iss`, `jti`) identifies the assertion, so different
+issuers can use the same `jti`.
 
-A concurrent request that loses the reservation fails with
+The first request that passes validation reserves the assertion. A
+concurrent request that loses the reservation fails with
 `invalid_request`. A request that fails validation leaves reservations
 unchanged. For unavailable reservation state, see {{error-response}}.
 
-The IdP MUST retain reservations through `exp` plus clock skew. The same
-skew applies to `iat`, `exp`, and `nbf` and SHOULD NOT exceed 60 seconds.
+A reservation lasts through `exp` plus clock skew. The same skew applies
+to `iat`, `exp`, and `nbf` and SHOULD NOT exceed 60 seconds.
 
 An IdP MAY offer idempotent retry, which lets a client recover from a lost
 response by sending the same request again. For a reserved assertion, the
 replay check then passes if the grant issued for the assertion is
-unexpired and the request matches the original. Without a recorded child
-hop, no grant has been issued and the replay check fails.
+unexpired and the request matches the original. If no child hop was added
+for the assertion, the IdP issued no grant and the replay check fails.
 
 A request matches only if both of the following conditions are met.
 
@@ -1643,9 +1632,8 @@ continuation exchange ({{example-gateway-continue}}).
 
 ### Successful Response {#success-response}
 
-After reserving the assertion ({{validation-replay}}), the IdP MUST
-record a child of the presented hop before returning the ID-JAG with
-the resolved target `sub` and fresh child handle.
+When the IdP returns the ID-JAG, the new handle MUST resolve to a child of
+the presented hop.
 
 The IdP returns the response defined in Section 4.3.4 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}. `access_token`
@@ -2116,10 +2104,10 @@ The IdP configures trust as follows.
 If the CAI uses the issuer identifier of an OAuth authorization server,
 the IdP obtains the CAI's signing keys from the `jwks_uri` in that
 server's metadata ({{RFC8414}}). For CAIs without such a `jwks_uri`, the
-IdP uses authenticated configuration. The IdP MUST refresh remotely
-obtained keys under a bounded cache policy. Once the refresh takes
-effect, a key removed from the JWK Set can no longer validate
-assertions.
+IdP uses authenticated configuration. After the CAI removes a key from
+its JWK Set, the IdP MUST stop accepting that key within a bounded time.
+Once the IdP observes the removal, it no longer accepts assertions signed
+with that key.
 
 If no cached key matches an assertion's `kid`, or if the assertion has no
 `kid` and no cached key verifies its signature, the IdP SHOULD refresh
@@ -2331,7 +2319,8 @@ carrier recipients (including access token audiences) can see the
 handle ({{handle-disclosure}}). Distinct opaque handles avoid a common
 user identifier across RASes, but correlation remains possible.
 
-* Observers can link uses of one handle. The IdP sees the entire chain.
+* Observers can link uses of one handle, so avoid recording handles in
+  logs and traces. The IdP sees the entire chain.
 * Timing and matching `act` values can link different handles.
 * A shared DPoP thumbprint links the three requests at the CAI, IdP,
   and target RAS. Avoid key reuse across unrelated users or sessions
