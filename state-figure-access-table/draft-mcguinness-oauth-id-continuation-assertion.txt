@@ -2051,24 +2051,14 @@ Table of Contents
 
 5.  Chain Authorization and Lifetime
 
-   A chain is active only while its anchor is valid (Section 5.2).  The
-   IdP retains its record of each hop for the chain's lifetime.  When
-   the chain ends, no hop can continue.  Revoking a chain or subtree
-   does not invalidate issued ID-JAGs or access tokens.
+   While a chain is active, the IdP can resolve the handle of every hop
+   in it.  After the chain ends, no hop can continue, and its handles
+   might no longer resolve.
 
-   Credentials expire independently of the chain.  The IdP rejects an
-   expired assertion even on retry (Section 4.4.4.2), the RAS rejects an
-   expired ID-JAG, and the resource rejects an expired access token.
-
-   Access can outlast the chain, as in the following examples.
-
-   *  A client can redeem an ID-JAG just before it expires and use the
-      access token for the lifetime the RAS allows.
-
-   *  A RAS can issue a refresh token, which the base profile
-      discourages.
-
-   Neither extends the chain's lifetime.
+   Ending a chain or revoking part of it does not invalidate ID-JAGs or
+   access tokens already issued.  A client can redeem an ID-JAG until it
+   expires, and the resulting access token, or a refresh token if the
+   RAS issues one, can outlast the chain.
 
    The following figure shows an example chain in which RAS A and RAS B
    permit continuation.
@@ -2119,33 +2109,29 @@ Table of Contents
 
    The anchor of a chain is the session or OAuth grant at the IdP to
    which the root subject token resolves (Section 4.1).  A chain keeps
-   the same anchor until it ends.  A session-anchored chain ends at
-   logout even if the root client also holds a refresh token.  A grant-
-   anchored chain can continue after logout while the grant remains
-   valid, even if that session produced the grant.
+   the same anchor until it ends.
 
-   An identity assertion resolves to an active IdP session for the user
-   and client.  The IdP can use the ID Token's sid
-   [OIDC.FrontChannelLogout], the SAML SessionIndex [SAML2.Core], or its
-   own record of the assertion it issued.
+   *  An identity assertion resolves to an active IdP session for the
+      user and client.  The chain ends at logout, even if the root
+      client also holds a refresh token.
 
-   A refresh token resolves to its OAuth grant, which refresh token
-   rotation preserves.  Support for grant anchors is OPTIONAL.  An IdP
-   that does not support them processes refresh tokens under the base
-   profile and omits the handle from the ID-JAG (Section 4.1.2).
+   *  A refresh token resolves to its OAuth grant, which refresh token
+      rotation preserves.  The chain can continue after logout while the
+      grant remains valid.  Support for grant anchors is OPTIONAL.  An
+      IdP that does not support them omits the handle from the ID-JAG
+      (Section 4.1.2).
 
-   The IdP MUST NOT root a chain from an unresolved anchor or access
-   token.  This specification covers only user-derived authority.
+   The IdP MUST NOT establish a chain from an access token.
 
-   Root sid and SessionIndex serve only to resolve the anchor.  They
+   Session identifiers from the root subject token, such as sid
+   [OIDC.FrontChannelLogout] and the SAML SessionIndex [SAML2.Core],
    MUST NOT appear in assertions, access tokens conveying a handle, or
    other handle carriers (Section 4.3.2).
 
 5.3.  Chain Termination and Revocation
 
-   A chain MUST NOT outlive its anchor or any maximum lifetime recorded
-   in the chain authorization (Section 5.1).  The IdP measures that
-   lifetime from chain establishment.
+   A chain MUST NOT outlive its anchor or any maximum lifetime in the
+   chain authorization (Section 5.1), measured from chain establishment.
 
    The IdP MUST support administrative chain revocation and MAY revoke a
    subtree.  It MUST reject continuation on revoked, expired, or ended
@@ -2155,9 +2141,9 @@ Table of Contents
       revoked, all chains anchored to it end (Section 5.2).
 
    *  Tenant policy.  If the tenant withdraws permission to continue a
-      chain, the chain ends permanently when the IdP observes the change
-      through a policy event or at the next continuation.  Changes to
-      root exchange, actor, or target policy alone leave the chain
+      chain, the chain ends permanently once the IdP observes the
+      change.  Changes to root exchange, actor, or target policy alone,
+      including which clients can establish chains, leave the chain
       active.
 
    *  User account.  While the account is disabled at the IdP, the IdP
@@ -2165,30 +2151,24 @@ Table of Contents
       alone does not end them.
 
    *  Chain.  Revocation stops continuation from every hop in the chain.
-      It does not revoke other chains that share the anchor or limits.
-      Blocking equivalent ID-JAGs through those chains requires policy.
+      It does not affect other chains, even with the same anchor.
 
    *  Subtree.  Revocation stops continuation from the selected hop and
       its descendants.  An actor can still obtain an equivalent ID-JAG
-      through another active hop.  For example, a fresh assertion for
-      the parent can yield a sibling hop if authorization, policy, and
-      limits permit.
+      through another active hop, such as the parent.
 
-   *  RAS authorization.  When the CAI observes that the RAS withdrew
-      the authorization or its handle binding, it stops issuing
-      assertions for that authorization.  Self-contained tokens
-      (Section 4.3.2) and cached introspection (Section 4 of [RFC7662])
-      can delay detection.  Existing assertions remain subject to
-      Section 4.4.4.  Other authorizations on the hop and descendants at
-      other RASes can continue unless the IdP revokes the subtree or
-      ends the chain.
+   *  RAS authorization.  When a RAS withdraws an authorization or its
+      handle binding, the CAI stops issuing assertions for it once it
+      observes the change (Section 4.3.2).  Assertions already issued,
+      other authorizations on the hop, and descendants at other RASes
+      are unaffected.
 
 5.4.  Continuation Limits
 
-   The IdP MUST enforce a finite hop-count limit per chain using the
-   tenant's setting or the IdP default.  The limit bounds how many ID-
-   JAGs can result from one root exchange.  It also prevents a workload
-   from extending a chain indefinitely by continuing as itself.
+   The IdP MUST enforce a finite hop-count limit per chain.  The limit
+   bounds how many ID-JAGs can result from one root exchange.  It also
+   prevents a workload from extending a chain indefinitely by continuing
+   as itself.
 
    Hop count includes the root and every hop on every branch, regardless
    of actor or act depth (Section 4.4.5.2).  The chain in Section 5 has
@@ -2196,20 +2176,14 @@ Table of Contents
    retry (Section 4.4.4.2) does not count again toward any limit.
 
    The IdP MAY apply other limits under tenant policy, such as a limit
-   on the rate of continuations or on hops across several chains.
-   Policy determines what counts toward these limits.  If ended chains
-   do not count toward a limit shared across chains, repeatedly starting
-   new chains can bypass it.  A shared limit can also prevent a root
-   exchange from establishing a chain (Section 4.1.2).
+   on the rate of continuations or on hops across several chains.  A
+   shared limit can also prevent a root exchange from establishing a
+   chain (Section 4.1.2).
 
    The IdP MUST enforce every applicable limit even under concurrency.
-   For a continuation, the IdP enforces the limits and reserves the
-   assertion (Section 4.4.4.2) as a single outcome.
-
-   *  Limit rejection leaves no reservation.
-
-   *  Losing the reservation race yields invalid_request even if a limit
-      would also be exceeded.
+   A request rejected for a limit leaves the assertion unreserved.  A
+   request that loses the reservation race (Section 4.4.4.2) fails with
+   invalid_request, even if it would also exceed a limit.
 
 6.  Metadata and Trust Configuration
 
