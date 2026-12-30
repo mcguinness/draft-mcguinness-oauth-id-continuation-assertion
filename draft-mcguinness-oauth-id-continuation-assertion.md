@@ -3289,8 +3289,10 @@ The authors seek feedback on the following questions.
 
 2. Which actor should the next service authorize? The
    workload that presents the assertion becomes the current actor
-   ({{onward-actor}}). When would a target need to authorize an earlier
-   actor and identify the gateway separately? See
+   ({{onward-actor}}). The IdP does not add the root client to `act`, so
+   the onward ID-JAG in {{example-gateway}} does not identify AgentApp.
+   When would a target need to authorize an earlier actor and identify
+   the gateway separately? See
    [#138](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/138).
 
 3. What should the root exchange fix? The chain authorization determines
