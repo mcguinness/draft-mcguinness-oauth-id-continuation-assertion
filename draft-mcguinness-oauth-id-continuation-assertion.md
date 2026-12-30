@@ -1966,9 +1966,9 @@ handle carriers ({{handle-propagation}}).
 
 ## Chain Termination and Revocation {#lifecycle-ending}
 
-A chain MUST NOT outlive its anchor or any maximum lifetime recorded in
-the chain authorization ({{chain-authorization}}). The IdP measures that
-lifetime from chain establishment.
+A chain MUST NOT outlive its anchor or any maximum lifetime in the chain
+authorization ({{chain-authorization}}), measured from chain
+establishment.
 
 The IdP MUST support administrative chain revocation and MAY revoke a
 subtree. It MUST reject continuation on revoked, expired, or ended
@@ -1976,29 +1976,23 @@ chains.
 
 * Anchor. When a session ends or an OAuth grant expires or is revoked,
   all chains anchored to it end ({{lifecycle-anchors}}).
-* Tenant policy. If the tenant withdraws permission to continue a
-  chain, the chain ends permanently when the IdP observes the change
-  through a policy event or at the next continuation. Changes to root
-  exchange, actor, or target policy alone leave the chain active.
-* User account. While the account is disabled at the IdP, the IdP
-  issues no new ID-JAGs in the user's chains. Disabling the account
-  alone does not end them.
-* Chain. Revocation stops continuation from every hop in the chain.
-  It does not revoke other chains that share the anchor or limits.
-  Blocking equivalent ID-JAGs through those chains requires policy.
-* Subtree. Revocation stops continuation from the selected hop and
-  its descendants. An actor can still obtain an equivalent ID-JAG
-  through another active hop. For example, a fresh assertion for the
-  parent can yield a sibling hop if authorization, policy, and limits
-  permit.
-* RAS authorization. When the CAI observes that the RAS withdrew
-  the authorization or its handle binding, it stops issuing assertions
-  for that authorization. Self-contained tokens
-  ({{handle-propagation}}) and cached introspection (Section 4 of
-  {{RFC7662}}) can delay detection. Existing assertions remain subject
-  to {{validation}}. Other authorizations on the hop and descendants
-  at other RASes can continue unless the IdP revokes the subtree or
-  ends the chain.
+* Tenant policy. If the tenant withdraws permission to continue a chain,
+  the chain ends permanently once the IdP observes the change. Changes to
+  root exchange, actor, or target policy alone, including which clients
+  can establish chains, leave the chain active.
+* User account. While the account is disabled at the IdP, the IdP issues
+  no new ID-JAGs in the user's chains. Disabling the account alone does
+  not end them.
+* Chain. Revocation stops continuation from every hop in the chain. It
+  does not affect other chains, even with the same anchor.
+* Subtree. Revocation stops continuation from the selected hop and its
+  descendants. An actor can still obtain an equivalent ID-JAG through
+  another active hop, such as the parent.
+* RAS authorization. When a RAS withdraws an authorization or its handle
+  binding, the CAI stops issuing assertions for it once it observes the
+  change ({{handle-propagation}}). Assertions already issued, other
+  authorizations on the hop, and descendants at other RASes are
+  unaffected.
 
 ## Continuation Limits {#lifecycle-limits}
 
