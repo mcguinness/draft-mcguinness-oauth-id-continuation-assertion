@@ -1415,8 +1415,9 @@ The IdP MUST issue at most one grant per assertion, even for concurrent
 requests. The pair (`iss`, `jti`) identifies the assertion, so different
 issuers can use the same `jti`.
 
-The first request that passes validation reserves the assertion. A
-concurrent request that loses the reservation fails with
+The first request that passes validation reserves the assertion. After
+that, no other request can obtain a new grant with the assertion, even if
+issuance fails. A concurrent request that loses the reservation fails with
 `invalid_request`. A request that fails validation leaves reservations
 unchanged. For unavailable reservation state, see {{error-response}}.
 
