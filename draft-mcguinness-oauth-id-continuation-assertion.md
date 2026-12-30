@@ -661,10 +661,6 @@ instead of issuing an ID-JAG without a handle ({{error-response}}). The
 IdP needs no chain state when policy does not permit continuation or no
 anchor exists.
 
-For every root or child hop the IdP MUST record the RAS audience
-(`aud`). Current tenant configuration determines trusted issuers for
-that RAS at each exchange ({{issuer-trust}}).
-
 If the root client repeats the exchange after a lost response, the IdP
 MAY establish another chain under the same conditions. If the IdP instead
 returns the original ID-JAG, it adds no hop.
@@ -692,8 +688,7 @@ standalone handle. The CAI obtains the handle within the RAS's domain
 ({{handle-propagation}}).
 
 RASes, resource servers, and CAIs MUST NOT modify the handle. The IdP
-MUST use it only to resolve hop state, subject, and policy, never as
-authority.
+MUST NOT treat possession of a handle as authorization.
 
 ### Root Client {#root-actor}
 
@@ -797,9 +792,8 @@ The following rules govern disclosure of the handle.
   introspection caller needs the handle.
 * A resource server that does not participate in continuation need not
   recognize or process the handle.
-* Deployments keep handles out of logs and traces. They exclude handles
-  from all responses except those that deliver an ID-JAG, an Identity
-  Continuation Assertion, or a carrier.
+* Only responses that deliver an ID-JAG, an Identity Continuation
+  Assertion, or a carrier contain the handle.
 
 ## Assertion Issuance at the CAI {#assertion-issuance}
 
@@ -1336,8 +1330,8 @@ Unless otherwise specified, the error is `invalid_request`.
    ({{assertion-validation}}).
 
 3. Verify that the handle identifies a hop issued by this IdP.
-   For the hop's recorded tenant and RAS audience (`aud`), verify
-   the following.
+   For the chain's tenant and the RAS audience (`aud`) of the hop's
+   ID-JAG, verify the following.
 
    * The issuer (`iss`) is that RAS or a CAI the tenant authorizes
      for that RAS's hops ({{issuer-trust}}).
