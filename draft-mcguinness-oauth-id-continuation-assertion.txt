@@ -196,9 +196,9 @@ Table of Contents
 
    This specification lets a workload acting on a user's behalf obtain
    its own Identity Assertion JWT Authorization Grant (ID-JAG) to access
-   an API in another domain.  It applies equally to an API that calls
-   another API, a workload that receives a forwarded request, and a
-   workload that runs a scheduled task for the user (Appendix B).
+   an API in another domain.  It applies to an API that calls another
+   API, a workload that receives a forwarded request, and a workload
+   that runs a scheduled task for the user (Appendix B).
 
    Under the ID-JAG profile
    [I-D.ietf-oauth-identity-assertion-authz-grant] (the base profile), a
@@ -207,15 +207,15 @@ Table of Contents
    It redeems that grant at the first API's Resource Authorization
    Server (RAS) for an access token.
 
-   This specification assumes that the RAS for each API trusts the same
-   IdP.  It also assumes that the IdP can identify the user to each RAS,
-   even when the APIs use different subject identifiers.
+   This specification assumes that each API's RAS trusts the same IdP
+   and that the IdP can identify the user to each RAS, even when the
+   APIs use different subject identifiers.
 
    The workload that makes the next call cannot redeem a grant issued to
-   another client.  It may have neither the user's identity assertion
+   another client, and may have neither the user's identity assertion
    nor a refresh token.  Exchanging its caller's access token at the IdP
-   is also insufficient.  That token authorizes the caller to use the
-   workload.  It gives the IdP no evidence that the workload may
+   is also insufficient by itself.  That token authorizes the caller to
+   use the workload, but gives the IdP no evidence that the workload may
    continue the caller's access to another domain.
 
    This specification adds two steps that let the workload obtain its
@@ -254,8 +254,8 @@ Table of Contents
    The IdP relies on the CAI for these facts and cannot independently
    detect a false attestation (Section 7.5).  It therefore trusts each
    CAI only for particular tenants and RASes (Section 6.3).  The IdP
-   also keeps state for each chain so that it can enforce limits and
-   revocation (Section 5).
+   also keeps state for each chain to enforce limits and revocation
+   (Section 5).
 
    Continuation preserves the user's identity across domains.
    Permissions granted at one API do not determine access at the next.
@@ -269,15 +269,11 @@ Table of Contents
    whether to permit continuation from the resulting authorization.
 
    The evidence linking a workload to an authorization depends on the
-   request or task (Section 4.3.2).  For example, a coding assistant
-   asks a gateway to read a ticket.  The assistant's access token
-   authorizes the call to the gateway.  The gateway needs its own access
-   token to call the issue tracker, so it starts by presenting the
-   assistant's token to the CAI.  The assistant need not know which APIs
-   the gateway calls.
-
-   Section 1.2 shows the gateway's three token requests to access the
-   issue tracker.
+   request or task (Section 4.3.2).  For example, a gateway called by a
+   coding assistant presents the assistant's access token to the CAI.
+   The assistant need not know which APIs the gateway calls.
+   Section 1.2 shows the three token requests the gateway makes to
+   access an issue tracker.
 
 1.1.  Relationship to Other Specifications
 
@@ -285,8 +281,8 @@ Table of Contents
 
    This specification defines a continuation profile that builds on the
    base profile.  The base profile does not allow an ID-JAG to be reused
-   at a different downstream RAS, but it allows the IdP to issue a new
-   one for each subsequent hop (Section 9.4 of
+   at a different downstream RAS, but allows the IdP to issue a new one
+   for each subsequent hop (Section 9.4 of
    [I-D.ietf-oauth-identity-assertion-authz-grant]).  The continuation
    profile defines how the workload making the next call obtains it.
 
