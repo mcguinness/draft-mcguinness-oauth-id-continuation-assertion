@@ -132,7 +132,9 @@ Unless a case says otherwise, assume:
   still be established, but the response to this request is the same.
 * Contrast: with `scope=tickets.read`, the request succeeds. The ID-JAG
   carries the `auth_time`, `acr`, and `amr` that were available at the
-  root exchange, unchanged.
+  root exchange, unchanged. If only `auth_time` was available and policy
+  requires no `acr` for `tickets.read`, the request also succeeds and the
+  ID-JAG carries only `auth_time`.
 * Contrast: with `scope=tickets.read tickets.write`, the IdP can grant
   `tickets.read` alone.
 * Contrast: the request also contains an authorization detail of an

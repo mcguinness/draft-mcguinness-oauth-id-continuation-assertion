@@ -2318,8 +2318,9 @@ user identifier across RASes, but correlation remains possible.
   and target RAS. Avoid key reuse across unrelated users or sessions
   (Section 8 of {{I-D.parecki-oauth-jwt-dpop-grant}}).
 
-The client and target RAS see inherited actor identifiers and
-extensions. The IdP denies new grants when disclosure is prohibited
+The client and target RAS see the root authentication context and any
+inherited actor identifiers and extensions. The IdP denies new grants when
+disclosure of `act` is prohibited
 ({{continuation-authorization}}). Idempotent retry can return the original
 grant to the same client without rechecking disclosure policy
 ({{validation-replay}}).
