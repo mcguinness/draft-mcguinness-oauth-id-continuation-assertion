@@ -1073,18 +1073,12 @@ Unless a case says otherwise, assume:
 * Contrast: the chain authorization records that current policy
   determines the access at TrackerRAS. The IdP can grant
   `tickets.write`.
-* Contrast: current policy determines the targets and the chain
-  authorization records no access restrictions for TrackerRAS. The
-  IdP can grant `tickets.write`.
+* Contrast: the chain authorization leaves both the targets and the
+  access at them to current policy. The IdP can grant `tickets.write`.
 * Contrast: current policy determines the targets but the chain
   authorization records an empty set of permitted scopes for
   TrackerRAS. The IdP returns `invalid_scope` for `scope=tickets.write`
   without reserving the assertion or adding a hop.
-* Contrast: the chain authorization records TrackerRAS as a permitted
-  target. It records neither the permitted access there nor that current
-  policy determines it. No resource or scope is permitted, so the IdP
-  returns `invalid_target` or `invalid_scope` without reserving the
-  assertion or adding a hop.
 * Sections: 4.4.4 (check 7), 4.4.4.3, 5.1, 7.2.
 
 ## Handle Binding
