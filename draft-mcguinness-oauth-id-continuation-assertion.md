@@ -1945,17 +1945,16 @@ two forms.
   change can then expand access while the chain is active
   ({{security-authorization}}).
 
-The first form is the default. When the chain authorization records the
-permitted targets, it also records one of these forms for the access at
-each target. The following table shows the access the IdP can permit at
-an eligible target.
+The first form is the default. The following table shows the access the
+IdP can permit at an eligible target.
 
-| Recorded for access at the target | Access the IdP can permit |
-|:----------------------------------|:--------------------------|
-| Specific access, or no access | Only recorded access that current policy also permits |
-| Current policy determines access | Access that current policy permits |
-| Nothing, and the permitted targets are recorded | None |
-| Nothing, and current policy determines the targets | Access that current policy permits |
+| Permitted targets | Access recorded for the target | Access the IdP can permit |
+|:------------------|:-------------------------------|:--------------------------|
+| Either form | Specific permissions | Recorded permissions that current policy also permits |
+| Either form | No access permitted | None |
+| Either form | Current policy determines access | What current policy permits |
+| Recorded | Nothing recorded | None |
+| Current policy determines them | Nothing recorded | What current policy permits |
 
 For example, suppose that tenant policy changes to permit RAS E. If the
 chain authorization permits only RAS B, RAS C, and RAS D, RAS E remains
