@@ -1946,27 +1946,23 @@ This specification defines no purpose claim or agent authorization model.
 
 The anchor of a chain is the session or OAuth grant at the IdP to which
 the root subject token resolves ({{root-establishment}}). A chain keeps
-the same anchor until it ends. A session-anchored chain ends at logout
-even if the root client also holds a refresh token. A grant-anchored
-chain can continue after logout while the grant remains valid, even if
-that session produced the grant.
+the same anchor until it ends.
 
-An identity assertion resolves to an active IdP session for the user and
-client. The IdP can use the ID Token's `sid`
-{{OIDC.FrontChannelLogout}}, the SAML `SessionIndex` {{SAML2.Core}}, or
-its own record of the assertion it issued.
+* An identity assertion resolves to an active IdP session for the user
+  and client. The chain ends at logout, even if the root client also
+  holds a refresh token.
+* A refresh token resolves to its OAuth grant, which refresh token
+  rotation preserves. The chain can continue after logout while the grant
+  remains valid. Support for grant anchors is OPTIONAL. An IdP that does
+  not support them omits the handle from the ID-JAG
+  ({{chain-establishment}}).
 
-A refresh token resolves to its OAuth grant, which refresh token rotation
-preserves. Support for grant anchors is OPTIONAL. An IdP that does not
-support them processes refresh tokens under the base profile and omits
-the handle from the ID-JAG ({{chain-establishment}}).
+The IdP MUST NOT establish a chain from an access token.
 
-The IdP MUST NOT root a chain from an unresolved anchor or access
-token. This specification covers only user-derived authority.
-
-Root `sid` and `SessionIndex` serve only to resolve the anchor. They
-MUST NOT appear in assertions, access tokens conveying a handle, or
-other handle carriers ({{handle-propagation}}).
+Session identifiers from the root subject token, such as `sid`
+{{OIDC.FrontChannelLogout}} and the SAML `SessionIndex` {{SAML2.Core}},
+MUST NOT appear in assertions, access tokens conveying a handle, or other
+handle carriers ({{handle-propagation}}).
 
 ## Chain Termination and Revocation {#lifecycle-ending}
 
