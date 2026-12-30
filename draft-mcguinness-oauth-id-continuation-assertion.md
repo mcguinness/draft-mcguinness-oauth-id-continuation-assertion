@@ -1244,7 +1244,7 @@ The IdP MUST bind the ID-JAG it issues to the key identified by
 new assertion bound to the new key. Rotating a separate client
 authentication credential does not require a new assertion.
 
-### Actor Identity Mapping {#client-identity}
+### Client-to-Actor Mapping {#client-identity}
 
 The actor MUST authenticate as an OAuth client whose credential
 resolves to its canonical (`iss`, `sub`) pair. The canonical `iss`
