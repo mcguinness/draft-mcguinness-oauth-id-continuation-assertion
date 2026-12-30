@@ -984,8 +984,8 @@ Unless a case says otherwise, assume:
 * Request: a root exchange with an ID Token that has no `sid`.
 * Response: if that session is active, an ID-JAG with a handle.
 * Resulting state: a chain anchored to that session.
-* Contrast: the IdP cannot identify the session, or the session has
-  ended. The subject token resolves to no anchor, so the IdP establishes
+* Contrast: the IdP determines that the ID Token identifies no session, or
+  that the session has ended. There is no anchor, so the IdP establishes
   no chain. Any otherwise authorized ID-JAG has no handle.
 * Contrast: the IdP temporarily cannot look up the session. The response
   is HTTP 503, not an ID-JAG without a handle.
