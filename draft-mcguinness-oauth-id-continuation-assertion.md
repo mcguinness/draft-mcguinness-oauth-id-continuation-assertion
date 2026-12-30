@@ -2315,7 +2315,8 @@ carrier recipients (including access token audiences) can see the
 handle ({{handle-disclosure}}). Distinct opaque handles avoid a common
 user identifier across RASes, but correlation remains possible.
 
-* Observers can link uses of one handle. The IdP sees the entire chain.
+* Observers can link uses of one handle, so avoid recording handles in
+  logs and traces. The IdP sees the entire chain.
 * Timing and matching `act` values can link different handles.
 * A shared DPoP thumbprint links the three requests at the CAI, IdP,
   and target RAS. Avoid key reuse across unrelated users or sessions
