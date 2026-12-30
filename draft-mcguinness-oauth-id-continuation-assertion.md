@@ -1436,9 +1436,9 @@ A request matches only if both of the following conditions are met.
 
 The IdP then continues validation, skipping only the limits and
 {{continuation-authorization}}. It still checks the status of the chain,
-the presented hop, and its ancestors. On success, the IdP MUST return the
-original grant unchanged, which adds no hop. Any `expires_in` gives the
-grant's remaining lifetime.
+the presented hop (the one the assertion's handle identifies), and its
+ancestors. On success, the IdP MUST return the original grant unchanged,
+which adds no hop. Any `expires_in` gives the grant's remaining lifetime.
 
 A matching retry can therefore recover the original ID-JAG even when
 current policy would deny a new grant. Revoking only the child hop
