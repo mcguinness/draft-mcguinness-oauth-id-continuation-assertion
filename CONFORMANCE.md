@@ -955,7 +955,10 @@ Unless a case says otherwise, assume:
 * Resulting state: ToolGateway does not call the issue tracker API to
   close the ticket. It reports the missing permission to AgentApp and
   does not ask for a broader gateway scope.
-* Sections: 4.4.6, B.1.7.
+* Contrast: ToolGateway's policy does not permit this caller to use the
+  ticket tool. ToolGateway refuses the request without requesting an
+  assertion or using a cached token.
+* Sections: 4.3.1.1, 4.4.6, B.1.7.
 
 ## Session Identifiers
 

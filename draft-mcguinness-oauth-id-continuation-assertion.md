@@ -820,6 +820,10 @@ incoming access token is bound to the caller's key, the workload can
 use a different key. The CAI does not compare the two keys
 ({{security-pop}}).
 
+For a direct request, the client MUST verify that its caller is
+authorized to request the operation before it requests an assertion or
+uses an ID-JAG or access token from an earlier call.
+
 #### Issuance Checks {#issuance-checks}
 
 Before issuing an assertion, the CAI MUST establish that all of the
@@ -2205,9 +2209,9 @@ The IdP applies the authorization for this chain even if the user or
 actor has broader access under another chain ({{chain-authorization}}).
 
 The audience and scope of the incoming access token do not limit onward
-access. A caller can therefore misuse even an uncompromised workload. The
-workload verifies that the caller is authorized to request the operation
-before it continues.
+access. A caller can therefore misuse even an uncompromised workload
+that does not check the caller's authorization
+({{assertion-client-auth}}).
 
 A compromised workload that holds a valid token for its API can request
 any access that the chain authorization and current policy permit it to
