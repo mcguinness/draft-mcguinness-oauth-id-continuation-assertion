@@ -737,7 +737,7 @@ root ID-JAGs, see Section 9.11.2 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}. Without `cnf` on a
 root ID-JAG, local policy determines access token binding.
 
-### Hops and RAS Authorizations {#hop-activation}
+### RAS Authorizations {#hop-activation}
 
 The IdP learns that a RAS accepted an ID-JAG and permits continuation only
 from the CAI's assertion. If the RAS never accepted the ID-JAG, an
