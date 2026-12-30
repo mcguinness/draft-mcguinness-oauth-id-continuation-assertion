@@ -329,6 +329,11 @@ Table of Contents
    and need not trust the preceding RAS or CAI.  This requires the IdP
    to be available for every new grant.
 
+   Section 2.5 of [RFC10092] compares the requested scopes with those of
+   the subject token.  The assertion carries no scope, so the IdP checks
+   the request against the chain authorization and current policy
+   instead (Section 5.1).
+
 1.1.3.  Transaction Tokens
 
    A Transaction Token [I-D.ietf-oauth-transaction-tokens] carries the
@@ -3648,6 +3653,13 @@ C.1.  Questions for Adoption
        mcguinness-oauth-id-continuation-assertion/issues/106) and #255
        (https://github.com/mcguinness/draft-mcguinness-oauth-id-
        continuation-assertion/issues/255).
+
+   4.  Is the state and availability required of the IdP acceptable?
+       The IdP keeps state for each chain and has to be available for
+       every new grant (Section 5).  Could it keep less state and still
+       enforce limits, single use, and revocation?  See #256
+       (https://github.com/mcguinness/draft-mcguinness-oauth-id-
+       continuation-assertion/issues/256).
 
 C.2.  Questions for Technical Review
 
