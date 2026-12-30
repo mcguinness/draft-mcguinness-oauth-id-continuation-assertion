@@ -1735,6 +1735,8 @@ endpoints. The following guidance applies at every endpoint.
 * After an HTTP 503 response, the client retries after the indicated
   delay, if any ({{lost-response}}).
 
+### Errors from the CAI {#errors-cai}
+
 The client handles errors from the CAI ({{assertion-error-response}}) as
 follows.
 
@@ -1746,6 +1748,8 @@ follows.
 `access_denied`:
 : The client stops this attempt. Another subject token for the same
   authorization does not resolve the error.
+
+### Errors from the IdP {#errors-idp}
 
 The client handles errors from the IdP ({{validation}}) as follows.
 
@@ -1781,6 +1785,8 @@ The client handles errors from the IdP ({{validation}}) as follows.
 `invalid_continuation`:
 : The client stops using this hop ({{permanent-failure}}).
 
+### Errors from the Target RAS {#errors-target-ras}
+
 The client handles errors from the target RAS (Section 4.4.3 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}) as follows.
 
@@ -1791,9 +1797,9 @@ The client handles errors from the target RAS (Section 4.4.3 of
 
 `invalid_grant`:
 : The client checks that it sent a DPoP proof using the key in the
-  ID-JAG's `cnf` claim and that any client authentication matches its
-  `client_id`. If the client omitted the proof, it retries with the same
-  unexpired ID-JAG and a fresh proof of the bound key.
+  ID-JAG's `cnf` claim and that any client authentication matches the
+  ID-JAG's `client_id`. If the client omitted the proof, it retries with
+  the same unexpired ID-JAG and a fresh proof of the bound key.
 
   If the ID-JAG has expired or cannot be used again, the client
   exchanges a fresh assertion for a new ID-JAG ({{lost-response}}).
@@ -1864,7 +1870,7 @@ ID-JAG again uses the same key.
 
 * If the response from the target RAS is lost, the client presents the
   same ID-JAG again before it expires ({{token-reuse}}). This adds no
-  hop. For `invalid_grant`, the client follows {{client-recovery}}.
+  hop. For `invalid_grant`, the client follows {{errors-target-ras}}.
   If the RAS has already accepted a single-use ID-JAG, the client
   needs a fresh assertion and a new ID-JAG, which adds a hop.
 
