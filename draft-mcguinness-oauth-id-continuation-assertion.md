@@ -667,7 +667,8 @@ session or grant, there is no anchor.
 If information needed only to establish the chain is temporarily
 unavailable, the IdP MAY issue any otherwise authorized ID-JAG without a
 handle or return HTTP 503. Issuing the ID-JAG prevents an outage from
-blocking access that does not depend on continuation.
+blocking access that does not depend on continuation. An ID-JAG issued
+without a handle cannot support continuation after the outage ends.
 
 If the root client repeats the exchange after a lost response, the IdP
 MAY establish another chain under the same conditions. If the IdP instead
@@ -1674,14 +1675,13 @@ Except for HTTP 503, errors follow Section 5.2 of {{RFC6749}} and
 Section 2.2.2 of {{RFC8693}}. {{validation}} specifies the error for
 each failure.
 
-If a step requires information that is temporarily unavailable, the IdP
-MUST return HTTP 503 and MAY include `Retry-After` (Section 15.6.4 of
-{{RFC9110}}). Earlier failures retain their own errors. Such information
-includes the following.
+If a continuation exchange requires information that is temporarily
+unavailable, the IdP MUST return HTTP 503 and MAY include `Retry-After`
+(Section 15.6.4 of {{RFC9110}}). Earlier failures retain their own
+errors. Such information includes the following.
 
 * Reservation, chain, hop, and limit state, and the state of the session
-  or grant that anchors the chain. For root exchanges, see
-  {{chain-establishment}}.
+  or grant that anchors the chain.
 * The CAI's signing keys ({{issuer-trust}}).
 * The target RAS's metadata, if the IdP uses it to confirm support for
   the DPoP-bound JWT grant ({{continuation-authorization}}).

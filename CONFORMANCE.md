@@ -993,6 +993,8 @@ Unless a case says otherwise, assume:
 * Contrast: the IdP temporarily cannot look up the session, which it needs
   only to establish the chain. The response is an otherwise authorized
   ID-JAG without a handle, or HTTP 503.
+* Contrast: the IdP temporarily cannot validate the ID Token itself. The
+  IdP issues no ID-JAG.
 * Contrast: tenant policy does not permit continuation. The IdP does not
   need the session, so an outage does not affect the response.
 * Sections: 4.1.2, 4.4.7, 5.2.
