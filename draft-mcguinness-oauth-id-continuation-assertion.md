@@ -197,7 +197,8 @@ access the issue tracker.
 
 ### Identity Assertion JWT Authorization Grant {#protocol-roles}
 
-The continuation profile builds on the base profile. The base profile
+This specification defines a continuation profile that builds on the base
+profile. The base profile
 does not allow an ID-JAG to be reused at a different downstream RAS, but
 it allows the IdP to issue a new one for each subsequent hop (Section 9.4
 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}). The continuation
