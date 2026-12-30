@@ -2201,7 +2201,9 @@ expand the access of an existing chain, including one that outlives
 logout.
 
 A looping or compromised workload can exhaust the chain's hop count. A
-rate limit slows exhaustion ({{lifecycle-limits}}).
+rate limit slows exhaustion ({{lifecycle-limits}}). If ended chains do not
+count toward a limit shared across chains, repeatedly establishing new
+chains can bypass that limit.
 
 A substituted handle could continue the wrong user's chain. The CAI
 guards against this in three ways.
