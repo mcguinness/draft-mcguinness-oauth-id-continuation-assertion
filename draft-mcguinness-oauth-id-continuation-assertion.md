@@ -875,8 +875,8 @@ the workload requests ({{continuation-authorization}}).
 ### Authorization Evidence {#handle-propagation}
 
 Each request identifies exactly one RAS authorization. A subject or
-session alone is insufficient. The CAI obtains the bound handle from RAS
-state or a carrier and copies it unchanged ({{chain-id}}). It accepts
+session alone is insufficient. The CAI obtains the bound handle from the
+RAS or a carrier and copies it unchanged ({{chain-id}}). It accepts
 carriers only within the RAS's trust domain. The requester can select
 which authorization to continue but cannot supply or override its handle
 separately. The following table lists the evidence for a direct request
@@ -897,54 +897,50 @@ CAI directly ({{other-issuance}}).
 
 Each scheduled run requires a fresh assertion. The client MUST NOT use an
 ID-JAG, or an access token or refresh token from a target RAS, that it
-obtained for an earlier run. The CAI MUST resolve the handle afresh from
-the active, durable RAS authorization for that task. A scheduler-supplied
-handle cannot establish the binding ({{security-authorization}}).
+obtained for an earlier run. For each run, the CAI MUST confirm that the
+task's RAS authorization is active and use the handle bound to it. A
+scheduler-supplied handle cannot establish the binding
+({{security-authorization}}).
 
-A RAS acting as CAI reads its own binding. The RAS can withdraw the
-authorization or remove the binding before the token expires. If the
-tenant requires issuance to stop at that point, a self-contained token or
-cached introspection response is not sufficient. The CAI checks RAS state
-or uses fresh introspection.
+The RAS can withdraw an authorization or remove its handle binding after
+it produced evidence such as a self-contained token or an introspection
+response. The CAI can rely on earlier evidence only until the token
+expires, and only if it knows when that is. If the tenant requires
+issuance to stop on withdrawal, the CAI confirms with the RAS before
+issuing each assertion that the authorization is active and the handle is
+still bound to it.
 
-When the CAI relies on a self-contained token or a cached introspection
-response, it stops issuing assertions when the token expires. The CAI
-cannot rely on a cached response alone if the token's expiry is unknown.
-The assertion's `exp` SHOULD NOT exceed the token's expiry. Otherwise,
-the workload could start a continuation after the supporting evidence
-expires ({{lifecycle-ending}}).
+The assertion's `exp` SHOULD NOT exceed the expiry of the token that
+supports it. Otherwise, the workload could start a continuation after the
+supporting evidence expires ({{lifecycle-ending}}).
 
 #### Evidence Sources for a Separate CAI {#separate-cai}
 
-A separate CAI MUST obtain the handle and evidence that it remains
-bound to the active authorization from one of the following
-authoritative sources in the RAS's domain.
+A separate CAI MUST obtain the handle, and evidence that it remains bound
+to the active authorization, from one of the following sources in the
+RAS's domain.
 
 * RAS authorization state.
 * An introspection response.
 * A short-lived, self-contained token from the RAS.
 
-The CAI verifies a Transaction Token's handle against one of these
-sources. The token alone is insufficient.
+A Transaction Token alone is insufficient, so the CAI verifies its handle
+against one of these sources.
 
 The CAI MUST determine the accepted ID-JAG's issuer from the evidence.
 The handle alone cannot identify it. The CAI can rely on a configured
 issuer only if the same IdP issued every ID-JAG for which the CAI
-could still accept evidence.
-
-With multiple IdPs, the RAS and CAI agree how the evidence identifies
-the issuer. If actor mapping depends on the chain's tenant, they also
-agree how it identifies the tenant ({{issuance-checks}}).
+could still accept evidence. If actor mapping depends on the chain's
+tenant, the evidence also identifies the tenant ({{issuance-checks}}). The
+RAS and the CAI agree how the evidence conveys these values.
 
 Before relying on a handle in a token or introspection response, the
 CAI MUST establish through metadata ({{metadata-ras}}) or configuration
-that the RAS followed {{ras-processing}} when producing that evidence.
-
-Subject to the freshness requirements in {{handle-propagation}}, a handle
-in a valid token or active response then establishes acceptance and
-permission. If evidence is incomplete, the CAI can check current RAS state
-for that authorization. Without sufficient evidence it issues no
-assertion.
+that the RAS followed {{ras-processing}} when producing that evidence. A
+handle in a valid token or active response then shows that the RAS
+accepted the ID-JAG and permits continuation, for as long as
+{{handle-propagation}} allows the CAI to rely on that evidence. Without
+sufficient evidence, the CAI issues no assertion.
 
 ### Issuance by Token Exchange {#assertion-token-exchange}
 
