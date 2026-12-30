@@ -747,8 +747,6 @@ task authorization has its own status and lifetime, so it can remain
 active after the access token expires. The RAS decides whether withdrawing
 the original authorization also ends the task authorization.
 
-The RAS exposes the binding only within its trust domain
-({{handle-disclosure}}).
 
 Access tokens obtained with one ID-JAG, including by refresh, MUST NOT
 support continuation from the hop of a different ID-JAG. Otherwise, a
