@@ -114,26 +114,24 @@ repeat across services that support continuation.
 
 This specification lets a workload acting on a user's behalf obtain
 its own Identity Assertion JWT Authorization Grant (ID-JAG) to access
-an API in another domain. It applies equally to an API that calls
-another API, a workload that receives a forwarded request, and a
-workload that runs a scheduled task for the user ({{examples}}).
+an API in another domain. It applies to an API that calls another API, a
+workload that receives a forwarded request, and a workload that runs a
+scheduled task for the user ({{examples}}).
 
 Under the ID-JAG profile
 {{I-D.ietf-oauth-identity-assertion-authz-grant}} (the base profile),
 a client exchanges the user's identity assertion or, where supported,
 a refresh token at the IdP Authorization Server (IdP) for an ID-JAG.
 It redeems that grant at the first API's Resource Authorization Server
-(RAS) for an access token.
-
-This specification assumes that the RAS for each API trusts the same
-IdP. It also assumes that the IdP can identify the user to each RAS,
+(RAS) for an access token. This specification assumes that each API's RAS
+trusts the same IdP and that the IdP can identify the user to each RAS,
 even when the APIs use different subject identifiers.
 
-The workload that makes the next call cannot redeem a grant issued
-to another client. It may have neither the user's identity assertion
-nor a refresh token. Exchanging its caller's access token at the IdP is
-also insufficient. That token authorizes the caller to use the workload.
-It gives the IdP no evidence that the workload may continue the caller's
+The workload that makes the next call cannot redeem a grant issued to
+another client, and may have neither the user's identity assertion nor a
+refresh token. Exchanging its caller's access token at the IdP is also
+insufficient. That token authorizes the caller to use the workload, but
+gives the IdP no evidence that the workload may continue the caller's
 access to another domain.
 
 This specification adds two steps that let the workload obtain its own
@@ -147,11 +145,10 @@ grant for the same user.
    Exchange {{RFC8693}} for an ID-JAG addressed to the next API's RAS.
 
 The IdP binds the new ID-JAG to the workload's Demonstrating Proof of
-Possession (DPoP) key {{RFC9449}}. The workload uses the DPoP-bound
-JWT grant ({{onward-redemption}}) to redeem the ID-JAG at the next
-API's RAS for an access token. If that RAS permits continuation,
-the same workload or another one can repeat these steps from the new
-authorization.
+Possession (DPoP) key {{RFC9449}}. The workload uses the DPoP-bound JWT
+grant ({{onward-redemption}}) to redeem it at the next API's RAS for an
+access token. If that RAS permits continuation, the same workload or
+another one can repeat these steps from the new authorization.
 
 Each credential has a different purpose. The assertion is evidence for
 the IdP, the ID-JAG is a grant for a RAS, and only the access token
@@ -169,7 +166,7 @@ cannot infer from issuance.
 The IdP relies on the CAI for these facts and cannot independently detect
 a false attestation ({{security-topology}}). It therefore trusts each CAI
 only for particular tenants and RASes ({{issuer-trust}}). The IdP also
-keeps state for each chain so that it can enforce limits and revocation
+keeps state for each chain to enforce limits and revocation
 ({{lifecycle}}).
 
 Continuation preserves the user's identity across domains. Permissions
@@ -183,15 +180,11 @@ decides what access to grant and, if it implements continuation, whether
 to permit continuation from the resulting authorization.
 
 The evidence linking a workload to an authorization depends on the
-request or task ({{handle-propagation}}). For example, a coding
-assistant asks a gateway to read a ticket. The assistant's access
-token authorizes the call to the gateway. The gateway needs its own
-access token to call the issue tracker, so it starts by presenting
-the assistant's token to the CAI. The assistant need not know which
-APIs the gateway calls.
-
-{{protocol-overview}} shows the gateway's three token requests to
-access the issue tracker.
+request or task ({{handle-propagation}}). For example, a gateway called
+by a coding assistant presents the assistant's access token to the CAI.
+The assistant need not know which APIs the gateway calls.
+{{protocol-overview}} shows the three token requests the gateway makes to
+access an issue tracker.
 
 ## Relationship to Other Specifications {#relationships}
 
