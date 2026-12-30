@@ -6106,52 +6106,40 @@ JWT Authorization Grant specifications, on whose work this document builds.<a hr
 <p id="appendix-E-2">-03<a href="#appendix-E-2" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="appendix-E-3.1">
-          <p id="appendix-E-3.1.1">Gave each chain its own authorization. Previously, several chains could
-share one. A bound handle now means the RAS permits continuation.<a href="#appendix-E-3.1.1" class="pilcrow">¶</a></p>
+          <p id="appendix-E-3.1.1">Chains no longer share an authorization. A bound handle now means the
+RAS permits continuation.<a href="#appendix-E-3.1.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-E-3.2">
-          <p id="appendix-E-3.2.1">Aligned with ID-JAG -06 on <code>tenant</code>, partial grants, and default
-resources. Required the IdP to verify target support for <code>jwt-dpop</code>
-and to deny new grants for disabled users.<a href="#appendix-E-3.2.1" class="pilcrow">¶</a></p>
+          <p id="appendix-E-3.2.1">Aligned with ID-JAG -06 on partial grants and default resources.
+Required the IdP to verify target support for <code>jwt-dpop</code> and to
+deny new grants for disabled users.<a href="#appendix-E-3.2.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-E-3.3">
-          <p id="appendix-E-3.3.1">Stopped adding the root client to <code>act</code> based on authentication alone.
-Removed the actor-depth limit and required preservation of inherited
-<code>act</code> objects.<a href="#appendix-E-3.3.1" class="pilcrow">¶</a></p>
+          <p id="appendix-E-3.3.1">Separated root client authentication from delegation. Removed the
+actor-depth limit and required preservation of inherited <code>act</code> objects.<a href="#appendix-E-3.3.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-E-3.4">
-          <p id="appendix-E-3.4.1">Required workloads to verify the caller's authorization for direct
-requests. Prohibited reuse of grants and tokens from earlier scheduled
-runs.<a href="#appendix-E-3.4.1" class="pilcrow">¶</a></p>
+          <p id="appendix-E-3.4.1">Required authenticated assignment for forwarded work. Tightened the
+evidence requirements for a separate CAI. Prohibited
+<code>authorization_details</code> in requests to the CAI.<a href="#appendix-E-3.4.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-E-3.5">
-          <p id="appendix-E-3.5.1">Required authenticated assignment for forwarded work. Tightened how a
-separate CAI verifies the handle binding and identifies the IdP that
-issued the accepted ID-JAG. Prohibited <code>authorization_details</code> in
-requests to the CAI.<a href="#appendix-E-3.5.1" class="pilcrow">¶</a></p>
+          <p id="appendix-E-3.5.1">Required clients to verify IdP trust before metadata retrieval,
+check <code>issued_token_type</code>, and stop redemption on detecting a missing
+or mismatched key binding.<a href="#appendix-E-3.5.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-E-3.6">
-          <p id="appendix-E-3.6.1">Required clients to verify IdP trust before metadata retrieval,
-check <code>issued_token_type</code>, and stop redemption on detecting a missing
-or mismatched key binding.<a href="#appendix-E-3.6.1" class="pilcrow">¶</a></p>
+          <p id="appendix-E-3.6.1">For assertion signatures, required support for <code>ES384</code> and <code>PS256</code> at
+the IdP and at least one of them at the CAI. Set a minimum RSA key size
+of 3072 bits.<a href="#appendix-E-3.6.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-E-3.7">
-          <p id="appendix-E-3.7.1">For assertion signatures, required support for <code>ES384</code> and <code>PS256</code> at
-the IdP and at least one of them at the CAI, and set a minimum RSA key
-size of 3072 bits.<a href="#appendix-E-3.7.1" class="pilcrow">¶</a></p>
+          <p id="appendix-E-3.7.1">Simplified idempotent retry, revised error codes and precedence, and
+expanded recovery guidance. Specified DPoP proof errors at redemption.<a href="#appendix-E-3.7.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-E-3.8">
-          <p id="appendix-E-3.8.1">Used <code>access_denied</code> when the actor or audience is not permitted, and
-HTTP 503 for temporarily unavailable information. Revised other error
-codes and precedence. Specified DPoP proof errors at redemption.<a href="#appendix-E-3.8.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="appendix-E-3.9">
-          <p id="appendix-E-3.9.1">Simplified idempotent retry. A retry now has to come from the same OAuth
-client and pass the assertion checks again. Expanded recovery guidance.<a href="#appendix-E-3.9.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="appendix-E-3.10">
-          <p id="appendix-E-3.10.1">Reorganized the protocol by processing step, revised the examples and
-implementation guidance, and removed the design rationale.<a href="#appendix-E-3.10.1" class="pilcrow">¶</a></p>
+          <p id="appendix-E-3.8.1">Reorganized the protocol by processing step and revised the examples
+and implementation guidance.<a href="#appendix-E-3.8.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <p id="appendix-E-4">-02<a href="#appendix-E-4" class="pilcrow">¶</a></p>
