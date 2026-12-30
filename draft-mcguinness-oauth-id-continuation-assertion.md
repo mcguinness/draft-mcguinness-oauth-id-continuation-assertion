@@ -3301,6 +3301,12 @@ The authors seek feedback on the following questions.
    [#106](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/106)
    and [#255](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/255).
 
+4. Is the state and availability required of the IdP acceptable? The
+   IdP keeps state for each chain and has to be available for every new
+   grant ({{lifecycle}}). Could it keep less state and still enforce
+   limits, single use, and revocation? See
+   [#256](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/256).
+
 ## Questions for Technical Review {#open-technical}
 
 * Access token binding. Should a RAS permit continuation from a bearer
