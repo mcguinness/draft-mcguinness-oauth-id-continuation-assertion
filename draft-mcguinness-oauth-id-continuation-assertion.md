@@ -1996,10 +1996,9 @@ chains.
 
 ## Continuation Limits {#lifecycle-limits}
 
-The IdP MUST enforce a finite hop-count limit per chain using the
-tenant's setting or the IdP default. The limit bounds how many ID-JAGs
-can result from one root exchange. It also prevents a workload from
-extending a chain indefinitely by continuing as itself.
+The IdP MUST enforce a finite hop-count limit per chain. The limit bounds
+how many ID-JAGs can result from one root exchange. It also prevents a
+workload from extending a chain indefinitely by continuing as itself.
 
 Hop count includes the root and every hop on every branch, regardless
 of actor or `act` depth ({{onward-actor}}). The chain in {{lifecycle}}
@@ -2007,19 +2006,14 @@ has four hops. Only issuing a new ID-JAG uses a hop. An idempotent retry
 ({{validation-replay}}) does not count again toward any limit.
 
 The IdP MAY apply other limits under tenant policy, such as a limit on the
-rate of continuations or on hops across several chains. Policy determines
-what counts toward these limits. If ended chains do not count toward a
-limit shared across chains, repeatedly starting new chains can bypass it.
-A shared limit can also prevent a root exchange from establishing a chain
+rate of continuations or on hops across several chains. A shared limit
+can also prevent a root exchange from establishing a chain
 ({{chain-establishment}}).
 
-The IdP MUST enforce every applicable limit even under concurrency.
-For a continuation, the IdP enforces the limits and reserves the
-assertion ({{validation-replay}}) as a single outcome.
-
-* Limit rejection leaves no reservation.
-* Losing the reservation race yields `invalid_request` even if a limit
-  would also be exceeded.
+The IdP MUST enforce every applicable limit even under concurrency. A
+request rejected for a limit leaves the assertion unreserved. A request
+that loses the reservation race ({{validation-replay}}) fails with
+`invalid_request`, even if it would also exceed a limit.
 
 # Metadata and Trust Configuration {#metadata}
 
