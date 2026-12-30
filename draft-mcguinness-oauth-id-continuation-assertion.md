@@ -3356,8 +3356,8 @@ JWT Authorization Grant specifications, on whose work this document builds.
 
 -03
 
-* Added per-chain authorization and a required hop-count limit.
-  A bound handle now means the RAS permits continuation.
+* Gave each chain its own authorization. Previously, several chains could
+  share one. A bound handle now means the RAS permits continuation.
 
 * Aligned with ID-JAG -06 on partial grants and default resources.
   Required the IdP to verify target support for `jwt-dpop` and to
@@ -3366,20 +3366,21 @@ JWT Authorization Grant specifications, on whose work this document builds.
 * Separated root client authentication from delegation. Removed the
   actor-depth limit and required preservation of inherited `act` objects.
 
-* Required authenticated assignment for forwarded and scheduled work.
-  A separate CAI verifies the handle binding and identifies the IdP
-  that issued the accepted ID-JAG. Prohibited `authorization_details` in
+* Required authenticated assignment for forwarded work. Tightened how a
+  separate CAI verifies the handle binding and identifies the IdP that
+  issued the accepted ID-JAG. Prohibited `authorization_details` in
   requests to the CAI.
 
 * Required clients to verify IdP trust before metadata retrieval,
   check `issued_token_type`, and stop redemption on detecting a missing
   or mismatched key binding.
 
-* Required support for `ES384` and `PS256` at the IdP and at least one
-  of them at the CAI. Set a minimum RSA key size of 3072 bits.
+* For assertion signatures, required support for `ES384` and `PS256` at
+  the IdP and at least one of them at the CAI, and set a minimum RSA key
+  size of 3072 bits.
 
 * Simplified idempotent retry, revised error codes and precedence, and
-  added recovery guidance. Clarified DPoP proof errors at redemption.
+  expanded recovery guidance. Specified DPoP proof errors at redemption.
 
 * Reorganized the protocol by processing step and revised the examples
   and implementation guidance.
