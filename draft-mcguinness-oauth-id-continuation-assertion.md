@@ -3149,7 +3149,7 @@ of the handle. This specification defines no carrier schema
 }
 ~~~
 
-### TicketWorker requests an assertion from the Gateway CAI {#example-ica}
+### Continuation Assertion Request to the Gateway CAI {#example-ica}
 
 TicketWorker presents the Transaction Token as `subject_token`.
 It never receives AgentApp's access token.
