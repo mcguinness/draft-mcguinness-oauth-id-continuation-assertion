@@ -915,11 +915,16 @@ supporting evidence expires ({{lifecycle-ending}}).
 
 #### Evidence Sources for a Separate CAI {#separate-cai}
 
-A separate CAI MUST obtain the handle, and evidence that it is bound to
-the active authorization, from the RAS. For example, the RAS can provide
-an introspection response, a short-lived, self-contained token, or access
-to its authorization state. A Transaction Token alone is insufficient, so
-the CAI verifies its handle against evidence from the RAS.
+A separate CAI MUST obtain the handle, and evidence that it remains bound
+to the active authorization, from one of the following sources in the
+RAS's domain.
+
+* RAS authorization state.
+* An introspection response.
+* A short-lived, self-contained token from the RAS.
+
+A Transaction Token alone is insufficient, so the CAI verifies its handle
+against one of these sources.
 
 The CAI MUST determine the accepted ID-JAG's issuer from the evidence.
 The handle alone cannot identify it. The CAI can rely on a configured
@@ -930,11 +935,11 @@ RAS and the CAI agree how the evidence conveys these values.
 
 Before relying on a handle in a token or introspection response, the
 CAI MUST establish through metadata ({{metadata-ras}}) or configuration
-that the RAS followed {{ras-processing}} when producing that evidence. The
-handle then shows that the RAS accepted the ID-JAG and permits
-continuation, for as long as {{handle-propagation}} allows the CAI to rely
-on that evidence. Without sufficient evidence, the CAI issues no
-assertion.
+that the RAS followed {{ras-processing}} when producing that evidence. A
+handle in a valid token or active response then shows that the RAS
+accepted the ID-JAG and permits continuation, for as long as
+{{handle-propagation}} allows the CAI to rely on that evidence. Without
+sufficient evidence, the CAI issues no assertion.
 
 ### Issuance by Token Exchange {#assertion-token-exchange}
 
