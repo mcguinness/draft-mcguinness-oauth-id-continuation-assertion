@@ -1959,8 +1959,8 @@ an onward ID-JAG.<a href="#section-2-6.14.1" class="pilcrow">¶</a></p>
         <dd class="break"></dd>
 <dt id="section-2-6.17">Hop:</dt>
         <dd style="margin-left: 1.5em" id="section-2-6.18">
-          <p id="section-2-6.18.1">The place of one issued ID-JAG in a chain. Each hop except the root has
-an immutable parent. Its ancestry is the path to the root.
+          <p id="section-2-6.18.1">A node in a chain representing one issued ID-JAG. Each hop except the
+root has an immutable parent. Its ancestry is the path to the root.
 The OAuth Actor Profile for Delegation <span>[<a href="#I-D.ietf-oauth-actor-profile" class="cite xref">I-D.ietf-oauth-actor-profile</a>]</span>
 uses "hop" for one <code>act</code> object (<a href="#onward-actor" class="auto internal xref">Section 4.4.5.2</a>).<a href="#section-2-6.18.1" class="pilcrow">¶</a></p>
 </dd>
@@ -2283,11 +2283,12 @@ targets. IdP metadata indicates capability only (<a href="#metadata-idp" class="
 handle. It issues any otherwise authorized ID-JAG under the base
 profile. The missing handle signals the outcome without identifying the
 failed condition.<a href="#section-4.1.2-4" class="pilcrow">¶</a></p>
-<p id="section-4.1.2-5">A session that has ended, or that the IdP cannot identify, provides no
-anchor. If information needed to establish the chain is temporarily
-unavailable, the IdP returns HTTP 503 instead of an ID-JAG without a
-handle (<a href="#error-response" class="auto internal xref">Section 4.4.7</a>). An outage does not affect an exchange that is
-already ineligible for continuation.<a href="#section-4.1.2-5" class="pilcrow">¶</a></p>
+<p id="section-4.1.2-5">If the IdP determines that the root subject token resolves to no active
+session or grant, there is no anchor. If information needed to establish
+the chain is temporarily unavailable, the IdP returns HTTP 503 instead of
+an ID-JAG without a handle (<a href="#error-response" class="auto internal xref">Section 4.4.7</a>). If the exchange is
+already ineligible for continuation, the IdP needs no further information
+about the chain.<a href="#section-4.1.2-5" class="pilcrow">¶</a></p>
 <p id="section-4.1.2-6">If the root client repeats the exchange after a lost response, the IdP
 <span class="bcp14">MAY</span> establish another chain under the same conditions. If the IdP instead
 returns the original ID-JAG, it adds no hop.<a href="#section-4.1.2-6" class="pilcrow">¶</a></p>
@@ -3106,7 +3107,7 @@ actor, determines the <code>client_id</code> in the ID-JAG (<a href="#onward-act
   Client at the CAI                 Client at the IdP
     gateway-local-42                  idp-gateway-83
            |                          |            |
-           | mapped by the CAI        | mapped by  | looked up by
+           | mapped by the CAI        | mapped by  | mapped by
            |                          | the IdP    | the IdP
            v                          v            v
       Actor: iss = https://gateway.example/    Client at the target RAS
@@ -4449,8 +4450,9 @@ key only for that RAS (<a href="#issuer-trust" class="auto internal xref">Sectio
         </h3>
 <p id="section-7.6-1">To prevent impersonation or fabricated delegation, the IdP matches the
 assertion's sole actor to the client (<a href="#validation" class="auto internal xref">Section 4.4.4</a>). Assertions
-exclude nested <code>act</code> (<a href="#assertion-claims" class="auto internal xref">Section 3.2</a>). Prior actors, ancestry, and
-revocation status come only from the IdP (<a href="#onward-actor" class="auto internal xref">Section 4.4.5.2</a>).<a href="#section-7.6-1" class="pilcrow">¶</a></p>
+exclude nested <code>act</code> (<a href="#assertion-claims" class="auto internal xref">Section 3.2</a>). The IdP determines prior
+actors, ancestry, and revocation status from the hop identified by the
+handle (<a href="#onward-actor" class="auto internal xref">Section 4.4.5.2</a>).<a href="#section-7.6-1" class="pilcrow">¶</a></p>
 <p id="section-7.6-2">Nested actors are informational (Section 4.1 of <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>).<a href="#section-7.6-2" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-7.6-3.1">
@@ -4520,8 +4522,9 @@ and target RAS. Avoid key reuse across unrelated users or sessions
 (Section 8 of <span>[<a href="#I-D.parecki-oauth-jwt-dpop-grant" class="cite xref">I-D.parecki-oauth-jwt-dpop-grant</a>]</span>).<a href="#section-8-2.3.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
-<p id="section-8-3">The client and target RAS see inherited actor identifiers and
-extensions. The IdP denies new grants when disclosure is prohibited
+<p id="section-8-3">The client and target RAS see the root authentication context and any
+inherited actor identifiers and extensions. The IdP denies new grants when
+disclosure of <code>act</code> is prohibited
 (<a href="#continuation-authorization" class="auto internal xref">Section 4.4.4.3</a>). Idempotent retry can return the original
 grant to the same client without rechecking disclosure policy
 (<a href="#validation-replay" class="auto internal xref">Section 4.4.4.2</a>).<a href="#section-8-3" class="pilcrow">¶</a></p>

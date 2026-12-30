@@ -527,9 +527,9 @@ Table of Contents
    Current actor:  The workload identified by act that presents the
       assertion.
 
-   Hop:  The place of one issued ID-JAG in a chain.  Each hop except the
-      root has an immutable parent.  Its ancestry is the path to the
-      root.  The OAuth Actor Profile for Delegation
+   Hop:  A node in a chain representing one issued ID-JAG.  Each hop
+      except the root has an immutable parent.  Its ancestry is the path
+      to the root.  The OAuth Actor Profile for Delegation
       [I-D.ietf-oauth-actor-profile] uses "hop" for one act object
       (Section 4.4.5.2).
 
@@ -748,11 +748,12 @@ Table of Contents
    profile.  The missing handle signals the outcome without identifying
    the failed condition.
 
-   A session that has ended, or that the IdP cannot identify, provides
-   no anchor.  If information needed to establish the chain is
-   temporarily unavailable, the IdP returns HTTP 503 instead of an ID-
-   JAG without a handle (Section 4.4.7).  An outage does not affect an
-   exchange that is already ineligible for continuation.
+   If the IdP determines that the root subject token resolves to no
+   active session or grant, there is no anchor.  If information needed
+   to establish the chain is temporarily unavailable, the IdP returns
+   HTTP 503 instead of an ID-JAG without a handle (Section 4.4.7).  If
+   the exchange is already ineligible for continuation, the IdP needs no
+   further information about the chain.
 
    If the root client repeats the exchange after a lost response, the
    IdP MAY establish another chain under the same conditions.  If the
@@ -1393,7 +1394,7 @@ Table of Contents
    Client at the CAI                 Client at the IdP
      gateway-local-42                  idp-gateway-83
             |                          |            |
-            | mapped by the CAI        | mapped by  | looked up by
+            | mapped by the CAI        | mapped by  | mapped by
             |                          | the IdP    | the IdP
             v                          v            v
        Actor: iss = https://gateway.example/    Client at the target RAS
@@ -2444,8 +2445,9 @@ Table of Contents
 
    To prevent impersonation or fabricated delegation, the IdP matches
    the assertion's sole actor to the client (Section 4.4.4).  Assertions
-   exclude nested act (Section 3.2).  Prior actors, ancestry, and
-   revocation status come only from the IdP (Section 4.4.5.2).
+   exclude nested act (Section 3.2).  The IdP determines prior actors,
+   ancestry, and revocation status from the hop identified by the handle
+   (Section 4.4.5.2).
 
    Nested actors are informational (Section 4.1 of [RFC8693]).
 
@@ -2503,11 +2505,11 @@ Table of Contents
       and target RAS.  Avoid key reuse across unrelated users or
       sessions (Section 8 of [I-D.parecki-oauth-jwt-dpop-grant]).
 
-   The client and target RAS see inherited actor identifiers and
-   extensions.  The IdP denies new grants when disclosure is prohibited
-   (Section 4.4.4.3).  Idempotent retry can return the original grant to
-   the same client without rechecking disclosure policy
-   (Section 4.4.4.2).
+   The client and target RAS see the root authentication context and any
+   inherited actor identifiers and extensions.  The IdP denies new
+   grants when disclosure of act is prohibited (Section 4.4.4.3).
+   Idempotent retry can return the original grant to the same client
+   without rechecking disclosure policy (Section 4.4.4.2).
 
    Descendants preserve inherited objects unchanged.  Including only
    members suitable for every later recipient on the branch reduces
