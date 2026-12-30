@@ -644,26 +644,23 @@ following conditions are met.
   Policy can restrict continuation to particular clients, grants, or
   targets. IdP metadata indicates capability only ({{metadata-idp}}).
 * The root subject token resolves to an anchor ({{lifecycle-anchors}}).
+  There is no anchor if the IdP determines that the token resolves to
+  no active session or grant.
 * The new chain would respect every applicable limit
   ({{lifecycle-limits}}).
 
-When establishing the chain, the IdP fixes the chain authorization
-({{chain-authorization}}) and MUST include the root handle
-({{chain-id}}).
+When all conditions hold, the IdP fixes the chain authorization
+({{chain-authorization}}) and MUST include the root handle ({{chain-id}}).
 
 If any condition fails, the IdP MUST NOT establish a chain or include a
 handle. It issues any otherwise authorized ID-JAG under the base
-profile. The missing handle signals the outcome without identifying the
-failed condition.
-
-If the IdP determines that the root subject token resolves to no active
-session or grant, there is no anchor.
+profile. The missing handle does not reveal which condition failed.
 
 If information needed only to establish the chain is temporarily
-unavailable, the IdP MAY issue any otherwise authorized ID-JAG without a
-handle or return HTTP 503. Issuing the ID-JAG prevents an outage from
-blocking access that does not depend on continuation. An ID-JAG issued
-without a handle cannot support continuation after the outage ends.
+unavailable, the IdP MAY return HTTP 503 or issue any otherwise
+authorized ID-JAG without a handle. Issuing the ID-JAG preserves access
+that does not depend on continuation. That ID-JAG cannot support
+continuation even after the outage ends.
 
 If the root client repeats the exchange after a lost response, the IdP
 MAY establish another chain under the same conditions. If the IdP instead
@@ -686,9 +683,13 @@ NOT contain user-identifying information. It MUST use only characters
 from the base64url alphabet (`A`-`Z`, `a`-`z`, `0`-`9`, `-`, `_`). It
 SHOULD NOT exceed 256 characters.
 
-Across a trust boundary, the RAS accepts the handle only in an ID-JAG and
-the IdP only in an Identity Continuation Assertion. Neither accepts a
-standalone handle. The CAI obtains the handle within the RAS's domain
+Across a trust boundary, neither the RAS nor the IdP accepts a
+standalone handle.
+
+* The RAS accepts the handle only in an ID-JAG.
+* The IdP accepts it only in an Identity Continuation Assertion.
+
+The CAI obtains the handle within the RAS's domain
 ({{handle-propagation}}).
 
 RASes, resource servers, and CAIs MUST NOT modify the handle. The IdP
@@ -739,32 +740,11 @@ root ID-JAG, local policy determines access token binding.
 
 ### Hop Acceptance {#hop-activation}
 
-The IdP learns that a RAS accepted an ID-JAG and permits continuation only
-from the CAI's assertion. If the RAS never accepted the ID-JAG, an
-uncompromised RAS and CAI cannot supply the required evidence
-({{security-topology}}), so continuation from that hop fails.
-
-If the RAS binds the handle, the access token supports continuation from
-the time the RAS issues it.
-
-When a client uses the bound authorization to create a task, the RAS can
-create a durable authorization for the task with the same binding. The
-task authorization has its own status and lifetime, so it can remain
-active after the access token expires. The RAS decides whether withdrawing
-the original authorization also ends the task authorization.
-
-
-Access tokens obtained with one ID-JAG, including by refresh, MUST NOT
-support continuation from the hop of a different ID-JAG. Otherwise, a
-token could be used to avoid the revocation and restrictions of its own
-chain.
-
 If the RAS accepts the same continuation-capable ID-JAG more than once,
 every resulting authorization belongs to the same hop. The RAS decides
 separately for each authorization whether to bind the handle.
 
-In the following figure, RAS A accepts the same ID-JAG twice and permits
-continuation only from the first authorization and its task.
+In the following figure, RAS A accepts the same ID-JAG twice.
 
 ~~~
 IdP                     RAS A
@@ -776,9 +756,30 @@ H0 (root hop) -----+--> Authorization 1: handle bound
                    +--> Authorization 2: handle not bound
 ~~~
 
-### Handle Disclosure {#handle-disclosure}
+The CAI can issue an assertion for Authorization 1 or its task if the
+other checks pass ({{issuance-checks}}). Neither binding permits
+continuation from Authorization 2.
 
-The following rules govern disclosure of the handle.
+If the RAS binds the handle, the access token supports continuation from
+the time the RAS issues it.
+
+When a client uses the bound authorization to create a task, the RAS can
+create a durable authorization for the task with the same binding. The
+task authorization has its own status and lifetime, so it can remain
+active after the access token expires. The RAS decides whether withdrawing
+the original authorization also ends the task authorization.
+
+Access tokens obtained with one ID-JAG, including by refresh, MUST NOT
+support continuation from the hop of a different ID-JAG. Otherwise, a
+token could be used to avoid the revocation and restrictions of its own
+chain.
+
+The IdP learns that a RAS accepted an ID-JAG and permits continuation only
+from the CAI's assertion. If the RAS never accepted the ID-JAG, an
+uncompromised RAS and CAI cannot supply the required evidence
+({{security-topology}}), so continuation from that hop fails.
+
+### Handle Disclosure {#handle-disclosure}
 
 * A RAS can include the handle in an access token. An introspection
   response {{RFC7662}} MAY include the handle in the
@@ -1911,24 +1912,28 @@ Revoking the subtree at H1 revokes H1 and H3 and leaves H0 and H2 active
 
 ## Chain Authorization {#chain-authorization}
 
-The chain authorization is fixed when the IdP establishes the chain. It
-identifies the user, the tenant, the root client ({{root-actor}}), the
-authentication context available at the root exchange (`auth_time`,
-`acr`, `amr`), the anchor ({{lifecycle-anchors}}), and any maximum chain
-lifetime ({{lifecycle-ending}}). It also determines what the chain
-permits: which actors may continue, to which targets, and with what
-access (resources, scopes, and authorization details).
+At the root exchange, the IdP fixes the chain authorization. It
+identifies the user, tenant, root client ({{root-actor}}), available
+authentication context (`auth_time`, `acr`, `amr`), anchor
+({{lifecycle-anchors}}), and any maximum lifetime ({{lifecycle-ending}}).
+
+The chain authorization determines which actors may continue, which
+targets they may request, and what access they may obtain at each
+target (resources, scopes, and authorization details). It can leave
+each of these decisions independently to current policy.
 
 Current policy can always deny what the chain permits. A policy change
-MUST NOT expand what an active chain permits, unless the chain
+MUST NOT expand what an active chain permits unless the chain
 authorization leaves that choice to current policy
-({{security-authorization}}). The chain authorization can leave actors,
-targets, and the access at each target to current policy independently.
+({{security-authorization}}).
 
-For example, a chain permits only RAS B, and tenant policy later also
-permits RAS E. The chain still excludes RAS E. If current policy
-determines the targets, RAS E becomes eligible, subject to the chain's
-access restrictions.
+For example, suppose tenant policy changes to allow `tickets.write`
+at the issue tracker's RAS ({{example-gateway}}).
+
+* If the chain permits only `tickets.read` there, that restriction
+  still applies.
+* If the chain leaves access at that RAS to current policy, the IdP
+  can now grant `tickets.write`.
 
 Root audience and scope alone neither authorize nor limit later
 targets. RAS permissions and CAI attestation confer no onward access.
@@ -1965,33 +1970,40 @@ handle carriers ({{handle-propagation}}).
 ## Chain Termination and Revocation {#lifecycle-ending}
 
 A chain MUST NOT outlive its anchor or any maximum lifetime in the chain
-authorization ({{chain-authorization}}), measured from chain
+authorization ({{chain-authorization}}). The lifetime runs from chain
 establishment.
 
 The IdP MUST support administrative chain revocation and MAY revoke a
 subtree. It MUST reject continuation on revoked, expired, or ended
 chains.
 
-* Anchor. When a session ends or an OAuth grant expires or is revoked,
-  all chains anchored to it end ({{lifecycle-anchors}}).
-* Tenant policy. If the tenant withdraws permission to continue a chain,
-  the chain ends permanently once the IdP observes the change. Changes to
-  root exchange, actor, or target policy alone, including which clients
-  can establish chains, leave the chain active.
-* User account. While the account is disabled at the IdP, the IdP issues
-  no new ID-JAGs in the user's chains. Disabling the account alone does
-  not end them.
-* Chain. Revocation stops continuation from every hop in the chain. It
-  does not affect other chains, even with the same anchor.
-* Subtree. Revocation stops continuation from the selected hop and its
-  descendants. An actor can still obtain an equivalent ID-JAG through
-  another active hop, such as the parent.
-* RAS authorization. When a RAS withdraws an authorization or its handle
-  binding, the CAI stops issuing assertions for it once it observes the
-  change ({{handle-propagation}}). Withdrawal does not by itself
-  invalidate existing assertions or affect other authorizations on the
-  hop or its descendants. The RAS determines whether a derived task
-  authorization also ends ({{hop-activation}}).
+The entire chain ends in any of these cases.
+
+* The chain reaches its maximum lifetime, if any.
+
+* When a session ends or an OAuth grant expires or is revoked, all
+  chains anchored to it end ({{lifecycle-anchors}}).
+* If the tenant withdraws permission to continue a chain, the chain
+  ends permanently once the IdP observes the change.
+* Revoking a chain stops continuation from every hop in it. Other
+  chains remain unaffected, even if they share the same anchor.
+
+Revoking a subtree stops continuation only from the selected hop and
+its descendants. An actor can still obtain an equivalent ID-JAG through
+another active hop, such as the parent ({{lifecycle}}).
+
+The following changes alone leave the chain active.
+
+* Changes to root exchange, actor, or target policy, including which
+  clients can establish chains.
+* Disabling the user's account at the IdP. While the account is
+  disabled, the IdP issues no new ID-JAGs in the user's chains.
+* Withdrawal of a RAS authorization or its handle binding. The CAI
+  stops issuing assertions for that authorization once it observes the
+  change ({{handle-propagation}}). Withdrawal by itself leaves existing
+  assertions and other authorizations on the hop or its descendants
+  unaffected. The RAS decides whether a derived task authorization
+  also ends ({{hop-activation}}).
 
 ## Continuation Limits {#lifecycle-limits}
 
@@ -2030,11 +2042,9 @@ the following authorization server metadata parameter {{RFC8414}}.
   `identity_chaining_requested_token_types_supported` (Section 7.1 of
   {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 
-A client can establish that the IdP supports continuation through this
-metadata or trusted configuration. If `identity_continuation_supported`
-is absent or `false`, the client can proceed only if trusted
-configuration establishes support. Support does not establish trust in
-the IdP ({{idp-issuer-validation}}).
+The client can rely on this flag when it is `true`. If the flag is
+absent or `false`, only trusted configuration can establish support.
+Support does not establish trust in the IdP ({{idp-issuer-validation}}).
 
 The following is an excerpt from the metadata of an IdP that supports
 continuation.
@@ -2122,13 +2132,18 @@ If no cached key matches an assertion's `kid`, or if the assertion has no
 `kid` and no cached key verifies its signature, the IdP SHOULD refresh
 remotely obtained keys before rejecting the assertion. Otherwise, a
 client could treat a routine key change at the CAI as a permanent
-failure ({{permanent-failure}}). If the refresh fails, the keys are
-temporarily unavailable ({{error-response}}).
+failure ({{permanent-failure}}).
 
-The IdP can limit how often assertions cause a refresh. If the limit
-prevents a refresh and the cached JWK Set is still usable, the IdP
-validates the assertion against that set and returns `invalid_request` if
-verification fails. Without a usable cached JWK Set, it returns HTTP 503.
+The IdP can limit how often assertions cause a refresh. The outcome
+depends on whether a refresh failed or the limit prevented it.
+
+* If a refresh fails, the keys are temporarily unavailable
+  ({{error-response}}).
+* If the limit prevents a refresh and the cached JWK Set is usable,
+  the IdP validates the assertion against that set and returns
+  `invalid_request` if verification fails.
+* If the limit prevents a refresh and no usable cached JWK Set is
+  available, the IdP returns HTTP 503.
 
 # Security Considerations {#security}
 
@@ -2139,7 +2154,8 @@ authorization by the IdP, and the OAuth guidance in {{RFC9700}}.
 This specification addresses the following threats.
 
 * A stolen assertion or access token ({{security-pop}}).
-* An exposed handle ({{chain-id}}).
+* An exposed or substituted handle ({{chain-id}},
+  {{security-handle-substitution}}).
 * Compromised or misdirected workloads ({{security-authorization}}).
 * Rogue or overly trusted identity authorities
   ({{security-actor-issuers}}, {{security-trust-model}}).
@@ -2184,6 +2200,8 @@ assertion.
 The IdP applies the authorization for this chain even if the user or
 actor has broader access under another chain ({{chain-authorization}}).
 
+### Workload Authorization {#security-workload}
+
 The audience and scope of the incoming access token do not limit onward
 access. A caller can therefore misuse even an uncompromised workload
 that does not check the caller's authorization
@@ -2201,10 +2219,17 @@ current policy ({{chain-authorization}}), a later policy change can
 expand the access of an existing chain, including one that outlives
 logout.
 
+Preserving root `acr` and `amr` prevents an actor from claiming
+stronger authentication to bypass step-up ({{onward-subject}}). Targets
+should also check `auth_time` because a grant-anchored chain can
+outlive logout ({{lifecycle-anchors}}).
+
 A looping or compromised workload can exhaust the chain's hop count. A
 rate limit slows exhaustion ({{lifecycle-limits}}). If ended chains do not
 count toward a limit shared across chains, repeatedly establishing new
 chains can bypass that limit.
+
+### Handle Substitution {#security-handle-substitution}
 
 A substituted handle could continue the wrong user's chain. The CAI
 guards against this in three ways.
@@ -2220,11 +2245,6 @@ guards against this in three ways.
 * A separate CAI confirms that the RAS applied the binding rules before
   relying on a handle. Otherwise a RAS might permit continuation simply
   by copying every handle into its tokens ({{separate-cai}}).
-
-Preserving root `acr` and `amr` prevents an actor from claiming
-stronger authentication to bypass step-up ({{onward-subject}}). Targets
-should also check `auth_time` because a grant-anchored chain can
-outlive logout ({{lifecycle-anchors}}).
 
 ## Trust in Actor Identity Authorities {#security-actor-issuers}
 
@@ -2247,9 +2267,9 @@ authentication, proof of possession, and authorization still apply
 
 ## Compromise of a RAS or CAI {#security-topology}
 
-An issuer identifier alone establishes no trust in keys or pairings,
-even for a co-located CAI. A separate CAI can isolate signing keys, but
-the IdP still receives only one attestation.
+The IdP receives a single attestation even when the RAS and CAI are
+separate. This specification gives the IdP no way to detect a false
+attestation.
 
 * A compromised RAS can fabricate acceptance because the CAI relies on
   RAS evidence.
@@ -2259,20 +2279,23 @@ the IdP still receives only one attestation.
 
 In both cases, the IdP still authenticates the client, matches the
 actor ({{client-identity}}), and enforces chain authorization and
-policy.
+current policy. It rejects continuation from revoked hops and ended
+chains.
 
-The attacker can falsely attest only to a hop whose handle it knows and
-for which the IdP trusts the CAI. The IdP still rejects continuation from
-revoked hops and ended chains. From any other such hop, an attacker that
-also controls a permitted client can reach every target that chain
-authorization and current policy permit, within the chain's limits.
+An attacker can falsely attest only to a hop whose handle it knows and
+for which the IdP trusts the CAI. If the hop can still continue and the
+attacker also controls a permitted client, it can reach every target
+that chain authorization and current policy permit, within the chain's
+limits.
 
-This specification gives the IdP no way to detect a false attestation.
 In response to a compromise, the tenant can withdraw trust in the CAI
 for the affected RASes, which takes effect at the next continuation
 request ({{issuer-trust}}), or the IdP can revoke the affected chains
 ({{lifecycle-ending}}). Neither invalidates ID-JAGs or access tokens
 already issued.
+
+An issuer identifier alone establishes no trust in keys or pairings,
+even for a co-located CAI. A separate CAI can isolate signing keys.
 
 Sharing a CAI issuer and key across RASes obscures which RAS supplied
 evidence. A compromised RAS could supply another's handle. For
@@ -2315,6 +2338,9 @@ issuer can change algorithms if only one is weakened. A sufficiently
 capable quantum computer could break both, so this specification also
 recommends `ML-DSA-65`.
 
+Algorithms for ID-JAGs, DPoP proofs, and client authentication are chosen
+separately.
+
 To change algorithms, the CAI and the IdP first agree on the new algorithm
 and its verification key ({{implementation-provisioning}}). The IdP can
 accept both algorithms until the CAI has stopped using the old one and
@@ -2324,15 +2350,14 @@ allowlist for that issuer then prevents a downgrade. Removal immediately
 blocks any unexpired assertions that use the old algorithm
 ({{issuer-trust}}).
 
-Algorithms for ID-JAGs, DPoP proofs, and client authentication are chosen
-separately.
-
 # Privacy Considerations {#privacy}
 
-The ID-JAG client, accepting RAS, CAI, continuing client, IdP, and
-carrier recipients (including access token audiences) can see the
-handle ({{handle-disclosure}}). Distinct opaque handles avoid a common
-user identifier across RASes, but correlation remains possible.
+The IdP, ID-JAG client, accepting RAS, CAI, and continuing client can
+see the handle. So can recipients of a carrier that includes it, such
+as access token audiences ({{handle-disclosure}}).
+
+Distinct opaque handles avoid a common user identifier across RASes,
+but correlation remains possible.
 
 * Observers can link uses of one handle, so avoid recording handles in
   logs and traces. The IdP sees the entire chain.
