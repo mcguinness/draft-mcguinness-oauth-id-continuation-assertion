@@ -2110,11 +2110,12 @@ If no cached key matches an assertion's `kid`, or if the assertion has no
 remotely obtained keys before rejecting the assertion. Otherwise, a
 client could treat a routine key change at the CAI as a permanent
 failure ({{permanent-failure}}). If the refresh fails, the keys are
-temporarily unavailable ({{error-response}}). The IdP can limit how
-often assertions cause a refresh. If the limit prevents a refresh, the IdP
-uses its cached keys, and an assertion they do not verify fails with
-`invalid_request`. If the IdP has no usable cached keys, the keys are
-temporarily unavailable.
+temporarily unavailable ({{error-response}}).
+
+The IdP can limit how often assertions cause a refresh. If the limit
+prevents a refresh and the cached JWK Set is still usable, the IdP
+validates the assertion against that set and returns `invalid_request` if
+verification fails. Without a usable cached JWK Set, it returns HTTP 503.
 
 # Security Considerations {#security}
 
