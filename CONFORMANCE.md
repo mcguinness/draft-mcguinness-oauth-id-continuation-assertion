@@ -682,7 +682,7 @@ Unless a case says otherwise, assume:
 * Contrast: a workload presents a valid Transaction Token that it
   received unmodified on a downstream call. No authenticated state in
   the domain designates it for the request, so the response is
-  `access_denied`.
+  `access_denied`, even if the RAS has withdrawn the authorization.
 * Sections: 4.3.1.2, 4.3.3.4.
 
 ## Delegation and Hop Count

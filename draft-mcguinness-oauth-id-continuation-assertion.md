@@ -1115,7 +1115,8 @@ The CAI follows Section 5.2 of {{RFC6749}} and Section 2.2.2 of
     the authorization or lacks a trusted mapping to a canonical actor
     identity.
   * No authenticated state assigns the forwarded request or scheduled
-    task to the actor.
+    task to the actor. The CAI MUST return this error even if the
+    authorization is inactive or has no bound handle.
   * Local issuance policy denies the request.
 
 `unauthorized_client`:
