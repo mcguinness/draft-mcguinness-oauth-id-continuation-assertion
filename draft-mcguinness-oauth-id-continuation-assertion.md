@@ -662,11 +662,12 @@ profile. The missing handle signals the outcome without identifying the
 failed condition.
 
 If the IdP determines that the root subject token resolves to no active
-session or grant, there is no anchor. If information needed to establish
-the chain is temporarily unavailable, the IdP returns HTTP 503 instead of
-an ID-JAG without a handle ({{error-response}}). If the exchange is
-already ineligible for continuation, the IdP needs no further information
-about the chain.
+session or grant, there is no anchor.
+
+If information needed only to establish the chain is temporarily
+unavailable, the IdP MAY issue any otherwise authorized ID-JAG without a
+handle or return HTTP 503. Issuing the ID-JAG prevents an outage from
+blocking access that does not depend on continuation.
 
 If the root client repeats the exchange after a lost response, the IdP
 MAY establish another chain under the same conditions. If the IdP instead
@@ -1679,8 +1680,8 @@ MUST return HTTP 503 and MAY include `Retry-After` (Section 15.6.4 of
 includes the following.
 
 * Reservation, chain, hop, and limit state, and the state of the session
-  or grant that anchors the chain. This includes root exchanges that would
-  establish a chain ({{chain-establishment}}).
+  or grant that anchors the chain. For root exchanges, see
+  {{chain-establishment}}.
 * The CAI's signing keys ({{issuer-trust}}).
 * The target RAS's metadata, if the IdP uses it to confirm support for
   the DPoP-bound JWT grant ({{continuation-authorization}}).
