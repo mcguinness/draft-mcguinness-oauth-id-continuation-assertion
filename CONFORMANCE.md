@@ -468,7 +468,9 @@ Unless a case says otherwise, assume:
   `invalid_request` (check 2), because nothing is unavailable.
 * Contrast: the CAI starts signing with a new key, and the IdP's cached
   JWK Set does not contain the assertion's `kid`. The IdP refreshes the
-  set, finds the key, and continues with validation (6.3).
+  set, finds the key, and continues with validation (6.3). The result is
+  the same if the assertion has no `kid` and no cached key verifies its
+  signature.
 * Contrast: the IdP knows that the user's account is disabled or that the
   client has no identifier at the target RAS. A first presentation
   results in `access_denied` (check 7).
@@ -682,7 +684,7 @@ Unless a case says otherwise, assume:
 * Contrast: a workload presents a valid Transaction Token that it
   received unmodified on a downstream call. No authenticated state in
   the domain designates it for the request, so the response is
-  `access_denied`.
+  `access_denied`, even if the RAS has withdrawn the authorization.
 * Sections: 4.3.1.2, 4.3.3.4.
 
 ## Delegation and Hop Count
@@ -955,7 +957,10 @@ Unless a case says otherwise, assume:
 * Resulting state: ToolGateway does not call the issue tracker API to
   close the ticket. It reports the missing permission to AgentApp and
   does not ask for a broader gateway scope.
-* Sections: 4.4.6, B.1.7.
+* Contrast: ToolGateway's policy does not permit this caller to use the
+  ticket tool. ToolGateway refuses the request without requesting an
+  assertion or using a cached token that covers the request.
+* Sections: 4.3.1.1, 4.4.6, B.1.7.
 
 ## Session Identifiers
 

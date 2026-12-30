@@ -812,13 +812,18 @@ authorization.
 The client MUST authenticate to the CAI and prove possession of its
 own key. For Token Exchange, it authenticates at the CAI's token
 endpoint (Section 2.3 of {{RFC6749}}) and sends a DPoP proof
-{{RFC9449}}. How the domain authenticates the actor is
+{{RFC9449}}. How the domain authenticates the client is
 deployment-specific.
 
 The CAI MUST bind the assertion to the proven key in `cnf`. If the
-incoming access token is bound to the caller's key, the workload can
+incoming access token is bound to the caller's key, the client can
 use a different key. The CAI does not compare the two keys
 ({{security-pop}}).
+
+For a direct request, the client MUST verify that its caller is
+authorized to request the operation before requesting an assertion or
+using an ID-JAG, access token, or refresh token obtained for an earlier
+call.
 
 #### Issuance Checks {#issuance-checks}
 
@@ -1111,7 +1116,8 @@ The CAI follows Section 5.2 of {{RFC6749}} and Section 2.2.2 of
     the authorization or lacks a trusted mapping to a canonical actor
     identity.
   * No authenticated state assigns the forwarded request or scheduled
-    task to the actor.
+    task to the actor. The CAI MUST return this error even if the
+    authorization is inactive or has no bound handle.
   * Local issuance policy denies the request.
 
 `unauthorized_client`:
@@ -1809,7 +1815,9 @@ Only `invalid_continuation` establishes permanent failure of the
 presented hop. An ended chain requires a new, authorized root
 exchange with an active anchor ({{root-establishment}}). A client
 without a suitable subject token depends on the root client for
-that exchange. Old handles remain unusable.
+that exchange. Old handles remain unusable, even if the caller redeems
+the same ID-JAG again. A scheduled task also needs a new task
+authorization.
 
 If a well-formed request with a fresh assertion again fails with
 `invalid_request`, possible causes include the following.
@@ -2141,7 +2149,8 @@ obtained keys under a bounded cache policy. Once the refresh takes
 effect, a key removed from the JWK Set can no longer validate
 assertions.
 
-If no cached key matches an assertion's `kid`, the IdP SHOULD refresh
+If no cached key matches an assertion's `kid`, or if the assertion has no
+`kid` and no cached key verifies its signature, the IdP SHOULD refresh
 remotely obtained keys before rejecting the assertion. Otherwise, a
 client could treat a routine key change at the CAI as a permanent
 failure ({{permanent-failure}}). If the refresh fails, the keys are
@@ -2203,9 +2212,11 @@ The IdP applies the authorization for this chain even if the user or
 actor has broader access under another chain ({{chain-authorization}}).
 
 The audience and scope of the incoming access token do not limit onward
-access. A caller can therefore misuse even an uncompromised workload. The
-workload verifies that the caller is authorized to request the operation
-before it continues.
+access. A caller can therefore misuse even an uncompromised workload
+that does not check the caller's authorization
+({{assertion-client-auth}}). For a forwarded request, the workload that
+receives the original call checks the caller's authorization before
+assigning the work.
 
 A compromised workload that holds a valid token for its API can request
 any access that the chain authorization and current policy permit it to
@@ -2612,10 +2623,11 @@ The participants need the following configuration before deployment.
     identifier in a validated access token. This specification defines no
     tenant identifier in the assertion or the CAI response.
 
-* For direct requests, the CAI needs to know which protected resources
-  the client operates. For forwarded requests and scheduled runs, it needs
-  authenticated evidence that the work is assigned to the client
-  ({{issuance-checks}}).
+* The CAI needs a mapping from the client to its canonical actor identity
+  ({{client-identity}}). For direct requests, it needs to know which
+  protected resources the client operates. For forwarded requests and
+  scheduled runs, it needs authenticated evidence that the work is
+  assigned to the client ({{issuance-checks}}).
 
 * The IdP needs the following.
 
