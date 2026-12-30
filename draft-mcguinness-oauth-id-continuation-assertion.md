@@ -1322,6 +1322,13 @@ Unless otherwise specified, the error is `invalid_request`.
       Otherwise, return `unauthorized_client`.
    {: type="a"}
 
+   As an exception to the order, once these checks pass, the IdP MAY
+   validate the DPoP proof before the assertion. It then returns
+   `use_dpop_nonce` if the only defect it finds is a missing or
+   incorrect required nonce, and `invalid_dpop_proof` for a missing
+   proof or any other defect. It still compares the proof's key with
+   `cnf.jkt` in check 4.
+
 2. Validate the assertion's format and signature
    ({{assertion-validation}}).
 
@@ -1329,12 +1336,13 @@ Unless otherwise specified, the error is `invalid_request`.
    For the chain's tenant and the RAS audience (`aud`) of the hop's
    ID-JAG, verify the following.
 
-   * The issuer (`iss`) is that RAS or a CAI the tenant authorizes
-     for that RAS's hops ({{issuer-trust}}).
-   * The IdP trusts the issuer and signing key for that tenant and RAS
-     ({{issuer-trust}}).
-   * The IdP permits the pairing of the issuer and the actor's identity
-     authority for that tenant ({{client-identity}}, {{issuer-trust}}).
+   1. The issuer (`iss`) is that RAS or a CAI the tenant authorizes
+      for that RAS's hops ({{issuer-trust}}).
+   2. The IdP trusts the issuer and signing key for that tenant and RAS
+      ({{issuer-trust}}).
+   3. The IdP permits the pairing of the issuer and the actor's identity
+      authority for that tenant ({{client-identity}}, {{issuer-trust}}).
+   {: type="a"}
 
 4. Verify the actor and proof of possession.
 
@@ -1351,13 +1359,14 @@ Unless otherwise specified, the error is `invalid_request`.
 
 5. Check the assertion's validity period and replay status.
 
-   * Allowing for clock skew ({{validation-replay}}), `iat` and any
-     `nbf` are at or before the current time, and `exp` is after it
-     (Sections 4.1.4 and 4.1.5 of {{RFC7519}}).
-   * `exp` follows `iat` and the lifetime does not exceed the IdP's
-     maximum ({{assertion-claims}}).
-   * The pair (`iss`, `jti`) is unreserved unless the request qualifies
-     for idempotent retry ({{validation-replay}}).
+   1. Allowing for clock skew ({{validation-replay}}), `iat` and any
+      `nbf` are at or before the current time, and `exp` is after it
+      (Sections 4.1.4 and 4.1.5 of {{RFC7519}}).
+   2. `exp` follows `iat` and the lifetime does not exceed the IdP's
+      maximum ({{assertion-claims}}).
+   3. The pair (`iss`, `jti`) is unreserved unless the request qualifies
+      for idempotent retry ({{validation-replay}}).
+   {: type="a"}
 
 6. Check chain state and limits.
 
@@ -1375,15 +1384,9 @@ Unless otherwise specified, the error is `invalid_request`.
    entire grant is authorized ({{continuation-authorization}}).
 
 This order discloses chain state only to an authenticated actor that
-possesses the `cnf` key. The IdP can perform checks in another order
-only if the outcome, including the error, is identical.
-
-As an exception, once all request and grant type checks pass, the IdP
-MAY validate the DPoP proof before the assertion.
-It then returns `use_dpop_nonce` if the only defect it finds is a
-missing or incorrect required nonce, and `invalid_dpop_proof` for a
-missing proof or any other defect. It still compares the proof's key
-with `cnf.jkt` in the listed order.
+possesses the `cnf` key. Apart from the early DPoP validation in check 1,
+the IdP can perform checks in another order only if the outcome,
+including the error, is identical.
 
 #### Assertion Format and Signature {#assertion-validation}
 
