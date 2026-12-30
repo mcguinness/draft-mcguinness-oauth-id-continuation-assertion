@@ -1948,13 +1948,13 @@ two forms.
 The first form is the default. The following table shows the access the
 IdP can permit at an eligible target.
 
-| Permitted targets | Access recorded for the target | Access the IdP can permit |
-|:------------------|:-------------------------------|:--------------------------|
-| Either form | Specific permissions | Recorded permissions that current policy also permits |
-| Either form | No access permitted | None |
-| Either form | Current policy determines access | What current policy permits |
-| Recorded | Nothing recorded | None |
-| Current policy determines them | Nothing recorded | What current policy permits |
+| Targets determined by | Access recorded for the target | Access the IdP can permit |
+|:----------------------|:-------------------------------|:--------------------------|
+| Either | Specific permissions | Recorded permissions that current policy also permits |
+| Either | No access permitted | None |
+| Either | Current policy determines access | What current policy permits |
+| Chain authorization | Nothing recorded | None |
+| Current policy | Nothing recorded | What current policy permits |
 
 For example, suppose that tenant policy changes to permit RAS E. If the
 chain authorization permits only RAS B, RAS C, and RAS D, RAS E remains
