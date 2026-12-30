@@ -1929,37 +1929,31 @@ When establishing a chain, the IdP MUST record the following.
 * The authentication context available at the root exchange (`auth_time`,
   `acr`, `amr`).
 * The anchor ({{lifecycle-anchors}}).
-* Restrictions on which actors may continue and what authority they
-  may obtain.
 * The maximum chain lifetime, if any ({{lifecycle-ending}}).
+* What the chain permits: the actors that may continue, the targets, and
+  the access at each target (resources, scopes, and authorization
+  details).
 
 The recorded values remain fixed for the chain's lifetime. Their
-representation is implementation-specific. For actors, for targets, and
-for the access permitted at each target (resources, scopes, and
-authorization details), the chain authorization separately takes one of
-two forms.
+representation is implementation-specific.
 
-* It records what is permitted. Current policy can deny any of it but
-  cannot add to it.
-* It records that current policy determines what is permitted. A policy
-  change can then expand access while the chain is active
-  ({{security-authorization}}).
+For the actors, the targets, and the access at each target, the IdP
+records either the permitted values or that current policy determines
+them.
 
-The first form is the default. The following table shows the access the
-IdP can permit at an eligible target.
+* If the IdP records the permitted values, current policy can deny any of
+  them but cannot add to them.
+* If current policy determines them, a policy change can expand access
+  while the chain is active ({{security-authorization}}).
 
-| Targets determined by | Access recorded for the target | Access the IdP can permit |
-|:----------------------|:-------------------------------|:--------------------------|
-| Either | Specific permissions | Recorded permissions that current policy also permits |
-| Either | No access permitted | None |
-| Either | Current policy determines access | What current policy permits |
-| Chain authorization | Nothing recorded | None |
-| Current policy | Nothing recorded | What current policy permits |
+The chain permits nothing that the IdP has neither recorded as permitted
+nor left to current policy.
 
-For example, suppose that tenant policy changes to permit RAS E. If the
-chain authorization permits only RAS B, RAS C, and RAS D, RAS E remains
-excluded from that chain. If the chain authorization leaves the choice
-of targets to current policy, RAS E becomes eligible.
+For example, a chain permits RAS B with the scope `tickets.read`. Tenant
+policy later also permits `tickets.write` at RAS B and access to RAS E.
+The chain still permits only `tickets.read` at RAS B. If the chain
+authorization had left the targets and access to current policy, the
+chain would permit all three.
 
 Root audience and scope alone neither authorize nor limit later
 targets. RAS permissions and CAI attestation confer no onward access.
