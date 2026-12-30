@@ -3277,9 +3277,9 @@ The authors seek feedback on the following questions.
    actor and identify the gateway separately? See
    [#138](https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/138).
 
-3. What should the root exchange fix? The IdP
-   records the permitted actors, targets, and access, or records that
-   current policy determines them ({{chain-authorization}}). Should a
+3. What should the root exchange fix? The chain authorization determines
+   the permitted actors, targets, and access, or leaves each of them to
+   current policy ({{chain-authorization}}). Should a
    policy change be able to expand an active chain? Should the root client
    be able to require or prevent continuation? Should the IdP be able to
    apply different restrictions to RAS authorizations that share a hop? See

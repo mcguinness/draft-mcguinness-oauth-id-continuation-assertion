@@ -1064,24 +1064,22 @@ Unless a case says otherwise, assume:
 
 ### 56. Policy permits another scope after chain establishment
 
-* State: the chain authorization records TrackerRAS as a permitted target
-  and `tickets.read` as the permitted scope there. Tenant policy later
-  also permits `tickets.write` at TrackerRAS.
+* State: the chain authorization permits TrackerRAS, with only
+  `tickets.read` there. Tenant policy later also permits `tickets.write`
+  at TrackerRAS.
 * Request: a continuation exchange with `scope=tickets.write`.
-* Response: `invalid_scope`. Current policy cannot add to the recorded
-  access.
+* Response: `invalid_scope`. The policy change does not expand what the
+  chain permits.
 * Resulting state: no reservation and no hop.
 * Contrast: the request has `scope=tickets.read tickets.write`. The IdP
   grants `tickets.read` alone.
-* Contrast: the chain authorization records that current policy
-  determines the access at TrackerRAS. The IdP can grant
-  `tickets.write`.
+* Contrast: the chain authorization leaves the access at TrackerRAS to
+  current policy. The IdP can grant `tickets.write`.
 * Contrast: the chain authorization leaves both the targets and the
   access at them to current policy. The IdP can grant `tickets.write`.
-* Contrast: current policy determines the targets but the chain
-  authorization records an empty set of permitted scopes for
-  TrackerRAS. The IdP returns `invalid_scope` for `scope=tickets.write`
-  without reserving the assertion or adding a hop.
+* Contrast: the chain authorization leaves the targets to current policy
+  but permits no scope at TrackerRAS. The IdP returns `invalid_scope` for
+  `scope=tickets.write` without reserving the assertion or adding a hop.
 * Sections: 4.4.4 (check 7), 4.4.4.3, 5.1, 7.2.
 
 ## Handle Binding
