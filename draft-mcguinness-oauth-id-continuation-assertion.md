@@ -2104,6 +2104,8 @@ the IdP obtains the CAI's signing keys from the `jwks_uri` in that
 server's metadata ({{RFC8414}}). For CAIs without such a `jwks_uri`, the
 IdP uses authenticated configuration. After the CAI removes a key from
 its JWK Set, the IdP MUST stop accepting that key within a bounded time.
+Once the IdP observes the removal, it no longer accepts assertions signed
+with that key.
 
 If no cached key matches an assertion's `kid`, or if the assertion has no
 `kid` and no cached key verifies its signature, the IdP SHOULD refresh
