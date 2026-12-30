@@ -762,7 +762,9 @@ Table of Contents
    If information needed only to establish the chain is temporarily
    unavailable, the IdP MAY issue any otherwise authorized ID-JAG
    without a handle or return HTTP 503.  Issuing the ID-JAG prevents an
-   outage from blocking access that does not depend on continuation.
+   outage from blocking access that does not depend on continuation.  An
+   ID-JAG issued without a handle cannot support continuation after the
+   outage ends.
 
    If the root client repeats the exchange after a lost response, the
    IdP MAY establish another chain under the same conditions.  If the
@@ -1838,14 +1840,13 @@ Table of Contents
    Section 2.2.2 of [RFC8693].  Section 4.4.4 specifies the error for
    each failure.
 
-   If a step requires information that is temporarily unavailable, the
-   IdP MUST return HTTP 503 and MAY include Retry-After (Section 15.6.4
-   of [RFC9110]).  Earlier failures retain their own errors.  Such
-   information includes the following.
+   If a continuation exchange requires information that is temporarily
+   unavailable, the IdP MUST return HTTP 503 and MAY include Retry-After
+   (Section 15.6.4 of [RFC9110]).  Earlier failures retain their own
+   errors.  Such information includes the following.
 
    *  Reservation, chain, hop, and limit state, and the state of the
-      session or grant that anchors the chain.  For root exchanges, see
-      Section 4.1.2.
+      session or grant that anchors the chain.
 
    *  The CAI's signing keys (Section 6.3).
 
@@ -3631,31 +3632,31 @@ C.1.  Questions for Adoption
        acceptance, permission to continue, and the workload's
        association with the authorization (Section 4.3.1.2).  The IdP
        cannot independently detect a false attestation (Section 7.5).
-       The alternatives have the following limits.
+       Other approaches may suit different deployments.
 
-       *  Direct exchange of the incoming access token needs other
-          evidence that the workload may continue the caller's access.
+       *  Direct Token Exchange avoids a separate assertion when the IdP
+          already has enough evidence to authorize the workload.
 
-       *  A credential that the IdP binds to an intended recipient at
-          the root exchange does not show that the RAS accepted the ID-
-          JAG.  The IdP also has to identify the recipient, or a class
-          of recipients, in advance.
+       *  A credential bound to an intended recipient avoids a separate
+          issuance request when the recipient, or a class of recipients,
+          is known in advance.  The credential alone does not show that
+          the RAS accepted the ID-JAG.
 
-       *  Offline attenuation needs no request to the IdP, but the
-          target has to accept the existing issuer and subject
-          identifier.
+       *  Offline attenuation narrows an existing credential without
+          contacting the IdP.  It suits targets that accept the existing
+          issuer and subject identifier.
 
-       Is the trust model sufficient, or could one of these alternatives
+       Is the trust model sufficient, or could one of these approaches
        establish the same facts?  If independent confirmation is needed,
        who could supply it?  See #41 (https://github.com/mcguinness/
        draft-mcguinness-oauth-id-continuation-assertion/issues/41).
 
    2.  Which actor should the next service authorize?  The workload that
        presents the assertion becomes the current actor
-       (Section 4.4.5.2).  The IdP does not add the root client to act,
-       so the onward ID-JAG in Appendix B.1 does not identify AgentApp.
-       When would a target need to authorize an earlier actor and
-       identify the gateway separately?  See #138
+       (Section 4.4.5.2).  In Appendix B.1, the root ID-JAG has no act,
+       so the onward ID-JAG identifies ToolGateway and not AgentApp.
+       When would a target need to authorize the root client or an
+       earlier actor, and identify the gateway separately?  See #138
        (https://github.com/mcguinness/draft-mcguinness-oauth-id-
        continuation-assertion/issues/138).
 
