@@ -1024,8 +1024,9 @@ Table of Contents
    after it produced evidence such as a self-contained token or an
    introspection response.  The CAI can rely on earlier evidence only
    until the token expires, and only if it knows when that is.  If the
-   tenant requires issuance to stop on withdrawal, the CAI confirms the
-   current status with the RAS before issuing each assertion.
+   tenant requires issuance to stop on withdrawal, the CAI confirms with
+   the RAS before issuing each assertion that the authorization is
+   active and the handle is still bound to it.
 
    The assertion's exp SHOULD NOT exceed the expiry of the token that
    supports it.  Otherwise, the workload could start a continuation
@@ -1033,12 +1034,18 @@ Table of Contents
 
 4.3.2.1.  Evidence Sources for a Separate CAI
 
-   A separate CAI MUST obtain the handle, and evidence that it is bound
-   to the active authorization, from the RAS.  For example, the RAS can
-   provide an introspection response, a short-lived, self-contained
-   token, or access to its authorization state.  A Transaction Token
-   alone is insufficient, so the CAI verifies its handle against
-   evidence from the RAS.
+   A separate CAI MUST obtain the handle, and evidence that it remains
+   bound to the active authorization, from one of the following sources
+   in the RAS's domain.
+
+   *  RAS authorization state.
+
+   *  An introspection response.
+
+   *  A short-lived, self-contained token from the RAS.
+
+   A Transaction Token alone is insufficient, so the CAI verifies its
+   handle against one of these sources.
 
    The CAI MUST determine the accepted ID-JAG's issuer from the
    evidence.  The handle alone cannot identify it.  The CAI can rely on
@@ -1050,11 +1057,11 @@ Table of Contents
 
    Before relying on a handle in a token or introspection response, the
    CAI MUST establish through metadata (Section 6.2) or configuration
-   that the RAS followed Section 4.2 when producing that evidence.  The
-   handle then shows that the RAS accepted the ID-JAG and permits
-   continuation, for as long as Section 4.3.2 allows the CAI to rely on
-   that evidence.  Without sufficient evidence, the CAI issues no
-   assertion.
+   that the RAS followed Section 4.2 when producing that evidence.  A
+   handle in a valid token or active response then shows that the RAS
+   accepted the ID-JAG and permits continuation, for as long as
+   Section 4.3.2 allows the CAI to rely on that evidence.  Without
+   sufficient evidence, the CAI issues no assertion.
 
 4.3.3.  Issuance by Token Exchange
 

@@ -2607,8 +2607,9 @@ scheduler-supplied handle cannot establish the binding
 it produced evidence such as a self-contained token or an introspection
 response. The CAI can rely on earlier evidence only until the token
 expires, and only if it knows when that is. If the tenant requires
-issuance to stop on withdrawal, the CAI confirms the current status with
-the RAS before issuing each assertion.<a href="#section-4.3.2-5" class="pilcrow">¶</a></p>
+issuance to stop on withdrawal, the CAI confirms with the RAS before
+issuing each assertion that the authorization is active and the handle is
+still bound to it.<a href="#section-4.3.2-5" class="pilcrow">¶</a></p>
 <p id="section-4.3.2-6">The assertion's <code>exp</code> <span class="bcp14">SHOULD NOT</span> exceed the expiry of the token that
 supports it. Otherwise, the workload could start a continuation after the
 supporting evidence expires (<a href="#lifecycle-ending" class="auto internal xref">Section 5.3</a>).<a href="#section-4.3.2-6" class="pilcrow">¶</a></p>
@@ -2617,24 +2618,35 @@ supporting evidence expires (<a href="#lifecycle-ending" class="auto internal xr
             <h5 id="name-evidence-sources-for-a-sepa">
 <a href="#section-4.3.2.1" class="section-number selfRef">4.3.2.1. </a><a href="#name-evidence-sources-for-a-sepa" class="section-name selfRef">Evidence Sources for a Separate CAI</a>
             </h5>
-<p id="section-4.3.2.1-1">A separate CAI <span class="bcp14">MUST</span> obtain the handle, and evidence that it is bound to
-the active authorization, from the RAS. For example, the RAS can provide
-an introspection response, a short-lived, self-contained token, or access
-to its authorization state. A Transaction Token alone is insufficient, so
-the CAI verifies its handle against evidence from the RAS.<a href="#section-4.3.2.1-1" class="pilcrow">¶</a></p>
-<p id="section-4.3.2.1-2">The CAI <span class="bcp14">MUST</span> determine the accepted ID-JAG's issuer from the evidence.
+<p id="section-4.3.2.1-1">A separate CAI <span class="bcp14">MUST</span> obtain the handle, and evidence that it remains bound
+to the active authorization, from one of the following sources in the
+RAS's domain.<a href="#section-4.3.2.1-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-4.3.2.1-2.1">
+                <p id="section-4.3.2.1-2.1.1">RAS authorization state.<a href="#section-4.3.2.1-2.1.1" class="pilcrow">¶</a></p>
+</li>
+              <li class="normal" id="section-4.3.2.1-2.2">
+                <p id="section-4.3.2.1-2.2.1">An introspection response.<a href="#section-4.3.2.1-2.2.1" class="pilcrow">¶</a></p>
+</li>
+              <li class="normal" id="section-4.3.2.1-2.3">
+                <p id="section-4.3.2.1-2.3.1">A short-lived, self-contained token from the RAS.<a href="#section-4.3.2.1-2.3.1" class="pilcrow">¶</a></p>
+</li>
+            </ul>
+<p id="section-4.3.2.1-3">A Transaction Token alone is insufficient, so the CAI verifies its handle
+against one of these sources.<a href="#section-4.3.2.1-3" class="pilcrow">¶</a></p>
+<p id="section-4.3.2.1-4">The CAI <span class="bcp14">MUST</span> determine the accepted ID-JAG's issuer from the evidence.
 The handle alone cannot identify it. The CAI can rely on a configured
 issuer only if the same IdP issued every ID-JAG for which the CAI
 could still accept evidence. If actor mapping depends on the chain's
 tenant, the evidence also identifies the tenant (<a href="#issuance-checks" class="auto internal xref">Section 4.3.1.2</a>). The
-RAS and the CAI agree how the evidence conveys these values.<a href="#section-4.3.2.1-2" class="pilcrow">¶</a></p>
-<p id="section-4.3.2.1-3">Before relying on a handle in a token or introspection response, the
+RAS and the CAI agree how the evidence conveys these values.<a href="#section-4.3.2.1-4" class="pilcrow">¶</a></p>
+<p id="section-4.3.2.1-5">Before relying on a handle in a token or introspection response, the
 CAI <span class="bcp14">MUST</span> establish through metadata (<a href="#metadata-ras" class="auto internal xref">Section 6.2</a>) or configuration
-that the RAS followed <a href="#ras-processing" class="auto internal xref">Section 4.2</a> when producing that evidence. The
-handle then shows that the RAS accepted the ID-JAG and permits
-continuation, for as long as <a href="#handle-propagation" class="auto internal xref">Section 4.3.2</a> allows the CAI to rely
-on that evidence. Without sufficient evidence, the CAI issues no
-assertion.<a href="#section-4.3.2.1-3" class="pilcrow">¶</a></p>
+that the RAS followed <a href="#ras-processing" class="auto internal xref">Section 4.2</a> when producing that evidence. A
+handle in a valid token or active response then shows that the RAS
+accepted the ID-JAG and permits continuation, for as long as
+<a href="#handle-propagation" class="auto internal xref">Section 4.3.2</a> allows the CAI to rely on that evidence. Without
+sufficient evidence, the CAI issues no assertion.<a href="#section-4.3.2.1-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
