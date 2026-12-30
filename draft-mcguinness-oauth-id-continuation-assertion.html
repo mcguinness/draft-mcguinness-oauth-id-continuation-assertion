@@ -2294,14 +2294,15 @@ handle. It issues any otherwise authorized ID-JAG under the base
 profile. The missing handle signals the outcome without identifying the
 failed condition.<a href="#section-4.1.2-4" class="pilcrow">¶</a></p>
 <p id="section-4.1.2-5">If the IdP determines that the root subject token resolves to no active
-session or grant, there is no anchor. If information needed to establish
-the chain is temporarily unavailable, the IdP returns HTTP 503 instead of
-an ID-JAG without a handle (<a href="#error-response" class="auto internal xref">Section 4.4.7</a>). If the exchange is
-already ineligible for continuation, the IdP needs no further information
-about the chain.<a href="#section-4.1.2-5" class="pilcrow">¶</a></p>
-<p id="section-4.1.2-6">If the root client repeats the exchange after a lost response, the IdP
+session or grant, there is no anchor.<a href="#section-4.1.2-5" class="pilcrow">¶</a></p>
+<p id="section-4.1.2-6">If information needed only to establish the chain is temporarily
+unavailable, the IdP <span class="bcp14">MAY</span> issue any otherwise authorized ID-JAG without a
+handle or return HTTP 503. Issuing the ID-JAG prevents an outage from
+blocking access that does not depend on continuation. An ID-JAG issued
+without a handle cannot support continuation after the outage ends.<a href="#section-4.1.2-6" class="pilcrow">¶</a></p>
+<p id="section-4.1.2-7">If the root client repeats the exchange after a lost response, the IdP
 <span class="bcp14">MAY</span> establish another chain under the same conditions. If the IdP instead
-returns the original ID-JAG, it adds no hop.<a href="#section-4.1.2-6" class="pilcrow">¶</a></p>
+returns the original ID-JAG, it adds no hop.<a href="#section-4.1.2-7" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="chain-id">
@@ -3681,15 +3682,14 @@ granted access is sufficient for the intended operation
 <p id="section-4.4.7-1">Except for HTTP 503, errors follow Section 5.2 of <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span> and
 Section 2.2.2 of <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>. <a href="#validation" class="auto internal xref">Section 4.4.4</a> specifies the error for
 each failure.<a href="#section-4.4.7-1" class="pilcrow">¶</a></p>
-<p id="section-4.4.7-2">If a step requires information that is temporarily unavailable, the IdP
-<span class="bcp14">MUST</span> return HTTP 503 and <span class="bcp14">MAY</span> include <code>Retry-After</code> (Section 15.6.4 of
-<span>[<a href="#RFC9110" class="cite xref">RFC9110</a>]</span>). Earlier failures retain their own errors. Such information
-includes the following.<a href="#section-4.4.7-2" class="pilcrow">¶</a></p>
+<p id="section-4.4.7-2">If a continuation exchange requires information that is temporarily
+unavailable, the IdP <span class="bcp14">MUST</span> return HTTP 503 and <span class="bcp14">MAY</span> include <code>Retry-After</code>
+(Section 15.6.4 of <span>[<a href="#RFC9110" class="cite xref">RFC9110</a>]</span>). Earlier failures retain their own
+errors. Such information includes the following.<a href="#section-4.4.7-2" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-4.4.7-3.1">
               <p id="section-4.4.7-3.1.1">Reservation, chain, hop, and limit state, and the state of the session
-or grant that anchors the chain. This includes root exchanges that would
-establish a chain (<a href="#chain-establishment" class="auto internal xref">Section 4.1.2</a>).<a href="#section-4.4.7-3.1.1" class="pilcrow">¶</a></p>
+or grant that anchors the chain.<a href="#section-4.4.7-3.1.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-4.4.7-3.2">
               <p id="section-4.4.7-3.2.1">The CAI's signing keys (<a href="#issuer-trust" class="auto internal xref">Section 6.3</a>).<a href="#section-4.4.7-3.2.1" class="pilcrow">¶</a></p>
@@ -5985,16 +5985,38 @@ access to the ticket unchanged.<a href="#appendix-B.3.3-3" class="pilcrow">¶</a
 attests to acceptance, permission to continue, and the workload's
 association with the authorization (<a href="#issuance-checks" class="auto internal xref">Section 4.3.1.2</a>). The IdP
 cannot independently detect a false attestation
-(<a href="#security-topology" class="auto internal xref">Section 7.5</a>). Is this trust model sufficient, or could a
-credential bound to the intended recipient establish the same facts?
-If independent confirmation is needed, who could supply it? See
-<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/41">#41</a>.<a href="#appendix-C.1-1.1.1" class="pilcrow">¶</a></p>
+(<a href="#security-topology" class="auto internal xref">Section 7.5</a>). Other approaches may suit different
+deployments.<a href="#appendix-C.1-1.1.1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="appendix-C.1-1.1.2.1">
+                <p id="appendix-C.1-1.1.2.1.1">Direct Token Exchange avoids a separate assertion when the IdP
+already has enough evidence to authorize the workload.<a href="#appendix-C.1-1.1.2.1.1" class="pilcrow">¶</a></p>
+</li>
+              <li class="normal" id="appendix-C.1-1.1.2.2">
+                <p id="appendix-C.1-1.1.2.2.1">A credential bound to an intended recipient avoids a separate
+issuance request when the recipient, or a class of recipients, is
+known in advance. The credential alone does not show that the RAS
+accepted the ID-JAG.<a href="#appendix-C.1-1.1.2.2.1" class="pilcrow">¶</a></p>
+</li>
+              <li class="normal" id="appendix-C.1-1.1.2.3">
+                <p id="appendix-C.1-1.1.2.3.1">Offline attenuation narrows an existing credential without
+contacting the IdP. It suits targets that accept the existing issuer
+and subject identifier.<a href="#appendix-C.1-1.1.2.3.1" class="pilcrow">¶</a></p>
+</li>
+            </ul>
+<p id="appendix-C.1-1.1.3">
+Is the trust model sufficient, or could one of these approaches
+establish the same facts? If independent confirmation is needed, who
+could supply it? See
+<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/41">#41</a>.<a href="#appendix-C.1-1.1.3" class="pilcrow">¶</a></p>
 </li>
           <li id="appendix-C.1-1.2">
             <p id="appendix-C.1-1.2.1">Which actor should the next service authorize? The
 workload that presents the assertion becomes the current actor
-(<a href="#onward-actor" class="auto internal xref">Section 4.4.5.2</a>). When would a target need to authorize an earlier
-actor and identify the gateway separately? See
+(<a href="#onward-actor" class="auto internal xref">Section 4.4.5.2</a>). In <a href="#example-gateway" class="auto internal xref">Appendix B.1</a>, the root ID-JAG has no
+<code>act</code>, so the onward ID-JAG identifies ToolGateway and not AgentApp.
+When would a target need to authorize the root client or an earlier
+actor, and identify the gateway separately? See
 <a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-continuation-assertion/issues/138">#138</a>.<a href="#appendix-C.1-1.2.1" class="pilcrow">¶</a></p>
 </li>
           <li id="appendix-C.1-1.3">
