@@ -1891,10 +1891,10 @@ While a chain is active, the IdP can resolve the handle of every hop in
 it. After the chain ends, no hop can continue, and its handles might no
 longer resolve.
 
-Ending a chain or revoking part of it does not invalidate ID-JAGs or
-access tokens already issued. A client can redeem an ID-JAG until it
-expires, and the resulting access token, or a refresh token if the RAS
-issues one, can outlast the chain.
+Ending a chain or revoking part of it does not invalidate previously
+issued ID-JAGs or access tokens. An unexpired ID-JAG can still be redeemed
+subject to RAS policy. Access tokens and refresh tokens can outlast the
+chain.
 
 The following figure shows an example chain in which RAS A and RAS B
 permit continuation.
