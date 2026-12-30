@@ -123,16 +123,18 @@ Under the ID-JAG profile
 a client exchanges the user's identity assertion or, where supported,
 a refresh token at the IdP Authorization Server (IdP) for an ID-JAG.
 It redeems that grant at the first API's Resource Authorization Server
-(RAS) for an access token. This specification assumes that each API's RAS
-trusts the same IdP and that the IdP can identify the user to each RAS,
-even when the APIs use different subject identifiers.
+(RAS) for an access token.
+
+This specification assumes that each API's RAS trusts the same IdP and
+that the IdP can identify the user to each RAS, even when the APIs use
+different subject identifiers.
 
 The workload that makes the next call cannot redeem a grant issued to
 another client, and may have neither the user's identity assertion nor a
 refresh token. Exchanging its caller's access token at the IdP is also
-insufficient. That token authorizes the caller to use the workload, but
-gives the IdP no evidence that the workload may continue the caller's
-access to another domain.
+insufficient by itself. That token authorizes the caller to use the
+workload, but gives the IdP no evidence that the workload may continue
+the caller's access to another domain.
 
 This specification adds two steps that let the workload obtain its own
 grant for the same user.
@@ -146,9 +148,9 @@ grant for the same user.
 
 The IdP binds the new ID-JAG to the workload's Demonstrating Proof of
 Possession (DPoP) key {{RFC9449}}. The workload uses the DPoP-bound JWT
-grant ({{onward-redemption}}) to redeem it at the next API's RAS for an
-access token. If that RAS permits continuation, the same workload or
-another one can repeat these steps from the new authorization.
+grant ({{onward-redemption}}) to redeem the ID-JAG at the next API's RAS
+for an access token. If that RAS permits continuation, the same workload
+or another one can repeat these steps from the new authorization.
 
 Each credential has a different purpose. The assertion is evidence for
 the IdP, the ID-JAG is a grant for a RAS, and only the access token
@@ -199,8 +201,8 @@ profile defines how the workload making the next call obtains it.
 
 The client that obtains the first ID-JAG (the root client) uses the base
 profile unchanged. The workload requesting the next ID-JAG (the
-continuing client) uses the base profile's request parameters but
-presents a different subject token.
+continuing client) uses the base profile's parameters to identify the
+next RAS and the requested access, but presents a different subject token.
 
 Each RAS still trusts the IdP, validates ID-JAGs, resolves users, and
 applies local policy. The ID-JAG format and token type remain
