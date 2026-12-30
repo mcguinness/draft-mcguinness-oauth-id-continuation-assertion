@@ -2149,12 +2149,13 @@ obtained keys under a bounded cache policy. Once the refresh takes
 effect, a key removed from the JWK Set can no longer validate
 assertions.
 
-If no cached key matches an assertion's `kid`, or verifies an assertion
-that has no `kid`, the IdP SHOULD refresh remotely obtained keys before
-rejecting the assertion. Otherwise, a client could treat a routine key
-change at the CAI as a permanent failure ({{permanent-failure}}). If the
-refresh fails, the keys are temporarily unavailable ({{error-response}}).
-The IdP can limit how often assertions cause a refresh.
+If no cached key matches an assertion's `kid`, or if the assertion has no
+`kid` and no cached key verifies its signature, the IdP SHOULD refresh
+remotely obtained keys before rejecting the assertion. Otherwise, a
+client could treat a routine key change at the CAI as a permanent
+failure ({{permanent-failure}}). If the refresh fails, the keys are
+temporarily unavailable ({{error-response}}). The IdP can limit how
+often assertions cause a refresh.
 
 # Security Considerations {#security}
 
