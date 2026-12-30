@@ -1142,7 +1142,7 @@ All other requirements in {{assertion-issuance}} apply. The method
 supplies the IdP issuer identifier matching `aud` for client
 verification under {{idp-issuer-validation}}.
 
-### Verifying Trust in the IdP {#idp-issuer-validation}
+### Validating the IdP Issuer Identifier {#idp-issuer-validation}
 
 The client MUST verify, independently of the CAI response, that it trusts
 the identified IdP for continuation before doing either of the following.
@@ -1413,7 +1413,7 @@ At this step, the IdP can use any verification key configured for the
 issuer. After resolving the handle, it checks that it trusts the issuer
 and key for the hop's tenant and RAS ({{validation}}).
 
-#### Replay Prevention and Idempotent Retry {#validation-replay}
+#### Replay Prevention {#validation-replay}
 
 The IdP MUST issue at most one grant per assertion, even for concurrent
 requests. The pair (`iss`, `jti`) identifies the assertion, so different
