@@ -125,10 +125,6 @@ a refresh token at the IdP Authorization Server (IdP) for an ID-JAG.
 It redeems that grant at the first API's Resource Authorization Server
 (RAS) for an access token.
 
-This specification assumes that each API's RAS trusts the same IdP and
-that the IdP can identify the user to each RAS, even when the APIs use
-different subject identifiers.
-
 The workload that makes the next call cannot redeem a grant issued to
 another client, and may have neither the user's identity assertion nor a
 refresh token. Exchanging its caller's access token at the IdP is also
@@ -144,7 +140,8 @@ grant for the same user.
    binds the assertion to the workload's key. The RAS that accepted
    the earlier ID-JAG can act as the CAI.
 2. The workload presents the assertion to the IdP in OAuth 2.0 Token
-   Exchange {{RFC8693}} for an ID-JAG addressed to the next API's RAS.
+   Exchange {{RFC8693}} for an ID-JAG addressed to the next API's RAS,
+   which trusts the same IdP.
 
 The IdP binds the new ID-JAG to the workload's Demonstrating Proof of
 Possession (DPoP) key {{RFC9449}}. The workload uses the DPoP-bound JWT
