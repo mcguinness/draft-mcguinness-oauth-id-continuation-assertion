@@ -396,9 +396,6 @@ Chain authorization:
   Together with current policy, they determine who may continue
   and what authority they may obtain ({{chain-authorization}}).
 
-Continuation assertion:
-: An Identity Continuation Assertion ({{continuation-assertion}}).
-
 Continuation Assertion Issuer (CAI):
 : An issuer the IdP trusts to issue Identity Continuation Assertions for
   authorizations at a RAS. The RAS can act as the CAI, or the CAI can be
