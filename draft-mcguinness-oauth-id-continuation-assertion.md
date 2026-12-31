@@ -1922,7 +1922,8 @@ A continuation-aware RAS MUST advertise all of the following.
   `authorization_grant_profiles_supported`. This indicates that the RAS
   complies with {{id-jag-processing}}.
 * The base profile, `urn:ietf:params:oauth:grant-profile:id-jag`, in the
-  same parameter. The base profile also requires `jwt-bearer` in
+  same parameter. The base profile also requires
+  `urn:ietf:params:oauth:grant-type:jwt-bearer` in
   `grant_types_supported` (Section 7.2 of
   {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 * `urn:ietf:params:oauth:grant-type:jwt-dpop` in `grant_types_supported`,
