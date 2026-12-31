@@ -3748,16 +3748,13 @@ ID-JAG.<a href="#section-4.6.4-3" class="pilcrow">¶</a></p>
       <h2 id="name-chain-authorization-and-lif">
 <a href="#section-5" class="section-number selfRef">5. </a><a href="#name-chain-authorization-and-lif" class="section-name selfRef">Chain Authorization and Lifetime</a>
       </h2>
-<p id="section-5-1">While a chain is active, the IdP can resolve the handle of every hop in
-it. After the chain ends, no hop can continue, and its handles might no
-longer resolve.<a href="#section-5-1" class="pilcrow">¶</a></p>
-<p id="section-5-2">Ending a chain or revoking part of it does not invalidate previously
-issued ID-JAGs or access tokens. An unexpired ID-JAG can still be redeemed
-subject to RAS policy. Access tokens and refresh tokens can outlast the
-chain.<a href="#section-5-2" class="pilcrow">¶</a></p>
-<p id="section-5-3">The following figure shows an example chain in which RAS A and RAS B
-permit continuation.<a href="#section-5-3" class="pilcrow">¶</a></p>
-<div class="alignLeft art-text artwork" id="section-5-4">
+<p id="section-5-1">A chain starts with a root exchange and stays active until it ends as
+described in <a href="#chain-termination" class="auto internal xref">Section 5.3</a>. While it is active, the IdP can resolve
+the handle of every hop in it. After it ends, no hop can continue, and its
+handles might no longer resolve.<a href="#section-5-1" class="pilcrow">¶</a></p>
+<p id="section-5-2">The following figure shows an example chain, with the RAS that each ID-JAG
+is for. RAS A and RAS B permit continuation.<a href="#section-5-2" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="section-5-3">
 <pre>
 H0  RAS A
 |
@@ -3766,38 +3763,36 @@ H0  RAS A
 |   +-- H3  RAS D
 |
 +-- H2  RAS C
-</pre><a href="#section-5-4" class="pilcrow">¶</a>
+</pre><a href="#section-5-3" class="pilcrow">¶</a>
 </div>
-<p id="section-5-5">Revoking the subtree at H1 revokes H1 and H3 and leaves H0 and H2 active
-(<a href="#chain-termination" class="auto internal xref">Section 5.3</a>).<a href="#section-5-5" class="pilcrow">¶</a></p>
 <div id="chain-authorization">
 <section id="section-5.1">
         <h3 id="name-chain-authorization">
 <a href="#section-5.1" class="section-number selfRef">5.1. </a><a href="#name-chain-authorization" class="section-name selfRef">Chain Authorization</a>
         </h3>
-<p id="section-5.1-1">The chain authorization is fixed when the IdP establishes the chain. It
-identifies the user, the tenant, the root client, the authentication
-context available at the root exchange (<code>auth_time</code>, <code>acr</code>, <code>amr</code>), the
-anchor (<a href="#chain-anchor" class="auto internal xref">Section 5.2</a>), and any maximum chain lifetime
-(<a href="#chain-termination" class="auto internal xref">Section 5.3</a>). It also determines what the chain permits: which
-actors may continue, to which targets, and with what access (resources,
-scopes, and authorization details).<a href="#section-5.1-1" class="pilcrow">¶</a></p>
+<p id="section-5.1-1">The IdP fixes the chain authorization when it establishes the chain. The
+chain authorization identifies the user, the tenant, the root client, the
+authentication context available at the root exchange (<code>auth_time</code>,
+<code>acr</code>, <code>amr</code>), the anchor (<a href="#chain-anchor" class="auto internal xref">Section 5.2</a>), and any maximum chain
+lifetime (<a href="#chain-termination" class="auto internal xref">Section 5.3</a>). It also determines which actors may
+continue, to which targets, and with what access (resources, scopes, and
+authorization details). It can leave the actors, the targets, and the
+access at each target to current policy independently.<a href="#section-5.1-1" class="pilcrow">¶</a></p>
 <p id="section-5.1-2">Current policy can always deny what the chain permits. A policy change
 <span class="bcp14">MUST NOT</span> expand what an active chain permits, unless the chain
 authorization leaves that choice to current policy
-(<a href="#authorization-enforcement" class="auto internal xref">Section 7.2</a>). The chain authorization can leave actors,
-targets, and the access at each target to current policy independently.<a href="#section-5.1-2" class="pilcrow">¶</a></p>
+(<a href="#authorization-enforcement" class="auto internal xref">Section 7.2</a>).<a href="#section-5.1-2" class="pilcrow">¶</a></p>
 <p id="section-5.1-3">For example, a chain permits only RAS B, and tenant policy later also
-permits RAS E. The chain still excludes RAS E. If current policy
-determines the targets, RAS E becomes eligible, subject to the chain's
-access restrictions.<a href="#section-5.1-3" class="pilcrow">¶</a></p>
-<p id="section-5.1-4">Root audience and scope alone neither authorize nor limit later
-targets. RAS permissions and CAI attestation confer no onward access.<a href="#section-5.1-4" class="pilcrow">¶</a></p>
-<p id="section-5.1-5">If several RAS authorizations share a hop and a continuing actor, the
-assertion does not identify which authorization supports the request.
+permits RAS E. The chain still excludes RAS E. If the chain authorization
+instead leaves the targets to current policy, RAS E becomes eligible,
+subject to the chain's access restrictions.<a href="#section-5.1-3" class="pilcrow">¶</a></p>
+<p id="section-5.1-4">The root ID-JAG's audience and scope alone neither authorize nor limit
+later targets. RAS permissions and CAI attestation confer no onward
+access.<a href="#section-5.1-4" class="pilcrow">¶</a></p>
+<p id="section-5.1-5">If several RAS authorizations share a hop and a continuing actor, an
+assertion does not tell the IdP which of them supports the request.
 Separate chains let the IdP enforce different restrictions for each
 authorization.<a href="#section-5.1-5" class="pilcrow">¶</a></p>
-<p id="section-5.1-6">This specification defines no purpose claim or agent authorization model.<a href="#section-5.1-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="chain-anchor">
@@ -3817,12 +3812,12 @@ holds a refresh token.<a href="#section-5.2-2.1.1" class="pilcrow">¶</a></p>
           <li class="normal" id="section-5.2-2.2">
             <p id="section-5.2-2.2.1">A refresh token resolves to its OAuth grant, which refresh token
 rotation preserves. The chain can continue after logout while the grant
-remains valid. Support for grant anchors is <span class="bcp14">OPTIONAL</span>. An IdP that does
-not support them omits the handle from the ID-JAG
-(<a href="#chain-establishment" class="auto internal xref">Section 4.1.2</a>).<a href="#section-5.2-2.2.1" class="pilcrow">¶</a></p>
+remains valid.<a href="#section-5.2-2.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-5.2-3">The IdP <span class="bcp14">MUST NOT</span> establish a chain from an access token.<a href="#section-5.2-3" class="pilcrow">¶</a></p>
+<p id="section-5.2-3">Support for grant anchors is <span class="bcp14">OPTIONAL</span>. An IdP that does not support them
+establishes no chain from a refresh token (<a href="#chain-establishment" class="auto internal xref">Section 4.1.2</a>). The
+IdP <span class="bcp14">MUST NOT</span> establish a chain from an access token.<a href="#section-5.2-3" class="pilcrow">¶</a></p>
 <p id="section-5.2-4">Session identifiers from the root subject token, such as <code>sid</code>
           <span>[<a href="#OIDC.FrontChannelLogout" class="cite xref">OIDC.FrontChannelLogout</a>]</span> and the SAML <code>SessionIndex</code> <span>[<a href="#SAML2.Core" class="cite xref">SAML2.Core</a>]</span>,
 <span class="bcp14">MUST NOT</span> appear in continuation assertions, access tokens conveying a
@@ -3834,50 +3829,52 @@ handle, or other handle carriers (<a href="#authorization-evidence" class="auto 
         <h3 id="name-chain-termination-and-revoc">
 <a href="#section-5.3" class="section-number selfRef">5.3. </a><a href="#name-chain-termination-and-revoc" class="section-name selfRef">Chain Termination and Revocation</a>
         </h3>
-<p id="section-5.3-1">A chain <span class="bcp14">MUST NOT</span> outlive its anchor or any maximum lifetime in the chain
-authorization (<a href="#chain-authorization" class="auto internal xref">Section 5.1</a>), measured from chain
-establishment.<a href="#section-5.3-1" class="pilcrow">¶</a></p>
-<p id="section-5.3-2">The IdP <span class="bcp14">MUST</span> support administrative chain revocation and <span class="bcp14">MAY</span> revoke a
-subtree. It <span class="bcp14">MUST</span> reject continuation on revoked, expired, or ended
-chains.<a href="#section-5.3-2" class="pilcrow">¶</a></p>
-<p id="section-5.3-3">A chain ends permanently when any of the following occurs.<a href="#section-5.3-3" class="pilcrow">¶</a></p>
+<p id="section-5.3-1">A chain ends permanently when any of the following occurs.<a href="#section-5.3-1" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-5.3-4.1">
-            <p id="section-5.3-4.1.1">It reaches its maximum lifetime.<a href="#section-5.3-4.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-5.3-2.1">
+            <p id="section-5.3-2.1.1">It reaches any maximum lifetime in its chain authorization, measured
+from chain establishment.<a href="#section-5.3-2.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-5.3-4.2">
-            <p id="section-5.3-4.2.1">Its anchor ends, expires, or is revoked (<a href="#chain-anchor" class="auto internal xref">Section 5.2</a>). This
-ends every chain with that anchor.<a href="#section-5.3-4.2.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-5.3-2.2">
+            <p id="section-5.3-2.2.1">Its anchor ends, expires, or is revoked (<a href="#chain-anchor" class="auto internal xref">Section 5.2</a>). This
+ends every chain with that anchor.<a href="#section-5.3-2.2.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-5.3-4.3">
-            <p id="section-5.3-4.3.1">The IdP observes that the tenant has withdrawn permission to continue
-the chain.<a href="#section-5.3-4.3.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-5.3-2.3">
+            <p id="section-5.3-2.3.1">The IdP observes that the tenant has withdrawn permission to continue
+the chain.<a href="#section-5.3-2.3.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-5.3-4.4">
-            <p id="section-5.3-4.4.1">The IdP revokes the chain. Other chains are unaffected, even with the
-same anchor.<a href="#section-5.3-4.4.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-5.3-2.4">
+            <p id="section-5.3-2.4.1">The IdP revokes the chain. Other chains are unaffected, even with the
+same anchor.<a href="#section-5.3-2.4.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-5.3-5">Revoking a subtree stops continuation from the selected hop and its
-descendants. An actor can still obtain an equivalent ID-JAG through
-another active hop, such as the parent.<a href="#section-5.3-5" class="pilcrow">¶</a></p>
-<p id="section-5.3-6">The following changes alone do not end the chain.<a href="#section-5.3-6" class="pilcrow">¶</a></p>
+<p id="section-5.3-3">The IdP <span class="bcp14">MUST</span> support administrative chain revocation and <span class="bcp14">MAY</span> revoke a
+subtree. Revoking a subtree stops continuation from the selected hop and
+its descendants. In the example in <a href="#authorization-and-lifetime" class="auto internal xref">Section 5</a>, revoking
+the subtree at H1 revokes H1 and H3 and leaves H0 and H2 active. An actor
+can still obtain an equivalent ID-JAG through another active hop, such as
+the parent.<a href="#section-5.3-3" class="pilcrow">¶</a></p>
+<p id="section-5.3-4">The IdP <span class="bcp14">MUST</span> reject continuation from every hop of an ended chain and from
+every revoked hop. Ending a chain or revoking part of it does not
+invalidate previously issued ID-JAGs or access tokens. An unexpired ID-JAG
+can still be redeemed subject to RAS policy. Access tokens and refresh
+tokens can outlast the chain.<a href="#section-5.3-4" class="pilcrow">¶</a></p>
+<p id="section-5.3-5">The following changes alone do not end the chain.<a href="#section-5.3-5" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-5.3-7.1">
-            <p id="section-5.3-7.1.1">Changes to root exchange, actor, or target policy, including which
-clients can establish chains.<a href="#section-5.3-7.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-5.3-6.1">
+            <p id="section-5.3-6.1.1">Changes to root exchange, actor, or target policy, including which
+clients can establish chains.<a href="#section-5.3-6.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-5.3-7.2">
-            <p id="section-5.3-7.2.1">Disabling the user's account at the IdP. While the account is disabled,
-the IdP issues no new ID-JAGs in the user's chains.<a href="#section-5.3-7.2.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-5.3-6.2">
+            <p id="section-5.3-6.2.1">Disabling the user's account at the IdP. While the account is disabled,
+the IdP issues no new ID-JAGs in the user's chains.<a href="#section-5.3-6.2.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-5.3-7.3">
-            <p id="section-5.3-7.3.1">Withdrawal of a RAS authorization or its handle binding. The CAI stops
+          <li class="normal" id="section-5.3-6.3">
+            <p id="section-5.3-6.3.1">Withdrawal of a RAS authorization or its handle binding. The CAI stops
 issuing assertions for that authorization once it observes the change
 (<a href="#authorization-evidence" class="auto internal xref">Section 4.3.3</a>). Withdrawal does not by itself invalidate
 existing assertions or affect other authorizations on the hop or its
-descendants. The RAS determines whether a derived task authorization
-also ends (<a href="#ras-authorizations" class="auto internal xref">Section 4.2.1</a>).<a href="#section-5.3-7.3.1" class="pilcrow">¶</a></p>
+descendants.<a href="#section-5.3-6.3.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 </section>
@@ -3888,8 +3885,8 @@ also ends (<a href="#ras-authorizations" class="auto internal xref">Section 4.2.
 <a href="#section-5.4" class="section-number selfRef">5.4. </a><a href="#name-continuation-limits" class="section-name selfRef">Continuation Limits</a>
         </h3>
 <p id="section-5.4-1">The IdP <span class="bcp14">MUST</span> enforce a finite hop-count limit per chain. The limit bounds
-how many ID-JAGs can result from one root exchange. It also prevents a
-workload from extending a chain indefinitely by continuing as itself.<a href="#section-5.4-1" class="pilcrow">¶</a></p>
+how many ID-JAGs can result from one root exchange, even if a workload
+repeatedly continues as itself.<a href="#section-5.4-1" class="pilcrow">¶</a></p>
 <p id="section-5.4-2">Hop count includes the root and every hop on every branch, regardless
 of actor or <code>act</code> depth (<a href="#actor-and-client-id" class="auto internal xref">Section 4.4.5.2</a>). The chain in
 <a href="#authorization-and-lifetime" class="auto internal xref">Section 5</a> has four hops. Only issuing a new ID-JAG
@@ -4852,7 +4849,7 @@ following capabilities to the base profile.<a href="#appendix-A.1-1" class="pilc
           <tbody>
             <tr>
               <td class="text-left" rowspan="1" colspan="1">IdP</td>
-              <td class="text-left" rowspan="1" colspan="1">Establish session-anchored chains (<a href="#root-exchange" class="auto internal xref">Section 4.1</a>), validate continuation assertions and authorize continuations (<a href="#continuation-exchange" class="auto internal xref">Section 4.4</a>), and support whole-chain revocation (<a href="#authorization-and-lifetime" class="auto internal xref">Section 5</a>).</td>
+              <td class="text-left" rowspan="1" colspan="1">Establish session-anchored chains (<a href="#root-exchange" class="auto internal xref">Section 4.1</a>), validate continuation assertions and authorize continuations (<a href="#continuation-exchange" class="auto internal xref">Section 4.4</a>), and support whole-chain revocation (<a href="#chain-termination" class="auto internal xref">Section 5.3</a>).</td>
             </tr>
             <tr>
               <td class="text-left" rowspan="1" colspan="1">Continuation-aware RAS</td>
