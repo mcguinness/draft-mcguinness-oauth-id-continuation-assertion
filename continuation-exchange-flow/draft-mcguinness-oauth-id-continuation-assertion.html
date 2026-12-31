@@ -3026,10 +3026,10 @@ chain's tenant (<a href="#client-to-actor-mapping" class="auto internal xref">Se
 </li>
                 <li id="section-4.4.4-3.4.2.2">
                   <p id="section-4.4.4-3.4.2.2.1">The DPoP proof is valid (Section 4.3 of <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>) and its key
-matches <code>cnf.jkt</code>. If the key matches and the only defect is a
-missing or incorrect required nonce, return <code>use_dpop_nonce</code>
-(Section 8 of <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>). Otherwise, return <code>invalid_dpop_proof</code>
-(Section 5 of <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>).<a href="#section-4.4.4-3.4.2.2.1" class="pilcrow">¶</a></p>
+matches <code>cnf.jkt</code>. A missing, invalid, or wrong-key proof results in
+<code>invalid_dpop_proof</code> (Section 5 of <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>). If the key matches
+and the only defect is a missing or incorrect required nonce, return
+<code>use_dpop_nonce</code> (Section 8 of <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>).<a href="#section-4.4.4-3.4.2.2.1" class="pilcrow">¶</a></p>
 </li>
               </ol>
 </li>
@@ -3079,8 +3079,8 @@ if the outcome, including the error, is identical.<a href="#section-4.4.4-4" cla
 <p id="section-4.4.4-5">As an exception, the IdP <span class="bcp14">MAY</span> validate the DPoP proof after check 1, before
 the assertion. It then returns <code>use_dpop_nonce</code> if the only defect it
 finds is a missing or incorrect required nonce, and <code>invalid_dpop_proof</code>
-for a missing proof or any other defect. In check 4, it only compares the
-proof's key with <code>cnf.jkt</code>.<a href="#section-4.4.4-5" class="pilcrow">¶</a></p>
+for a missing proof or any other defect. The IdP still performs check 4a.
+In check 4b, it only compares the proof's key with <code>cnf.jkt</code>.<a href="#section-4.4.4-5" class="pilcrow">¶</a></p>
 <div id="assertion-format">
 <section id="section-4.4.4.1">
             <h5 id="name-assertion-format-and-signat">
@@ -3336,8 +3336,8 @@ the presented hop.<a href="#section-4.4.5-3" class="pilcrow">¶</a></p>
             </h5>
 <p id="section-4.4.5.1-1">A multi-tenant IdP <span class="bcp14">MUST</span> set <code>tenant</code> in the ID-JAG to the user's
 tenant in the chain authorization (<a href="#chain-authorization" class="auto internal xref">Section 5.1</a>).
-The base profile takes this value from the subject token, but the
-assertion has no <code>tenant</code> claim.<a href="#section-4.4.5.1-1" class="pilcrow">¶</a></p>
+The base profile takes this value from the subject token, but this
+specification defines no <code>tenant</code> claim in the assertion.<a href="#section-4.4.5.1-1" class="pilcrow">¶</a></p>
 <p id="section-4.4.5.1-2">The IdP <span class="bcp14">MUST</span> include, unchanged, each of <code>auth_time</code>, <code>acr</code>, and <code>amr</code>
 that was available at the root exchange. Continuation <span class="bcp14">MUST NOT</span> extend or
 strengthen authentication context.<a href="#section-4.4.5.1-2" class="pilcrow">¶</a></p>
@@ -3938,14 +3938,16 @@ of actor or <code>act</code> depth (<a href="#actor-and-client-id" class="auto i
 <a href="#authorization-and-lifetime" class="auto internal xref">Section 5</a> has four hops. Only issuing a new ID-JAG
 uses a hop. An idempotent retry (<a href="#replay-prevention" class="auto internal xref">Section 4.4.4.2</a>) does not count
 again toward any limit.<a href="#section-5.4-2" class="pilcrow">¶</a></p>
-<p id="section-5.4-3">The IdP <span class="bcp14">MAY</span> apply other limits under tenant policy, such as a limit on the
+<p id="section-5.4-3">The hop-count limit is separate from the limit on visible <code>act</code> objects in
+Section 3.6.1 of <span>[<a href="#I-D.ietf-oauth-actor-profile" class="cite xref">I-D.ietf-oauth-actor-profile</a>]</span>.<a href="#section-5.4-3" class="pilcrow">¶</a></p>
+<p id="section-5.4-4">The IdP <span class="bcp14">MAY</span> apply other limits under tenant policy, such as a limit on the
 rate of continuations or on hops across several chains. A shared limit
 can also prevent a root exchange from establishing a chain
-(<a href="#chain-establishment" class="auto internal xref">Section 4.1.2</a>).<a href="#section-5.4-3" class="pilcrow">¶</a></p>
-<p id="section-5.4-4">The IdP <span class="bcp14">MUST</span> enforce every applicable limit even under concurrency. A
+(<a href="#chain-establishment" class="auto internal xref">Section 4.1.2</a>).<a href="#section-5.4-4" class="pilcrow">¶</a></p>
+<p id="section-5.4-5">The IdP <span class="bcp14">MUST</span> enforce every applicable limit even under concurrency. A
 request rejected for a limit leaves the assertion unreserved. A request
 that loses the reservation race (<a href="#replay-prevention" class="auto internal xref">Section 4.4.4.2</a>) fails with
-<code>invalid_request</code>, even if it would also exceed a limit.<a href="#section-5.4-4" class="pilcrow">¶</a></p>
+<code>invalid_request</code>, even if it would also exceed a limit.<a href="#section-5.4-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>

@@ -1326,10 +1326,11 @@ Table of Contents
            chain's tenant (Section 4.4.3).
 
        b.  The DPoP proof is valid (Section 4.3 of [RFC9449]) and its
-           key matches cnf.jkt.  If the key matches and the only defect
-           is a missing or incorrect required nonce, return
-           use_dpop_nonce (Section 8 of [RFC9449]).  Otherwise, return
-           invalid_dpop_proof (Section 5 of [RFC9449]).
+           key matches cnf.jkt.  A missing, invalid, or wrong-key proof
+           results in invalid_dpop_proof (Section 5 of [RFC9449]).  If
+           the key matches and the only defect is a missing or incorrect
+           required nonce, return use_dpop_nonce (Section 8 of
+           [RFC9449]).
 
    5.  Check the assertion's validity period and replay status.
 
@@ -1365,8 +1366,9 @@ Table of Contents
    As an exception, the IdP MAY validate the DPoP proof after check 1,
    before the assertion.  It then returns use_dpop_nonce if the only
    defect it finds is a missing or incorrect required nonce, and
-   invalid_dpop_proof for a missing proof or any other defect.  In check
-   4, it only compares the proof's key with cnf.jkt.
+   invalid_dpop_proof for a missing proof or any other defect.  The IdP
+   still performs check 4a.  In check 4b, it only compares the proof's
+   key with cnf.jkt.
 
 4.4.4.1.  Assertion Format and Signature
 
@@ -1559,8 +1561,8 @@ Table of Contents
 
    A multi-tenant IdP MUST set tenant in the ID-JAG to the user's tenant
    in the chain authorization (Section 5.1).  The base profile takes
-   this value from the subject token, but the assertion has no tenant
-   claim.
+   this value from the subject token, but this specification defines no
+   tenant claim in the assertion.
 
    The IdP MUST include, unchanged, each of auth_time, acr, and amr that
    was available at the root exchange.  Continuation MUST NOT extend or
@@ -2021,6 +2023,9 @@ Table of Contents
    of actor or act depth (Section 4.4.5.2).  The chain in Section 5 has
    four hops.  Only issuing a new ID-JAG uses a hop.  An idempotent
    retry (Section 4.4.4.2) does not count again toward any limit.
+
+   The hop-count limit is separate from the limit on visible act objects
+   in Section 3.6.1 of [I-D.ietf-oauth-actor-profile].
 
    The IdP MAY apply other limits under tenant policy, such as a limit
    on the rate of continuations or on hops across several chains.  A
