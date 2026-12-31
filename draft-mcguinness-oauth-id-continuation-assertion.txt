@@ -470,9 +470,10 @@ Table of Contents
    defined in [RFC6749], "subject token" as in [RFC8693], and "JWT" and
    "Claim" as defined in [RFC7519].  Section 2.1 of
    [I-D.ietf-oauth-identity-assertion-authz-grant] defines the IdP
-   Authorization Server and Resource Authorization Server (RAS) roles.
-   Section 3 of that specification defines the Identity Assertion JWT
-   Authorization Grant (ID-JAG).
+   Authorization Server and Resource Authorization Server (RAS) roles,
+   and Section 2.2 defines "tenant" and "trust domain".  Section 3 of
+   that specification defines the Identity Assertion JWT Authorization
+   Grant (ID-JAG).
 
    All requests use HTTPS.  HTTP examples are non-normative and follow
    these conventions.
@@ -492,45 +493,42 @@ Table of Contents
       handle within the RAS's trust domain.  Examples include an access
       token, a Transaction Token, and an introspection response.
 
-   Chain:  A tree of hops under one chain authorization.
+   Chain:  A root ID-JAG with a continuation handle and every onward ID-
+      JAG that descends from it.  Each is one hop, and together they
+      form a tree under one chain authorization (Section 5).
 
    Chain authorization:  The facts and restrictions the IdP fixes at the
       root exchange.  Together with current policy, they determine who
       may continue and what authority they may obtain (Section 5.1).
 
    Continuation Assertion Issuer (CAI):  An issuer the IdP trusts to
-      issue Identity Continuation Assertions for authorizations at a
-      RAS.  The RAS can act as the CAI, or the CAI can be separate
-      (Section 4.3.2.1).
+      issue Identity Continuation Assertions for RAS authorizations.  It
+      can be the RAS itself or a separate issuer (Section 4.3.2.1).
 
    Continuation handle (identity_continuation_handle):  An opaque,
       unguessable reference the IdP generates for one hop
       (Section 4.1.3).
 
-   Continuation-aware RAS:  A RAS that implements continuation.  It
-      decides whether to permit continuation from each authorization
-      (Section 4.2).
+   Continuation-aware RAS:  A RAS that can permit continuation by
+      binding a handle to a RAS authorization (Section 4.2).
 
    Continuing client:  A workload acting as the OAuth client that
       requests a continuation assertion and an onward ID-JAG.
 
-   Current actor:  The workload identified by act that presents the
-      continuation assertion.
+   Current actor:  The continuing client in its role as an actor,
+      identified by the outermost act claim.
 
-   Hop:  A node in a chain representing one issued ID-JAG.  Each hop
-      except the root has an immutable parent.  Its ancestry is the path
-      to the root.  The OAuth Actor Profile for Delegation
-      [I-D.ietf-oauth-actor-profile] uses "hop" for one act object
-      (Section 4.4.5.2).
+   Hop:  One issued ID-JAG as tracked by the IdP in a chain.  Each hop
+      except the root has one parent, which never changes.  The OAuth
+      Actor Profile for Delegation [I-D.ietf-oauth-actor-profile] uses
+      "hop" for one act object (Section 4.4.5.2).
 
    Onward ID-JAG:  An ID-JAG the IdP issues in a continuation exchange
       (Section 4.4).
 
-   RAS authorization:  The authorization a RAS establishes when it
-      accepts an ID-JAG, or a task authorization derived from it.  If a
-      RAS accepts the same ID-JAG more than once, it can establish
-      several authorizations for one hop and decides separately whether
-      each permits continuation (Section 4.2.1).
+   RAS authorization:  The access a RAS grants when it accepts an ID-
+      JAG, or a task authorization derived from it (Section 4.2.1).  It
+      is separate from the chain authorization, which the IdP fixes.
 
    Root client:  The client that makes a root exchange (Section 4.1.4).
 
@@ -543,13 +541,6 @@ Table of Contents
 
    Target RAS:  The RAS identified by audience in a continuation
       request.
-
-   Tenant:  The administrative boundary within which the chain and CAI
-      trust are configured.
-
-   Trust domain:  An administrative boundary within which workloads can
-      be directly authenticated (see [I-D.ietf-wimse-arch]).  Its
-      identifier is deployment-defined.
 
    Workload:  Software that processes a request or performs an
       authorized task on a user's behalf.
@@ -620,7 +611,7 @@ Table of Contents
 
    act:  REQUIRED.  One actor object (Section 4.1 of [RFC8693])
       identifying the presenting workload.  The CAI attests to that
-      workload's association with the accepted authorization
+      workload's association with the RAS authorization
       (Section 4.3.1.2).  The assertion grants no downstream authority
       (Section 4.4.4.3).
 
@@ -2824,14 +2815,6 @@ Table of Contents
               profile-00, 18 December 2026,
               <https://datatracker.ietf.org/doc/html/draft-ietf-oauth-
               actor-profile-00>.
-
-   [I-D.ietf-wimse-arch]
-              Salowey, J. A., Rosomakho, Y., and H. Tschofenig,
-              "Workload Identity in a Multi System Environment (WIMSE)
-              Architecture", Work in Progress, Internet-Draft, draft-
-              ietf-wimse-arch-09, 16 November 2026,
-              <https://datatracker.ietf.org/doc/html/draft-ietf-wimse-
-              arch-09>.
 
    [RFC6755]  Campbell, B. and H. Tschofenig, "An IETF URN Sub-Namespace
               for OAuth", RFC 6755, DOI 10.17487/RFC6755, October 2012,
