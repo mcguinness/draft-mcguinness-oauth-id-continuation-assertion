@@ -1736,17 +1736,13 @@ Retrying an exchange does not make a later API call idempotent.
 
 # Chain Authorization and Lifetime {#authorization-and-lifetime}
 
-While a chain is active, the IdP can resolve the handle of every hop in
-it. After the chain ends, no hop can continue, and its handles might no
-longer resolve.
+A chain starts with a root exchange and stays active until it ends as
+described in {{chain-termination}}. While it is active, the IdP can resolve
+the handle of every hop in it. After it ends, no hop can continue, and its
+handles might no longer resolve.
 
-Ending a chain or revoking part of it does not invalidate previously
-issued ID-JAGs or access tokens. An unexpired ID-JAG can still be redeemed
-subject to RAS policy. Access tokens and refresh tokens can outlast the
-chain.
-
-The following figure shows an example chain in which RAS A and RAS B
-permit continuation.
+The following figure shows an example chain, with the RAS that each ID-JAG
+is for. RAS A and RAS B permit continuation.
 
 ~~~
 H0  RAS A
@@ -1758,39 +1754,34 @@ H0  RAS A
 +-- H2  RAS C
 ~~~
 
-Revoking the subtree at H1 revokes H1 and H3 and leaves H0 and H2 active
-({{chain-termination}}).
-
 ## Chain Authorization {#chain-authorization}
 
-The chain authorization is fixed when the IdP establishes the chain. It
-identifies the user, the tenant, the root client, the authentication
-context available at the root exchange (`auth_time`, `acr`, `amr`), the
-anchor ({{chain-anchor}}), and any maximum chain lifetime
-({{chain-termination}}). It also determines what the chain permits: which
-actors may continue, to which targets, and with what access (resources,
-scopes, and authorization details).
+The IdP fixes the chain authorization when it establishes the chain. The
+chain authorization identifies the user, the tenant, the root client, the
+authentication context available at the root exchange (`auth_time`,
+`acr`, `amr`), the anchor ({{chain-anchor}}), and any maximum chain
+lifetime ({{chain-termination}}). It also determines which actors may
+continue, to which targets, and with what access (resources, scopes, and
+authorization details). It can leave the actors, the targets, and the
+access at each target to current policy independently.
 
 Current policy can always deny what the chain permits. A policy change
 MUST NOT expand what an active chain permits, unless the chain
 authorization leaves that choice to current policy
-({{authorization-enforcement}}). The chain authorization can leave actors,
-targets, and the access at each target to current policy independently.
+({{authorization-enforcement}}).
 
 For example, a chain permits only RAS B, and tenant policy later also
-permits RAS E. The chain still excludes RAS E. If current policy
-determines the targets, RAS E becomes eligible, subject to the chain's
-access restrictions.
+permits RAS E. The chain still excludes RAS E. If the chain authorization
+instead leaves the targets to current policy, RAS E becomes eligible,
+subject to the chain's access restrictions.
 
-Root audience and scope alone neither authorize nor limit later
-targets. RAS permissions and CAI attestation confer no onward access.
+The root ID-JAG's audience and scope alone neither authorize nor limit
+later targets. RAS permissions and CAI attestation confer no onward
+access.
 
-If several RAS authorizations share a hop and a continuing actor, the
-assertion does not identify which authorization supports the request.
-Separate chains let the IdP enforce different restrictions for each
-authorization.
-
-This specification defines no purpose claim or agent authorization model.
+If several RAS authorizations share a hop and a continuing actor, an
+assertion does not tell the IdP which of them supports the request. The IdP
+can restrict them differently only if each has its own chain.
 
 ## Chain Anchor {#chain-anchor}
 
@@ -1803,11 +1794,11 @@ the same anchor until it ends.
   holds a refresh token.
 * A refresh token resolves to its OAuth grant, which refresh token
   rotation preserves. The chain can continue after logout while the grant
-  remains valid. Support for grant anchors is OPTIONAL. An IdP that does
-  not support them omits the handle from the ID-JAG
-  ({{chain-establishment}}).
+  remains valid.
 
-The IdP MUST NOT establish a chain from an access token.
+Support for grant anchors is OPTIONAL. An IdP that does not support them
+establishes no chain from a refresh token ({{chain-establishment}}). The
+IdP MUST NOT establish a chain from an access token.
 
 Session identifiers from the root subject token, such as `sid`
 {{OIDC.FrontChannelLogout}} and the SAML `SessionIndex` {{SAML2.Core}},
@@ -1816,17 +1807,10 @@ handle, or other handle carriers ({{authorization-evidence}}).
 
 ## Chain Termination and Revocation {#chain-termination}
 
-A chain MUST NOT outlive its anchor or any maximum lifetime in the chain
-authorization ({{chain-authorization}}), measured from chain
-establishment.
-
-The IdP MUST support administrative chain revocation and MAY revoke a
-subtree. It MUST reject continuation on revoked, expired, or ended
-chains.
-
 A chain ends permanently when any of the following occurs.
 
-* It reaches its maximum lifetime.
+* It reaches any maximum lifetime in its chain authorization, measured
+  from chain establishment.
 * Its anchor ends, expires, or is revoked ({{chain-anchor}}). This
   ends every chain with that anchor.
 * The IdP observes that the tenant has withdrawn permission to continue
@@ -1834,9 +1818,18 @@ A chain ends permanently when any of the following occurs.
 * The IdP revokes the chain. Other chains are unaffected, even with the
   same anchor.
 
-Revoking a subtree stops continuation from the selected hop and its
-descendants. An actor can still obtain an equivalent ID-JAG through
-another active hop, such as the parent.
+The IdP MUST support administrative chain revocation and MAY revoke a
+subtree. Revoking a subtree stops continuation from the selected hop and
+its descendants. In the example in {{authorization-and-lifetime}}, revoking
+the subtree at H1 revokes H1 and H3 and leaves H0 and H2 active. An actor
+can still obtain an equivalent ID-JAG through another active hop, such as
+the parent.
+
+The IdP MUST reject continuation from every hop of an ended chain and from
+every revoked hop. Ending a chain or revoking part of it does not
+invalidate previously issued ID-JAGs or access tokens. An unexpired ID-JAG
+can still be redeemed subject to RAS policy. Access tokens and refresh
+tokens can outlast the chain.
 
 The following changes alone do not end the chain.
 
@@ -1848,14 +1841,13 @@ The following changes alone do not end the chain.
   issuing assertions for that authorization once it observes the change
   ({{authorization-evidence}}). Withdrawal does not by itself invalidate
   existing assertions or affect other authorizations on the hop or its
-  descendants. The RAS determines whether a derived task authorization
-  also ends ({{ras-authorizations}}).
+  descendants.
 
 ## Continuation Limits {#continuation-limits}
 
 The IdP MUST enforce a finite hop-count limit per chain. The limit bounds
-how many ID-JAGs can result from one root exchange. It also prevents a
-workload from extending a chain indefinitely by continuing as itself.
+how many ID-JAGs can result from one root exchange, even if a workload
+repeatedly continues as itself.
 
 Hop count includes the root and every hop on every branch, regardless
 of actor or `act` depth ({{actor-and-client-id}}). The chain in
@@ -2430,7 +2422,7 @@ following capabilities to the base profile.
 
 | Party | Additional support |
 |:------|:-------------------|
-| IdP | Establish session-anchored chains ({{root-exchange}}), validate continuation assertions and authorize continuations ({{continuation-exchange}}), and support whole-chain revocation ({{authorization-and-lifetime}}). |
+| IdP | Establish session-anchored chains ({{root-exchange}}), validate continuation assertions and authorize continuations ({{continuation-exchange}}), and support whole-chain revocation ({{chain-termination}}). |
 | Continuation-aware RAS | Advertise support ({{ras-metadata}}), bind handles and access tokens ({{id-jag-processing}}), and support `jwt-dpop` ({{id-jag-redemption}}). |
 | CAI | Issue continuation assertions ({{assertion-issuance}}). The RAS can do this from its own state. A separate CAI uses evidence from the RAS ({{evidence-sources}}). |
 | Continuing client | Make the three requests below and handle errors and lost responses ({{errors-and-lost-responses}}). |
