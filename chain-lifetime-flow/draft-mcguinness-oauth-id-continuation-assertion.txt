@@ -1910,7 +1910,8 @@ Table of Contents
 
    If several RAS authorizations share a hop and a continuing actor, an
    assertion does not tell the IdP which of them supports the request.
-   The IdP can restrict them differently only if each has its own chain.
+   Separate chains let the IdP enforce different restrictions for each
+   authorization.
 
 5.2.  Chain Anchor
 
