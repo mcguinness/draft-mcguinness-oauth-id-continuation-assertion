@@ -767,8 +767,9 @@ token, with the assertion, because renewal could bypass a fresh check of
 the RAS authorization.
 
 Local restrictions on workload, target, or purpose govern issuance only.
-The assertion does not carry them, and the IdP authorizes the requested
-target itself ({{continuation-authorization}}).
+The assertion does not restrict the target. The IdP evaluates the
+requested access against the chain authorization and current policy
+({{continuation-authorization}}).
 
 ### Authorization Evidence {#authorization-evidence}
 
@@ -1045,8 +1046,8 @@ verification under {{idp-issuer-identifier}}.
 
 ### Validating the IdP Issuer Identifier {#idp-issuer-identifier}
 
-The CAI response identifies the IdP that accepts the assertion. The
-client MUST verify, independently of the CAI response, that it trusts
+The CAI response identifies the IdP to which the assertion is addressed.
+The client MUST verify, independently of the CAI response, that it trusts
 that IdP for continuation before doing either of the following.
 
 * Retrieving authorization server metadata using the returned issuer
