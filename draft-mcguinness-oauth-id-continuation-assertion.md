@@ -135,13 +135,13 @@ the caller's access to another domain.
 This specification adds two steps that let the workload obtain its own
 grant for the same user.
 
-1. The workload requests an Identity Continuation Assertion (ICA) from
-   a Continuation Assertion Issuer (CAI) trusted by the IdP. The CAI
-   binds the assertion to the workload's key. The RAS that accepted
-   the earlier ID-JAG can act as the CAI.
-2. The workload presents the assertion to the IdP in OAuth 2.0 Token
-   Exchange {{RFC8693}} for an ID-JAG addressed to the next API's RAS,
-   which trusts the same IdP.
+1. The workload requests an Identity Continuation Assertion
+   (continuation assertion) from a Continuation Assertion Issuer (CAI)
+   trusted by the IdP. The CAI binds it to the workload's key. The RAS
+   that accepted the earlier ID-JAG can act as the CAI.
+2. The workload presents the continuation assertion to the IdP in OAuth
+   2.0 Token Exchange {{RFC8693}} for an ID-JAG addressed to the next
+   API's RAS, which trusts the same IdP.
 
 The IdP binds the new ID-JAG to the workload's Demonstrating Proof of
 Possession (DPoP) key {{RFC9449}}. The workload uses the DPoP-bound JWT
@@ -149,13 +149,13 @@ grant ({{id-jag-redemption}}) to redeem the ID-JAG at the next API's RAS
 for an access token. If that RAS permits continuation, the same workload
 or another one can repeat these steps from the new authorization.
 
-Each credential has a different purpose. The assertion is evidence for
-the IdP, the ID-JAG is a grant for a RAS, and only the access token
-authorizes calls to the API.
+Each credential has a different purpose. The continuation assertion is
+evidence for the IdP, the ID-JAG is a grant for a RAS, and only the
+access token authorizes calls to the API.
 
-The assertion carries the opaque handle that the IdP placed in the
-earlier ID-JAG. The IdP uses the handle to identify the user and the
-restrictions on continuation. The CAI attests to three facts the IdP
+The continuation assertion carries the opaque handle that the IdP placed
+in the earlier ID-JAG. The IdP uses the handle to identify the user and
+the restrictions on continuation. The CAI attests to three facts the IdP
 cannot infer from issuance.
 
 * The RAS accepted the earlier ID-JAG.
@@ -211,8 +211,8 @@ The continuation profile adds the following capabilities.
   continuation (a continuation-aware RAS) binds it to the authorization
   only when policy permits continuation ({{id-jag-processing}}). Other
   RASes ignore it.
-* The CAI issues a signed assertion for the authorization. The
-  continuing client presents it as the subject token
+* The CAI issues a signed continuation assertion for the authorization.
+  The continuing client presents it as the subject token
   ({{continuation-exchange}}).
 * The IdP binds the resulting ID-JAG (the onward ID-JAG) to the
   client's DPoP key. Any RAS accepting it needs the DPoP-bound JWT
@@ -233,9 +233,9 @@ the preceding RAS or CAI. This requires the IdP to be available for every
 new grant.
 
 Section 2.5 of {{RFC10092}} compares the requested scopes with those of
-the subject token. The assertion carries no scope, so the IdP checks the
-request against the chain authorization and current policy instead
-({{chain-authorization}}).
+the subject token. The continuation assertion carries no scope, so the
+IdP checks the request against the chain authorization and current policy
+instead ({{chain-authorization}}).
 
 ### Transaction Tokens {#transaction-tokens}
 
@@ -336,8 +336,8 @@ signs a fresh DPoP proof {{RFC9449}} with its own key.
    associated with ToolGateway. Before contacting the IdP named in the
    response, ToolGateway verifies that it trusts that IdP for
    continuation from GatewayRAS ({{idp-issuer-identifier}}).
-5. At the IdP, ToolGateway presents the assertion to obtain an onward
-   ID-JAG for TrackerRAS with the scope `tickets.read`
+5. At the IdP, ToolGateway presents the continuation assertion to obtain
+   an onward ID-JAG for TrackerRAS with the scope `tickets.read`
    ({{continuation-request}}). The IdP uses the handle to identify Alice
    and the chain. The chain authorization and current policy determine
    what ToolGateway can obtain. The incoming access token's scope,
@@ -352,10 +352,11 @@ API. ToolGateway can avoid all three token requests by reusing that token
 when the conditions in {{access-token-reuse}} are met.
 
 In this example, only the IdP, GatewayRAS, and ToolGateway implement
-continuation. GatewayRAS issues assertions from its own state, so the
-example needs neither a separate CAI nor a Transaction Token. AgentApp
-needs no changes. TrackerRAS needs only the base profile and the DPoP-bound
-JWT grant. {{minimal-implementation}} lists each party's responsibilities.
+continuation. GatewayRAS issues continuation assertions from its own
+state, so the example needs neither a separate CAI nor a Transaction
+Token. AgentApp needs no changes. TrackerRAS needs only the base profile
+and the DPoP-bound JWT grant. {{minimal-implementation}} lists each
+party's responsibilities.
 
 Support for the following features is optional.
 
@@ -404,6 +405,11 @@ Chain authorization:
 : The facts and restrictions the IdP fixes at the root exchange.
   Together with current policy, they determine who may continue
   and what authority they may obtain ({{chain-authorization}}).
+
+Continuation assertion:
+: An Identity Continuation Assertion ({{continuation-assertion}}). In
+  this document, "assertion" without a qualifier means a continuation
+  assertion.
 
 Continuation Assertion Issuer (CAI):
 : An issuer the IdP trusts to issue Identity Continuation Assertions for
