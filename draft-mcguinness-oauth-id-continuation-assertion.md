@@ -1571,30 +1571,30 @@ for other errors.
 
 ## ID-JAG Redemption at the Target RAS {#id-jag-redemption}
 
-An onward ID-JAG carries `cnf`. Section 9.11.1.1 of
-{{I-D.ietf-oauth-identity-assertion-authz-grant}} recommends that the
-client check the binding against its DPoP key. If the client detects
-that `cnf.jkt` is missing or does not match that key, it MUST NOT
-present the grant to the target RAS.
+The client redeems the onward ID-JAG at the target RAS for an access
+token. It uses the DPoP-bound JWT grant
+(`urn:ietf:params:oauth:grant-type:jwt-dpop`, abbreviated in this
+document as `jwt-dpop`) and a fresh DPoP proof of the key identified by
+the ID-JAG's `cnf.jkt` ({{I-D.parecki-oauth-jwt-dpop-grant}}, Section
+9.11.1.2.1 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 
-To redeem the ID-JAG, the client uses the DPoP-bound JWT grant
-(`urn:ietf:params:oauth:grant-type:jwt-dpop`) and a fresh proof of
-the bound key ({{I-D.parecki-oauth-jwt-dpop-grant}}, Section 9.11.1.2.1
-of {{I-D.ietf-oauth-identity-assertion-authz-grant}}). This document
-abbreviates the grant type as `jwt-dpop`.
+Section 9.11.1.1 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}
+recommends that the client first check the binding against its DPoP key.
+If the client detects that `cnf.jkt` is missing or does not match that
+key, it MUST NOT present the ID-JAG to the target RAS.
 
-For `jwt-dpop`, Section 5 of {{I-D.parecki-oauth-jwt-dpop-grant}}
-governs DPoP proof errors. For a missing proof, the RAS returns
-`invalid_dpop_proof` or, if it requires a nonce, `use_dpop_nonce`.
-This rule takes precedence over Section 9.11.1.2.2 of
+The target RAS validates the DPoP proof and returns proof errors as
+described in Section 5 of {{I-D.parecki-oauth-jwt-dpop-grant}}. For a
+missing proof, it returns `invalid_dpop_proof` or, if it requires a nonce,
+`use_dpop_nonce`. This rule takes precedence over Section 9.11.1.2.2 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}. A RAS that does not
 implement this specification might return `invalid_grant` instead, as
 that section requires.
 
-A RAS that does not implement continuation can accept this grant and may
-issue a bearer access token under the base profile. A continuation-aware
-RAS follows the binding requirements in {{id-jag-processing}} even if no
-further continuation occurs.
+The target RAS does not have to be continuation-aware. If it is not, it
+can issue a bearer access token under the base profile. A
+continuation-aware RAS binds the access token to the same key, even if it
+does not permit further continuation ({{id-jag-processing}}).
 
 ## Handling Errors and Lost Responses {#errors-and-lost-responses}
 
