@@ -227,7 +227,7 @@ Unless a case says otherwise, assume:
 * Contrast: before that time, the response is the original grant,
   unchanged. If the response includes `expires_in`, it gives the grant's
   remaining lifetime. The retry records no hop and consumes no budget.
-* Sections: 4.4.4 (check 5), 4.4.4.2, 4.6.6.
+* Sections: 4.4.4 (check 5), 4.4.4.2, 4.6.4.
 
 ### 10. Grant expired, assertion unexpired
 
@@ -236,7 +236,7 @@ Unless a case says otherwise, assume:
 * Request: the first request again.
 * Response: `invalid_request`.
 * Resulting state: unchanged. The client obtains a fresh assertion.
-* Sections: 4.4.4 (check 5), 4.4.4.2, 4.6.6.
+* Sections: 4.4.4 (check 5), 4.4.4.2, 4.6.4.
 
 ### 11. Retry after `invalid_grant`
 
