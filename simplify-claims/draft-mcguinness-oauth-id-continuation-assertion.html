@@ -1701,7 +1701,7 @@ decision for each grant. The target RAS trusts the IdP and need not trust
 the preceding RAS or CAI. This requires the IdP to be available for every
 new grant.<a href="#section-1.1.2-2" class="pilcrow">¶</a></p>
 <p id="section-1.1.2-3">Section 2.5 of <span>[<a href="#RFC10092" class="cite xref">RFC10092</a>]</span> compares the requested scopes with those of
-the subject token. The continuation assertion carries no scope, so the
+the subject token. The continuation assertion grants no scope, so the
 IdP checks the request against the chain authorization and current policy
 instead (<a href="#chain-authorization" class="auto internal xref">Section 5.1</a>).<a href="#section-1.1.2-3" class="pilcrow">¶</a></p>
 </section>
@@ -2115,7 +2115,8 @@ another specification profiles their use.<a href="#section-3.2-3.8.1" class="pil
           <dd style="margin-left: 1.5em" id="section-3.2-3.10">
             <p id="section-3.2-3.10.1"><span class="bcp14">REQUIRED</span>. A confirmation claim <span>[<a href="#RFC7800" class="cite xref">RFC7800</a>]</span> whose <code>jkt</code> member is the JSON
 Web Key (JWK) SHA-256 thumbprint <span>[<a href="#RFC7638" class="cite xref">RFC7638</a>]</span> of the client's DPoP key
-<span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>. The IdP <span class="bcp14">MUST</span> ignore other members.<a href="#section-3.2-3.10.1" class="pilcrow">¶</a></p>
+<span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>. The CAI <span class="bcp14">MUST NOT</span> include another confirmation method. The
+IdP <span class="bcp14">MUST</span> ignore other members.<a href="#section-3.2-3.10.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 <dt id="section-3.2-3.11">
@@ -2497,7 +2498,7 @@ cannot substitute.<a href="#section-4.3.1.2-2.5.1" class="pilcrow">¶</a></p>
 </li>
             </ol>
 <p id="section-4.3.1.2-3">Local restrictions on workload, target, or purpose govern issuance only.
-The assertion names the IdP in <code>aud</code> and carries no target restriction.
+The assertion names the IdP in <code>aud</code> and does not restrict the target.
 The IdP applies chain authorization and current policy to the target
 the workload requests (<a href="#continuation-authorization" class="auto internal xref">Section 4.4.4.3</a>).<a href="#section-4.3.1.2-3" class="pilcrow">¶</a></p>
 </section>
