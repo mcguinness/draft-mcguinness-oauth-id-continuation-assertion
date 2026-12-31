@@ -181,7 +181,12 @@ Unless a case says otherwise, assume:
   a retry of the first request.
 * Response: `invalid_continuation` in both cases.
 * Resulting state: the chain has ended. The client can continue only
-  after a new root exchange.
+  after a new root exchange. Restoring the permission does not
+  reactivate the chain.
+* Contrast: the tenant stops permitting new chains but still permits
+  existing ones to continue. An otherwise valid first presentation for a
+  hop on an existing chain succeeds. An otherwise valid root exchange
+  returns an ID-JAG without a handle and starts no chain (4.1.2).
 * Contrast: the chain remains active. The IdP issues an ID-JAG for H1
   from an assertion identifying H0. The response is lost and the
   administrator revokes only H1. On a matching retry, the IdP
@@ -686,11 +691,14 @@ Unless a case says otherwise, assume:
 * Resulting state: no assertion is issued.
 * Contrast: if the CAI has authority for the actor but the token
   carries a different handle, the response is `invalid_request`.
+* Contrast: if the CAI does not attest to the hops of the RAS that issued
+  the access token, the response is `invalid_request`, because the
+  subject token fails validation.
 * Contrast: a workload presents a valid Transaction Token that it
   received unmodified on a downstream call. No authenticated state in
   the domain designates it for the request, so the response is
   `access_denied`, even if the RAS has withdrawn the authorization.
-* Sections: 4.3.2, 4.3.4.4.
+* Sections: 4.3.2, 4.3.4.2, 4.3.4.4.
 
 ## Delegation and Hop Count
 

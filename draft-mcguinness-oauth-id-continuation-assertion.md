@@ -986,8 +986,9 @@ The CAI follows Section 5.2 of {{RFC6749}} and Section 2.2.2 of
 
   * The request contains a prohibited parameter ({{assertion-request}}).
   * The subject token fails validation ({{subject-token-validation}}).
-    For example, it is unknown, expired, revoked, or invalid for the
-    client's resource.
+    For example, it is unknown, expired, revoked, invalid for the
+    client's resource, or issued by a RAS whose hops the CAI does not
+    attest.
   * The CAI cannot verify handle integrity or binding to the
     authorization, or the token carries a different handle
     ({{issuance-checks}}).
@@ -1792,6 +1793,10 @@ A chain ends permanently when any of the following occurs.
   the chain.
 * The IdP revokes the chain. Other chains are unaffected, even with the
   same anchor.
+
+A tenant can prevent new chains without ending existing ones. If the
+tenant withdraws permission to continue existing chains, those chains end,
+and restoring the permission does not reactivate them.
 
 The IdP MUST support administrative chain revocation and MAY revoke a
 subtree. Revoking a subtree stops continuation from the selected hop and
