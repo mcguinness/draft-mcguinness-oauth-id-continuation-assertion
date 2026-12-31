@@ -706,7 +706,9 @@ workload that received the caller's request MUST make the same check.
 
 Each run of a scheduled task requires a fresh assertion. The client
 MUST NOT use an ID-JAG, or an access token or refresh token from a target
-RAS, that it obtained for an earlier run.
+RAS, that it obtained for an earlier run or for a different RAS
+authorization. If the client cannot establish that the authorization is
+the same, it requests a fresh assertion ({{access-token-reuse}}).
 
 The CAI can issue assertions by Token Exchange
 ({{issuance-by-token-exchange}}) or by another method
@@ -2501,10 +2503,10 @@ A continuing client can reuse a target access token if it can establish
 that all of the following conditions are met. Otherwise, it requests a new
 token.
 
-* The incoming authorization is the same, including the user, tenant,
-  and source hop. For direct requests, the same incoming access token
-  establishes this. For a scheduled task, the run also has to be the same
-  because each run requires a fresh assertion ({{assertion-issuance}}).
+* The incoming RAS authorization is the same, as {{assertion-issuance}}
+  requires, including the user, tenant, and source hop. For direct
+  requests, the same incoming access token establishes this. For a
+  scheduled task, the run also has to be the same.
 
   Matching only the user and target can select a sibling hop with
   different delegation or revocation dependencies, or an authorization on
