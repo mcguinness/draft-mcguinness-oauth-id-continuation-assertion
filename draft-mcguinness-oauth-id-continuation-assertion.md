@@ -700,13 +700,16 @@ associated with it, and issues an assertion bound to the client's key.
 
 For a direct request, the client MUST verify that the caller is authorized
 to request the operation before requesting an assertion or using an
-ID-JAG, access token, or refresh token obtained for an earlier call.
-Before forwarding a request or scheduling a task for continuation, the
-workload that received the caller's request MUST make the same check.
+assertion, ID-JAG, access token, or refresh token obtained for an earlier
+call. Before forwarding a request or scheduling a task for continuation,
+the workload that received the caller's request MUST make the same check.
 
-Each run of a scheduled task requires a fresh assertion. The client
-MUST NOT use an ID-JAG, or an access token or refresh token from a target
-RAS, that it obtained for an earlier run.
+When continuing a RAS authorization, the client MUST NOT use a
+continuation assertion, an onward ID-JAG, or an access token or refresh
+token from a target RAS unless it can establish that each was obtained
+for the same authorization and, for a scheduled task, the same run. Each
+run therefore requires a fresh assertion. {{access-token-reuse}} describes
+when a client can reuse an access token.
 
 The CAI can issue assertions by Token Exchange
 ({{issuance-by-token-exchange}}) or by another method
@@ -2501,10 +2504,10 @@ A continuing client can reuse a target access token if it can establish
 that all of the following conditions are met. Otherwise, it requests a new
 token.
 
-* The incoming authorization is the same, including the user, tenant,
-  and source hop. For direct requests, the same incoming access token
-  establishes this. For a scheduled task, the run also has to be the same
-  because each run requires a fresh assertion ({{assertion-issuance}}).
+* The incoming RAS authorization is the same, as {{assertion-issuance}}
+  requires, including the user, tenant, and source hop. For direct
+  requests, the same incoming access token establishes this. For a
+  scheduled task, the run also has to be the same.
 
   Matching only the user and target can select a sibling hop with
   different delegation or revocation dependencies, or an authorization on
