@@ -1690,12 +1690,12 @@ The client handles errors from the target RAS (Section 4.4.3 of
 `invalid_grant`:
 : The client checks that it sent a DPoP proof using the key in the
   ID-JAG's `cnf` claim and that any client authentication matches the
-  ID-JAG's `client_id`. If either check fails, the client corrects the
-  request and presents the same unexpired ID-JAG with a fresh proof of
-  the bound key. A proof that uses the wrong key results in this error at
-  the target RAS, but in `invalid_dpop_proof` at the IdP.
+  ID-JAG's `client_id`. If the client can correct the problem, it
+  presents the same unexpired ID-JAG again with a fresh proof of the
+  bound key. A valid proof that uses the wrong key results in
+  `invalid_grant` at the target RAS and `invalid_dpop_proof` at the IdP.
 
-  If the ID-JAG has expired or cannot be used again, the client
+  If the ID-JAG has expired or cannot be used, the client
   exchanges a fresh assertion for a new ID-JAG, which adds a hop. If the
   RAS also rejects the new ID-JAG with `invalid_grant`, the client stops.
 
