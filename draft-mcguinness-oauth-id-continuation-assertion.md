@@ -650,7 +650,8 @@ follows.
    and set `token_type` to `DPoP` (Section 5 of {{RFC9449}}). Never issue
    a bearer token in this case, even if the handle remains unbound.
 
-The RAS can later remove the binding without ending the authorization.
+The RAS can later remove the handle binding without ending the
+authorization.
 
 ### RAS Authorizations {#ras-authorizations}
 
@@ -693,7 +694,8 @@ introspection response member unless `active` is `true`.
 A carrier, including an introspection response, SHOULD NOT expose the
 handle to a party unless that party needs to receive, forward, or process
 the carrier for continuation. The RAS decides whether an introspection
-caller needs the handle.
+caller needs the handle. A response contains a handle only when it
+delivers an ID-JAG, a continuation assertion, or a carrier.
 
 ## Assertion Issuance at the CAI {#assertion-issuance}
 
