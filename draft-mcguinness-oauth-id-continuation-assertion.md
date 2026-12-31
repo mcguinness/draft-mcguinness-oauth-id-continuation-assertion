@@ -142,35 +142,22 @@ grant for the same user.
    2.0 Token Exchange {{RFC8693}} for an ID-JAG addressed to the next
    API's RAS, which trusts the same IdP.
 
-The IdP binds the new ID-JAG to the workload's key, and the workload
-redeems it at the next API's RAS for an access token. If that RAS permits
-continuation, the same workload or another one can repeat these steps
-from the new authorization.
-
 The continuation assertion carries the opaque handle that the IdP placed
-in the earlier ID-JAG. The IdP uses the handle to identify the user and
-the restrictions on continuation. The CAI attests to three facts the IdP
-cannot infer from issuance.
+in the earlier ID-JAG. The IdP uses it to identify the user and the chain
+of ID-JAGs issued so far, and keeps state for each chain to enforce limits
+and revocation ({{authorization-and-lifetime}}).
 
-* The RAS accepted the earlier ID-JAG.
-* The resulting authorization is active and permits continuation.
-* The workload is associated with that authorization.
-
-The IdP relies on the CAI for these facts and cannot independently detect
-a false attestation ({{ras-or-cai-compromise}}). It therefore trusts each CAI
-only for particular tenants and RASes ({{cai-trust-configuration}}). The
-IdP also keeps state for each chain to enforce limits and revocation
-({{authorization-and-lifetime}}).
+The IdP relies on the CAI to attest that the RAS accepted the earlier
+ID-JAG, that the resulting authorization is active and permits
+continuation, and that the workload is associated with it. The IdP cannot
+independently detect a false attestation ({{ras-or-cai-compromise}}).
 
 Continuation preserves the user's identity across domains. Permissions
-granted at one API do not determine access at the next. Continuation does
-not establish that the user approved a particular operation.
-
-The IdP enables continuation according to tenant policy. Before issuing
-the next ID-JAG, it evaluates the requested access against the chain's
-restrictions and current policy ({{chain-authorization}}). Each RAS
-decides what access to grant and, if it implements continuation, whether
-to permit continuation from the resulting authorization.
+granted at one API do not determine access at the next. The IdP
+authorizes each new ID-JAG under the chain's restrictions and current
+policy ({{chain-authorization}}), and each RAS decides what access to
+grant. Continuation does not establish that the user approved a
+particular operation.
 
 ## Relationship to Other Specifications {#other-specifications}
 
@@ -193,21 +180,11 @@ Each RAS still trusts the IdP, validates ID-JAGs, resolves users, and
 applies local policy. The ID-JAG format and token type remain
 unchanged. This specification defines no new access token format.
 
-The continuation profile adds the following capabilities.
-
-* The IdP can include a handle in an ID-JAG. A RAS that implements
-  continuation (a continuation-aware RAS) binds it to the authorization
-  only when policy permits continuation ({{id-jag-processing}}). Other
-  RASes ignore it.
-* The CAI issues a signed continuation assertion for the authorization.
-  The continuing client presents it as the subject token
-  ({{continuation-exchange}}).
-* The IdP binds the resulting ID-JAG (the onward ID-JAG) to the
-  client's Demonstrating Proof of Possession (DPoP) key {{RFC9449}}. Any
-  RAS accepting it needs the DPoP-bound JWT grant
-  ({{id-jag-redemption}}).
-* The IdP links each onward ID-JAG to its parent and enforces chain
-  authorization and limits ({{authorization-and-lifetime}}).
+A RAS that does not implement continuation ignores the handle. The IdP
+binds each ID-JAG it issues to a continuing client (an onward ID-JAG) to
+that client's Demonstrating Proof of Possession (DPoP) key {{RFC9449}}, so
+any RAS that accepts one needs to support the DPoP-bound JWT grant
+({{id-jag-redemption}}).
 
 ### Identity and Authorization Chaining Across Domains {#identity-chaining}
 
@@ -569,12 +546,13 @@ The next three steps continue the chain to another RAS.
 
 {: start="3"}
 3. The workload requests an assertion from the CAI. The CAI verifies the
-   workload's association with the authorization and the handle binding,
-   and issues an assertion bound to the workload's key
-   ({{assertion-issuance}}).
+   workload's association with the authorization and the handle binding.
+   It issues an assertion that carries the handle and is bound to the
+   workload's key ({{assertion-issuance}}).
 4. The workload presents the assertion to the IdP and requests access at
-   the target RAS. If the chain authorization and current policy permit
-   the request, the IdP issues an onward ID-JAG containing a new handle
+   the target RAS. The IdP uses the handle to identify the user and the
+   chain. If the chain authorization and current policy permit the
+   request, it issues an onward ID-JAG containing a new handle
    ({{continuation-exchange}}).
 5. The workload redeems the onward ID-JAG at the target RAS for an access
    token, using the DPoP-bound JWT grant and the same key
