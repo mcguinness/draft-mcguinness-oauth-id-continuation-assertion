@@ -685,7 +685,8 @@ handle to a party unless that party needs to receive, forward, or process
 the carrier for continuation. The RAS decides whether an introspection
 caller needs the handle. A response contains a handle only when it
 delivers an ID-JAG, a continuation assertion, or a carrier. A carrier
-never contains a session identifier ({{chain-anchor}}).
+never contains a session identifier from the root subject token
+({{chain-anchor}}).
 
 ## Assertion Issuance at the CAI {#assertion-issuance}
 
@@ -1189,11 +1190,12 @@ it returns `invalid_client` (Section 5.2 of {{RFC6749}}).
 
 The IdP then makes the following checks in order and MUST reject the
 request if any check fails. The first failure, including within a check,
-determines the error, except as specified in {{replay-prevention}} and
-{{continuation-authorization}} and for the early DPoP check described
-after the list. The error is `invalid_request` unless otherwise specified.
-The assertion and issuer checks replace subject token validation in
-Section 4.3.3 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}.
+determines the error, except as specified in {{replay-prevention}},
+{{continuation-authorization}}, and {{idempotent-retry}} and for the early
+DPoP check described after the list. The error is `invalid_request` unless
+otherwise specified. The assertion and issuer checks replace subject token
+validation in Section 4.3.3 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}}.
 
 1. Validate the request and grant type ({{continuation-request}}).
 
@@ -2407,7 +2409,7 @@ following to the base profile.
 | IdP | Establish session-anchored chains ({{root-exchange}}), validate continuation assertions and authorize continuations ({{continuation-exchange}}), enforce single use and a hop-count limit even for concurrent requests ({{replay-prevention}}, {{continuation-limits}}), and support whole-chain revocation ({{chain-termination}}). |
 | Continuation-aware RAS | Advertise support ({{ras-metadata}}), bind handles and access tokens ({{id-jag-processing}}), and support `jwt-dpop` ({{id-jag-redemption}}). |
 | CAI | Issue continuation assertions ({{assertion-issuance}}). The RAS can do this from its own state. A separate CAI uses evidence from the RAS ({{evidence-sources}}). |
-| Continuing client | Check the caller's authorization and use a fresh assertion for each scheduled run ({{assertion-issuance}}), make the three requests below, and handle errors and lost responses ({{errors-and-lost-responses}}). |
+| Continuing client | For direct requests, check the caller's authorization. For scheduled tasks, obtain a fresh assertion for each run ({{assertion-issuance}}). Make the three requests below and handle errors and lost responses ({{errors-and-lost-responses}}). |
 | Target RAS | Support `jwt-dpop` even if it ignores handles ({{id-jag-redemption}}). |
 
 The continuing client signs a fresh DPoP proof with the same key for each
