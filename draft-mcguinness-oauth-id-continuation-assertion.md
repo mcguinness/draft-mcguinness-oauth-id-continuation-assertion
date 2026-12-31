@@ -428,11 +428,9 @@ Onward ID-JAG:
   ({{continuation-exchange}}).
 
 RAS authorization:
-: The authorization a RAS establishes when it accepts an ID-JAG, or a
-  task authorization derived from it. If a RAS accepts the same ID-JAG
-  more than once, it can establish several authorizations for one hop and
-  decides separately whether each permits continuation
-  ({{ras-authorizations}}).
+: The access a RAS grants when it accepts an ID-JAG, or a task
+  authorization derived from it ({{ras-authorizations}}). It is separate
+  from the chain authorization, which the IdP fixes.
 
 Root client:
 : The client that makes a root exchange ({{root-client}}).
@@ -532,7 +530,7 @@ the handle lets the IdP identify the user.
 `act`:
 : REQUIRED. One actor object (Section 4.1 of {{RFC8693}}) identifying
   the presenting workload. The CAI attests to that workload's
-  association with the accepted authorization ({{issuance-checks}}).
+  association with the RAS authorization ({{issuance-checks}}).
   The assertion grants no downstream authority
   ({{continuation-authorization}}).
 
