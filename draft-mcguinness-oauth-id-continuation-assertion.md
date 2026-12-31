@@ -1599,17 +1599,18 @@ does not permit further continuation ({{id-jag-processing}}).
 
 ## Handling Errors and Lost Responses {#errors-and-lost-responses}
 
-The same error code can require different actions at different token
-endpoints. The following guidance applies at every endpoint.
+How a client handles an error depends on the token endpoint that returns
+it, because the same error code can require different actions. The
+following guidance applies at every endpoint.
 
 * `invalid_client` and `unauthorized_client` have the meanings defined in
   Section 5.2 of {{RFC6749}}.
 * The client handles `use_dpop_nonce` as described in Section 8 of
   {{RFC9449}}.
-* After `invalid_dpop_proof`, the client corrects the proof. At the IdP,
-  the proof also has to use the key bound to the assertion. If the key
-  bound to the assertion or ID-JAG is unavailable, the client starts
-  again with a fresh assertion.
+* After `invalid_dpop_proof`, the client retries with a fresh, corrected
+  proof. It can present the same assertion or ID-JAG again while that
+  JWT is valid, with a proof of the key to which it is bound. If the key
+  is unavailable, the client starts again with a fresh assertion.
 * After an HTTP 503 response, the client retries after the indicated
   delay, if any ({{lost-responses}}).
 
@@ -1620,8 +1621,9 @@ follows.
 
 `invalid_request`:
 : The client corrects the request or obtains a valid subject token. If
-  both are already valid, the client stops, because the authorization
-  might not permit continuation.
+  both are already valid, the client stops. The RAS might not permit
+  continuation, or the ID-JAG might have contained no handle, for example
+  because a limit prevented a new chain ({{chain-establishment}}).
 
 `access_denied`:
 : The client stops this attempt. Another subject token for the same
@@ -1633,19 +1635,22 @@ The client handles errors from the IdP ({{request-validation}}) as follows.
 
 `invalid_request`:
 : The client corrects a malformed request. Otherwise, it obtains a fresh
-  assertion or stops. If a fresh assertion results in the same error,
-  the client stops ({{permanent-failure}}). For errors on retry, see
-  {{lost-responses}}.
+  assertion. If a well-formed request with a fresh assertion results in
+  the same error, the client stops. The chain might have ended, so that
+  the IdP can no longer resolve the handle
+  ({{authorization-and-lifetime}}), or the CAI and the IdP might map the
+  client to different actor identities ({{client-registration}}).
 
 `access_denied`:
 : The client stops this attempt. A fresh assertion for the same request
   does not resolve the error. Another actor or target might be permitted.
 
 `invalid_target`:
-: The client checks the audience, the resource requirements, and whether
-  the target RAS supports `jwt-dpop`. If the IdP cannot confirm that
-  support ({{continuation-authorization}}), the client stops for that
-  RAS. Otherwise, it corrects the request or stops.
+: The client corrects the `audience` or `resource` value, or adds a
+  `resource` parameter if it sent none. If the request is already
+  correct, the client stops. For example, the IdP might not trust the RAS
+  or might be unable to confirm that it supports `jwt-dpop`
+  ({{continuation-authorization}}).
 
 `invalid_scope`, `invalid_authorization_details`:
 : The client corrects the requested access or requests other access that
@@ -1658,74 +1663,45 @@ The client handles errors from the IdP ({{request-validation}}) as follows.
   new authentication context ({{root-exchange}}).
 
 `invalid_grant`:
-: The request would exceed a continuation limit ({{exceeded-limits}}).
+: The request would exceed a continuation limit
+  ({{continuation-limits}}). The error does not identify the limit. The
+  client can retry with increasing delays for a bounded number of
+  attempts, because some limits, such as rate limits, recover over time.
+  It can present the same assertion until the assertion expires.
+
+  A chain that has reached its hop-count limit does not recover. The
+  client needs another eligible chain unless policy changes.
 
 `invalid_continuation`:
-: The client stops using this hop ({{permanent-failure}}).
+: The presented hop has failed permanently. No other error establishes
+  this. The client stops using the hop's handle, which remains unusable
+  even if the caller redeems the same ID-JAG again.
+
+  If the chain has ended, continuing requires a new, authorized root
+  exchange with an active anchor ({{root-exchange}}). A client without a
+  suitable subject token depends on the root client for that exchange. A
+  scheduled task also needs a new task authorization.
 
 ### Errors from the Target RAS {#errors-from-the-target-ras}
 
 The client handles errors from the target RAS (Section 4.4.3 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}) as follows.
 
-`invalid_dpop_proof`:
-: If the bound key is available and the ID-JAG is still valid, the
-  client retries redemption with the same ID-JAG and a fresh, corrected
-  proof (Section 5.1 of {{I-D.parecki-oauth-jwt-dpop-grant}}).
-
 `invalid_grant`:
 : The client checks that it sent a DPoP proof using the key in the
   ID-JAG's `cnf` claim and that any client authentication matches the
-  ID-JAG's `client_id`. If the client omitted the proof, it retries with
-  the same unexpired ID-JAG and a fresh proof of the bound key.
+  ID-JAG's `client_id`. If the client can correct the problem, it
+  presents the same unexpired ID-JAG again with a fresh proof of the
+  bound key. A valid proof that uses the wrong key results in
+  `invalid_grant` at the target RAS and `invalid_dpop_proof` at the IdP.
 
-  If the ID-JAG has expired or cannot be used again, the client
-  exchanges a fresh assertion for a new ID-JAG ({{lost-responses}}).
-  If the RAS also rejects the new ID-JAG with `invalid_grant`, the
-  client stops.
-
-  For a valid proof that uses the wrong key, the target RAS returns this
-  error (Section 5 of {{I-D.parecki-oauth-jwt-dpop-grant}}), while the
-  IdP returns `invalid_dpop_proof` ({{request-validation}}).
+  If the ID-JAG has expired or cannot be used, the client
+  exchanges a fresh assertion for a new ID-JAG, which adds a hop. If the
+  RAS also rejects the new ID-JAG with `invalid_grant`, the client stops.
 
 `access_denied`:
 : The client stops. A new ID-JAG for the same access does not resolve the
   error.
-
-### Permanent Failure {#permanent-failure}
-
-Only `invalid_continuation` establishes permanent failure of the
-presented hop. An ended chain requires a new, authorized root
-exchange with an active anchor ({{root-exchange}}). A client
-without a suitable subject token depends on the root client for
-that exchange. Old handles remain unusable, even if the caller redeems
-the same ID-JAG again. A scheduled task also needs a new task
-authorization.
-
-If a well-formed request with a fresh assertion again fails with
-`invalid_request`, possible causes include the following.
-
-* The chain has ended and the IdP can no longer resolve the handle
-  ({{authorization-and-lifetime}}, {{request-validation}}).
-* The CAI and the IdP map the client to different actor identities
-  ({{request-validation}}, {{client-registration}}).
-
-### Exceeded Limits {#exceeded-limits}
-
-The `invalid_grant` error from the IdP does not identify which limit the
-request would exceed ({{continuation-limits}}). The client can retry with
-increasing delays for a bounded number of attempts, because some limits,
-such as rate limits, recover over time. Once a chain has reached its
-hop-count limit, the client needs another eligible chain unless policy
-changes.
-
-If a limit also prevents a new chain, the new root ID-JAG omits the handle
-({{chain-establishment}}), so a later request to the CAI fails with
-`invalid_request` ({{cai-error-response}}).
-
-After the IdP returns `invalid_grant`, the client can reuse the
-assertion only until expiry. A new assertion requires all applicable
-issuance checks ({{assertion-issuance}}).
 
 ### Lost Responses {#lost-responses}
 
@@ -1748,9 +1724,9 @@ ID-JAG again uses the same key.
 
 * If the response from the target RAS is lost, the client presents the
   same ID-JAG again before it expires ({{access-token-reuse}}). This adds no
-  hop. For `invalid_grant`, the client follows {{errors-from-the-target-ras}}.
-  If the RAS has already accepted a single-use ID-JAG, the client
-  needs a fresh assertion and a new ID-JAG, which adds a hop.
+  hop. If the RAS returns `invalid_grant`, for example because it accepts
+  each ID-JAG only once, the client follows
+  {{errors-from-the-target-ras}}.
 
 If the response to the root exchange is lost, the root client can repeat
 the exchange. The IdP can then start another chain or return the original
@@ -2008,7 +1984,7 @@ If no cached key matches an assertion's `kid`, or if the assertion has no
 `kid` and no cached key verifies its signature, the IdP SHOULD refresh
 remotely obtained keys before rejecting the assertion. Otherwise, a
 client could treat a routine key change at the CAI as a permanent
-failure ({{permanent-failure}}). If the refresh fails, the keys are
+failure ({{errors-from-the-idp}}). If the refresh fails, the keys are
 temporarily unavailable ({{idp-error-response}}).
 
 The IdP can limit how often assertions cause a refresh. If the limit
@@ -3168,7 +3144,7 @@ TicketWorker receives no credential from Alice's grant.
 
 Each new ID-JAG adds a child of H0. At the hop-count limit, further
 runs need another eligible chain unless policy changes
-({{exceeded-limits}}).
+({{errors-from-the-idp}}).
 
 ### A Target Outside the Chain Authorization {#target-outside-chain}
 
