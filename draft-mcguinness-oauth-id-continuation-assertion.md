@@ -1190,76 +1190,65 @@ ID-JAG ({{actor-and-client-id}}).
 The IdP MUST first authenticate the client. If authentication fails,
 it returns `invalid_client` (Section 5.2 of {{RFC6749}}).
 
-The IdP then makes the following checks, and MUST reject the request if
-any check fails. The first failure in the order below, including within
-each check, determines the error, except as specified in
-{{replay-prevention}} and {{continuation-authorization}}. Unless otherwise
-specified, the error is `invalid_request`. The assertion and issuer checks
-replace subject token validation in Section 4.3.3 of
-{{I-D.ietf-oauth-identity-assertion-authz-grant}}.
+The IdP then makes the following checks in order and MUST reject the
+request if any check fails. The first failure, including within a check,
+determines the error, except as specified in {{replay-prevention}} and
+{{continuation-authorization}} and for the early DPoP check described
+after the list. The error is `invalid_request` unless otherwise specified.
+The assertion and issuer checks replace subject token validation in
+Section 4.3.3 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}.
 
 1. Validate the request and grant type ({{continuation-request}}).
 
    1. All required parameters, including inherited ones, are present.
-      No listed parameter except `resource` occurs more than once.
-   2. `grant_type`, `requested_token_type`, and `subject_token_type`
-      have the specified values.
-   3. Neither `actor_token` nor `actor_token_type` is present.
-   4. Any `authorization_details` value is a JSON array of objects.
-   5. Each `resource` conforms to Section 2 of {{RFC8707}}.
+      `grant_type`, `requested_token_type`, and `subject_token_type` have
+      the specified values. Neither `actor_token` nor `actor_token_type`
+      is present. No listed parameter except `resource` is repeated. Any
+      `authorization_details` value is a JSON array of objects.
+   2. Each `resource` conforms to Section 2 of {{RFC8707}}.
       Otherwise, return `invalid_target`.
-   6. Any `scope` conforms to Section 3.3 of {{RFC6749}}.
+   3. Any `scope` conforms to Section 3.3 of {{RFC6749}}.
       Otherwise, return `invalid_scope`.
-   7. The client is authorized to use Token Exchange.
+   4. The client is authorized to use Token Exchange.
       Otherwise, return `unauthorized_client`.
    {: type="a"}
 
 2. Validate the assertion's format and signature
    ({{assertion-format}}).
 
-3. Verify that the handle identifies a hop issued by this IdP.
-   For the chain's tenant and the RAS audience (`aud`) of the hop's
-   ID-JAG, verify the following.
-
-   1. The assertion's issuer (`iss`) is that RAS or a CAI the tenant
-      authorizes for that RAS's hops ({{cai-trust-configuration}}).
-   2. The IdP trusts the issuer and signing key for that tenant and RAS
-      ({{cai-trust-configuration}}).
-   3. The IdP permits the pairing of the issuer and the actor's identity
-      authority for that tenant ({{client-to-actor-mapping}},
-      {{cai-trust-configuration}}).
-   {: type="a"}
+3. Verify that the handle identifies a hop issued by this IdP. Verify that
+   the IdP trusts the assertion's issuer and signing key for the chain's
+   tenant and the RAS identified by the `aud` of the hop's ID-JAG. For that
+   tenant, verify that the IdP permits the pairing of the issuer with the
+   actor's identity authority ({{cai-trust-configuration}},
+   {{client-to-actor-mapping}}).
 
 4. Verify the actor and proof of possession.
 
    1. The `act` claim conforms to {{claims}} and matches
       the authenticated client's canonical actor identity in the
       chain's tenant ({{client-to-actor-mapping}}).
-   2. The DPoP proof is valid (Section 4.3 of {{RFC9449}}) and its key
-      matches `cnf.jkt`. A missing, invalid, or wrong-key proof results in
-      `invalid_dpop_proof` (Section 5 of {{RFC9449}}). If the key matches
-      and the only defect is a missing or incorrect required nonce, return
-      `use_dpop_nonce` (Section 8 of {{RFC9449}}).
+   2. The request has a valid DPoP proof (Section 4.3 of {{RFC9449}}) whose
+      key matches `cnf.jkt`. Otherwise, return `invalid_dpop_proof`
+      (Section 5 of {{RFC9449}}). If the key matches and the only defect is
+      a missing or incorrect required nonce, return `use_dpop_nonce`
+      instead (Section 8 of {{RFC9449}}).
    {: type="a"}
 
-5. Check the assertion's validity period and replay status.
-
-   1. Allowing for clock skew ({{replay-prevention}}), `iat` and any
-      `nbf` are at or before the current time, and `exp` is after it
-      (Sections 4.1.4 and 4.1.5 of {{RFC7519}}).
-   2. `exp` follows `iat` and the lifetime does not exceed the IdP's
-      maximum ({{claims}}).
-   3. The pair (`iss`, `jti`) is unreserved unless the request qualifies
-      for idempotent retry ({{replay-prevention}}).
-   {: type="a"}
+5. Check the assertion's validity period and replay status. Allowing for
+   clock skew ({{replay-prevention}}), `iat` and any `nbf` are at or before
+   the current time, and `exp` is after it (Sections 4.1.4 and 4.1.5 of
+   {{RFC7519}}). The lifetime (`exp - iat`) is positive and does not exceed
+   the IdP's maximum ({{claims}}). The pair (`iss`, `jti`) is unreserved
+   unless the request qualifies for idempotent retry
+   ({{replay-prevention}}).
 
 6. Check chain state and limits.
 
-   1. The chain has neither expired nor ended, the tenant still permits
-      continuation of the chain, and neither the hop nor any ancestor
-      is revoked.
-      Otherwise, return `invalid_continuation` ({{chain-termination}}).
-      The IdP MUST NOT return this error for any other failure.
+   1. The chain has not ended, the tenant still permits its continuation,
+      and neither the hop nor any ancestor is revoked. Otherwise, return
+      `invalid_continuation` ({{chain-termination}}). The IdP MUST NOT
+      return this error for any other failure.
    2. The continuation respects all applicable limits
       ({{continuation-limits}}). Otherwise, return `invalid_grant` and
       leave the chain active.
