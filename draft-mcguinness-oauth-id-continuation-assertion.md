@@ -42,6 +42,7 @@ author:
 
 normative:
   RFC6749:
+  RFC7515:
   RFC7518:
   RFC7519:
   RFC7523:
@@ -56,6 +57,7 @@ normative:
   RFC9396:
   RFC9449:
   RFC9964:
+  RFC10070:
   I-D.ietf-oauth-identity-assertion-authz-grant:
   I-D.ietf-oauth-transaction-tokens:
   I-D.parecki-oauth-jwt-dpop-grant:
@@ -68,7 +70,7 @@ normative:
   OIDC.FrontChannelLogout:
     title: "OpenID Connect Front-Channel Logout 1.0"
     target: "https://openid.net/specs/openid-connect-frontchannel-1_0.html"
-    date: false
+    date: 2022-09
     author:
       - org: "OpenID Foundation"
   SAML2.Core:
@@ -429,7 +431,7 @@ The examples in this section and {{multi-hop-access}} use the scenario in
 ## JWT Header {#jwt-header}
 
 The assertion is a JWT {{RFC7519}} in JSON Web Signature (JWS) Compact
-Serialization. Its media type is
+Serialization {{RFC7515}}. Its media type is
 `application/oauth-identity-continuation+jwt` ({{iana-considerations}}).
 
 The CAI MUST set the JSON Object Signing and Encryption (JOSE) `typ`
@@ -636,7 +638,9 @@ follows.
    Otherwise, leave the handle unbound.
 3. If the ID-JAG contains `cnf.jkt`, bind the access token to that key
    and set `token_type` to `DPoP` (Section 5 of {{RFC9449}}). Never issue
-   a bearer token in this case, even if the handle remains unbound.
+   a bearer token in this case, including on refresh, even if the
+   handle remains unbound. On refresh, a confidential client can use a
+   different DPoP key, as {{RFC9449}} allows.
 
 The RAS can later remove the handle binding without ending the
 authorization.
@@ -696,10 +700,13 @@ associated with it, and issues an assertion bound to the client's key.
 
 For a direct request, the client MUST verify that the caller is authorized
 to request the operation before requesting an assertion or using an
-ID-JAG, access token, or refresh token obtained for an earlier call. Each
-run of a scheduled task requires a fresh assertion. The client MUST NOT
-use an ID-JAG, or an access token or refresh token from a target RAS, that
-it obtained for an earlier run.
+ID-JAG, access token, or refresh token obtained for an earlier call.
+Before forwarding a request or scheduling a task for continuation, the
+workload that received the caller's request MUST make the same check.
+
+Each run of a scheduled task requires a fresh assertion. The client
+MUST NOT use an ID-JAG, or an access token or refresh token from a target
+RAS, that it obtained for an earlier run.
 
 The CAI can issue assertions by Token Exchange
 ({{issuance-by-token-exchange}}) or by another method
@@ -807,10 +814,11 @@ sources in {{evidence-sources}}.
 
 After producing evidence such as a self-contained token or an
 introspection response, the RAS can withdraw the authorization or remove
-its handle binding. The CAI can rely on that evidence only until the token
-expires, and only if it knows when that is. If the tenant requires
-issuance to stop on withdrawal, the CAI confirms the authorization and its
-handle binding with the RAS before issuing each assertion.
+its handle binding. The CAI can rely on a self-contained token or a cached
+introspection response only until the token expires, and only if it knows
+when that is. If the tenant requires issuance to stop on withdrawal, the
+CAI confirms the authorization and its handle binding with the RAS before
+issuing each assertion.
 
 The assertion's `exp` SHOULD NOT exceed the expiry of the token that
 supports it. Otherwise, the workload could start a continuation after the
@@ -1164,8 +1172,9 @@ For every authentication method, the IdP applies these rules.
   case-sensitive strings without transformation or canonicalization
   ({{RFC7519}}). It never compares `act` directly to a client identifier.
 
-For {{RFC7523}} authentication, the IdP MUST authorize the client
-assertion's issuer for that client or return `invalid_client`.
+For {{RFC7523}} authentication, as updated by {{RFC10070}}, the IdP MUST
+authorize the client assertion's issuer for that client or return
+`invalid_client`.
 
 In the following example, the CAI and IdP map different client
 identifiers to the same actor ({{toolgateway-requests-id-jag}}). The
@@ -1200,8 +1209,8 @@ validation in Section 4.3.3 of
 1. Validate the request and grant type ({{continuation-request}}).
 
    1. All required parameters, including inherited ones, are present.
-      `grant_type`, `requested_token_type`, and `subject_token_type` have
-      the specified values. Neither `actor_token` nor `actor_token_type`
+      `requested_token_type` and `subject_token_type` have the
+      specified values. Neither `actor_token` nor `actor_token_type`
       is present. No listed parameter except `resource` is repeated. Any
       `authorization_details` value is a JSON array of objects.
    2. Each `resource` conforms to Section 2 of {{RFC8707}}.
@@ -1401,7 +1410,8 @@ revoked.
 
 The IdP constructs the ID-JAG under Section 3.1 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}. Sections 5.2, 6.2,
-and 6.4 of that profile govern the subject identifier and target tenant.
+and 6.4 of that profile govern the subject identifier, client identifier, and
+target tenant.
 The following claims take their values from the sources shown.
 {{tenant-and-authn-context}} specifies when `tenant` and the
 authentication context are present.
@@ -1883,8 +1893,8 @@ the following metadata parameter.
 
 This parameter does not replace the base profile's metadata. An IdP that
 sets it to `true` also lists `urn:ietf:params:oauth:token-type:id-jag` in
-`identity_chaining_requested_token_types_supported` (Section 7.1 of
-{{I-D.ietf-oauth-identity-assertion-authz-grant}}).
+`identity_chaining_requested_token_types_supported`, as Section 7.1 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}} recommends.
 
 If `identity_continuation_supported` is absent or `false`, the client can
 proceed only if trusted configuration establishes that the IdP supports
@@ -2030,9 +2040,8 @@ the user or actor has broader access under another chain
 ({{chain-authorization}}). The audience and scope of the incoming access
 token do not limit it. A caller can therefore misuse even an uncompromised
 workload that does not check the caller's authorization
-({{assertion-issuance}}). For a forwarded request, the workload that
-receives the original call checks the caller's authorization before
-assigning the work.
+({{assertion-issuance}}). For forwarded or scheduled work, the workload
+that received the caller's request makes this check.
 
 A compromised workload that holds a valid token for its API can request
 any access that the chain authorization and current policy permit it to
@@ -2708,8 +2717,9 @@ is valid and ToolGateway has no cached tracker token it can reuse
 
 ToolGateway now makes three token requests with its own credentials and
 DPoP key. It authenticates to each server with a JWT client assertion
-addressed to that server. The `sub` claim of the client assertion is
-ToolGateway's client identifier there (Section 3 of {{RFC7523}}).
+whose `aud` claim is that server's issuer identifier (Section 4 of
+{{RFC10070}}). The `sub` claim is ToolGateway's client identifier there
+(Section 3 of {{RFC7523}}).
 
 | Server | ToolGateway's client identifier |
 |:-------|:--------------------------------|
