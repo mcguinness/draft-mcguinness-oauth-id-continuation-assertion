@@ -470,9 +470,10 @@ Table of Contents
    defined in [RFC6749], "subject token" as in [RFC8693], and "JWT" and
    "Claim" as defined in [RFC7519].  Section 2.1 of
    [I-D.ietf-oauth-identity-assertion-authz-grant] defines the IdP
-   Authorization Server and Resource Authorization Server (RAS) roles.
-   Section 3 of that specification defines the Identity Assertion JWT
-   Authorization Grant (ID-JAG).
+   Authorization Server and Resource Authorization Server (RAS) roles,
+   and Section 2.2 defines "tenant" and "trust domain".  Section 3 of
+   that specification defines the Identity Assertion JWT Authorization
+   Grant (ID-JAG).
 
    All requests use HTTPS.  HTTP examples are non-normative and follow
    these conventions.
@@ -540,15 +541,6 @@ Table of Contents
 
    Target RAS:  The RAS identified by audience in a continuation
       request.
-
-   Tenant:  A customer or organization at the IdP (Section 6.1 of
-      [I-D.ietf-oauth-identity-assertion-authz-grant]).  Each chain
-      belongs to one tenant, and the IdP configures CAI trust per
-      tenant.
-
-   Trust domain:  A logical grouping of systems that share a common set
-      of security controls and policies, as described in
-      [I-D.ietf-wimse-arch].
 
    Workload:  Software that processes a request or performs an
       authorized task on a user's behalf.
@@ -2823,14 +2815,6 @@ Table of Contents
               profile-00, 18 December 2026,
               <https://datatracker.ietf.org/doc/html/draft-ietf-oauth-
               actor-profile-00>.
-
-   [I-D.ietf-wimse-arch]
-              Salowey, J. A., Rosomakho, Y., and H. Tschofenig,
-              "Workload Identity in a Multi System Environment (WIMSE)
-              Architecture", Work in Progress, Internet-Draft, draft-
-              ietf-wimse-arch-09, 16 November 2026,
-              <https://datatracker.ietf.org/doc/html/draft-ietf-wimse-
-              arch-09>.
 
    [RFC6755]  Campbell, B. and H. Tschofenig, "An IETF URN Sub-Namespace
               for OAuth", RFC 6755, DOI 10.17487/RFC6755, October 2012,

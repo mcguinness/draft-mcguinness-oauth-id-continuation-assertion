@@ -1889,9 +1889,10 @@ server", "token endpoint", "access token", and "refresh token" as
 defined in <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>, "subject token" as in <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>, and "JWT" and
 "Claim" as defined in <span>[<a href="#RFC7519" class="cite xref">RFC7519</a>]</span>. Section 2.1 of
 <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span> defines the IdP
-Authorization Server and Resource Authorization Server (RAS) roles.
-Section 3 of that specification defines the Identity Assertion JWT
-Authorization Grant (ID-JAG).<a href="#section-2-2" class="pilcrow">¶</a></p>
+Authorization Server and Resource Authorization Server (RAS) roles, and
+Section 2.2 defines "tenant" and "trust domain". Section 3 of that
+specification defines the Identity Assertion JWT Authorization Grant
+(ID-JAG).<a href="#section-2-2" class="pilcrow">¶</a></p>
 <p id="section-2-3">All requests use HTTPS. HTTP examples are non-normative and follow these
 conventions.<a href="#section-2-3" class="pilcrow">¶</a></p>
 <ul class="normal">
@@ -2005,23 +2006,10 @@ ID-JAG (<a href="#root-exchange-request" class="auto internal xref">Section 4.1.
           <p id="section-2-6.30.1">The RAS identified by <code>audience</code> in a continuation request.<a href="#section-2-6.30.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-2-6.31">Tenant:</dt>
+<dt id="section-2-6.31">Workload:</dt>
         <dd style="margin-left: 1.5em" id="section-2-6.32">
-          <p id="section-2-6.32.1">A customer or organization at the IdP (Section 6.1 of
-<span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>). Each chain belongs
-to one tenant, and the IdP configures CAI trust per tenant.<a href="#section-2-6.32.1" class="pilcrow">¶</a></p>
-</dd>
-        <dd class="break"></dd>
-<dt id="section-2-6.33">Trust domain:</dt>
-        <dd style="margin-left: 1.5em" id="section-2-6.34">
-          <p id="section-2-6.34.1">A logical grouping of systems that share a common set of security
-controls and policies, as described in <span>[<a href="#I-D.ietf-wimse-arch" class="cite xref">I-D.ietf-wimse-arch</a>]</span>.<a href="#section-2-6.34.1" class="pilcrow">¶</a></p>
-</dd>
-        <dd class="break"></dd>
-<dt id="section-2-6.35">Workload:</dt>
-        <dd style="margin-left: 1.5em" id="section-2-6.36">
-          <p id="section-2-6.36.1">Software that processes a request or performs an authorized task on a
-user's behalf.<a href="#section-2-6.36.1" class="pilcrow">¶</a></p>
+          <p id="section-2-6.32.1">Software that processes a request or performs an authorized task on a
+user's behalf.<a href="#section-2-6.32.1" class="pilcrow">¶</a></p>
 </dd>
       <dd class="break"></dd>
 </dl>
@@ -5035,10 +5023,6 @@ and continuation-capable ID-JAGs<a href="#section-9.7-2.4.1" class="pilcrow">¶<
 <dt id="I-D.ietf-oauth-actor-profile">[I-D.ietf-oauth-actor-profile]</dt>
         <dd>
 <span class="refAuthor">McGuinness, K.</span>, <span class="refTitle">"OAuth Actor Profile for Delegation"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-oauth-actor-profile-00</span>, <time datetime="2026-12-18" class="refDate">18 December 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-actor-profile-00">https://datatracker.ietf.org/doc/html/draft-ietf-oauth-actor-profile-00</a>&gt;</span>. </dd>
-<dd class="break"></dd>
-<dt id="I-D.ietf-wimse-arch">[I-D.ietf-wimse-arch]</dt>
-        <dd>
-<span class="refAuthor">Salowey, J. A.</span>, <span class="refAuthor">Rosomakho, Y.</span>, and <span class="refAuthor">H. Tschofenig</span>, <span class="refTitle">"Workload Identity in a Multi System Environment (WIMSE) Architecture"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-wimse-arch-09</span>, <time datetime="2026-11-16" class="refDate">16 November 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-wimse-arch-09">https://datatracker.ietf.org/doc/html/draft-ietf-wimse-arch-09</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="RFC6755">[RFC6755]</dt>
         <dd>
