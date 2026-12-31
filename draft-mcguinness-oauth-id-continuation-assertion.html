@@ -2670,8 +2670,9 @@ This includes the following cases.<a href="#section-4.3.4.4-2.4.1" class="pilcro
 </li>
                   <li class="normal" id="section-4.3.4.4-2.4.2.2">
                     <p id="section-4.3.4.4-2.4.2.2.1">The subject token fails validation (<a href="#subject-token-validation" class="auto internal xref">Section 4.3.4.2</a>).
-For example, it is unknown, expired, revoked, or invalid for the
-client's resource.<a href="#section-4.3.4.4-2.4.2.2.1" class="pilcrow">¶</a></p>
+For example, it is unknown, expired, revoked, invalid for the
+client's resource, or issued by a RAS whose hops the CAI does not
+attest.<a href="#section-4.3.4.4-2.4.2.2.1" class="pilcrow">¶</a></p>
 </li>
                   <li class="normal" id="section-4.3.4.4-2.4.2.3">
                     <p id="section-4.3.4.4-2.4.2.3.1">The CAI cannot verify handle integrity or binding to the
@@ -3787,7 +3788,7 @@ ends every chain with that anchor.<a href="#section-5.3-2.2.1" class="pilcrow">�
 </li>
           <li class="normal" id="section-5.3-2.3">
             <p id="section-5.3-2.3.1">The IdP observes that the tenant has withdrawn permission to continue
-the chain.<a href="#section-5.3-2.3.1" class="pilcrow">¶</a></p>
+the chain. Restoring the permission does not reactivate it.<a href="#section-5.3-2.3.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-5.3-2.4">
             <p id="section-5.3-2.4.1">The IdP revokes the chain. Other chains are unaffected, even with the
@@ -3808,8 +3809,8 @@ tokens can outlast the chain.<a href="#section-5.3-4" class="pilcrow">¶</a></p>
 <p id="section-5.3-5">The following changes alone do not end the chain.<a href="#section-5.3-5" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-5.3-6.1">
-            <p id="section-5.3-6.1.1">Changes to root exchange, actor, or target policy, including which
-clients can establish chains.<a href="#section-5.3-6.1.1" class="pilcrow">¶</a></p>
+            <p id="section-5.3-6.1.1">Changes to root exchange, actor, or target policy, such as preventing
+new chains or changing which clients can establish them.<a href="#section-5.3-6.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-5.3-6.2">
             <p id="section-5.3-6.2.1">Disabling the user's account at the IdP. While the account is disabled,
