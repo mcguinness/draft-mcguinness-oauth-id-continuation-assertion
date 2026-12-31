@@ -2152,8 +2152,9 @@ Table of Contents
 
 7.1.  Sender Constraint and Proof of Possession
 
-   An attacker that steals a continuation assertion still needs the
-   workload's client authentication and DPoP key (Section 4.4.4).  Each
+   An attacker that steals a continuation assertion still has to
+   authenticate as a client that maps to the asserted actor and prove
+   possession of the key bound to the assertion (Section 4.4.4).  Each
    assertion yields at most one grant.  After a CAI stops issuing
    assertions, each outstanding one can still yield that grant before it
    expires.

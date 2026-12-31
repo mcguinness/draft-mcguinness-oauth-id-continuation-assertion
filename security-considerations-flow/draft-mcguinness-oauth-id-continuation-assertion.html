@@ -4100,8 +4100,9 @@ authorization by the IdP, and the OAuth guidance in <span>[<a href="#RFC9700" cl
         <h3 id="name-sender-constraint-and-proof">
 <a href="#section-7.1" class="section-number selfRef">7.1. </a><a href="#name-sender-constraint-and-proof" class="section-name selfRef">Sender Constraint and Proof of Possession</a>
         </h3>
-<p id="section-7.1-1">An attacker that steals a continuation assertion still needs the
-workload's client authentication and DPoP key (<a href="#request-validation" class="auto internal xref">Section 4.4.4</a>).
+<p id="section-7.1-1">An attacker that steals a continuation assertion still has to
+authenticate as a client that maps to the asserted actor and prove
+possession of the key bound to the assertion (<a href="#request-validation" class="auto internal xref">Section 4.4.4</a>).
 Each assertion yields at most one grant. After a CAI stops issuing
 assertions, each outstanding one can still yield that grant before it
 expires.<a href="#section-7.1-1" class="pilcrow">¶</a></p>
