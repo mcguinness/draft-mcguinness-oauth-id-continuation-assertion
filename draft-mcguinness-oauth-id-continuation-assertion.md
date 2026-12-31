@@ -226,10 +226,9 @@ If the root ID-JAG has no handle or GatewayRAS does not bind it, AgentApp
 can still make this call, but ToolGateway cannot continue from the
 authorization.
 
-Here the chain is anchored to Alice's OAuth grant, so it can continue
-after she logs out while the grant remains valid. If AgentApp presents an
-ID Token instead of a refresh token, the chain is anchored to Alice's
-session ({{chain-anchor}}).
+The chain is anchored to Alice's OAuth grant, so it can continue after she
+logs out. An ID Token would anchor it to her session instead
+({{chain-anchor}}).
 
 ### ToolGateway calls the issue tracker API {#overview-toolgateway-call}
 
@@ -802,9 +801,9 @@ Scheduled run:
   active and use the handle bound to it, not one supplied by the scheduler
   ({{handle-substitution}}).
 
-The CAI also needs evidence that the authorization is active and the
-handle remains bound to it. A RAS acting as CAI can use its own state. A
-separate CAI uses the sources in {{evidence-sources}}.
+As evidence that the authorization is active and the handle remains bound
+to it, a RAS acting as CAI can use its own state. A separate CAI uses the
+sources in {{evidence-sources}}.
 
 After producing evidence such as a self-contained token or an
 introspection response, the RAS can withdraw the authorization or remove
@@ -1305,8 +1304,8 @@ unchanged.
 A reservation lasts through `exp` plus clock skew. The same skew applies
 to `iat`, `exp`, and `nbf` and SHOULD NOT exceed 60 seconds.
 
-An IdP can offer idempotent retry ({{idempotent-retry}}), which returns
-the original grant and never issues a new one.
+Optional idempotent retry ({{idempotent-retry}}) returns the original
+grant, not a new one.
 
 #### Authorization of the Continuation {#continuation-authorization}
 
@@ -1668,9 +1667,9 @@ The client handles errors from the IdP ({{request-validation}}) as follows.
 
 `invalid_continuation`:
 : The presented hop can no longer support continuation. No other error
-  establishes this. The client stops attempting to continue from that RAS
-  authorization. Obtaining another authorization from the same ID-JAG
-  cannot restore continuation.
+  establishes this. The client stops continuing from that RAS
+  authorization. Another authorization from the same ID-JAG cannot restore
+  continuation.
 
   If the chain has ended, continuing requires a new, authorized root
   exchange with an active anchor ({{root-exchange}}). A client without a
