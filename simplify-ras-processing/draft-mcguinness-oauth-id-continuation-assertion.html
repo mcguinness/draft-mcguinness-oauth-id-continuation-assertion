@@ -2254,7 +2254,8 @@ and set <code>token_type</code> to <code>DPoP</code> (Section 5 of <span>[<a hre
 a bearer token in this case, even if the handle remains unbound.<a href="#section-4.2-3.3.1" class="pilcrow">¶</a></p>
 </li>
         </ol>
-<p id="section-4.2-4">The RAS can later remove the binding without ending the authorization.<a href="#section-4.2-4" class="pilcrow">¶</a></p>
+<p id="section-4.2-4">The RAS can later remove the handle binding without ending the
+authorization.<a href="#section-4.2-4" class="pilcrow">¶</a></p>
 <div id="ras-authorizations">
 <section id="section-4.2.1">
           <h4 id="name-ras-authorizations">
@@ -2300,7 +2301,8 @@ introspection response member unless <code>active</code> is <code>true</code>.<a
 <p id="section-4.2.2-2">A carrier, including an introspection response, <span class="bcp14">SHOULD NOT</span> expose the
 handle to a party unless that party needs to receive, forward, or process
 the carrier for continuation. The RAS decides whether an introspection
-caller needs the handle.<a href="#section-4.2.2-2" class="pilcrow">¶</a></p>
+caller needs the handle. A response contains a handle only when it
+delivers an ID-JAG, a continuation assertion, or a carrier.<a href="#section-4.2.2-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
