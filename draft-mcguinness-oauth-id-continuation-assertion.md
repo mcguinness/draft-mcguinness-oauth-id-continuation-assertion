@@ -1193,10 +1193,10 @@ it returns `invalid_client` (Section 5.2 of {{RFC6749}}).
 The IdP then makes the following checks in order and MUST reject the
 request if any check fails. The first failure, including within a check,
 determines the error, except as specified in {{replay-prevention}} and
-{{continuation-authorization}}. The error is `invalid_request` unless
-otherwise specified. The assertion and issuer checks replace subject token
-validation in Section 4.3.3 of
-{{I-D.ietf-oauth-identity-assertion-authz-grant}}.
+{{continuation-authorization}} and for the early DPoP check described
+after the list. The error is `invalid_request` unless otherwise specified.
+The assertion and issuer checks replace subject token validation in
+Section 4.3.3 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}.
 
 1. Validate the request and grant type ({{continuation-request}}).
 
