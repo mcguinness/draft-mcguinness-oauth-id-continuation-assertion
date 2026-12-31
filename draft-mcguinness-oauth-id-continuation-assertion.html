@@ -2291,12 +2291,15 @@ the RAS permits continuation from the authorization and that the client is
 associated with it, and issues an assertion bound to the client's key.<a href="#section-4.3-1" class="pilcrow">¶</a></p>
 <p id="section-4.3-2">For a direct request, the client <span class="bcp14">MUST</span> verify that the caller is authorized
 to request the operation before requesting an assertion or using an
-ID-JAG, access token, or refresh token obtained for an earlier call.
-Before forwarding a request or scheduling a task for continuation, the
-workload that received the caller's request <span class="bcp14">MUST</span> make the same check.<a href="#section-4.3-2" class="pilcrow">¶</a></p>
-<p id="section-4.3-3">Each run of a scheduled task requires a fresh assertion. The client
-<span class="bcp14">MUST NOT</span> use an ID-JAG, or an access token or refresh token from a target
-RAS, that it obtained for an earlier run.<a href="#section-4.3-3" class="pilcrow">¶</a></p>
+assertion, ID-JAG, access token, or refresh token obtained for an earlier
+call. Before forwarding a request or scheduling a task for continuation,
+the workload that received the caller's request <span class="bcp14">MUST</span> make the same check.<a href="#section-4.3-2" class="pilcrow">¶</a></p>
+<p id="section-4.3-3">When continuing a RAS authorization, the client <span class="bcp14">MUST NOT</span> use a
+continuation assertion, an onward ID-JAG, or an access token or refresh
+token from a target RAS unless it can establish that each was obtained
+for the same authorization and, for a scheduled task, the same run. Each
+run therefore requires a fresh assertion. <a href="#access-token-reuse" class="auto internal xref">Appendix A.3</a> describes
+when a client can reuse an access token.<a href="#section-4.3-3" class="pilcrow">¶</a></p>
 <p id="section-4.3-4">The CAI can issue assertions by Token Exchange
 (<a href="#issuance-by-token-exchange" class="auto internal xref">Section 4.3.4</a>) or by another method
 (<a href="#other-issuance-methods" class="auto internal xref">Section 4.3.5</a>). The other requirements in this section apply
@@ -4972,10 +4975,10 @@ that all of the following conditions are met. Otherwise, it requests a new
 token.<a href="#appendix-A.3-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="appendix-A.3-2.1">
-            <p id="appendix-A.3-2.1.1">The incoming authorization is the same, including the user, tenant,
-and source hop. For direct requests, the same incoming access token
-establishes this. For a scheduled task, the run also has to be the same
-because each run requires a fresh assertion (<a href="#assertion-issuance" class="auto internal xref">Section 4.3</a>).<a href="#appendix-A.3-2.1.1" class="pilcrow">¶</a></p>
+            <p id="appendix-A.3-2.1.1">The incoming RAS authorization is the same, as <a href="#assertion-issuance" class="auto internal xref">Section 4.3</a>
+requires, including the user, tenant, and source hop. For direct
+requests, the same incoming access token establishes this. For a
+scheduled task, the run also has to be the same.<a href="#appendix-A.3-2.1.1" class="pilcrow">¶</a></p>
 <p id="appendix-A.3-2.1.2">
 Matching only the user and target can select a sibling hop with
 different delegation or revocation dependencies, or an authorization on
