@@ -604,13 +604,8 @@ unavailable, the IdP MAY issue the ID-JAG without a handle or return HTTP
 
 ### Continuation Handles {#continuation-handles}
 
-Every onward ID-JAG carries a handle because the target RAS decides
-whether to permit continuation ({{id-jag-processing}}). Handles are
-non-secret but sensitive ({{handle-disclosure}}, {{privacy-considerations}}).
-
 The IdP MUST include a fresh `identity_continuation_handle` claim in the
-ID-JAG for each root hop ({{chain-establishment}}) and child hop
-({{continuation-exchange}}). It MUST NOT reuse a handle across hops. A separate
+ID-JAG for each hop and MUST NOT reuse a handle across hops. A separate
 handle for each hop lets the IdP revoke one branch without affecting its
 siblings.
 
@@ -619,13 +614,10 @@ NOT contain user-identifying information. It MUST use only characters
 from the base64url alphabet (`A`-`Z`, `a`-`z`, `0`-`9`, `-`, `_`). It
 SHOULD NOT exceed 256 characters.
 
-Across a trust boundary, the RAS accepts the handle only in an ID-JAG and
-the IdP only in an Identity Continuation Assertion. Neither accepts a
-standalone handle. The CAI obtains the handle within the RAS's domain
-({{authorization-evidence}}).
-
-RASes, resource servers, and CAIs MUST NOT modify the handle. The IdP
-MUST NOT treat possession of a handle as authorization.
+A handle is an identifier, not a credential. The IdP MUST NOT treat
+possession of a handle as authorization, and accepts one only in a
+continuation assertion. From outside its domain, a RAS accepts a handle
+only in an ID-JAG. RASes, resource servers, and CAIs MUST NOT modify it.
 
 ### Root Client {#root-client}
 
