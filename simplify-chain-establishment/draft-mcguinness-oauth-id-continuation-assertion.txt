@@ -659,9 +659,9 @@ Table of Contents
    (SAML) assertion, or a refresh token where supported.  The client
    authentication rules in Section 9.1 of that profile apply.  This
    specification adds no request parameter or proof-of-possession
-   requirement.  Processing an actor_token is outside the scope of both
-   profiles.  See Appendix B.1.1 for a refresh token exchange and the
-   decoded root ID-JAG.
+   requirement to the root exchange.  Processing an actor_token is
+   outside the scope of both profiles.  See Appendix B.1.1 for a refresh
+   token exchange and the decoded root ID-JAG.
 
 4.1.2.  Chain Establishment
 
@@ -684,9 +684,9 @@ Table of Contents
    profile.
 
    If information needed only to establish the chain is temporarily
-   unavailable, the IdP MAY issue the ID-JAG without a handle or return
-   HTTP 503.  An ID-JAG issued without a handle never supports
-   continuation.
+   unavailable, the IdP MAY issue any otherwise authorized ID-JAG
+   without a handle or return HTTP 503.  An ID-JAG issued without a
+   handle never supports continuation.
 
 4.1.3.  Continuation Handles
 
@@ -700,11 +700,11 @@ Table of Contents
    characters from the base64url alphabet (A-Z, a-z, 0-9, -, _).  It
    SHOULD NOT exceed 256 characters.
 
-   A handle is an identifier, not a credential.  The IdP MUST NOT treat
-   possession of a handle as authorization, and accepts one only in a
-   continuation assertion.  From outside its domain, a RAS accepts a
-   handle only in an ID-JAG.  RASes, resource servers, and CAIs MUST NOT
-   modify it.
+   A handle is an identifier, not a credential.  Its disclosure can
+   enable correlation (Section 8).  The IdP MUST NOT treat possession of
+   a handle as authorization, and accepts one only in a continuation
+   assertion.  From outside its domain, a RAS accepts a handle only in
+   an ID-JAG.  RASes, resource servers, and CAIs MUST NOT modify it.
 
 4.2.  ID-JAG Processing at the RAS
 
@@ -1944,7 +1944,11 @@ Table of Contents
       the RAS has already accepted a single-use ID-JAG, the client needs
       a fresh assertion and a new ID-JAG, which adds a hop.
 
-   Retrying the exchange does not make a later API call idempotent.
+   If the response to the root exchange is lost, the root client can
+   repeat the exchange.  The IdP can then start another chain or return
+   the original ID-JAG.
+
+   Retrying an exchange does not make a later API call idempotent.
 
 5.  Chain Authorization and Lifetime
 
