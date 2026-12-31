@@ -3527,10 +3527,11 @@ the ID-JAG's <code>cnf.jkt</code> (<span>[<a href="#I-D.parecki-oauth-jwt-dpop-g
 recommends that the client first check the binding against its DPoP key.
 If the client detects that <code>cnf.jkt</code> is missing or does not match that
 key, it <span class="bcp14">MUST NOT</span> present the ID-JAG to the target RAS.<a href="#section-4.5-2" class="pilcrow">¶</a></p>
-<p id="section-4.5-3">The target RAS validates the DPoP proof and returns proof errors as
-described in Section 5 of <span>[<a href="#I-D.parecki-oauth-jwt-dpop-grant" class="cite xref">I-D.parecki-oauth-jwt-dpop-grant</a>]</span>. For a
-missing proof, it returns <code>invalid_dpop_proof</code> or, if it requires a nonce,
-<code>use_dpop_nonce</code>. This rule takes precedence over Section 9.11.1.2.2 of
+<p id="section-4.5-3">The target RAS validates the DPoP proof, verifies that its key matches
+<code>cnf.jkt</code>, and returns any resulting error as described in Section 5 of
+<span>[<a href="#I-D.parecki-oauth-jwt-dpop-grant" class="cite xref">I-D.parecki-oauth-jwt-dpop-grant</a>]</span>. For a missing proof, it returns
+<code>invalid_dpop_proof</code> or, if it requires a nonce, <code>use_dpop_nonce</code>. This
+rule takes precedence over Section 9.11.1.2.2 of
 <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>. A RAS that does not
 implement this specification might return <code>invalid_grant</code> instead, as
 that section requires.<a href="#section-4.5-3" class="pilcrow">¶</a></p>
