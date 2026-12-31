@@ -397,7 +397,7 @@ RAS authorization:
   from the chain authorization, which the IdP fixes.
 
 Root client:
-: The client that makes a root exchange ({{root-client}}).
+: The client that makes a root exchange ({{root-exchange-request}}).
 
 Root exchange:
 : A Token Exchange under the base profile in which a client presents an
@@ -576,10 +576,11 @@ continuation-capable.
 The root client sends the Token Exchange request defined in Section 4.3
 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}. The subject token
 is an ID Token, a Security Assertion Markup Language (SAML) assertion, or
-a refresh token where supported. This specification adds no request
-parameter. Processing an `actor_token` is outside the scope of both
-profiles. See {{agentapp-requests-id-jag}} for a refresh token exchange and
-the decoded root ID-JAG.
+a refresh token where supported. The client authentication rules in
+Section 9.1 of that profile apply. This specification adds no request
+parameter or proof-of-possession requirement. Processing an `actor_token`
+is outside the scope of both profiles. See {{agentapp-requests-id-jag}}
+for a refresh token exchange and the decoded root ID-JAG.
 
 ### Chain Establishment {#chain-establishment}
 
@@ -618,18 +619,6 @@ A handle is an identifier, not a credential. The IdP MUST NOT treat
 possession of a handle as authorization, and accepts one only in a
 continuation assertion. From outside its domain, a RAS accepts a handle
 only in an ID-JAG. RASes, resource servers, and CAIs MUST NOT modify it.
-
-### Root Client {#root-client}
-
-Authentication alone does not make the root client a prior actor. Only the
-root ID-JAG's `act` claim supplies delegation from the root exchange
-({{actor-and-client-id}}). The root client can later become an actor by
-continuing the chain itself ({{continuation-exchange}}), but only if it meets
-the same issuance checks as any other client ({{issuance-checks}}).
-
-The base profile's client authentication rules apply (Section 9.1 of
-{{I-D.ietf-oauth-identity-assertion-authz-grant}}). The continuation
-profile adds no proof-of-possession requirement to the root exchange.
 
 ## ID-JAG Processing at the RAS {#id-jag-processing}
 
@@ -1484,7 +1473,8 @@ The outermost `act` identifies the current actor (Section 4.1 of
 handle. The assertion supplies no prior actors.
 
 * Without a prior `act`, the IdP creates an object for the current
-  actor.
+  actor. It does not add the root client as a prior actor, because
+  authenticating at the root exchange does not make a client an actor.
 * If `iss` and `sub` in the outermost inherited `act` object exactly
   match the current actor's canonical pair ({{client-to-actor-mapping}}), the
   IdP retains the entire `act` unchanged.
@@ -1833,12 +1823,12 @@ Revoking the subtree at H1 revokes H1 and H3 and leaves H0 and H2 active
 ## Chain Authorization {#chain-authorization}
 
 The chain authorization is fixed when the IdP establishes the chain. It
-identifies the user, the tenant, the root client ({{root-client}}), the
-authentication context available at the root exchange (`auth_time`,
-`acr`, `amr`), the anchor ({{chain-anchor}}), and any maximum chain
-lifetime ({{chain-termination}}). It also determines what the chain
-permits: which actors may continue, to which targets, and with what
-access (resources, scopes, and authorization details).
+identifies the user, the tenant, the root client, the authentication
+context available at the root exchange (`auth_time`, `acr`, `amr`), the
+anchor ({{chain-anchor}}), and any maximum chain lifetime
+({{chain-termination}}). It also determines what the chain permits: which
+actors may continue, to which targets, and with what access (resources,
+scopes, and authorization details).
 
 Current policy can always deny what the chain permits. A policy change
 MUST NOT expand what an active chain permits, unless the chain
