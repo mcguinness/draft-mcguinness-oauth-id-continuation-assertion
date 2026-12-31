@@ -88,7 +88,6 @@ informative:
   RFC10092:
   I-D.fletcher-oauth-txn-token-chaining-profile:
   I-D.ietf-oauth-actor-profile:
-  I-D.ietf-wimse-arch:
 
 ...
 
@@ -367,9 +366,10 @@ server", "token endpoint", "access token", and "refresh token" as
 defined in {{RFC6749}}, "subject token" as in {{RFC8693}}, and "JWT" and
 "Claim" as defined in {{RFC7519}}. Section 2.1 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}} defines the IdP
-Authorization Server and Resource Authorization Server (RAS) roles.
-Section 3 of that specification defines the Identity Assertion JWT
-Authorization Grant (ID-JAG).
+Authorization Server and Resource Authorization Server (RAS) roles, and
+Section 2.2 defines "tenant" and "trust domain". Section 3 of that
+specification defines the Identity Assertion JWT Authorization Grant
+(ID-JAG).
 
 All requests use HTTPS. HTTP examples are non-normative and follow these
 conventions.
@@ -389,7 +389,9 @@ Carrier:
   Transaction Token, and an introspection response.
 
 Chain:
-: A tree of hops under one chain authorization.
+: A root ID-JAG with a continuation handle and every onward ID-JAG that
+  descends from it. Each is one hop, and together they form a tree under
+  one chain authorization ({{authorization-and-lifetime}}).
 
 Chain authorization:
 : The facts and restrictions the IdP fixes at the root exchange.
@@ -398,28 +400,28 @@ Chain authorization:
 
 Continuation Assertion Issuer (CAI):
 : An issuer the IdP trusts to issue Identity Continuation Assertions for
-  authorizations at a RAS. The RAS can act as the CAI, or the CAI can be
-  separate ({{evidence-sources}}).
+  RAS authorizations. It can be the RAS itself or a separate issuer
+  ({{evidence-sources}}).
 
 Continuation handle (`identity_continuation_handle`):
 : An opaque, unguessable reference the IdP generates for one hop
   ({{continuation-handles}}).
 
 Continuation-aware RAS:
-: A RAS that implements continuation. It decides whether to permit
-  continuation from each authorization ({{id-jag-processing}}).
+: A RAS that can permit continuation by binding a handle to a RAS
+  authorization ({{id-jag-processing}}).
 
 Continuing client:
 : A workload acting as the OAuth client that requests a continuation
   assertion and an onward ID-JAG.
 
 Current actor:
-: The workload identified by `act` that presents the continuation
-  assertion.
+: The continuing client in its role as an actor, identified by the
+  outermost `act` claim.
 
 Hop:
-: A node in a chain representing one issued ID-JAG. Each hop except the
-  root has an immutable parent. Its ancestry is the path to the root.
+: One issued ID-JAG as tracked by the IdP in a chain. Each hop except the
+  root has one parent, which never changes.
   The OAuth Actor Profile for Delegation {{I-D.ietf-oauth-actor-profile}}
   uses "hop" for one `act` object ({{actor-and-client-id}}).
 
@@ -428,11 +430,9 @@ Onward ID-JAG:
   ({{continuation-exchange}}).
 
 RAS authorization:
-: The authorization a RAS establishes when it accepts an ID-JAG, or a
-  task authorization derived from it. If a RAS accepts the same ID-JAG
-  more than once, it can establish several authorizations for one hop and
-  decides separately whether each permits continuation
-  ({{ras-authorizations}}).
+: The access a RAS grants when it accepts an ID-JAG, or a task
+  authorization derived from it ({{ras-authorizations}}). It is separate
+  from the chain authorization, which the IdP fixes.
 
 Root client:
 : The client that makes a root exchange ({{root-client}}).
@@ -447,15 +447,6 @@ Root ID-JAG:
 
 Target RAS:
 : The RAS identified by `audience` in a continuation request.
-
-Tenant:
-: The administrative boundary within which the chain and CAI trust are
-  configured.
-
-Trust domain:
-: An administrative boundary within which workloads can be directly
-  authenticated (see {{I-D.ietf-wimse-arch}}). Its identifier is
-  deployment-defined.
 
 Workload:
 : Software that processes a request or performs an authorized task on a
@@ -532,7 +523,7 @@ the handle lets the IdP identify the user.
 `act`:
 : REQUIRED. One actor object (Section 4.1 of {{RFC8693}}) identifying
   the presenting workload. The CAI attests to that workload's
-  association with the accepted authorization ({{issuance-checks}}).
+  association with the RAS authorization ({{issuance-checks}}).
   The assertion grants no downstream authority
   ({{continuation-authorization}}).
 
