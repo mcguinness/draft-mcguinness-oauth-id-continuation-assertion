@@ -397,9 +397,7 @@ Chain authorization:
   and what authority they may obtain ({{chain-authorization}}).
 
 Continuation assertion:
-: An Identity Continuation Assertion ({{continuation-assertion}}). In
-  this document, "assertion" without a qualifier means a continuation
-  assertion.
+: An Identity Continuation Assertion ({{continuation-assertion}}).
 
 Continuation Assertion Issuer (CAI):
 : An issuer the IdP trusts to issue Identity Continuation Assertions for
@@ -415,11 +413,12 @@ Continuation-aware RAS:
   continuation from each authorization ({{id-jag-processing}}).
 
 Continuing client:
-: A workload acting as the OAuth client that requests an assertion and
-  an onward ID-JAG.
+: A workload acting as the OAuth client that requests a continuation
+  assertion and an onward ID-JAG.
 
 Current actor:
-: The workload identified by `act` that presents the assertion.
+: The workload identified by `act` that presents the continuation
+  assertion.
 
 Hop:
 : A node in a chain representing one issued ID-JAG. Each hop except the
@@ -467,9 +466,9 @@ Workload:
 
 # The Identity Continuation Assertion {#continuation-assertion}
 
-The CAI issues the assertion ({{assertion-issuance}}), and the IdP
-validates it ({{request-validation}}). The assertion serves as a Token Exchange
-`subject_token` {{RFC8693}} with the token type
+The CAI issues the continuation assertion ({{assertion-issuance}}), and
+the IdP validates it ({{request-validation}}). The assertion serves as a
+Token Exchange `subject_token` {{RFC8693}} with the token type
 `urn:ietf:params:oauth:token-type:identity-continuation`. The JWT
 profile of {{RFC7523}} does not apply.
 
@@ -803,8 +802,8 @@ authorization.
 The CAI MUST set `aud` to the IdP issuer identifier in the RAS binding
 ({{id-jag-processing}}). It MUST NOT accept a requester-supplied IdP
 audience. It MUST NOT issue a renewable credential such as a refresh
-token with the assertion. Renewal could bypass a fresh check of the RAS
-authorization.
+token with the continuation assertion. Renewal could bypass a fresh check
+of the RAS authorization.
 
 #### Authentication and Proof of Possession {#cai-authn-and-pop}
 
@@ -1175,7 +1174,7 @@ supports continuation before sending the assertion ({{idp-metadata}}).
 
 ## Continuation Exchange at the IdP {#continuation-exchange}
 
-The continuing client exchanges the CAI's assertion for an ID-JAG.
+The continuing client exchanges the continuation assertion for an ID-JAG.
 It specifies the target RAS and requested access only in this
 exchange. The IdP needs a way to resolve the client's identifier at that
 RAS ({{actor-and-client-id}}).
@@ -1204,9 +1203,9 @@ assertion's `act` claim identifies the actor to which the authenticated
 client maps ({{client-to-actor-mapping}}).
 
 In the following example, the client requests an ID-JAG with the scope
-`tickets.read`. It presents the assertion as the `subject_token`,
-authenticates with a separate `client_assertion`, and signs a fresh proof
-with the DPoP key it used at the CAI.
+`tickets.read`. It presents the continuation assertion as the
+`subject_token`, authenticates with a separate `client_assertion`, and
+signs a fresh proof with the DPoP key it used at the CAI.
 
 ~~~
 POST /token HTTP/1.1
@@ -1951,8 +1950,8 @@ The IdP MUST NOT establish a chain from an access token.
 
 Session identifiers from the root subject token, such as `sid`
 {{OIDC.FrontChannelLogout}} and the SAML `SessionIndex` {{SAML2.Core}},
-MUST NOT appear in assertions, access tokens conveying a handle, or other
-handle carriers ({{authorization-evidence}}).
+MUST NOT appear in continuation assertions, access tokens conveying a
+handle, or other handle carriers ({{authorization-evidence}}).
 
 ## Chain Termination and Revocation {#chain-termination}
 
@@ -2137,7 +2136,8 @@ authorization by the IdP, and the OAuth guidance in {{RFC9700}}.
 
 This specification addresses the following threats.
 
-* A stolen assertion or access token ({{sender-constraint-and-pop}}).
+* A stolen continuation assertion or access token
+  ({{sender-constraint-and-pop}}).
 * An exposed handle ({{continuation-handles}}).
 * Compromised or misdirected workloads ({{authorization-enforcement}}).
 * Rogue or overly trusted identity authorities
@@ -2566,17 +2566,17 @@ following capabilities to the base profile.
 
 | Party | Additional support |
 |:------|:-------------------|
-| IdP | Establish session-anchored chains ({{root-exchange}}), validate assertions and authorize continuations ({{continuation-exchange}}), and support whole-chain revocation ({{authorization-and-lifetime}}). |
+| IdP | Establish session-anchored chains ({{root-exchange}}), validate continuation assertions and authorize continuations ({{continuation-exchange}}), and support whole-chain revocation ({{authorization-and-lifetime}}). |
 | Continuation-aware RAS | Advertise support ({{ras-metadata}}), bind handles and access tokens ({{id-jag-processing}}), and support `jwt-dpop` ({{id-jag-redemption}}). |
-| CAI | Issue assertions ({{assertion-issuance}}). The RAS can do this from its own state. A separate CAI uses evidence from the RAS ({{evidence-sources}}). |
+| CAI | Issue continuation assertions ({{assertion-issuance}}). The RAS can do this from its own state. A separate CAI uses evidence from the RAS ({{evidence-sources}}). |
 | Continuing client | Make the three requests below and handle errors and lost responses ({{errors-and-lost-responses}}). |
 | Target RAS | Support `jwt-dpop` even if it ignores handles ({{id-jag-redemption}}). |
 
 The continuing client signs a fresh DPoP proof with the same key for each
 request.
 
-1. Request an assertion ({{assertion-request}}) and check the response
-   ({{cai-successful-response}}).
+1. Request a continuation assertion ({{assertion-request}}) and check the
+   response ({{cai-successful-response}}).
 2. Verify trust in the IdP ({{idp-issuer-identifier}}), exchange the
    assertion ({{continuation-request}}), and check the response
    ({{idp-successful-response}}).
