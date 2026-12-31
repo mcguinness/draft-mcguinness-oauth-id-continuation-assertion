@@ -315,7 +315,7 @@ Table of Contents
    to be available for every new grant.
 
    Section 2.5 of [RFC10092] compares the requested scopes with those of
-   the subject token.  The continuation assertion carries no scope, so
+   the subject token.  The continuation assertion grants no scope, so
    the IdP checks the request against the chain authorization and
    current policy instead (Section 5.1).
 
@@ -610,59 +610,32 @@ Table of Contents
       continued (Section 4.1.3).
 
    act:  REQUIRED.  One actor object (Section 4.1 of [RFC8693])
-      identifying the presenting workload.  The CAI attests to that
-      workload's association with the RAS authorization
-      (Section 4.3.1.2).  The assertion grants no downstream authority
-      (Section 4.4.4.3).
+      identifying the presenting workload.  Its iss and sub members are
+      REQUIRED non-empty strings and alone form the canonical actor
+      identity (Section 4.4.3).  It MUST NOT contain a nested act
+      (Section 7.6).  The IdP MUST ignore other members unless another
+      specification profiles their use.
 
-      *  The iss and sub members are REQUIRED non-empty strings.  These
-         two members alone form the canonical actor identity
-         (Section 4.4.3).
-
-      *  Additional members MAY describe the actor but MUST NOT affect
-         processing defined by this specification unless another
-         specification profiles their use.
-
-      *  Recipients MUST ignore unknown members.
-
-      *  act MUST NOT contain exp, nbf, aud, scope, cnf, or a nested act
-         (Section 4.4.4.1).
-
-   cnf:  REQUIRED.  A confirmation claim [RFC7800] binding the assertion
-      to the actor's proven key.  This specification uses only jkt.
-
-      *  The cnf claim MUST contain the jkt member, the JSON Web Key
-         (JWK) SHA-256 thumbprint [RFC7638] of the DPoP key [RFC9449]
-         (Section 7.1).
-
-      *  The cnf claim MUST NOT contain jwk, jwe, kid, jku, x5t#S256, or
-         osc.
-
-      *  The IdP MUST ignore other members it does not understand.
+   cnf:  REQUIRED.  A confirmation claim [RFC7800] whose jkt member is
+      the JSON Web Key (JWK) SHA-256 thumbprint [RFC7638] of the
+      client's DPoP key [RFC9449].  The CAI MUST NOT include another
+      confirmation method.  The IdP MUST ignore other members.
 
    iat, exp:  REQUIRED. exp MUST follow iat.  The CAI SHOULD NOT issue
       an assertion with a lifetime (exp - iat) longer than 300 seconds.
-      The IdP SHOULD accept lifetimes up to 300 seconds.  It rejects
-      lifetimes above the maximum it accepts (Section 4.4.4).
+      The IdP SHOULD accept lifetimes up to 300 seconds.
 
    nbf:  OPTIONAL.  If present, processed as [RFC7519] specifies.
 
-   jti:  REQUIRED.  A replay-detection identifier that MUST be unique
-      per iss during the assertion validity window, with negligible
-      probability of collision.  It SHOULD contain at least 128 bits of
-      entropy.
+   jti:  REQUIRED.  An identifier for replay detection.  It MUST be
+      unique per iss while the assertion is valid and SHOULD contain at
+      least 128 bits of entropy.
 
-   The IdP resolves the user from the hop.  The assertion MUST NOT
-   contain any of the following.
-
-   *  A top-level sub, auth_time, acr, amr, sid, or SessionIndex claim.
-
-   *  The Token Exchange parameters audience, resource, scope,
-      authorization_details, or requested_token_type.  These belong in
-      the request.
-
-   Other top-level claims MAY appear but MUST be ignored for validation,
-   authorization, and issuance.
+   The IdP resolves the user from the hop and takes the requested access
+   from the Token Exchange request.  The assertion MUST NOT contain a
+   top-level sub, sid, or SessionIndex claim.  The IdP MUST ignore other
+   top-level claims not defined here.  The assertion grants no
+   downstream authority (Section 4.4.4.3).
 
 4.  Multi-Hop Cross-Domain Access
 
@@ -954,9 +927,9 @@ Table of Contents
        hop cannot substitute.
 
    Local restrictions on workload, target, or purpose govern issuance
-   only.  The assertion names the IdP in aud and carries no target
-   restriction.  The IdP applies chain authorization and current policy
-   to the target the workload requests (Section 4.4.4.3).
+   only.  The assertion names the IdP in aud and does not restrict the
+   target.  The IdP applies chain authorization and current policy to
+   the target the workload requests (Section 4.4.4.3).
 
 4.3.2.  Authorization Evidence
 
@@ -1505,7 +1478,7 @@ Table of Contents
 
    *  iat, exp, and any nbf are NumericDate values.
 
-   *  act and cnf are JSON objects without prohibited members. cnf.jkt
+   *  act and cnf are JSON objects. act has no nested act, and cnf.jkt
       is a base64url-encoded SHA-256 thumbprint.
 
    *  alg identifies an asymmetric signature algorithm the IdP allows
@@ -3770,6 +3743,9 @@ Document History
    *  For assertion signatures, required support for ES384 and PS256 at
       the IdP and at least one of them at the CAI.  Set a minimum RSA
       key size of 3072 bits.
+
+   *  Reduced the claims and members prohibited in assertions.  The IdP
+      ignores the others.
 
    *  Simplified idempotent retry, revised error codes and precedence,
       and expanded recovery guidance.  Specified DPoP proof errors at
