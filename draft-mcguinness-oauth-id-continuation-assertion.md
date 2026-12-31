@@ -639,7 +639,8 @@ follows.
 3. If the ID-JAG contains `cnf.jkt`, bind the access token to that key
    and set `token_type` to `DPoP` (Section 5 of {{RFC9449}}). Never issue
    a bearer token in this case, including on refresh, even if the
-   handle remains unbound.
+   handle remains unbound. On refresh, a confidential client can use a
+   different DPoP key, as {{RFC9449}} allows.
 
 The RAS can later remove the handle binding without ending the
 authorization.

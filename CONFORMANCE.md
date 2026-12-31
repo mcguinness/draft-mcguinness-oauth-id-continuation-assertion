@@ -1167,6 +1167,9 @@ Unless a case says otherwise, assume:
   to `true` and a handle, but no `exp`, and it cannot otherwise determine
   the token's expiry. It cannot rely on that response, so the result is
   still HTTP 503.
+* Contrast: introspection is available. A fresh response has `active` set
+  to `true` and the handle, but no `exp`. The CAI can rely on it and
+  issues the assertion if all other checks pass.
 * Contrast: the CAI reads RAS state and finds no bound handle. The
   response is `invalid_request`.
 * Sections: 4.3.2, 4.3.3, 4.3.3.1, 4.3.4.4.
