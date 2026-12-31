@@ -986,8 +986,9 @@ The CAI follows Section 5.2 of {{RFC6749}} and Section 2.2.2 of
 
   * The request contains a prohibited parameter ({{assertion-request}}).
   * The subject token fails validation ({{subject-token-validation}}).
-    For example, it is unknown, expired, revoked, or invalid for the
-    client's resource.
+    For example, it is unknown, expired, revoked, invalid for the
+    client's resource, or issued by a RAS whose hops the CAI does not
+    attest.
   * The CAI cannot verify handle integrity or binding to the
     authorization, or the token carries a different handle
     ({{issuance-checks}}).
@@ -1789,7 +1790,7 @@ A chain ends permanently when any of the following occurs.
 * Its anchor ends, expires, or is revoked ({{chain-anchor}}). This
   ends every chain with that anchor.
 * The IdP observes that the tenant has withdrawn permission to continue
-  the chain.
+  the chain. Restoring the permission does not reactivate it.
 * The IdP revokes the chain. Other chains are unaffected, even with the
   same anchor.
 
@@ -1808,8 +1809,8 @@ tokens can outlast the chain.
 
 The following changes alone do not end the chain.
 
-* Changes to root exchange, actor, or target policy, including which
-  clients can establish chains.
+* Changes to root exchange, actor, or target policy, such as preventing
+  new chains or changing which clients can establish them.
 * Disabling the user's account at the IdP. While the account is disabled,
   the IdP issues no new ID-JAGs in the user's chains.
 * Withdrawal of a RAS authorization or its handle binding. The CAI stops
