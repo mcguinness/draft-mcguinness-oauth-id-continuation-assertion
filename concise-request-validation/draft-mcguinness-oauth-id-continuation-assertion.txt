@@ -1274,18 +1274,19 @@ Table of Contents
    The IdP then makes the following checks in order and MUST reject the
    request if any check fails.  The first failure, including within a
    check, determines the error, except as specified in Section 4.4.4.2
-   and Section 4.4.4.3.  The error is invalid_request unless otherwise
-   specified.  The assertion and issuer checks replace subject token
-   validation in Section 4.3.3 of
-   [I-D.ietf-oauth-identity-assertion-authz-grant].
+   and Section 4.4.4.3 and for the early DPoP check described after the
+   list.  The error is invalid_request unless otherwise specified.  The
+   assertion and issuer checks replace subject token validation in
+   Section 4.3.3 of [I-D.ietf-oauth-identity-assertion-authz-grant].
 
    1.  Validate the request and grant type (Section 4.4.1).
 
-       a.  The request includes all required parameters with the
-           specified values, and neither actor_token nor
-           actor_token_type.  No listed parameter except resource is
-           repeated.  Any authorization_details value is a JSON array of
-           objects.
+       a.  All required parameters, including inherited ones, are
+           present. grant_type, requested_token_type, and
+           subject_token_type have the specified values.  Neither
+           actor_token nor actor_token_type is present.  No listed
+           parameter except resource is repeated.  Any
+           authorization_details value is a JSON array of objects.
 
        b.  Each resource conforms to Section 2 of [RFC8707].  Otherwise,
            return invalid_target.
@@ -1298,11 +1299,12 @@ Table of Contents
 
    2.  Validate the assertion's format and signature (Section 4.4.4.1).
 
-   3.  Verify that the handle identifies a hop issued by this IdP.  For
-       the chain's tenant and the RAS audience (aud) of the hop's ID-
-       JAG, verify that the IdP trusts the assertion's issuer and
-       signing key and permits the pairing of that issuer with the
-       actor's identity authority (Section 6.3, Section 4.4.3).
+   3.  Verify that the handle identifies a hop issued by this IdP.
+       Verify that the IdP trusts the assertion's issuer and signing key
+       for the chain's tenant and the RAS identified by the aud of the
+       hop's ID-JAG.  For that tenant, verify that the IdP permits the
+       pairing of the issuer with the actor's identity authority
+       (Section 6.3, Section 4.4.3).
 
    4.  Verify the actor and proof of possession.
 
