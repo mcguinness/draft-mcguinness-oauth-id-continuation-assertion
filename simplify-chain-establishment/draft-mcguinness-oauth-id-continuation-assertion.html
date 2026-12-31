@@ -2149,9 +2149,11 @@ and limits.<a href="#section-4-9" class="pilcrow">¶</a></p>
         <h3 id="name-root-exchange-at-the-idp">
 <a href="#section-4.1" class="section-number selfRef">4.1. </a><a href="#name-root-exchange-at-the-idp" class="section-name selfRef">Root Exchange at the IdP</a>
         </h3>
-<p id="section-4.1-1">A chain starts with a root ID-JAG containing
-<code>identity_continuation_handle</code>. Any ID-JAG with that claim is
-continuation-capable.<a href="#section-4.1-1" class="pilcrow">¶</a></p>
+<p id="section-4.1-1">The root exchange is a Token Exchange under the base profile, with no
+change to the request or response format. If the conditions in
+<a href="#chain-establishment" class="auto internal xref">Section 4.1.2</a> are met, the IdP also starts a chain and includes
+a continuation handle in the root ID-JAG. An ID-JAG containing the
+<code>identity_continuation_handle</code> claim is continuation-capable.<a href="#section-4.1-1" class="pilcrow">¶</a></p>
 <div id="root-exchange-request">
 <section id="section-4.1.1">
           <h4 id="name-root-exchange-request">
