@@ -207,10 +207,10 @@ grant. {{errors-and-lost-responses}} covers errors and lost responses.
 
 ### AgentApp calls ToolGateway {#overview-agentapp-call}
 
-AgentApp is the root client, the client that obtains the first ID-JAG. It
-uses the base profile unchanged. Here the IdP supports refresh tokens in
-Token Exchange and chains anchored to an OAuth grant. An ID Token can
-instead start a chain anchored to Alice's session ({{chain-anchor}}).
+AgentApp obtains the first ID-JAG as the root client. It uses the base
+profile unchanged. Here the IdP supports refresh tokens in Token Exchange
+and chains anchored to an OAuth grant. An ID Token can instead start a
+chain anchored to Alice's session ({{chain-anchor}}).
 
 1. AgentApp exchanges its refresh token at the IdP for an ID-JAG
    addressed to GatewayRAS (the root ID-JAG). If tenant policy permits
@@ -230,10 +230,9 @@ authorization.
 
 ### ToolGateway calls the issue tracker API {#overview-toolgateway-call}
 
-ToolGateway now acts as a client. It is the continuing client, the
-workload that requests the next ID-JAG. For each of the following
-requests, it signs a fresh proof with its own key, using Demonstrating
-Proof of Possession (DPoP) {{RFC9449}}.
+ToolGateway now acts as the continuing client and requests the next
+ID-JAG. For each of the following requests, it signs a fresh proof with
+its own key, using Demonstrating Proof of Possession (DPoP) {{RFC9449}}.
 
 {: start="4"}
 4. At GatewayRAS, ToolGateway exchanges the incoming access token for an
@@ -532,25 +531,17 @@ Withdrawing a RAS authorization does not end the chain, and ending the
 chain does not invalidate access tokens already issued
 ({{chain-termination}}).
 
-The root client requests an ID-JAG from the IdP ({{root-exchange}}) and
-redeems it at a RAS ({{id-jag-processing}}). If the IdP permits
-continuation, it establishes a chain and includes a handle in the ID-JAG.
-If the RAS also permits continuation, it binds the handle to the resulting
-authorization.
+The root client obtains an ID-JAG from the IdP ({{root-exchange}}) and
+redeems it at a RAS ({{id-jag-processing}}). If the ID-JAG contains a
+handle and the RAS binds it to the resulting authorization, a workload
+associated with that authorization can continue the chain.
 
-A workload associated with that authorization can then request an assertion
-from the CAI ({{assertion-issuance}}). The CAI verifies that association
-and the handle binding. It issues an assertion that carries the handle and
-is bound to the workload's key.
-
-The workload presents the assertion to the IdP and requests access at the
-target RAS ({{continuation-exchange}}). The IdP uses the handle to identify
-the user and the chain. If the chain authorization and current policy
-permit the request, it issues an onward ID-JAG containing a new handle.
-The workload redeems that ID-JAG at the target RAS, using the DPoP-bound
-JWT grant and the same key ({{id-jag-redemption}}). If the target RAS also
-permits continuation, a workload associated with the new authorization can
-repeat these requests.
+That workload obtains a continuation assertion from the CAI
+({{assertion-issuance}}), exchanges it at the IdP for an onward ID-JAG with
+a new handle ({{continuation-exchange}}), and redeems that ID-JAG at the
+target RAS ({{id-jag-redemption}}). If the target RAS also permits
+continuation, a workload associated with the new authorization can repeat
+these exchanges.
 
 The exchange and redemption procedures in Sections 4.3 and 4.4 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}} apply at each hop
