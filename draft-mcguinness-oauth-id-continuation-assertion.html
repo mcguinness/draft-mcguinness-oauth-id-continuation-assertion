@@ -2226,11 +2226,15 @@ only in an ID-JAG. RASes, resource servers, and CAIs <span class="bcp14">MUST NO
         <h3 id="name-id-jag-processing-at-the-ra">
 <a href="#section-4.2" class="section-number selfRef">4.2. </a><a href="#name-id-jag-processing-at-the-ra" class="section-name selfRef">ID-JAG Processing at the RAS</a>
         </h3>
-<p id="section-4.2-1">A continuation-aware RAS advertises the continuation grant profile
-(<a href="#ras-metadata" class="auto internal xref">Section 6.2</a>). Other RASes ignore handles and process ID-JAGs
-under the base profile. Continuation ends there.<a href="#section-4.2-1" class="pilcrow">¶</a></p>
-<p id="section-4.2-2">When accepting a continuation-capable ID-JAG, a continuation-aware RAS
-<span class="bcp14">MUST</span> process it as follows.<a href="#section-4.2-2" class="pilcrow">¶</a></p>
+<p id="section-4.2-1">Each time a continuation-aware RAS accepts a continuation-capable
+ID-JAG, it decides whether to permit continuation from the resulting
+authorization. It permits continuation by binding the handle to that
+authorization. A RAS that is not continuation-aware ignores the handle
+and processes the ID-JAG under the base profile, so continuation ends
+there.<a href="#section-4.2-1" class="pilcrow">¶</a></p>
+<p id="section-4.2-2">A continuation-aware RAS advertises the continuation grant profile
+(<a href="#ras-metadata" class="auto internal xref">Section 6.2</a>) and <span class="bcp14">MUST</span> process a continuation-capable ID-JAG as
+follows.<a href="#section-4.2-2" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="section-4.2-3">
 <li id="section-4.2-3.1">
             <p id="section-4.2-3.1.1">Apply Section 4.4 of <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>,
@@ -2250,40 +2254,24 @@ and set <code>token_type</code> to <code>DPoP</code> (Section 5 of <span>[<a hre
 a bearer token in this case, even if the handle remains unbound.<a href="#section-4.2-3.3.1" class="pilcrow">¶</a></p>
 </li>
         </ol>
-<p id="section-4.2-4">A bound handle means the RAS permits continuation from that
-authorization. The RAS can remove the binding without ending the
+<p id="section-4.2-4">The RAS can later remove the handle binding without ending the
 authorization.<a href="#section-4.2-4" class="pilcrow">¶</a></p>
-<p id="section-4.2-5">The DPoP-bound JWT grant applies to every onward ID-JAG and to
-DPoP-bound root ID-JAGs (<a href="#id-jag-redemption" class="auto internal xref">Section 4.5</a>). For certificate-bound
-root ID-JAGs, see Section 9.11.2 of
-<span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>. Without <code>cnf</code> on a
-root ID-JAG, local policy determines access token binding.<a href="#section-4.2-5" class="pilcrow">¶</a></p>
 <div id="ras-authorizations">
 <section id="section-4.2.1">
           <h4 id="name-ras-authorizations">
 <a href="#section-4.2.1" class="section-number selfRef">4.2.1. </a><a href="#name-ras-authorizations" class="section-name selfRef">RAS Authorizations</a>
           </h4>
-<p id="section-4.2.1-1">The IdP learns that a RAS accepted an ID-JAG and permits continuation only
-from the CAI's assertion. If the RAS never accepted the ID-JAG, an
-uncompromised RAS and CAI cannot supply the required evidence
-(<a href="#ras-or-cai-compromise" class="auto internal xref">Section 7.5</a>), so continuation from that hop fails.<a href="#section-4.2.1-1" class="pilcrow">¶</a></p>
-<p id="section-4.2.1-2">If the RAS binds the handle, the access token supports continuation from
-the time the RAS issues it.<a href="#section-4.2.1-2" class="pilcrow">¶</a></p>
-<p id="section-4.2.1-3">When a client uses the bound authorization to create a task, the RAS can
+<p id="section-4.2.1-1">If a RAS accepts the same continuation-capable ID-JAG more than once,
+every resulting authorization belongs to the same hop. The RAS decides
+separately for each authorization whether to bind the handle.<a href="#section-4.2.1-1" class="pilcrow">¶</a></p>
+<p id="section-4.2.1-2">When a client uses a bound authorization to create a task, the RAS can
 create a durable authorization for the task with the same binding. The
 task authorization has its own status and lifetime, so it can remain
 active after the access token expires. The RAS decides whether withdrawing
-the original authorization also ends the task authorization.<a href="#section-4.2.1-3" class="pilcrow">¶</a></p>
-<p id="section-4.2.1-4">Access tokens obtained with one ID-JAG, including by refresh, <span class="bcp14">MUST NOT</span>
-support continuation from the hop of a different ID-JAG. Otherwise, a
-token could be used to avoid the revocation and restrictions of its own
-chain.<a href="#section-4.2.1-4" class="pilcrow">¶</a></p>
-<p id="section-4.2.1-5">If the RAS accepts the same continuation-capable ID-JAG more than once,
-every resulting authorization belongs to the same hop. The RAS decides
-separately for each authorization whether to bind the handle.<a href="#section-4.2.1-5" class="pilcrow">¶</a></p>
-<p id="section-4.2.1-6">In the following figure, RAS A accepts the same ID-JAG twice and permits
-continuation only from the first authorization and its task.<a href="#section-4.2.1-6" class="pilcrow">¶</a></p>
-<div class="alignLeft art-text artwork" id="section-4.2.1-7">
+the original authorization also ends the task authorization.<a href="#section-4.2.1-2" class="pilcrow">¶</a></p>
+<p id="section-4.2.1-3">In the following figure, RAS A accepts the same ID-JAG twice and permits
+continuation only from the first authorization and its task.<a href="#section-4.2.1-3" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="section-4.2.1-4">
 <pre>
 IdP                     RAS A
 
@@ -2292,8 +2280,12 @@ H0 (root hop) -----+--&gt; Authorization 1: handle bound
                    |      +--&gt; Task authorization: handle bound
                    |
                    +--&gt; Authorization 2: handle not bound
-</pre><a href="#section-4.2.1-7" class="pilcrow">¶</a>
+</pre><a href="#section-4.2.1-4" class="pilcrow">¶</a>
 </div>
+<p id="section-4.2.1-5">Access tokens obtained with one ID-JAG, including by refresh, <span class="bcp14">MUST NOT</span>
+support continuation from the hop of a different ID-JAG. Otherwise, a
+token could be used to avoid the revocation and restrictions of its own
+chain.<a href="#section-4.2.1-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="handle-disclosure">
@@ -2301,34 +2293,16 @@ H0 (root hop) -----+--&gt; Authorization 1: handle bound
           <h4 id="name-handle-disclosure">
 <a href="#section-4.2.2" class="section-number selfRef">4.2.2. </a><a href="#name-handle-disclosure" class="section-name selfRef">Handle Disclosure</a>
           </h4>
-<p id="section-4.2.2-1">The following rules govern disclosure of the handle.<a href="#section-4.2.2-1" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-4.2.2-2.1">
-              <p id="section-4.2.2-2.1.1">A RAS can include the handle in an access token. An introspection
-response <span>[<a href="#RFC7662" class="cite xref">RFC7662</a>]</span> <span class="bcp14">MAY</span> include the handle in the
-<code>identity_continuation_handle</code> member.<a href="#section-4.2.2-2.1.1" class="pilcrow">¶</a></p>
-</li>
-            <li class="normal" id="section-4.2.2-2.2">
-              <p id="section-4.2.2-2.2.1">The RAS <span class="bcp14">MUST NOT</span> include a handle in an access token or introspection
-response unless the handle is bound to that token's authorization. It
-<span class="bcp14">MUST NOT</span> include the introspection response member unless <code>active</code> is
-<code>true</code>.<a href="#section-4.2.2-2.2.1" class="pilcrow">¶</a></p>
-</li>
-            <li class="normal" id="section-4.2.2-2.3">
-              <p id="section-4.2.2-2.3.1">A carrier, including an introspection response, <span class="bcp14">SHOULD NOT</span> expose the
-handle to a party unless that party needs to receive, forward, or
-process the carrier for continuation. The RAS decides whether an
-introspection caller needs the handle.<a href="#section-4.2.2-2.3.1" class="pilcrow">¶</a></p>
-</li>
-            <li class="normal" id="section-4.2.2-2.4">
-              <p id="section-4.2.2-2.4.1">A resource server that does not participate in continuation need not
-recognize or process the handle.<a href="#section-4.2.2-2.4.1" class="pilcrow">¶</a></p>
-</li>
-            <li class="normal" id="section-4.2.2-2.5">
-              <p id="section-4.2.2-2.5.1">Only responses that deliver an ID-JAG, an Identity Continuation
-Assertion, or a carrier contain the handle.<a href="#section-4.2.2-2.5.1" class="pilcrow">¶</a></p>
-</li>
-          </ul>
+<p id="section-4.2.2-1">A RAS can include the handle in an access token. An introspection
+response <span>[<a href="#RFC7662" class="cite xref">RFC7662</a>]</span> <span class="bcp14">MAY</span> include it in the <code>identity_continuation_handle</code>
+member. The RAS <span class="bcp14">MUST NOT</span> include a handle in either one unless the handle
+is bound to that token's authorization. It <span class="bcp14">MUST NOT</span> include the
+introspection response member unless <code>active</code> is <code>true</code>.<a href="#section-4.2.2-1" class="pilcrow">¶</a></p>
+<p id="section-4.2.2-2">A carrier, including an introspection response, <span class="bcp14">SHOULD NOT</span> expose the
+handle to a party unless that party needs to receive, forward, or process
+the carrier for continuation. The RAS decides whether an introspection
+caller needs the handle. A response contains a handle only when it
+delivers an ID-JAG, a continuation assertion, or a carrier.<a href="#section-4.2.2-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -5275,7 +5249,8 @@ type. It passes the <code>access_token</code> value from the IdP unchanged in
 <code>assertion</code>. The separate <code>client_assertion</code> authenticates AgentApp.<a href="#appendix-B.1.2-1" class="pilcrow">¶</a></p>
 <p id="appendix-B.1.2-2">AgentApp sent no DPoP proof to the IdP. The root ID-JAG has no <code>cnf</code>
 claim, so AgentApp uses <code>jwt-bearer</code>. It sends a DPoP proof to
-GatewayRAS to request a key-bound access token (<a href="#id-jag-processing" class="auto internal xref">Section 4.2</a>).<a href="#appendix-B.1.2-2" class="pilcrow">¶</a></p>
+GatewayRAS to request a key-bound access token (Section 9.11.1.2.3 of
+<span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>).<a href="#appendix-B.1.2-2" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="appendix-B.1.2-3">
 <pre>
 POST /token HTTP/1.1
