@@ -587,33 +587,20 @@ For a new root ID-JAG, the IdP MUST establish a chain if all of the
 following conditions are met.
 
 * Tenant policy explicitly permits continuation for the root exchange.
-  Policy can restrict continuation to particular clients, grants, or
-  targets. IdP metadata indicates capability only ({{idp-metadata}}).
-* The root subject token resolves to an anchor ({{chain-anchor}}).
-* The new chain would respect every applicable limit
+* The root subject token resolves to an active session or grant that can
+  anchor the chain ({{chain-anchor}}).
+* The new chain is within every applicable limit
   ({{continuation-limits}}).
 
-When establishing the chain, the IdP fixes the chain authorization
-({{chain-authorization}}) and MUST include the root handle
-({{continuation-handles}}).
+The IdP then fixes the chain authorization ({{chain-authorization}}) and
+includes a handle in the root ID-JAG ({{continuation-handles}}).
 
 If any condition fails, the IdP MUST NOT establish a chain or include a
-handle. It issues any otherwise authorized ID-JAG under the base
-profile. The missing handle signals the outcome without identifying the
-failed condition.
-
-If the IdP determines that the root subject token resolves to no active
-session or grant, there is no anchor.
+handle. It issues any otherwise authorized ID-JAG under the base profile.
 
 If information needed only to establish the chain is temporarily
-unavailable, the IdP MAY issue any otherwise authorized ID-JAG without a
-handle or return HTTP 503. Issuing the ID-JAG prevents an outage from
-blocking access that does not depend on continuation. An ID-JAG issued
-without a handle cannot support continuation after the outage ends.
-
-If the root client repeats the exchange after a lost response, the IdP
-MAY establish another chain under the same conditions. If the IdP instead
-returns the original ID-JAG, it adds no hop.
+unavailable, the IdP MAY issue the ID-JAG without a handle or return HTTP
+503. An ID-JAG issued without a handle never supports continuation.
 
 ### Continuation Handles {#continuation-handles}
 
