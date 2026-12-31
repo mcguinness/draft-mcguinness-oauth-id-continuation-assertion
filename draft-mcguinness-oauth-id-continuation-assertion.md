@@ -389,7 +389,9 @@ Carrier:
   Transaction Token, and an introspection response.
 
 Chain:
-: A tree of hops under one chain authorization.
+: A root ID-JAG with a continuation handle and every onward ID-JAG that
+  descends from it. Each is one hop, and together they form a tree under
+  one chain authorization ({{authorization-and-lifetime}}).
 
 Chain authorization:
 : The facts and restrictions the IdP fixes at the root exchange.
@@ -398,28 +400,28 @@ Chain authorization:
 
 Continuation Assertion Issuer (CAI):
 : An issuer the IdP trusts to issue Identity Continuation Assertions for
-  authorizations at a RAS. The RAS can act as the CAI, or the CAI can be
-  separate ({{evidence-sources}}).
+  RAS authorizations. It can be the RAS itself or a separate issuer
+  ({{evidence-sources}}).
 
 Continuation handle (`identity_continuation_handle`):
 : An opaque, unguessable reference the IdP generates for one hop
   ({{continuation-handles}}).
 
 Continuation-aware RAS:
-: A RAS that implements continuation. It decides whether to permit
-  continuation from each authorization ({{id-jag-processing}}).
+: A RAS that can permit continuation by binding a handle to a RAS
+  authorization ({{id-jag-processing}}).
 
 Continuing client:
 : A workload acting as the OAuth client that requests a continuation
   assertion and an onward ID-JAG.
 
 Current actor:
-: The workload identified by `act` that presents the continuation
-  assertion.
+: The continuing client in its role as an actor, identified by the
+  outermost `act` claim.
 
 Hop:
-: A node in a chain representing one issued ID-JAG. Each hop except the
-  root has an immutable parent. Its ancestry is the path to the root.
+: One issued ID-JAG as tracked by the IdP in a chain. Each hop except the
+  root has one parent, which never changes.
   The OAuth Actor Profile for Delegation {{I-D.ietf-oauth-actor-profile}}
   uses "hop" for one `act` object ({{actor-and-client-id}}).
 
@@ -447,13 +449,13 @@ Target RAS:
 : The RAS identified by `audience` in a continuation request.
 
 Tenant:
-: The administrative boundary within which the chain and CAI trust are
-  configured.
+: A customer or organization at the IdP (Section 6.1 of
+  {{I-D.ietf-oauth-identity-assertion-authz-grant}}). Each chain belongs
+  to one tenant, and the IdP configures CAI trust per tenant.
 
 Trust domain:
-: An administrative boundary within which workloads can be directly
-  authenticated (see {{I-D.ietf-wimse-arch}}). Its identifier is
-  deployment-defined.
+: A logical grouping of systems that share a common set of security
+  controls and policies, as described in {{I-D.ietf-wimse-arch}}.
 
 Workload:
 : Software that processes a request or performs an authorized task on a
