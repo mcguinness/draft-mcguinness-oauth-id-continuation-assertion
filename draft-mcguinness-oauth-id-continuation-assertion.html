@@ -3911,35 +3911,37 @@ that loses the reservation race (<a href="#replay-prevention" class="auto intern
       <h2 id="name-metadata-and-trust-configur">
 <a href="#section-6" class="section-number selfRef">6. </a><a href="#name-metadata-and-trust-configur" class="section-name selfRef">Metadata and Trust Configuration</a>
       </h2>
+<p id="section-6-1">The IdP and RASes advertise support for continuation in authorization
+server metadata <span>[<a href="#RFC8414" class="cite xref">RFC8414</a>]</span>. Support does not establish trust. The client
+decides whether it trusts the IdP (<a href="#idp-issuer-identifier" class="auto internal xref">Section 4.3.6</a>), and the IdP
+decides whether it trusts a CAI (<a href="#cai-trust-configuration" class="auto internal xref">Section 6.3</a>).<a href="#section-6-1" class="pilcrow">¶</a></p>
 <div id="idp-metadata">
 <section id="section-6.1">
         <h3 id="name-idp-metadata">
 <a href="#section-6.1" class="section-number selfRef">6.1. </a><a href="#name-idp-metadata" class="section-name selfRef">IdP Metadata</a>
         </h3>
 <p id="section-6.1-1">An IdP that supports this specification <span class="bcp14">SHOULD</span> advertise support with
-the following authorization server metadata parameter <span>[<a href="#RFC8414" class="cite xref">RFC8414</a>]</span>.<a href="#section-6.1-1" class="pilcrow">¶</a></p>
+the following metadata parameter.<a href="#section-6.1-1" class="pilcrow">¶</a></p>
 <span class="break"></span><dl class="dlParallel" id="section-6.1-2">
           <dt id="section-6.1-2.1">
 <code>identity_continuation_supported</code>:</dt>
           <dd style="margin-left: 1.5em" id="section-6.1-2.2">
             <p id="section-6.1-2.2.1"><span class="bcp14">OPTIONAL</span>. Boolean, default <code>false</code>. Indicates whether the IdP accepts
 the <code>urn:ietf:params:oauth:token-type:identity-continuation</code> subject
-token type and issues continuation-capable ID-JAGs. This flag adds
-only the continuation capability, so an IdP that sets it also lists
-the ID-JAG token type <code>urn:ietf:params:oauth:token-type:id-jag</code> in
-<code>identity_chaining_requested_token_types_supported</code> (Section 7.1 of
-<span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>).<a href="#section-6.1-2.2.1" class="pilcrow">¶</a></p>
+token type and issues continuation-capable ID-JAGs.<a href="#section-6.1-2.2.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 </dl>
-<p id="section-6.1-3">A client can establish that the IdP supports continuation through this
-metadata or trusted configuration. If <code>identity_continuation_supported</code>
-is absent or <code>false</code>, the client can proceed only if trusted
-configuration establishes support. Support does not establish trust in
-the IdP (<a href="#idp-issuer-identifier" class="auto internal xref">Section 4.3.6</a>).<a href="#section-6.1-3" class="pilcrow">¶</a></p>
-<p id="section-6.1-4">The following is an excerpt from the metadata of an IdP that supports
+<p id="section-6.1-3">This parameter does not replace the base profile's metadata. An IdP that
+sets it to <code>true</code> also lists <code>urn:ietf:params:oauth:token-type:id-jag</code> in
+<code>identity_chaining_requested_token_types_supported</code> (Section 7.1 of
+<span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>).<a href="#section-6.1-3" class="pilcrow">¶</a></p>
+<p id="section-6.1-4">If <code>identity_continuation_supported</code> is absent or <code>false</code>, the client can
+proceed only if trusted configuration establishes that the IdP supports
 continuation.<a href="#section-6.1-4" class="pilcrow">¶</a></p>
-<div class="lang-json sourcecode" id="section-6.1-5">
+<p id="section-6.1-5">The following is an excerpt from the metadata of an IdP that supports
+continuation.<a href="#section-6.1-5" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="section-6.1-6">
 <pre>
 {
   "issuer": "https://idp.example/",
@@ -3953,7 +3955,7 @@ continuation.<a href="#section-6.1-4" class="pilcrow">¶</a></p>
   ],
   "identity_continuation_supported": true
 }
-</pre><a href="#section-6.1-5" class="pilcrow">¶</a>
+</pre><a href="#section-6.1-6" class="pilcrow">¶</a>
 </div>
 </section>
 </div>
@@ -3962,23 +3964,35 @@ continuation.<a href="#section-6.1-4" class="pilcrow">¶</a></p>
         <h3 id="name-ras-metadata">
 <a href="#section-6.2" class="section-number selfRef">6.2. </a><a href="#name-ras-metadata" class="section-name selfRef">RAS Metadata</a>
         </h3>
-<p id="section-6.2-1">A RAS that binds handles <span class="bcp14">MUST</span> list
-<code>urn:ietf:params:oauth:grant-profile:id-jag-continuation</code> in
-<code>authorization_grant_profiles_supported</code>
-          <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>. This indicates
-compliance with <a href="#id-jag-processing" class="auto internal xref">Section 4.2</a>. The base profile alone indicates no
-binding. Neither identifies the CAI (<a href="#issuance-by-token-exchange" class="auto internal xref">Section 4.3.4</a>).<a href="#section-6.2-1" class="pilcrow">¶</a></p>
-<p id="section-6.2-2">A RAS listing the continuation grant profile <span class="bcp14">MUST</span> also advertise the base
-<code>urn:ietf:params:oauth:grant-profile:id-jag</code> profile, which requires
-<code>jwt-bearer</code> (Section 7.2 of
-<span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>). It <span class="bcp14">MUST</span> also
-advertise <code>urn:ietf:params:oauth:grant-type:jwt-dpop</code> because every
-onward ID-JAG it accepts carries the <code>cnf</code> claim (<a href="#id-jag-redemption" class="auto internal xref">Section 4.5</a>).<a href="#section-6.2-2" class="pilcrow">¶</a></p>
-<p id="section-6.2-3">The following is an excerpt from the metadata of a continuation-aware
+<p id="section-6.2-1">A continuation-aware RAS <span class="bcp14">MUST</span> advertise all of the following.<a href="#section-6.2-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-6.2-2.1">
+            <p id="section-6.2-2.1.1">The continuation grant profile,
+<code>urn:ietf:params:oauth:grant-profile:id-jag-continuation</code>, in
+<code>authorization_grant_profiles_supported</code>. This indicates that the RAS
+complies with <a href="#id-jag-processing" class="auto internal xref">Section 4.2</a>.<a href="#section-6.2-2.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-6.2-2.2">
+            <p id="section-6.2-2.2.1">The base profile, <code>urn:ietf:params:oauth:grant-profile:id-jag</code>, in the
+same parameter. The base profile also requires
+<code>urn:ietf:params:oauth:grant-type:jwt-bearer</code> in
+<code>grant_types_supported</code> (Section 7.2 of
+<span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>).<a href="#section-6.2-2.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-6.2-2.3">
+            <p id="section-6.2-2.3.1"><code>urn:ietf:params:oauth:grant-type:jwt-dpop</code> in <code>grant_types_supported</code>,
+because every onward ID-JAG the RAS accepts carries the <code>cnf</code> claim
+(<a href="#id-jag-redemption" class="auto internal xref">Section 4.5</a>).<a href="#section-6.2-2.3.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="section-6.2-3">A RAS that is not continuation-aware omits the continuation grant profile
+from any metadata it publishes, even if it supports <code>jwt-dpop</code>. Neither
+profile identifies the CAI (<a href="#issuance-by-token-exchange" class="auto internal xref">Section 4.3.4</a>).<a href="#section-6.2-3" class="pilcrow">¶</a></p>
+<p id="section-6.2-4">The following is an excerpt from the metadata of a continuation-aware
 RAS. It lists the Token Exchange grant type because it also acts as the
 CAI. The IdP obtains the keys that verify its assertions from <code>jwks_uri</code>
-(<a href="#cai-trust-configuration" class="auto internal xref">Section 6.3</a>).<a href="#section-6.2-3" class="pilcrow">¶</a></p>
-<div class="lang-json sourcecode" id="section-6.2-4">
+(<a href="#cai-trust-configuration" class="auto internal xref">Section 6.3</a>).<a href="#section-6.2-4" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="section-6.2-5">
 <pre>
 {
   "issuer": "https://ras.gateway.example/",
@@ -3994,10 +4008,8 @@ CAI. The IdP obtains the keys that verify its assertions from <code>jwks_uri</co
     "urn:ietf:params:oauth:grant-profile:id-jag-continuation"
   ]
 }
-</pre><a href="#section-6.2-4" class="pilcrow">¶</a>
+</pre><a href="#section-6.2-5" class="pilcrow">¶</a>
 </div>
-<p id="section-6.2-5">A RAS that supports <code>jwt-dpop</code> but does not implement continuation
-omits the continuation grant profile from any metadata it publishes.<a href="#section-6.2-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="cai-trust-configuration">
@@ -4005,7 +4017,8 @@ omits the continuation grant profile from any metadata it publishes.<a href="#se
         <h3 id="name-cai-trust-configuration">
 <a href="#section-6.3" class="section-number selfRef">6.3. </a><a href="#name-cai-trust-configuration" class="section-name selfRef">CAI Trust Configuration</a>
         </h3>
-<p id="section-6.3-1">The IdP configures trust as follows.<a href="#section-6.3-1" class="pilcrow">¶</a></p>
+<p id="section-6.3-1">The IdP accepts assertions only from CAIs it is configured to trust. The
+following rules apply.<a href="#section-6.3-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-6.3-2.1">
             <p id="section-6.3-2.1.1">The IdP <span class="bcp14">MUST</span> authorize pairings of CAIs and actor identity authorities
