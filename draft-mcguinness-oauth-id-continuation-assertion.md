@@ -2481,7 +2481,8 @@ give examples.
 
   * A mapping from the client to its canonical actor identity
     ({{client-to-actor-mapping}}).
-  * For direct requests, the protected resources the client operates.
+  * For direct requests, a list of the protected resources the client
+    operates.
   * For forwarded requests and scheduled runs, access to the authenticated
     state that assigns work to the client ({{issuance-checks}}).
 
@@ -2530,7 +2531,8 @@ in either of the following ways.
 * Present the ID-JAG again before it expires, unless the target RAS
   accepts each ID-JAG only once (Section 4.4.4 of
   {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
-* Use a refresh token, if the target RAS issued one.
+* Use a refresh token, if the target RAS issued one. The base profile
+  recommends that it not do so.
 
 # Examples {#examples}
 
