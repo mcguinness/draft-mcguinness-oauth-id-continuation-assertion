@@ -397,7 +397,7 @@ RAS authorization:
   from the chain authorization, which the IdP fixes.
 
 Root client:
-: The client that makes a root exchange ({{root-client}}).
+: The client that makes a root exchange ({{root-exchange-request}}).
 
 Root exchange:
 : A Token Exchange under the base profile in which a client presents an
@@ -567,19 +567,23 @@ and limits.
 
 ## Root Exchange at the IdP {#root-exchange}
 
-A chain starts with a root ID-JAG containing
-`identity_continuation_handle`. Any ID-JAG with that claim is
-continuation-capable.
+The root exchange is a Token Exchange under the base profile, with no
+change to the request or response format. If the conditions in
+{{chain-establishment}} are met, the IdP also starts a chain and includes
+a continuation handle in the root ID-JAG. An ID-JAG containing the
+`identity_continuation_handle` claim is continuation-capable.
 
 ### Root Exchange Request {#root-exchange-request}
 
 The root client sends the Token Exchange request defined in Section 4.3
 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}. The subject token
 is an ID Token, a Security Assertion Markup Language (SAML) assertion, or
-a refresh token where supported. This specification adds no request
-parameter. Processing an `actor_token` is outside the scope of both
-profiles. See {{agentapp-requests-id-jag}} for a refresh token exchange and
-the decoded root ID-JAG.
+a refresh token where supported. The client authentication rules in
+Section 9.1 of that profile apply. This specification adds no request
+parameter or proof-of-possession requirement to the root exchange.
+Processing an `actor_token` is outside the scope of both profiles. See
+{{agentapp-requests-id-jag}} for a refresh token exchange and the decoded
+root ID-JAG.
 
 ### Chain Establishment {#chain-establishment}
 
@@ -587,43 +591,26 @@ For a new root ID-JAG, the IdP MUST establish a chain if all of the
 following conditions are met.
 
 * Tenant policy explicitly permits continuation for the root exchange.
-  Policy can restrict continuation to particular clients, grants, or
-  targets. IdP metadata indicates capability only ({{idp-metadata}}).
-* The root subject token resolves to an anchor ({{chain-anchor}}).
-* The new chain would respect every applicable limit
+* The root subject token resolves to an active session or grant that can
+  anchor the chain ({{chain-anchor}}).
+* The new chain is within every applicable limit
   ({{continuation-limits}}).
 
-When establishing the chain, the IdP fixes the chain authorization
-({{chain-authorization}}) and MUST include the root handle
-({{continuation-handles}}).
+The IdP then fixes the chain authorization ({{chain-authorization}}) and
+includes a handle in the root ID-JAG ({{continuation-handles}}).
 
 If any condition fails, the IdP MUST NOT establish a chain or include a
-handle. It issues any otherwise authorized ID-JAG under the base
-profile. The missing handle signals the outcome without identifying the
-failed condition.
-
-If the IdP determines that the root subject token resolves to no active
-session or grant, there is no anchor.
+handle. It issues any otherwise authorized ID-JAG under the base profile.
 
 If information needed only to establish the chain is temporarily
 unavailable, the IdP MAY issue any otherwise authorized ID-JAG without a
-handle or return HTTP 503. Issuing the ID-JAG prevents an outage from
-blocking access that does not depend on continuation. An ID-JAG issued
-without a handle cannot support continuation after the outage ends.
-
-If the root client repeats the exchange after a lost response, the IdP
-MAY establish another chain under the same conditions. If the IdP instead
-returns the original ID-JAG, it adds no hop.
+handle or return HTTP 503. An ID-JAG issued without a handle never
+supports continuation.
 
 ### Continuation Handles {#continuation-handles}
 
-Every onward ID-JAG carries a handle because the target RAS decides
-whether to permit continuation ({{id-jag-processing}}). Handles are
-non-secret but sensitive ({{handle-disclosure}}, {{privacy-considerations}}).
-
 The IdP MUST include a fresh `identity_continuation_handle` claim in the
-ID-JAG for each root hop ({{chain-establishment}}) and child hop
-({{continuation-exchange}}). It MUST NOT reuse a handle across hops. A separate
+ID-JAG for each hop and MUST NOT reuse a handle across hops. A separate
 handle for each hop lets the IdP revoke one branch without affecting its
 siblings.
 
@@ -632,25 +619,11 @@ NOT contain user-identifying information. It MUST use only characters
 from the base64url alphabet (`A`-`Z`, `a`-`z`, `0`-`9`, `-`, `_`). It
 SHOULD NOT exceed 256 characters.
 
-Across a trust boundary, the RAS accepts the handle only in an ID-JAG and
-the IdP only in an Identity Continuation Assertion. Neither accepts a
-standalone handle. The CAI obtains the handle within the RAS's domain
-({{authorization-evidence}}).
-
-RASes, resource servers, and CAIs MUST NOT modify the handle. The IdP
-MUST NOT treat possession of a handle as authorization.
-
-### Root Client {#root-client}
-
-Authentication alone does not make the root client a prior actor. Only the
-root ID-JAG's `act` claim supplies delegation from the root exchange
-({{actor-and-client-id}}). The root client can later become an actor by
-continuing the chain itself ({{continuation-exchange}}), but only if it meets
-the same issuance checks as any other client ({{issuance-checks}}).
-
-The base profile's client authentication rules apply (Section 9.1 of
-{{I-D.ietf-oauth-identity-assertion-authz-grant}}). The continuation
-profile adds no proof-of-possession requirement to the root exchange.
+A handle is an identifier, not a credential. Its disclosure can enable
+correlation ({{privacy-considerations}}). The IdP MUST NOT treat
+possession of a handle as authorization, and accepts one only in a
+continuation assertion. From outside its domain, a RAS accepts a handle
+only in an ID-JAG. RASes, resource servers, and CAIs MUST NOT modify it.
 
 ## ID-JAG Processing at the RAS {#id-jag-processing}
 
@@ -1505,7 +1478,8 @@ The outermost `act` identifies the current actor (Section 4.1 of
 handle. The assertion supplies no prior actors.
 
 * Without a prior `act`, the IdP creates an object for the current
-  actor.
+  actor. It does not add the root client as a prior actor, because
+  authenticating at the root exchange does not make a client an actor.
 * If `iss` and `sub` in the outermost inherited `act` object exactly
   match the current actor's canonical pair ({{client-to-actor-mapping}}), the
   IdP retains the entire `act` unchanged.
@@ -1822,7 +1796,11 @@ ID-JAG again uses the same key.
   If the RAS has already accepted a single-use ID-JAG, the client
   needs a fresh assertion and a new ID-JAG, which adds a hop.
 
-Retrying the exchange does not make a later API call idempotent.
+If the response to the root exchange is lost, the root client can repeat
+the exchange. The IdP can then start another chain or return the original
+ID-JAG.
+
+Retrying an exchange does not make a later API call idempotent.
 
 # Chain Authorization and Lifetime {#authorization-and-lifetime}
 
@@ -1854,12 +1832,12 @@ Revoking the subtree at H1 revokes H1 and H3 and leaves H0 and H2 active
 ## Chain Authorization {#chain-authorization}
 
 The chain authorization is fixed when the IdP establishes the chain. It
-identifies the user, the tenant, the root client ({{root-client}}), the
-authentication context available at the root exchange (`auth_time`,
-`acr`, `amr`), the anchor ({{chain-anchor}}), and any maximum chain
-lifetime ({{chain-termination}}). It also determines what the chain
-permits: which actors may continue, to which targets, and with what
-access (resources, scopes, and authorization details).
+identifies the user, the tenant, the root client, the authentication
+context available at the root exchange (`auth_time`, `acr`, `amr`), the
+anchor ({{chain-anchor}}), and any maximum chain lifetime
+({{chain-termination}}). It also determines what the chain permits: which
+actors may continue, to which targets, and with what access (resources,
+scopes, and authorization details).
 
 Current policy can always deny what the chain permits. A policy change
 MUST NOT expand what an active chain permits, unless the chain
