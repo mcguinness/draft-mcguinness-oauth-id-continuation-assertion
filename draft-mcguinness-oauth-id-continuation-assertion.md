@@ -284,11 +284,6 @@ grant. {{errors-and-lost-responses}} covers errors and lost responses.
       |            |          |                 |<----------------|
 ~~~
 
-Each ID-JAG the IdP issues in a chain is one hop. A RAS can establish a
-separate authorization each time it accepts that ID-JAG. If the RAS
-permits continuation, the handle in the ID-JAG links that authorization
-to the hop.
-
 ### AgentApp calls ToolGateway {#overview-agentapp-call}
 
 AgentApp uses the base profile unchanged. Here the IdP supports
@@ -299,8 +294,8 @@ session ({{chain-anchor}}).
 1. AgentApp exchanges its refresh token at the IdP for an ID-JAG
    addressed to GatewayRAS (the root ID-JAG). If tenant policy permits
    continuation and the other conditions in {{chain-establishment}} hold,
-   the IdP starts a chain with the ID-JAG as its root hop and includes a
-   continuation handle, an opaque reference to that hop.
+   the IdP starts a chain, in which each ID-JAG is one hop. It includes a
+   continuation handle, an opaque reference to the root ID-JAG's hop.
 2. AgentApp redeems the root ID-JAG at GatewayRAS for an access token.
    If GatewayRAS permits continuation, it binds the handle to the resulting
    authorization. The access token need not carry the handle
@@ -346,16 +341,6 @@ state, so the example needs neither a separate CAI nor a Transaction
 Token. AgentApp needs no changes. TrackerRAS needs only the base profile
 and the DPoP-bound JWT grant. {{minimal-implementation}} lists each
 party's responsibilities.
-
-Support for the following features is optional.
-
-* A separate CAI ({{evidence-sources}}).
-* Chains anchored to an OAuth grant, as in this example. They can
-  continue after the user logs out ({{chain-anchor}}).
-* Revocation of part of a chain ({{chain-termination}}).
-* Limits other than the required hop-count limit for each chain
-  ({{continuation-limits}}).
-* Idempotent retry ({{replay-prevention}}).
 
 # Conventions and Definitions {#conventions-and-definitions}
 
@@ -555,27 +540,48 @@ claims not defined here. The assertion grants no downstream authority
 
 # Multi-Hop Cross-Domain Access {#multi-hop-access}
 
+Multi-hop cross-domain access extends ID-JAG cross-domain access
+(Section 4 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}) by
+defining how a workload obtains an ID-JAG for the next hop. A client
+obtains an ID-JAG and redeems it at the first RAS. A workload associated
+with the resulting authorization then obtains its own ID-JAG for the next
+RAS, and so on. The same IdP issues every ID-JAG, for the same user.
+
+Each ID-JAG in a chain is one hop, identified by its continuation handle.
+A RAS can establish a separate authorization each time it accepts the same
+ID-JAG, and decides separately whether each one permits continuation
+({{ras-authorizations}}).
+
 The exchange and redemption procedures in Sections 4.3 and 4.4 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}} apply at each hop
 unless the continuation profile specifies otherwise.
 
-1. In the root exchange, the IdP establishes a chain and issues a root
-   ID-JAG containing a continuation handle ({{root-exchange}}).
-2. A continuation-aware RAS accepts the ID-JAG. If it permits
+The first two steps establish the chain and the first RAS authorization.
+
+1. The root client requests an ID-JAG from the IdP. If the IdP permits
+   continuation, it establishes a chain and includes a continuation handle
+   in the root ID-JAG ({{root-exchange}}).
+2. The root client redeems the ID-JAG at a RAS. If that RAS permits
    continuation, it binds the handle to the resulting authorization
    ({{id-jag-processing}}).
-3. The CAI uses that binding to issue an assertion to the continuing
-   client ({{assertion-issuance}}).
-4. In the continuation exchange, the IdP validates the assertion and
-   evaluates the client's request under the chain authorization and
-   current policy. If both permit the request, the IdP issues an onward
-   ID-JAG containing a new handle ({{continuation-exchange}}).
-5. The client redeems that ID-JAG at the target RAS
+
+The next three steps continue the chain to another RAS.
+
+{: start="3"}
+3. The workload requests an assertion from the CAI. The CAI verifies the
+   workload's association with the authorization and the handle binding,
+   and issues an assertion bound to the workload's key
+   ({{assertion-issuance}}).
+4. The workload presents the assertion to the IdP and requests access at
+   the target RAS. If the chain authorization and current policy permit
+   the request, the IdP issues an onward ID-JAG containing a new handle
+   ({{continuation-exchange}}).
+5. The workload redeems the onward ID-JAG at the target RAS for an access
+   token, using the DPoP-bound JWT grant and the same key
    ({{id-jag-redemption}}).
 
-If the target RAS permits continuation, it binds the new handle to
-the resulting authorization. A workload can then obtain an assertion
-for the new hop and continue from it.
+If the target RAS also permits continuation, it binds the new handle as in
+step 2, and steps 3 through 5 can repeat from the new hop.
 
 {{errors-and-lost-responses}} covers errors and lost responses.
 {{authorization-and-lifetime}} defines chain authorization, lifetime,
@@ -2557,6 +2563,16 @@ and the hop-count limit for each chain, even for concurrent requests
 {{co-located-gateway}} shows the requests and responses, starting from a
 refresh token. If the IdP supports only session-anchored chains, the
 root client presents an identity assertion instead.
+
+Support for the following features is optional.
+
+* A separate CAI ({{evidence-sources}}).
+* Chains anchored to an OAuth grant, which can continue after the user
+  logs out ({{chain-anchor}}).
+* Revocation of part of a chain ({{chain-termination}}).
+* Limits other than the required hop-count limit for each chain
+  ({{continuation-limits}}).
+* Idempotent retry ({{replay-prevention}}).
 
 ## Client Registration and Provisioning {#client-registration}
 
