@@ -5,8 +5,8 @@
 Web Authorization Protocol                                 K. McGuinness
 Internet-Draft                                               Independent
 Intended status: Standards Track                              A. Parecki
-Expires: 3 July 2027                                                Okta
-                                                        30 December 2026
+Expires: 4 July 2027                                                Okta
+                                                        31 December 2026
 
 
       Identity Continuation Assertion for OAuth 2.0 Token Exchange
@@ -63,7 +63,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 3 July 2027.
+   This Internet-Draft will expire on 4 July 2027.
 
 Copyright Notice
 
@@ -210,10 +210,6 @@ Table of Contents
    It redeems that grant at the first API's Resource Authorization
    Server (RAS) for an access token.
 
-   This specification assumes that each API's RAS trusts the same IdP
-   and that the IdP can identify the user to each RAS, even when the
-   APIs use different subject identifiers.
-
    The workload that makes the next call cannot redeem a grant issued to
    another client, and may have neither the user's identity assertion
    nor a refresh token.  Exchanging its caller's access token at the IdP
@@ -224,29 +220,25 @@ Table of Contents
    This specification adds two steps that let the workload obtain its
    own grant for the same user.
 
-   1.  The workload requests an Identity Continuation Assertion (ICA)
-       from a Continuation Assertion Issuer (CAI) trusted by the IdP.
-       The CAI binds the assertion to the workload's key.  The RAS that
-       accepted the earlier ID-JAG can act as the CAI.
+   1.  The workload requests an Identity Continuation Assertion
+       (continuation assertion) from a Continuation Assertion Issuer
+       (CAI) trusted by the IdP.  The CAI binds it to the workload's
+       key.  The RAS that accepted the earlier ID-JAG can act as the
+       CAI.
 
-   2.  The workload presents the assertion to the IdP in OAuth 2.0 Token
-       Exchange [RFC8693] for an ID-JAG addressed to the next API's RAS.
+   2.  The workload presents the continuation assertion to the IdP in
+       OAuth 2.0 Token Exchange [RFC8693] for an ID-JAG addressed to the
+       next API's RAS, which trusts the same IdP.
 
-   The IdP binds the new ID-JAG to the workload's Demonstrating Proof of
-   Possession (DPoP) key [RFC9449].  The workload uses the DPoP-bound
-   JWT grant (Section 4.5) to redeem the ID-JAG at the next API's RAS
-   for an access token.  If that RAS permits continuation, the same
-   workload or another one can repeat these steps from the new
-   authorization.
+   The IdP binds the new ID-JAG to the workload's key, and the workload
+   redeems it at the next API's RAS for an access token.  If that RAS
+   permits continuation, the same workload or another one can repeat
+   these steps from the new authorization.
 
-   Each credential has a different purpose.  The assertion is evidence
-   for the IdP, the ID-JAG is a grant for a RAS, and only the access
-   token authorizes calls to the API.
-
-   The assertion carries the opaque handle that the IdP placed in the
-   earlier ID-JAG.  The IdP uses the handle to identify the user and the
-   restrictions on continuation.  The CAI attests to three facts the IdP
-   cannot infer from issuance.
+   The continuation assertion carries the opaque handle that the IdP
+   placed in the earlier ID-JAG.  The IdP uses the handle to identify
+   the user and the restrictions on continuation.  The CAI attests to
+   three facts the IdP cannot infer from issuance.
 
    *  The RAS accepted the earlier ID-JAG.
 
@@ -271,13 +263,6 @@ Table of Contents
    decides what access to grant and, if it implements continuation,
    whether to permit continuation from the resulting authorization.
 
-   The evidence linking a workload to an authorization depends on the
-   request or task (Section 4.3.2).  For example, a gateway called by a
-   coding assistant presents the assistant's access token to the CAI.
-   The assistant need not know which APIs the gateway calls.
-   Section 1.2 shows the three token requests the gateway makes to
-   access an issue tracker.
-
 1.1.  Relationship to Other Specifications
 
 1.1.1.  Identity Assertion JWT Authorization Grant
@@ -290,10 +275,10 @@ Table of Contents
    profile defines how the workload making the next call obtains it.
 
    The client that obtains the first ID-JAG (the root client) uses the
-   base profile unchanged.  The workload requesting the next ID-JAG (the
-   continuing client) uses the base profile's parameters to identify the
-   next RAS and the requested access, but presents a different subject
-   token.
+   base profile unchanged and need not know which APIs later workloads
+   call.  The workload requesting the next ID-JAG (the continuing
+   client) uses the base profile's parameters to identify the next RAS
+   and the requested access, but presents a different subject token.
 
    Each RAS still trusts the IdP, validates ID-JAGs, resolves users, and
    applies local policy.  The ID-JAG format and token type remain
@@ -306,12 +291,13 @@ Table of Contents
       authorization only when policy permits continuation (Section 4.2).
       Other RASes ignore it.
 
-   *  The CAI issues a signed assertion for the authorization.  The
-      continuing client presents it as the subject token (Section 4.4).
+   *  The CAI issues a signed continuation assertion for the
+      authorization.  The continuing client presents it as the subject
+      token (Section 4.4).
 
    *  The IdP binds the resulting ID-JAG (the onward ID-JAG) to the
-      client's DPoP key.  Any RAS accepting it needs the DPoP-bound JWT
-      grant (Section 4.5).
+      client's Demonstrating Proof of Possession (DPoP) key [RFC9449].
+      Any RAS accepting it needs the DPoP-bound JWT grant (Section 4.5).
 
    *  The IdP links each onward ID-JAG to its parent and enforces chain
       authorization and limits (Section 5).
@@ -329,9 +315,9 @@ Table of Contents
    to be available for every new grant.
 
    Section 2.5 of [RFC10092] compares the requested scopes with those of
-   the subject token.  The assertion carries no scope, so the IdP checks
-   the request against the chain authorization and current policy
-   instead (Section 5.1).
+   the subject token.  The continuation assertion carries no scope, so
+   the IdP checks the request against the chain authorization and
+   current policy instead (Section 5.1).
 
 1.1.3.  Transaction Tokens
 
@@ -434,12 +420,12 @@ Table of Contents
        the response, ToolGateway verifies that it trusts that IdP for
        continuation from GatewayRAS (Section 4.3.5).
 
-   5.  At the IdP, ToolGateway presents the assertion to obtain an
-       onward ID-JAG for TrackerRAS with the scope tickets.read
-       (Section 4.4.1).  The IdP uses the handle to identify Alice and
-       the chain.  The chain authorization and current policy determine
-       what ToolGateway can obtain.  The incoming access token's scope,
-       tools.invoke, does not.
+   5.  At the IdP, ToolGateway presents the continuation assertion to
+       obtain an onward ID-JAG for TrackerRAS with the scope
+       tickets.read (Section 4.4.1).  The IdP uses the handle to
+       identify Alice and the chain.  The chain authorization and
+       current policy determine what ToolGateway can obtain.  The
+       incoming access token's scope, tools.invoke, does not.
 
    6.  At TrackerRAS, ToolGateway redeems the onward ID-JAG with the
        DPoP-bound JWT grant (Section 4.5).  TrackerRAS decides what
@@ -451,11 +437,11 @@ Table of Contents
    reusing that token when the conditions in Appendix A.3 are met.
 
    In this example, only the IdP, GatewayRAS, and ToolGateway implement
-   continuation.  GatewayRAS issues assertions from its own state, so
-   the example needs neither a separate CAI nor a Transaction Token.
-   AgentApp needs no changes.  TrackerRAS needs only the base profile
-   and the DPoP-bound JWT grant.  Appendix A.1 lists each party's
-   responsibilities.
+   continuation.  GatewayRAS issues continuation assertions from its own
+   state, so the example needs neither a separate CAI nor a Transaction
+   Token.  AgentApp needs no changes.  TrackerRAS needs only the base
+   profile and the DPoP-bound JWT grant.  Appendix A.1 lists each
+   party's responsibilities.
 
    Support for the following features is optional.
 
@@ -526,10 +512,10 @@ Table of Contents
       (Section 4.2).
 
    Continuing client:  A workload acting as the OAuth client that
-      requests an assertion and an onward ID-JAG.
+      requests a continuation assertion and an onward ID-JAG.
 
    Current actor:  The workload identified by act that presents the
-      assertion.
+      continuation assertion.
 
    Hop:  A node in a chain representing one issued ID-JAG.  Each hop
       except the root has an immutable parent.  Its ancestry is the path
@@ -570,9 +556,9 @@ Table of Contents
 
 3.  The Identity Continuation Assertion
 
-   The CAI issues the assertion (Section 4.3), and the IdP validates it
-   (Section 4.4.4).  The assertion serves as a Token Exchange
-   subject_token [RFC8693] with the token type
+   The CAI issues the continuation assertion (Section 4.3), and the IdP
+   validates it (Section 4.4.4).  The assertion serves as a Token
+   Exchange subject_token [RFC8693] with the token type
    urn:ietf:params:oauth:token-type:identity-continuation.  The JWT
    profile of [RFC7523] does not apply.
 
@@ -913,8 +899,8 @@ Table of Contents
    The CAI MUST set aud to the IdP issuer identifier in the RAS binding
    (Section 4.2).  It MUST NOT accept a requester-supplied IdP audience.
    It MUST NOT issue a renewable credential such as a refresh token with
-   the assertion.  Renewal could bypass a fresh check of the RAS
-   authorization.
+   the continuation assertion.  Renewal could bypass a fresh check of
+   the RAS authorization.
 
 4.3.1.1.  Authentication and Proof of Possession
 
@@ -1297,8 +1283,8 @@ Table of Contents
 
 4.4.  Continuation Exchange at the IdP
 
-   The continuing client exchanges the CAI's assertion for an ID-JAG.
-   It specifies the target RAS and requested access only in this
+   The continuing client exchanges the continuation assertion for an ID-
+   JAG.  It specifies the target RAS and requested access only in this
    exchange.  The IdP needs a way to resolve the client's identifier at
    that RAS (Section 4.4.5.2).
 
@@ -1325,9 +1311,9 @@ Table of Contents
    client maps (Section 4.4.3).
 
    In the following example, the client requests an ID-JAG with the
-   scope tickets.read.  It presents the assertion as the subject_token,
-   authenticates with a separate client_assertion, and signs a fresh
-   proof with the DPoP key it used at the CAI.
+   scope tickets.read.  It presents the continuation assertion as the
+   subject_token, authenticates with a separate client_assertion, and
+   signs a fresh proof with the DPoP key it used at the CAI.
 
    POST /token HTTP/1.1
    Host: idp.example
@@ -2122,8 +2108,8 @@ Table of Contents
 
    Session identifiers from the root subject token, such as sid
    [OIDC.FrontChannelLogout] and the SAML SessionIndex [SAML2.Core],
-   MUST NOT appear in assertions, access tokens conveying a handle, or
-   other handle carriers (Section 4.3.2).
+   MUST NOT appear in continuation assertions, access tokens conveying a
+   handle, or other handle carriers (Section 4.3.2).
 
 5.3.  Chain Termination and Revocation
 
@@ -2311,7 +2297,7 @@ Table of Contents
 
    This specification addresses the following threats.
 
-   *  A stolen assertion or access token (Section 7.1).
+   *  A stolen continuation assertion or access token (Section 7.1).
 
    *  An exposed handle (Section 4.1.3).
 
@@ -2893,37 +2879,41 @@ A.1.  Minimal Implementation
    only root ID-JAGs and ignores handles.  Other participants add the
    following capabilities to the base profile.
 
-   +====================+=============================================+
-   | Party              | Additional support                          |
-   +====================+=============================================+
-   | IdP                | Establish session-anchored chains           |
-   |                    | (Section 4.1), validate assertions and      |
-   |                    | authorize continuations (Section 4.4), and  |
-   |                    | support whole-chain revocation (Section 5). |
-   +--------------------+---------------------------------------------+
-   | Continuation-aware | Advertise support (Section 6.2), bind       |
-   | RAS                | handles and access tokens (Section 4.2),    |
-   |                    | and support jwt-dpop (Section 4.5).         |
-   +--------------------+---------------------------------------------+
-   | CAI                | Issue assertions (Section 4.3).  The RAS    |
-   |                    | can do this from its own state.  A separate |
-   |                    | CAI uses evidence from the RAS              |
-   |                    | (Section 4.3.2.1).                          |
-   +--------------------+---------------------------------------------+
-   | Continuing client  | Make the three requests below and handle    |
-   |                    | errors and lost responses (Section 4.6).    |
-   +--------------------+---------------------------------------------+
-   | Target RAS         | Support jwt-dpop even if it ignores handles |
-   |                    | (Section 4.5).                              |
-   +--------------------+---------------------------------------------+
+      +====================+========================================+
+      | Party              | Additional support                     |
+      +====================+========================================+
+      | IdP                | Establish session-anchored chains      |
+      |                    | (Section 4.1), validate continuation   |
+      |                    | assertions and authorize continuations |
+      |                    | (Section 4.4), and support whole-chain |
+      |                    | revocation (Section 5).                |
+      +--------------------+----------------------------------------+
+      | Continuation-aware | Advertise support (Section 6.2), bind  |
+      | RAS                | handles and access tokens              |
+      |                    | (Section 4.2), and support jwt-dpop    |
+      |                    | (Section 4.5).                         |
+      +--------------------+----------------------------------------+
+      | CAI                | Issue continuation assertions          |
+      |                    | (Section 4.3).  The RAS can do this    |
+      |                    | from its own state.  A separate CAI    |
+      |                    | uses evidence from the RAS             |
+      |                    | (Section 4.3.2.1).                     |
+      +--------------------+----------------------------------------+
+      | Continuing client  | Make the three requests below and      |
+      |                    | handle errors and lost responses       |
+      |                    | (Section 4.6).                         |
+      +--------------------+----------------------------------------+
+      | Target RAS         | Support jwt-dpop even if it ignores    |
+      |                    | handles (Section 4.5).                 |
+      +--------------------+----------------------------------------+
 
-                                 Table 4
+                                  Table 4
 
    The continuing client signs a fresh DPoP proof with the same key for
    each request.
 
-   1.  Request an assertion (Section 4.3.3.1) and check the response
-       (Section 4.3.3.3).
+   1.  Request a continuation assertion (Section 4.3.3.1) and check the
+       response (Section 4.3.3.3).
 
    2.  Verify trust in the IdP (Section 4.3.5), exchange the assertion
        (Section 4.4.1), and check the response (Section 4.4.6).
