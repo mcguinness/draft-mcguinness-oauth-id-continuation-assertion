@@ -716,7 +716,7 @@ Unless a case says otherwise, assume:
   continues from that root itself. The child ID-JAG names the root
   client as the current actor. If another actor continues from that
   child, its ID-JAG nests the root client's actor object unchanged.
-* Sections: 4.1.4, 4.4.4.2, 4.4.5.2, 4.4.5.3, 5.1.
+* Sections: 4.1.1, 4.4.4.2, 4.4.5.2, 4.4.5.3, 5.1.
 
 ### 31. A different actor continues from one branch
 
