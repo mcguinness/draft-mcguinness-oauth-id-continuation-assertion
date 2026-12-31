@@ -512,22 +512,22 @@ Unless a case says otherwise, assume:
   H0 from task state, and returns a Transaction Token that carries H0
   (B.3).
 * Request to the CAI: a Token Exchange request with that Transaction Token
-  as the subject token, client authentication, and a DPoP proof (4.3.3.1).
+  as the subject token, client authentication, and a DPoP proof (4.3.4.1).
 * Response: unless a condition the domain adds for issuing fails, the CAI
   issues an assertion whose handle is H0, whose `act` identifies the actor,
   and whose `cnf` carries the `jkt` thumbprint of the actor's proven key.
   Before issuing, the CAI confirms against the RAS's task state that H0
-  is bound to the active task authorization (4.3.2.1). The CAI does not
+  is bound to the active task authorization (4.3.3.1). The CAI does not
   accept a handle supplied by the scheduler.
 * Resulting state: the IdP reserves the assertion only when it is
   presented and validated.
 * Variant: a RAS that acts as its own CAI resolves the named task to its
   own task authorization and reads H0 from it, with no carrier. It has no
   subject token for Token Exchange, so it uses another issuance method
-  (4.3.4). That method replaces the request parameters, subject token
+  (4.3.5). That method replaces the request parameters, subject token
   types, response format, and error codes. Actor authentication, proof of
-  possession of the key in `cnf`, the conditions of 4.3.1.2, the ban on
-  renewable credentials, and the issuer check of 4.3.5 still apply.
+  possession of the key in `cnf`, the conditions of 4.3.2, the ban on
+  renewable credentials, and the issuer check of 4.3.6 still apply.
 * Variant: the Transaction Token is valid, but its handle differs from
   the handle bound to the task authorization. The CAI returns
   `invalid_request` and issues no assertion.
@@ -544,8 +544,8 @@ Unless a case says otherwise, assume:
   Token but before the CAI processes it. The CAI finds the task
   authorization inactive and returns `invalid_request`. If the task is
   disabled earlier, the service issues no Transaction Token.
-* Sections: 4.2.1, 4.3, 4.3.1, 4.3.1.1, 4.3.1.2, 4.3.2, 4.3.2.1, 4.3.3.1,
-  4.3.3.2, 4.3.3.3, 4.3.3.4, 4.3.4, 4.3.5, 4.4.4.2, 7.2, A.3, B.3.
+* Sections: 4.2.1, 4.3, 4.3.1, 4.3.2, 4.3.3, 4.3.3.1, 4.3.4.1,
+  4.3.4.2, 4.3.4.3, 4.3.4.4, 4.3.5, 4.3.6, 4.4.4.2, 7.2, A.3, B.3.
 
 ### 24. Authorization details in the assertion issuance request
 
@@ -555,13 +555,13 @@ Unless a case says otherwise, assume:
   subject token, client authentication, and a DPoP proof, that also
   includes `authorization_details`.
 * Response: `invalid_request`. The client must not send
-  `authorization_details` to the CAI (4.3.3.1), and the CAI returns
-  `invalid_request` for a prohibited parameter (4.3.3.4).
+  `authorization_details` to the CAI (4.3.4.1), and the CAI returns
+  `invalid_request` for a prohibited parameter (4.3.4.4).
 * Resulting state: no assertion is issued.
 * Contrast: the client requests authorization details in the continuation
   request instead (4.4.1). A request to the CAI that includes `audience`,
   `resource`, or `scope` gets the same response.
-* Sections: 4.3.3.1, 4.3.3.4, 4.4.1.
+* Sections: 4.3.4.1, 4.3.4.4, 4.4.1.
 
 ## Confirmation Claim
 
@@ -690,7 +690,7 @@ Unless a case says otherwise, assume:
   received unmodified on a downstream call. No authenticated state in
   the domain designates it for the request, so the response is
   `access_denied`, even if the RAS has withdrawn the authorization.
-* Sections: 4.3.1.2, 4.3.3.4.
+* Sections: 4.3.2, 4.3.4.4.
 
 ## Delegation and Hop Count
 
@@ -807,7 +807,7 @@ Unless a case says otherwise, assume:
   issuance to stop when the RAS removes the binding, that evidence is not
   sufficient. The CAI checks RAS state or obtains a fresh introspection
   response and returns `invalid_request`.
-* Sections: 4.2, 4.2.1, 4.2.2, 4.3.1.2, 4.3.2, 4.3.2.1, 4.3.3.4, A.3, B.2.2.
+* Sections: 4.2, 4.2.1, 4.2.2, 4.3.2, 4.3.3, 4.3.3.1, 4.3.4.4, A.3, B.2.2.
 
 ### 50. A second ID-JAG for the same user and client
 
@@ -826,7 +826,7 @@ Unless a case says otherwise, assume:
   and the IdP retains A's hop. The CAI can issue an assertion for A's
   hop. The IdP rejects it with `invalid_continuation`. The token for A
   cannot continue on B's chain.
-* Sections: 4.2, 4.2.1, 4.3.1.2 (check 5), 4.3.3.4, 5.3.
+* Sections: 4.2, 4.2.1, 4.3.2 (check 5), 4.3.4.4, 5.3.
 
 ## Gateway Response Processing
 
@@ -864,7 +864,7 @@ Unless a case says otherwise, assume:
   the same in both cases. ToolGateway proceeds if its trusted
   configuration establishes that the IdP supports continuation.
   Otherwise, it stops.
-* Sections: 4.3.3.3, 4.3.4, 4.3.5, 6.1, B.1.4.
+* Sections: 4.3.4.3, 4.3.5, 4.3.6, 6.1, B.1.4.
 
 ### 35. Unexpected token type
 
@@ -874,7 +874,7 @@ Unless a case says otherwise, assume:
   `issued_token_type` is missing or identifies a different token type.
 * Resulting state: ToolGateway does not forward the returned value
   to the next endpoint. ToolGateway's check does not undo issuance.
-* Sections: 4.3.3.3, 4.4.6, B.1.4, B.1.5.
+* Sections: 4.3.4.3, 4.4.6, B.1.4, B.1.5.
 
 ### 36. Missing or mismatched ID-JAG binding
 
@@ -965,7 +965,7 @@ Unless a case says otherwise, assume:
 * Contrast: ToolGateway's policy does not permit this caller to use the
   ticket tool. ToolGateway refuses the request without requesting an
   assertion or using a cached token that covers the request.
-* Sections: 4.3.1.1, 4.4.6, B.1.7.
+* Sections: 4.3.3, 4.4.6, B.1.7.
 
 ## Session Identifiers
 
@@ -1023,7 +1023,7 @@ Unless a case says otherwise, assume:
 * Contrast: GatewayRAS has no trusted mapping for ToolGateway. It
   returns `access_denied` and issues no assertion, so no request
   reaches the IdP.
-* Sections: 4.3.1.2 (check 3), 4.3.3.4, 4.4.3, 4.4.4 (check 4), A.2,
+* Sections: 4.3.2 (check 3), 4.3.4.4, 4.4.3, 4.4.4 (check 4), A.2,
   B.1.4, B.1.5.
 
 ### 47. Two clients map to one actor
@@ -1110,7 +1110,7 @@ Unless a case says otherwise, assume:
   cannot establish from metadata or configuration that the RAS follows
   the binding rules in 4.2. It does not rely on the handle and returns
   `invalid_request`.
-* Sections: 4.2, 4.2.2, 4.3.1.2, 4.3.2, 4.3.2.1, 4.3.3.4, 6.2, 7.2.
+* Sections: 4.2, 4.2.2, 4.3.2, 4.3.3, 4.3.3.1, 4.3.4.4, 6.2, 7.2.
 
 ### 42. Handle placed in another IdP's ID-JAG
 
@@ -1135,7 +1135,7 @@ Unless a case says otherwise, assume:
 * Contrast: the RAS withdraws its last authorization from B's ID-JAGs,
   but the CAI could still accept a cached introspection response for
   one. Configuration that names only A is not sufficient.
-* Sections: 4.2, 4.3.1, 4.3.2.1, 4.3.3.4, 7.2.
+* Sections: 4.2, 4.3.2, 4.3.3.1, 4.3.4.4, 7.2.
 
 ### 43. RAS state unavailable at the CAI
 
@@ -1151,7 +1151,7 @@ Unless a case says otherwise, assume:
   still HTTP 503.
 * Contrast: the CAI reads RAS state and finds no bound handle. The
   response is `invalid_request`.
-* Sections: 4.3.1.2, 4.3.2, 4.3.2.1, 4.3.3.4.
+* Sections: 4.3.2, 4.3.3, 4.3.3.1, 4.3.4.4.
 
 ### 44. Equivalent grant after subtree revocation
 
@@ -1188,7 +1188,7 @@ Unless a case says otherwise, assume:
   TrackerRAS.
 * Contrast: the chain authorization excludes CalendarRAS. The response is
   `access_denied`, and the assertion remains unreserved.
-* Sections: 3.2, 4.3.1.2, 4.4.4.2, 4.4.4.3.
+* Sections: 3.2, 4.3.2, 4.4.4.2, 4.4.4.3.
 
 ## IdP State
 

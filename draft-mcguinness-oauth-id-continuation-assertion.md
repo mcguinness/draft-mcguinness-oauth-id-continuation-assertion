@@ -699,37 +699,28 @@ delivers an ID-JAG, a continuation assertion, or a carrier.
 
 ## Assertion Issuance at the CAI {#assertion-issuance}
 
-Every issuance method requires evidence of RAS acceptance, active
-permission to continue, and the workload's association with the
-authorization.
+A client that continues a RAS authorization requests a continuation
+assertion from the CAI. The CAI authenticates the client, verifies that
+the RAS permits continuation from the authorization and that the client is
+associated with it, and issues an assertion bound to the client's key.
 
-### Issuance Requirements {#issuance-requirements}
+The CAI can issue assertions by Token Exchange
+({{issuance-by-token-exchange}}) or by another method
+({{other-issuance-methods}}). The other requirements in this section apply
+to every method.
 
-The CAI MUST set `aud` to the IdP issuer identifier in the RAS binding
-({{id-jag-processing}}). It MUST NOT accept a requester-supplied IdP
-audience. It MUST NOT issue a renewable credential such as a refresh
-token with the continuation assertion. Renewal could bypass a fresh check
-of the RAS authorization.
-
-#### Authentication and Proof of Possession {#cai-authn-and-pop}
+### Authentication and Proof of Possession {#cai-authn-and-pop}
 
 The client MUST authenticate to the CAI and prove possession of its
 own key. For Token Exchange, it authenticates at the CAI's token
 endpoint (Section 2.3 of {{RFC6749}}) and sends a DPoP proof
-{{RFC9449}}. How the domain authenticates the client is
-deployment-specific.
+{{RFC9449}}.
 
 The CAI MUST bind the assertion to the proven key in `cnf`. If the
 incoming access token is bound to the caller's key, the client can
 use a different key ({{sender-constraint-and-pop}}).
 
-For a direct request, in which the client itself received the access
-token from its caller, the client MUST verify that the caller is
-authorized to request the operation before requesting an assertion or
-using an ID-JAG, access token, or refresh token obtained for an earlier
-call.
-
-#### Issuance Checks {#issuance-checks}
+### Issuance Checks {#issuance-checks}
 
 Before issuing an assertion, the CAI MUST establish that all of the
 following conditions are met.
@@ -769,48 +760,62 @@ following conditions are met.
    handle remains bound to it. Another authorization for the same hop
    cannot substitute.
 
+The CAI MUST set `aud` to the IdP issuer identifier in the RAS binding
+({{id-jag-processing}}). It MUST NOT accept a requester-supplied IdP
+audience. It MUST NOT issue a renewable credential, such as a refresh
+token, with the assertion, because renewal could bypass a fresh check of
+the RAS authorization.
+
 Local restrictions on workload, target, or purpose govern issuance only.
-The assertion names the IdP in `aud` and does not restrict the target.
-The IdP applies chain authorization and current policy to the target
-the workload requests ({{continuation-authorization}}).
+The assertion does not restrict the target. The IdP evaluates the
+requested access against the chain authorization and current policy
+({{continuation-authorization}}).
 
 ### Authorization Evidence {#authorization-evidence}
 
 Each request identifies exactly one RAS authorization. A subject or
-session alone is insufficient. The CAI obtains the bound handle from the
-RAS or a carrier and copies it unchanged ({{continuation-handles}}). It accepts
-carriers only within the RAS's trust domain. The requester can select
-which authorization to continue but cannot supply or override its handle
-separately. The following table lists the evidence for a direct request
-and for the two kinds of assigned work.
+session alone is insufficient. The requester can select which
+authorization to continue but cannot supply or override its handle
+separately. The CAI obtains the bound handle from the RAS or a carrier and
+copies it unchanged ({{continuation-handles}}). It accepts carriers only
+within the RAS's trust domain.
 
-| Request | Evidence | Processing |
-|:--------|:---------|:-----------|
-| Direct ({{co-located-gateway}}) | Incoming access token | If the token is sender-constrained, the resource server first verifies the caller's proof of possession. |
-| Forwarded ({{toolgateway-forwards-request}}) | Carrier derived from the call | The CAI verifies the actor's assignment to the request ({{issuance-checks}}). |
-| Scheduled ({{scheduled-ticket-summary}}) | Durable RAS task authorization | The authenticated actor names the task. The CAI verifies the assignment ({{issuance-checks}}). |
+The evidence depends on the type of request. For a forwarded request or a
+scheduled run, the CAI also verifies the actor's assignment
+({{issuance-checks}}).
 
-The carrier for a forwarded request can be a Transaction Token
-{{I-D.ietf-oauth-transaction-tokens}}. For a scheduled run using Token
-Exchange, the authenticated actor names the task to the domain's
-Transaction Token Service and presents the resulting Transaction Token to
-the CAI. With another issuance method, the actor can name the task to the
-CAI directly ({{other-issuance-methods}}).
+Direct request:
+: The evidence is the access token the client received from its caller
+  ({{co-located-gateway}}). If the token is sender-constrained, the client,
+  as the resource server, first verifies the caller's proof of possession.
 
-Each scheduled run requires a fresh assertion. The client MUST NOT use an
-ID-JAG, or an access token or refresh token from a target RAS, that it
-obtained for an earlier run. For each run, the CAI MUST confirm that the
-task's RAS authorization is active and use the handle bound to it. A
-scheduler-supplied handle cannot establish the binding
-({{authorization-enforcement}}).
+  The client MUST verify that the caller is authorized to request the
+  operation before requesting an assertion or using an ID-JAG, access
+  token, or refresh token obtained for an earlier call.
 
-The RAS can withdraw an authorization or remove its handle binding after
-it produced evidence such as a self-contained token or an introspection
-response. The CAI can rely on earlier evidence only until the token
+Forwarded request:
+: The evidence is a carrier derived from the call, such as a Transaction
+  Token {{I-D.ietf-oauth-transaction-tokens}}
+  ({{toolgateway-forwards-request}}).
+
+Scheduled run:
+: The evidence is a durable task authorization at the RAS
+  ({{scheduled-ticket-summary}}). For Token Exchange, the authenticated
+  actor names the task to the domain's Transaction Token Service and
+  presents the resulting Transaction Token to the CAI.
+
+  Each run requires a fresh assertion. The client MUST NOT use an ID-JAG,
+  or an access token or refresh token from a target RAS, that it obtained
+  for an earlier run. For each run, the CAI MUST confirm that the task's
+  RAS authorization is active and use the handle bound to it, not one
+  supplied by the scheduler ({{authorization-enforcement}}).
+
+After producing evidence such as a self-contained token or an
+introspection response, the RAS can withdraw the authorization or remove
+its handle binding. The CAI can rely on that evidence only until the token
 expires, and only if it knows when that is. If the tenant requires
-issuance to stop on withdrawal, the CAI confirms with the RAS before
-issuing each assertion that the authorization is active and the handle is
-still bound to it.
+issuance to stop on withdrawal, the CAI confirms the authorization and its
+handle binding with the RAS before issuing each assertion.
 
 The assertion's `exp` SHOULD NOT exceed the expiry of the token that
 supports it. Otherwise, the workload could start a continuation after the
@@ -829,10 +834,10 @@ RAS's domain.
 A Transaction Token alone is insufficient, so the CAI verifies its handle
 against one of these sources.
 
-The CAI MUST determine the accepted ID-JAG's issuer from the evidence.
-The handle alone cannot identify it. The CAI can rely on a configured
-issuer only if the same IdP issued every ID-JAG for which the CAI
-could still accept evidence. If actor mapping depends on the chain's
+The CAI MUST determine the accepted ID-JAG's issuer from the evidence,
+because the handle alone cannot identify it. The CAI can rely on a
+configured issuer only if the same IdP issued every ID-JAG for which the
+CAI could still accept evidence. If actor mapping depends on the chain's
 tenant, the evidence also identifies the tenant ({{issuance-checks}}). The
 RAS and the CAI agree how the evidence conveys these values.
 
@@ -840,9 +845,8 @@ Before relying on a handle in a token or introspection response, the
 CAI MUST establish through metadata ({{ras-metadata}}) or configuration
 that the RAS followed {{id-jag-processing}} when producing that evidence. A
 handle in a valid token or active response then shows that the RAS
-accepted the ID-JAG and permits continuation, for as long as
-{{authorization-evidence}} allows the CAI to rely on that evidence. Without
-sufficient evidence, the CAI issues no assertion.
+accepted the ID-JAG and permits continuation, for as long as the CAI can
+rely on that evidence ({{authorization-evidence}}).
 
 ### Issuance by Token Exchange {#issuance-by-token-exchange}
 
@@ -879,10 +883,9 @@ The client MUST NOT include `audience`, `resource`, `scope`,
 requests access at the IdP ({{continuation-request}}). The CAI
 identifies the actor from client authentication ({{cai-authn-and-pop}}).
 
-In the following example, the client presents the access token it received
-from its caller as the subject token. It authenticates with its own
-client assertion and signs the DPoP proof with its own key. For a
-Transaction Token, see {{gateway-cai-request}}.
+In the following example, the client presents its caller's access token
+but uses its own client assertion and DPoP key. For a Transaction Token,
+see {{gateway-cai-request}}.
 
 ~~~
 POST /token HTTP/1.1
@@ -956,9 +959,6 @@ with the following parameters. This specification adds
   ({{RFC8414}}). The CAI MUST set its value to the assertion's `aud`
   claim. The client uses this parameter to identify the IdP without
   decoding the assertion.
-
-The response does not include `refresh_token`
-({{issuance-requirements}}).
 
 Before using the `access_token` value, the client MUST verify that
 `issued_token_type` matches the `requested_token_type` it sent. It then
@@ -1046,21 +1046,22 @@ verification under {{idp-issuer-identifier}}.
 
 ### Validating the IdP Issuer Identifier {#idp-issuer-identifier}
 
+The CAI response identifies the IdP to which the assertion is addressed.
 The client MUST verify, independently of the CAI response, that it trusts
-the identified IdP for continuation before doing either of the following.
+that IdP for continuation before doing either of the following.
 
 * Retrieving authorization server metadata using the returned issuer
   identifier.
 * Sending the assertion or client credentials to the IdP.
+
+Without this check, a compromised CAI could direct the client to a URL
+or token endpoint of its choice.
 
 The client uses local configuration or federation policy to check
 whether it trusts the IdP for continuation from the accepting RAS.
 If the client cannot identify that RAS, it checks whether it trusts
 the IdP for continuation through the CAI. Trust for one RAS alone
 does not extend to a shared CAI.
-
-Without this check, a compromised CAI could direct the client to a URL
-or token endpoint of its choice.
 
 If the IdP publishes metadata, the client retrieves it using the issuer
 identifier and the `oauth-authorization-server` well-known URI suffix
@@ -2097,7 +2098,7 @@ actor has broader access under another chain ({{chain-authorization}}).
 The audience and scope of the incoming access token do not limit onward
 access. A caller can therefore misuse even an uncompromised workload
 that does not check the caller's authorization
-({{cai-authn-and-pop}}). For a forwarded request, the workload that
+({{authorization-evidence}}). For a forwarded request, the workload that
 receives the original call checks the caller's authorization before
 assigning the work.
 
