@@ -804,6 +804,10 @@ Unless a case says otherwise, assume:
   second authorization, so ToolGateway skips the cached token. It
   requests a new assertion and receives `invalid_request` from
   GatewayRAS. It does not call the issue tracker API.
+* Unused assertion variant: ToolGateway holds an unexpired assertion that
+  it obtained for the first authorization and has not presented. It does
+  not present that assertion for a call that uses the second
+  authorization. The IdP cannot detect a client that does.
 * Forwarded request: a separate CAI receives a valid Transaction
   Token carrying H0. The assignment identifies the second
   authorization. The CAI returns `invalid_request` even though the
