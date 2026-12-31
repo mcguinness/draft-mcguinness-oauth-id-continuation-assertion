@@ -102,18 +102,17 @@ Table of Contents
        4.2.1.  RAS Authorizations
        4.2.2.  Handle Disclosure
      4.3.  Assertion Issuance at the CAI
-       4.3.1.  Issuance Requirements
-         4.3.1.1.  Authentication and Proof of Possession
-         4.3.1.2.  Issuance Checks
-       4.3.2.  Authorization Evidence
-         4.3.2.1.  Evidence Sources for a Separate CAI
-       4.3.3.  Issuance by Token Exchange
-         4.3.3.1.  Assertion Request
-         4.3.3.2.  Subject Token Validation
-         4.3.3.3.  Successful Response
-         4.3.3.4.  Error Response
-       4.3.4.  Other Issuance Methods
-       4.3.5.  Validating the IdP Issuer Identifier
+       4.3.1.  Authentication and Proof of Possession
+       4.3.2.  Issuance Checks
+       4.3.3.  Authorization Evidence
+         4.3.3.1.  Evidence Sources for a Separate CAI
+       4.3.4.  Issuance by Token Exchange
+         4.3.4.1.  Assertion Request
+         4.3.4.2.  Subject Token Validation
+         4.3.4.3.  Successful Response
+         4.3.4.4.  Error Response
+       4.3.5.  Other Issuance Methods
+       4.3.6.  Validating the IdP Issuer Identifier
      4.4.  Continuation Exchange at the IdP
        4.4.1.  Continuation Request
        4.4.2.  Authentication and Proof of Possession
@@ -296,7 +295,7 @@ Table of Contents
    context of a request between workloads in one trust domain.  In the
    continuation profile, it can carry the handle to a workload that
    receives a forwarded request or runs a scheduled task
-   (Section 4.3.2).  The workload still needs an ID-JAG to reach another
+   (Section 4.3.3).  The workload still needs an ID-JAG to reach another
    domain.
 
    For domains that do not share a trusted IdP,
@@ -381,11 +380,11 @@ Table of Contents
 
    4.  At GatewayRAS, ToolGateway exchanges the incoming access token
        for an Identity Continuation Assertion bound to its key
-       (Section 4.3.3).  GatewayRAS, acting as the CAI, first checks
+       (Section 4.3.4).  GatewayRAS, acting as the CAI, first checks
        that the authorization is active, permits continuation, and is
        associated with ToolGateway.  Before contacting the IdP named in
        the response, ToolGateway verifies that it trusts that IdP for
-       continuation from GatewayRAS (Section 4.3.5).
+       continuation from GatewayRAS (Section 4.3.6).
 
    5.  At the IdP, ToolGateway presents the continuation assertion to
        obtain an onward ID-JAG for TrackerRAS with the scope
@@ -456,7 +455,7 @@ Table of Contents
 
    Continuation Assertion Issuer (CAI):  An issuer the IdP trusts to
       issue Identity Continuation Assertions for RAS authorizations.  It
-      can be the RAS itself or a separate issuer (Section 4.3.2.1).
+      can be the RAS itself or a separate issuer (Section 4.3.3.1).
 
    Continuation handle (identity_continuation_handle):  An opaque,
       unguessable reference the IdP generates for one hop
@@ -784,36 +783,27 @@ Table of Contents
 
 4.3.  Assertion Issuance at the CAI
 
-   Every issuance method requires evidence of RAS acceptance, active
-   permission to continue, and the workload's association with the
-   authorization.
+   A client that continues a RAS authorization requests a continuation
+   assertion from the CAI.  The CAI authenticates the client, verifies
+   that the RAS permits continuation from the authorization and that the
+   client is associated with it, and issues an assertion bound to the
+   client's key.
 
-4.3.1.  Issuance Requirements
+   The CAI can issue assertions by Token Exchange (Section 4.3.4) or by
+   another method (Section 4.3.5).  The other requirements in this
+   section apply to every method.
 
-   The CAI MUST set aud to the IdP issuer identifier in the RAS binding
-   (Section 4.2).  It MUST NOT accept a requester-supplied IdP audience.
-   It MUST NOT issue a renewable credential such as a refresh token with
-   the continuation assertion.  Renewal could bypass a fresh check of
-   the RAS authorization.
-
-4.3.1.1.  Authentication and Proof of Possession
+4.3.1.  Authentication and Proof of Possession
 
    The client MUST authenticate to the CAI and prove possession of its
    own key.  For Token Exchange, it authenticates at the CAI's token
    endpoint (Section 2.3 of [RFC6749]) and sends a DPoP proof [RFC9449].
-   How the domain authenticates the client is deployment-specific.
 
    The CAI MUST bind the assertion to the proven key in cnf.  If the
    incoming access token is bound to the caller's key, the client can
    use a different key (Section 7.1).
 
-   For a direct request, in which the client itself received the access
-   token from its caller, the client MUST verify that the caller is
-   authorized to request the operation before requesting an assertion or
-   using an ID-JAG, access token, or refresh token obtained for an
-   earlier call.
-
-4.3.1.2.  Issuance Checks
+4.3.2.  Issuance Checks
 
    Before issuing an assertion, the CAI MUST establish that all of the
    following conditions are met.
@@ -826,13 +816,13 @@ Table of Contents
 
    2.  Authentication and proof of possession.  The actor authenticated
        to the CAI and proved possession of the key identified by cnf
-       (Section 4.3.1.1).
+       (Section 4.3.1).
 
    3.  Actor identity.  The CAI sets act.iss and act.sub from a trusted
        mapping of the authenticated actor to the IdP's canonical actor
        identity (Section 4.4.3).  For tenant-specific identities, it
        uses the mapping for the tenant in the RAS binding (Section 4.2,
-       Section 4.3.2.1).
+       Section 4.3.3.1).
 
    4.  Authorization binding.  The handle is bound to this request's RAS
        authorization (Section 4.2.1).  The CAI has authority to attest
@@ -840,7 +830,7 @@ Table of Contents
        establishes the association as follows.
 
        *  For a direct request, the actor received the access token at a
-          resource it operates (Section 4.3.3.2).  The CAI trusts the
+          resource it operates (Section 4.3.4.2).  The CAI trusts the
           actor to have received and validated the call, including any
           required proof of possession (Section 7.1).
 
@@ -851,71 +841,73 @@ Table of Contents
           workloads (Section 12.2 of
           [I-D.ietf-oauth-transaction-tokens]).
 
-   5.  Current authorization.  Permitted evidence (Section 4.3.2,
-       Section 4.3.2.1) shows that this authorization is active and the
+   5.  Current authorization.  Permitted evidence (Section 4.3.3,
+       Section 4.3.3.1) shows that this authorization is active and the
        handle remains bound to it.  Another authorization for the same
        hop cannot substitute.
 
-   Local restrictions on workload, target, or purpose govern issuance
-   only.  The assertion names the IdP in aud and does not restrict the
-   target.  The IdP applies chain authorization and current policy to
-   the target the workload requests (Section 4.4.4.3).
+   The CAI MUST set aud to the IdP issuer identifier in the RAS binding
+   (Section 4.2).  It MUST NOT accept a requester-supplied IdP audience.
+   It MUST NOT issue a renewable credential, such as a refresh token,
+   with the assertion, because renewal could bypass a fresh check of the
+   RAS authorization.
 
-4.3.2.  Authorization Evidence
+   Local restrictions on workload, target, or purpose govern issuance
+   only.  The assertion does not restrict the target.  The IdP evaluates
+   the requested access against the chain authorization and current
+   policy (Section 4.4.4.3).
+
+4.3.3.  Authorization Evidence
 
    Each request identifies exactly one RAS authorization.  A subject or
-   session alone is insufficient.  The CAI obtains the bound handle from
-   the RAS or a carrier and copies it unchanged (Section 4.1.3).  It
-   accepts carriers only within the RAS's trust domain.  The requester
-   can select which authorization to continue but cannot supply or
-   override its handle separately.  The following table lists the
-   evidence for a direct request and for the two kinds of assigned work.
+   session alone is insufficient.  The requester can select which
+   authorization to continue but cannot supply or override its handle
+   separately.  The CAI obtains the bound handle from the RAS or a
+   carrier and copies it unchanged (Section 4.1.3).  It accepts carriers
+   only within the RAS's trust domain.
 
-    +===========+===============+=====================================+
-    | Request   | Evidence      | Processing                          |
-    +===========+===============+=====================================+
-    | Direct    | Incoming      | If the token is sender-constrained, |
-    | (Appendix | access token  | the resource server first verifies  |
-    | B.1)      |               | the caller's proof of possession.   |
-    +-----------+---------------+-------------------------------------+
-    | Forwarded | Carrier       | The CAI verifies the actor's        |
-    | (Appendix | derived from  | assignment to the request           |
-    | B.2.1)    | the call      | (Section 4.3.1.2).                  |
-    +-----------+---------------+-------------------------------------+
-    | Scheduled | Durable RAS   | The authenticated actor names the   |
-    | (Appendix | task          | task.  The CAI verifies the         |
-    | B.3)      | authorization | assignment (Section 4.3.1.2).       |
-    +-----------+---------------+-------------------------------------+
+   The evidence depends on the type of request.  For a forwarded request
+   or a scheduled run, the CAI also verifies the actor's assignment
+   (Section 4.3.2).
 
-                                  Table 1
+   Direct request:  The evidence is the access token the client received
+      from its caller (Appendix B.1).  If the token is sender-
+      constrained, the client, as the resource server, first verifies
+      the caller's proof of possession.
 
-   The carrier for a forwarded request can be a Transaction Token
-   [I-D.ietf-oauth-transaction-tokens].  For a scheduled run using Token
-   Exchange, the authenticated actor names the task to the domain's
-   Transaction Token Service and presents the resulting Transaction
-   Token to the CAI.  With another issuance method, the actor can name
-   the task to the CAI directly (Section 4.3.4).
+      The client MUST verify that the caller is authorized to request
+      the operation before requesting an assertion or using an ID-JAG,
+      access token, or refresh token obtained for an earlier call.
 
-   Each scheduled run requires a fresh assertion.  The client MUST NOT
-   use an ID-JAG, or an access token or refresh token from a target RAS,
-   that it obtained for an earlier run.  For each run, the CAI MUST
-   confirm that the task's RAS authorization is active and use the
-   handle bound to it.  A scheduler-supplied handle cannot establish the
-   binding (Section 7.2).
+   Forwarded request:  The evidence is a carrier derived from the call,
+      such as a Transaction Token [I-D.ietf-oauth-transaction-tokens]
+      (Appendix B.2.1).
 
-   The RAS can withdraw an authorization or remove its handle binding
-   after it produced evidence such as a self-contained token or an
-   introspection response.  The CAI can rely on earlier evidence only
+   Scheduled run:  The evidence is a durable task authorization at the
+      RAS (Appendix B.3).  For Token Exchange, the authenticated actor
+      names the task to the domain's Transaction Token Service and
+      presents the resulting Transaction Token to the CAI.
+
+      Each run requires a fresh assertion.  The client MUST NOT use an
+      ID-JAG, or an access token or refresh token from a target RAS,
+      that it obtained for an earlier run.  For each run, the CAI MUST
+      confirm that the task's RAS authorization is active and use the
+      handle bound to it, not one supplied by the scheduler
+      (Section 7.2).
+
+   After producing evidence such as a self-contained token or an
+   introspection response, the RAS can withdraw the authorization or
+   remove its handle binding.  The CAI can rely on that evidence only
    until the token expires, and only if it knows when that is.  If the
-   tenant requires issuance to stop on withdrawal, the CAI confirms with
-   the RAS before issuing each assertion that the authorization is
-   active and the handle is still bound to it.
+   tenant requires issuance to stop on withdrawal, the CAI confirms the
+   authorization and its handle binding with the RAS before issuing each
+   assertion.
 
    The assertion's exp SHOULD NOT exceed the expiry of the token that
    supports it.  Otherwise, the workload could start a continuation
    after the supporting evidence expires (Section 5.3).
 
-4.3.2.1.  Evidence Sources for a Separate CAI
+4.3.3.1.  Evidence Sources for a Separate CAI
 
    A separate CAI MUST obtain the handle, and evidence that it remains
    bound to the active authorization, from one of the following sources
@@ -931,29 +923,28 @@ Table of Contents
    handle against one of these sources.
 
    The CAI MUST determine the accepted ID-JAG's issuer from the
-   evidence.  The handle alone cannot identify it.  The CAI can rely on
-   a configured issuer only if the same IdP issued every ID-JAG for
-   which the CAI could still accept evidence.  If actor mapping depends
-   on the chain's tenant, the evidence also identifies the tenant
-   (Section 4.3.1.2).  The RAS and the CAI agree how the evidence
+   evidence, because the handle alone cannot identify it.  The CAI can
+   rely on a configured issuer only if the same IdP issued every ID-JAG
+   for which the CAI could still accept evidence.  If actor mapping
+   depends on the chain's tenant, the evidence also identifies the
+   tenant (Section 4.3.2).  The RAS and the CAI agree how the evidence
    conveys these values.
 
    Before relying on a handle in a token or introspection response, the
    CAI MUST establish through metadata (Section 6.2) or configuration
    that the RAS followed Section 4.2 when producing that evidence.  A
    handle in a valid token or active response then shows that the RAS
-   accepted the ID-JAG and permits continuation, for as long as
-   Section 4.3.2 allows the CAI to rely on that evidence.  Without
-   sufficient evidence, the CAI issues no assertion.
+   accepted the ID-JAG and permits continuation, for as long as the CAI
+   can rely on that evidence (Section 4.3.3).
 
-4.3.3.  Issuance by Token Exchange
+4.3.4.  Issuance by Token Exchange
 
    An OAuth authorization server acting as CAI MAY issue assertions by
    Token Exchange [RFC8693] at its token endpoint.  A RAS acting as CAI
    SHOULD support this method.  Clients use the RAS's token_endpoint
    (Section 2 of [RFC8414]) or, for a separate CAI, local configuration.
 
-4.3.3.1.  Assertion Request
+4.3.4.1.  Assertion Request
 
    The client sends a Token Exchange request to the CAI's token endpoint
    (Section 2.1 of [RFC8693]) with the following parameters, each
@@ -977,12 +968,11 @@ Table of Contents
    The client MUST NOT include audience, resource, scope,
    authorization_details, actor_token, or actor_token_type.  The client
    requests access at the IdP (Section 4.4.1).  The CAI identifies the
-   actor from client authentication (Section 4.3.1.1).
+   actor from client authentication (Section 4.3.1).
 
-   In the following example, the client presents the access token it
-   received from its caller as the subject token.  It authenticates with
-   its own client assertion and signs the DPoP proof with its own key.
-   For a Transaction Token, see Appendix B.2.2.
+   In the following example, the client presents its caller's access
+   token but uses its own client assertion and DPoP key.  For a
+   Transaction Token, see Appendix B.2.2.
 
    POST /token HTTP/1.1
    Host: ras.gateway.example
@@ -999,7 +989,7 @@ Table of Contents
      urn%3Aietf%3Aparams%3Aoauth%3Aclient-assertion-type%3Ajwt-bearer
    &client_assertion=<gateway-client-jwt-for-gatewayras>
 
-4.3.3.2.  Subject Token Validation
+4.3.4.2.  Subject Token Validation
 
    The CAI MUST verify that subject_token matches subject_token_type and
    meets the corresponding requirements below.
@@ -1011,7 +1001,7 @@ Table of Contents
 
       The client acts as a resource server (Section 2.3 of [RFC8693]).
       A RAS acting as CAI resolves its own token.  For a separate CAI,
-      see Section 4.3.2.1.
+      see Section 4.3.3.1.
 
    Transaction Token:  The domain's Transaction Token Service issued the
       token.  It is valid for the CAI's trust domain under Section 12.2
@@ -1019,7 +1009,7 @@ Table of Contents
       specified in Section 9.1 of that specification.
 
       *  The token carries the hop's handle in a deployment-specific
-         encoding (Section 4.3.2, Section 4.3.2.1).
+         encoding (Section 4.3.3, Section 4.3.3.1).
 
       *  The token or associated authenticated state identifies the RAS
          authorization being continued.  The handle alone is
@@ -1027,10 +1017,10 @@ Table of Contents
          (Section 4.2.1).
 
    Other token types, including ID-JAGs and Identity Continuation
-   Assertions, fail this check (Section 4.3.3.4).  The CAI does not copy
+   Assertions, fail this check (Section 4.3.4.4).  The CAI does not copy
    the token's subject into the assertion.
 
-4.3.3.3.  Successful Response
+4.3.4.3.  Successful Response
 
    The CAI returns a Token Exchange response (Section 2.2.1 of
    [RFC8693]) with the following parameters.  This specification adds
@@ -1052,11 +1042,9 @@ Table of Contents
       set its value to the assertion's aud claim.  The client uses this
       parameter to identify the IdP without decoding the assertion.
 
-   The response does not include refresh_token (Section 4.3.1).
-
    Before using the access_token value, the client MUST verify that
    issued_token_type matches the requested_token_type it sent.  It then
-   validates the IdP issuer identifier (Section 4.3.5).
+   validates the IdP issuer identifier (Section 4.3.6).
 
    The following is an example of a successful response.
 
@@ -1078,7 +1066,7 @@ Table of Contents
    See Section 3.2 for the decoded assertion and Appendix B.1.4 for the
    client's use of the issuer identifier.
 
-4.3.3.4.  Error Response
+4.3.4.4.  Error Response
 
    The CAI follows Section 5.2 of [RFC6749] and Section 2.2.2 of
    [RFC8693].  The following error codes apply.
@@ -1088,18 +1076,18 @@ Table of Contents
    invalid_request:  The request, subject token, or authorization
       evidence is invalid.  This includes the following cases.
 
-      *  The request contains a prohibited parameter (Section 4.3.3.1).
+      *  The request contains a prohibited parameter (Section 4.3.4.1).
 
-      *  The subject token fails validation (Section 4.3.3.2).  For
+      *  The subject token fails validation (Section 4.3.4.2).  For
          example, it is unknown, expired, revoked, or invalid for the
          client's resource.
 
       *  The CAI cannot verify handle integrity or binding to the
          authorization, or the token carries a different handle
-         (Section 4.3.1.2).
+         (Section 4.3.2).
 
       *  The CAI cannot identify the accepted ID-JAG's issuer or, when
-         needed for actor mapping, the chain's tenant (Section 4.3.2.1).
+         needed for actor mapping, the chain's tenant (Section 4.3.3.1).
 
       *  The authorization is inactive or has no bound handle.
 
@@ -1128,7 +1116,7 @@ Table of Contents
    HTTP 503 (Service Unavailable) instead of invalid_request.  It MAY
    include a Retry-After header field (Section 15.6.4 of [RFC9110]).
 
-4.3.4.  Other Issuance Methods
+4.3.5.  Other Issuance Methods
 
    Other issuance methods can replace only Token Exchange parameters,
    subject token types, response format, and error codes.  For example,
@@ -1137,27 +1125,28 @@ Table of Contents
 
    All other requirements in Section 4.3 apply.  The method supplies the
    IdP issuer identifier matching aud for client verification under
-   Section 4.3.5.
+   Section 4.3.6.
 
-4.3.5.  Validating the IdP Issuer Identifier
+4.3.6.  Validating the IdP Issuer Identifier
 
-   The client MUST verify, independently of the CAI response, that it
-   trusts the identified IdP for continuation before doing either of the
-   following.
+   The CAI response identifies the IdP to which the assertion is
+   addressed.  The client MUST verify, independently of the CAI
+   response, that it trusts that IdP for continuation before doing
+   either of the following.
 
    *  Retrieving authorization server metadata using the returned issuer
       identifier.
 
    *  Sending the assertion or client credentials to the IdP.
 
+   Without this check, a compromised CAI could direct the client to a
+   URL or token endpoint of its choice.
+
    The client uses local configuration or federation policy to check
    whether it trusts the IdP for continuation from the accepting RAS.
    If the client cannot identify that RAS, it checks whether it trusts
    the IdP for continuation through the CAI.  Trust for one RAS alone
    does not extend to a shared CAI.
-
-   Without this check, a compromised CAI could direct the client to a
-   URL or token endpoint of its choice.
 
    If the IdP publishes metadata, the client retrieves it using the
    issuer identifier and the oauth-authorization-server well-known URI
@@ -1470,7 +1459,7 @@ Table of Contents
    does not prevent recovery.  The child remains revoked.
 
    Single use establishes neither RAS acceptance nor evidence freshness
-   (Section 4.3.2).
+   (Section 4.3.3).
 
 4.4.4.3.  Authorization of the Continuation
 
@@ -1536,7 +1525,7 @@ Table of Contents
      |         | of [RFC6749])      |                               |
      +---------+--------------------+-------------------------------+
 
-                                 Table 2
+                                 Table 1
 
    Details-only requests need no default scope.
 
@@ -1584,7 +1573,7 @@ Table of Contents
     |                              | (Section 4.4.6)                 |
     +------------------------------+---------------------------------+
 
-                                 Table 3
+                                 Table 2
 
 4.4.5.1.  Tenant and Authentication Context
 
@@ -1792,7 +1781,7 @@ Table of Contents
 
 4.6.1.  Errors from the CAI
 
-   The client handles errors from the CAI (Section 4.3.3.4) as follows.
+   The client handles errors from the CAI (Section 4.3.4.4) as follows.
 
    invalid_request:  The client corrects the request or obtains a valid
       subject token.  If both are already valid, the client stops,
@@ -1892,7 +1881,7 @@ Table of Contents
 
    If a limit also prevents a new chain, the new root ID-JAG omits the
    handle (Section 4.1.2), so a later request to the CAI fails with
-   invalid_request (Section 4.3.3.4).
+   invalid_request (Section 4.3.4.4).
 
    After the IdP returns invalid_grant, the client can reuse the
    assertion only until expiry.  A new assertion requires all applicable
@@ -2009,7 +1998,7 @@ Table of Contents
    Session identifiers from the root subject token, such as sid
    [OIDC.FrontChannelLogout] and the SAML SessionIndex [SAML2.Core],
    MUST NOT appear in continuation assertions, access tokens conveying a
-   handle, or other handle carriers (Section 4.3.2).
+   handle, or other handle carriers (Section 4.3.3).
 
 5.3.  Chain Termination and Revocation
 
@@ -2047,7 +2036,7 @@ Table of Contents
 
    *  Withdrawal of a RAS authorization or its handle binding.  The CAI
       stops issuing assertions for that authorization once it observes
-      the change (Section 4.3.2).  Withdrawal does not by itself
+      the change (Section 4.3.3).  Withdrawal does not by itself
       invalidate existing assertions or affect other authorizations on
       the hop or its descendants.  The RAS determines whether a derived
       task authorization also ends (Section 4.2.1).
@@ -2094,7 +2083,7 @@ Table of Contents
    this metadata or trusted configuration.  If
    identity_continuation_supported is absent or false, the client can
    proceed only if trusted configuration establishes support.  Support
-   does not establish trust in the IdP (Section 4.3.5).
+   does not establish trust in the IdP (Section 4.3.6).
 
    The following is an excerpt from the metadata of an IdP that supports
    continuation.
@@ -2118,7 +2107,7 @@ Table of Contents
    profile:id-jag-continuation in authorization_grant_profiles_supported
    [I-D.ietf-oauth-identity-assertion-authz-grant].  This indicates
    compliance with Section 4.2.  The base profile alone indicates no
-   binding.  Neither identifies the CAI (Section 4.3.3).
+   binding.  Neither identifies the CAI (Section 4.3.4).
 
    A RAS listing the continuation grant profile MUST also advertise the
    base urn:ietf:params:oauth:grant-profile:id-jag profile, which
@@ -2217,14 +2206,14 @@ Table of Contents
    The caller proves possession of its key when redeeming a DPoP-bound
    ID-JAG.  A continuation-aware RAS binds the access token to that key
    (Section 4.2).  The workload proves possession of its own key at the
-   CAI and IdP (Section 4.3.1.1).  The CAI binds the assertion to the
+   CAI and IdP (Section 4.3.1).  The CAI binds the assertion to the
    workload's key, which need not match the caller's.
 
    Proof of possession alone cannot establish the workload's association
-   with the authorization (Section 4.3.1.2).
+   with the authorization (Section 4.3.2).
 
    *  For direct requests, the resource server verifies any required
-      caller proof (Section 4.3.2) without gaining control of the
+      caller proof (Section 4.3.3) without gaining control of the
       caller's key.  The CAI cannot tell from the token alone whether a
       valid call occurred.  A compromised operator can present any valid
       token for its resource, subject to the remaining checks.
@@ -2256,9 +2245,9 @@ Table of Contents
    The audience and scope of the incoming access token do not limit
    onward access.  A caller can therefore misuse even an uncompromised
    workload that does not check the caller's authorization
-   (Section 4.3.1.1).  For a forwarded request, the workload that
-   receives the original call checks the caller's authorization before
-   assigning the work.
+   (Section 4.3.3).  For a forwarded request, the workload that receives
+   the original call checks the caller's authorization before assigning
+   the work.
 
    A compromised workload that holds a valid token for its API can
    request any access that the chain authorization and current policy
@@ -2279,18 +2268,18 @@ Table of Contents
 
    *  It checks the handle against the specific authorization and
       verifies its authority to attest to the actor's association with
-      that authorization (Section 4.3.1.2).  A scheduler-supplied handle
-      would bypass active task state (Section 4.3.2).
+      that authorization (Section 4.3.2).  A scheduler-supplied handle
+      would bypass active task state (Section 4.3.3).
 
    *  It addresses the assertion to the issuer of the accepted ID-JAG.
       Otherwise a hostile IdP could insert another IdP's handle into its
       grant and cause continuation from a hop the RAS never accepted
-      (Section 4.3.2.1).
+      (Section 4.3.3.1).
 
    *  A separate CAI confirms that the RAS applied the binding rules
       before relying on a handle.  Otherwise a RAS might permit
       continuation simply by copying every handle into its tokens
-      (Section 4.3.2.1).
+      (Section 4.3.3.1).
 
    Preserving root acr and amr prevents an actor from claiming stronger
    authentication to bypass step-up (Section 4.4.5.1).  Targets should
@@ -2350,7 +2339,7 @@ Table of Contents
    evidence.  A compromised RAS could supply another's handle.  For
    isolation, the CAI can select a key per RAS and the IdP can trust
    each key only for that RAS (Section 6.3).  For withdrawal delays, see
-   Section 4.3.2.
+   Section 4.3.3.
 
 7.6.  Actor Chain Integrity
 
@@ -2463,7 +2452,7 @@ Table of Contents
 
    Change controller:  IETF
 
-   Specification Document(s):  This document, Section 4.3.3.3
+   Specification Document(s):  This document, Section 4.3.4.3
 
 9.3.  OAuth URI Registration
 
@@ -2789,7 +2778,7 @@ A.1.  Minimal Implementation
       |                    | (Section 4.3).  The RAS can do this    |
       |                    | from its own state.  A separate CAI    |
       |                    | uses evidence from the RAS             |
-      |                    | (Section 4.3.2.1).                     |
+      |                    | (Section 4.3.3.1).                     |
       +--------------------+----------------------------------------+
       | Continuing client  | Make the three requests below and      |
       |                    | handle errors and lost responses       |
@@ -2799,15 +2788,15 @@ A.1.  Minimal Implementation
       |                    | handles (Section 4.5).                 |
       +--------------------+----------------------------------------+
 
-                                  Table 4
+                                  Table 3
 
    The continuing client signs a fresh DPoP proof with the same key for
    each request.
 
-   1.  Request a continuation assertion (Section 4.3.3.1) and check the
-       response (Section 4.3.3.3).
+   1.  Request a continuation assertion (Section 4.3.4.1) and check the
+       response (Section 4.3.4.3).
 
-   2.  Verify trust in the IdP (Section 4.3.5), exchange the assertion
+   2.  Verify trust in the IdP (Section 4.3.6), exchange the assertion
        (Section 4.4.1), and check the response (Section 4.4.6).
 
    3.  Redeem the ID-JAG (Section 4.5).
@@ -2823,7 +2812,7 @@ A.1.  Minimal Implementation
 
    Support for the following features is optional.
 
-   *  A separate CAI (Section 4.3.2.1).
+   *  A separate CAI (Section 4.3.3.1).
 
    *  Chains anchored to an OAuth grant, which can continue after the
       user logs out (Section 5.2).
@@ -2852,7 +2841,7 @@ A.2.  Client Registration and Provisioning
          metadata shows neither (Section 6.2).
 
       -  The IdPs it trusts for continuation from each RAS or through
-         each CAI (Section 4.3.5).
+         each CAI (Section 4.3.6).
 
       -  If its registrations at the IdP are tenant-specific, trusted
          context for selecting the one for the chain's tenant, such as a
@@ -2864,7 +2853,7 @@ A.2.  Client Registration and Provisioning
       identity (Section 4.4.3).  For direct requests, it needs to know
       which protected resources the client operates.  For forwarded
       requests and scheduled runs, it needs authenticated evidence that
-      the work is assigned to the client (Section 4.3.1.2).
+      the work is assigned to the client (Section 4.3.2).
 
    *  The IdP needs the following.
 
@@ -2897,7 +2886,7 @@ A.3.  Access Token Reuse
       tenant, and source hop.  For direct requests, the same incoming
       access token establishes this.  For a scheduled task, the run also
       has to be the same because each run requires a fresh assertion
-      (Section 4.3.2).  Matching user and target alone can select a
+      (Section 4.3.3).  Matching user and target alone can select a
       sibling hop with different delegation or revocation dependencies.
       Even on one hop, only some authorizations might permit
       continuation (Section 4.2.1).
@@ -3115,7 +3104,7 @@ B.1.4.  ToolGateway requests an assertion from GatewayRAS
              | TrackerRAS | tracker-gw-27                   |
              +------------+---------------------------------+
 
-                                 Table 5
+                                 Table 4
 
    ToolGateway signs a fresh DPoP proof with the same key for each token
    request and each issue tracker API call ([RFC9449]).  It would use
@@ -3124,7 +3113,7 @@ B.1.4.  ToolGateway requests an assertion from GatewayRAS
 
    GatewayRAS also acts as the CAI.  ToolGateway sends the incoming
    access token as subject_token to the token_endpoint in GatewayRAS
-   metadata (Section 4.3.3).  It never sends that token to the IdP or
+   metadata (Section 4.3.4).  It never sends that token to the IdP or
    issue tracker.  It sends neither AgentApp's proof nor a separate
    handle parameter.  The target and scope appear only in the next
    exchange.
@@ -3146,8 +3135,8 @@ B.1.4.  ToolGateway requests an assertion from GatewayRAS
 
    GatewayRAS has registered ToolGateway as the operator of
    https://gateway.example/, the access token's audience.  It checks
-   that the authorization is active and bound to H0 (Section 4.3.1.2).
-   A refreshed token for the same authorization would also qualify.  A
+   that the authorization is active and bound to H0 (Section 4.3.2).  A
+   refreshed token for the same authorization would also qualify.  A
    token from an authorization code grant at GatewayRAS would not.
 
    In the assertion, GatewayRAS sets act.iss to https://gateway.example/
@@ -3171,7 +3160,7 @@ B.1.4.  ToolGateway requests an assertion from GatewayRAS
 
    Before sending the assertion or its credentials to the IdP's
    token_endpoint, ToolGateway makes the following checks in order and
-   stops at the first failure (Section 4.3.3.3, Section 4.3.5).
+   stops at the first failure (Section 4.3.4.3, Section 4.3.6).
 
    1.  Check that issued_token_type is present and matches
        requested_token_type.  ToolGateway need not decode the assertion.
@@ -3376,7 +3365,7 @@ B.2.1.  ToolGateway forwards the request
    The TTS records the authorization the TT represents and
    TicketWorker's assignment to the request.  These selected claims show
    a local encoding of the handle.  This specification defines no
-   carrier schema (Section 4.3.2).
+   carrier schema (Section 4.3.3).
 
    {
      "req_wl": "tool-gateway",
@@ -3414,11 +3403,11 @@ B.2.2.  Continuation Assertion Request to the Gateway CAI
 
    *  It verifies TicketWorker's assignment in the TTS record.  The
       req_wl claim identifies only the requester, ToolGateway
-      (Section 4.3.1.2).
+      (Section 4.3.2).
 
    *  It confirms with GatewayRAS that the authorization is active, the
       handle matches its H0 binding, and https://idp.example/ issued the
-      root ID-JAG (Section 4.3.2.1).
+      root ID-JAG (Section 4.3.3.1).
 
    The CAI binds the assertion to TicketWorker's key.  The assertion
    names https://cai.gateway.example/ in iss and TicketWorker in act.
@@ -3469,7 +3458,7 @@ B.3.  Scheduled Ticket Summary
 
    Alice asks AgentApp to summarize ticket 1234 every morning.  Each run
    starts from a durable task authorization at GatewayRAS
-   (Section 4.3.2).
+   (Section 4.3.3).
 
 B.3.1.  Task Creation
 
@@ -3485,8 +3474,7 @@ B.3.1.  Task Creation
    *  GatewayRAS binds H0 at redemption.  It keeps a durable task
       authorization bound to H0, with its own status and expiry, and
       records the assignment to TicketWorker.  Disabling the task stops
-      assertion issuance even while the chain is active
-      (Section 4.3.1.2).
+      assertion issuance even while the chain is active (Section 4.3.2).
 
 B.3.2.  Scheduled Run
 
@@ -3544,7 +3532,7 @@ C.1.  Questions for Adoption
 
    1.  What evidence should the IdP accept?  The CAI attests to
        acceptance, permission to continue, and the workload's
-       association with the authorization (Section 4.3.1.2).  The IdP
+       association with the authorization (Section 4.3.2).  The IdP
        cannot independently detect a false attestation (Section 7.5).
        Other approaches may suit different deployments.
 
