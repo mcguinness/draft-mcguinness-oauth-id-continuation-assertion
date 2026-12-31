@@ -636,7 +636,8 @@ follows.
    Otherwise, leave the handle unbound.
 3. If the ID-JAG contains `cnf.jkt`, bind the access token to that key
    and set `token_type` to `DPoP` (Section 5 of {{RFC9449}}). Never issue
-   a bearer token in this case, even if the handle remains unbound.
+   a bearer token in this case, including on refresh, even if the
+   handle remains unbound.
 
 The RAS can later remove the handle binding without ending the
 authorization.
@@ -810,10 +811,11 @@ sources in {{evidence-sources}}.
 
 After producing evidence such as a self-contained token or an
 introspection response, the RAS can withdraw the authorization or remove
-its handle binding. The CAI can rely on that evidence only until the token
-expires, and only if it knows when that is. If the tenant requires
-issuance to stop on withdrawal, the CAI confirms the authorization and its
-handle binding with the RAS before issuing each assertion.
+its handle binding. The CAI can rely on a self-contained token or a cached
+introspection response only until the token expires, and only if it knows
+when that is. If the tenant requires issuance to stop on withdrawal, the
+CAI confirms the authorization and its handle binding with the RAS before
+issuing each assertion.
 
 The assertion's `exp` SHOULD NOT exceed the expiry of the token that
 supports it. Otherwise, the workload could start a continuation after the
@@ -1203,8 +1205,8 @@ validation in Section 4.3.3 of
 1. Validate the request and grant type ({{continuation-request}}).
 
    1. All required parameters, including inherited ones, are present.
-      `grant_type`, `requested_token_type`, and `subject_token_type` have
-      the specified values. Neither `actor_token` nor `actor_token_type`
+      `requested_token_type` and `subject_token_type` have the
+      specified values. Neither `actor_token` nor `actor_token_type`
       is present. No listed parameter except `resource` is repeated. Any
       `authorization_details` value is a JSON array of objects.
    2. Each `resource` conforms to Section 2 of {{RFC8707}}.
