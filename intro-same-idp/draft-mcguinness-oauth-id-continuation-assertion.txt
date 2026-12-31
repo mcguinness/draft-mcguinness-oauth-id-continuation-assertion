@@ -230,16 +230,10 @@ Table of Contents
        OAuth 2.0 Token Exchange [RFC8693] for an ID-JAG addressed to the
        next API's RAS, which trusts the same IdP.
 
-   The IdP binds the new ID-JAG to the workload's Demonstrating Proof of
-   Possession (DPoP) key [RFC9449].  The workload uses the DPoP-bound
-   JWT grant (Section 4.5) to redeem the ID-JAG at the next API's RAS
-   for an access token.  If that RAS permits continuation, the same
-   workload or another one can repeat these steps from the new
-   authorization.
-
-   Each credential has a different purpose.  The continuation assertion
-   is evidence for the IdP, the ID-JAG is a grant for a RAS, and only
-   the access token authorizes calls to the API.
+   The IdP binds the new ID-JAG to the workload's key, and the workload
+   redeems it at the next API's RAS for an access token.  If that RAS
+   permits continuation, the same workload or another one can repeat
+   these steps from the new authorization.
 
    The continuation assertion carries the opaque handle that the IdP
    placed in the earlier ID-JAG.  The IdP uses the handle to identify
@@ -302,8 +296,8 @@ Table of Contents
       token (Section 4.4).
 
    *  The IdP binds the resulting ID-JAG (the onward ID-JAG) to the
-      client's DPoP key.  Any RAS accepting it needs the DPoP-bound JWT
-      grant (Section 4.5).
+      client's Demonstrating Proof of Possession (DPoP) key [RFC9449].
+      Any RAS accepting it needs the DPoP-bound JWT grant (Section 4.5).
 
    *  The IdP links each onward ID-JAG to its parent and enforces chain
       authorization and limits (Section 5).
