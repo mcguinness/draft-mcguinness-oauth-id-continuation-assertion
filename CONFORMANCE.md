@@ -35,6 +35,8 @@ Unless a case says otherwise, assume:
   within every limit.
 * The IdP can access reservation, chain, hop, and limit state for the
   request.
+* The IdP retains the state of ended chains, so it can still resolve their
+  handles (5).
 * For assertion issuance cases, the IdP trusts the CAI for the RAS, the
   actor authenticates to the CAI and proves possession of its key, and the
   RAS authorization is active and bound to the handle.
@@ -150,7 +152,8 @@ Unless a case says otherwise, assume:
   the chain's tenant. Its registration remains.
 * Request: the first request again.
 * Response: the original grant, unchanged.
-* Resulting state: unchanged; no hop and no budget consumed.
+* Resulting state: unchanged. The retry records no hop and does not
+  count toward any limit.
 * Contrast: the table compares disabling the client with removing its
   registration in the chain's tenant. When the registration in the chain's
   tenant is removed, the client still authenticates, and may still use this
@@ -204,7 +207,7 @@ Unless a case says otherwise, assume:
   for a hop on the first chain returns `invalid_continuation`. An
   otherwise valid first presentation for a hop on the second chain
   succeeds.
-* Sections: 4.4.4 (check 6), 4.4.4.4, 4.6, 5, 5.1, 5.3, 5.4.
+* Sections: 4.1.2, 4.4.4 (check 6), 4.4.4.4, 4.6, 5, 5.1, 5.3.
 
 ### 8. Tenant withdraws trust in the CAI after issuance
 
@@ -226,12 +229,14 @@ Unless a case says otherwise, assume:
   unexpired. The current time is at or after the assertion's `exp` plus the
   IdP's permitted clock skew.
 * Request: the first request again.
-* Response: `invalid_request`. The assertion fails the freshness check.
+* Response: `invalid_request`. The assertion fails the validity period
+  check.
 * Resulting state: unchanged. The client obtains a fresh assertion, which
   can create another child hop.
 * Contrast: before that time, the response is the original grant,
   unchanged. If the response includes `expires_in`, it gives the grant's
-  remaining lifetime. The retry records no hop and consumes no budget.
+  remaining lifetime. The retry records no hop and does not count
+  toward any limit.
 * Sections: 4.4.4 (check 5), 4.4.4.2, 4.4.4.4, 4.6.4.
 
 ### 10. Grant expired, assertion unexpired
@@ -254,7 +259,7 @@ Unless a case says otherwise, assume:
   time.
 * Resulting state: on success, the assertion is reserved and one child hop
   is recorded.
-* Sections: 4.4.4 (checks 5 and 6), 4.4.4.2, 4.4.4.4, 4.6, 5.4.
+* Sections: 4.4.4 (checks 5 and 6), 4.4.4.2, 4.6, 5.4.
 
 ### 12. Request changed on retry
 
@@ -292,8 +297,8 @@ Unless a case says otherwise, assume:
 * Response: `invalid_client`.
 * Resulting state: the reservation and the issued grant are unchanged.
 * Contrast: with valid client authentication and an invalid DPoP proof,
-  the response is `invalid_dpop_proof`. Check 4 precedes the freshness
-  check (check 5).
+  the response is `invalid_dpop_proof`. Check 4 precedes the validity
+  period check (check 5).
 * Sections: 4.4.4 (checks 4 and 5), 4.4.4.2, 4.4.4.4.
 
 ### 14. DPoP proof is invalid and the chain is revoked
@@ -382,7 +387,8 @@ Unless a case says otherwise, assume:
   assertion is reserved.
 * Request: the same assertion again, with an invalid DPoP proof.
 * Response: `invalid_dpop_proof`, whether or not the IdP offers idempotent
-  retry. The current actor and binding check precedes the replay check.
+  retry. The actor and proof-of-possession check precedes the replay
+  check.
 * Resulting state: the reservation is unchanged, and no hop is recorded.
 * Sections: 4.4.4 (checks 4 and 5), 4.4.4.2, 4.4.4.4.
 
@@ -463,7 +469,7 @@ Unless a case says otherwise, assume:
 * Resulting state: for the failures during validation shown above, a
   503 or request-parameter error creates or modifies no reservation and
   records no hop. A successful retry returns the grant unchanged and
-  consumes no budget.
+  does not count toward any limit.
 * Variant: validation succeeds and the IdP reserves the assertion. Hop
   state then becomes unavailable before the IdP issues a grant. The
   response is HTTP 503 and the reservation remains. A later
@@ -510,8 +516,8 @@ Unless a case says otherwise, assume:
 ### 23. Scheduled task with durable RAS state
 
 * State: the RAS holds a durable task authorization bound to H0 and
-  designating the actor. The scheduler sends the task identifier.
-* Request to the Transaction Token Service: the designated actor
+  assigned to the actor. The scheduler sends the task identifier.
+* Request to the Transaction Token Service: the assigned actor
   authenticates, proves possession of its key, and names the task. The
   service checks that the task is active and assigned to the actor, reads
   H0 from task state, and returns a Transaction Token that carries H0
@@ -697,7 +703,7 @@ Unless a case says otherwise, assume:
   subject token fails validation.
 * Contrast: a workload presents a valid Transaction Token that it
   received unmodified on a downstream call. No authenticated state in
-  the domain designates it for the request, so the response is
+  the domain assigns the request to it, so the response is
   `access_denied`, even if the RAS has withdrawn the authorization.
 * Sections: 4.3.2, 4.3.4.2, 4.3.4.4.
 
@@ -974,7 +980,10 @@ Unless a case says otherwise, assume:
 * Contrast: ToolGateway's policy does not permit this caller to use the
   ticket tool. ToolGateway refuses the request without requesting an
   assertion or using a cached token that covers the request.
-* Sections: 4.3, 4.4.6, B.1.7.
+* Variant: ToolGateway would normally forward the request that its policy
+  does not permit to another workload, or schedule it as a task. It
+  refuses the request without forwarding or scheduling it.
+* Sections: 4.3, 4.4.6, 7.2, B.1.7.
 
 ## Session Identifiers
 
@@ -1005,7 +1014,7 @@ Unless a case says otherwise, assume:
   IdP issues no ID-JAG.
 * Contrast: tenant policy does not permit continuation. The IdP does not
   need the session, so an outage does not affect the response.
-* Sections: 4.1.2, 4.4.7, 5.2.
+* Sections: 4.1.2, 5.2.
 
 ## Actor Mapping
 
@@ -1158,6 +1167,9 @@ Unless a case says otherwise, assume:
   to `true` and a handle, but no `exp`, and it cannot otherwise determine
   the token's expiry. It cannot rely on that response, so the result is
   still HTTP 503.
+* Contrast: introspection is available. A fresh response has `active` set
+  to `true` and the handle, but no `exp`. The CAI can rely on it and
+  issues the assertion if all other checks pass.
 * Contrast: the CAI reads RAS state and finds no bound handle. The
   response is `invalid_request`.
 * Sections: 4.3.2, 4.3.3, 4.3.3.1, 4.3.4.4.
