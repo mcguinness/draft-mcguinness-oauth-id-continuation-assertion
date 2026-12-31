@@ -1583,10 +1583,11 @@ recommends that the client first check the binding against its DPoP key.
 If the client detects that `cnf.jkt` is missing or does not match that
 key, it MUST NOT present the ID-JAG to the target RAS.
 
-The target RAS validates the DPoP proof and returns proof errors as
-described in Section 5 of {{I-D.parecki-oauth-jwt-dpop-grant}}. For a
-missing proof, it returns `invalid_dpop_proof` or, if it requires a nonce,
-`use_dpop_nonce`. This rule takes precedence over Section 9.11.1.2.2 of
+The target RAS validates the DPoP proof, verifies that its key matches
+`cnf.jkt`, and returns any resulting error as described in Section 5 of
+{{I-D.parecki-oauth-jwt-dpop-grant}}. For a missing proof, it returns
+`invalid_dpop_proof` or, if it requires a nonce, `use_dpop_nonce`. This
+rule takes precedence over Section 9.11.1.2.2 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}. A RAS that does not
 implement this specification might return `invalid_grant` instead, as
 that section requires.
