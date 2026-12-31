@@ -3681,11 +3681,11 @@ scheduled task also needs a new task authorization.<a href="#section-4.6.2-2.14.
             <dd style="margin-left: 1.5em" id="section-4.6.3-2.2">
               <p id="section-4.6.3-2.2.1">The client checks that it sent a DPoP proof using the key in the
 ID-JAG's <code>cnf</code> claim and that any client authentication matches the
-ID-JAG's <code>client_id</code>. If either check fails, the client corrects the
-request and presents the same unexpired ID-JAG with a fresh proof of
-the bound key. A proof that uses the wrong key results in this error at
-the target RAS, but in <code>invalid_dpop_proof</code> at the IdP.<a href="#section-4.6.3-2.2.1" class="pilcrow">¶</a></p>
-<p id="section-4.6.3-2.2.2">If the ID-JAG has expired or cannot be used again, the client
+ID-JAG's <code>client_id</code>. If the client can correct the problem, it
+presents the same unexpired ID-JAG again with a fresh proof of the
+bound key. A valid proof that uses the wrong key results in
+<code>invalid_grant</code> at the target RAS and <code>invalid_dpop_proof</code> at the IdP.<a href="#section-4.6.3-2.2.1" class="pilcrow">¶</a></p>
+<p id="section-4.6.3-2.2.2">If the ID-JAG has expired or cannot be used, the client
 exchanges a fresh assertion for a new ID-JAG, which adds a hop. If the
 RAS also rejects the new ID-JAG with <code>invalid_grant</code>, the client stops.<a href="#section-4.6.3-2.2.2" class="pilcrow">¶</a></p>
 </dd>
