@@ -763,8 +763,8 @@ Table of Contents
    process the carrier for continuation.  The RAS decides whether an
    introspection caller needs the handle.  A response contains a handle
    only when it delivers an ID-JAG, a continuation assertion, or a
-   carrier.  A carrier never contains a session identifier
-   (Section 5.2).
+   carrier.  A carrier never contains a session identifier from the root
+   subject token (Section 5.2).
 
 4.3.  Assertion Issuance at the CAI
 
@@ -1266,11 +1266,12 @@ Table of Contents
 
    The IdP then makes the following checks in order and MUST reject the
    request if any check fails.  The first failure, including within a
-   check, determines the error, except as specified in Section 4.4.4.2
-   and Section 4.4.4.3 and for the early DPoP check described after the
-   list.  The error is invalid_request unless otherwise specified.  The
-   assertion and issuer checks replace subject token validation in
-   Section 4.3.3 of [I-D.ietf-oauth-identity-assertion-authz-grant].
+   check, determines the error, except as specified in Section 4.4.4.2,
+   Section 4.4.4.3, and Section 4.4.4.4 and for the early DPoP check
+   described after the list.  The error is invalid_request unless
+   otherwise specified.  The assertion and issuer checks replace subject
+   token validation in Section 4.3.3 of
+   [I-D.ietf-oauth-identity-assertion-authz-grant].
 
    1.  Validate the request and grant type (Section 4.4.1).
 
@@ -2694,12 +2695,12 @@ A.1.  Minimal Implementation
    |                    | uses evidence from the RAS                   |
    |                    | (Section 4.3.3.1).                           |
    +--------------------+----------------------------------------------+
-   | Continuing client  | Check the caller's authorization and         |
-   |                    | use a fresh assertion for each               |
-   |                    | scheduled run (Section 4.3), make the        |
-   |                    | three requests below, and handle             |
-   |                    | errors and lost responses                    |
-   |                    | (Section 4.6).                               |
+   | Continuing client  | For direct requests, check the               |
+   |                    | caller's authorization.  For scheduled       |
+   |                    | tasks, obtain a fresh assertion for          |
+   |                    | each run (Section 4.3).  Make the            |
+   |                    | three requests below and handle errors       |
+   |                    | and lost responses (Section 4.6).            |
    +--------------------+----------------------------------------------+
    | Target RAS         | Support jwt-dpop even if it ignores          |
    |                    | handles (Section 4.5).                       |

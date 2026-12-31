@@ -2273,7 +2273,8 @@ handle to a party unless that party needs to receive, forward, or process
 the carrier for continuation. The RAS decides whether an introspection
 caller needs the handle. A response contains a handle only when it
 delivers an ID-JAG, a continuation assertion, or a carrier. A carrier
-never contains a session identifier (<a href="#chain-anchor" class="auto internal xref">Section 5.2</a>).<a href="#section-4.2.2-2" class="pilcrow">¶</a></p>
+never contains a session identifier from the root subject token
+(<a href="#chain-anchor" class="auto internal xref">Section 5.2</a>).<a href="#section-4.2.2-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -2937,11 +2938,12 @@ ID-JAG (<a href="#actor-and-client-id" class="auto internal xref">Section 4.4.5.
 it returns <code>invalid_client</code> (Section 5.2 of <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>).<a href="#section-4.4.4-1" class="pilcrow">¶</a></p>
 <p id="section-4.4.4-2">The IdP then makes the following checks in order and <span class="bcp14">MUST</span> reject the
 request if any check fails. The first failure, including within a check,
-determines the error, except as specified in <a href="#replay-prevention" class="auto internal xref">Section 4.4.4.2</a> and
-<a href="#continuation-authorization" class="auto internal xref">Section 4.4.4.3</a> and for the early DPoP check described
-after the list. The error is <code>invalid_request</code> unless otherwise specified.
-The assertion and issuer checks replace subject token validation in
-Section 4.3.3 of <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>.<a href="#section-4.4.4-2" class="pilcrow">¶</a></p>
+determines the error, except as specified in <a href="#replay-prevention" class="auto internal xref">Section 4.4.4.2</a>,
+<a href="#continuation-authorization" class="auto internal xref">Section 4.4.4.3</a>, and <a href="#idempotent-retry" class="auto internal xref">Section 4.4.4.4</a> and for the early
+DPoP check described after the list. The error is <code>invalid_request</code> unless
+otherwise specified. The assertion and issuer checks replace subject token
+validation in Section 4.3.3 of
+<span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>.<a href="#section-4.4.4-2" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="section-4.4.4-3">
 <li id="section-4.4.4-3.1">
               <p id="section-4.4.4-3.1.1">Validate the request and grant type (<a href="#continuation-request" class="auto internal xref">Section 4.4.1</a>).<a href="#section-4.4.4-3.1.1" class="pilcrow">¶</a></p>
@@ -4810,7 +4812,7 @@ following to the base profile.<a href="#appendix-A.1-1" class="pilcrow">¶</a></
             </tr>
             <tr>
               <td class="text-left" rowspan="1" colspan="1">Continuing client</td>
-              <td class="text-left" rowspan="1" colspan="1">Check the caller's authorization and use a fresh assertion for each scheduled run (<a href="#assertion-issuance" class="auto internal xref">Section 4.3</a>), make the three requests below, and handle errors and lost responses (<a href="#errors-and-lost-responses" class="auto internal xref">Section 4.6</a>).</td>
+              <td class="text-left" rowspan="1" colspan="1">For direct requests, check the caller's authorization. For scheduled tasks, obtain a fresh assertion for each run (<a href="#assertion-issuance" class="auto internal xref">Section 4.3</a>). Make the three requests below and handle errors and lost responses (<a href="#errors-and-lost-responses" class="auto internal xref">Section 4.6</a>).</td>
             </tr>
             <tr>
               <td class="text-left" rowspan="1" colspan="1">Target RAS</td>
