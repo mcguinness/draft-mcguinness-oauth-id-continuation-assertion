@@ -1919,7 +1919,9 @@ Transaction Token, and an introspection response.<a href="#section-2-6.2.1" clas
         <dd class="break"></dd>
 <dt id="section-2-6.3">Chain:</dt>
         <dd style="margin-left: 1.5em" id="section-2-6.4">
-          <p id="section-2-6.4.1">A tree of hops under one chain authorization.<a href="#section-2-6.4.1" class="pilcrow">¶</a></p>
+          <p id="section-2-6.4.1">A root ID-JAG with a continuation handle and every onward ID-JAG that
+descends from it. Each is one hop, and together they form a tree under
+one chain authorization (<a href="#authorization-and-lifetime" class="auto internal xref">Section 5</a>).<a href="#section-2-6.4.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 <dt id="section-2-6.5">Chain authorization:</dt>
@@ -1932,8 +1934,8 @@ and what authority they may obtain (<a href="#chain-authorization" class="auto i
 <dt id="section-2-6.7">Continuation Assertion Issuer (CAI):</dt>
         <dd style="margin-left: 1.5em" id="section-2-6.8">
           <p id="section-2-6.8.1">An issuer the IdP trusts to issue Identity Continuation Assertions for
-authorizations at a RAS. The RAS can act as the CAI, or the CAI can be
-separate (<a href="#evidence-sources" class="auto internal xref">Section 4.3.2.1</a>).<a href="#section-2-6.8.1" class="pilcrow">¶</a></p>
+RAS authorizations. It can be the RAS itself or a separate issuer
+(<a href="#evidence-sources" class="auto internal xref">Section 4.3.2.1</a>).<a href="#section-2-6.8.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 <dt id="section-2-6.9">Continuation handle (<code>identity_continuation_handle</code>):</dt>
@@ -1944,8 +1946,8 @@ separate (<a href="#evidence-sources" class="auto internal xref">Section 4.3.2.1
         <dd class="break"></dd>
 <dt id="section-2-6.11">Continuation-aware RAS:</dt>
         <dd style="margin-left: 1.5em" id="section-2-6.12">
-          <p id="section-2-6.12.1">A RAS that implements continuation. It decides whether to permit
-continuation from each authorization (<a href="#id-jag-processing" class="auto internal xref">Section 4.2</a>).<a href="#section-2-6.12.1" class="pilcrow">¶</a></p>
+          <p id="section-2-6.12.1">A RAS that can permit continuation by binding a handle to a RAS
+authorization (<a href="#id-jag-processing" class="auto internal xref">Section 4.2</a>).<a href="#section-2-6.12.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 <dt id="section-2-6.13">Continuing client:</dt>
@@ -1956,14 +1958,14 @@ assertion and an onward ID-JAG.<a href="#section-2-6.14.1" class="pilcrow">¶</a
         <dd class="break"></dd>
 <dt id="section-2-6.15">Current actor:</dt>
         <dd style="margin-left: 1.5em" id="section-2-6.16">
-          <p id="section-2-6.16.1">The workload identified by <code>act</code> that presents the continuation
-assertion.<a href="#section-2-6.16.1" class="pilcrow">¶</a></p>
+          <p id="section-2-6.16.1">The continuing client in its role as an actor, identified by the
+outermost <code>act</code> claim.<a href="#section-2-6.16.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 <dt id="section-2-6.17">Hop:</dt>
         <dd style="margin-left: 1.5em" id="section-2-6.18">
-          <p id="section-2-6.18.1">A node in a chain representing one issued ID-JAG. Each hop except the
-root has an immutable parent. Its ancestry is the path to the root.
+          <p id="section-2-6.18.1">One issued ID-JAG as tracked by the IdP in a chain. Each hop except the
+root has one parent, which never changes.
 The OAuth Actor Profile for Delegation <span>[<a href="#I-D.ietf-oauth-actor-profile" class="cite xref">I-D.ietf-oauth-actor-profile</a>]</span>
 uses "hop" for one <code>act</code> object (<a href="#actor-and-client-id" class="auto internal xref">Section 4.4.5.2</a>).<a href="#section-2-6.18.1" class="pilcrow">¶</a></p>
 </dd>
@@ -2005,15 +2007,15 @@ ID-JAG (<a href="#root-exchange-request" class="auto internal xref">Section 4.1.
         <dd class="break"></dd>
 <dt id="section-2-6.31">Tenant:</dt>
         <dd style="margin-left: 1.5em" id="section-2-6.32">
-          <p id="section-2-6.32.1">The administrative boundary within which the chain and CAI trust are
-configured.<a href="#section-2-6.32.1" class="pilcrow">¶</a></p>
+          <p id="section-2-6.32.1">A customer or organization at the IdP (Section 6.1 of
+<span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>). Each chain belongs
+to one tenant, and the IdP configures CAI trust per tenant.<a href="#section-2-6.32.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 <dt id="section-2-6.33">Trust domain:</dt>
         <dd style="margin-left: 1.5em" id="section-2-6.34">
-          <p id="section-2-6.34.1">An administrative boundary within which workloads can be directly
-authenticated (see <span>[<a href="#I-D.ietf-wimse-arch" class="cite xref">I-D.ietf-wimse-arch</a>]</span>). Its identifier is
-deployment-defined.<a href="#section-2-6.34.1" class="pilcrow">¶</a></p>
+          <p id="section-2-6.34.1">A logical grouping of systems that share a common set of security
+controls and policies, as described in <span>[<a href="#I-D.ietf-wimse-arch" class="cite xref">I-D.ietf-wimse-arch</a>]</span>.<a href="#section-2-6.34.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 <dt id="section-2-6.35">Workload:</dt>
