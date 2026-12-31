@@ -1232,9 +1232,6 @@ repeat across services that support continuation.<a href="#section-abstract-2" c
                   <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.1.2.3">
                     <p id="section-toc.1-1.4.2.1.2.3.1"><a href="#section-4.1.3" class="auto internal xref">4.1.3</a>.  <a href="#name-continuation-handles" class="internal xref">Continuation Handles</a></p>
 </li>
-                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.1.2.4">
-                    <p id="section-toc.1-1.4.2.1.2.4.1"><a href="#section-4.1.4" class="auto internal xref">4.1.4</a>.  <a href="#name-root-client" class="internal xref">Root Client</a></p>
-</li>
                 </ul>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.2">
@@ -1925,7 +1922,7 @@ from the chain authorization, which the IdP fixes.<a href="#section-2-6.22.1" cl
         <dd class="break"></dd>
 <dt id="section-2-6.23">Root client:</dt>
         <dd style="margin-left: 1.5em" id="section-2-6.24">
-          <p id="section-2-6.24.1">The client that makes a root exchange (<a href="#root-client" class="auto internal xref">Section 4.1.4</a>).<a href="#section-2-6.24.1" class="pilcrow">¶</a></p>
+          <p id="section-2-6.24.1">The client that makes a root exchange (<a href="#root-exchange-request" class="auto internal xref">Section 4.1.1</a>).<a href="#section-2-6.24.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 <dt id="section-2-6.25">Root exchange:</dt>
@@ -2163,10 +2160,11 @@ continuation-capable.<a href="#section-4.1-1" class="pilcrow">¶</a></p>
 <p id="section-4.1.1-1">The root client sends the Token Exchange request defined in Section 4.3
 of <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>. The subject token
 is an ID Token, a Security Assertion Markup Language (SAML) assertion, or
-a refresh token where supported. This specification adds no request
-parameter. Processing an <code>actor_token</code> is outside the scope of both
-profiles. See <a href="#agentapp-requests-id-jag" class="auto internal xref">Appendix B.1.1</a> for a refresh token exchange and
-the decoded root ID-JAG.<a href="#section-4.1.1-1" class="pilcrow">¶</a></p>
+a refresh token where supported. The client authentication rules in
+Section 9.1 of that profile apply. This specification adds no request
+parameter or proof-of-possession requirement. Processing an <code>actor_token</code>
+is outside the scope of both profiles. See <a href="#agentapp-requests-id-jag" class="auto internal xref">Appendix B.1.1</a>
+for a refresh token exchange and the decoded root ID-JAG.<a href="#section-4.1.1-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="chain-establishment">
@@ -2214,21 +2212,6 @@ from the base64url alphabet (<code>A</code>-<code>Z</code>, <code>a</code>-<code
 possession of a handle as authorization, and accepts one only in a
 continuation assertion. From outside its domain, a RAS accepts a handle
 only in an ID-JAG. RASes, resource servers, and CAIs <span class="bcp14">MUST NOT</span> modify it.<a href="#section-4.1.3-3" class="pilcrow">¶</a></p>
-</section>
-</div>
-<div id="root-client">
-<section id="section-4.1.4">
-          <h4 id="name-root-client">
-<a href="#section-4.1.4" class="section-number selfRef">4.1.4. </a><a href="#name-root-client" class="section-name selfRef">Root Client</a>
-          </h4>
-<p id="section-4.1.4-1">Authentication alone does not make the root client a prior actor. Only the
-root ID-JAG's <code>act</code> claim supplies delegation from the root exchange
-(<a href="#actor-and-client-id" class="auto internal xref">Section 4.4.5.2</a>). The root client can later become an actor by
-continuing the chain itself (<a href="#continuation-exchange" class="auto internal xref">Section 4.4</a>), but only if it meets
-the same issuance checks as any other client (<a href="#issuance-checks" class="auto internal xref">Section 4.3.1.2</a>).<a href="#section-4.1.4-1" class="pilcrow">¶</a></p>
-<p id="section-4.1.4-2">The base profile's client authentication rules apply (Section 9.1 of
-<span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>). The continuation
-profile adds no proof-of-possession requirement to the root exchange.<a href="#section-4.1.4-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -3431,7 +3414,8 @@ handle. The assertion supplies no prior actors.<a href="#section-4.4.5.2-1" clas
 <ul class="normal">
 <li class="normal" id="section-4.4.5.2-2.1">
                 <p id="section-4.4.5.2-2.1.1">Without a prior <code>act</code>, the IdP creates an object for the current
-actor.<a href="#section-4.4.5.2-2.1.1" class="pilcrow">¶</a></p>
+actor. It does not add the root client as a prior actor, because
+authenticating at the root exchange does not make a client an actor.<a href="#section-4.4.5.2-2.1.1" class="pilcrow">¶</a></p>
 </li>
               <li class="normal" id="section-4.4.5.2-2.2">
                 <p id="section-4.4.5.2-2.2.1">If <code>iss</code> and <code>sub</code> in the outermost inherited <code>act</code> object exactly
@@ -3907,12 +3891,12 @@ H0  RAS A
 <a href="#section-5.1" class="section-number selfRef">5.1. </a><a href="#name-chain-authorization" class="section-name selfRef">Chain Authorization</a>
         </h3>
 <p id="section-5.1-1">The chain authorization is fixed when the IdP establishes the chain. It
-identifies the user, the tenant, the root client (<a href="#root-client" class="auto internal xref">Section 4.1.4</a>), the
-authentication context available at the root exchange (<code>auth_time</code>,
-<code>acr</code>, <code>amr</code>), the anchor (<a href="#chain-anchor" class="auto internal xref">Section 5.2</a>), and any maximum chain
-lifetime (<a href="#chain-termination" class="auto internal xref">Section 5.3</a>). It also determines what the chain
-permits: which actors may continue, to which targets, and with what
-access (resources, scopes, and authorization details).<a href="#section-5.1-1" class="pilcrow">¶</a></p>
+identifies the user, the tenant, the root client, the authentication
+context available at the root exchange (<code>auth_time</code>, <code>acr</code>, <code>amr</code>), the
+anchor (<a href="#chain-anchor" class="auto internal xref">Section 5.2</a>), and any maximum chain lifetime
+(<a href="#chain-termination" class="auto internal xref">Section 5.3</a>). It also determines what the chain permits: which
+actors may continue, to which targets, and with what access (resources,
+scopes, and authorization details).<a href="#section-5.1-1" class="pilcrow">¶</a></p>
 <p id="section-5.1-2">Current policy can always deny what the chain permits. A policy change
 <span class="bcp14">MUST NOT</span> expand what an active chain permits, unless the chain
 authorization leaves that choice to current policy
