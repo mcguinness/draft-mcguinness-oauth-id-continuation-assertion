@@ -3788,43 +3788,40 @@ ends every chain with that anchor.<a href="#section-5.3-2.2.1" class="pilcrow">�
 </li>
           <li class="normal" id="section-5.3-2.3">
             <p id="section-5.3-2.3.1">The IdP observes that the tenant has withdrawn permission to continue
-the chain.<a href="#section-5.3-2.3.1" class="pilcrow">¶</a></p>
+the chain. Restoring the permission does not reactivate it.<a href="#section-5.3-2.3.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-5.3-2.4">
             <p id="section-5.3-2.4.1">The IdP revokes the chain. Other chains are unaffected, even with the
 same anchor.<a href="#section-5.3-2.4.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-5.3-3">A tenant can prevent new chains without ending existing ones. If the
-tenant withdraws permission to continue existing chains, those chains end,
-and restoring the permission does not reactivate them.<a href="#section-5.3-3" class="pilcrow">¶</a></p>
-<p id="section-5.3-4">The IdP <span class="bcp14">MUST</span> support administrative chain revocation and <span class="bcp14">MAY</span> revoke a
+<p id="section-5.3-3">The IdP <span class="bcp14">MUST</span> support administrative chain revocation and <span class="bcp14">MAY</span> revoke a
 subtree. Revoking a subtree stops continuation from the selected hop and
 its descendants. In the example in <a href="#authorization-and-lifetime" class="auto internal xref">Section 5</a>, revoking
 the subtree at H1 revokes H1 and H3 and leaves H0 and H2 active. An actor
 can still obtain an equivalent ID-JAG through another active hop, such as
-the parent.<a href="#section-5.3-4" class="pilcrow">¶</a></p>
-<p id="section-5.3-5">The IdP <span class="bcp14">MUST</span> reject continuation from every hop of an ended chain and from
+the parent.<a href="#section-5.3-3" class="pilcrow">¶</a></p>
+<p id="section-5.3-4">The IdP <span class="bcp14">MUST</span> reject continuation from every hop of an ended chain and from
 every revoked hop. Ending a chain or revoking part of it does not
 invalidate previously issued ID-JAGs or access tokens. An unexpired ID-JAG
 can still be redeemed subject to RAS policy. Access tokens and refresh
-tokens can outlast the chain.<a href="#section-5.3-5" class="pilcrow">¶</a></p>
-<p id="section-5.3-6">The following changes alone do not end the chain.<a href="#section-5.3-6" class="pilcrow">¶</a></p>
+tokens can outlast the chain.<a href="#section-5.3-4" class="pilcrow">¶</a></p>
+<p id="section-5.3-5">The following changes alone do not end the chain.<a href="#section-5.3-5" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-5.3-7.1">
-            <p id="section-5.3-7.1.1">Changes to root exchange, actor, or target policy, including which
-clients can establish chains.<a href="#section-5.3-7.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-5.3-6.1">
+            <p id="section-5.3-6.1.1">Changes to root exchange, actor, or target policy, such as preventing
+new chains or changing which clients can establish them.<a href="#section-5.3-6.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-5.3-7.2">
-            <p id="section-5.3-7.2.1">Disabling the user's account at the IdP. While the account is disabled,
-the IdP issues no new ID-JAGs in the user's chains.<a href="#section-5.3-7.2.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-5.3-6.2">
+            <p id="section-5.3-6.2.1">Disabling the user's account at the IdP. While the account is disabled,
+the IdP issues no new ID-JAGs in the user's chains.<a href="#section-5.3-6.2.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-5.3-7.3">
-            <p id="section-5.3-7.3.1">Withdrawal of a RAS authorization or its handle binding. The CAI stops
+          <li class="normal" id="section-5.3-6.3">
+            <p id="section-5.3-6.3.1">Withdrawal of a RAS authorization or its handle binding. The CAI stops
 issuing assertions for that authorization once it observes the change
 (<a href="#authorization-evidence" class="auto internal xref">Section 4.3.3</a>). Withdrawal does not by itself invalidate
 existing assertions or affect other authorizations on the hop or its
-descendants.<a href="#section-5.3-7.3.1" class="pilcrow">¶</a></p>
+descendants.<a href="#section-5.3-6.3.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 </section>
