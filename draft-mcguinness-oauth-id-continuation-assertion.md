@@ -2545,11 +2545,11 @@ ticket 1234 ({{protocol-overview}}). Each starts a new chain at H0.
 
 ## Gateway with a Co-located RAS and CAI {#co-located-gateway}
 
-AgentApp asks ToolGateway to read ticket 1234 for Alice. In steps 1
-through 3 of {{protocol-overview}}, AgentApp obtains an access token
-and calls ToolGateway. In steps 4 through 6, ToolGateway obtains its
-own access token to call the issue tracker. {{agentapp-requests-id-jag}}
-through {{toolgateway-redeems-id-jag}} show these steps in order.
+AgentApp asks ToolGateway to read ticket 1234 for Alice.
+{{agentapp-requests-id-jag}} through {{toolgateway-redeems-id-jag}} show
+steps 1 through 6 of {{protocol-overview}}, one step in each section.
+{{partial-grant}} then shows a request for more access than the chain
+permits.
 
 Each token endpoint returns its result in `access_token`. For an
 ID-JAG or a continuation assertion, `token_type` is `N_A`. Only the
@@ -2739,11 +2739,12 @@ request and each issue tracker API call ({{RFC9449}}). It would use its
 own key even if the incoming token were a bearer token
 ({{sender-constraint-and-pop}}).
 
-GatewayRAS also acts as the CAI. ToolGateway sends the incoming access
-token as `subject_token` to the `token_endpoint` in GatewayRAS metadata
-({{issuance-by-token-exchange}}). It never sends that token to the IdP or
-issue tracker. It sends neither AgentApp's proof nor a separate handle
-parameter. The target and scope appear only in the next exchange.
+The first request goes to GatewayRAS, which also acts as the CAI.
+ToolGateway sends the incoming access token as `subject_token` to the
+`token_endpoint` in GatewayRAS metadata ({{issuance-by-token-exchange}}).
+It never sends that token to the IdP or issue tracker. The request
+contains neither AgentApp's proof nor a separate handle parameter. The
+target and scope appear only in the next exchange.
 
 ~~~
 POST /token HTTP/1.1
@@ -2806,11 +2807,10 @@ stops at the first failure ({{cai-successful-response}},
 
 ### ToolGateway requests an onward ID-JAG from the IdP {#toolgateway-requests-id-jag}
 
-ToolGateway presents the continuation assertion as `subject_token`.
-GatewayRAS returned it in the `access_token` field in
-{{toolgateway-requests-assertion}}. ToolGateway requests `tickets.read` for the
-issue tracker API (`resource`) at TrackerRAS (`audience`). It signs a
-fresh proof with the key it used at GatewayRAS ({{continuation-request}}).
+ToolGateway presents the continuation assertion as `subject_token`. It
+requests `tickets.read` for the issue tracker API (`resource`) at
+TrackerRAS (`audience`) ({{continuation-request}}). The DPoP proof uses the
+key to which GatewayRAS bound the assertion.
 
 ~~~
 POST /token HTTP/1.1
@@ -2879,9 +2879,8 @@ Before contacting TrackerRAS, ToolGateway checks that the onward ID-JAG's
 `cnf.jkt` matches the thumbprint of its DPoP key. It stops if the
 claim is missing or different ({{id-jag-redemption}}).
 
-ToolGateway uses the `jwt-dpop` grant. It passes the `access_token`
-value from the IdP unchanged in `assertion`. The separate
-`client_assertion` authenticates ToolGateway.
+ToolGateway uses the `jwt-dpop` grant and passes the `access_token` value
+from the IdP unchanged in `assertion`.
 
 ~~~
 POST /token HTTP/1.1
@@ -2979,12 +2978,13 @@ See {{errors-and-lost-responses}} for other errors and lost responses.
 
 ## Forwarded Request with a Separate CAI {#forwarded-request}
 
-ToolGateway forwards the request for ticket 1234 to TicketWorker.
-TicketWorker uses its own credentials and DPoP key. It first presents
-a Transaction Token to its configured CAI. The IdP trusts this separate
-Gateway CAI for GatewayRAS in `tenant-123`. TicketWorker then exchanges
-the assertion and redeems the ID-JAG as in {{toolgateway-requests-id-jag}}
-and {{toolgateway-redeems-id-jag}}.
+ToolGateway forwards the request for ticket 1234 to TicketWorker, which
+uses its own credentials and DPoP key. TicketWorker obtains its assertion
+from a separate CAI, the Gateway CAI, which the IdP trusts for GatewayRAS
+in `tenant-123`. TicketWorker never receives AgentApp's access token, so it
+presents a Transaction Token instead. It then exchanges the assertion and
+redeems the ID-JAG as in {{toolgateway-requests-id-jag}} and
+{{toolgateway-redeems-id-jag}}.
 
 ### ToolGateway forwards the request {#toolgateway-forwards-request}
 
@@ -3004,9 +3004,10 @@ ToolGateway         Gateway TTS         GatewayRAS       TicketWorker
 ~~~
 
 The TTS records the authorization the TT represents and TicketWorker's
-assignment to the request. These selected claims show a local encoding
-of the handle. This specification defines no carrier schema
-({{authorization-evidence}}).
+assignment to the request.
+
+The following claims from the TT show a local encoding of the handle. This
+specification defines no carrier schema ({{authorization-evidence}}).
 
 ~~~ json
 {
@@ -3024,7 +3025,6 @@ of the handle. This specification defines no carrier schema
 ### Continuation Assertion Request to the Gateway CAI {#gateway-cai-request}
 
 TicketWorker presents the Transaction Token as `subject_token`.
-It never receives AgentApp's access token.
 
 ~~~
 POST /token HTTP/1.1
@@ -3062,8 +3062,9 @@ verifies that it trusts the CAI for H0's tenant and RAS
 
 ### Continuation to the File Service {#continuation-to-file-service}
 
-In this example, TrackerRAS permits continuation. The chain allows the
-issue tracker API (TrackerAPI) to fetch the ticket's attachment.
+Here, unlike in {{co-located-gateway}}, TrackerRAS implements continuation
+and permits it. The chain allows the issue tracker API (TrackerAPI) to
+fetch the ticket's attachment.
 
 1. TicketWorker redeems the ID-JAG at TrackerRAS, which binds H1 and
    issues a DPoP-bound access token ({{id-jag-processing}}). TicketWorker
@@ -3108,8 +3109,8 @@ starts from a durable task authorization at GatewayRAS
 AgentApp exchanges its refresh token for a new root ID-JAG
 ({{agentapp-requests-id-jag}}), redeems it at GatewayRAS
 ({{agentapp-redeems-id-jag}}), and uses the access token to create
-`task-123` at ToolGateway.
-TicketWorker receives no credential from Alice's grant.
+`task-123` at ToolGateway. TicketWorker receives no credential from
+Alice's grant.
 
 * The IdP anchors the chain to Alice's OAuth grant and limits it to
   `tickets.read` at TrackerRAS. Logout leaves the chain active.
@@ -3144,11 +3145,11 @@ runs need another eligible chain unless policy changes
 
 ### A Target Outside the Chain Authorization {#target-outside-chain}
 
-Before reaching the limit, TicketWorker tries to add the ticket's
-attachment to a summary. It uses a fresh assertion to request
-`files.read` at FilesRAS. The IdP trusts FilesRAS, which
-supports `jwt-dpop`. Tenant policy permits the request, but this chain
-excludes FilesRAS ({{continuation-authorization}}).
+In one run, TicketWorker tries to add the ticket's attachment to the
+summary. It uses a fresh assertion to request `files.read` at FilesRAS.
+The IdP trusts FilesRAS, which supports `jwt-dpop`. Tenant policy permits
+the request, but this chain excludes FilesRAS
+({{continuation-authorization}}).
 
 ~~~
 HTTP/1.1 400 Bad Request
