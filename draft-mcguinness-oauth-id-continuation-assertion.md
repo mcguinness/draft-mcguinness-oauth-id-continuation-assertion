@@ -541,11 +541,11 @@ claims not defined here. The assertion grants no downstream authority
 # Multi-Hop Cross-Domain Access {#multi-hop-access}
 
 Multi-hop cross-domain access extends ID-JAG cross-domain access
-(Section 4 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}) from one
-RAS to several. A client obtains an ID-JAG and redeems it at the first
-RAS. A workload associated with the resulting authorization then obtains
-its own ID-JAG for the next RAS, and so on. The same IdP issues every
-ID-JAG, for the same user.
+(Section 4 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}) by
+defining how a workload obtains an ID-JAG for the next hop. A client
+obtains an ID-JAG and redeems it at the first RAS. A workload associated
+with the resulting authorization then obtains its own ID-JAG for the next
+RAS, and so on. The same IdP issues every ID-JAG, for the same user.
 
 Each ID-JAG in a chain is one hop, identified by its continuation handle.
 A RAS can establish a separate authorization each time it accepts the same
@@ -556,7 +556,7 @@ The exchange and redemption procedures in Sections 4.3 and 4.4 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}} apply at each hop
 unless the continuation profile specifies otherwise.
 
-The first two steps start a chain.
+The first two steps establish the chain and the first RAS authorization.
 
 1. The root client requests an ID-JAG from the IdP. If the IdP permits
    continuation, it establishes a chain and includes a continuation handle
