@@ -42,6 +42,7 @@ author:
 
 normative:
   RFC6749:
+  RFC7515:
   RFC7518:
   RFC7519:
   RFC7523:
@@ -56,6 +57,7 @@ normative:
   RFC9396:
   RFC9449:
   RFC9964:
+  RFC10070:
   I-D.ietf-oauth-identity-assertion-authz-grant:
   I-D.ietf-oauth-transaction-tokens:
   I-D.parecki-oauth-jwt-dpop-grant:
@@ -68,7 +70,7 @@ normative:
   OIDC.FrontChannelLogout:
     title: "OpenID Connect Front-Channel Logout 1.0"
     target: "https://openid.net/specs/openid-connect-frontchannel-1_0.html"
-    date: false
+    date: 2022-09
     author:
       - org: "OpenID Foundation"
   SAML2.Core:
@@ -429,7 +431,7 @@ The examples in this section and {{multi-hop-access}} use the scenario in
 ## JWT Header {#jwt-header}
 
 The assertion is a JWT {{RFC7519}} in JSON Web Signature (JWS) Compact
-Serialization. Its media type is
+Serialization {{RFC7515}}. Its media type is
 `application/oauth-identity-continuation+jwt` ({{iana-considerations}}).
 
 The CAI MUST set the JSON Object Signing and Encryption (JOSE) `typ`
@@ -1169,8 +1171,9 @@ For every authentication method, the IdP applies these rules.
   case-sensitive strings without transformation or canonicalization
   ({{RFC7519}}). It never compares `act` directly to a client identifier.
 
-For {{RFC7523}} authentication, the IdP MUST authorize the client
-assertion's issuer for that client or return `invalid_client`.
+For {{RFC7523}} authentication, as updated by {{RFC10070}}, the IdP MUST
+authorize the client assertion's issuer for that client or return
+`invalid_client`.
 
 In the following example, the CAI and IdP map different client
 identifiers to the same actor ({{toolgateway-requests-id-jag}}). The
@@ -1406,7 +1409,8 @@ revoked.
 
 The IdP constructs the ID-JAG under Section 3.1 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}}. Sections 5.2, 6.2,
-and 6.4 of that profile govern the subject identifier and target tenant.
+and 6.4 of that profile govern the subject identifier, client identifier, and
+target tenant.
 The following claims take their values from the sources shown.
 {{tenant-and-authn-context}} specifies when `tenant` and the
 authentication context are present.
@@ -1888,8 +1892,8 @@ the following metadata parameter.
 
 This parameter does not replace the base profile's metadata. An IdP that
 sets it to `true` also lists `urn:ietf:params:oauth:token-type:id-jag` in
-`identity_chaining_requested_token_types_supported` (Section 7.1 of
-{{I-D.ietf-oauth-identity-assertion-authz-grant}}).
+`identity_chaining_requested_token_types_supported`, as Section 7.1 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}} recommends.
 
 If `identity_continuation_supported` is absent or `false`, the client can
 proceed only if trusted configuration establishes that the IdP supports
@@ -2712,8 +2716,9 @@ is valid and ToolGateway has no cached tracker token it can reuse
 
 ToolGateway now makes three token requests with its own credentials and
 DPoP key. It authenticates to each server with a JWT client assertion
-addressed to that server. The `sub` claim of the client assertion is
-ToolGateway's client identifier there (Section 3 of {{RFC7523}}).
+whose `aud` claim is that server's issuer identifier (Section 4 of
+{{RFC10070}}). The `sub` claim is ToolGateway's client identifier there
+(Section 3 of {{RFC7523}}).
 
 | Server | ToolGateway's client identifier |
 |:-------|:--------------------------------|
