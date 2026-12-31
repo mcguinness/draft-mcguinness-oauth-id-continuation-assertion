@@ -2221,7 +2221,8 @@ Otherwise, leave the handle unbound.<a href="#section-4.2-3.2.1" class="pilcrow"
             <p id="section-4.2-3.3.1">If the ID-JAG contains <code>cnf.jkt</code>, bind the access token to that key
 and set <code>token_type</code> to <code>DPoP</code> (Section 5 of <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>). Never issue
 a bearer token in this case, including on refresh, even if the
-handle remains unbound.<a href="#section-4.2-3.3.1" class="pilcrow">¶</a></p>
+handle remains unbound. On refresh, a confidential client can use a
+different DPoP key, as <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span> allows.<a href="#section-4.2-3.3.1" class="pilcrow">¶</a></p>
 </li>
         </ol>
 <p id="section-4.2-4">The RAS can later remove the handle binding without ending the
