@@ -1871,25 +1871,29 @@ that loses the reservation race ({{replay-prevention}}) fails with
 
 # Metadata and Trust Configuration {#metadata-and-trust}
 
+The IdP and RASes advertise support for continuation in authorization
+server metadata {{RFC8414}}. Support does not establish trust. The client
+decides whether it trusts the IdP ({{idp-issuer-identifier}}), and the IdP
+decides whether it trusts a CAI ({{cai-trust-configuration}}).
+
 ## IdP Metadata {#idp-metadata}
 
 An IdP that supports this specification SHOULD advertise support with
-the following authorization server metadata parameter {{RFC8414}}.
+the following metadata parameter.
 
 `identity_continuation_supported`:
 : OPTIONAL. Boolean, default `false`. Indicates whether the IdP accepts
   the `urn:ietf:params:oauth:token-type:identity-continuation` subject
-  token type and issues continuation-capable ID-JAGs. This flag adds
-  only the continuation capability, so an IdP that sets it also lists
-  the ID-JAG token type `urn:ietf:params:oauth:token-type:id-jag` in
-  `identity_chaining_requested_token_types_supported` (Section 7.1 of
-  {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
+  token type and issues continuation-capable ID-JAGs.
 
-A client can establish that the IdP supports continuation through this
-metadata or trusted configuration. If `identity_continuation_supported`
-is absent or `false`, the client can proceed only if trusted
-configuration establishes support. Support does not establish trust in
-the IdP ({{idp-issuer-identifier}}).
+This parameter does not replace the base profile's metadata. An IdP that
+sets it to `true` also lists `urn:ietf:params:oauth:token-type:id-jag` in
+`identity_chaining_requested_token_types_supported` (Section 7.1 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}}).
+
+If `identity_continuation_supported` is absent or `false`, the client can
+proceed only if trusted configuration establishes that the IdP supports
+continuation.
 
 The following is an excerpt from the metadata of an IdP that supports
 continuation.
@@ -1911,19 +1915,23 @@ continuation.
 
 ## RAS Metadata {#ras-metadata}
 
-A RAS that binds handles MUST list
-`urn:ietf:params:oauth:grant-profile:id-jag-continuation` in
-`authorization_grant_profiles_supported`
-{{I-D.ietf-oauth-identity-assertion-authz-grant}}. This indicates
-compliance with {{id-jag-processing}}. The base profile alone indicates no
-binding. Neither identifies the CAI ({{issuance-by-token-exchange}}).
+A continuation-aware RAS MUST advertise all of the following.
 
-A RAS listing the continuation grant profile MUST also advertise the base
-`urn:ietf:params:oauth:grant-profile:id-jag` profile, which requires
-`jwt-bearer` (Section 7.2 of
-{{I-D.ietf-oauth-identity-assertion-authz-grant}}). It MUST also
-advertise `urn:ietf:params:oauth:grant-type:jwt-dpop` because every
-onward ID-JAG it accepts carries the `cnf` claim ({{id-jag-redemption}}).
+* The continuation grant profile,
+  `urn:ietf:params:oauth:grant-profile:id-jag-continuation`, in
+  `authorization_grant_profiles_supported`. This indicates that the RAS
+  complies with {{id-jag-processing}}.
+* The base profile, `urn:ietf:params:oauth:grant-profile:id-jag`, in the
+  same parameter. The base profile also requires `jwt-bearer` in
+  `grant_types_supported` (Section 7.2 of
+  {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
+* `urn:ietf:params:oauth:grant-type:jwt-dpop` in `grant_types_supported`,
+  because every onward ID-JAG the RAS accepts carries the `cnf` claim
+  ({{id-jag-redemption}}).
+
+A RAS that is not continuation-aware omits the continuation grant profile
+from any metadata it publishes, even if it supports `jwt-dpop`. Neither
+profile identifies the CAI ({{issuance-by-token-exchange}}).
 
 The following is an excerpt from the metadata of a continuation-aware
 RAS. It lists the Token Exchange grant type because it also acts as the
@@ -1947,12 +1955,10 @@ CAI. The IdP obtains the keys that verify its assertions from `jwks_uri`
 }
 ~~~
 
-A RAS that supports `jwt-dpop` but does not implement continuation
-omits the continuation grant profile from any metadata it publishes.
-
 ## CAI Trust Configuration {#cai-trust-configuration}
 
-The IdP configures trust as follows.
+The IdP accepts assertions only from CAIs it is configured to trust. The
+following rules apply.
 
 * The IdP MUST authorize pairings of CAIs and actor identity authorities
   per tenant. Trusting each separately is insufficient
