@@ -696,10 +696,13 @@ associated with it, and issues an assertion bound to the client's key.
 
 For a direct request, the client MUST verify that the caller is authorized
 to request the operation before requesting an assertion or using an
-ID-JAG, access token, or refresh token obtained for an earlier call. Each
-run of a scheduled task requires a fresh assertion. The client MUST NOT
-use an ID-JAG, or an access token or refresh token from a target RAS, that
-it obtained for an earlier run.
+ID-JAG, access token, or refresh token obtained for an earlier call.
+Before forwarding a request or scheduling a task for continuation, the
+workload that received the caller's request MUST make the same check.
+
+Each run of a scheduled task requires a fresh assertion. The client
+MUST NOT use an ID-JAG, or an access token or refresh token from a target
+RAS, that it obtained for an earlier run.
 
 The CAI can issue assertions by Token Exchange
 ({{issuance-by-token-exchange}}) or by another method
@@ -2030,9 +2033,8 @@ the user or actor has broader access under another chain
 ({{chain-authorization}}). The audience and scope of the incoming access
 token do not limit it. A caller can therefore misuse even an uncompromised
 workload that does not check the caller's authorization
-({{assertion-issuance}}). For a forwarded request, the workload that
-receives the original call checks the caller's authorization before
-assigning the work.
+({{assertion-issuance}}). For forwarded or scheduled work, the workload
+that received the caller's request makes this check.
 
 A compromised workload that holds a valid token for its API can request
 any access that the chain authorization and current policy permit it to

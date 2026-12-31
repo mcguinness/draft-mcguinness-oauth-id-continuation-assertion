@@ -974,7 +974,10 @@ Unless a case says otherwise, assume:
 * Contrast: ToolGateway's policy does not permit this caller to use the
   ticket tool. ToolGateway refuses the request without requesting an
   assertion or using a cached token that covers the request.
-* Sections: 4.3, 4.4.6, B.1.7.
+* Variant: ToolGateway would normally forward the request that its policy
+  does not permit to another workload, or schedule it as a task. It
+  refuses the request without forwarding or scheduling it.
+* Sections: 4.3, 4.4.6, 7.2, B.1.7.
 
 ## Session Identifiers
 
