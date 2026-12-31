@@ -2055,7 +2055,8 @@ Table of Contents
       RAS complies with Section 4.2.
 
    *  The base profile, urn:ietf:params:oauth:grant-profile:id-jag, in
-      the same parameter.  The base profile also requires jwt-bearer in
+      the same parameter.  The base profile also requires
+      urn:ietf:params:oauth:grant-type:jwt-bearer in
       grant_types_supported (Section 7.2 of
       [I-D.ietf-oauth-identity-assertion-authz-grant]).
 
