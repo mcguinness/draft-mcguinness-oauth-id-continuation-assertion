@@ -1110,7 +1110,7 @@ Unless a case says otherwise, assume:
   cannot establish from metadata or configuration that the RAS follows
   the binding rules in 4.2. It does not rely on the handle and returns
   `invalid_request`.
-* Sections: 4.2, 4.2.2, 4.3.2, 4.3.3, 4.3.3.1, 4.3.4.4, 6.2, 7.2.
+* Sections: 4.2, 4.2.2, 4.3.2, 4.3.3, 4.3.3.1, 4.3.4.4, 6.2, 7.3.
 
 ### 42. Handle placed in another IdP's ID-JAG
 
@@ -1135,7 +1135,7 @@ Unless a case says otherwise, assume:
 * Contrast: the RAS withdraws its last authorization from B's ID-JAGs,
   but the CAI could still accept a cached introspection response for
   one. Configuration that names only A is not sufficient.
-* Sections: 4.2, 4.3.2, 4.3.3.1, 4.3.4.4, 7.2.
+* Sections: 4.2, 4.3.2, 4.3.3.1, 4.3.4.4, 7.3.
 
 ### 43. RAS state unavailable at the CAI
 

@@ -808,7 +808,7 @@ Scheduled run:
   or an access token or refresh token from a target RAS, that it obtained
   for an earlier run. For each run, the CAI MUST confirm that the task's
   RAS authorization is active and use the handle bound to it, not one
-  supplied by the scheduler ({{authorization-enforcement}}).
+  supplied by the scheduler ({{handle-substitution}}).
 
 After producing evidence such as a self-contained token or an
 introspection response, the RAS can withdraw the authorization or remove
@@ -1151,7 +1151,7 @@ separate client authentication credential does not require one.
 The actor MUST authenticate as an OAuth client whose credential
 resolves to its canonical (`iss`, `sub`) pair. The canonical `iss`
 identifies the actor's identity authority for issuer pairing
-({{request-validation}}, {{pairing-cais}}).
+({{request-validation}}, {{actor-identity-authorities}}).
 
 For every authentication method, the IdP applies these rules.
 
@@ -1963,7 +1963,7 @@ following rules apply.
 
 * The IdP MUST authorize pairings of CAIs and actor identity authorities
   per tenant. Trusting each separately is insufficient
-  ({{pairing-cais}}).
+  ({{actor-identity-authorities}}).
 * The IdP MUST scope CAI trust by issuer, keys, tenant, and the RAS
   whose hops the CAI attests.
 * The IdP MUST determine the tenant from authenticated material and
@@ -2002,24 +2002,35 @@ This specification addresses the following threats.
 
 * A stolen continuation assertion or access token
   ({{sender-constraint-and-pop}}).
-* An exposed handle ({{continuation-handles}}).
 * Compromised or misdirected workloads ({{authorization-enforcement}}).
+* An exposed or substituted handle ({{continuation-handles}},
+  {{handle-substitution}}).
 * Rogue or overly trusted identity authorities
-  ({{actor-identity-authorities}}, {{pairing-cais}}).
+  ({{actor-identity-authorities}}).
 * Compromised RASes or CAIs ({{ras-or-cai-compromise}}).
 * Impersonation or fabricated delegation ({{actor-chain-integrity}}).
 * Token, algorithm, or key substitution ({{token-substitution}}).
 
 ## Sender Constraint and Proof of Possession {#sender-constraint-and-pop}
 
-The caller proves possession of its key when redeeming a DPoP-bound
-ID-JAG. A continuation-aware RAS binds the access token to that key
-({{id-jag-processing}}). The workload proves possession of its own key at
-the CAI and IdP ({{cai-authn-and-pop}}). The CAI binds the
-assertion to the workload's key, which need not match the caller's.
+An attacker that steals a continuation assertion still needs the
+workload's client authentication and DPoP key ({{request-validation}}).
+Each assertion yields at most one grant. After a CAI stops issuing
+assertions, each outstanding one can still yield that grant before it
+expires.
 
-Proof of possession alone cannot establish the workload's association
-with the authorization ({{issuance-checks}}).
+An attacker with a stolen bearer access token needs no key or client
+authentication. It can present the token to an honest workload and induce
+that workload to continue to any permitted target, even beyond the
+token's audience. The workload's own proof succeeds. Binding the access
+token to the caller's key prevents this use of a stolen token alone. A
+continuation-aware RAS binds the token when the caller redeems a
+DPoP-bound ID-JAG ({{id-jag-processing}}).
+
+The CAI binds the assertion to the workload's key, which need not match
+the caller's ({{cai-authn-and-pop}}). Proof of possession alone cannot
+establish the workload's association with the authorization
+({{issuance-checks}}).
 
 * For direct requests, the resource server verifies any required caller
   proof ({{authorization-evidence}}) without gaining control of the
@@ -2029,45 +2040,35 @@ with the authorization ({{issuance-checks}}).
 * For forwarded and scheduled requests, authenticated state identifies
   the assigned actor. The workload does not see the caller's proof.
 
-The consequences of theft depend on the credential.
-
-* With a stolen assertion, an attacker still needs client
-  authentication and the bound key ({{request-validation}}).
-* With a stolen bearer access token, an attacker can induce an honest
-  workload to continue to any permitted target, even beyond the token's
-  audience. The legitimate workload's proof succeeds. Binding the token
-  to the caller's key prevents this use of a stolen token alone.
-
-After the CAI stops issuance, each outstanding assertion can still
-yield one grant before expiry. Single use limits this exposure per
-assertion.
-
 ## Authorization Enforcement {#authorization-enforcement}
 
-The IdP applies the authorization for this chain even if the user or
-actor has broader access under another chain ({{chain-authorization}}).
-
-The audience and scope of the incoming access token do not limit onward
-access. A caller can therefore misuse even an uncompromised workload
-that does not check the caller's authorization
+The chain authorization and current policy limit onward access, even if
+the user or actor has broader access under another chain
+({{chain-authorization}}). The audience and scope of the incoming access
+token do not limit it. A caller can therefore misuse even an uncompromised
+workload that does not check the caller's authorization
 ({{authorization-evidence}}). For a forwarded request, the workload that
 receives the original call checks the caller's authorization before
 assigning the work.
 
 A compromised workload that holds a valid token for its API can request
 any access that the chain authorization and current policy permit it to
-obtain. Recording narrow restrictions in the chain authorization limits
-this exposure.
-
-If the chain authorization leaves actors, targets, or access to
-current policy ({{chain-authorization}}), a later policy change can
-expand the access of an existing chain, including one that outlives
-logout.
+obtain. Narrow restrictions in the chain authorization limit this
+exposure. If the chain authorization leaves actors, targets, or access to
+current policy, a later policy change can expand the access of an existing
+chain, including one that outlives logout.
 
 A looping or compromised workload can exhaust the chain's hop count. A
 rate limit slows exhaustion ({{continuation-limits}}). If ended chains do not
 count toward a limit shared across chains, repeatedly establishing new
 chains can bypass that limit.
+
+Preserving root `acr` and `amr` prevents an actor from claiming
+stronger authentication to bypass step-up
+({{tenant-and-authn-context}}). Targets should also check `auth_time`
+because a grant-anchored chain can outlive logout ({{chain-anchor}}).
+
+## Handle Substitution {#handle-substitution}
 
 A substituted handle could continue the wrong user's chain. The CAI
 guards against this in three ways.
@@ -2084,18 +2085,12 @@ guards against this in three ways.
   relying on a handle. Otherwise a RAS might permit continuation simply
   by copying every handle into its tokens ({{evidence-sources}}).
 
-Preserving root `acr` and `amr` prevents an actor from claiming
-stronger authentication to bypass step-up
-({{tenant-and-authn-context}}). Targets should also check `auth_time`
-because a grant-anchored chain can outlive logout ({{chain-anchor}}).
-
 ## Trust in Actor Identity Authorities {#actor-identity-authorities}
 
-A rogue or overly trusted authority could impersonate actors across
-domains or tenants. Client registration or trusted credential issuer
-configuration determines who can name each actor ({{client-to-actor-mapping}}).
-
-## Pairing CAIs with Actor Identity Authorities {#pairing-cais}
+A rogue or overly trusted identity authority could impersonate actors
+across domains or tenants. Client registration or trusted credential
+issuer configuration determines who can name each actor
+({{client-to-actor-mapping}}).
 
 Independent trust in a CAI and an identity authority could let the CAI
 name actors outside its domain. The IdP checks the tenant's permitted
@@ -2110,8 +2105,8 @@ authentication, proof of possession, and authorization still apply
 
 ## Compromise of a RAS or CAI {#ras-or-cai-compromise}
 
-An issuer identifier alone establishes no trust in keys or pairings,
-even for a co-located CAI. A separate CAI can isolate signing keys, but
+The IdP relies on the CAI's attestation. This specification gives it no
+way to detect a false one. A separate CAI can isolate signing keys, but
 the IdP still receives only one attestation.
 
 * A compromised RAS can fabricate acceptance because the CAI relies on
@@ -2120,28 +2115,24 @@ the IdP still receives only one attestation.
   to its own key. Proof of possession then adds no independent
   protection.
 
-In both cases, the IdP still authenticates the client, matches the
-actor ({{client-to-actor-mapping}}), and enforces chain authorization and
-policy.
-
 The attacker can falsely attest only to a hop whose handle it knows and
-for which the IdP trusts the CAI. The IdP still rejects continuation from
-revoked hops and ended chains. From any other such hop, an attacker that
-also controls a permitted client can reach every target that chain
-authorization and current policy permit, within the chain's limits.
+for which the IdP trusts the CAI. The IdP still authenticates the client,
+matches the actor ({{client-to-actor-mapping}}), and rejects continuation
+from revoked hops and ended chains. From any other hop to which it can
+attest, an attacker that also controls a permitted client can reach every
+target that chain authorization and current policy permit, within the
+chain's limits.
 
-This specification gives the IdP no way to detect a false attestation.
 In response to a compromise, the tenant can withdraw trust in the CAI
 for the affected RASes, which takes effect at the next continuation
-request ({{cai-trust-configuration}}), or the IdP can revoke the affected chains
-({{chain-termination}}). Neither invalidates ID-JAGs or access tokens
-already issued.
+request ({{cai-trust-configuration}}), or the IdP can revoke the affected
+chains ({{chain-termination}}). Neither invalidates ID-JAGs or access
+tokens already issued.
 
-Sharing a CAI issuer and key across RASes obscures which RAS supplied
-evidence. A compromised RAS could supply another's handle. For
-isolation, the CAI can select a key per RAS and the IdP can trust each
-key only for that RAS ({{cai-trust-configuration}}). For withdrawal delays, see
-{{authorization-evidence}}.
+If several RASes share a CAI issuer and key, the IdP cannot tell which RAS
+supplied the evidence, and a compromised RAS could supply another's
+handle. For isolation, the CAI can select a key per RAS and the IdP can
+trust each key only for that RAS ({{cai-trust-configuration}}).
 
 ## Actor Chain Integrity {#actor-chain-integrity}
 
@@ -2161,10 +2152,10 @@ Nested actors are informational (Section 4.1 of {{RFC8693}}).
 
 ## Token Substitution and Signature Validation {#token-substitution}
 
-In {{assertion-format}}, explicit typing prevents substitution of
-another JWT such as an ID-JAG. The algorithm allowlist excludes
-unsigned and symmetric alternatives. Trusted issuer configuration
-prevents attacker-selected verification keys.
+Explicit typing prevents substitution of another JWT such as an ID-JAG.
+The algorithm allowlist excludes unsigned and symmetric alternatives.
+Trusted issuer configuration prevents attacker-selected verification keys
+({{assertion-format}}).
 
 The mandatory-to-implement algorithms ({{jwt-header}}) differ from those of the
 base profile (Section 3 of
