@@ -574,18 +574,17 @@ Unless a case says otherwise, assume:
 * Resulting state: the assertion is reserved; one child hop is recorded.
 * Sections: 3.2, 4.4.4 (check 2), 4.4.4.1.
 
-### 26. Excluded confirmation method in `cnf`
+### 26. Other confirmation method in `cnf`
 
 * State: the assertion's `cnf` claim contains `jkt` and `x5t#S256`.
 * Request: a first presentation, with a DPoP proof for the `jkt` key.
-* Response: `invalid_request`. The assertion fails check 2 (format and
-  signature).
-* Resulting state: no reservation, and no hop is recorded.
-* Contrast: the response is the same if `cnf` contains `jwk`, `jwe`,
-  `kid`, `jku`, or `osc` instead of `x5t#S256`, or contains no `jkt`, and
-  also if the DPoP proof is invalid. Check 2 precedes the DPoP proof
-  check (check 4). If the proof is invalid, an IdP that validates it before
-  the assertion returns `invalid_dpop_proof` instead.
+* Response: success. The IdP uses only `jkt` and ignores `x5t#S256`.
+* Resulting state: the assertion is reserved; one child hop is recorded.
+* Contrast: if `cnf` contains no `jkt`, the assertion fails check 2 (format
+  and signature) with `invalid_request`, and also if the DPoP proof is
+  invalid. Check 2 precedes the DPoP proof check (check 4). If the proof is
+  invalid, an IdP that validates it before the assertion returns
+  `invalid_dpop_proof` instead.
 * Sections: 3.2, 4.4.4 (checks 2 and 4), 4.4.4.1.
 
 ## Signing Keys

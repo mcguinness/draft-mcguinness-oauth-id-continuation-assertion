@@ -522,57 +522,35 @@ the handle lets the IdP identify the user.
 
 `act`:
 : REQUIRED. One actor object (Section 4.1 of {{RFC8693}}) identifying
-  the presenting workload. The CAI attests to that workload's
-  association with the RAS authorization ({{issuance-checks}}).
-  The assertion grants no downstream authority
-  ({{continuation-authorization}}).
-
-  * The `iss` and `sub` members are REQUIRED non-empty strings. These two
-    members alone form the canonical actor identity
-    ({{client-to-actor-mapping}}).
-  * Additional members MAY describe the actor but MUST NOT affect
-    processing defined by this specification unless another
-    specification profiles their use.
-  * Recipients MUST ignore unknown members.
-  * `act` MUST NOT contain `exp`, `nbf`, `aud`, `scope`, `cnf`, or a
-    nested `act` ({{assertion-format}}).
+  the presenting workload. Its `iss` and `sub` members are REQUIRED
+  non-empty strings and alone form the canonical actor identity
+  ({{client-to-actor-mapping}}). It MUST NOT contain a nested `act`
+  ({{actor-chain-integrity}}). The IdP MUST ignore other members unless
+  another specification profiles their use.
 
 `cnf`:
-: REQUIRED. A confirmation claim {{RFC7800}} binding the assertion to
-  the actor's proven key. This specification uses only `jkt`.
-
-  * The `cnf` claim MUST contain the `jkt` member, the JSON Web Key (JWK)
-    SHA-256 thumbprint {{RFC7638}} of the DPoP key {{RFC9449}}
-    ({{sender-constraint-and-pop}}).
-  * The `cnf` claim MUST NOT contain `jwk`, `jwe`, `kid`, `jku`,
-    `x5t#S256`, or `osc`.
-  * The IdP MUST ignore other members it does not understand.
+: REQUIRED. A confirmation claim {{RFC7800}} whose `jkt` member is the JSON
+  Web Key (JWK) SHA-256 thumbprint {{RFC7638}} of the client's DPoP key
+  {{RFC9449}}. The IdP MUST ignore other members.
 
 `iat`, `exp`:
 : REQUIRED. `exp` MUST follow `iat`. The CAI SHOULD NOT issue an
   assertion with a lifetime (`exp - iat`) longer than 300 seconds.
-  The IdP SHOULD accept lifetimes up to 300 seconds. It rejects
-  lifetimes above the maximum it accepts ({{request-validation}}).
+  The IdP SHOULD accept lifetimes up to 300 seconds.
 
 `nbf`:
 : OPTIONAL. If present, processed as {{RFC7519}} specifies.
 
 `jti`:
-: REQUIRED. A replay-detection identifier that MUST be unique per `iss`
-  during the assertion validity window, with negligible probability of
-  collision. It SHOULD contain at least 128 bits of entropy.
+: REQUIRED. An identifier for replay detection. It MUST be unique per
+  `iss` while the assertion is valid and SHOULD contain at least 128 bits
+  of entropy.
 
-The IdP resolves the user from the hop. The assertion MUST NOT contain
-any of the following.
-
-* A top-level `sub`, `auth_time`, `acr`, `amr`, `sid`, or `SessionIndex`
-  claim.
-* The Token Exchange parameters `audience`, `resource`, `scope`,
-  `authorization_details`, or `requested_token_type`. These belong in
-  the request.
-
-Other top-level claims MAY appear but MUST be ignored for validation,
-authorization, and issuance.
+The IdP resolves the user from the hop and takes the requested access from
+the Token Exchange request. The assertion MUST NOT contain a top-level
+`sub`, `sid`, or `SessionIndex` claim. The IdP MUST ignore other top-level
+claims not defined here. The assertion grants no downstream authority
+({{continuation-authorization}}).
 
 # Multi-Hop Cross-Domain Access {#multi-hop-access}
 
@@ -1383,7 +1361,7 @@ The IdP verifies all of the following.
 * `iss`, `aud`, `identity_continuation_handle`, and `jti` are non-empty
   strings. `aud` exactly matches the IdP issuer identifier.
 * `iat`, `exp`, and any `nbf` are NumericDate values.
-* `act` and `cnf` are JSON objects without prohibited members.
+* `act` and `cnf` are JSON objects. `act` has no nested `act`, and
   `cnf.jkt` is a base64url-encoded SHA-256 thumbprint.
 * `alg` identifies an asymmetric signature algorithm the IdP allows
   for this issuer ({{token-substitution}}, {{RFC8725}}). Any RSA signing key
@@ -3423,6 +3401,9 @@ JWT Authorization Grant specifications, on whose work this document builds.
 * For assertion signatures, required support for `ES384` and `PS256` at
   the IdP and at least one of them at the CAI. Set a minimum RSA key size
   of 3072 bits.
+
+* Reduced the claims and members prohibited in assertions. The IdP ignores
+  the others.
 
 * Simplified idempotent retry, revised error codes and precedence, and
   expanded recovery guidance. Specified DPoP proof errors at redemption.
