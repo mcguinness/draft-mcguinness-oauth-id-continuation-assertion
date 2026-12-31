@@ -242,10 +242,10 @@ Table of Contents
 
    Continuation preserves the user's identity across domains.
    Permissions granted at one API do not determine access at the next.
-   The IdP authorizes each new ID-JAG under the chain's restrictions and
-   current policy (Section 5.1), and each RAS decides what access to
-   grant.  Continuation does not establish that the user approved a
-   particular operation.
+   For each continuation, the IdP evaluates the requested access against
+   the chain's restrictions and current policy (Section 5.1).  Each RAS
+   decides what access to grant.  Continuation does not establish that
+   the user approved a particular operation.
 
 1.1.  Relationship to Other Specifications
 
@@ -269,10 +269,10 @@ Table of Contents
    unchanged.  This specification defines no new access token format.
 
    A RAS that does not implement continuation ignores the handle.  The
-   IdP binds each ID-JAG it issues to a continuing client (an onward ID-
-   JAG) to that client's Demonstrating Proof of Possession (DPoP) key
-   [RFC9449], so any RAS that accepts one needs to support the DPoP-
-   bound JWT grant (Section 4.5).
+   IdP binds each ID-JAG issued in a continuation exchange (an onward
+   ID-JAG) to the continuing client's Demonstrating Proof of Possession
+   (DPoP) key [RFC9449].  Any RAS accepting an onward ID-JAG needs to
+   support the DPoP-bound JWT grant (Section 4.5).
 
 1.1.2.  Identity and Authorization Chaining Across Domains
 
