@@ -178,13 +178,6 @@ restrictions and current policy ({{chain-authorization}}). Each RAS
 decides what access to grant and, if it implements continuation, whether
 to permit continuation from the resulting authorization.
 
-The evidence linking a workload to an authorization depends on the
-request or task ({{authorization-evidence}}). For example, a gateway called
-by a coding assistant presents the assistant's access token to the CAI.
-The assistant need not know which APIs the gateway calls.
-{{protocol-overview}} shows the three token requests the gateway makes to
-access an issue tracker.
-
 ## Relationship to Other Specifications {#other-specifications}
 
 ### Identity Assertion JWT Authorization Grant {#id-jag}
@@ -197,9 +190,10 @@ subsequent hop (Section 9.4 of
 profile defines how the workload making the next call obtains it.
 
 The client that obtains the first ID-JAG (the root client) uses the base
-profile unchanged. The workload requesting the next ID-JAG (the
-continuing client) uses the base profile's parameters to identify the
-next RAS and the requested access, but presents a different subject token.
+profile unchanged and need not know which APIs later workloads call. The
+workload requesting the next ID-JAG (the continuing client) uses the base
+profile's parameters to identify the next RAS and the requested access,
+but presents a different subject token.
 
 Each RAS still trusts the IdP, validates ID-JAGs, resolves users, and
 applies local policy. The ID-JAG format and token type remain
