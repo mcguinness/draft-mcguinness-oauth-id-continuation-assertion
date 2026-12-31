@@ -567,9 +567,11 @@ and limits.
 
 ## Root Exchange at the IdP {#root-exchange}
 
-A chain starts with a root ID-JAG containing
-`identity_continuation_handle`. Any ID-JAG with that claim is
-continuation-capable.
+The root exchange is a Token Exchange under the base profile, with no
+change to the request or response format. If the conditions in
+{{chain-establishment}} are met, the IdP also starts a chain and includes
+a continuation handle in the root ID-JAG. An ID-JAG containing the
+`identity_continuation_handle` claim is continuation-capable.
 
 ### Root Exchange Request {#root-exchange-request}
 
