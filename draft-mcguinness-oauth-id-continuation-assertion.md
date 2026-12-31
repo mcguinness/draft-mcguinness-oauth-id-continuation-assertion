@@ -1200,10 +1200,11 @@ Section 4.3.3 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}.
 
 1. Validate the request and grant type ({{continuation-request}}).
 
-   1. The request includes all required parameters with the specified
-      values, and neither `actor_token` nor `actor_token_type`. No listed
-      parameter except `resource` is repeated. Any `authorization_details`
-      value is a JSON array of objects.
+   1. All required parameters, including inherited ones, are present.
+      `grant_type`, `requested_token_type`, and `subject_token_type` have
+      the specified values. Neither `actor_token` nor `actor_token_type`
+      is present. No listed parameter except `resource` is repeated. Any
+      `authorization_details` value is a JSON array of objects.
    2. Each `resource` conforms to Section 2 of {{RFC8707}}.
       Otherwise, return `invalid_target`.
    3. Any `scope` conforms to Section 3.3 of {{RFC6749}}.
@@ -1215,11 +1216,12 @@ Section 4.3.3 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}.
 2. Validate the assertion's format and signature
    ({{assertion-format}}).
 
-3. Verify that the handle identifies a hop issued by this IdP. For the
-   chain's tenant and the RAS audience (`aud`) of the hop's ID-JAG, verify
-   that the IdP trusts the assertion's issuer and signing key and permits
-   the pairing of that issuer with the actor's identity authority
-   ({{cai-trust-configuration}}, {{client-to-actor-mapping}}).
+3. Verify that the handle identifies a hop issued by this IdP. Verify that
+   the IdP trusts the assertion's issuer and signing key for the chain's
+   tenant and the RAS identified by the `aud` of the hop's ID-JAG. For that
+   tenant, verify that the IdP permits the pairing of the issuer with the
+   actor's identity authority ({{cai-trust-configuration}},
+   {{client-to-actor-mapping}}).
 
 4. Verify the actor and proof of possession.
 
