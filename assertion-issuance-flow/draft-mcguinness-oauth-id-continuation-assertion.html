@@ -2389,8 +2389,9 @@ audience. It <span class="bcp14">MUST NOT</span> issue a renewable credential, s
 token, with the assertion, because renewal could bypass a fresh check of
 the RAS authorization.<a href="#section-4.3.2-3" class="pilcrow">¶</a></p>
 <p id="section-4.3.2-4">Local restrictions on workload, target, or purpose govern issuance only.
-The assertion does not carry them, and the IdP authorizes the requested
-target itself (<a href="#continuation-authorization" class="auto internal xref">Section 4.4.4.3</a>).<a href="#section-4.3.2-4" class="pilcrow">¶</a></p>
+The assertion does not restrict the target. The IdP evaluates the
+requested access against the chain authorization and current policy
+(<a href="#continuation-authorization" class="auto internal xref">Section 4.4.4.3</a>).<a href="#section-4.3.2-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="authorization-evidence">
@@ -2779,8 +2780,8 @@ verification under <a href="#idp-issuer-identifier" class="auto internal xref">S
           <h4 id="name-validating-the-idp-issuer-i">
 <a href="#section-4.3.6" class="section-number selfRef">4.3.6. </a><a href="#name-validating-the-idp-issuer-i" class="section-name selfRef">Validating the IdP Issuer Identifier</a>
           </h4>
-<p id="section-4.3.6-1">The CAI response identifies the IdP that accepts the assertion. The
-client <span class="bcp14">MUST</span> verify, independently of the CAI response, that it trusts
+<p id="section-4.3.6-1">The CAI response identifies the IdP to which the assertion is addressed.
+The client <span class="bcp14">MUST</span> verify, independently of the CAI response, that it trusts
 that IdP for continuation before doing either of the following.<a href="#section-4.3.6-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-4.3.6-2.1">
