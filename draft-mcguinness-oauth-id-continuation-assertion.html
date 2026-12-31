@@ -2947,42 +2947,35 @@ ID-JAG (<a href="#actor-and-client-id" class="auto internal xref">Section 4.4.5.
           </h4>
 <p id="section-4.4.4-1">The IdP <span class="bcp14">MUST</span> first authenticate the client. If authentication fails,
 it returns <code>invalid_client</code> (Section 5.2 of <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>).<a href="#section-4.4.4-1" class="pilcrow">¶</a></p>
-<p id="section-4.4.4-2">The IdP then makes the following checks, and <span class="bcp14">MUST</span> reject the request if
-any check fails. The first failure in the order below, including within
-each check, determines the error, except as specified in
-<a href="#replay-prevention" class="auto internal xref">Section 4.4.4.2</a> and <a href="#continuation-authorization" class="auto internal xref">Section 4.4.4.3</a>. Unless otherwise
-specified, the error is <code>invalid_request</code>. The assertion and issuer checks
-replace subject token validation in Section 4.3.3 of
-<span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>.<a href="#section-4.4.4-2" class="pilcrow">¶</a></p>
+<p id="section-4.4.4-2">The IdP then makes the following checks in order and <span class="bcp14">MUST</span> reject the
+request if any check fails. The first failure, including within a check,
+determines the error, except as specified in <a href="#replay-prevention" class="auto internal xref">Section 4.4.4.2</a> and
+<a href="#continuation-authorization" class="auto internal xref">Section 4.4.4.3</a> and for the early DPoP check described
+after the list. The error is <code>invalid_request</code> unless otherwise specified.
+The assertion and issuer checks replace subject token validation in
+Section 4.3.3 of <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>.<a href="#section-4.4.4-2" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="section-4.4.4-3">
 <li id="section-4.4.4-3.1">
               <p id="section-4.4.4-3.1.1">Validate the request and grant type (<a href="#continuation-request" class="auto internal xref">Section 4.4.1</a>).<a href="#section-4.4.4-3.1.1" class="pilcrow">¶</a></p>
 <ol start="1" type="a" class="normal type-a" id="section-4.4.4-3.1.2">
 <li id="section-4.4.4-3.1.2.1">
                   <p id="section-4.4.4-3.1.2.1.1">All required parameters, including inherited ones, are present.
-No listed parameter except <code>resource</code> occurs more than once.<a href="#section-4.4.4-3.1.2.1.1" class="pilcrow">¶</a></p>
+<code>grant_type</code>, <code>requested_token_type</code>, and <code>subject_token_type</code> have
+the specified values. Neither <code>actor_token</code> nor <code>actor_token_type</code>
+is present. No listed parameter except <code>resource</code> is repeated. Any
+<code>authorization_details</code> value is a JSON array of objects.<a href="#section-4.4.4-3.1.2.1.1" class="pilcrow">¶</a></p>
 </li>
                 <li id="section-4.4.4-3.1.2.2">
-                  <p id="section-4.4.4-3.1.2.2.1"><code>grant_type</code>, <code>requested_token_type</code>, and <code>subject_token_type</code>
-have the specified values.<a href="#section-4.4.4-3.1.2.2.1" class="pilcrow">¶</a></p>
+                  <p id="section-4.4.4-3.1.2.2.1">Each <code>resource</code> conforms to Section 2 of <span>[<a href="#RFC8707" class="cite xref">RFC8707</a>]</span>.
+Otherwise, return <code>invalid_target</code>.<a href="#section-4.4.4-3.1.2.2.1" class="pilcrow">¶</a></p>
 </li>
                 <li id="section-4.4.4-3.1.2.3">
-                  <p id="section-4.4.4-3.1.2.3.1">Neither <code>actor_token</code> nor <code>actor_token_type</code> is present.<a href="#section-4.4.4-3.1.2.3.1" class="pilcrow">¶</a></p>
+                  <p id="section-4.4.4-3.1.2.3.1">Any <code>scope</code> conforms to Section 3.3 of <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>.
+Otherwise, return <code>invalid_scope</code>.<a href="#section-4.4.4-3.1.2.3.1" class="pilcrow">¶</a></p>
 </li>
                 <li id="section-4.4.4-3.1.2.4">
-                  <p id="section-4.4.4-3.1.2.4.1">Any <code>authorization_details</code> value is a JSON array of objects.<a href="#section-4.4.4-3.1.2.4.1" class="pilcrow">¶</a></p>
-</li>
-                <li id="section-4.4.4-3.1.2.5">
-                  <p id="section-4.4.4-3.1.2.5.1">Each <code>resource</code> conforms to Section 2 of <span>[<a href="#RFC8707" class="cite xref">RFC8707</a>]</span>.
-Otherwise, return <code>invalid_target</code>.<a href="#section-4.4.4-3.1.2.5.1" class="pilcrow">¶</a></p>
-</li>
-                <li id="section-4.4.4-3.1.2.6">
-                  <p id="section-4.4.4-3.1.2.6.1">Any <code>scope</code> conforms to Section 3.3 of <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>.
-Otherwise, return <code>invalid_scope</code>.<a href="#section-4.4.4-3.1.2.6.1" class="pilcrow">¶</a></p>
-</li>
-                <li id="section-4.4.4-3.1.2.7">
-                  <p id="section-4.4.4-3.1.2.7.1">The client is authorized to use Token Exchange.
-Otherwise, return <code>unauthorized_client</code>.<a href="#section-4.4.4-3.1.2.7.1" class="pilcrow">¶</a></p>
+                  <p id="section-4.4.4-3.1.2.4.1">The client is authorized to use Token Exchange.
+Otherwise, return <code>unauthorized_client</code>.<a href="#section-4.4.4-3.1.2.4.1" class="pilcrow">¶</a></p>
 </li>
               </ol>
 </li>
@@ -2991,24 +2984,12 @@ Otherwise, return <code>unauthorized_client</code>.<a href="#section-4.4.4-3.1.2
 (<a href="#assertion-format" class="auto internal xref">Section 4.4.4.1</a>).<a href="#section-4.4.4-3.2.1" class="pilcrow">¶</a></p>
 </li>
             <li id="section-4.4.4-3.3">
-              <p id="section-4.4.4-3.3.1">Verify that the handle identifies a hop issued by this IdP.
-For the chain's tenant and the RAS audience (<code>aud</code>) of the hop's
-ID-JAG, verify the following.<a href="#section-4.4.4-3.3.1" class="pilcrow">¶</a></p>
-<ol start="1" type="a" class="normal type-a" id="section-4.4.4-3.3.2">
-<li id="section-4.4.4-3.3.2.1">
-                  <p id="section-4.4.4-3.3.2.1.1">The assertion's issuer (<code>iss</code>) is that RAS or a CAI the tenant
-authorizes for that RAS's hops (<a href="#cai-trust-configuration" class="auto internal xref">Section 6.3</a>).<a href="#section-4.4.4-3.3.2.1.1" class="pilcrow">¶</a></p>
-</li>
-                <li id="section-4.4.4-3.3.2.2">
-                  <p id="section-4.4.4-3.3.2.2.1">The IdP trusts the issuer and signing key for that tenant and RAS
-(<a href="#cai-trust-configuration" class="auto internal xref">Section 6.3</a>).<a href="#section-4.4.4-3.3.2.2.1" class="pilcrow">¶</a></p>
-</li>
-                <li id="section-4.4.4-3.3.2.3">
-                  <p id="section-4.4.4-3.3.2.3.1">The IdP permits the pairing of the issuer and the actor's identity
-authority for that tenant (<a href="#client-to-actor-mapping" class="auto internal xref">Section 4.4.3</a>,
-<a href="#cai-trust-configuration" class="auto internal xref">Section 6.3</a>).<a href="#section-4.4.4-3.3.2.3.1" class="pilcrow">¶</a></p>
-</li>
-              </ol>
+              <p id="section-4.4.4-3.3.1">Verify that the handle identifies a hop issued by this IdP. Verify that
+the IdP trusts the assertion's issuer and signing key for the chain's
+tenant and the RAS identified by the <code>aud</code> of the hop's ID-JAG. For that
+tenant, verify that the IdP permits the pairing of the issuer with the
+actor's identity authority (<a href="#cai-trust-configuration" class="auto internal xref">Section 6.3</a>,
+<a href="#client-to-actor-mapping" class="auto internal xref">Section 4.4.3</a>).<a href="#section-4.4.4-3.3.1" class="pilcrow">¶</a></p>
 </li>
             <li id="section-4.4.4-3.4">
               <p id="section-4.4.4-3.4.1">Verify the actor and proof of possession.<a href="#section-4.4.4-3.4.1" class="pilcrow">¶</a></p>
@@ -3019,41 +3000,31 @@ the authenticated client's canonical actor identity in the
 chain's tenant (<a href="#client-to-actor-mapping" class="auto internal xref">Section 4.4.3</a>).<a href="#section-4.4.4-3.4.2.1.1" class="pilcrow">¶</a></p>
 </li>
                 <li id="section-4.4.4-3.4.2.2">
-                  <p id="section-4.4.4-3.4.2.2.1">The DPoP proof is valid (Section 4.3 of <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>) and its key
-matches <code>cnf.jkt</code>. A missing, invalid, or wrong-key proof results in
-<code>invalid_dpop_proof</code> (Section 5 of <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>). If the key matches
-and the only defect is a missing or incorrect required nonce, return
-<code>use_dpop_nonce</code> (Section 8 of <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>).<a href="#section-4.4.4-3.4.2.2.1" class="pilcrow">¶</a></p>
+                  <p id="section-4.4.4-3.4.2.2.1">The request has a valid DPoP proof (Section 4.3 of <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>) whose
+key matches <code>cnf.jkt</code>. Otherwise, return <code>invalid_dpop_proof</code>
+(Section 5 of <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>). If the key matches and the only defect is
+a missing or incorrect required nonce, return <code>use_dpop_nonce</code>
+instead (Section 8 of <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>).<a href="#section-4.4.4-3.4.2.2.1" class="pilcrow">¶</a></p>
 </li>
               </ol>
 </li>
             <li id="section-4.4.4-3.5">
-              <p id="section-4.4.4-3.5.1">Check the assertion's validity period and replay status.<a href="#section-4.4.4-3.5.1" class="pilcrow">¶</a></p>
-<ol start="1" type="a" class="normal type-a" id="section-4.4.4-3.5.2">
-<li id="section-4.4.4-3.5.2.1">
-                  <p id="section-4.4.4-3.5.2.1.1">Allowing for clock skew (<a href="#replay-prevention" class="auto internal xref">Section 4.4.4.2</a>), <code>iat</code> and any
-<code>nbf</code> are at or before the current time, and <code>exp</code> is after it
-(Sections 4.1.4 and 4.1.5 of <span>[<a href="#RFC7519" class="cite xref">RFC7519</a>]</span>).<a href="#section-4.4.4-3.5.2.1.1" class="pilcrow">¶</a></p>
-</li>
-                <li id="section-4.4.4-3.5.2.2">
-                  <p id="section-4.4.4-3.5.2.2.1"><code>exp</code> follows <code>iat</code> and the lifetime does not exceed the IdP's
-maximum (<a href="#claims" class="auto internal xref">Section 3.2</a>).<a href="#section-4.4.4-3.5.2.2.1" class="pilcrow">¶</a></p>
-</li>
-                <li id="section-4.4.4-3.5.2.3">
-                  <p id="section-4.4.4-3.5.2.3.1">The pair (<code>iss</code>, <code>jti</code>) is unreserved unless the request qualifies
-for idempotent retry (<a href="#replay-prevention" class="auto internal xref">Section 4.4.4.2</a>).<a href="#section-4.4.4-3.5.2.3.1" class="pilcrow">¶</a></p>
-</li>
-              </ol>
+              <p id="section-4.4.4-3.5.1">Check the assertion's validity period and replay status. Allowing for
+clock skew (<a href="#replay-prevention" class="auto internal xref">Section 4.4.4.2</a>), <code>iat</code> and any <code>nbf</code> are at or before
+the current time, and <code>exp</code> is after it (Sections 4.1.4 and 4.1.5 of
+<span>[<a href="#RFC7519" class="cite xref">RFC7519</a>]</span>). The lifetime (<code>exp - iat</code>) is positive and does not exceed
+the IdP's maximum (<a href="#claims" class="auto internal xref">Section 3.2</a>). The pair (<code>iss</code>, <code>jti</code>) is unreserved
+unless the request qualifies for idempotent retry
+(<a href="#replay-prevention" class="auto internal xref">Section 4.4.4.2</a>).<a href="#section-4.4.4-3.5.1" class="pilcrow">¶</a></p>
 </li>
             <li id="section-4.4.4-3.6">
               <p id="section-4.4.4-3.6.1">Check chain state and limits.<a href="#section-4.4.4-3.6.1" class="pilcrow">¶</a></p>
 <ol start="1" type="a" class="normal type-a" id="section-4.4.4-3.6.2">
 <li id="section-4.4.4-3.6.2.1">
-                  <p id="section-4.4.4-3.6.2.1.1">The chain has neither expired nor ended, the tenant still permits
-continuation of the chain, and neither the hop nor any ancestor
-is revoked.
-Otherwise, return <code>invalid_continuation</code> (<a href="#chain-termination" class="auto internal xref">Section 5.3</a>).
-The IdP <span class="bcp14">MUST NOT</span> return this error for any other failure.<a href="#section-4.4.4-3.6.2.1.1" class="pilcrow">¶</a></p>
+                  <p id="section-4.4.4-3.6.2.1.1">The chain has not ended, the tenant still permits its continuation,
+and neither the hop nor any ancestor is revoked. Otherwise, return
+<code>invalid_continuation</code> (<a href="#chain-termination" class="auto internal xref">Section 5.3</a>). The IdP <span class="bcp14">MUST NOT</span>
+return this error for any other failure.<a href="#section-4.4.4-3.6.2.1.1" class="pilcrow">¶</a></p>
 </li>
                 <li id="section-4.4.4-3.6.2.2">
                   <p id="section-4.4.4-3.6.2.2.1">The continuation respects all applicable limits
