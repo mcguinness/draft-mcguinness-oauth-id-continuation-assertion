@@ -3145,11 +3145,11 @@ runs need another eligible chain unless policy changes
 
 ### A Target Outside the Chain Authorization {#target-outside-chain}
 
-In one run, TicketWorker tries to add the ticket's attachment to the
-summary. It uses a fresh assertion to request `files.read` at FilesRAS.
-The IdP trusts FilesRAS, which supports `jwt-dpop`. Tenant policy permits
-the request, but this chain excludes FilesRAS
-({{continuation-authorization}}).
+While the chain still has room for another hop, TicketWorker tries to add
+the ticket's attachment to the summary. It uses a fresh assertion to
+request `files.read` at FilesRAS. The IdP trusts FilesRAS, which supports
+`jwt-dpop`. Tenant policy permits the request, but this chain excludes
+FilesRAS ({{continuation-authorization}}).
 
 ~~~
 HTTP/1.1 400 Bad Request
