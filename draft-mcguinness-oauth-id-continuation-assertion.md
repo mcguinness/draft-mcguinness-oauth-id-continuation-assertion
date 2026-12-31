@@ -1790,13 +1790,9 @@ A chain ends permanently when any of the following occurs.
 * Its anchor ends, expires, or is revoked ({{chain-anchor}}). This
   ends every chain with that anchor.
 * The IdP observes that the tenant has withdrawn permission to continue
-  the chain.
+  the chain. Restoring the permission does not reactivate it.
 * The IdP revokes the chain. Other chains are unaffected, even with the
   same anchor.
-
-A tenant can prevent new chains without ending existing ones. If the
-tenant withdraws permission to continue existing chains, those chains end,
-and restoring the permission does not reactivate them.
 
 The IdP MUST support administrative chain revocation and MAY revoke a
 subtree. Revoking a subtree stops continuation from the selected hop and
@@ -1813,8 +1809,8 @@ tokens can outlast the chain.
 
 The following changes alone do not end the chain.
 
-* Changes to root exchange, actor, or target policy, including which
-  clients can establish chains.
+* Changes to root exchange, actor, or target policy, such as preventing
+  new chains or changing which clients can establish them.
 * Disabling the user's account at the IdP. While the account is disabled,
   the IdP issues no new ID-JAGs in the user's chains.
 * Withdrawal of a RAS authorization or its handle binding. The CAI stops
