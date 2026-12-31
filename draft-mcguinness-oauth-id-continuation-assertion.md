@@ -88,7 +88,6 @@ informative:
   RFC10092:
   I-D.fletcher-oauth-txn-token-chaining-profile:
   I-D.ietf-oauth-actor-profile:
-  I-D.ietf-wimse-arch:
 
 ...
 
@@ -367,9 +366,10 @@ server", "token endpoint", "access token", and "refresh token" as
 defined in {{RFC6749}}, "subject token" as in {{RFC8693}}, and "JWT" and
 "Claim" as defined in {{RFC7519}}. Section 2.1 of
 {{I-D.ietf-oauth-identity-assertion-authz-grant}} defines the IdP
-Authorization Server and Resource Authorization Server (RAS) roles.
-Section 3 of that specification defines the Identity Assertion JWT
-Authorization Grant (ID-JAG).
+Authorization Server and Resource Authorization Server (RAS) roles, and
+Section 2.2 defines "tenant" and "trust domain". Section 3 of that
+specification defines the Identity Assertion JWT Authorization Grant
+(ID-JAG).
 
 All requests use HTTPS. HTTP examples are non-normative and follow these
 conventions.
@@ -447,15 +447,6 @@ Root ID-JAG:
 
 Target RAS:
 : The RAS identified by `audience` in a continuation request.
-
-Tenant:
-: A customer or organization at the IdP (Section 6.1 of
-  {{I-D.ietf-oauth-identity-assertion-authz-grant}}). Each chain belongs
-  to one tenant, and the IdP configures CAI trust per tenant.
-
-Trust domain:
-: A logical grouping of systems that share a common set of security
-  controls and policies, as described in {{I-D.ietf-wimse-arch}}.
 
 Workload:
 : Software that processes a request or performs an authorized task on a
