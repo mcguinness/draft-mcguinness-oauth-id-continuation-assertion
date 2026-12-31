@@ -1929,104 +1929,99 @@ Together with current policy, they determine who may continue
 and what authority they may obtain (<a href="#chain-authorization" class="auto internal xref">Section 5.1</a>).<a href="#section-2-6.6.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-2-6.7">Continuation assertion:</dt>
+<dt id="section-2-6.7">Continuation Assertion Issuer (CAI):</dt>
         <dd style="margin-left: 1.5em" id="section-2-6.8">
-          <p id="section-2-6.8.1">An Identity Continuation Assertion (<a href="#continuation-assertion" class="auto internal xref">Section 3</a>).<a href="#section-2-6.8.1" class="pilcrow">¶</a></p>
-</dd>
-        <dd class="break"></dd>
-<dt id="section-2-6.9">Continuation Assertion Issuer (CAI):</dt>
-        <dd style="margin-left: 1.5em" id="section-2-6.10">
-          <p id="section-2-6.10.1">An issuer the IdP trusts to issue Identity Continuation Assertions for
+          <p id="section-2-6.8.1">An issuer the IdP trusts to issue Identity Continuation Assertions for
 authorizations at a RAS. The RAS can act as the CAI, or the CAI can be
-separate (<a href="#evidence-sources" class="auto internal xref">Section 4.3.2.1</a>).<a href="#section-2-6.10.1" class="pilcrow">¶</a></p>
+separate (<a href="#evidence-sources" class="auto internal xref">Section 4.3.2.1</a>).<a href="#section-2-6.8.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-2-6.11">Continuation handle (<code>identity_continuation_handle</code>):</dt>
+<dt id="section-2-6.9">Continuation handle (<code>identity_continuation_handle</code>):</dt>
+        <dd style="margin-left: 1.5em" id="section-2-6.10">
+          <p id="section-2-6.10.1">An opaque, unguessable reference the IdP generates for one hop
+(<a href="#continuation-handles" class="auto internal xref">Section 4.1.3</a>).<a href="#section-2-6.10.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-2-6.11">Continuation-aware RAS:</dt>
         <dd style="margin-left: 1.5em" id="section-2-6.12">
-          <p id="section-2-6.12.1">An opaque, unguessable reference the IdP generates for one hop
-(<a href="#continuation-handles" class="auto internal xref">Section 4.1.3</a>).<a href="#section-2-6.12.1" class="pilcrow">¶</a></p>
+          <p id="section-2-6.12.1">A RAS that implements continuation. It decides whether to permit
+continuation from each authorization (<a href="#id-jag-processing" class="auto internal xref">Section 4.2</a>).<a href="#section-2-6.12.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-2-6.13">Continuation-aware RAS:</dt>
+<dt id="section-2-6.13">Continuing client:</dt>
         <dd style="margin-left: 1.5em" id="section-2-6.14">
-          <p id="section-2-6.14.1">A RAS that implements continuation. It decides whether to permit
-continuation from each authorization (<a href="#id-jag-processing" class="auto internal xref">Section 4.2</a>).<a href="#section-2-6.14.1" class="pilcrow">¶</a></p>
+          <p id="section-2-6.14.1">A workload acting as the OAuth client that requests a continuation
+assertion and an onward ID-JAG.<a href="#section-2-6.14.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-2-6.15">Continuing client:</dt>
+<dt id="section-2-6.15">Current actor:</dt>
         <dd style="margin-left: 1.5em" id="section-2-6.16">
-          <p id="section-2-6.16.1">A workload acting as the OAuth client that requests a continuation
-assertion and an onward ID-JAG.<a href="#section-2-6.16.1" class="pilcrow">¶</a></p>
+          <p id="section-2-6.16.1">The workload identified by <code>act</code> that presents the continuation
+assertion.<a href="#section-2-6.16.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-2-6.17">Current actor:</dt>
+<dt id="section-2-6.17">Hop:</dt>
         <dd style="margin-left: 1.5em" id="section-2-6.18">
-          <p id="section-2-6.18.1">The workload identified by <code>act</code> that presents the continuation
-assertion.<a href="#section-2-6.18.1" class="pilcrow">¶</a></p>
-</dd>
-        <dd class="break"></dd>
-<dt id="section-2-6.19">Hop:</dt>
-        <dd style="margin-left: 1.5em" id="section-2-6.20">
-          <p id="section-2-6.20.1">A node in a chain representing one issued ID-JAG. Each hop except the
+          <p id="section-2-6.18.1">A node in a chain representing one issued ID-JAG. Each hop except the
 root has an immutable parent. Its ancestry is the path to the root.
 The OAuth Actor Profile for Delegation <span>[<a href="#I-D.ietf-oauth-actor-profile" class="cite xref">I-D.ietf-oauth-actor-profile</a>]</span>
-uses "hop" for one <code>act</code> object (<a href="#actor-and-client-id" class="auto internal xref">Section 4.4.5.2</a>).<a href="#section-2-6.20.1" class="pilcrow">¶</a></p>
+uses "hop" for one <code>act</code> object (<a href="#actor-and-client-id" class="auto internal xref">Section 4.4.5.2</a>).<a href="#section-2-6.18.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-2-6.21">Onward ID-JAG:</dt>
+<dt id="section-2-6.19">Onward ID-JAG:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-6.20">
+          <p id="section-2-6.20.1">An ID-JAG the IdP issues in a continuation exchange
+(<a href="#continuation-exchange" class="auto internal xref">Section 4.4</a>).<a href="#section-2-6.20.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-2-6.21">RAS authorization:</dt>
         <dd style="margin-left: 1.5em" id="section-2-6.22">
-          <p id="section-2-6.22.1">An ID-JAG the IdP issues in a continuation exchange
-(<a href="#continuation-exchange" class="auto internal xref">Section 4.4</a>).<a href="#section-2-6.22.1" class="pilcrow">¶</a></p>
-</dd>
-        <dd class="break"></dd>
-<dt id="section-2-6.23">RAS authorization:</dt>
-        <dd style="margin-left: 1.5em" id="section-2-6.24">
-          <p id="section-2-6.24.1">The authorization a RAS establishes when it accepts an ID-JAG, or a
+          <p id="section-2-6.22.1">The authorization a RAS establishes when it accepts an ID-JAG, or a
 task authorization derived from it. If a RAS accepts the same ID-JAG
 more than once, it can establish several authorizations for one hop and
 decides separately whether each permits continuation
-(<a href="#ras-authorizations" class="auto internal xref">Section 4.2.1</a>).<a href="#section-2-6.24.1" class="pilcrow">¶</a></p>
+(<a href="#ras-authorizations" class="auto internal xref">Section 4.2.1</a>).<a href="#section-2-6.22.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-2-6.25">Root client:</dt>
+<dt id="section-2-6.23">Root client:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-6.24">
+          <p id="section-2-6.24.1">The client that makes a root exchange (<a href="#root-client" class="auto internal xref">Section 4.1.4</a>).<a href="#section-2-6.24.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-2-6.25">Root exchange:</dt>
         <dd style="margin-left: 1.5em" id="section-2-6.26">
-          <p id="section-2-6.26.1">The client that makes a root exchange (<a href="#root-client" class="auto internal xref">Section 4.1.4</a>).<a href="#section-2-6.26.1" class="pilcrow">¶</a></p>
-</dd>
-        <dd class="break"></dd>
-<dt id="section-2-6.27">Root exchange:</dt>
-        <dd style="margin-left: 1.5em" id="section-2-6.28">
-          <p id="section-2-6.28.1">A Token Exchange under the base profile in which a client presents an
+          <p id="section-2-6.26.1">A Token Exchange under the base profile in which a client presents an
 identity assertion, or a refresh token where supported, to obtain an
-ID-JAG (<a href="#root-exchange-request" class="auto internal xref">Section 4.1.1</a>).<a href="#section-2-6.28.1" class="pilcrow">¶</a></p>
+ID-JAG (<a href="#root-exchange-request" class="auto internal xref">Section 4.1.1</a>).<a href="#section-2-6.26.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-2-6.29">Root ID-JAG:</dt>
+<dt id="section-2-6.27">Root ID-JAG:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-6.28">
+          <p id="section-2-6.28.1">An ID-JAG the IdP issues in a root exchange (<a href="#root-exchange" class="auto internal xref">Section 4.1</a>).<a href="#section-2-6.28.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-2-6.29">Target RAS:</dt>
         <dd style="margin-left: 1.5em" id="section-2-6.30">
-          <p id="section-2-6.30.1">An ID-JAG the IdP issues in a root exchange (<a href="#root-exchange" class="auto internal xref">Section 4.1</a>).<a href="#section-2-6.30.1" class="pilcrow">¶</a></p>
+          <p id="section-2-6.30.1">The RAS identified by <code>audience</code> in a continuation request.<a href="#section-2-6.30.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-2-6.31">Target RAS:</dt>
+<dt id="section-2-6.31">Tenant:</dt>
         <dd style="margin-left: 1.5em" id="section-2-6.32">
-          <p id="section-2-6.32.1">The RAS identified by <code>audience</code> in a continuation request.<a href="#section-2-6.32.1" class="pilcrow">¶</a></p>
+          <p id="section-2-6.32.1">The administrative boundary within which the chain and CAI trust are
+configured.<a href="#section-2-6.32.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-2-6.33">Tenant:</dt>
+<dt id="section-2-6.33">Trust domain:</dt>
         <dd style="margin-left: 1.5em" id="section-2-6.34">
-          <p id="section-2-6.34.1">The administrative boundary within which the chain and CAI trust are
-configured.<a href="#section-2-6.34.1" class="pilcrow">¶</a></p>
-</dd>
-        <dd class="break"></dd>
-<dt id="section-2-6.35">Trust domain:</dt>
-        <dd style="margin-left: 1.5em" id="section-2-6.36">
-          <p id="section-2-6.36.1">An administrative boundary within which workloads can be directly
+          <p id="section-2-6.34.1">An administrative boundary within which workloads can be directly
 authenticated (see <span>[<a href="#I-D.ietf-wimse-arch" class="cite xref">I-D.ietf-wimse-arch</a>]</span>). Its identifier is
-deployment-defined.<a href="#section-2-6.36.1" class="pilcrow">¶</a></p>
+deployment-defined.<a href="#section-2-6.34.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-2-6.37">Workload:</dt>
-        <dd style="margin-left: 1.5em" id="section-2-6.38">
-          <p id="section-2-6.38.1">Software that processes a request or performs an authorized task on a
-user's behalf.<a href="#section-2-6.38.1" class="pilcrow">¶</a></p>
+<dt id="section-2-6.35">Workload:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-6.36">
+          <p id="section-2-6.36.1">Software that processes a request or performs an authorized task on a
+user's behalf.<a href="#section-2-6.36.1" class="pilcrow">¶</a></p>
 </dd>
       <dd class="break"></dd>
 </dl>
