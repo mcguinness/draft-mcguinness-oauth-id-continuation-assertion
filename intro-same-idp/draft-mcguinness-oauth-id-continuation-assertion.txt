@@ -269,13 +269,6 @@ Table of Contents
    decides what access to grant and, if it implements continuation,
    whether to permit continuation from the resulting authorization.
 
-   The evidence linking a workload to an authorization depends on the
-   request or task (Section 4.3.2).  For example, a gateway called by a
-   coding assistant presents the assistant's access token to the CAI.
-   The assistant need not know which APIs the gateway calls.
-   Section 1.2 shows the three token requests the gateway makes to
-   access an issue tracker.
-
 1.1.  Relationship to Other Specifications
 
 1.1.1.  Identity Assertion JWT Authorization Grant
@@ -288,10 +281,10 @@ Table of Contents
    profile defines how the workload making the next call obtains it.
 
    The client that obtains the first ID-JAG (the root client) uses the
-   base profile unchanged.  The workload requesting the next ID-JAG (the
-   continuing client) uses the base profile's parameters to identify the
-   next RAS and the requested access, but presents a different subject
-   token.
+   base profile unchanged and need not know which APIs later workloads
+   call.  The workload requesting the next ID-JAG (the continuing
+   client) uses the base profile's parameters to identify the next RAS
+   and the requested access, but presents a different subject token.
 
    Each RAS still trusts the IdP, validates ID-JAGs, resolves users, and
    applies local policy.  The ID-JAG format and token type remain
