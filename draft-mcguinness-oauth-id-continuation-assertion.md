@@ -2412,17 +2412,18 @@ Specification Document(s):
 
 # Implementation Considerations {#implementation-considerations}
 
-This appendix is non-normative.
+This appendix is non-normative. It lists what each party implements and
+configures, and describes when a client can reuse an access token.
 
 ## Minimal Implementation {#minimal-implementation}
 
 The root client needs no changes. Neither does a RAS that accepts
-only root ID-JAGs and ignores handles. Other participants add the
-following capabilities to the base profile.
+only root ID-JAGs and ignores handles. The other parties add the
+following to the base profile.
 
 | Party | Additional support |
 |:------|:-------------------|
-| IdP | Establish session-anchored chains ({{root-exchange}}), validate continuation assertions and authorize continuations ({{continuation-exchange}}), and support whole-chain revocation ({{chain-termination}}). |
+| IdP | Establish session-anchored chains ({{root-exchange}}), validate continuation assertions and authorize continuations ({{continuation-exchange}}), enforce single use and a hop-count limit even for concurrent requests ({{replay-prevention}}, {{continuation-limits}}), and support whole-chain revocation ({{chain-termination}}). |
 | Continuation-aware RAS | Advertise support ({{ras-metadata}}), bind handles and access tokens ({{id-jag-processing}}), and support `jwt-dpop` ({{id-jag-redemption}}). |
 | CAI | Issue continuation assertions ({{assertion-issuance}}). The RAS can do this from its own state. A separate CAI uses evidence from the RAS ({{evidence-sources}}). |
 | Continuing client | Make the three requests below and handle errors and lost responses ({{errors-and-lost-responses}}). |
@@ -2439,13 +2440,7 @@ request.
 3. Redeem the ID-JAG ({{id-jag-redemption}}).
 
 The IdP and the RAS each keep their own authorization state and do not
-need to synchronize it ({{ras-authorizations}}). The IdP enforces single use
-and the hop-count limit for each chain, even for concurrent requests
-({{replay-prevention}}, {{continuation-limits}}).
-
-{{co-located-gateway}} shows the requests and responses, starting from a
-refresh token. If the IdP supports only session-anchored chains, the
-root client presents an identity assertion instead.
+need to synchronize it ({{ras-authorizations}}).
 
 Support for the following features is optional.
 
@@ -2457,9 +2452,13 @@ Support for the following features is optional.
   ({{continuation-limits}}).
 * Idempotent retry ({{replay-prevention}}).
 
+{{co-located-gateway}} shows the requests and responses, starting from a
+refresh token. If the IdP supports only session-anchored chains, the
+root client presents an identity assertion instead.
+
 ## Client Registration and Provisioning {#client-registration}
 
-The participants need the following configuration before deployment.
+The parties need the following configuration before deployment.
 {{toolgateway-requests-assertion}} and {{toolgateway-requests-id-jag}}
 give examples.
 
@@ -2478,11 +2477,13 @@ give examples.
     identifier in a validated access token. This specification defines no
     tenant identifier in the assertion or the CAI response.
 
-* The CAI needs a mapping from the client to its canonical actor identity
-  ({{client-to-actor-mapping}}). For direct requests, it needs to know which
-  protected resources the client operates. For forwarded requests and
-  scheduled runs, it needs authenticated evidence that the work is
-  assigned to the client ({{issuance-checks}}).
+* The CAI needs the following.
+
+  * A mapping from the client to its canonical actor identity
+    ({{client-to-actor-mapping}}).
+  * For direct requests, the protected resources the client operates.
+  * For forwarded requests and scheduled runs, access to the authenticated
+    state that assigns work to the client ({{issuance-checks}}).
 
 * The IdP needs the following.
 
@@ -2504,31 +2505,32 @@ give examples.
 ## Access Token Reuse {#access-token-reuse}
 
 A continuing client can reuse a target access token if it can establish
-all three of the following conditions. Otherwise, it requests a new token.
+that all of the following conditions are met. Otherwise, it requests a new
+token.
 
 * The incoming authorization is the same, including the user, tenant,
   and source hop. For direct requests, the same incoming access token
   establishes this. For a scheduled task, the run also has to be the same
   because each run requires a fresh assertion ({{authorization-evidence}}).
-  Matching user and target alone can select a sibling hop with different
-  delegation or revocation dependencies. Even on one hop, only some
-  authorizations might permit continuation ({{ras-authorizations}}).
+
+  Matching only the user and target can select a sibling hop with
+  different delegation or revocation dependencies, or an authorization on
+  the same hop that does not permit continuation ({{ras-authorizations}}).
 * The OAuth client, actor, and DPoP key match. Several clients can map
   to one actor ({{actor-and-client-id}}), but the target RAS issued the
   token to only one of them.
 * The token is valid and covers the request, including the API's
   resource. APIs can share scope names, and the RAS can grant access
-  to fewer resources than the ID-JAG lists. If the client cannot
-  establish that a cached token covers another resource, it requests
-  a new token for that resource.
+  to fewer resources than the ID-JAG lists.
 
-Until the ID-JAG expires, the client can present it again to replace the
-access token, unless the target RAS accepts each ID-JAG only once
-(Section 4.4.4 of {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
-After that, replacing the access token requires a new continuation
-unless that RAS issued a refresh token. Presenting the ID-JAG again or
-using a refresh token also requires the same incoming authorization and,
-for a scheduled task, the same run.
+If the incoming authorization and, for a scheduled task, the run are the
+same, the client can replace the access token without a new continuation
+in either of the following ways.
+
+* Present the ID-JAG again before it expires, unless the target RAS
+  accepts each ID-JAG only once (Section 4.4.4 of
+  {{I-D.ietf-oauth-identity-assertion-authz-grant}}).
+* Use a refresh token, if the target RAS issued one.
 
 # Examples {#examples}
 
