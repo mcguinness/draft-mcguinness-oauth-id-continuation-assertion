@@ -1780,8 +1780,9 @@ later targets. RAS permissions and CAI attestation confer no onward
 access.
 
 If several RAS authorizations share a hop and a continuing actor, an
-assertion does not tell the IdP which of them supports the request. The IdP
-can restrict them differently only if each has its own chain.
+assertion does not tell the IdP which of them supports the request.
+Separate chains let the IdP enforce different restrictions for each
+authorization.
 
 ## Chain Anchor {#chain-anchor}
 
