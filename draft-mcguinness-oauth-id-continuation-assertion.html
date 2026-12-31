@@ -1605,38 +1605,20 @@ that accepted the earlier ID-JAG can act as the CAI.<a href="#section-1-5.1.1" c
 API's RAS, which trusts the same IdP.<a href="#section-1-5.2.1" class="pilcrow">¶</a></p>
 </li>
       </ol>
-<p id="section-1-6">The IdP binds the new ID-JAG to the workload's key, and the workload
-redeems it at the next API's RAS for an access token. If that RAS permits
-continuation, the same workload or another one can repeat these steps
-from the new authorization.<a href="#section-1-6" class="pilcrow">¶</a></p>
-<p id="section-1-7">The continuation assertion carries the opaque handle that the IdP placed
-in the earlier ID-JAG. The IdP uses the handle to identify the user and
-the restrictions on continuation. The CAI attests to three facts the IdP
-cannot infer from issuance.<a href="#section-1-7" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-1-8.1">
-          <p id="section-1-8.1.1">The RAS accepted the earlier ID-JAG.<a href="#section-1-8.1.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="section-1-8.2">
-          <p id="section-1-8.2.1">The resulting authorization is active and permits continuation.<a href="#section-1-8.2.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="section-1-8.3">
-          <p id="section-1-8.3.1">The workload is associated with that authorization.<a href="#section-1-8.3.1" class="pilcrow">¶</a></p>
-</li>
-      </ul>
-<p id="section-1-9">The IdP relies on the CAI for these facts and cannot independently detect
-a false attestation (<a href="#ras-or-cai-compromise" class="auto internal xref">Section 7.5</a>). It therefore trusts each CAI
-only for particular tenants and RASes (<a href="#cai-trust-configuration" class="auto internal xref">Section 6.3</a>). The
-IdP also keeps state for each chain to enforce limits and revocation
-(<a href="#authorization-and-lifetime" class="auto internal xref">Section 5</a>).<a href="#section-1-9" class="pilcrow">¶</a></p>
-<p id="section-1-10">Continuation preserves the user's identity across domains. Permissions
-granted at one API do not determine access at the next. Continuation does
-not establish that the user approved a particular operation.<a href="#section-1-10" class="pilcrow">¶</a></p>
-<p id="section-1-11">The IdP enables continuation according to tenant policy. Before issuing
-the next ID-JAG, it evaluates the requested access against the chain's
+<p id="section-1-6">The continuation assertion carries the opaque handle that the IdP placed
+in the earlier ID-JAG. The IdP uses it to identify the user and the chain
+of ID-JAGs issued so far, and keeps state for each chain to enforce limits
+and revocation (<a href="#authorization-and-lifetime" class="auto internal xref">Section 5</a>).<a href="#section-1-6" class="pilcrow">¶</a></p>
+<p id="section-1-7">The IdP relies on the CAI to attest that the RAS accepted the earlier
+ID-JAG, that the resulting authorization is active and permits
+continuation, and that the workload is associated with it. The IdP cannot
+independently detect a false attestation (<a href="#ras-or-cai-compromise" class="auto internal xref">Section 7.5</a>).<a href="#section-1-7" class="pilcrow">¶</a></p>
+<p id="section-1-8">Continuation preserves the user's identity across domains. Permissions
+granted at one API do not determine access at the next. For each
+continuation, the IdP evaluates the requested access against the chain's
 restrictions and current policy (<a href="#chain-authorization" class="auto internal xref">Section 5.1</a>). Each RAS
-decides what access to grant and, if it implements continuation, whether
-to permit continuation from the resulting authorization.<a href="#section-1-11" class="pilcrow">¶</a></p>
+decides what access to grant. Continuation does not establish that the
+user approved a particular operation.<a href="#section-1-8" class="pilcrow">¶</a></p>
 <div id="other-specifications">
 <section id="section-1.1">
         <h3 id="name-relationship-to-other-speci">
@@ -1661,30 +1643,11 @@ but presents a different subject token.<a href="#section-1.1.1-2" class="pilcrow
 <p id="section-1.1.1-3">Each RAS still trusts the IdP, validates ID-JAGs, resolves users, and
 applies local policy. The ID-JAG format and token type remain
 unchanged. This specification defines no new access token format.<a href="#section-1.1.1-3" class="pilcrow">¶</a></p>
-<p id="section-1.1.1-4">The continuation profile adds the following capabilities.<a href="#section-1.1.1-4" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-1.1.1-5.1">
-              <p id="section-1.1.1-5.1.1">The IdP can include a handle in an ID-JAG. A RAS that implements
-continuation (a continuation-aware RAS) binds it to the authorization
-only when policy permits continuation (<a href="#id-jag-processing" class="auto internal xref">Section 4.2</a>). Other
-RASes ignore it.<a href="#section-1.1.1-5.1.1" class="pilcrow">¶</a></p>
-</li>
-            <li class="normal" id="section-1.1.1-5.2">
-              <p id="section-1.1.1-5.2.1">The CAI issues a signed continuation assertion for the authorization.
-The continuing client presents it as the subject token
-(<a href="#continuation-exchange" class="auto internal xref">Section 4.4</a>).<a href="#section-1.1.1-5.2.1" class="pilcrow">¶</a></p>
-</li>
-            <li class="normal" id="section-1.1.1-5.3">
-              <p id="section-1.1.1-5.3.1">The IdP binds the resulting ID-JAG (the onward ID-JAG) to the
-client's Demonstrating Proof of Possession (DPoP) key <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>. Any
-RAS accepting it needs the DPoP-bound JWT grant
-(<a href="#id-jag-redemption" class="auto internal xref">Section 4.5</a>).<a href="#section-1.1.1-5.3.1" class="pilcrow">¶</a></p>
-</li>
-            <li class="normal" id="section-1.1.1-5.4">
-              <p id="section-1.1.1-5.4.1">The IdP links each onward ID-JAG to its parent and enforces chain
-authorization and limits (<a href="#authorization-and-lifetime" class="auto internal xref">Section 5</a>).<a href="#section-1.1.1-5.4.1" class="pilcrow">¶</a></p>
-</li>
-          </ul>
+<p id="section-1.1.1-4">A RAS that does not implement continuation ignores the handle. The IdP
+binds each ID-JAG issued in a continuation exchange (an onward ID-JAG) to
+the continuing client's Demonstrating Proof of Possession (DPoP) key
+<span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>. Any RAS accepting an onward ID-JAG needs to support the
+DPoP-bound JWT grant (<a href="#id-jag-redemption" class="auto internal xref">Section 4.5</a>).<a href="#section-1.1.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="identity-chaining">
@@ -2162,14 +2125,15 @@ continuation, it binds the handle to the resulting authorization
 <ol start="3" type="1" class="normal type-1" id="section-4-7">
 <li id="section-4-7.1">
           <p id="section-4-7.1.1">The workload requests an assertion from the CAI. The CAI verifies the
-workload's association with the authorization and the handle binding,
-and issues an assertion bound to the workload's key
-(<a href="#assertion-issuance" class="auto internal xref">Section 4.3</a>).<a href="#section-4-7.1.1" class="pilcrow">¶</a></p>
+workload's association with the authorization and the handle binding.
+It issues an assertion that carries the handle and is bound to the
+workload's key (<a href="#assertion-issuance" class="auto internal xref">Section 4.3</a>).<a href="#section-4-7.1.1" class="pilcrow">¶</a></p>
 </li>
         <li id="section-4-7.2">
           <p id="section-4-7.2.1">The workload presents the assertion to the IdP and requests access at
-the target RAS. If the chain authorization and current policy permit
-the request, the IdP issues an onward ID-JAG containing a new handle
+the target RAS. The IdP uses the handle to identify the user and the
+chain. If the chain authorization and current policy permit the
+request, it issues an onward ID-JAG containing a new handle
 (<a href="#continuation-exchange" class="auto internal xref">Section 4.4</a>).<a href="#section-4-7.2.1" class="pilcrow">¶</a></p>
 </li>
         <li id="section-4-7.3">
