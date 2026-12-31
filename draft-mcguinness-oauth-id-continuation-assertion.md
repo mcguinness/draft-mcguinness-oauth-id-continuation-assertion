@@ -222,7 +222,7 @@ the preceding RAS or CAI. This requires the IdP to be available for every
 new grant.
 
 Section 2.5 of {{RFC10092}} compares the requested scopes with those of
-the subject token. The continuation assertion carries no scope, so the
+the subject token. The continuation assertion grants no scope, so the
 IdP checks the request against the chain authorization and current policy
 instead ({{chain-authorization}}).
 
@@ -531,7 +531,8 @@ the handle lets the IdP identify the user.
 `cnf`:
 : REQUIRED. A confirmation claim {{RFC7800}} whose `jkt` member is the JSON
   Web Key (JWK) SHA-256 thumbprint {{RFC7638}} of the client's DPoP key
-  {{RFC9449}}. The IdP MUST ignore other members.
+  {{RFC9449}}. The CAI MUST NOT include another confirmation method. The
+  IdP MUST ignore other members.
 
 `iat`, `exp`:
 : REQUIRED. `exp` MUST follow `iat`. The CAI SHOULD NOT issue an
@@ -830,7 +831,7 @@ following conditions are met.
    cannot substitute.
 
 Local restrictions on workload, target, or purpose govern issuance only.
-The assertion names the IdP in `aud` and carries no target restriction.
+The assertion names the IdP in `aud` and does not restrict the target.
 The IdP applies chain authorization and current policy to the target
 the workload requests ({{continuation-authorization}}).
 
