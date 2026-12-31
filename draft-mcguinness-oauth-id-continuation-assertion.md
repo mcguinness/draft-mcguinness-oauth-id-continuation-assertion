@@ -627,12 +627,16 @@ only in an ID-JAG. RASes, resource servers, and CAIs MUST NOT modify it.
 
 ## ID-JAG Processing at the RAS {#id-jag-processing}
 
-A continuation-aware RAS advertises the continuation grant profile
-({{ras-metadata}}). Other RASes ignore handles and process ID-JAGs
-under the base profile. Continuation ends there.
+Each time a continuation-aware RAS accepts a continuation-capable
+ID-JAG, it decides whether to permit continuation from the resulting
+authorization. It permits continuation by binding the handle to that
+authorization. A RAS that is not continuation-aware ignores the handle
+and processes the ID-JAG under the base profile, so continuation ends
+there.
 
-When accepting a continuation-capable ID-JAG, a continuation-aware RAS
-MUST process it as follows.
+A continuation-aware RAS advertises the continuation grant profile
+({{ras-metadata}}) and MUST process a continuation-capable ID-JAG as
+follows.
 
 1. Apply Section 4.4 of {{I-D.ietf-oauth-identity-assertion-authz-grant}},
    including local authorization. Verify client authentication, proof of
@@ -646,41 +650,20 @@ MUST process it as follows.
    and set `token_type` to `DPoP` (Section 5 of {{RFC9449}}). Never issue
    a bearer token in this case, even if the handle remains unbound.
 
-A bound handle means the RAS permits continuation from that
-authorization. The RAS can remove the binding without ending the
+The RAS can later remove the handle binding without ending the
 authorization.
-
-The DPoP-bound JWT grant applies to every onward ID-JAG and to
-DPoP-bound root ID-JAGs ({{id-jag-redemption}}). For certificate-bound
-root ID-JAGs, see Section 9.11.2 of
-{{I-D.ietf-oauth-identity-assertion-authz-grant}}. Without `cnf` on a
-root ID-JAG, local policy determines access token binding.
 
 ### RAS Authorizations {#ras-authorizations}
 
-The IdP learns that a RAS accepted an ID-JAG and permits continuation only
-from the CAI's assertion. If the RAS never accepted the ID-JAG, an
-uncompromised RAS and CAI cannot supply the required evidence
-({{ras-or-cai-compromise}}), so continuation from that hop fails.
+If a RAS accepts the same continuation-capable ID-JAG more than once,
+every resulting authorization belongs to the same hop. The RAS decides
+separately for each authorization whether to bind the handle.
 
-If the RAS binds the handle, the access token supports continuation from
-the time the RAS issues it.
-
-When a client uses the bound authorization to create a task, the RAS can
+When a client uses a bound authorization to create a task, the RAS can
 create a durable authorization for the task with the same binding. The
 task authorization has its own status and lifetime, so it can remain
 active after the access token expires. The RAS decides whether withdrawing
 the original authorization also ends the task authorization.
-
-
-Access tokens obtained with one ID-JAG, including by refresh, MUST NOT
-support continuation from the hop of a different ID-JAG. Otherwise, a
-token could be used to avoid the revocation and restrictions of its own
-chain.
-
-If the RAS accepts the same continuation-capable ID-JAG more than once,
-every resulting authorization belongs to the same hop. The RAS decides
-separately for each authorization whether to bind the handle.
 
 In the following figure, RAS A accepts the same ID-JAG twice and permits
 continuation only from the first authorization and its task.
@@ -695,25 +678,24 @@ H0 (root hop) -----+--> Authorization 1: handle bound
                    +--> Authorization 2: handle not bound
 ~~~
 
+Access tokens obtained with one ID-JAG, including by refresh, MUST NOT
+support continuation from the hop of a different ID-JAG. Otherwise, a
+token could be used to avoid the revocation and restrictions of its own
+chain.
+
 ### Handle Disclosure {#handle-disclosure}
 
-The following rules govern disclosure of the handle.
+A RAS can include the handle in an access token. An introspection
+response {{RFC7662}} MAY include it in the `identity_continuation_handle`
+member. The RAS MUST NOT include a handle in either one unless the handle
+is bound to that token's authorization. It MUST NOT include the
+introspection response member unless `active` is `true`.
 
-* A RAS can include the handle in an access token. An introspection
-  response {{RFC7662}} MAY include the handle in the
-  `identity_continuation_handle` member.
-* The RAS MUST NOT include a handle in an access token or introspection
-  response unless the handle is bound to that token's authorization. It
-  MUST NOT include the introspection response member unless `active` is
-  `true`.
-* A carrier, including an introspection response, SHOULD NOT expose the
-  handle to a party unless that party needs to receive, forward, or
-  process the carrier for continuation. The RAS decides whether an
-  introspection caller needs the handle.
-* A resource server that does not participate in continuation need not
-  recognize or process the handle.
-* Only responses that deliver an ID-JAG, an Identity Continuation
-  Assertion, or a carrier contain the handle.
+A carrier, including an introspection response, SHOULD NOT expose the
+handle to a party unless that party needs to receive, forward, or process
+the carrier for continuation. The RAS decides whether an introspection
+caller needs the handle. A response contains a handle only when it
+delivers an ID-JAG, a continuation assertion, or a carrier.
 
 ## Assertion Issuance at the CAI {#assertion-issuance}
 
@@ -2708,7 +2690,8 @@ type. It passes the `access_token` value from the IdP unchanged in
 
 AgentApp sent no DPoP proof to the IdP. The root ID-JAG has no `cnf`
 claim, so AgentApp uses `jwt-bearer`. It sends a DPoP proof to
-GatewayRAS to request a key-bound access token ({{id-jag-processing}}).
+GatewayRAS to request a key-bound access token (Section 9.11.1.2.3 of
+{{I-D.ietf-oauth-identity-assertion-authz-grant}}).
 
 ~~~
 POST /token HTTP/1.1
