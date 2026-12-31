@@ -2013,8 +2013,9 @@ This specification addresses the following threats.
 
 ## Sender Constraint and Proof of Possession {#sender-constraint-and-pop}
 
-An attacker that steals a continuation assertion still needs the
-workload's client authentication and DPoP key ({{request-validation}}).
+An attacker that steals a continuation assertion still has to
+authenticate as a client that maps to the asserted actor and prove
+possession of the key bound to the assertion ({{request-validation}}).
 Each assertion yields at most one grant. After a CAI stops issuing
 assertions, each outstanding one can still yield that grant before it
 expires.

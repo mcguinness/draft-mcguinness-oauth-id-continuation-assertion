@@ -545,7 +545,7 @@ Unless a case says otherwise, assume:
   authorization inactive and returns `invalid_request`. If the task is
   disabled earlier, the service issues no Transaction Token.
 * Sections: 4.2.1, 4.3, 4.3.1, 4.3.2, 4.3.3, 4.3.3.1, 4.3.4.1,
-  4.3.4.2, 4.3.4.3, 4.3.4.4, 4.3.5, 4.3.6, 4.4.4.2, 7.2, A.3, B.3.
+  4.3.4.2, 4.3.4.3, 4.3.4.4, 4.3.5, 4.3.6, 4.4.4.2, 7.3, A.3, B.3.
 
 ### 24. Authorization details in the assertion issuance request
 
