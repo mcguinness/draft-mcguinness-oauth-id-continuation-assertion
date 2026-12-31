@@ -3455,11 +3455,11 @@ B.3.2.  Scheduled Run
 
 B.3.3.  A Target Outside the Chain Authorization
 
-   In one run, TicketWorker tries to add the ticket's attachment to the
-   summary.  It uses a fresh assertion to request files.read at
-   FilesRAS.  The IdP trusts FilesRAS, which supports jwt-dpop.  Tenant
-   policy permits the request, but this chain excludes FilesRAS
-   (Section 4.4.4.3).
+   While the chain still has room for another hop, TicketWorker tries to
+   add the ticket's attachment to the summary.  It uses a fresh
+   assertion to request files.read at FilesRAS.  The IdP trusts
+   FilesRAS, which supports jwt-dpop.  Tenant policy permits the
+   request, but this chain excludes FilesRAS (Section 4.4.4.3).
 
    HTTP/1.1 400 Bad Request
    Content-Type: application/json

@@ -5787,11 +5787,11 @@ runs need another eligible chain unless policy changes
           <h4 id="name-a-target-outside-the-chain-">
 <a href="#appendix-B.3.3" class="section-number selfRef">B.3.3. </a><a href="#name-a-target-outside-the-chain-" class="section-name selfRef">A Target Outside the Chain Authorization</a>
           </h4>
-<p id="appendix-B.3.3-1">In one run, TicketWorker tries to add the ticket's attachment to the
-summary. It uses a fresh assertion to request <code>files.read</code> at FilesRAS.
-The IdP trusts FilesRAS, which supports <code>jwt-dpop</code>. Tenant policy permits
-the request, but this chain excludes FilesRAS
-(<a href="#continuation-authorization" class="auto internal xref">Section 4.4.4.3</a>).<a href="#appendix-B.3.3-1" class="pilcrow">¶</a></p>
+<p id="appendix-B.3.3-1">While the chain still has room for another hop, TicketWorker tries to add
+the ticket's attachment to the summary. It uses a fresh assertion to
+request <code>files.read</code> at FilesRAS. The IdP trusts FilesRAS, which supports
+<code>jwt-dpop</code>. Tenant policy permits the request, but this chain excludes
+FilesRAS (<a href="#continuation-authorization" class="auto internal xref">Section 4.4.4.3</a>).<a href="#appendix-B.3.3-1" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="appendix-B.3.3-2">
 <pre>
 HTTP/1.1 400 Bad Request
