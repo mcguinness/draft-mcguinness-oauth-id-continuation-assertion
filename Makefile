@@ -1,3 +1,4 @@
+GHPAGES_EXTRA := walkthrough.html
 LIBDIR := lib
 -include $(LIBDIR)/main.mk
 
