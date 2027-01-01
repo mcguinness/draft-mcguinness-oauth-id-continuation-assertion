@@ -1,10 +1,11 @@
-<!-- regenerate: on (set to off if you edit this file) -->
+<!-- regenerate: off (set to off if you edit this file) -->
 
 # Identity Continuation Assertion for OAuth 2.0 Token Exchange
 
 This is the working area for the individual Internet-Draft, "Identity Continuation Assertion for OAuth 2.0 Token Exchange".
 
 * [Editor's Copy](https://mcguinness.github.io/draft-mcguinness-oauth-id-continuation-assertion/#go.draft-mcguinness-oauth-id-continuation-assertion.html)
+* [Illustrated Walkthrough](https://mcguinness.github.io/draft-mcguinness-oauth-id-continuation-assertion/walkthrough.html)
 * [Datatracker Page](https://datatracker.ietf.org/doc/draft-mcguinness-oauth-id-continuation-assertion)
 * [Individual Draft](https://datatracker.ietf.org/doc/html/draft-mcguinness-oauth-id-continuation-assertion)
 * [Compare Editor's Copy to Individual Draft](https://mcguinness.github.io/draft-mcguinness-oauth-id-continuation-assertion/#go.draft-mcguinness-oauth-id-continuation-assertion.diff)

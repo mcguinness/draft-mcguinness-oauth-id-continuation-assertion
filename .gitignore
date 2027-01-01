@@ -22,3 +22,4 @@ draft-mcguinness-oauth-id-continuation-assertion.xml
 package-lock.json
 report.xml
 !requirements.txt
+!walkthrough.html
